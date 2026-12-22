@@ -18,6 +18,7 @@ var _anmeldefehler: PackedStringArray = PackedStringArray()
 var _schreiber: PlatzSchreiber = null
 var _zwischenstand_schreiber: ZwischenstandSchreiber = null
 var _sichtbare_zeit_ms: int = 0
+var _frist_bild_max_ms: int = -1
 var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
 var _journal: Journal = null
 var _ohne_speicher: bool = false
@@ -57,6 +58,15 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 		_schreiber.sichtbare_zeit_setzen(ms)
 
 
+## Setzt `frist_bild_max_ms` (Klasse B): So viele ms zählt eine Meldung der sichtbaren Zeit höchstens auf
+## `platz_frist_ms` (ADR-0003 §6, Nachtrag „Lange Bilder“). Gilt für den jetzigen und jeden späteren Platzschreiber;
+## ohne Aufruf zählt jede Meldung voll.
+func frist_bild_max_setzen(ms: int) -> void:
+	_frist_bild_max_ms = ms
+	if _schreiber != null:
+		_schreiber.bild_max_setzen(ms)
+
+
 ## Legt den Platzschreiber an (nach dem Laden bekannt: Generation und Sicherungsnummern der
 ## Plätze, [constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz). Ersetzt einen
 ## früheren Schreiber.
@@ -64,6 +74,7 @@ func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_m
 		generation: int, nummer_a: int, nummer_b: int) -> PlatzSchreiber:
 	_schreiber = PlatzSchreiber.new(adapter, uhr, platz_frist_ms, generation, nummer_a, nummer_b,
 			1, _zaehler)
+	_schreiber.bild_max_setzen(_frist_bild_max_ms)
 	_schreiber.sichtbare_zeit_setzen(_sichtbare_zeit_ms)
 	_schreiber.geschrieben.connect(_on_platz_geschrieben)
 	if _zwischenstand_schreiber != null:

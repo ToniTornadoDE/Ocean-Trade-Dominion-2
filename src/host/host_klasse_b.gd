@@ -16,6 +16,8 @@ const SONDE_SCHLUESSEL: Array[StringName] = [&"messschwelle_us", &"c_max_us"]
 ## Pflichtwerte mit eigenem Setter am Kern (`klasse_b_uebernehmen` liest sie nicht). Fehlt einer, scheitert der Start.
 const SCHLUESSEL_UHR_PLAUSIBEL: StringName = &"uhr_plausibel_s"
 const SCHLUESSEL_NACHHOL_SICHERUNG: StringName = &"nachhol_sicherung_s"
+## Höchstwert je Bild auf `journal_frist_ms` und `platz_frist_ms` (ADR-0003 §6, Nachtrag 2026-12-22); mindestens 1.
+const SCHLUESSEL_FRIST_BILD_MAX: StringName = &"frist_bild_max_ms"
 
 
 ## Ergebnis des Lesens: [member block] ist der Block für den Kern, [member grund] leer bei Erfolg.
@@ -26,6 +28,8 @@ class Lesung extends RefCounted:
 	var uhr_plausibel_s: int = -1
 	## Wert von `nachhol_sicherung_s` in Sekunden; -1 nur bei einem Fehler (dann ist [member grund] gesetzt).
 	var nachhol_sicherung_s: int = -1
+	## Wert von `frist_bild_max_ms`; -1 nur bei einem Fehler (dann ist [member grund] gesetzt).
+	var frist_bild_max_ms: int = -1
 	## Grund des Scheiterns für den Entwickler; leer, wenn die Datei brauchbar ist.
 	var grund: String = ""
 
@@ -66,6 +70,11 @@ static func lesen(roh: String, messbau: bool) -> Lesung:
 			l.block.erase(String(name))
 	l.uhr_plausibel_s = _optional(l, SCHLUESSEL_UHR_PLAUSIBEL)
 	l.nachhol_sicherung_s = _optional(l, SCHLUESSEL_NACHHOL_SICHERUNG)
+	l.frist_bild_max_ms = _optional(l, SCHLUESSEL_FRIST_BILD_MAX)
+	if l.frist_bild_max_ms == 0:
+		l.frist_bild_max_ms = -1
+		if l.grund == "":
+			l.grund = "%s muss mindestens 1 sein" % SCHLUESSEL_FRIST_BILD_MAX
 	return l
 
 
@@ -88,12 +97,25 @@ static func prognose_bezug(roh: String) -> Dictionary:
 	return werte
 
 
-## Wendet die Setter an, die `klasse_b_uebernehmen` nicht ersetzt: `uhr_plausibel_s` und `nachhol_sicherung_s`. Die Setter wirken wie `klasse_b_uebernehmen` vor `laden_starten`.
+## Wendet die Setter an, die `klasse_b_uebernehmen` nicht ersetzt: `uhr_plausibel_s`, `nachhol_sicherung_s` und
+## `frist_bild_max_ms` (diesen auch an Spielstand und Gründung, [method frist_bild_max_anwenden]). Die Setter wirken wie `klasse_b_uebernehmen` vor `laden_starten`.
 static func setter_anwenden(kern: Kern, l: Lesung) -> void:
 	if l.uhr_plausibel_s >= 0:
 		kern.uhr_plausibel_setzen(l.uhr_plausibel_s)
 	if l.nachhol_sicherung_s >= 0:
 		kern.nachhol_sicherung_setzen(l.nachhol_sicherung_s)
+	if l.frist_bild_max_ms > 0:
+		kern.frist_bild_max_setzen(l.frist_bild_max_ms)
+
+
+## Gibt `frist_bild_max_ms` an [param spielstand] und [param gruendung] (beide zählen `platz_frist_ms`). [param gruendung]
+## darf `null` sein.
+static func frist_bild_max_anwenden(spielstand: Spielstand, gruendung: SpielstandGruendung, l: Lesung) -> void:
+	if l.frist_bild_max_ms <= 0:
+		return
+	spielstand.frist_bild_max_setzen(l.frist_bild_max_ms)
+	if gruendung != null:
+		gruendung.frist_bild_max_setzen(l.frist_bild_max_ms)
 
 
 # Liest einen Pflichtwert; -1 und Grund, wenn er fehlt oder keine gültige Ganzzahl ist. Kein stiller Standard.

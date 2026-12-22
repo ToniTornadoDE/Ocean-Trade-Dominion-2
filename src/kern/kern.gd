@@ -123,6 +123,8 @@ var _sichtbar_bekannt: bool = false
 # journal_frist_ms (Klasse B); -1, solange keine Klasse-B-Werte übernommen sind
 # (dann verdrahtet der Kern kein Journal).
 var _journal_frist_ms: int = -1
+# frist_bild_max_ms (Klasse B): höchstens so viele ms zählt ein Bild auf die Journal-Frist; -1 zählt voll.
+var _frist_bild_max_ms: int = -1
 var _journal_weg: JournalWeg
 # Die vom Kern selbst gebaute Frist; eine über journal_frist_anbinden gesetzte gehört dem Aufrufer.
 var _eigene_frist: JournalFrist
@@ -1097,6 +1099,15 @@ func nachholen_scheibe() -> int:
 	return gelaufen
 
 
+## Setzt [code]frist_bild_max_ms[/code] (Klasse B): So viele ms zählt eine Meldung der sichtbaren Zeit höchstens auf
+## `journal_frist_ms` (ADR-0003 §6, Nachtrag „Lange Bilder“). Gilt für die Frist, die der Kern selbst baut, auch nach
+## einem neuen Aufbau; `nachhol_sicherung_s` zählt weiter voll. Ohne Aufruf zählt jede Meldung voll.
+func frist_bild_max_setzen(ms: int) -> void:
+	_frist_bild_max_ms = ms
+	if _eigene_frist != null:
+		_eigene_frist.bild_max_setzen(ms)
+
+
 ## Setzt [code]nachhol_sicherung_s[/code] (Klasse B, Sekunden). VORLÄUFIG wie [method rueckstand_max_setzen].
 ## Der Kern hängt den Sicherungs-Haken selbst an das [Nachholen]; ohne Wert (0) sichert er nicht.
 func nachhol_sicherung_setzen(sekunden: int) -> void:
@@ -1486,6 +1497,7 @@ func _journal_verdrahten() -> void:
 			_fehler_port.zaehler(), _zustand, _uhr, _rueckstand_max_s, _journal_weg)
 	# Nach dem Dienst gebunden, damit das Kommando vor dem Nachlauf wirkt.
 	_eigene_frist = JournalFrist.new(_journal_frist_ms, _zustand, _journal_weg, _speicher, zeit_pruefen)
+	_eigene_frist.bild_max_setzen(_frist_bild_max_ms)
 	_journal_frist = _eigene_frist
 	_frist_weiterreichen(_eigene_frist)
 	if _sichtbar_bekannt:

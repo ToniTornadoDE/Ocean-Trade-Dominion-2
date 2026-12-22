@@ -22,13 +22,16 @@ func before_test() -> void:
 	_sz = _bauen(SzFabrik.KERN_REGELN)
 
 
-func _bauen(klasse_b_datei: String) -> SzFabrik.SzAufbau:
+# [param bild_max_ms] über 0 setzt den Höchstwert je Bild vor dem Start, also bevor der Kern seine Frist baut.
+func _bauen(klasse_b_datei: String, bild_max_ms: int = 0) -> SzFabrik.SzAufbau:
 	var aufbau: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	aufbau.kern = Kern.new(aufbau.uhr, aufbau.scheibe, aufbau.speicher, aufbau.regeln, null,
 			KernEinstellungen.new())
 	# Der Test reicht den Block der Datei als Text weiter; den Fristwert liest der Kern selbst.
 	var block: Dictionary = _json_block(klasse_b_datei)
 	assert_bool(aufbau.kern.klasse_b_uebernehmen(block)).is_true()
+	if bild_max_ms > 0:
+		aufbau.kern.frist_bild_max_setzen(bild_max_ms)
 	_kommandos = TestSystemKommandos.new(&"wirtschaft")
 	var vorgaben: Dictionary = {&"wirtschaft": _kommandos, &"schiffe": SeedSystem.new(&"schiffe")}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
@@ -109,6 +112,29 @@ func test_ac1_andere_klasse_b_datei_aendert_die_frist() -> void:
 	assert_bool(b.kern.zustandsmaschine().haengt()).is_true()
 	assert_str(_summe_von(b.kern)).is_equal(_summe_von(_bauen(SzFabrik.KERN_REGELN).kern))
 	assert_int(b.regeln.version()).is_equal(_sz.regeln.version())
+
+
+# GDD AC-73, ADR-0003 §6 Nachtrag „Lange Bilder“ (2026-12-22): Der Kern gibt den Höchstwert je Bild an seine Frist, ob er
+# vor oder nach ihrem Bau gesetzt wird. Bilder von 700 ms zählen mit 100 ms.
+func test_frist_bild_max_kuerzt_lange_bilder_vor_und_nach_dem_bau_der_frist() -> void:
+	var bild_max_ms: int = 100
+	var bilder: int = _frist_ms(SzFabrik.KERN_REGELN) / bild_max_ms
+	for vor_dem_bau: bool in [true, false]:
+		# Arrange
+		_sz = _bauen(SzFabrik.KERN_REGELN, bild_max_ms if vor_dem_bau else 0)
+		if not vor_dem_bau:
+			_kern.frist_bild_max_setzen(bild_max_ms)
+		_live()
+		_sz.speicher.modus_setzen(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.NIE_ANTWORTEN)
+		_kern.sichtbare_zeit_setzen(0)
+		assert_bool(_kern.kommando_dienst().kommando_senden(_spieler_kommando()).offen).is_true()
+
+		# Act / Assert
+		for i: int in range(1, bilder + 1):
+			_kern.sichtbare_zeit_setzen(i * 700)
+		assert_bool(_kern.zustandsmaschine().haengt()).is_false()
+		_kern.sichtbare_zeit_setzen((bilder + 1) * 700)
+		assert_bool(_kern.zustandsmaschine().haengt()).is_true()
 
 
 func _summe_von(kern: Kern) -> String:

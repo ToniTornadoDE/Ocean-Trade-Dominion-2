@@ -129,6 +129,60 @@ func test_ac1_fehlt_nachhol_sicherung_s_scheitert_der_start_mit_grund() -> void:
 	assert_str(e.fehler_grund).contains("nachhol_sicherung_s")
 
 
+# ADR-0003 §6, Nachtrag „Lange Bilder“ (2026-12-22): Der Höchstwert je Bild kommt aus der Datei und ist Pflicht.
+func test_frist_bild_max_der_datei_folgt_der_gdd() -> void:
+	var l: HostKlasseB.Lesung = HostKlasseB.lesen(HostKlasseB.laden(), false)
+	assert_int(l.frist_bild_max_ms).is_equal(100)
+
+
+func test_fehlt_frist_bild_max_ms_oder_ist_er_null_scheitert_der_start_mit_grund() -> void:
+	for aender: Callable in [func(b: Dictionary) -> void: b.erase("frist_bild_max_ms"),
+			func(b: Dictionary) -> void: b["frist_bild_max_ms"] = "0"]:
+		var e: Host.Ergebnis = _host().starten(_eingaben(_roh_mit(aender)))
+		assert_str(String(e.fehler)).is_equal(String(Host.FEHLER_KERN_KLASSE_B))
+		assert_str(e.fehler_grund).contains("frist_bild_max_ms")
+
+
+# Der Host gibt den Wert der Datei an Kern, Spielstand und Gründung. Ein anderer Wert als in der Datei zeigt, dass
+# keiner im Code steht. Platzfrist 5000 ms und 250 ms je Bild: Das 20. lange Bild läuft ab, das 19. nicht.
+func test_host_gibt_frist_bild_max_an_kern_spielstand_und_gruendung() -> void:
+	# Arrange
+	var stand: Spielstand = Spielstand.new()
+	var gruendung: HostGruendung = HostGruendung.new(stand, 5000)
+	var ein: Host.Eingaben = _eingaben(_roh_mit(func(b: Dictionary) -> void: b["frist_bild_max_ms"] = "250"))
+	ein.spielstand_fabrik = func() -> Spielstand: return stand
+	ein.gruendung = gruendung
+
+	# Act
+	var e: Host.Ergebnis = _host().starten(ein)
+
+	# Assert: Kern
+	assert_str(String(e.fehler)).is_empty()
+	assert_int(e.kern._frist_bild_max_ms).is_equal(250)
+	# Assert: Gründung und Spielstand, der Speicher antwortet nie
+	var adapter: FakeAdapter = FakeAdapter.new()
+	gruendung.binden(adapter, StFixture.uhr())
+	var ergebnisse: Array[StringName] = []
+	gruendung.welt_angelegt.connect(func(_id: int, r: StringName) -> void: ergebnisse.append(r))
+	adapter.plan_setzen(3, FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.schema_version = 1
+	assert_int(gruendung.welt_anlegen({"kern": StFixture.kern_abschnitt()}, kopf)).is_greater(0)
+	var adapter_2: FakeAdapter = FakeAdapter.new()
+	var s: PlatzSchreiber = stand.platz_schreiber_bauen(adapter_2, StFixture.uhr(), 5000, 1, -1, -1)
+	adapter_2.plan_setzen(s.naechste_auftrag_id(), FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
+	assert_int(s.schreiben({"x": PlatzFormat.Abschnitt.new(1, {"a": 1})}, PlatzKopf.new())).is_greater(0)
+	for i: int in range(1, 20):
+		gruendung.sichtbare_zeit_setzen(i * 900)
+		stand.sichtbare_zeit_setzen(i * 900)
+	assert_array(ergebnisse).is_empty()
+	assert_bool(s.nicht_gesichert()).is_false()
+	gruendung.sichtbare_zeit_setzen(20 * 900)
+	stand.sichtbare_zeit_setzen(20 * 900)
+	assert_array(ergebnisse).is_equal([&"gescheitert"])
+	assert_bool(s.nicht_gesichert()).is_true()
+
+
 func test_ac1_nachweis_vorlauf_der_datei_folgt_der_gdd() -> void:
 	var l: HostKlasseB.Lesung = HostKlasseB.lesen(HostKlasseB.laden(), false)
 	assert_str(String(l.block["nachweis_vorlauf_us"])).is_equal("2000000")

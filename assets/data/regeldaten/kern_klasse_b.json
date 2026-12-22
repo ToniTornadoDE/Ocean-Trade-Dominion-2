@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011) und die Werte, die Kern.klasse_b_uebernehmen verlangt (host/027). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. puffer_max und ereignisse_pro_tag sind die Platzhalter der GDD Simulationskern (Formel ereignis_puffer); ohne sie baut der Kern keinen Ereignisstrom und der Zeitraffer kann sich nicht anmelden. Werte vorlaeufig, aus der Test-Fixture tests/fixtures/simulationskern/kern_regeln.json uebernommen, nicht am Referenzgeraet gemessen.",
+	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011) und die Werte, die Kern.klasse_b_uebernehmen verlangt (host/027). frist_bild_max_ms ist der Hoechstwert je Bild auf journal_frist_ms und platz_frist_ms (ADR-0003 §6, Nachtrag 2026-12-22). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. puffer_max und ereignisse_pro_tag sind die Platzhalter der GDD Simulationskern (Formel ereignis_puffer); ohne sie baut der Kern keinen Ereignisstrom und der Zeitraffer kann sich nicht anmelden. Werte vorlaeufig, aus der Test-Fixture tests/fixtures/simulationskern/kern_regeln.json uebernommen, nicht am Referenzgeraet gemessen.",
 	"klasse_b": {
 		"messschwelle_us": "10000",
 		"c_max_us": "2000",
@@ -8,6 +8,7 @@
 		"uhr_plausibel_s": "8640000",
 		"nachhol_sicherung_s": "30",
 		"journal_frist_ms": "2000",
+		"frist_bild_max_ms": "100",
 		"besuch_pause_s": "300",
 		"fenster_min_s": "21600",
 		"fenster_max_s": "172800",

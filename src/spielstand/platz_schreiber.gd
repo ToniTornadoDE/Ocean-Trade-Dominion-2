@@ -9,7 +9,8 @@
 ##
 ## Die Frist zählt sichtbare Zeit (ADR-0003 §6, Nachtrag V7): der Host meldet je Iteration den
 ## Stand über [method sichtbare_zeit_setzen]; der Beginn des Schreibens merkt sich den
-## zuletzt gemeldeten Stand.
+## zuletzt gezählten Stand. Je Meldung zählen höchstens `frist_bild_max_ms`
+## ([method bild_max_setzen]), damit lange Bilder nicht als Ausfall des Speichers gelten.
 class_name PlatzSchreiber
 extends RefCounted
 
@@ -44,8 +45,12 @@ var _offenes_log_ende: int = -1
 var _offene_id: int = -1
 var _offener_platz: int = -1
 var _offene_nummer: int = 0
+# Zuletzt gemeldeter Stand des Hosts und der daraus gekürzt gezählte Stand der Frist.
+var _t_gemeldet_ms: int = 0
 var _t_sichtbar_ms: int = 0
 var _t_start_ms: int = 0
+# Höchstwert je Meldung in ms; unter 1 zählt jede Meldung voll.
+var _bild_max_ms: int = -1
 var _gescheitert: bool = false
 ## Der Kodierer eines Platzes in Scheiben (Story 041); null, wenn keiner läuft.
 var _kodierer: PlatzKodierer = null
@@ -72,10 +77,18 @@ func _init(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_ms: int, generati
 	_adapter.fertig.connect(_on_fertig)
 
 
+## Setzt `frist_bild_max_ms` (Klasse B; ADR-0003 §6, Nachtrag „Lange Bilder“): So viele ms zählt eine Meldung
+## höchstens auf die Frist. Ohne Aufruf oder mit einem Wert unter 1 zählt jede Meldung voll.
+func bild_max_setzen(ms: int) -> void:
+	_bild_max_ms = ms
+
+
 ## Der Host meldet den Stand seines Zählers sichtbarer Zeit (ms); er steigt nur bei
-## sichtbarem Tab.
+## sichtbarem Tab und läuft nur vorwärts.
 func sichtbare_zeit_setzen(ms: int) -> void:
-	_t_sichtbar_ms = ms
+	var zuwachs_ms: int = maxi(0, ms - _t_gemeldet_ms)
+	_t_gemeldet_ms = ms
+	_t_sichtbar_ms += mini(zuwachs_ms, _bild_max_ms) if _bild_max_ms > 0 else zuwachs_ms
 
 
 ## Die Sicherungsnummern der Plätze A und B, wie dieser Schreiber sie kennt (nach jedem bestätigten Platz

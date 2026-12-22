@@ -6,7 +6,8 @@
 ## hinauszählt (GDD Spielstand Regel 1); ohne ihn (leerer Speicher, Laden gescheitert, L10) sind sie
 ## [constant SicherungRegeln.UNGUELTIG].
 ## Sicherheit der Basisklasse: `SpielstandGruendung._init` liest mit null Adapter und null Uhr nur `spielstand.auftraege()`;
-## alle öffentlichen Methoden der Basis (`welt_anlegen`, `sichtbare_zeit_setzen`, `offen`) sind hier überschrieben,
+## alle öffentlichen Methoden der Basis (`welt_anlegen`, `sichtbare_zeit_setzen`,
+## `frist_bild_max_setzen`, `offen`) sind hier überschrieben,
 ## die übrigen Funktionen der Basis sind privat und ungerufen.
 class_name HostGruendung
 extends SpielstandGruendung
@@ -17,6 +18,7 @@ var _roh_uhr: UhrPort = null
 var _frist_ms: int
 var _echt: SpielstandGruendung = null
 var _zeit_ms: int = 0
+var _bild_max_ms: int = -1
 
 
 func _init(spielstand: Spielstand, platz_frist_ms: int) -> void:
@@ -42,6 +44,7 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	_echt = SpielstandGruendung.new(_spiel, _roh_adapter, _roh_uhr, _frist_ms, nummern[0], nummern[1],
 			_spiel.status() == SpeicherStatus.Wert.OHNE_SPEICHER)
 	_echt.welt_angelegt.connect(func(id: int, ergebnis: StringName) -> void: welt_angelegt.emit(id, ergebnis))
+	_echt.frist_bild_max_setzen(_bild_max_ms)
 	_echt.sichtbare_zeit_setzen(_zeit_ms)
 	return _echt.welt_anlegen(abschnitte, kopf)
 
@@ -51,6 +54,13 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 	_zeit_ms = ms
 	if _echt != null:
 		_echt.sichtbare_zeit_setzen(ms)
+
+
+## Merkt `frist_bild_max_ms` (Klasse B) und reicht ihn an die offene und jede spätere Gründung weiter.
+func frist_bild_max_setzen(ms: int) -> void:
+	_bild_max_ms = ms
+	if _echt != null:
+		_echt.frist_bild_max_setzen(ms)
 
 
 ## Ist eine Gründung offen?

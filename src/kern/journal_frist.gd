@@ -4,7 +4,9 @@
 ## Der Kern liest keine Uhr. Der Host meldet je Iteration den Stand seiner sichtbaren Zeit in
 ## Millisekunden über [method zeit_setzen] (in [Kern] als [code]sichtbare_zeit_setzen[/code]). Die Frist
 ## zählt nur Zeit, in der der Tab sichtbar ist: Zwischen [method sichtbarkeit_melden] mit false und dem
-## nächsten Wert nach dem Wiedersichtbarwerden vergeht keine Frist.
+## nächsten Wert nach dem Wiedersichtbarwerden vergeht keine Frist. Je Meldung zählen höchstens
+## [code]frist_bild_max_ms[/code] ([method bild_max_setzen]), damit lange Bilder nicht als Ausfall des Speichers
+## gelten: Der Browser stellt die Schritte einer Transaktion nur zwischen den Bildern zu.
 ##
 ## Gewartet wird auf zwei Arten von Schreiben: den Journal-Eintrag eines Spielerkommandos
 ## ([JournalWeg]) und einen kleinen Eintrag ([method klein_schreiben], etwa die Zielzeit eines Öffnens).
@@ -27,6 +29,8 @@ signal haengt_gemeldet
 signal klein_bestaetigt(schluessel: StringName)
 
 var _frist_ms: int
+# Höchstwert je Meldung in ms; unter 1 zählt jede Meldung voll.
+var _bild_max_ms: int = -1
 var _zustand: KernZustand
 var _weg: JournalWeg
 var _speicher: SpeicherPort
@@ -72,11 +76,18 @@ func haengt() -> bool:
 	return _zustand.haengt()
 
 
+## Setzt [code]frist_bild_max_ms[/code] (Klasse B; ADR-0003 §6, Nachtrag „Lange Bilder“): So viele ms zählt eine Meldung
+## höchstens. Ohne Aufruf oder mit einem Wert unter 1 zählt jede Meldung voll.
+func bild_max_setzen(ms: int) -> void:
+	_bild_max_ms = ms
+
+
 ## Sichtbare Zeit in ms, vom Host je Iteration gemeldet; sie läuft nur vorwärts. Verbraucht Frist, solange
-## ein Schreiben wartet und der Tab sichtbar ist; mehr als die Frist lässt den Kern nach Pausiert gehen.
+## ein Schreiben wartet und der Tab sichtbar ist, je Meldung höchstens den Wert aus [method bild_max_setzen]; mehr als die Frist lässt den Kern nach Pausiert gehen.
 func zeit_setzen(ms: int) -> void:
 	if _letzte_ms >= 0 and _sichtbar and not _neu_sichtbar and _wartend > 0:
-		_verbraucht_ms += maxi(0, ms - _letzte_ms)
+		var zuwachs_ms: int = maxi(0, ms - _letzte_ms)
+		_verbraucht_ms += mini(zuwachs_ms, _bild_max_ms) if _bild_max_ms > 0 else zuwachs_ms
 	_neu_sichtbar = false
 	_letzte_ms = ms
 	if _wartend > 0 and _verbraucht_ms > _frist_ms:

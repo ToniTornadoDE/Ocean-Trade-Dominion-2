@@ -36,6 +36,7 @@ var _abschnitte: Dictionary = {}
 var _werte: Dictionary = {}
 var _schreiber: PlatzSchreiber = null
 var _t_sichtbar_ms: int = 0
+var _frist_bild_max_ms: int = -1
 
 
 ## [param spielstand] hält die angemeldeten Quellen. [param adapter] ist der rohe Speicher,
@@ -66,6 +67,14 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 	if _schritt in [_Schritt.PLATZ_ERSTER, _Schritt.PLATZ_ZWEITER] and _schreiber.schreibt() \
 			and _schreiber.nicht_gesichert():
 		_ende(&"gescheitert")
+
+
+## Setzt `frist_bild_max_ms` (Klasse B): So viele ms zählt eine Meldung der sichtbaren Zeit höchstens auf
+## `platz_frist_ms` (ADR-0003 §6, Nachtrag „Lange Bilder“). Ohne Aufruf zählt jede Meldung voll.
+func frist_bild_max_setzen(ms: int) -> void:
+	_frist_bild_max_ms = ms
+	if _schreiber != null:
+		_schreiber.bild_max_setzen(ms)
 
 
 ## Ist eine Gründung offen?
@@ -127,6 +136,7 @@ func _on_fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray) -
 	_kopf.journal_basis = _generation
 	_schreiber = PlatzSchreiber.new(_adapter, _uhr, _platz_frist_ms, _generation,
 			_nummern[0], _nummern[1], 1, _zaehler)
+	_schreiber.bild_max_setzen(_frist_bild_max_ms)
 	_schreiber.sichtbare_zeit_setzen(_t_sichtbar_ms)
 	_schreiber.geschrieben.connect(_on_platz_geschrieben)
 	_schritt = _Schritt.PLATZ_ERSTER
