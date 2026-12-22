@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-22 — Nachtrag 2026-12-22, freigegeben vom Nutzer: Küstenlinien kommen als `assets/data/darstellung/kuesten.json` in den Export; die Karte liest sie über `Darstellung.kuesten()`. Betroffen: Abschnitt 1 (Dateitabelle, Nachtrag zu `kuesten.json`). Korrigiert den Nachtrag vom 2026-12-13, nach dem `kuesten.json` nur im Quellordner lag (Anlass: Karte story-016). Status bleibt Accepted.
+
 2026-12-19 — Nachtrag zu Abschnitt 5 und Implementation Guidelines: Klasse-B-Dateien werden je Gruppe angenommen oder abgelehnt, so wie der Lader es umsetzt; Invarianten nur innerhalb einer Gruppe oder gegen Klasse A. Status bleibt Accepted; Nachtrag und die Verweise auf ADR-0013/0014 in ADR-0004, ADR-0005 und ADR-0007 vom Nutzer freigegeben am 2026-12-19.
 
 2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) in Abschnitt 4, Abschnitt 5, Diagramm und Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben; die Ausnahmen und Erweiterungen stehen in den beiden neuen ADRs. Status bleibt Accepted.
@@ -107,7 +109,8 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 | `assets/data/regeldaten/regeldaten.json` | A | Regeldaten aller Systeme, ein Abschnitt je System: `welt`, `kern`, `liniennetz`, `fracht`, `schiffe`, `engpass`, `wirtschaft`, `ereignisse`, `ki`, `investitionen` und weitere | eine `regeldaten_version` für das Bündel; ein Abdruck je Abschnitt | ja, über den Zustand |
 | `assets/data/stellschrauben/vorgaben.json` | B | Vorgaben aller Klasse-B-Werte; vom Build gegen Klasse A geprüft | keine | nein |
 | `assets/data/stellschrauben/stellschrauben.json` | B | aktive Klasse-B-Werte; dieselben Schlüssel wie die Vorgaben | keine | nein |
-| `assets/data/darstellung/weltkarte.json` | Darstellung | Hafenlagen, Namensseite, Bögen, Küstenlinien | keine | nein |
+| `assets/data/darstellung/weltkarte.json` | Darstellung | Hafenlagen, Namensseite, Bögen | keine | nein |
+| `assets/data/darstellung/kuesten.json` | Darstellung | Küstenlinien (Umrisse der Landmassen); Nachtrag 2026-12-22 | keine | nein |
 | `assets/data/darstellung/hausfarben.json` | Darstellung | Hex-Wert je Hausfarben-Schlüssel nach der Art Bible (Reederei-Identität Regel 5) | keine | nein |
 | `assets/data/regeldaten/abdruecke.json` | Bauwerkzeug | Liste aus Version und Abdruck je Abschnitt für jede je gebaute Version | — | — |
 | `assets/data/regeldaten/kennungen.json` | Bauwerkzeug | alle je vergebenen Kennungen je Art (Weltdaten Regel 4) | — | — |
@@ -139,6 +142,13 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 - `kuesten.json`: `{"umrisse": [{"name": "<Landmasse>", "stuecke": [{"a": P, "k": P, "b": P}]}]}` mit `P = {"x": "<Ganzzahl als Text>", "y": "<Ganzzahl als Text>"}`. Jedes Stück ist ein Bézier-Bogen, das Ende eines Stücks ist der Anfang des nächsten. Eine leere Liste ist erlaubt. Ein Eintrag ohne Liste `stuecke` oder ein Punkt ohne ganzzahlige Texte bricht den Build ab; die Umrissprüfung selbst macht `Umriss.umriss_pruefen`.
 - `regeldaten_quelle.json`: `{"regeldaten_version": "<Ganzzahl als Text>", "welt": {...}, "<weiteres System>": {...}}`. Jeder Abschnitt außer der Version muss ein Objekt sein und wird mit Abdruck in den Mantel von `regeldaten.json` gebaut. Der Abschnitt `welt` führt `haefen` und `regionen` und `schiffsklassen` (je mit `id` und Namensschlüssel) und `distanzen` (`hafen_a` kleiner als `hafen_b`, `distanz` als Text); fehlt eine dieser Listen oder der Abschnitt, bricht der Build ab.
 - Entscheidung des Werkzeugs, die ADR-0004 offen ließ: Eine Version unter der höchsten in `abdruecke.json` gebauten ist ein Verstoß, sofern die Abdrücke nicht dem vorhandenen Stand entsprechen.
+
+(Nachtrag 2026-12-22, freigegeben vom Nutzer; Anlass Karte story-016) **`kuesten.json` im Export und `Darstellung.kuesten()`.** Ersetzt den Satz „nicht im Export“ des Nachtrags vom 2026-12-13 für `kuesten.json`; `regeldaten_quelle.json` bleibt nur im Quellordner.
+
+- Das Bauwerkzeug schreibt die geprüften Umrisse als `assets/data/darstellung/kuesten.json`, im selben atomaren Lauf wie die übrigen Ausgabedateien: Bei einem Verstoß schreibt es keine Datei. Das Format ist das der Quelldatei (oben). Die Datei ist Darstellung: keine Version, kein Abdruck, nicht in der Prüfsumme.
+- `Darstellung.aus_text(roh, welt, hausfarben_roh, kuesten_roh)` nimmt den Text der Datei als weiteren, optionalen Parameter. `Darstellung.kuesten()` liefert die Umrisse als Kopie, jeder Umriss mit Namen und Bézier-Stücken in Karten-dp. Die Karte liest Küste und Land nur über diese Funktion, nie aus der Datei selbst.
+- Fehlt die Datei, ist sie leer, kein JSON-Objekt oder ohne Liste `umrisse`, ist `kuesten()` leer, und ein Eintrag der Art `darstellung_fehlt`, Feld `kuesten`, kommt ins Protokoll der Stufe 6. Ein Umriss mit Feld-, Typ- oder Bereichsfehler entfällt allein, Art `darstellung_fehlerhaft`, Feld `kuesten`, Kennung gleich dem Namen. Nie blockierend: Die Karte zeichnet dann kein Land an dieser Stelle.
+- Ob ein Umriss geschlossen und überschneidungsfrei ist, prüft das Bauwerkzeug (`Umriss.umriss_pruefen`), nicht der Leser.
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 
