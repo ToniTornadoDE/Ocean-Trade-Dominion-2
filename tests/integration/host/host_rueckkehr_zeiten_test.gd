@@ -23,6 +23,8 @@ const _Z := ZeitrafferZustand.Zustand
 var _adapter: FakeAdapter = null
 var _uhr_s: int = UHR_START_S
 var _uhr_us: int = 0
+## `Date.getTimezoneOffset()` des nachgestellten Geräts in Minuten (westlich positiv).
+var _js_versatz_min: int = 0
 var _max_fps_vorher: int = 0
 var _groesse_vorher: Vector2i = Vector2i.ZERO
 
@@ -35,6 +37,7 @@ func before_test() -> void:
 	_adapter.ist_app = true
 	_uhr_s = UHR_START_S
 	_uhr_us = 0
+	_js_versatz_min = 0
 
 
 func after_test() -> void:
@@ -50,6 +53,7 @@ func _hauptszene() -> Host:
 			_uhr_us += 1000
 			return _uhr_us
 		e.scheibe_uhr = e.scheiben_zeit
+		e.versatz_quelle = func() -> int: return _js_versatz_min
 		e.sichtbar_uhr_ms = func() -> int: return 0
 		e.tag_quelle = func(name: StringName) -> bool: return name == Host.TAG_WEB
 		e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
@@ -121,6 +125,52 @@ func test_host_abwesenheit_zaehlt_ab_der_spielzeit_des_geladenen_stands() -> voi
 	assert_int(_maschine(host).abw_s).is_equal(ABWESEND_S)
 	var zeile: Label = host.start_ergebnis().zeitraffer_anschluss.halbblatt.get_node("Unterzeile")
 	assert_str(zeile.text).starts_with("20 min")
+
+
+# Zeitraffer-Story 019: Der Host gibt den Versatz des Geräts an Blatt, Logbuch und Kontor; der Kern bleibt bei Weltzeit.
+func test_host_zeigt_ortszeit_und_rechnet_in_weltzeit() -> void:
+	# Arrange
+	await _gruenden_und_schliessen()
+	_uhr_s += ABWESEND_S
+	_js_versatz_min = -60
+	# Act
+	var host: Host = await _bis_blatt()
+	# Assert: Stichtag um 06:00 Weltzeit, gezeigt als 07:00.
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	assert_str((a.halbblatt.find_child("Kopf", true, false) as Label).text).starts_with("Seit Di 06:5")
+	assert_str((a.halbblatt.find_child("Eintrag0", true, false).get_node("Zeit") as Label).text).is_equal("Di 07:00")
+	assert_int(host.start_ergebnis().kern.spielzeit_s()).is_equal(_uhr_s)
+	var ls: WirtschaftLesesicht = host.start_ergebnis().kern.lesesicht_port().snapshot().sicht(&"wirtschaft")
+	assert_int(posmod(ls.naechster_stichtag_s, 86400)).is_equal(18 * 3600)
+	var werte: Abrechnungsbogen.Werte = host.start_ergebnis().oberflaeche.oberflaeche.get(&"_bogen_werte")
+	assert_str(Kontor.inhalt(ls, 0, werte).stichtag).contains("19:00")
+	# Das Menü Spielstand nutzt dieselbe Ortszeit.
+	assert_object(host.start_ergebnis().oberflaeche.oberflaeche.ortszeit).is_same(host.start_ergebnis().ortszeit)
+	assert_object(a.ortszeit).is_same(host.start_ergebnis().ortszeit)
+
+
+func test_host_liest_den_versatz_bei_jedem_oeffnen_neu() -> void:
+	# Arrange
+	await _gruenden_und_schliessen()
+	_uhr_s += ABWESEND_S
+	var host: Host = await _bis_blatt()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	assert_str((a.halbblatt.find_child("Eintrag0", true, false).get_node("Zeit") as Label).text).is_equal("Di 06:00")
+	# Act: Umstellung, während das Spiel verborgen ist.
+	host.start_ergebnis().kern.sichtbarkeit_setzen(false)
+	await _bild()
+	_js_versatz_min = -120
+	_uhr_s += ABWESEND_S
+	host.start_ergebnis().kern.sichtbarkeit_setzen(true)
+	for _i: int in MAX_SCHRITTE:
+		await _bild()
+		if host.start_ergebnis().kern.zustand() == KernZustand.LIVE:
+			break
+	await _bild()
+	# Assert
+	assert_int(a.ortszeit.versatz_s).is_equal(7200)
+	# Die erste Zeile stammt von 05:50 Weltzeit.
+	assert_str((a.logbuch.find_child("Zeile0", true, false).find_child("Zeit", true, false) as Label).text).is_equal("07:50")
 
 
 func test_host_neuladen_im_selben_besuch_zeigt_das_blatt_nicht_erneut() -> void:

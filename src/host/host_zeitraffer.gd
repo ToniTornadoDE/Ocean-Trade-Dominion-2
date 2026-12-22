@@ -105,6 +105,8 @@ var _lauf_uhr: LaufUhr = null
 var _quelle: LogbuchQuelle = null
 var _kern: Kern = null
 var _lauf_beginnt: Callable = Callable()
+## Ortszeit aller gezeigten Zeiten ([method ortszeit_setzen]).
+var ortszeit: Ortszeit = Ortszeit.new()
 # Spielzeit des geladenen Stands (`t0_s` der Übernahme, Regel 18a); als Kasten, damit Callables kein `self` halten.
 var _t0_s: Array[int] = [0]
 # true, solange der Abschnitt `logbuch` geladen ist, `_t0_s` aber noch nicht aus dem fertig geladenen Kern stammt.
@@ -206,6 +208,12 @@ static func aus_roh(roh: Dictionary, besuch_pause_s: int, karte_werte_roh: Strin
 	elif a._satz == null:
 		a.fehler_pfad = PFAD_NACHWEIS_TEXTE
 	return a
+
+
+## Setzt die Ortszeit [param o] für Streifen, Halbblatt und Logbuch; jedes „Öffnen“ liest ihren Versatz neu.
+func ortszeit_setzen(o: Ortszeit) -> void:
+	ortszeit = o
+	_bild_werte.ortszeit = o
 
 
 ## Baut alle Teile und hängt Zeitraffer, Streifen, Halbblatt, Logbuch, Live-Region, Eingabe und Takt in dieser Reihenfolge
@@ -314,6 +322,8 @@ func vor_scheibe() -> void:
 		_teu_vor = -1
 	else:
 		_vor_s = _kern.spielzeit_s()
+		if status.oeffnen_seit != _oeffnen_gesehen:
+			ortszeit.auffrischen()
 		# Ein Snapshot kostet Bildzeit: nur beim „Öffnen“ einen eigenen, sonst gilt der des vorigen Bilds.
 		_teu_vor = abgeliefert_teu(_port.snapshot() if status.oeffnen_seit != _oeffnen_gesehen else _snapshot)
 	_oeffnen_gesehen = status.oeffnen_seit
@@ -511,7 +521,7 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
 	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
 	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
-			liste.nachweis_alle.size(), _abw_s, abgeliefert_seit(snapshot, _teu_t0)]
+			liste.nachweis_alle.size(), _abw_s, abgeliefert_seit(snapshot, _teu_t0), ortszeit.versatz_s]
 	# Ein Fenster wechselt von „wird gerechnet“ zu Karten, ohne dass sich die Zahl der Fenster ändert.
 	for f: NachweisLesesicht.FensterSicht in liste.nachweis_alle:
 		schluessel.append_array([f.beginn_s, f.zustand, f.ergebnisse_da, f.zeilen.size()])

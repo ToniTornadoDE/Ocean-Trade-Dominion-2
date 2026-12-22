@@ -120,6 +120,8 @@ class Eingaben extends RefCounted:
 	var speicher: SpeicherPort = null
 	## Zeitquelle der [HostUhr] in Sekunden (float); ungültig heißt Systemzeit.
 	var uhr_quelle: Callable = Callable()
+	## `Date.getTimezoneOffset()` in Minuten für die Ortszeit der Anzeige; ungültig heißt Quelle von [HostEingaenge].
+	var versatz_quelle: Callable = Callable()
 	## Zeitquelle der [HostScheiben] in Mikrosekunden; ungültig heißt Systemuhr.
 	var scheiben_zeit: Callable = Callable()
 	## `func(name: StringName) -> bool`; ungültig heißt `OS.has_feature`.
@@ -315,6 +317,8 @@ class Ergebnis extends RefCounted:
 	var lesesicht: BildLesesichtPort = null
 	## Anschluss des Zeitraffers ([HostZeitraffer]); `null` ohne [member Eingaben.systeme_starten].
 	var zeitraffer_anschluss: HostZeitraffer = null
+	## Ortszeit der Anzeige, dieselbe Instanz in Oberfläche und Zeitraffer; `null` vor dem Einhängen der Oberfläche.
+	var ortszeit: Ortszeit = null
 	## Speicher-Umgebung des Starts (für die [SpielstandLesesicht] der Oberfläche); `null` ohne Adapter.
 	var speicher_umgebung: SpeicherUmgebung = null
 	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
@@ -1487,7 +1491,16 @@ func _oberflaeche_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	a.marke_werte_setzen(KarteWerte.aus_text(eingaben.karte_werte_roh))
 	a.anhaengen(self, e.karte)
+	a.ortszeit_setzen(_ortszeit_von(e, eingaben))
 	e.oberflaeche = a
+
+
+# Die eine Ortszeit der Anzeige (zeitraffer/019), beim ersten Aufruf gebaut.
+func _ortszeit_von(e: Ergebnis, eingaben: Eingaben) -> Ortszeit:
+	if e.ortszeit == null:
+		var eingaenge: HostEingaenge = HostEingaenge.new(eingaben.versatz_quelle)
+		e.ortszeit = Ortszeit.new(func() -> int: return eingaenge.zeitzone_versatz_s())
+	return e.ortszeit
 
 
 # Prüft die Wertedateien des Zeitraffers und hängt ihn über der Oberfläche ein (unter Ladebildschirm und Gründungsblatt,
@@ -1501,6 +1514,7 @@ func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		_fehler_setzen(e, FEHLER_ZEITRAFFER)
 		return
 	var quelle: LogbuchQuelle = eingaben.logbuch_quelle as LogbuchQuelle
+	a.ortszeit_setzen(_ortszeit_von(e, eingaben))
 	a.lesesicht_setzen(lesesicht_der_darstellung(e))
 	a.fenster_quellen_setzen(e.fenster_max_s, HostOberflaeche.schluessel_als_text,
 			HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh))

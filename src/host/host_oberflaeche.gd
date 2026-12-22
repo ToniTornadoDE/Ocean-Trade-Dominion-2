@@ -159,6 +159,14 @@ func texte() -> Dictionary:
 	return _texte.duplicate()
 
 
+## Setzt die Ortszeit [param o] für den Stichtag in Kontor und Abrechnungsbogen und die Sicherungszeiten im Menü
+## Spielstand (zeitraffer/019); nach [method anhaengen] zu rufen.
+func ortszeit_setzen(o: Ortszeit) -> void:
+	_bogen_werte.ortszeit = o
+	if oberflaeche != null:
+		oberflaeche.ortszeit = o
+
+
 ## Hängt die Oberfläche als Kind von [param host] direkt über [param karte] ein (unter Ladebildschirm und
 ## Gründungsblatt, die später kommen). Ohne gültige Werte geschieht nichts.
 func anhaengen(host: Node, karte: Karte) -> void:

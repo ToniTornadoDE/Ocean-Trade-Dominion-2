@@ -226,13 +226,14 @@ var _bp_sheet: BrennpunktSheet = null
 var _investieren: InvestierenBlatt = null
 var _verweise_quelle: Callable = Callable()
 var _verweis_marke: KarteWerte = null
-# Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets; Abstand der Ortszeit zu UTC in Minuten.
+# Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets.
 var _spielstand: EoSpielstandSheets = null
 var _spielstand_sicht: SpielstandLesesicht = null
 var _spielstand_gesperrt: bool = false
 var _meldungen_werte: SpielstandMeldungenWerte = null
 var _spielstand_werte: SpielstandSheetsWerte = null
-var _zeitzone_min: int = int(Time.get_time_zone_from_system()["bias"])
+## Ortszeit der Sicherungszeiten; der Host setzt sie, ohne ihn gilt Weltzeit.
+var ortszeit: Ortszeit = Ortszeit.new()
 
 
 func _ready() -> void:
@@ -1382,7 +1383,7 @@ func _spielstand_inhalt(oben: Sheet) -> void:
 		return
 	var netz: String = _texte.call(BrennpunkteLesesicht.SPERRE_NICHT_LIVE) if stand.art == EoSpielstandSheets.VERGLEICH else ""
 	var k := EoSpielstandSheetKnoten.new(_spielstand, stand, _meldungen_werte, _spielstand_werte, _masse, _plattform,
-			_zeitzone_min, zurueck if _stapel.tiefe() >= 2 else Callable(),
+			ortszeit.versatz_s / 60, zurueck if _stapel.tiefe() >= 2 else Callable(),
 			func() -> bool: return _lesesicht == null or _lesesicht.kern_status().zustand == KernZustand.LIVE, netz)
 	k.tippflaechen_einrichten(spielstand_inhalt, func() -> bool: return not _sperre.alles_gesperrt())
 	_sheet.add_child(k)

@@ -398,7 +398,7 @@ func _zeichnen() -> void:
 	if stand == null:
 		return
 	_inhalt = EoSpielstandSheetKnoten.new(_sheets, stand, _werte.spielstand, _werte.sheets, _werte.masse, _plattform,
-			int(Time.get_time_zone_from_system()["bias"]), _export_schliessen, Callable(), "")
+			int(_versatz_s.call()) / 60, _export_schliessen, Callable(), "")
 	_inhalt.tippflaechen_einrichten(_ablauf.tippflaeche_inhalt, func() -> bool: return visible)
 	_flaeche.add_child(_inhalt)
 
