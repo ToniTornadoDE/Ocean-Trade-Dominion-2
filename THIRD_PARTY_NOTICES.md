@@ -39,3 +39,11 @@ include the Godot license and its third-party notices
   `tests/unit/identitaet/unicode_namen_referenz.json` (derived tables)
 - **License:** Unicode License v3, Copyright (c) 1991-2023 Unicode, Inc.
   https://www.unicode.org/license.txt
+
+## Playwright
+
+- **Source:** https://github.com/microsoft/playwright
+- **Used in:** `tools/web/tipplauf/` (development only; the package is not part of this
+  repository or of any build)
+- **License:** Apache-2.0, Copyright (c) Microsoft Corporation.
+  https://github.com/microsoft/playwright/blob/main/LICENSE
