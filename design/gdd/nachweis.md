@@ -333,7 +333,7 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 
 | Element | Form | Maß | Lage | Bedingung |
 | ---- | ---- | ---- | ---- | ---- |
-| Nachweislinie | durchgezogen, Knochenweiß `#ECE4D4` (10,51:1 auf Petrol-Grund) | 3 dp, unabhängig von der Stufe | auf der Prognose-Bahn, 3 dp neben der eigenen Route, gleiche Länge wie die Strichelung, mindestens 2 × längster Rumpf | Eingriff mit Bahn (Takt, Schiffszahl, neue Linie; Grundsatz als Bogen um den Hafen) und Ergebnis mit Stufe, auch Stufe 0 |
+| Nachweislinie | durchgezogen, Knochenweiß `#ECE4D4` (10,51:1 auf Petrol-Grund) | 3 dp, unabhängig von der Stufe | auf der Prognose-Bahn, 4 dp neben der eigenen Route, gleiche Länge wie die Strichelung, mindestens 2 × längster Rumpf | Eingriff mit Bahn (Takt, Schiffszahl, neue Linie; Grundsatz als Bogen um den Hafen) und Ergebnis mit Stufe, auch Stufe 0 |
 | V-Kerbe | offener V-Knick im Strich, kein Rand, keine Fläche | etwa 10 × 6 dp | in der Mitte der Bahn; der Knick zeigt immer von der Route weg, damit er sie nicht berührt. Die Knickrichtung trägt keine Bedeutung | wie Nachweislinie |
 | Mehrere Nachweise auf derselben Linie | eine Linie, je Nachweis eine Kerbe; Abstand zwischen zwei Kerben mindestens 16 dp, gemeinsam um die Bahnmitte zentriert | wie oben | eine Bahn je Route | zwei oder mehr ermittelte Eingriffe mit Bahn auf derselben Linie im selben Fenster (etwa Rücknahme, Edge Cases) |
 | „Nicht ermittelt“ | keine Linie, keine Kerbe; die Strichelung verschwindet | | | Regel 12 |
