@@ -1,12 +1,12 @@
 # Story 013: Textkarte der Führung
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,10 +25,10 @@ Die Textkarte trägt Titel, Zähler, Text und Knöpfe eines Schritts. Sie liegt 
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Lage (EI-UX-AC-5, GDD AC-6).** Auf 390 × 844, 375 × 667 und 375 × 568 endet die Karte bei 730 / 587 / 488 dp, ist B − 32 dp breit, und die Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp, also unter `daumen_oben`.
-- [ ] **AC-2 Inhalt (EI-UX-AC-8).** Titel, Zähler „n / N“ und Text stehen in Petrol auf Knochenweiß. „Überspringen“ steht links, „Weiter ›“ oder das Schlusswort rechts als Pille. Jeder Knopf ist mindestens 48 dp hoch.
-- [ ] **AC-3 Höhe.** Die Karte wächst mit den Zeilen nach oben (116 dp + Zeilen × 19,5 dp). Ab der siebten Zeile scrollt der Text, die Knöpfe bleiben stehen.
-- [ ] **AC-4 Kein Selbstlauf (EI-UX-AC-14).** Ohne Tipp steht ein Schritt nach 10 min unverändert.
+- [x] **AC-1 Lage (EI-UX-AC-5, GDD AC-6).** Auf 390 × 844, 375 × 667 und 375 × 568 endet die Karte bei 730 / 587 / 488 dp, ist B − 32 dp breit, und die Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp, also unter `daumen_oben`.
+- [x] **AC-2 Inhalt (EI-UX-AC-8).** Titel, Zähler „n / N“ und Text stehen in Petrol auf Knochenweiß. „Überspringen“ steht links, „Weiter ›“ oder das Schlusswort rechts als Pille. Jeder Knopf ist mindestens 48 dp hoch.
+- [x] **AC-3 Höhe.** Die Karte wächst mit den Zeilen nach oben (116 dp + Zeilen × 19,5 dp). Ab der siebten Zeile scrollt der Text, die Knöpfe bleiben stehen.
+- [x] **AC-4 Kein Selbstlauf (EI-UX-AC-14).** Ohne Tipp steht ein Schritt nach 10 min unverändert.
 
 ---
 
@@ -59,7 +59,7 @@ Die Textkarte trägt Titel, Zähler, Text und Knöpfe eines Schritts. Sie liegt 
 - `tests/unit/einstieg/textkarte_test.gd`
 - `production/qa/evidence/ei-schritt-1.png` bis `ei-schritt-6.png`, dazu ein Bild auf 320 × 568
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/unit/einstieg/textkarte_test.gd`, grün; Bilder `ei-schritt-1.png` bis `ei-schritt-6.png`, `ei-schritt-4-klein.png`, Protokoll `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 

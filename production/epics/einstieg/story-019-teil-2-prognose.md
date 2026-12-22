@@ -1,12 +1,12 @@
 # Story 019: Teil 2: Prognose-Schritt und Ende
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,9 +25,9 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Öffnen (GDD AC-11).** „Weiter ›“ öffnet das Sheet des Brennpunkts als Ebene 1 mit Fokus, und der Umriss umgibt die Prognose-Zeile der ersten nicht gesperrten Maßnahme.
+- [x] **AC-1 Öffnen (GDD AC-11).** „Weiter ›“ öffnet das Sheet des Brennpunkts als Ebene 1 mit Fokus, und der Umriss umgibt die Prognose-Zeile der ersten nicht gesperrten Maßnahme.
 - [ ] **AC-2 Lage (GDD AC-6, EI-UX-AC-11).** Die Textkarte deckt die Knopfzeile des Sheets und verdeckt die Prognose-Zeile auf keiner der drei Bildgrößen. Tipps auf die gedeckten Knöpfe erreichen das Sheet nicht.
-- [ ] **AC-3 Ende (GDD AC-11).** „Verstanden“ setzt `teil2_fertig`, das Sheet bleibt offen und bedienbar. „Überspringen“ in T2-1 setzt den Wert ebenso. Der Kern hat in Teil 2 kein Kommando erhalten.
+- [x] **AC-3 Ende (GDD AC-11).** „Verstanden“ setzt `teil2_fertig`, das Sheet bleibt offen und bedienbar. „Überspringen“ in T2-1 setzt den Wert ebenso. Der Kern hat in Teil 2 kein Kommando erhalten.
 
 ---
 
@@ -56,7 +56,16 @@
 - `tests/integration/host/host_teil2_prognose_test.gd` — must exist and pass
 - `production/qa/evidence/ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`
 
-**Status**: [ ] Not yet created
+**Status**: `tests/integration/host/host_teil2_test.gd` (Fälle `test_019_*`) und `tests/unit/einstieg/einstieg_teil2_test.gd`, grün; Bilder `ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`. AC-2 ist nur teilweise erfüllt, siehe unten.
+
+**Offen für AC-2**: Bietet das Sheet nur eine Maßnahme (Frachtberg in der jungen Welt, der übliche Fall), steht die Prognose-Zeile zu tief
+für eine Textkarte darunter. Die Karte steht dann über der Zeile und verdeckt den Namen der Maßnahme; die Knopfzeile bleibt sichtbar, ist aber
+gesperrt. Die Prognose-Zeile selbst ist auf allen drei Größen frei, und Tipps erreichen das Sheet nicht. Für die volle Erfüllung fehlt eines von beiden:
+
+- Die Entscheidungs-Oberfläche hält im Sheet während T2-2 unter der Prognose-Zeile Platz für die Textkarte frei (rund 170 dp bei 390 × 844).
+- Oder GDD Regel 5, GDD AC-6 und EI-UX-AC-11 erlauben die Karte über der Zeile, wenn darunter kein Platz ist (Entscheidung des Nutzers).
+
+Außerdem ragt das Sheet bei 320 × 568 links und rechts aus dem Bild; das behebt die Entscheidungs-Oberfläche.
 
 ---
 

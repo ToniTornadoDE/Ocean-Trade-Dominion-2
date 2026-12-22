@@ -1,12 +1,12 @@
 # Story 014: Teil 1 nach der Gründung im Spiel
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,10 +25,10 @@ Der Host verbindet Ablauf und Textkarte mit Karte und Entscheidungs-Oberfläche.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Beginn (GDD AC-4, AC-7).** Nach der Gründung mit bestätigten Plätzen und abgeglittenem Blatt steht Schritt 1 in der echten Hauptszene: in der App „1 / 5“, im Tab „1 / 6“. Vorher steht kein Schritt.
-- [ ] **AC-2 Element (GDD AC-5, EI-UX-AC-9, -10).** In den Schritten 1 bis 4 liegt die Abdeckung auf der Karte, der Ring umgibt das Element. In Schritt 5 und 6 steht die Karte ohne Ring, und ein geschlossener Umriss (2 dp, 4 dp Abstand) umgibt Pillenreihe beziehungsweise Band.
-- [ ] **AC-3 Sperre (GDD AC-5, EI-UX-AC-12, -19).** Echte Tipps auf Karte, Leiste und Band bewirken während eines Schritts nichts. Nach dem Ende wirken sie wieder. Eine Meldung, die währenddessen kommt und geht, hebt die Sperre nicht auf.
-- [ ] **AC-4 Ende (GDD AC-8).** Nach „Überspringen“ oder „Los geht’s“ sind Karte, Abdeckung und Umriss weg, und `teil1_fertig` ist true. Nach einem Neustart mit dem nächsten gesicherten Platz bleibt es true, und kein Schritt erscheint.
+- [x] **AC-1 Beginn (GDD AC-4, AC-7).** Nach der Gründung mit bestätigten Plätzen und abgeglittenem Blatt steht Schritt 1 in der echten Hauptszene: in der App „1 / 5“, im Tab „1 / 6“. Vorher steht kein Schritt.
+- [x] **AC-2 Element (GDD AC-5, EI-UX-AC-9, -10).** In den Schritten 1 bis 4 liegt die Abdeckung auf der Karte, der Ring umgibt das Element. In Schritt 5 und 6 steht die Karte ohne Ring, und ein geschlossener Umriss (2 dp, 4 dp Abstand) umgibt Pillenreihe beziehungsweise Band.
+- [x] **AC-3 Sperre (GDD AC-5, EI-UX-AC-12, -19).** Echte Tipps auf Karte, Leiste und Band bewirken während eines Schritts nichts. Nach dem Ende wirken sie wieder. Eine Meldung, die währenddessen kommt und geht, hebt die Sperre nicht auf.
+- [x] **AC-4 Ende (GDD AC-8).** Nach „Überspringen“ oder „Los geht’s“ sind Karte, Abdeckung und Umriss weg, und `teil1_fertig` ist true. Nach einem Neustart mit dem nächsten gesicherten Platz bleibt es true, und kein Schritt erscheint.
 
 ---
 
@@ -62,7 +62,7 @@ Der Host verbindet Ablauf und Textkarte mit Karte und Entscheidungs-Oberfläche.
 - `tests/integration/host/host_teil1_test.gd` — must exist and pass
 - Browserlauf mit Bildern in App und Tab, `production/qa/evidence/einstieg-014-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/integration/host/host_teil1_test.gd`, grün; Browserlauf in App und Tab: `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 

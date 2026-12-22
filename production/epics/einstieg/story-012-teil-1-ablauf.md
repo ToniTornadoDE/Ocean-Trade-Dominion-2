@@ -1,12 +1,12 @@
 # Story 012: Ablauf von Teil 1
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,10 +25,10 @@ Heute meldet der Einstieg nur, dass Teil 1 beginnt. Diese Story baut die Schritt
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Schrittfolge (GDD AC-7).** In der App laufen genau die Elemente Heimathafen, eigene Linie mit kleinster `quelle`, Rumpf des Startschiffs, Frachtpunkte des Heimathafens und Leiste. Bei `punkte` = 0 am Heimathafen nennt Schritt 4 stattdessen den Heimathafen, mit dem Ersatztext aus Regel 7 (GDD AC-17, Entscheidung des Nutzers 2026-12-22). Im Tab mit Speicher folgt das Hinweisband. Nur der letzte Schritt trägt „Los geht’s“, die anderen „Weiter ›“.
-- [ ] **AC-2 Texte (EI-UX-AC-6).** Mit „Nordlicht“, Hamburg–Rotterdam, 120 TEU je Punkt und 10 000 000 Roh-Kasse stehen Titel und Texte wörtlich wie in der UX-Spec. Warten 0 oder 100 TEU, trägt Schritt 4 den Ersatztext, ab 120 TEU den normalen.
-- [ ] **AC-3 Fehlendes Element (GDD AC-17, EI-UX-AC-7).** Fehlt beim Beginn das Rechteck der Linie, folgt auf Schritt 1 das Schiff, und die Anzeige zählt „1 / 4“ bis „4 / 4“. Fehlt es erst im Teil, wird der Schritt übersprungen; war es der letzte, endet der Teil wie mit dem Schlusswort.
-- [ ] **AC-4 Ende (GDD AC-8).** „Überspringen“ in jedem Schritt und „Los geht’s“ setzen `teil1_fertig` einmal auf true, beenden den Ruf an Karte und Oberfläche und bringen den Einstieg in den Zustand Bereit. Es folgt kein weiterer Schritt.
+- [x] **AC-1 Schrittfolge (GDD AC-7).** In der App laufen genau die Elemente Heimathafen, eigene Linie mit kleinster `quelle`, Rumpf des Startschiffs, Frachtpunkte des Heimathafens und Leiste. Bei `punkte` = 0 am Heimathafen nennt Schritt 4 stattdessen den Heimathafen, mit dem Ersatztext aus Regel 7 (GDD AC-17, Entscheidung des Nutzers 2026-12-22). Im Tab mit Speicher folgt das Hinweisband. Nur der letzte Schritt trägt „Los geht’s“, die anderen „Weiter ›“.
+- [x] **AC-2 Texte (EI-UX-AC-6).** Mit „Nordlicht“, Hamburg–Rotterdam, 120 TEU je Punkt und 10 000 000 Roh-Kasse stehen Titel und Texte wörtlich wie in der UX-Spec. Warten 0 oder 100 TEU, trägt Schritt 4 den Ersatztext, ab 120 TEU den normalen.
+- [x] **AC-3 Fehlendes Element (GDD AC-17, EI-UX-AC-7).** Fehlt beim Beginn das Rechteck der Linie, folgt auf Schritt 1 das Schiff, und die Anzeige zählt „1 / 4“ bis „4 / 4“. Fehlt es erst im Teil, wird der Schritt übersprungen; war es der letzte, endet der Teil wie mit dem Schlusswort.
+- [x] **AC-4 Ende (GDD AC-8).** „Überspringen“ in jedem Schritt und „Los geht’s“ setzen `teil1_fertig` einmal auf true, beenden den Ruf an Karte und Oberfläche und bringen den Einstieg in den Zustand Bereit. Es folgt kein weiterer Schritt.
 
 ---
 
@@ -61,7 +61,7 @@ Heute meldet der Einstieg nur, dass Teil 1 beginnt. Diese Story baut die Schritt
 **Required evidence**:
 - Logic: `tests/unit/einstieg/einstieg_teil1_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/unit/einstieg/einstieg_teil1_test.gd`, grün.
 
 ---
 

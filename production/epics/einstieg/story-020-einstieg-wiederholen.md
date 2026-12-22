@@ -1,12 +1,12 @@
 # Story 020: Einstieg wiederholen
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S (halber Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,9 +25,9 @@ Der Kontor-Eintrag „Einstieg wiederholen“ meldet `Oberflaeche.einstieg_wiede
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Neu beginnen (GDD AC-13).** Ein Tipp schließt den Stapel, und Teil 1 beginnt bei Schritt 1, aus der Nahsicht nach dem Ruf „Welt“.
-- [ ] **AC-2 Teil 2 (GDD AC-13).** Danach folgt Teil 2 genau dann, wenn ein passender Brennpunkt besteht, auch bei `teil2_fertig` true.
-- [ ] **AC-3 Werte.** `teil1_fertig` und `teil2_fertig` bleiben unverändert, auch nach „Überspringen“.
+- [x] **AC-1 Neu beginnen (GDD AC-13).** Ein Tipp schließt den Stapel, und Teil 1 beginnt bei Schritt 1, aus der Nahsicht nach dem Ruf „Welt“.
+- [x] **AC-2 Teil 2 (GDD AC-13).** Danach folgt Teil 2 genau dann, wenn ein passender Brennpunkt besteht, auch bei `teil2_fertig` true.
+- [x] **AC-3 Werte.** `teil1_fertig` und `teil2_fertig` bleiben unverändert, auch nach „Überspringen“.
 
 ---
 
@@ -55,7 +55,7 @@ Der Kontor-Eintrag „Einstieg wiederholen“ meldet `Oberflaeche.einstieg_wiede
 **Required evidence**:
 - `tests/integration/host/host_einstieg_wiederholen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/integration/host/host_teil2_test.gd` (Fall `test_020_*`) und `tests/unit/einstieg/einstieg_teil2_test.gd`, grün; Browserlauf bei 130 und 200 %: `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 

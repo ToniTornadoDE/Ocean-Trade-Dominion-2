@@ -1,12 +1,12 @@
 # Story 021: Gleichheit und Belege der Führung
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,7 +25,7 @@ Zum Schluss belegt das Epic, dass die Führung die Simulation nicht verändert u
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Gleiche Simulation (GDD AC-22).** Zwei Läufe derselben Welt über 48 Spielstunden, einer mit Teil 1, Teil 2 und Wiederholen, haben gleiche Prüfsumme und gleiches Kommando-Log.
+- [x] **AC-1 Gleiche Simulation (GDD AC-22).** Zwei Läufe derselben Welt über 48 Spielstunden, einer mit Teil 1, Teil 2 und Wiederholen, haben gleiche Prüfsumme und gleiches Kommando-Log.
 - [ ] **AC-2 Bilder (GDD AC-23, EI-UX-AC-21).** Alle dort genannten Bilder liegen in `production/qa/evidence/`, im Tab und in der App, und sind auf dem iPhone von Hand bestätigt.
 - [ ] **AC-3 Playtest (GDD AC-24).** Der Playtest mit fünf Personen ist durchgeführt und als Bericht abgelegt.
 
@@ -56,7 +56,7 @@ Zum Schluss belegt das Epic, dass die Führung die Simulation nicht verändert u
 - `tests/integration/einstieg/einstieg_gleichheit_test.gd` — must exist and pass
 - Bilder und Playtest-Bericht
 
-**Status**: [ ] Not yet created
+**Status**: AC-1: `tests/integration/host/host_fuehrung_gleichheit_test.gd`, grün. AC-2: Bilder aus Chrome liegen vor (`production/qa/evidence/einstieg-014-evidence.md`), die Bestätigung auf dem iPhone fehlt. AC-3: Playtest fehlt.
 
 ---
 

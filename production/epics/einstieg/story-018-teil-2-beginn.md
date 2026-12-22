@@ -1,12 +1,12 @@
 # Story 018: Teil 2: Beginn und erster Schritt
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,10 +25,10 @@ Die Startbedingung von Teil 2 ist gebaut (Story 009), aber der Host baut und fü
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Beginn (GDD AC-9, AC-10, AC-19).** Mit echten Quellen im Host beginnt Teil 2 zu den vier Prüfzeitpunkten aus Regel 9 mit dem ersten passenden Brennpunkt, nach einem Nachweis erst nach dem Schließen.
-- [ ] **AC-2 Text je Art (EI-UX-AC-22).** T2-1 zeigt je Art wörtlich den Text der UX-Tabelle „T2-1 je Art“.
-- [ ] **AC-3 Element (GDD AC-17).** Der Ring umgibt die Marke. Ohne Rechteck steht die Textkarte ohne Ring. Aus der Nahsicht ruft der Einstieg vorher „Welt“.
-- [ ] **AC-4 Brennpunkt verschwindet (GDD AC-18).** Fällt er vor „Weiter ›“ aus der Liste, endet der Schritt, und `teil2_fertig` bleibt false.
+- [x] **AC-1 Beginn (GDD AC-9, AC-10, AC-19).** Mit echten Quellen im Host beginnt Teil 2 zu den vier Prüfzeitpunkten aus Regel 9 mit dem ersten passenden Brennpunkt, nach einem Nachweis erst nach dem Schließen.
+- [x] **AC-2 Text je Art (EI-UX-AC-22).** T2-1 zeigt je Art wörtlich den Text der UX-Tabelle „T2-1 je Art“.
+- [x] **AC-3 Element (GDD AC-17).** Der Ring umgibt die Marke. Ohne Rechteck steht die Textkarte ohne Ring. Aus der Nahsicht ruft der Einstieg vorher „Welt“.
+- [x] **AC-4 Brennpunkt verschwindet (GDD AC-18).** Fällt er vor „Weiter ›“ aus der Liste, endet der Schritt, und `teil2_fertig` bleibt false.
 
 ---
 
@@ -58,7 +58,7 @@ Die Startbedingung von Teil 2 ist gebaut (Story 009), aber der Host baut und fü
 - `tests/integration/host/host_teil2_test.gd` — must exist and pass
 - `production/qa/evidence/ei-t2-1.png`
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/integration/host/host_teil2_test.gd` (Fälle `test_018_*`) und `tests/unit/einstieg/einstieg_teil2_test.gd`, grün; Bild `ei-t2-1.png`. Hinweis zu AC-3: Nur der Engpass hat eine Marke; beim Frachtberg umgibt der Ring den Hafen, bei den übrigen Arten die Linie.
 
 ---
 

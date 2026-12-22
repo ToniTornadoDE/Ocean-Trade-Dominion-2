@@ -1,12 +1,12 @@
 # Story 016: Teil 1 ohne Speicher
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S (halber Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; am selben Tag nach der Entscheidung des Nutzers auf Ready)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen; zuvor angelegt; am selben Tag nach der Entscheidung des Nutzers auf Ready)
 
 ## Context
 
@@ -25,9 +25,9 @@ Teil 1 läuft auch ohne Speicher (Entscheidung des Nutzers 2026-12-22, EI-UX-OQ-
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Beginn (EI-UX-AC-29).** Nach L10 und der Gründung beginnt Teil 1, sobald der Kern Live und das Blatt abgeglitten ist, ohne Platzbestätigung.
-- [ ] **AC-2 Fünf Schritte (EI-UX-AC-7, -18).** In App und Tab zählt die Anzeige bis „5 / 5“, Schritt 5 trägt „Los geht’s“, und das Band „Speichern nicht möglich“ wird nie hervorgehoben.
-- [ ] **AC-3 Ende.** Nach Teil 1 gilt wieder der Zustand „Ohne Speicher“; das Gründungsblatt bleibt bis zum Neuladen gesperrt.
+- [x] **AC-1 Beginn (EI-UX-AC-29).** Nach L10 und der Gründung beginnt Teil 1, sobald der Kern Live und das Blatt abgeglitten ist, ohne Platzbestätigung.
+- [x] **AC-2 Fünf Schritte (EI-UX-AC-7, -18).** In App und Tab zählt die Anzeige bis „5 / 5“, Schritt 5 trägt „Los geht’s“, und das Band „Speichern nicht möglich“ wird nie hervorgehoben.
+- [x] **AC-3 Ende.** Nach Teil 1 gilt wieder der Zustand „Ohne Speicher“; das Gründungsblatt bleibt bis zum Neuladen gesperrt.
 
 ---
 
@@ -55,7 +55,7 @@ Teil 1 läuft auch ohne Speicher (Entscheidung des Nutzers 2026-12-22, EI-UX-OQ-
 **Required evidence**:
 - `tests/integration/host/host_teil1_ohne_speicher_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/integration/host/host_teil1_test.gd` (Fall `test_016_*`) und `tests/unit/einstieg/einstieg_teil1_zustand_test.gd`, grün; Browserlauf: `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 

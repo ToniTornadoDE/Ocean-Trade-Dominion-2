@@ -1,12 +1,12 @@
 # Story 015: Teil 1 nach dem Laden und nach Unterbrechungen
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,10 +25,10 @@ Wer die App in Teil 1 schließt, bekommt ihn heute nie wieder: Nach dem Laden (L
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Nach dem Laden (GDD AC-15, EI-UX-AC-17).** Mit einem gültigen Stand und `teil1_fertig` false läuft nach langer Abwesenheit zuerst der Lauf und die Folge, danach beginnt Teil 1 bei Schritt 1.
-- [ ] **AC-2 Rückkehr (GDD AC-16).** Beginnt in Schritt 3 nach dem Verstecken ein Lauf, endet der Schritt, die Werte bleiben false, und beim nächsten Eintritt in Ruhe beginnt Schritt 1. Ohne Lauf steht Schritt 3 weiter.
-- [ ] **AC-3 Uhr und anderer Tab (GDD AC-20, EI-UX-AC-26).** Kommt in einem Schritt die Uhr-Rückfrage oder die Sperre „woanders geöffnet“, endet der Schritt. Nur Rückfrage oder Sperre steht, beide Werte sind unverändert.
-- [ ] **AC-4 Nachweis zuerst (GDD Regel 9).** Steht beim Beginn ein Nachweis in Bereit oder im Schließen, beginnt Teil 1 erst nach dem Schließen.
+- [x] **AC-1 Nach dem Laden (GDD AC-15, EI-UX-AC-17).** Mit einem gültigen Stand und `teil1_fertig` false läuft nach langer Abwesenheit zuerst der Lauf und die Folge, danach beginnt Teil 1 bei Schritt 1.
+- [x] **AC-2 Rückkehr (GDD AC-16).** Beginnt in Schritt 3 nach dem Verstecken ein Lauf, endet der Schritt, die Werte bleiben false, und beim nächsten Eintritt in Ruhe beginnt Schritt 1. Ohne Lauf steht Schritt 3 weiter.
+- [x] **AC-3 Uhr und anderer Tab (GDD AC-20, EI-UX-AC-26).** Kommt in einem Schritt die Uhr-Rückfrage oder die Sperre „woanders geöffnet“, endet der Schritt. Nur Rückfrage oder Sperre steht, beide Werte sind unverändert.
+- [x] **AC-4 Nachweis zuerst (GDD Regel 9).** Steht beim Beginn ein Nachweis in Bereit oder im Schließen, beginnt Teil 1 erst nach dem Schließen.
 
 ---
 
@@ -56,7 +56,7 @@ Wer die App in Teil 1 schließt, bekommt ihn heute nie wieder: Nach dem Laden (L
 **Required evidence**:
 - `tests/integration/host/host_teil1_unterbrechung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/integration/host/host_teil1_test.gd` (Fälle `test_015_*`) und `tests/unit/einstieg/einstieg_teil1_zustand_test.gd`, grün; Neuladen im Browser: `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 

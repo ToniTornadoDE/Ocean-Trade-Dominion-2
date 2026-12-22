@@ -1,12 +1,12 @@
 # Story 017: Bewegung, Querformat und Textgröße der Führung
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (umgesetzt, Belege eingetragen)
 
 ## Context
 
@@ -25,9 +25,9 @@ Die Führung blendet ein und wechselt mit kurzer Bewegung, hält das Querformat 
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Bewegung (EI-UX-AC-13, -15).** Karte und Ring folgen den Zeiten der UX-Spec, die Antwort beginnt im nächsten Bild. Mit „Bewegung reduzieren“ zeigt schon das erste Bild den Endzustand.
-- [ ] **AC-2 Querformat (GDD AC-21).** Quer deckt der Hinweis der Oberfläche alles, auch die Textkarte. Hoch steht wieder derselbe Schritt.
-- [ ] **AC-3 Textgröße (GDD AC-25, EI-UX-AC-16).** In den geprüften Stufen aus GDD AC-25 ist kein Bedientext abgeschnitten, die Knöpfe bleiben an ihrem Ort, langer Text scrollt.
+- [x] **AC-1 Bewegung (EI-UX-AC-13, -15).** Karte und Ring folgen den Zeiten der UX-Spec, die Antwort beginnt im nächsten Bild. Mit „Bewegung reduzieren“ zeigt schon das erste Bild den Endzustand.
+- [x] **AC-2 Querformat (GDD AC-21).** Quer deckt der Hinweis der Oberfläche alles, auch die Textkarte. Hoch steht wieder derselbe Schritt.
+- [x] **AC-3 Textgröße (GDD AC-25, EI-UX-AC-16).** In den geprüften Stufen aus GDD AC-25 ist kein Bedientext abgeschnitten, die Knöpfe bleiben an ihrem Ort, langer Text scrollt.
 
 ---
 
@@ -56,7 +56,7 @@ Die Führung blendet ein und wechselt mit kurzer Bewegung, hält das Querformat 
 - `tests/unit/einstieg/textkarte_bewegung_test.gd`
 - `production/qa/evidence/ei-klein-130.png` und die Bilder aus GDD AC-25
 
-**Status**: [ ] Not yet created
+**Status**: belegt. `tests/unit/einstieg/textkarte_bewegung_test.gd` und `tests/integration/host/host_teil1_test.gd` (Fälle `test_017_*`), grün; Bilder `ei-klein-130.png`, `ei-gross-200.png`, `ei-klein-200.png`; Befunde 3 und 4 in `production/qa/evidence/einstieg-014-evidence.md`.
 
 ---
 
