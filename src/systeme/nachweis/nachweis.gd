@@ -515,6 +515,29 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	return auftraege
 
 
+## Wahr, wenn die Maßnahme [param kommando] einen eigenen Nachweis hat (Prognose Story 023; GDD Regel 2, Prognose Regel 12): Es gibt
+## ihren Eintrag mit Platz, oder sie bekäme als nächster Eingriff des laufenden Fensters einen. Der Kern meldet die Annahme
+## zuerst der Prognose und dann dem Nachweis, darum fragt die Prognose vor dem Eintrag. Zählt mit demselben Planer wie
+## [method kommando_angenommen]; reine Abfrage, sie ändert weder Plan noch Einträge. Ein Kommando ohne Eingriffs-ID, der KI
+## oder ohne Wirkung (Platzhalter, verworfen) hat keinen.
+func hat_eigenen_nachweis(kommando: Kommando) -> bool:
+	if kommando == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER or kommando.eingriff_id == Kennungen.KEIN_EINGRIFF \
+			or kommando.platzhalter or kommando.verworfen:
+		return false
+	var eintrag: NachweisEintrag = eintrag_finden(kommando.eingriff_id)
+	if eintrag != null:
+		return eintrag.platz
+	var ids: Array[int] = []
+	var arten: Array[StringName] = []
+	var plan: FensterPlan = _plaene.get(_t_z_aktuell, null)
+	if plan != null:
+		ids = plan.ids.duplicate()
+		arten = plan.arten.duplicate()
+	ids.append(kommando.eingriff_id)
+	arten.append(kommando.art)
+	return _aktueller_planer().plaene(ids, arten).has(kommando.eingriff_id)
+
+
 ## Der Kern meldet den ersten gezählten Versuch eines Kontrollverlaufs (ADR-0015 Lücke 2a): Das Fenster [param t_z] rückt mit allen
 ## Einträgen auf Wird gerechnet vor, aber erst ab Wartet (vorher, vor dem gesicherten Hauptwert, rückt der Zustand nicht vor).
 ## `gestartet` (Story 022, wird mit den Fensterdaten gesichert) setzt jeder Aufruf für ein bekanntes Fenster, auch vor Wartet.

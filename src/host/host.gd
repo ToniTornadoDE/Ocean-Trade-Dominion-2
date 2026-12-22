@@ -665,12 +665,24 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_sichten_anmelden(e)
 	if eingaben.systeme_starten:
 		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode, e.darstellung.hausfarben()), e.befund.regeln.welt, eingaben.fehler_senke)
+		_prognose_nachweis_binden(e, eingaben.nachweis)
 		_ki_port_binden(e)
 	_takt_bauen(e, eingaben, host_werte)
 	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
 	e.sichtbarkeit.anmelden(tag.call(TAG_WEB))
 	return e
+
+
+# Prognose Story 023: Die Prognose fragt den Nachweis bei jeder Annahme, ob die Maßnahme einen eigenen Nachweis hat (GDD
+# prognose.md Regel 12), und legt die Kommandoart mit der Nummer der Regeldaten ab (Regel 13). Ohne diese Bindung rechnet
+# nach dem Bestätigen kein Abschluss weiter. Erst nach dem Start der Systeme, vorher gibt es keine Prognose. Das
+# Methoden-Callable hält nur die Objekt-ID des Nachweises (kein Zyklus). Ein anderer NachweisPort oder keiner bindet nichts.
+func _prognose_nachweis_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
+	var echt: Nachweis = nachweis as Nachweis
+	if echt == null or e.kern == null or not e.kern.prognose is Prognose:
+		return
+	(e.kern.prognose as Prognose).nachweis_verdrahten(echt.hat_eigenen_nachweis, e.befund.regeln.kommandoart_nummern())
 
 
 # KI Story 006: Die KI-Reederei sendet im Hauptverlauf über den Kommando-Port des Kerns (ADR-0005 §7). Der Kern baut

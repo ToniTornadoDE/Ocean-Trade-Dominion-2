@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/prognose.md
 > **Architecture Module**: `src/systeme/prognose/` (Feature-Fachsystem Prognose)
 > **Status**: Ready
-> **Stories**: 22 stories (21 Complete, 1 Ready; Stand 2026-12-20), angelegt 2026-12-19 mit `/create-stories` (Review lean, Manifest 2026-12-16); 022 am 2026-12-20 aus dem Befund zu simulationskern/068 AC-2
+> **Stories**: 23 stories (21 Complete, 1 In Progress, 1 Ready; Stand 2026-12-22), angelegt 2026-12-19 mit `/create-stories` (Review lean, Manifest 2026-12-16); 022 am 2026-12-20 aus dem Befund zu simulationskern/068 AC-2
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -83,6 +83,7 @@ Keine.
 | 020 | Messwert im echten Fork | Integration | Complete | ADR-0005, ADR-0006 |
 | 021 | Messung an Prüfpunkt A | Integration | Ready | ADR-0003, ADR-0008, ADR-0006 |
 | 022 | Die Forks eines Laufs werden nach `lauf_verwerfen` und nach dem Abschluss frei | Integration | Complete | ADR-0006, ADR-0005 |
+| 023 | Der Host verdrahtet die Prognose mit dem Nachweis | Integration | In Progress | ADR-0006, ADR-0005 |
 
 Nicht in diesem Epic: GDD AC-42 und AC-43 (UI, Prognose-Zeile) gehören zum Presentation-Epic der Entscheidungs-Oberfläche, AC-44 und der Darstellungsteil von AC-45 (Visual) zum Presentation-Epic Karte und Netzdarstellung; beide Epics sind noch nicht angelegt. Der offene Teil von einstieg/006 AC-1 (Fork-Verdrahtung über `HostBrennpunkte.fuer_fork`) liegt in Story 001.
 

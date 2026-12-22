@@ -173,9 +173,8 @@ func einstellungen_setzen(einstellungen: PrognoseEinstellungen) -> void:
 
 
 ## Verdrahtet den Nachweis (Story 013): [param eigener_nachweis] (`func(kommando: Kommando) -> bool`) sagt zur Annahme, ob die
-## Maßnahme einen eigenen Nachweis hat (Brennpunkte und Maßnahmen; bis zum Nachweis-Epic liefert der Host oder der Test die
-## Antwort), [param art_nummern] bildet die Kommandoart auf ihre Nummer in der Ablage ab (Klasse-A-Tabelle). Ohne Aufruf
-## gilt „kein eigener Nachweis“, also kein Abschluss.
+## Maßnahme einen eigenen Nachweis hat (der Host bindet die Abfrage des Nachweises, Story 023), [param art_nummern] bildet die
+## Kommandoart auf ihre Nummer in der Ablage ab (Klasse-A-Tabelle). Ohne Aufruf gilt „kein eigener Nachweis“, also kein Abschluss.
 func nachweis_verdrahten(eigener_nachweis: Callable, art_nummern: Dictionary = {}) -> void:
 	_nachweis_quelle = eigener_nachweis
 	_art_nummern = art_nummern.duplicate()
