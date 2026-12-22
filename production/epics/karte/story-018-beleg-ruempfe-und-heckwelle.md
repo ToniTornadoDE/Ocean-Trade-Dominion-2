@@ -33,7 +33,7 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 *Übertragen aus `design/gdd/schiffe-und-reisen.md`, Wortlaut unverändert:*
 
 - [x] **Schiffe AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
-- [ ] **Schiffe AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
+- [x] **Schiffe AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
 - [x] **Schiffe AC-51** (Visual) **GIVEN** live eigene Rümpfe in Fährt, in Überführung und `ausscheidend` in Fahrt, dazu stehende und fremde fahrende Rümpfe, **WHEN** der Screenshot `sr-heckwelle.png` entsteht, **THEN** tragen die drei eigenen fahrenden Rümpfe je 3 Marken im Abstand von 8 dp, auf der Route Striche von 2 × 4 dp in Petrol, auf der Überführung Punkte von 2 dp in Knochen-Zwei. Stehende und fremde Rümpfe tragen keine.
 - [x] **Schiffe AC-52** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`sr-heckwelle-reduziert.png`) und im Zeitraffer (`sr-heckwelle-zeitraffer.png`) aufgenommen wird, **THEN** ist in beiden Bildern keine Marke zu sehen, die Rümpfe bleiben sichtbar.
 
@@ -85,8 +85,16 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Auftrag B)**: AC-50 im Karten-Anteil erfüllt. Neu `EbeneStehend`
+(`src/anzeige/karte/ebene_stehend.gd`): Kai, Kette, Abfahrtsreihe, Reede und Ziffern je Dichte-Stufe aus der Platzwahl;
+`EbeneRumpf.Rumpf` trägt `zustand`, `von`, `nach`, `hin_ab`, `EbeneRumpf.element` ist öffentlich;
+`PlatzwahlHafen.korridor_normale` (eine Quelle der Korridorseite) und `Eingabe.eigene_hin`; Test-Seam
+`KarteSeams.stufe_erzwungen`. Tests `tests/unit/karte/karte_stehende_ruempfe_test.gd` (5). Belege `sr-dichte-1.png` bis
+`sr-dichte-3.png` mit Lupen in `karte-018/`. Offen bleiben Sign-off, Muster fremder Rümpfe und Übergänge.
+
 **Stand**: 2026-12-22
-**Verdict**: BLOCKED (bleibt In Progress). ACs 3/4: AC-49, AC-51, AC-52 erfüllt; AC-50 offen.
+**Verdict**: BLOCKED (bleibt In Progress, nur Sign-off `art-director` offen). ACs 4/4 im Karten-Anteil: AC-49, AC-50,
+AC-51, AC-52 belegt.
 - Befund aus Story 016 behoben: Eigene Rümpfe sind Knochenweiß (`knochen_1`), fremde Fremd 1; kein Rumpf trägt Hausfarbe.
   `EbeneRumpf.bauen` nimmt keine Hausfarbe mehr.
 - Form je Zustand: eigene in Überführung, Unzugeteilt oder `ausscheidend` als Umriss (Kontur `rumpf_kontur` 1,5 dp

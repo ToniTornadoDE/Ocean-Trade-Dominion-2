@@ -46,6 +46,9 @@ class Eingabe extends RefCounted:
 	var rand: Rect2 = Rect2()
 	## Richtungen der eigenen Routen ab dem Hafen.
 	var eigene_routen: PackedVector2Array = PackedVector2Array()
+	## Je eigener Route: läuft sie ab dem Hafen in Hin-Richtung (Seite des Korridors, [method korridor_normale]); fehlt der
+	## Eintrag, gilt `false` (Story 018).
+	var eigene_hin: Array[bool] = []
 	## Richtungen der fremden Routen ab dem Hafen.
 	var fremde_routen: PackedVector2Array = PackedVector2Array()
 	## Fremde Routen in der Nähe als Polylinien (für den Korridor, Formel `dichte_stufe`).
@@ -98,6 +101,15 @@ class Ergebnis extends RefCounted:
 	var stufe: int = 1
 	## Ringstapel überlappen mit einem Nachbarn: ein Ring und die Ziffer (gesetzt von [Platzwahl]).
 	var ring_einzeln: bool = false
+
+
+## Normale der Seite, auf der Korridor und Abfahrtsreihe neben der Route [param d] (Richtung ab dem Hafen) liegen: gegenüber
+## den Stundenmarken, die rechts in Hin-Richtung stehen ([method EbeneHafen.stundenmarken]). [param hin] `true`, wenn die
+## Route ab dem Hafen in Hin-Richtung läuft: dann links von [param d], sonst rechts (Story 018; eine Quelle für Platzwahl und
+## Zeichnung).
+static func korridor_normale(d: Vector2, hin: bool) -> Vector2:
+	var n: Vector2 = d.normalized().orthogonal()
+	return n if hin else -n
 
 
 ## Sektor der Richtung [param richtung] (0 rechts, im Uhrzeigersinn bei nach unten zeigendem Bild-y).
@@ -241,25 +253,30 @@ static func dichte_stufe(e: Eingabe, w: KarteWerte, marke: Rect2, reede_platz: b
 
 static func _stufe(e: Eingabe, w: KarteWerte, marke: Rect2, reede_platz: bool, puffer: float) -> int:
 	var reihe_kurz: bool = false
-	for r: Vector2 in e.eigene_routen:
-		if _korridor_frei(e, w, r, RUMPF_L_MAX + w.zeile_h, marke, puffer, true):
+	for i: int in e.eigene_routen.size():
+		var r: Vector2 = e.eigene_routen[i]
+		if _korridor_frei(e, w, r, RUMPF_L_MAX + w.zeile_h, marke, puffer, true, _hin(e, i)):
 			reihe_kurz = true
 			break
 	if not reihe_kurz and not reede_platz:
 		return 3
-	for r: Vector2 in e.eigene_routen:
-		if not _korridor_frei(e, w, r, KORRIDOR_L, marke, puffer, false):
+	for i: int in e.eigene_routen.size():
+		if not _korridor_frei(e, w, e.eigene_routen[i], KORRIDOR_L, marke, puffer, false, _hin(e, i)):
 			return 2
 	return 1
+
+
+static func _hin(e: Eingabe, i: int) -> bool:
+	return i < e.eigene_hin.size() and e.eigene_hin[i]
 
 
 # Korridor der Abfahrtsreihe an der eigenen Route [param r]: ab `korridor_start`, Länge [param laenge], Mittelachse
 # `korridor_achse` neben der Route. Frei, wenn keine fremde Route, keine Marke und kein Bahnenband einer anderen eigenen
 # Route näher als halbe Korridorbreite plus [param puffer] liegt; [param mit_rand] prüft auch den Bildrand.
 static func _korridor_frei(e: Eingabe, w: KarteWerte, r: Vector2, laenge: float, marke: Rect2, puffer: float,
-		mit_rand: bool) -> bool:
+		mit_rand: bool, hin: bool = false) -> bool:
 	var d: Vector2 = r.normalized()
-	var n: Vector2 = Vector2(-d.y, d.x)
+	var n: Vector2 = korridor_normale(d, hin)
 	var a: Vector2 = e.ort + d * w.korridor_start + n * w.korridor_achse
 	var b: Vector2 = a + d * laenge
 	var halb: float = w.korridor_b * 0.5 + puffer

@@ -1689,7 +1689,18 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_bahnen_zeichen(b))
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
-	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot),
+	var alle: Array[EbeneRumpf.Rumpf] = _ruempfe_lesen(b.snapshot)
+	var fahrende: Array[EbeneRumpf.Rumpf] = []
+	var stehende: Dictionary[int, Array] = {}
+	for r: EbeneRumpf.Rumpf in alle:
+		if r.faehrt:
+			fahrende.append(r)
+		else:
+			if not stehende.has(r.hafen):
+				stehende[r.hafen] = []
+			stehende[r.hafen].append(r)
+	elemente.append_array(_stehende_zeichen(b, stehende, routen))
+	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(fahrende,
 			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, _werte, bogen, lage,
 			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
@@ -1697,6 +1708,47 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_namen(b))
 	elemente.append_array(_engpass_marken(b))
 	return elemente
+
+
+# Stehende Rümpfe je Hafen (Ebene 7) samt Ziffern (Ebene 11) nach Dichte-Stufe und Reede-Sektor der Platzwahl (Story 018,
+# Schiffe AC-50); ohne Platzwahl Stufe 1 und Reede in der größten Lücke. Der Seam `stufe_erzwungen` setzt die Stufe.
+func _stehende_zeichen(b: KarteBild, stehende: Dictionary[int, Array], routen: Array[EbeneLinien.Route]) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var w: KarteWeltdaten = _weltdaten
+	var orte: Dictionary[int, Vector2] = {}
+	for h: int in w.haefen:
+		var lage: Variant = w.hafen_lage(h)
+		if lage is Vector2:
+			orte[h] = b.transform.nach_bild(lage as Vector2)
+	var hs: Array[int] = stehende.keys()
+	hs.sort()
+	for h: int in hs:
+		if not orte.has(h):
+			continue
+		var richtungen: PackedVector2Array = PackedVector2Array()
+		for r: EbeneLinien.Route in routen:
+			for k: int in r.haefen.size():
+				if r.haefen[k] != h:
+					continue
+				for nb: int in [k - 1, k + 1]:
+					if nb >= 0 and nb < r.haefen.size() and orte.has(r.haefen[nb]):
+						richtungen.append(_richtung_ab(b, h, r.haefen[nb], orte))
+		var stufe: int = 1
+		var reede: int = -1
+		if _platzwahl != null and _platzwahl.ergebnisse.has(h):
+			stufe = _platzwahl.ergebnisse[h].stufe
+			reede = _platzwahl.ergebnisse[h].reede_sektor
+		if _seams != null and _seams.stufe_erzwungen > 0:
+			stufe = _seams.stufe_erzwungen
+		var zu: Callable = func(nachbar: int) -> Vector2:
+			return _richtung_ab(b, h, nachbar, orte) if orte.has(nachbar) and nachbar != h else Vector2.ZERO
+		var liste: Array[EbeneRumpf.Rumpf] = []
+		liste.assign(stehende[h])
+		var erg: EbeneStehend.Ergebnis = EbeneStehend.bauen(h, orte[h], stufe, reede, liste, w.spieler, zu,
+				PlatzwahlHafen.groesste_luecke(richtungen), _werte)
+		aus.append_array(erg.ruempfe)
+		aus.append_array(erg.ziffern)
+	return aus
 
 
 # Taktringe, Ring plus Ziffer und Stundenmarken (Ebenen 5 und 11; Story 017): Ringe nur an Wendehäfen eigener Linien, so
@@ -1919,6 +1971,7 @@ func _ruempfe_lesen(snapshot: Snapshot) -> Array[EbeneRumpf.Rumpf]:
 	var schiffe: SchiffeLesesicht = _sicht(snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
 	if schiffe == null:
 		return aus
+	var netz: LiniennetzLesesicht = _sicht(snapshot, SICHT_LINIENNETZ) as LiniennetzLesesicht
 	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
 		var r: EbeneRumpf.Rumpf = EbeneRumpf.Rumpf.new()
 		r.quelle = s.quelle
@@ -1933,8 +1986,39 @@ func _ruempfe_lesen(snapshot: Snapshot) -> Array[EbeneRumpf.Rumpf]:
 		r.ueberfuehrung = s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG
 		r.unzugeteilt = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT
 		r.ausscheidend = s.ausscheidend
+		r.zustand = s.zustand
+		if not r.faehrt:
+			_nachbarn_setzen(r, s, netz)
 		aus.append(r)
 	return aus
+
+
+# Nachbarhäfen eines stehenden Rumpfs aus Linie und Richtung (Story 018): angekommen aus dem Hafen vor ihm in Fahrtrichtung,
+# abgehend zum Hafen danach; am Ende der Folge der einzige Nachbar.
+func _nachbarn_setzen(r: EbeneRumpf.Rumpf, s: SchiffeLesesicht.SchiffSicht, netz: LiniennetzLesesicht) -> void:
+	if netz == null or s.linie == 0:
+		return
+	var ls: LiniennetzLesesicht.LinienSicht = null
+	for l: LiniennetzLesesicht.LinienSicht in netz.linien():
+		if l.quelle == s.linie:
+			ls = l
+			break
+	if ls == null:
+		return
+	var k: int = ls.haefen.find(s.hafen)
+	if k < 0 or ls.haefen.size() < 2:
+		return
+	var hin: bool = s.richtung == Linie.Richtung.HIN
+	var vor: int = k - 1 if hin else k + 1
+	var danach: int = k + 1 if hin else k - 1
+	if vor < 0 or vor >= ls.haefen.size():
+		vor = danach
+	if danach < 0 or danach >= ls.haefen.size():
+		danach = vor
+		hin = not hin
+	r.von = ls.haefen[vor]
+	r.nach = ls.haefen[danach]
+	r.hin_ab = hin
 
 
 # Namen der Häfen nach der aktuellen Platzwahl (Ebene 11, Bild-dp); ohne Platzwahl keine Namen. Gerechnet wird die Platzwahl
@@ -2049,6 +2133,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 					var richtung: Vector2 = _richtung_ab(b, h, r.haefen[n], orte)
 					if eigen:
 						e.eigene_routen.append(richtung)
+						e.eigene_hin.append(n > k)
 					else:
 						e.fremde_routen.append(richtung)
 		aus.append(e)

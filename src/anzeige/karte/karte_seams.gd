@@ -11,6 +11,10 @@ var messbau: bool = false
 
 var _erzwungen: bool = false
 
+## Test-Seam (Schiffe AC-50, „per Fixture erzwungene Dichte-Stufen“; Story 018): 1 bis 3 setzt die Dichte-Stufe aller Häfen
+## für die stehenden Rümpfe, 0 (Standard) nimmt die Stufe der Platzwahl. Nur Tests und Belege setzen ihn; der Host nie.
+var stufe_erzwungen: int = 0
+
 
 ## Schaltet das erzwungene Zeichnen an oder aus. Ohne [member messbau] ohne Wirkung.
 func zeichnen_erzwingen(an: bool) -> void:

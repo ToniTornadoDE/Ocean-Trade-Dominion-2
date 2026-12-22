@@ -35,11 +35,42 @@ fall=r18_heckwelle_zeitraffer welle keine
 
 Kein Rumpf in Hausfarbe (`#40D0B0`), Zinnober, Messing oder Glow.
 
+## Dichte-Stufen (Schiffe AC-50), Nachtrag 2026-12-22
+
+Fixture `KN_M` (`tests/fixtures/karte/kn_s1.gd`), Beleg-Skript `tests/web/karte/karte_kn_beleg.gd`, Route
+`?szene=karte_zeichenliste&fall=kn_dichte<n>`, Viewport 390 × 844. In Dakar (Wendehafen der Linie 102 Rotterdam–Dakar):
+2 eigene am Kai (Kennungen 1, 2), 5 in der Kette (3–7), 4 eigene in der Abfahrtsreihe (8–11), 2 fremde in der Reihe (12, 13),
+4 eigene unzugeteilt (14–17). Die Stufe setzt der Test-Seam `KarteSeams.stufe_erzwungen` („per Fixture erzwungen“).
+
+| Bild | Stufe | Gezeichnete Rümpfe (Kennung) | Ziffern |
+|---|---|---|---|
+| `sr-dichte-1.png`, `karte-018/sr-dichte-1-lupe.png` | 1 | Kai 1; Kette 3, 4, 5; Reihe 8, 9, 10; fremd 12; Reede 14, 15, 16 | Kai 2, Kette 5, Reihe 4, fremd 2, Reede 4 |
+| `sr-dichte-2.png`, `karte-018/sr-dichte-2-lupe.png` | 2 | Kai 1; Kette 3, 4, 5; Reihe 8; fremd 12; Reede 14 | Kai 2, Kette 5, Reihe 4, fremd 2, Reede 4 |
+| `sr-dichte-3.png`, `karte-018/sr-dichte-3-lupe.png` | 3 | Kai 1; Kette 3, 4, 5 | Kai 2, Kette 5, Sammelziffer 10 (4 + 2 + 4) |
+
+Die Ziffer nennt die Gesamtzahl der Gruppe; am Kai steht ein Rumpf je Route. 150 fahrende eigene Rümpfe sind alle gezeichnet
+(`tests/unit/karte/karte_stehende_ruempfe_test.gd`, Zähltest). Lagen: Kai auf der ankommenden Route, Bug 2 dp vor dem Kern;
+Kette ab 31 dp mit 2 dp Petrol zwischen den Körpern; Reihe im Korridor 9 dp neben der abgehenden Route, gegenüber den
+Stundenmarken; Reede im Reede-Sektor der Platzwahl, waagerecht.
+
+Eigene Entscheidungen: Fremde in der Reihe (auf Reede, „Wartet auf Abfahrt“) zeigen höchstens einen Rumpf plus Ziffer hinter
+den eigenen. Reede-Rümpfe stehen untereinander, Bug vom Kern weg nach links oder rechts („seewärts“ ohne Land nicht
+bestimmbar). Sammelziffer der Stufe 3 in der größten Lücke zwischen den Routen außerhalb des Viererstapels.
+
+Befunde:
+- An einem Wendehafen mit nur einer Linie liegen Kette (auf der Route) und Abfahrtsreihe (Achse 9 dp daneben) an derselben
+  Route; mit 8 dp Rumpfbreite bleibt 1 dp Luft. Die GDD-Werte erlauben das; Bewertung beim Sign-off.
+- GDD-Konflikt (nicht gelöst): Bahnenband (Karte Edge Cases) und Abfahrtsreihe (Schiffe Visual) liegen beide auf der Seite
+  gegenüber den Stundenmarken. Die Platzwahl legte den Korridor bisher rechts der Route ab dem Hafen, also an einem Ende auf
+  die Seite der Stundenmarken; jetzt bestimmt `PlatzwahlHafen.korridor_normale(d, hin)` die Seite für Platzwahl und Zeichnung.
+- Mit `deviceScaleFactor` 3 sieht die Karte im Testgerüst 1170 × 2532 Pixel als dp (Maßstab 2,79, Zeichen ein Drittel so
+  groß). Die Belege laufen mit Faktor 1; ob der Host im Produkt die Inhaltsskalierung setzt, gehört zum Gerätelauf (Story 023).
+
 ## Offen
 
-- **AC-50 (Dichte-Stufen 1 bis 3):** Die Karte setzt stehende Rümpfe noch auf den Hafenkern. Kette „Wartet auf Kai“,
-  Kai-Platz, Abfahrtsreihe, Reede-Feld und Ziffern je Stufe (Ergebnis der Platzwahl, Story 005) zeichnet keine Ebene;
-  deshalb fehlen `sr-dichte-1.png` bis `sr-dichte-3.png`. Die stehenden Rümpfe im Beleg stehen je an eigenem Hafen.
+- Übergänge der stehenden Rümpfe (Aufrücken der Kette 200 ms, Gleiten ins Reede-Feld, Ablegen aus der Reihe) und „Fahrende
+  enden am Kettenende“: nicht gebaut.
+- `element_rechteck` für einen stehenden Rumpf, der nur in einer Ziffer steckt: liefert kein Rechteck.
 - **Fremde Rümpfe gemustert** (Rückfall ohne Farbton, Schiffe Visual): kein Muster, nur Fremd 1.
 - **Sign-off `art-director`:** offen (Lean-Lauf); die Heckwellen-Form hat der art-director laut GDD nie geprüft.
 - **iPhone-Lauf** (150 Rümpfe, Ruhe der Heckwelle): Story 023.

@@ -1,0 +1,161 @@
+## Stehende Rümpfe am Hafen (Story karte/018, Schiffe AC-50 Logik-Teil): Kai, Kette, Abfahrtsreihe, Reede und Ziffern nach
+## Dichte-Stufe; 150 fahrende eigene Rümpfe sind alle gezeichnet.
+extends GdUnitTestSuite
+
+const SPIELER: int = 1
+const KI: int = 2
+const LINIE: int = 10
+## Hafen 2 (Mitte) zwischen 1 (links) und 3 (rechts); Linie 1–2–3 in Hin-Richtung nach rechts.
+const LAGEN: Dictionary = {1: Vector2(60, 400), 2: Vector2(200, 400), 3: Vector2(340, 400)}
+
+var _w: KarteWerte
+var _seams: KarteSeams
+
+
+func before_test() -> void:
+	_w = KarteFakes.werte()
+	_seams = KarteSeams.new()
+
+
+# Kette „Wartet auf Kai“: 3 Rümpfe, ab 4 plus Ziffer der Gesamtzahl; auf der ankommenden Route ab 31 dp, Bug zum Hafen.
+func test_kette_drei_ruempfe_und_ziffer_der_gesamtzahl() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for q: int in [5, 1, 4, 3, 2]:
+		_stehend(schiffe, q, SPIELER, 2, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI, Linie.Richtung.HIN)
+	var karte: Karte = _karte(schiffe)
+	var r: Array = _ruempfe(karte)
+	assert_int(r.size()).is_equal(3)
+	var kern: Vector2 = _kern(karte, 2)
+	for e: Zeichenliste.Eintrag in r:
+		# Angekommen aus Hafen 1 (links): Kette links vom Kern, Bug nach rechts zum Hafen.
+		assert_float(e.punkte[0].y).is_equal_approx(kern.y, 0.01)
+		assert_float(kern.x - e.punkte[0].x).is_greater_equal(_w.korridor_start)
+		assert_float(e.punkte[1].x).is_greater(0.0)
+	# Gezeigt werden die kleinsten Kennungen 1, 2, 3.
+	assert_array(r.map(func(e: Zeichenliste.Eintrag) -> int: return e.quelle - EbeneRumpf.EIGENE_OBEN)).contains_exactly_in_any_order([1, 2, 3])
+	assert_array(_ziffern(karte)).is_equal(["5"])
+
+
+# Am Kai höchstens ein Rumpf je Route, weitere als Ziffer; Bug 2 dp vor dem Kern.
+func test_kai_ein_rumpf_je_route_und_ziffer() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	_stehend(schiffe, 1, SPIELER, 2, SchiffeLesesicht.ZUSTAND_AM_KAI, Linie.Richtung.HIN)
+	_stehend(schiffe, 2, SPIELER, 2, SchiffeLesesicht.ZUSTAND_AM_KAI, Linie.Richtung.HIN)
+	_stehend(schiffe, 3, SPIELER, 2, SchiffeLesesicht.ZUSTAND_AM_KAI, Linie.Richtung.ZURUECK)
+	var karte: Karte = _karte(schiffe)
+	var r: Array = _ruempfe(karte)
+	assert_int(r.size()).is_equal(2)
+	var kern: Vector2 = _kern(karte, 2)
+	for e: Zeichenliste.Eintrag in r:
+		var bug: float = absf(e.punkte[0].x - kern.x) - e.groesse * 0.5
+		assert_float(bug).is_equal_approx(_w.hafen_d * 0.5 + PlatzwahlHafen.RUMPF_LUFT, 0.01)
+	assert_array(_ziffern(karte)).is_equal(["2"])
+
+
+# Abfahrtsreihe je Stufe: 1 → 3 Rümpfe plus Ziffer, 2 → 1 Rumpf plus Ziffer, 3 → nur Sammelziffer (mit der Reede).
+func test_abfahrtsreihe_und_reede_je_dichte_stufe() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for q: int in range(1, 5):
+		_stehend(schiffe, q, SPIELER, 2, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, Linie.Richtung.HIN)
+	for q: int in range(11, 13):
+		_stehend(schiffe, q, SPIELER, 2, SchiffeLesesicht.ZUSTAND_UNZUGETEILT, Linie.Richtung.HIN).linie = 0
+	_seams.stufe_erzwungen = 1
+	var karte: Karte = _karte(schiffe)
+	assert_int(_ruempfe(karte).size()).is_equal(5)
+	assert_array(_ziffern(karte)).is_equal(["4"])
+	# Reihe neben der abgehenden Route (nach rechts, Hin), Achse 9 dp, den Stundenmarken (rechts in Hin) abgewandt: oben.
+	var kern: Vector2 = _kern(karte, 2)
+	for e: Zeichenliste.Eintrag in _ruempfe(karte):
+		if e.quelle - EbeneRumpf.EIGENE_OBEN < 10:
+			assert_float(e.punkte[0].y).is_equal_approx(kern.y - _w.korridor_achse, 0.01)
+			assert_float(e.punkte[0].x).is_greater(kern.x + _w.korridor_start)
+	_seams.stufe_erzwungen = 2
+	karte = _karte(schiffe)
+	assert_int(_ruempfe(karte).size()).is_equal(2)
+	assert_array(_ziffern(karte)).contains_exactly_in_any_order(["4", "2"])
+	_seams.stufe_erzwungen = 3
+	karte = _karte(schiffe)
+	assert_int(_ruempfe(karte).size()).is_equal(0)
+	assert_array(_ziffern(karte)).is_equal(["6"])
+
+
+# Fremde: unzugeteilte nicht gezeichnet, Reede (Wartet auf Abfahrt) höchstens ein Rumpf plus Ziffer, gefüllt in Fremd 1.
+func test_fremde_reede_ein_rumpf_plus_ziffer() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for q: int in range(1, 4):
+		_stehend(schiffe, q, KI, 2, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, Linie.Richtung.HIN)
+	_stehend(schiffe, 9, KI, 2, SchiffeLesesicht.ZUSTAND_UNZUGETEILT, Linie.Richtung.HIN).linie = 0
+	_seams.stufe_erzwungen = 1
+	var karte: Karte = _karte(schiffe)
+	var r: Array = _ruempfe(karte)
+	assert_int(r.size()).is_equal(1)
+	assert_str((r[0] as Zeichenliste.Eintrag).farbe.to_html(false)).is_equal(_w.fremd_1.to_html(false))
+	assert_bool((r[0] as Zeichenliste.Eintrag).umriss).is_false()
+	assert_array(_ziffern(karte)).is_equal(["3"])
+
+
+# Schiffe AC-50: 150 fahrende eigene Rümpfe sind alle gezeichnet (nie ausgedünnt).
+func test_150_fahrende_eigene_ruempfe_alle_gezeichnet() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for q: int in range(1, 151):
+		schiffe.fahrend_dazu(q, SPIELER, 1 + q % 2, 2 + q % 2)
+		schiffe.liste[q - 1].linie = LINIE
+	var karte: Karte = _karte(schiffe)
+	var n: int = 0
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE and e.form == Zeichenliste.FORM_RUMPF:
+			n += 1
+	assert_int(n).is_equal(150)
+
+
+func _stehend(schiffe: KarteFakes.FakeSchiffe, q: int, besitzer: int, hafen: int, zustand: int,
+		richtung: Linie.Richtung) -> SchiffeLesesicht.SchiffSicht:
+	var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+	s.quelle = q
+	s.besitzer = besitzer
+	s.zustand = zustand as SchiffZustand.Wert
+	s.hafen = hafen
+	s.linie = LINIE
+	s.richtung = richtung
+	s.klasse = &"1"
+	schiffe.liste.append(s)
+	return s
+
+
+func _karte(schiffe: KarteFakes.FakeSchiffe) -> Karte:
+	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
+	netz.linie_dazu(LINIE, SPIELER, [1, 2, 3], 2, 2)
+	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
+	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: schiffe}
+	var karte: Karte = auto_free(Karte.new())
+	karte.einrichten(port, Callable(), NachweisSchliesszeiten.new(400, 1000, 1600), func() -> bool: return true,
+			_seams, KarteHostPort.new(), _w)
+	karte.size = Vector2(390, 844)
+	karte.weltdaten_setzen(KarteFakes.weltdaten(LAGEN))
+	karte._process(0.0)
+	var n: int = 0
+	while karte.platzwahl_laeuft() and n < 50:
+		karte._process(0.0)
+		n += 1
+	karte._process(0.0)
+	return karte
+
+
+func _kern(karte: Karte, h: int) -> Vector2:
+	return karte.bild().transform.nach_bild(LAGEN[h] as Vector2)
+
+
+func _ruempfe(karte: Karte) -> Array:
+	var aus: Array = []
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_STEHENDE_RUEMPFE and e.form == Zeichenliste.FORM_RUMPF:
+			aus.append(e)
+	return aus
+
+
+func _ziffern(karte: Karte) -> Array:
+	var aus: Array = []
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.form == Zeichenliste.FORM_TEXT and e.text.is_valid_int():
+			aus.append(e.text)
+	return aus

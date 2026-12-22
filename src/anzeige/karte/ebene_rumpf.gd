@@ -39,6 +39,13 @@ class Rumpf extends RefCounted:
 	var unzugeteilt: bool = false
 	## Merkmal `ausscheidend` (eigen: Umriss; Story 018).
 	var ausscheidend: bool = false
+	## Zustand aus der Lesesicht (`SchiffeLesesicht.ZUSTAND_*`; stehende Rümpfe, Story 018 AC-50); −1 unbekannt.
+	var zustand: int = -1
+	## Stehender Rumpf: Nachbarhafen der ankommenden bzw. der abgehenden Route (0 unbekannt) und ob die abgehende Route in
+	## Hin-Richtung läuft (Seite der Abfahrtsreihe).
+	var von: int = 0
+	var nach: int = 0
+	var hin_ab: bool = true
 
 
 ## Ergebnis eines Aufbaus: Rümpfe und Marken der Heckwellen getrennt (Tests zählen die Marken).
@@ -141,6 +148,13 @@ static func welle(quelle: int, p: Vector2, richtung: Vector2, laenge: float, ueb
 			el.farbe = Color(werte.petrol, deckkraft)
 		aus.append(el)
 	return aus
+
+
+## Rumpf-Element auf Ebene [param ebene] mit Sortierschlüssel [param quelle] an [param p] mit Bugrichtung [param richtung]
+## (Maße, Umriss und Farbe nach Klasse, Besitz und Zustand; Story 018). Auch für stehende Rümpfe (Story 018, AC-50).
+static func element(ebene: int, quelle: int, p: Vector2, richtung: Vector2, r: Rumpf, eigen: bool,
+		werte: KarteWerte) -> Zeichenliste.Element:
+	return _element(ebene, quelle, p, richtung, r, eigen, werte)
 
 
 static func _element(ebene: int, quelle: int, p: Vector2, richtung: Vector2, r: Rumpf, eigen: bool,
