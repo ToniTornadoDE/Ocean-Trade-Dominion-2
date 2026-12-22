@@ -129,6 +129,21 @@ func test_hinweisband_steht_wirkt_auf_massstab_und_oberen_rand() -> void:
 	assert_float(karte.bild().massstab).is_equal_approx(0.790, TOL_M)
 
 
+# Nutzerentscheidung 8a (2026-12-22, GDD 82260295): Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp, Bahnenband 18 dp;
+# `bahnenband` gilt nur von 18 bis 24 dp (Tuning Knobs: unter 18 dp hat die vierte Bahn keinen Platz).
+func test_werte_bahnen_nach_entscheidung_8a_und_bahnenband_18_bis_24() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
+	var w: KarteWerte = KarteWerte.aus_text(JSON.stringify(d))
+	assert_array([w.bahn_abstand, w.staerke_klein, w.staerke_mittel, w.staerke_gross, w.bahnenband]) \
+			.is_equal([4.0, 1.5, 2.0, 3.0, 18.0])
+	for falsch: float in [17.0, 24.5]:
+		d["bahnenband"] = falsch
+		assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_null()
+	for gut: float in [18.0, 24.0]:
+		d["bahnenband"] = gut
+		assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_not_null()
+
+
 func test_werte_ohne_rand_seite_sind_ungueltig() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
 	d.erase("rand_seite")

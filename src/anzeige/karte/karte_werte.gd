@@ -23,6 +23,9 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober"]
+## Zulässiger Bereich von `bahnenband` in dp (Karte und Netzdarstellung, Tuning Knobs: 18 bis 24).
+const BAHNENBAND_MIN: float = 18.0
+const BAHNENBAND_MAX: float = 24.0
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -78,7 +81,7 @@ var fracht_ring_luft: float = 0.0
 var fracht_kontur: float = 0.0
 ## Periode der Heckwelle in ms (Schiffe AC-53: Phase `quelle mod 1600`).
 var heckwelle_ms: float = 0.0
-## Breite des Bahnenbands neben jeder eigenen Route in dp (Regel 10, Startwert 14).
+## Breite des Bahnenbands neben jeder eigenen Route in dp (Regel 10, Startwert 18, Bereich 18 bis 24).
 var bahnenband: float = 0.0
 ## Abstand des Sektormittelpunkts für den Vorzug des Namens in dp (Formel `platz_kosten`, Startwert 24).
 var vorzug_r: float = 0.0
@@ -156,7 +159,8 @@ var messing: Color = Color.BLACK
 var schliessen_bahn_ms: float = 0.0
 var kerbe_ms: float = 0.0
 var bahn_versatz_ms: float = 0.0
-## Strich der Nachweislinie in dp (3 dp) und ihr Abstand neben der eigenen Route in dp (3 dp; Nachweis Visual/Audio).
+## Strich der Nachweislinie in dp (3 dp) und ihr Abstand neben der eigenen Route in dp (4 dp; Nachweis Visual/Audio;
+## Nutzerentscheidung 8a, 2026-12-22).
 var nachweis_strich: float = 0.0
 var bahn_abstand: float = 0.0
 ## Weicher Rand der Freistellung in dp (Regel 12, 16 dp; Story 016).
@@ -167,7 +171,8 @@ var bahn_strich: float = 0.0
 var bahn_luecke: float = 0.0
 var bahn_punkt: float = 0.0
 var bahn_punkt_luft: float = 0.0
-## Stärken der Prognose-Strichelung je Stärke der Stufe (klein, mittel, groß: 2, 3, 4 dp; Story 021).
+## Stärken der Prognose-Strichelung je Stärke der Stufe (klein, mittel, groß: 1,5, 2, 3 dp; Story 021;
+## Nutzerentscheidung 8a).
 var staerke_klein: float = 0.0
 var staerke_mittel: float = 0.0
 var staerke_gross: float = 0.0
@@ -228,6 +233,9 @@ static func aus_text(roh: String) -> KarteWerte:
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
+		return null
+	# `bahnenband` 18 bis 24 dp: darunter hat die vierte Bahn keinen Platz (Tuning Knobs; Nutzerentscheidung 8a, 2026-12-22).
+	if w.bahnenband < BAHNENBAND_MIN or w.bahnenband > BAHNENBAND_MAX:
 		return null
 	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
 	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):

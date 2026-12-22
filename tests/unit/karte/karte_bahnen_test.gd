@@ -16,7 +16,7 @@ func before_test() -> void:
 
 
 func test_staerke_und_muster_je_stufe() -> void:
-	assert_array([EbeneBahnen.staerke(1, _w), EbeneBahnen.staerke(-2, _w), EbeneBahnen.staerke(3, _w)]).is_equal([2.0, 3.0, 4.0])
+	assert_array([EbeneBahnen.staerke(1, _w), EbeneBahnen.staerke(-2, _w), EbeneBahnen.staerke(3, _w)]).is_equal([1.5, 2.0, 3.0])
 	assert_float(EbeneBahnen.staerke(0, _w)).is_equal(0.0)
 	assert_array(Array(EbeneBahnen.muster(2, _w))).is_equal([6.0, 4.0])
 	assert_array(Array(EbeneBahnen.muster(-1, _w))).is_equal([6.0, 2.0, 2.0, 2.0])
@@ -71,13 +71,15 @@ func test_ac44_bahnen_im_band_und_grundsatz_bogen() -> void:
 	var je: Dictionary = _bahnen(karte)
 	for q: int in [5, 6, 7, 0]:
 		assert_bool(je.has(q)).is_true()
-	assert_float(je[5]["strich"]).is_equal(2.0)
-	assert_float(je[6]["strich"]).is_equal(3.0)
-	assert_float(je[7]["strich"]).is_equal(3.0)
-	assert_float(je[0]["strich"]).is_equal(4.0)
+	assert_float(je[5]["strich"]).is_equal(1.5)
+	assert_float(je[6]["strich"]).is_equal(2.0)
+	assert_float(je[7]["strich"]).is_equal(2.0)
+	assert_float(je[0]["strich"]).is_equal(3.0)
 	for i: int in 4:
 		var q: int = [5, 6, 7, 0][i]
 		assert_float(route_y - (je[q]["punkte"][0] as Vector2).y).is_equal_approx(EbeneBahnen.abstand(i, _w), 0.01)
+		# Entscheidung 8a: Mitten 4 dp auseinander (5,5 / 9,5 / 13,5 / 17,5 dp von der Routenmitte bei eigene_strich 3).
+		assert_float(EbeneBahnen.abstand(i, _w)).is_equal_approx(_w.eigene_strich * 0.5 + 4.0 * float(i + 1), 0.001)
 		assert_str((je[q]["farbe"] as Color).to_html(false)).is_equal(_w.messing.to_html(false))
 	# Plus gleichmäßig (Striche 6 dp), Minus mit Punkten (2 dp).
 	assert_bool(je[7]["laengen"].has(2.0)).is_true()
@@ -97,11 +99,11 @@ func test_ac45_sprung_ohne_tween_und_ohne_ton() -> void:
 	port.log_dazu(5, &"takt_setzen", {"linie": LINIE})
 	port.prognose = _prognose([[5, 2]])
 	var karte: Karte = _karte(port)
-	assert_float(_bahnen(karte)[5]["strich"]).is_equal(3.0)
+	assert_float(_bahnen(karte)[5]["strich"]).is_equal(2.0)
 	port.prognose = _prognose([[5, -1]])
 	karte._process(0.016)
 	var je: Dictionary = _bahnen(karte)
-	assert_float(je[5]["strich"]).is_equal(2.0)
+	assert_float(je[5]["strich"]).is_equal(1.5)
 	assert_bool(je[5]["laengen"].has(2.0)).is_true()
 	assert_array(karte.find_children("*", "AudioStreamPlayer", true, false)).is_empty()
 	assert_array(karte.find_children("*", "AudioStreamPlayer2D", true, false)).is_empty()
@@ -119,13 +121,15 @@ func test_ac61_ohne_strich_strichelung_dann_linie_mit_kerbe_am_selben_platz() ->
 	port.prognose = _prognose([[5, 2]])
 	karte._process(0.016)
 	var strich: Dictionary = _bahnen(karte)[5]
-	assert_float(strich["strich"]).is_equal(3.0)
+	assert_float(strich["strich"]).is_equal(2.0)
 	port.nachweis = _fenster(NachweisZustand.Wert.BEREIT, true)
 	karte.ende()
 	_bilder(karte)
 	var linie: Dictionary = _bahnen(karte)[T_Z]
 	assert_str((linie["farbe"] as Color).to_html(false)).is_equal(_w.knochen_1.to_html(false))
 	assert_float(linie["strich"]).is_equal(_w.nachweis_strich)
+	# Entscheidung 8a: beim Schließen wechselt die Stärke (+2: 2 dp) auf `nachweis_strich` 3 dp, die Höchststärke.
+	assert_float(_w.nachweis_strich).is_equal(_w.staerke_gross)
 	assert_bool(_bahnen(karte).has(5)).is_false()
 	var route_y: float = karte.bild().transform.nach_bild(Vector2(100, 150)).y
 	assert_float(route_y - (linie["punkte"][0] as Vector2).y).is_equal_approx(EbeneBahnen.abstand(0, _w), 0.01)
