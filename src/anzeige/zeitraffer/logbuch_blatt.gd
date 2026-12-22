@@ -81,6 +81,8 @@ var _jetzt_s: int = 0
 var _namen: Callable = Callable()
 var _filter: Filter = Filter.ALLE
 var _aus_rueckkehr: bool = false
+# true, wenn das letzte Schließen über [method oeffnen_kam] kam (Story 015: keine Meldung „Ende der Rückkehr“).
+var _durch_oeffnen: bool = false
 var _ende_ausstehend: bool = false
 var _kopf: Label
 var _unterzeile: Label
@@ -233,6 +235,7 @@ func inhalt_setzen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, neu_ab_
 ## Öffnet das Blatt mit [param filter]; [param aus_rueckkehr] ist der Merker für Story 015 („Neu“ aus dem Halbblatt).
 func oeffnen(filter: Filter = Filter.ALLE, aus_rueckkehr: bool = false) -> void:
 	_aus_rueckkehr = aus_rueckkehr
+	_durch_oeffnen = false
 	visible = true
 	_filter = filter
 	_schalter_faerben()
@@ -255,9 +258,16 @@ func filter() -> Filter:
 
 
 ## „Öffnen“ kam (AC-31, Edge Case „neues Öffnen bei offenem Logbuch“): Ein offenes Blatt schließt ohne Übergang und
-## sendet [signal geschlossen]; true, wenn es offen war. Den Lauf startet der Aufrufer.
+## sendet [signal geschlossen]; true, wenn es offen war. Den Lauf startet der Aufrufer. Während des Signals und danach
+## liefert [method zuletzt_durch_oeffnen] true (Story 015: ein Schließen durch „Öffnen“ meldet nichts).
 func oeffnen_kam() -> bool:
+	_durch_oeffnen = true
 	return schliessen()
+
+
+## true, wenn das letzte Schließen über [method oeffnen_kam] kam; [method oeffnen] setzt es zurück (Story 015).
+func zuletzt_durch_oeffnen() -> bool:
+	return _durch_oeffnen
 
 
 ## Schließt das Blatt sofort (Escape); true, wenn es offen war.

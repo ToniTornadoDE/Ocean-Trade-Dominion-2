@@ -1,7 +1,7 @@
 # Story 015: „Ende der Rückkehr“ an die Entscheidungs-Oberfläche
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -59,8 +59,10 @@ Knopf „Weiter“ und Wischen nach unten schließen das Halbblatt und melden de
 
 ## Files
 
-- `src/anzeige/zeitraffer/zeitraffer.gd` (geändert)
-- `tests/integration/zeitraffer/ende_der_rueckkehr_test.gd` (neu, mit EO-Double)
+- `src/anzeige/zeitraffer/zeitraffer.gd (Meldung ende_der_rueckkehr, Merker je Besuch, logbuch_oeffnen)`
+- `src/anzeige/zeitraffer/rueckkehr_halbblatt.gd (Signal schliessen_verlangt, nach_unten_gewischt)`
+- `src/anzeige/zeitraffer/logbuch_blatt.gd (zuletzt_durch_oeffnen)`
+- `tests/integration/zeitraffer/ende_der_rueckkehr_test.gd`
 
 ---
 
@@ -76,7 +78,7 @@ Knopf „Weiter“ und Wischen nach unten schließen das Halbblatt und melden de
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/ende_der_rueckkehr_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -84,3 +86,21 @@ Knopf „Weiter“ und Wischen nach unten schließen das Halbblatt und melden de
 
 - Depends on: `production/epics/zeitraffer/story-013-ende-und-einsetz-folge.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
 - Unlocks: Folge der Entscheidungs-Oberfläche (EO Regel 18; EO-Epic noch ohne Stories)
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (AC-19, AC-20, AC-37)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/integration/zeitraffer/ende_der_rueckkehr_test.gd (11 Fälle, grün, EO-Double, injizierte Uhr); Gegenproben: ohne Merker doppelte Meldung rot, ohne zuletzt_durch_oeffnen Meldung bei Öffnen rot
+**Run result**: Zeitraffer unit und integration: 196 Fälle grün, Exit 0
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Merker _ende_gemeldet startet true und wird beim Wechsel aus RUHE und beim neuen Öffnen (nach oeffnen_kam) zurückgesetzt · kept 2026-12-21
+- Gemeldet wird nur in RUHE ohne wartendes Öffnen; den zweiten Tipp fängt der Merker · kept 2026-12-21
+- Neue öffentliche Methode Zeitraffer.logbuch_oeffnen() öffnet mit Filter Alle und ohne Merker (Filter eigene Wahl) · kept 2026-12-21
+- Wischen nur als Methode nach_unten_gewischt(); echte Gesten-Auswertung offen · kept 2026-12-21
+- logbuch_blatt.gd: Merker zuletzt_durch_oeffnen() statt neuem Signal, geschlossen bleibt unverändert · kept 2026-12-21
+- 100-ms-Grenze: Meldung synchron im selben Aufruf (0 ms) · kept 2026-12-21
+- Schnittstellenzeile für das EO-Epic nicht selbst eingetragen (EO-Datei mit fremden Änderungen), an die EO-Session geschickt · kept 2026-12-21
+- Offen, Folgearbeit Host: Zeitraffer anlegen und einrichten(..., logbuch) übergeben; bis dahin Hochziehen, logbuch_oeffnen und Wischen nur im Test · kept 2026-12-21

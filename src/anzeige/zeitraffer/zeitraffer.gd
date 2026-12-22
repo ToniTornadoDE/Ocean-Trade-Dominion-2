@@ -12,21 +12,29 @@
 ## [br]- Danach wartet der Knoten auf das Karten-Signal `einsetz_folge_beendet`; erst dann erscheint das Halbblatt. Ein
 ##   Tipp auf die Karte während der Folge (Signal `tipp_im_lauf`) zeigt das Schlussbild (Sache der Karte), das Halbblatt
 ##   folgt direkt. Ohne Einträge erscheint kein Halbblatt: Die Rückkehr-Ansicht gilt als erschienen
-##   ([method Besuchsgrenze.rueckkehr_ansicht_erschienen]) und der Zustand geht nach RUHE (Story 015 sendet dort später
-##   „Ende der Rückkehr“).
+##   ([method Besuchsgrenze.rueckkehr_ansicht_erschienen]), der Zustand geht nach RUHE und „Ende der Rückkehr“ geht
+##   direkt hinaus (Story 015, AC-19).
 ## [br]- Solange das Halbblatt offen ist, geht seine Oberkante an `karte.halbblatt_oberkante(dp)`; beim Schließen die
 ##   Bildhöhe (für die Karte: Halbblatt zu).
 ## [br]- AC-30: Ein Fenster, das bei offenem Halbblatt Bereit wird ([method fenster_bereit]), hält der Knoten als
 ##   Kennung zurück. Beim Schließen meldet er zuerst „Halbblatt zu“ an die Karte, gibt dann die Folgen frei und erst
 ##   danach geht es zur Entscheidungs-Oberfläche weiter. Ein neues „Öffnen“ verwirft die zurückgehaltenen Kennungen.
 ##
+## [br]- Story 015 (Regeln 13 und 14, AC-20, AC-37): „Weiter“ und Wischen nach unten
+##   ([signal RueckkehrHalbblatt.schliessen_verlangt]) schließen das Halbblatt und senden [signal ende_der_rueckkehr]
+##   im selben Aufruf. Hochziehen öffnet das Logbuch mit „Neu“ und Merker `aus_rueckkehr`; erst sein Schließen meldet.
+##   Ein Logbuch über [method logbuch_oeffnen] meldet beim Schließen nichts, ebenso ein Schließen durch ein neues
+##   „Öffnen“ ([method LogbuchBlatt.oeffnen_kam]). Der Merker „Ende gemeldet“ lässt je Besuch höchstens eine Meldung
+##   hinaus; ein neues „Öffnen“ setzt ihn zurück.
+##
 ## Der Knoten hält keine Referenz auf den Nachweis und sendet kein Kommando (Control Manifest, ADR-0007 §3).
 class_name Zeitraffer
 extends Node
 
-## „Ende der Rückkehr“ an die Entscheidungs-Oberfläche (`oberflaeche.zeitraffer_verbinden(zeitraffer)`). Deklariert
-## für die EO; gesendet wird es erst mit Story 015.
-@warning_ignore("unused_signal")
+## „Ende der Rückkehr“ an die Entscheidungs-Oberfläche (Story 015; die EO verbindet sich über
+## `oberflaeche.zeitraffer_verbinden(zeitraffer)`, ihre Folge legt EO Regel 18 fest). Höchstens einmal je Besuch:
+## nach „Weiter“ oder Wischen nach unten, beim Schließen eines hochgezogenen Logbuchs, oder ohne Halbblatt direkt nach
+## dem Ende der Einsetz-Folge. Der Zeitraffer ruft keine Oberfläche der EO selbst (ADR-0007 §2).
 signal ende_der_rueckkehr()
 
 const _Z := ZeitrafferZustand.Zustand
@@ -48,6 +56,10 @@ var _halbblatt_offen: bool = false
 var _zurueckgehalten: Array[int] = []
 var _ende_ms: int = -1
 var _halbblatt_ms: int = -1
+var _logbuch: LogbuchBlatt
+# Merker „Ende gemeldet“ je Besuch (Story 015). true ohne laufenden Besuch, damit vor dem ersten „Öffnen“ nichts hinausgeht.
+var _ende_gemeldet: bool = true
+var _melde_ms: int = -1
 
 
 ## Richtet den Knoten ein. [param lesesicht] liefert den Kern-Status (Live), [param zustand] ist die Darstellungsmaschine,
@@ -57,11 +69,12 @@ var _halbblatt_ms: int = -1
 ## `tipp_im_lauf()`. [param bild_h] ist die Bildhöhe in dp (Halbblatt zu). [param uhr_ms] ist die Wanduhr
 ## `func() -> int` in ms (ungültig: `Time.get_ticks_msec`), auch für den Streifen. [param hat_eintraege] ist
 ## `func() -> bool`: ob das Halbblatt Einträge hat (ungültig: true; Story 014/015). [param folge_freigeben] ist
-## `func(kennung: int) -> void` und startet die zurückgehaltene Kartenfolge eines Fensters (AC-30).
+## `func(kennung: int) -> void` und startet die zurückgehaltene Kartenfolge eines Fensters (AC-30). [param logbuch] ist
+## das Logbuch-Blatt (Story 016); ohne es gibt es kein Hochziehen und kein [method logbuch_oeffnen] (Story 015).
 func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: ZeitrafferAbnehmer, lauf_uhr: LaufUhr,
 		besuchsgrenze: Besuchsgrenze, streifen: Logstreifen, halbblatt: RueckkehrHalbblatt, karte: Object, bild_h: int,
 		uhr_ms: Callable = Callable(), hat_eintraege: Callable = Callable(),
-		folge_freigeben: Callable = Callable()) -> void:
+		folge_freigeben: Callable = Callable(), logbuch: LogbuchBlatt = null) -> void:
 	if _zustand != null and _zustand.zustand_geaendert.is_connected(_bei_wechsel):
 		_zustand.zustand_geaendert.disconnect(_bei_wechsel)
 	if _karte != null:
@@ -69,8 +82,15 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 			_karte.disconnect(&"einsetz_folge_beendet", _bei_folge_beendet)
 		if _karte.is_connected(&"tipp_im_lauf", _bei_tipp_im_lauf):
 			_karte.disconnect(&"tipp_im_lauf", _bei_tipp_im_lauf)
-	if _halbblatt != null and _halbblatt.oberkante_geaendert.is_connected(_bei_oberkante):
-		_halbblatt.oberkante_geaendert.disconnect(_bei_oberkante)
+	if _halbblatt != null:
+		if _halbblatt.oberkante_geaendert.is_connected(_bei_oberkante):
+			_halbblatt.oberkante_geaendert.disconnect(_bei_oberkante)
+		if _halbblatt.schliessen_verlangt.is_connected(_bei_schliessen_verlangt):
+			_halbblatt.schliessen_verlangt.disconnect(_bei_schliessen_verlangt)
+		if _halbblatt.logbuch_neu_verlangt.is_connected(_bei_logbuch_neu_verlangt):
+			_halbblatt.logbuch_neu_verlangt.disconnect(_bei_logbuch_neu_verlangt)
+	if _logbuch != null and _logbuch.geschlossen.is_connected(_bei_logbuch_geschlossen):
+		_logbuch.geschlossen.disconnect(_bei_logbuch_geschlossen)
 	_lesesicht = lesesicht
 	_zustand = zustand
 	_abnehmer = abnehmer
@@ -83,12 +103,19 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 	_uhr_ms = uhr_ms
 	_hat_eintraege = hat_eintraege
 	_folge_freigeben = folge_freigeben
+	_logbuch = logbuch
 	_zurueckgehalten.clear()
 	_halbblatt_offen = false
+	_ende_gemeldet = true
+	_melde_ms = -1
 	_zustand.zustand_geaendert.connect(_bei_wechsel)
 	_karte.connect(&"einsetz_folge_beendet", _bei_folge_beendet)
 	_karte.connect(&"tipp_im_lauf", _bei_tipp_im_lauf)
 	_halbblatt.oberkante_geaendert.connect(_bei_oberkante)
+	_halbblatt.schliessen_verlangt.connect(_bei_schliessen_verlangt)
+	_halbblatt.logbuch_neu_verlangt.connect(_bei_logbuch_neu_verlangt)
+	if _logbuch != null:
+		_logbuch.geschlossen.connect(_bei_logbuch_geschlossen)
 	_halbblatt.visible = false
 	_streifen.uhr_setzen(uhr_ms)
 
@@ -127,6 +154,25 @@ func halbblatt_offen() -> bool:
 	return _halbblatt_offen
 
 
+## Öffnet das Logbuch über „Logbuch öffnen“ (Filter „Alle“, Merker `aus_rueckkehr` aus): Sein Schließen meldet nichts
+## (AC-37). Nur in RUHE; true, wenn das Logbuch aufging.
+func logbuch_oeffnen() -> bool:
+	if _logbuch == null or not _zustand.ereignis(ZeitrafferZustand.E_LOGBUCH_OEFFNEN):
+		return false
+	_logbuch.oeffnen(LogbuchBlatt.Filter.ALLE, false)
+	return true
+
+
+## true, wenn „Ende der Rückkehr“ für den laufenden Besuch schon hinausging (oder kein Besuch läuft).
+func ende_gemeldet() -> bool:
+	return _ende_gemeldet
+
+
+## Uhrstand in ms bei der letzten Meldung „Ende der Rückkehr“; −1 davor (Zeitstempel für AC-20).
+func ende_gemeldet_ms() -> int:
+	return _melde_ms
+
+
 ## Uhrstand in ms beim letzten Ruf `karte.ende()`; −1 davor (Zeitstempel für AC-17).
 func ende_ms() -> int:
 	return _ende_ms
@@ -138,6 +184,9 @@ func halbblatt_ms() -> int:
 
 
 func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand) -> void:
+	# Ein neuer Besuch beginnt (Öffnen aus RUHE): der Merker „Ende gemeldet“ gilt wieder (Story 015).
+	if alt == _Z.RUHE and (neu == _Z.LAUF or neu == _Z.AUFHOLEN or neu == _Z.EINSETZEN):
+		_ende_gemeldet = false
 	if neu == _Z.EINSETZEN:
 		if alt == _Z.LAUF or alt == _Z.WARTEN:
 			_streifen.hinausfahren()
@@ -151,6 +200,10 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		_halbblatt_schliessen()
 		if neues_oeffnen:
 			_zurueckgehalten.clear()
+			# Ein offenes Logbuch schließt ohne Meldung (AC-37); erst danach gilt der Merker für den neuen Besuch.
+			if _logbuch != null:
+				_logbuch.oeffnen_kam()
+			_ende_gemeldet = false
 		else:
 			var kennungen: Array[int] = _zurueckgehalten.duplicate()
 			_zurueckgehalten.clear()
@@ -168,6 +221,7 @@ func _bei_folge_beendet() -> void:
 		_besuchsgrenze.rueckkehr_ansicht_erschienen()
 		_zustand.ereignis(ZeitrafferZustand.E_FOLGE_ENDET)
 		_zustand.ereignis(ZeitrafferZustand.E_SCHLIESSEN)
+		_ende_melden()
 		return
 	if _zustand.ereignis(ZeitrafferZustand.E_FOLGE_ENDET):
 		_halbblatt_zeigen()
@@ -182,6 +236,42 @@ func _bei_tipp_im_lauf() -> void:
 		return
 	if _zustand.tipp():
 		_halbblatt_zeigen()
+
+
+# „Weiter“ oder Wischen nach unten (Regel 13): erst das Halbblatt schließen (RUHE, Karte und Folgen wie AC-30), dann
+# melden. Ein zweiter Tipp in RUHE fängt der Merker ab; während ein „Öffnen“ wartet, geht nichts hinaus.
+func _bei_schliessen_verlangt() -> void:
+	if _zustand.zustand() == _Z.RUECKKEHR:
+		_zustand.ereignis(ZeitrafferZustand.E_SCHLIESSEN)
+	if _zustand.zustand() == _Z.RUHE and not _zustand.oeffnen_wartet():
+		_ende_melden()
+
+
+# Hochziehen über der Schwelle (Regel 14): Logbuch „Neu“ mit Merker; die Meldung kommt erst beim Schließen.
+func _bei_logbuch_neu_verlangt(aus_rueckkehr: bool) -> void:
+	if _logbuch == null or _zustand.zustand() != _Z.RUECKKEHR:
+		return
+	if _zustand.ereignis(ZeitrafferZustand.E_HOCHZIEHEN):
+		_logbuch.oeffnen(LogbuchBlatt.Filter.NEU, aus_rueckkehr)
+
+
+# Das Logbuch schloss (Escape, Schließen). Ein Schließen durch ein neues „Öffnen“ meldet nie (AC-37).
+func _bei_logbuch_geschlossen(aus_rueckkehr: bool) -> void:
+	if _logbuch.zuletzt_durch_oeffnen():
+		return
+	if _zustand.zustand() == _Z.LOGBUCH:
+		_zustand.ereignis(ZeitrafferZustand.E_SCHLIESSEN)
+	if aus_rueckkehr and _zustand.zustand() == _Z.RUHE and not _zustand.oeffnen_wartet():
+		_ende_melden()
+
+
+# Sendet „Ende der Rückkehr“ höchstens einmal je Besuch (Merker, Story 015).
+func _ende_melden() -> void:
+	if _ende_gemeldet:
+		return
+	_ende_gemeldet = true
+	_melde_ms = _jetzt_ms()
+	ende_der_rueckkehr.emit()
 
 
 func _bei_oberkante(y: int) -> void:

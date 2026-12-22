@@ -5,9 +5,10 @@
 ## Block VERLAUF (Logbuch-Einträge in der übergebenen, chronologischen Reihenfolge). Ein leerer Block entfällt samt
 ## Überschrift. Die Liste scrollt; die Knopfzeile mit „Weiter“ steht außerhalb des Scrollbereichs.
 ##
-## Das Blatt bekommt nur reine Daten (kein Port, kein Snapshot). Gesten, Logbuch und die Aktion von „Weiter“ gehören nicht
-## hierher (Stories 015 und 016); für das Hochziehen gibt es nur die Schwelle [method logbuch_schwelle_erreicht], den
-## Einstieg [method ziehen_beendet] und das Signal [signal logbuch_neu_verlangt].
+## Das Blatt bekommt nur reine Daten (kein Port, kein Snapshot). Logbuch und die Folge von „Weiter“ gehören nicht hierher
+## (Stories 015 und 016); für das Hochziehen gibt es nur die Schwelle [method logbuch_schwelle_erreicht], den Einstieg
+## [method ziehen_beendet] und das Signal [signal logbuch_neu_verlangt]. „Weiter“ und das Wischen nach unten
+## ([method nach_unten_gewischt]) senden nur [signal schliessen_verlangt]; schließen und melden tut der Zeitraffer.
 ##
 ## Knotennamen für Tests: `Kopf`, `Unterzeile`, `Liste` (ScrollContainer) mit `Inhalt`, darin `NachweisKopf`,
 ## `Fenster0` … `FensterN`, `VerlaufKopf`, `Eintrag0` … `EintragN` (je mit `Zeit` und `Text`); `Knopfzeile` mit `Weiter`.
@@ -19,6 +20,9 @@ signal oberkante_geaendert(y: int)
 ## Das Hochziehen lag über der Schwelle: Logbuch mit Filter „Neu“ öffnen (Regel 14); [param aus_rueckkehr] ist der
 ## Merker für die Meldung beim Schließen (Story 015).
 signal logbuch_neu_verlangt(aus_rueckkehr: bool)
+## „Weiter“ wurde getippt oder das Blatt nach unten gewischt (Regel 13, Story 015): Halbblatt schließen und „Ende der
+## Rückkehr“ melden. Das Blatt selbst schließt nicht.
+signal schliessen_verlangt()
 
 var _werte: ZeitrafferBildWerte
 var _karte_werte: ErgebniskarteWerte
@@ -93,6 +97,11 @@ func ziehen_beendet(zusatz_h: int) -> bool:
 	return true
 
 
+## Einstieg der Gesten-Verarbeitung beim Wischen nach unten (Regel 13, Story 015): wirkt wie ein Tipp auf „Weiter“.
+func nach_unten_gewischt() -> void:
+	schliessen_verlangt.emit()
+
+
 ## Aktuelle Blatthöhe in dp; −1 vor der ersten Messung.
 func blatt_hoehe() -> int:
 	return _hoehe
@@ -136,6 +145,7 @@ func _bauen() -> void:
 		_weiter.add_theme_stylebox_override(zustand, stil)
 	for farbe: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color"]:
 		_weiter.add_theme_color_override(farbe, _werte.petrol)
+	_weiter.pressed.connect(func() -> void: schliessen_verlangt.emit())
 	_knopfzeile.add_child(_weiter)
 
 
