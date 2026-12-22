@@ -173,6 +173,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_host = host
 	_werte = werte
 	_hausfarbe_quelle = hausfarbe_quelle
+	_abdeckung.rand = werte.abdeckung_rand
 	_ausschnitt = KarteAusschnitt.new()
 	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
 	_eingabe.tipp.connect(_tipp)
@@ -353,7 +354,7 @@ func _sichtbare_signatur(b: KarteBild) -> int:
 		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE or e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
 			teile.append([e.ebene, e.quelle, e.form])
 		else:
-			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse, e.abdeckung])
+			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse, e.abdeckung, e.abdeckung_punkte])
 	return hash(teile)
 
 
@@ -1017,7 +1018,9 @@ func _fenster_bahnen(snapshot: Snapshot, f: NachweisLesesicht.FensterSicht) -> A
 		return aus
 	var routen: Dictionary[int, EbeneLinien.Route] = {}
 	for r: EbeneLinien.Route in _routen_lesen(snapshot):
-		routen[r.quelle] = r
+		# Nachweis nur auf Linien des Spielers (Regel 1, AC-26; KI-Reederei AC-46: keine Kerbe an KI-Linien).
+		if EbeneLinien.zeichen_erlaubt(r.besitzer, _weltdaten.spieler):
+			routen[r.quelle] = r
 	for z: NachweisLesesicht.Zeile in f.zeilen:
 		if not z.hat_bahn or not routen.has(z.ziel):
 			continue
@@ -1602,6 +1605,14 @@ func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
 	if e.punkte.is_empty():
 		return
 	var farbe: Color = e.farbe
+	if e.form == Zeichenliste.FORM_LINIE and e.abdeckung_punkte.size() == e.punkte.size() and e.punkte.size() > 1:
+		# Weicher Rand der Freistellung (Regel 12; Story 016): Farbe je Punkt.
+		var farben: PackedColorArray = PackedColorArray()
+		farben.resize(e.punkte.size())
+		for i: int in e.punkte.size():
+			farben[i] = Color(e.farbe.lerp(_werte.petrol, e.abdeckung_punkte[i]), e.farbe.a)
+		draw_polyline_colors(e.punkte, farben, e.strich)
+		return
 	if e.abdeckung > 0.0:
 		# Abdeckung (Regel 12): Petrol-Grund mit dem Anteil über dem Eintrag, Deckkraft des Eintrags bleibt.
 		farbe = Color(e.farbe.lerp(_werte.petrol, e.abdeckung), e.farbe.a)

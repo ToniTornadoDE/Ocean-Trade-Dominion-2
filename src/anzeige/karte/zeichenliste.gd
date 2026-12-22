@@ -76,6 +76,9 @@ class Eintrag extends RefCounted:
 	## Anteil der Abdeckung in [code][0, 1][/code] (Regel 12; Story 011): Die Karte mischt [member farbe] um diesen Anteil
 	## zum Petrol-Grund. 0 heißt frei oder ohne Abdeckung.
 	var abdeckung: float = 0.0
+	## Anteil der Abdeckung je Punkt einer Linie (weicher Rand der Freistellung, Regel 12; Story 016); leer: [member abdeckung]
+	## gilt für die ganze Linie.
+	var abdeckung_punkte: PackedFloat32Array = PackedFloat32Array()
 
 
 var _eintraege: Array[Eintrag] = []

@@ -57,5 +57,6 @@
  "kerbe_ms": 120,
  "bahn_versatz_ms": 150,
  "nachweis_strich": 3,
- "bahn_abstand": 3
+ "bahn_abstand": 3,
+ "abdeckung_rand": 16
 }

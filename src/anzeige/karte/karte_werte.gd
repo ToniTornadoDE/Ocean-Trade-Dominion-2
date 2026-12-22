@@ -13,7 +13,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
 		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
-		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand"]
+		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand",
+		"abdeckung_rand"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -130,6 +131,8 @@ var bahn_versatz_ms: float = 0.0
 ## Strich der Nachweislinie in dp (3 dp) und ihr Abstand neben der eigenen Route in dp (3 dp; Nachweis Visual/Audio).
 var nachweis_strich: float = 0.0
 var bahn_abstand: float = 0.0
+## Weicher Rand der Freistellung in dp (Regel 12, 16 dp; Story 016).
+var abdeckung_rand: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

@@ -86,6 +86,10 @@ var hafenwahl_hohl: PackedInt64Array = PackedInt64Array()
 var deckkraft: Wert = Wert.new()
 ## Auto-Versatz `dy` in dp, ease-out (Regel 7).
 var dy: Wert = Wert.new()
+## Weicher Rand der Freistellung in dp (Regel 12, `abdeckung_rand` 16 dp; Story 016): Die Deckkraft eines abgedeckten Eintrags
+## steigt mit seinem Abstand zum nächsten freigestellten Eintrag über diese Breite weich von 0 auf den vollen Wert. 0: harte
+## Kante.
+var rand: float = 0.0
 
 var _endet: bool = false
 
@@ -176,15 +180,96 @@ func frei(e: Zeichenliste.Eintrag, schiff_linie: Callable) -> bool:
 	return false
 
 
-## Trägt die Deckkraft in alle nicht freigestellten Einträge der Ebenen 3 bis 12 von [param liste] ein.
+## Trägt die Deckkraft in alle nicht freigestellten Einträge der Ebenen 3 bis 12 von [param liste] ein. Mit [member rand]
+## wird sie nahe der Freistellung weich: Abgedeckte Linien erhalten je Punkt einen Anteil
+## ([member Zeichenliste.Eintrag.abdeckung_punkte], dazu verdichtet auf höchstens `rand / 2` dp Abstand), der an der
+## Freistellung 0 ist und nach `rand` dp den vollen Wert erreicht. Punktförmige Einträge (Kern, Rumpf, Name, Marke) bleiben
+## ganz frei oder ganz abgedeckt, damit die Freistellung der States-Tabelle gilt (etwa Hafenauswahl: Routen frei, ihre Rümpfe
+## nicht). Land und Küste (Ebenen 1, 2) bleiben unberührt; es gibt keine Maske und keine Kreiskante.
 func anwenden(liste: Zeichenliste, schiff_linie: Callable) -> void:
 	var d: float = deckkraft.jetzt()
 	if art == ART_KEINE or d <= 0.0:
 		return
+	var freie: Array[Zeichenliste.Eintrag] = []
+	var bedeckte: Array[Zeichenliste.Eintrag] = []
 	for e: Zeichenliste.Eintrag in liste.eintraege():
 		if e.ebene < Zeichenliste.EBENE_FREMDE_LINIEN or e.ebene > Zeichenliste.EBENE_ENGPASS:
 			continue
-		e.abdeckung = 0.0 if frei(e, schiff_linie) else d
+		if frei(e, schiff_linie):
+			e.abdeckung = 0.0
+			freie.append(e)
+		else:
+			e.abdeckung = d
+			bedeckte.append(e)
+	if rand <= 0.0 or freie.is_empty():
+		return
+	for e: Zeichenliste.Eintrag in bedeckte:
+		if e.form != Zeichenliste.FORM_LINIE or e.punkte.size() < 2:
+			continue
+		e.punkte = verdichten(e.punkte, rand * 0.5)
+		var anteile: PackedFloat32Array = PackedFloat32Array()
+		anteile.resize(e.punkte.size())
+		for i: int in e.punkte.size():
+			anteile[i] = d * weich(abstand_zu(e.punkte[i], freie), rand)
+		e.abdeckung_punkte = anteile
+
+
+## Anteil des weichen Rands bei Abstand [param a] dp und Randbreite [param breite]: 0 an der Freistellung, 1 ab der Breite,
+## dazwischen `smoothstep`.
+static func weich(a: float, breite: float) -> float:
+	if breite <= 0.0:
+		return 1.0
+	return smoothstep(0.0, breite, a)
+
+
+## Kleinster Abstand in dp von [param p] zum Rand eines der Einträge [param eintraege] (Linie: Strecke minus halbe
+## Strichstärke; Kreis, Ring, Rumpf: Mitte minus halbe Größe; Text: Rechteck ab der Grundlinie; Fläche: Rechteck). Innen 0.
+static func abstand_zu(p: Vector2, eintraege: Array[Zeichenliste.Eintrag]) -> float:
+	var best: float = INF
+	for e: Zeichenliste.Eintrag in eintraege:
+		if e.punkte.is_empty():
+			continue
+		var a: float = INF
+		match e.form:
+			Zeichenliste.FORM_LINIE:
+				for i: int in range(1, e.punkte.size()):
+					var q: Vector2 = Geometry2D.get_closest_point_to_segment(p, e.punkte[i - 1], e.punkte[i])
+					a = minf(a, p.distance_to(q))
+				if e.punkte.size() == 1:
+					a = p.distance_to(e.punkte[0])
+				a -= e.strich * 0.5
+			Zeichenliste.FORM_TEXT:
+				var r: Rect2 = Rect2(e.punkte[0] - Vector2(0.0, e.groesse),
+						Vector2(float(e.text.length()) * e.groesse * 0.6, e.groesse * 1.2))
+				a = _abstand_rechteck(p, r)
+			Zeichenliste.FORM_FLAECHE:
+				var g: Vector2 = e.punkte[1] if e.punkte.size() > 1 else Vector2.ZERO
+				a = _abstand_rechteck(p, Rect2(e.punkte[0], g).abs())
+			_:
+				a = p.distance_to(e.punkte[0]) - e.groesse * 0.5
+		best = minf(best, maxf(0.0, a))
+	return best
+
+
+## [param punkte] mit Zwischenpunkten, sodass zwei Nachbarn höchstens [param schritt] dp auseinanderliegen; die Lage der
+## Linie bleibt gleich.
+static func verdichten(punkte: PackedVector2Array, schritt: float) -> PackedVector2Array:
+	if punkte.size() < 2 or schritt <= 0.0:
+		return punkte
+	var aus: PackedVector2Array = PackedVector2Array([punkte[0]])
+	for i: int in range(1, punkte.size()):
+		var a: Vector2 = punkte[i - 1]
+		var b: Vector2 = punkte[i]
+		var n: int = maxi(1, ceili(a.distance_to(b) / schritt))
+		for k: int in range(1, n + 1):
+			aus.append(a.lerp(b, float(k) / float(n)))
+	return aus
+
+
+static func _abstand_rechteck(p: Vector2, r: Rect2) -> float:
+	var dx: float = maxf(maxf(r.position.x - p.x, 0.0), p.x - r.end.x)
+	var dy_: float = maxf(maxf(r.position.y - p.y, 0.0), p.y - r.end.y)
+	return Vector2(dx, dy_).length()
 
 
 func _leeren() -> void:
