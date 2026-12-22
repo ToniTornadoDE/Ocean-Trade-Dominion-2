@@ -7,6 +7,8 @@ const SZENE: String = "res://src/anzeige/oberflaeche/oberflaeche.tscn"
 const MELDUNGEN: String = "res://assets/data/darstellung/spielstand_meldungen.json"
 const NETZ_HOLT_AUF: String = "Netz holt auf"
 const TASTATUR_H: float = 300.0
+const SAFE_U: float = 34.0
+const DATEINAME: String = "otd-2026-12-22.otd"
 const SIGNALE: Array[StringName] = [&"spielstand_export_datei_getippt", &"spielstand_export_text_getippt",
 		&"spielstand_import_datei_getippt", &"spielstand_ersetzen_bestaetigt", &"spielstand_ersetzen_abgebrochen",
 		&"spielstand_neue_welt_bestaetigt", &"spielstand_neue_welt_abgebrochen", &"spielstand_zuerst_exportieren_getippt"]
@@ -212,6 +214,127 @@ func test_neue_welt_streifen() -> void:
 	assert_str(_knopf("Ausfuehren").text).is_equal("Wird angelegt …")
 	_o.neuer_besuch()
 	assert_array(_gemeldet).contains_exactly(["spielstand_neue_welt_abgebrochen", "spielstand_neue_welt_bestaetigt"])
+
+
+# ADR-0009 §13: Über „Datei“ und „Text“ im Export liegt je eine Tippfläche mit Dateiname bzw. Beschriftung und dem Inhalt des Hosts
+func test_export_legt_tippflaechen_ueber_beide_eintraege() -> void:
+	var p: FestePlattform = _plattform_mit_inhalt()
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 0, 0)
+	await _layout()
+
+	assert_array(p.tippflaechen().keys()).contains_exactly_in_any_order(
+			[PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPPFLAECHE_EXPORT_TEXT])
+	_flaeche_pruefen(p, PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_DATEI_SICHERN, "Datei", DATEINAME)
+	_flaeche_pruefen(p, PlattformPort.TIPPFLAECHE_EXPORT_TEXT, PlattformPort.TIPP_TEXT_KOPIEREN, "Text", "Als Text kopieren")
+	assert_that(p.tippflaechen()[PlattformPort.TIPPFLAECHE_EXPORT_DATEI][&"inhalt"]).is_equal(
+			_inhalt_des_hosts(PlattformPort.TIPPFLAECHE_EXPORT_DATEI))
+	assert_that(p.tippflaechen()[PlattformPort.TIPPFLAECHE_EXPORT_TEXT][&"inhalt"]).is_equal(
+			_inhalt_des_hosts(PlattformPort.TIPPFLAECHE_EXPORT_TEXT))
+
+
+# Rohexport und Import haben nur die Fläche über „Datei“; „Text einfügen“ bleibt ein Knopf
+func test_rohexport_und_import_legen_nur_die_datei_flaeche() -> void:
+	var p: FestePlattform = _plattform_mit_inhalt()
+	_o.spielstand_export_zeigen(DATEINAME, true, 0, 0, 0)
+	await _layout()
+	assert_array(p.tippflaechen().keys()).contains_exactly([PlattformPort.TIPPFLAECHE_EXPORT_DATEI])
+
+	_o.schliessen()
+	_o.spielstand_import_zeigen()
+	await _layout()
+	assert_array(p.tippflaechen().keys()).contains_exactly([PlattformPort.TIPPFLAECHE_IMPORT_DATEI])
+	_flaeche_pruefen(p, PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_DATEI_WAEHLEN, "Datei", "Datei wählen")
+
+
+# Rückt das Sheet, folgt die Fläche; das Ergebnis des Hosts baut den Inhalt neu, und beide Flächen liegen wieder richtig
+func test_tippflaeche_folgt_dem_eintrag() -> void:
+	var p: FestePlattform = _plattform_mit_inhalt()
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 0, 0)
+	await _layout()
+	var vorher: Rect2 = p.tippflaechen()[PlattformPort.TIPPFLAECHE_EXPORT_DATEI][&"rechteck"]
+	p.lage_setzen(PlattformLage.new({&"safe_u": SAFE_U}))
+	_o._process(0.0)
+	await _layout()
+	assert_that(p.tippflaechen()[PlattformPort.TIPPFLAECHE_EXPORT_DATEI][&"rechteck"]).is_not_equal(vorher)
+	_flaeche_pruefen(p, PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_DATEI_SICHERN, "Datei", DATEINAME)
+
+	_o.spielstand_export_melden(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
+	await _layout()
+	assert_int(p.tippflaechen().size()).is_equal(2)
+	_flaeche_pruefen(p, PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_DATEI_SICHERN, "Datei", DATEINAME)
+
+
+# Schließen, ein Sheet darüber und eine Sperre der ganzen Oberfläche nehmen die Flächen weg; danach liegen sie wieder
+func test_tippflaechen_gehen_mit_sheet_und_sperre() -> void:
+	var p: FestePlattform = _plattform_mit_inhalt()
+	_o.spielstand_import_zeigen()
+	await _layout()
+	_knopf("Text").pressed.emit()
+	assert_dict(p.tippflaechen()).is_empty()
+	_o.systemgeste_zurueck()
+	await _layout()
+	assert_int(p.tippflaechen().size()).is_equal(1)
+
+	_o.querformat_setzen(true)
+	await _layout()
+	assert_dict(p.tippflaechen()).is_empty()
+	_o.querformat_setzen(false)
+	await _layout()
+	assert_int(p.tippflaechen().size()).is_equal(1)
+
+	_o.schliessen()
+	assert_dict(p.tippflaechen()).is_empty()
+
+
+# Der Druckzustand der Fläche färbt den Eintrag wie ein gedrückter Knopf; geht die Fläche, endet er ohne „false“
+func test_druck_der_flaeche_faerbt_den_eintrag() -> void:
+	var p: FestePlattform = _plattform_mit_inhalt()
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 0, 0)
+	await _layout()
+	p.druck_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, true)
+	assert_object(_knopf("Datei").get_theme_stylebox(&"normal")).is_same(_knopf("Datei").get_theme_stylebox(&"pressed"))
+	assert_object(_knopf("Text").get_theme_stylebox(&"normal")).is_not_same(_knopf("Text").get_theme_stylebox(&"pressed"))
+	p.druck_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, false)
+	assert_bool(_knopf("Datei").has_theme_stylebox_override(&"normal")).is_false()
+
+	p.druck_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, true)
+	_o.querformat_setzen(true)
+	await _layout()
+	assert_bool(_knopf("Datei").has_theme_stylebox_override(&"normal")).is_false()
+
+
+# Ohne Host-Inhalt oder wenn der Port keine Fläche legen kann, bleibt der Knopf der Weg
+func test_ohne_inhalt_oder_flaeche_bleibt_der_knopf() -> void:
+	var p: FestePlattform = _plattform()
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 0, 0)
+	await _layout()
+	assert_dict(p.tippflaechen()).is_empty()
+
+	_o.schliessen()
+	_o.spielstand_inhalt = _inhalt_des_hosts
+	p.tippflaechen_erlauben(false)
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 0, 0)
+	await _layout()
+	assert_dict(p.tippflaechen()).is_empty()
+	_knopf("Datei").pressed.emit()
+	assert_array(_gemeldet).contains_exactly(["spielstand_export_datei_getippt"])
+
+
+func _inhalt_des_hosts(kennung: int) -> PackedByteArray:
+	return PackedByteArray([kennung, 7])
+
+
+func _plattform_mit_inhalt() -> FestePlattform:
+	_o.spielstand_inhalt = _inhalt_des_hosts
+	return _plattform()
+
+
+func _flaeche_pruefen(p: FestePlattform, kennung: int, art: StringName, knoten: String, beschriftung: String) -> void:
+	var f: Dictionary = p.tippflaechen()[kennung]
+	assert_that(f[&"art"]).is_equal(art)
+	assert_str(f[&"beschriftung"]).is_equal(beschriftung)
+	assert_that(f[&"rechteck"]).is_equal(_knopf(knoten).get_global_rect())
+	assert_bool((f[&"rechteck"] as Rect2).has_area()).is_true()
 
 
 func _pruefung() -> ImportPruefung:

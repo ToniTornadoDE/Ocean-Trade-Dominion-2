@@ -1227,6 +1227,7 @@ func _spielstand_inhalt(oben: Sheet) -> void:
 	var k := EoSpielstandSheetKnoten.new(_spielstand, stand, _meldungen_werte, _spielstand_werte, _masse, _plattform,
 			_zeitzone_min, zurueck if _stapel.tiefe() >= 2 else Callable(),
 			func() -> bool: return _lesesicht == null or _lesesicht.kern_status().zustand == KernZustand.LIVE, netz)
+	k.tippflaechen_einrichten(spielstand_inhalt, func() -> bool: return not _sperre.alles_gesperrt())
 	_sheet.add_child(k)
 	_inhalt_knoten = k
 

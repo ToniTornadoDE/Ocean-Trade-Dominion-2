@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Oberfläche gebaut; Host-Anschluss und Web-Lauf offen)
+> **Last Updated**: 2026-12-22 (Tippflächen angebunden und im Web geprüft; Web-Lauf des Textfelds offen)
 
 ## Context
 
@@ -33,6 +33,7 @@ Die Einträge des Menüs Spielstand (Story 021) führten ins Leere. Diese Story 
 - [x] **Vergleich:** beide Stände, „älter“, „Diese Welt zuerst exportieren“, „Abbrechen“ und „Ersetzen“ als Umriss. Außerhalb von Live steht „Netz holt auf“, „Ersetzen“ bleibt frei.
 - [x] **Neue Welt:** Streifen mit Name, Hausfarbe und Heimathafen; „Abbrechen“ schließt und meldet.
 - [x] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
+- [x] **Tippflächen (ADR-0009 §13):** Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt eine Fläche des `PlattformPort`. Sie folgt dem Eintrag, zeigt seinen Druck und geht beim Schließen, unter einem weiteren Sheet und unter einer Sperre der ganzen Oberfläche. Ohne Fläche wirkt der Knopf.
 - [ ] **Host:** Alle Signale haben einen Empfänger (`src/host`, andere Session).
 - [ ] **Web:** Tipp-Lauf im Web-Build mit echtem `<textarea>`.
 
@@ -52,12 +53,29 @@ Die Einträge des Menüs Spielstand (Story 021) führten ins Leere. Diese Story 
 - `tests/unit/entscheidungs_oberflaeche/spielstand_sheets_werte_test.gd`
 - Bilder aus `tests/web/spielstand_sheets_szene.tscn` (Desktop, Fakes für Kern, Karte und Plattform): `production/qa/evidence/sp-export.png`, `sp-exportiert.png`, `sp-rohexport.png`, `sp-fehler.png`, `sp-text.png`, `sp-vergleich.png`, `sp-ersetzen.png`, `sp-neue-welt.png`
 
+### Web-Lauf der Tippflächen (2026-12-22)
+
+Export Preset „Spieler“ (release) aus der Arbeitskopie über `09dc80bf`, Chromium über das Playwright-Plugin, 390 × 844, Touch, neue Welt mit dem echten Host.
+
+| Schritt | Ergebnis |
+|---|---|
+| Lage | beide Flächen je 358 × 52 genau über den Einträgen; nach dem Verlassen des Sheets keine mehr im Dokument |
+| „Datei sichern / teilen“ | Eintrag beim Drücken dunkler; Download `otd-2026-12-22.otd`, 9 362 Byte; „Gesichert als Datei“ mit Kerbe |
+| „Als Text kopieren“ | 12 484 Zeichen in der Zwischenablage, „Kopiert“ mit Kerbe |
+| Import einer Datei aus 3 Byte | „Datei beschädigt.“, die Fläche liegt weiter richtig |
+| Grundsatz geändert, dann die gesicherte Datei importiert, „Ersetzen“ | Vergleich ohne Fläche; nach dem Neuladen gilt wieder der alte Grundsatz |
+
+Die Datei wurde direkt am `<input>` gesetzt; der Dateidialog selbst und das Teilen-Menü sind hier nicht geprüft. Gerät: nicht gemessen. Konsole: nur die bekannte Warnung zur Prognose-Nummer.
+Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-kopiert.png`, `-import.png`, `-beschaedigt.png`, `-vergleich.png`.
+
 ## Offen
 
 - Wortlaut von Fehlersatz, Wartezuständen und Rohexport-Grund ist ein Vorschlag (SP-OQ-2).
 - „Ersetzen“ trägt noch kein Icon (B1), die Namen der Stände im Vergleich sind nicht fett, und Unterzeilen haben dieselbe Schriftgröße wie der Eintrag.
 - Bilder `sp-menue-tab.png`, `sp-menue-app.png`, `sp-klein.png` und `sp-130.png` fehlen; das Menü hat noch keine Stand-Zeile (Story 021).
-- Datei sichern, Datei wählen und Text kopieren brauchen einen Nachtrag zu ADR-0009 (`PlattformPort`).
+- Eigene Texte fehlen für eine zu große Datei (zeigt „Datei beschädigt“) und für „Datei wählen“ ohne Fläche (ohne Wirkung).
+- Das Band „Exportiert, weiter in der App“ (SP-3) fehlt.
+- Die Spielzeit steht in Export und Vergleich als „20809 Tage 12 h“ bei einer neuen Welt; der übergebene Wert zählt offenbar seit 1970, nicht seit der Gründung.
 
 ## Dependencies
 

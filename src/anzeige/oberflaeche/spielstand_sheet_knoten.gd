@@ -4,6 +4,9 @@
 ## „Text einfügen“ nutzt die Bildschirmtastatur über den [PlattformPort] wie das Gründungsblatt (ADR-0009 §9): Ein
 ## `<textarea>` liegt über dem Feld der Szene, solange es offen ist. Ohne Port (Desktop) nimmt das Feld der Szene die Eingabe.
 ##
+## Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt je eine Tippfläche des Ports (ADR-0009 §13,
+## [method tippflaechen_einrichten]). Ihr Ergebnis wertet der Host aus; ohne Fläche wirkt der Knopf darunter.
+##
 ## Knotennamen: `Kopf` mit `Zurueck` und `Titel`; `Zeile0` … (Lesezeilen); Einträge `Datei`, `Text`, `ZuerstExportieren`; `Feld`,
 ## `Zeichen`; `Knoepfe` mit `Abbrechen` und `Ausfuehren`.
 class_name EoSpielstandSheetKnoten
@@ -20,6 +23,17 @@ class Kerbe extends Control:
 
 	func _draw() -> void:
 		draw_polyline(PackedVector2Array([Vector2.ZERO, Vector2(size.x / 2.0, size.y), Vector2(size.x, 0.0)]), farbe, dicke, true)
+
+
+# Eine Tippfläche über einem Eintrag.
+class Flaeche extends RefCounted:
+	var kennung: int = 0
+	var art: StringName = &""
+	var knopf: Button = null
+	var beschriftung: String = ""
+	# Beim Port gemeldet; bleibt nach einem Fehlschlag gesetzt, damit nicht jedes Bild ein neuer Versuch folgt.
+	var gemeldet: bool = false
+	var rechteck: Rect2 = Rect2()
 
 
 var _ablauf: EoSpielstandSheets
@@ -41,6 +55,9 @@ var _zeichen: Label = null
 var _pruefen: Button = null
 var _eingabe_offen: bool = false
 var _offenes_rechteck: Rect2 = Rect2()
+var _flaechen: Array[Flaeche] = []
+var _flaechen_inhalt: Callable = Callable()
+var _flaechen_frei: Callable = Callable()
 
 
 ## [param stand] ist der Zustand des Sheets, [param zurueck] der Weg eine Ebene zurück (ungültig auf Ebene 1),
@@ -59,6 +76,13 @@ func _init(ablauf: EoSpielstandSheets, stand: EoSpielstandSheets.Stand, meldunge
 	_zurueck = zurueck
 	_live = live
 	_netz_text = netz_text
+
+
+## Vor dem Einhängen: [param inhalt] ist `func(kennung: int) -> PackedByteArray` mit den Bytes je Tippfläche; ungültig legt
+## das Sheet keine Fläche. [param frei] ist `func() -> bool`; solange es falsch liefert (Querformat, Einstieg, Lauf), liegt keine.
+func tippflaechen_einrichten(inhalt: Callable, frei: Callable) -> void:
+	_flaechen_inhalt = inhalt
+	_flaechen_frei = frei
 
 
 func _ready() -> void:
@@ -80,9 +104,27 @@ func _ready() -> void:
 	if _plattform != null and _stand.art == EoSpielstandSheets.TEXT:
 		_plattform.texteingabe_geaendert.connect(_auf_text)
 		_plattform.texteingabe_beendet.connect(_auf_beendet)
+	if _plattform != null:
+		_plattform.tippflaeche_gedrueckt.connect(_auf_druck)
+
+
+# Je Bild, auch ohne Kern (Rohexport nach „Laden gescheitert“): Die Flächen folgen Lage, Sichtbarkeit und Sperre.
+func _process(_delta: float) -> void:
+	if _plattform == null or not _flaechen_inhalt.is_valid():
+		return
+	var frei: bool = is_visible_in_tree() and (not _flaechen_frei.is_valid() or _flaechen_frei.call())
+	for f: Flaeche in _flaechen:
+		if frei:
+			_flaeche_nachfuehren(f)
+		else:
+			_flaeche_entfernen(f)
 
 
 func _exit_tree() -> void:
+	if _plattform != null:
+		for f: Flaeche in _flaechen:
+			_flaeche_entfernen(f)
+		_plattform.tippflaeche_gedrueckt.disconnect(_auf_druck)
 	if _plattform == null or _stand.art != EoSpielstandSheets.TEXT:
 		return
 	_eingabe_schliessen()
@@ -132,11 +174,13 @@ func _export_zeichnen() -> void:
 	_eintrag("Datei", _werte.text(&"export_roh" if _stand.roh else &"export_datei"),
 			_werte.text(&"export_als_datei" if als_datei else &"export_datei_unterzeile"), als_datei,
 			_ablauf.export_datei_getippt.emit)
+	_flaeche("Datei", PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_DATEI_SICHERN, _stand.dateiname)
 	if _stand.roh:
 		return
 	var kopiert: bool = _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_TEXT
 	_eintrag("Text", _werte.text(&"export_text"), _werte.text(&"export_kopiert" if kopiert else &"export_text_unterzeile")
 			.format({"n": _werte.zahl(_stand.zeichen)}), kopiert, _ablauf.export_text_getippt.emit)
+	_flaeche("Text", PlattformPort.TIPPFLAECHE_EXPORT_TEXT, PlattformPort.TIPP_TEXT_KOPIEREN, _werte.text(&"export_text"))
 
 
 func _import_zeichnen() -> void:
@@ -146,6 +190,8 @@ func _import_zeichnen() -> void:
 	_zeile(_meldungen.vergleich_text(&"import_hinweis"), true)
 	_eintrag("Datei", _meldungen.vergleich_text(&"import_datei"), _werte.text(&"import_datei_unterzeile"), false,
 			_ablauf.import_datei_getippt.emit)
+	_flaeche("Datei", PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_DATEI_WAEHLEN,
+			_meldungen.vergleich_text(&"import_datei"))
 	_eintrag("Text", _meldungen.vergleich_text(&"import_text"), _werte.text(&"import_text_unterzeile"), false,
 			_ablauf.text_oeffnen)
 
@@ -290,6 +336,51 @@ func _eintrag(knoten: String, titel: String, unterzeile: String, gekerbt: bool, 
 		k.offset_right = -_masse.rand_ui
 		k.offset_top = -float(_werte.kerbe_h) / 2.0
 		k.offset_bottom = float(_werte.kerbe_h) / 2.0
+
+
+# Merkt die Tippfläche [param kennung] über dem Eintrag [param knoten] vor; ein gesperrter Eintrag bekommt keine.
+func _flaeche(knoten: String, kennung: int, art: StringName, beschriftung: String) -> void:
+	var f := Flaeche.new()
+	f.kennung = kennung
+	f.art = art
+	f.knopf = get_node(knoten)
+	f.beschriftung = beschriftung
+	if not f.knopf.disabled:
+		_flaechen.append(f)
+
+
+func _flaeche_nachfuehren(f: Flaeche) -> void:
+	var rechteck: Rect2 = f.knopf.get_global_rect()
+	if not rechteck.has_area() or (f.gemeldet and rechteck == f.rechteck):
+		return
+	f.rechteck = rechteck
+	if f.gemeldet:
+		_plattform.tippflaeche_bewegen(f.kennung, rechteck)
+		return
+	f.gemeldet = true
+	_plattform.tippflaeche_setzen(f.kennung, f.art, rechteck, f.beschriftung, _flaechen_inhalt.call(f.kennung))
+
+
+func _flaeche_entfernen(f: Flaeche) -> void:
+	if not f.gemeldet:
+		return
+	f.gemeldet = false
+	_plattform.tippflaeche_entfernen(f.kennung)
+	_druck_zeigen(f, false)
+
+
+# Das HTML-Element fängt die Berührung ab: Der Eintrag zeigt den Druck, den der Port meldet.
+func _auf_druck(kennung: int, gedrueckt: bool) -> void:
+	for f: Flaeche in _flaechen:
+		if f.kennung == kennung and f.gemeldet:
+			_druck_zeigen(f, gedrueckt)
+
+
+func _druck_zeigen(f: Flaeche, gedrueckt: bool) -> void:
+	if gedrueckt:
+		f.knopf.add_theme_stylebox_override(&"normal", f.knopf.get_theme_stylebox(&"pressed"))
+	else:
+		f.knopf.remove_theme_stylebox_override(&"normal")
 
 
 # Zwei halbe Knöpfe: „Abbrechen“ links, der Primärknopf rechts, unumkehrbar als Umriss ohne Füllung. Liefert den rechten.
