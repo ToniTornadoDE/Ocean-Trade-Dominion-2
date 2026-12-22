@@ -15,6 +15,8 @@ const FEHLER_KERN_START: StringName = &"kern_start"
 const FEHLER_STARTWEG: StringName = &"startweg"
 ## Fehlerart: Die Adapter von Brennpunkte konnten nicht gebaut werden (Weltdaten oder Liniennetz-Regeldaten fehlen).
 const FEHLER_BRENNPUNKTE: StringName = &"brennpunkte"
+## Fehlerart: Ein System meldet eine Kommandoart an, die in der Tabelle `kommandoarten` der Regeldaten fehlt (ADR-0005 §4).
+const FEHLER_KOMMANDOART: StringName = &"kommandoart_ohne_nummer"
 
 
 ## Startet den Kern von [param e] mit [param systeme] und übergibt [param welt] über den Startweg.
@@ -26,6 +28,13 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 		return false
 	Startweg.vor_start(e.kern)
 	e.startweg_vor_aufrufe += 1
+	# ADR-0005 §4: Eine angemeldete Kommandoart ohne Nummer in den Regeldaten ist ein Ladefehler; der Kern startet nicht.
+	if e.befund != null and e.befund.regeln != null:
+		var fehlend: Array[StringName] = fehlende_kommandoarten(systeme, e.befund.regeln.kommandoart_nummern())
+		if not fehlend.is_empty():
+			e.fehler_grund = "Kommandoart ohne Nummer in den Regeldaten: %s" % ", ".join(PackedStringArray(fehlend))
+			_fehler_setzen(e, FEHLER_KOMMANDOART, fehler_senke)
+			return false
 	for system: Fachsystem in systeme:
 		e.kern.modul_registrieren(system)
 	_wirtschaft_anmelden(e.kern, systeme)
@@ -120,3 +129,17 @@ static func _fehler_setzen(e: Host.Ergebnis, art: StringName, senke: Callable) -
 		senke.call(art)
 	else:
 		push_error("Host-Startfehler: %s" % art)
+
+
+## Kommandoarten der [param systeme], die in [param nummern] (Kommandoart auf Nummer, [method Regeldaten.kommandoart_nummern])
+## fehlen, in Reihenfolge der Liste und je System in Anmeldereihenfolge. Leer bei leerer Tabelle: Ohne Tabelle prüft die
+## Stelle nichts (Tests ohne Regeldaten).
+static func fehlende_kommandoarten(systeme: Array[Fachsystem], nummern: Dictionary) -> Array[StringName]:
+	var fehlend: Array[StringName] = []
+	if nummern.is_empty():
+		return fehlend
+	for system: Fachsystem in systeme:
+		for art: StringName in system.kommandoarten():
+			if not nummern.has(art) and not fehlend.has(art):
+				fehlend.append(art)
+	return fehlend

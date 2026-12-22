@@ -75,3 +75,7 @@ func test_host_setzt_die_tabellen_von_strom_und_ring_aus_den_regeldaten() -> voi
 	if erg.kern._strom != null:
 		assert_dict(erg.kern._strom._ereignisart_ids).is_equal(erwartet_arten)
 		assert_dict(erg.kern._strom._kommandoart_nummern).is_equal(erwartet_kommandos)
+	# ADR-0005 §4: Jede Kommandoart der echten Systeme steht in der Tabelle (sonst wäre der Start gescheitert).
+	var systeme: Array[Fachsystem] = []
+	systeme.assign(erg.kern.module_in_ordnung())
+	assert_array(HostStart.fehlende_kommandoarten(systeme, erg.befund.regeln.kommandoart_nummern())).is_empty()
