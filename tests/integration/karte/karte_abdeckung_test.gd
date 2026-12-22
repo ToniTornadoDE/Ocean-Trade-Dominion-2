@@ -191,3 +191,35 @@ func test_reduzierte_bewegung_schlussbild_sofort() -> void:
 	karte.hafenauswahl(-1)
 	_bilder(karte, 1)
 	assert_str(String(karte.abdeckung().art)).is_empty()
+
+
+# EO ruft seit 9d24b265 `fokus([[kennung, ort]])` mit dem Treffer-Paar als untypisiertes Array.
+func test_fokus_mit_paar_als_array_stellt_hafen_frei() -> void:
+	var karte: Karte = _karte()
+	karte.fokus([[ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]])
+	_bilder(karte, 6)
+	assert_bool(karte.abdeckung().frei_haefen.has(ROTTERDAM)).is_true()
+	assert_float(_abd(karte, Zeichenliste.EBENE_HAFEN, ROTTERDAM)).is_equal(0.0)
+	assert_float(_abd(karte, Zeichenliste.EBENE_HAFEN, HAMBURG)).is_equal_approx(0.7, TOL)
+
+
+func test_fokus_mit_paar_ort_linie_stellt_linie_und_ihre_haefen_frei() -> void:
+	var karte: Karte = _karte()
+	karte.fokus([[L_HR, Karte.BRENNPUNKT_ORT_LINIE]])
+	_bilder(karte, 6)
+	assert_bool(karte.abdeckung().frei_linien.has(L_HR)).is_true()
+	assert_bool(karte.abdeckung().frei_haefen.has(L_HR)).is_false()
+	assert_float(_abd(karte, Zeichenliste.EBENE_EIGENE_ROUTEN, L_HR)).is_equal(0.0)
+	assert_float(_abd(karte, Zeichenliste.EBENE_HAFEN, HAMBURG)).is_equal(0.0)
+	assert_float(_abd(karte, Zeichenliste.EBENE_HAFEN, DAKAR)).is_equal_approx(0.7, TOL)
+
+
+# Ende der Hafenwahl, wie die EO es seit 9d24b265 ruft.
+func test_hafenwahl_ende_mit_leerer_form_beendet_die_hafenwahl() -> void:
+	var karte: Karte = _karte()
+	karte.hafenwahl(PackedInt64Array([HAMBURG, ROTTERDAM]))
+	_bilder(karte, 6)
+	assert_str(String(karte.abdeckung().art)).is_equal(String(KarteAbdeckung.ART_HAFENWAHL))
+	karte.hafenwahl(PackedInt64Array(), &"")
+	_bilder(karte, 6)
+	assert_str(String(karte.abdeckung().art)).is_equal(String(KarteAbdeckung.ART_KEINE))
