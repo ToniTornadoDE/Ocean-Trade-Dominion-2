@@ -5,7 +5,9 @@
 ## [method Karte.weltdaten_setzen]; die Karte kennt weder die Datei noch den Leser. Alle Zugriffe gehen über Callables, in
 ## der Art des [KarteHostPort]. Ein Hafen ohne Lage fehlt in [member haefen] und liefert in [method hafen_lage] `null`; er wird
 ## weder gezeichnet noch getroffen. Ein Paar ohne Bögen ergibt eine leere Polylinie, und die Ebenen zeichnen die Gerade.
-## Bögen eines Paars werden einmal je Richtung zur Polylinie gerechnet und gemerkt (nie je Bild neu).
+## Bögen eines Paars werden einmal je Richtung zur Polylinie gerechnet und gemerkt (nie je Bild neu). Land und Küste
+## (Ebene 2) kommen nur aus der Küsten-Quelle, die der Host an `Darstellung.kuesten()` bindet (Nachtrag 2026-12-22 zu
+## ADR-0004 Abschnitt 1); die Umrisse werden beim ersten Zugriff einmal zu Polygonen gerechnet.
 class_name KarteWeltdaten
 extends RefCounted
 
@@ -19,16 +21,22 @@ var _boegen_quelle: Callable = Callable()
 var _seite_quelle: Callable = Callable()
 var _name_quelle: Callable = Callable()
 var _polylinien: Dictionary[Vector2i, PackedVector2Array] = {}
+var _kuesten_quelle: Callable = Callable()
+var _land: Array[PackedVector2Array] = []
+var _land_fuellbar: Array[bool] = []
+var _land_gerechnet: bool = false
 
 
 ## Baut den Leseweg. [param alle_haefen] sind die Häfen der Welt; übernommen werden nur die mit Lage.
 ## [param lage_quelle] ist `func(hafen: int) -> Variant` mit `Vector2` (Referenzraum, dp) oder `null` ohne Lage.
 ## [param boegen_quelle] ist `func(a: int, b: int) -> Array` mit je Bogen `[A, K, B]` (`Vector2i` oder `Vector2`) für das
 ## ungeordnete Paar, leer ohne Bögen. [param seite_quelle] ist `func(hafen: int) -> StringName` (`land`/`see`),
-## [param name_quelle] `func(hafen: int) -> String`. Ungültige Callables heißen: keine Daten.
+## [param name_quelle] `func(hafen: int) -> String`. [param kuesten_quelle] ist `func() -> Array` im Format von
+## `Darstellung.kuesten()` (je Umriss `name` und `stuecke` mit `[A, K, B]` in dp). Ungültige Callables heißen: keine Daten.
 static func neu(alle_haefen: PackedInt64Array, lage_quelle: Callable, boegen_quelle: Callable, seite_quelle: Callable,
-		name_quelle: Callable, spieler_kennung: int) -> KarteWeltdaten:
+		name_quelle: Callable, spieler_kennung: int, kuesten_quelle: Callable = Callable()) -> KarteWeltdaten:
 	var w: KarteWeltdaten = KarteWeltdaten.new()
+	w._kuesten_quelle = kuesten_quelle
 	w.spieler = spieler_kennung
 	w._lage_quelle = lage_quelle
 	w._boegen_quelle = boegen_quelle
@@ -70,9 +78,50 @@ func namen_seite(hafen: int) -> StringName:
 	return s if s == PlatzwahlHafen.SEITE_SEE else PlatzwahlHafen.SEITE_LAND
 
 
+## Landflächen im Referenzraum (dp), je Umriss ein geschlossenes Polygon aus den aneinandergesetzten Bézier-Stücken
+## ([method KarteBogen.polylinie]); der Anfangspunkt jedes Stücks nach dem ersten und der Schlusspunkt (gleich dem ersten)
+## entfallen, damit kein Punkt doppelt steht. Einmal gerechnet und gemerkt; leer ohne Küsten-Quelle. Nicht ändern.
+func land_umrisse() -> Array[PackedVector2Array]:
+	_land_rechnen()
+	return _land
+
+
+## Je Landfläche aus [method land_umrisse]: `true`, wenn das Polygon triangulierbar ist und gefüllt werden kann. Eine
+## nicht füllbare Fläche zeichnet die Karte nur als Küstenlinie. Nicht ändern.
+func land_fuellbar() -> Array[bool]:
+	_land_rechnen()
+	return _land_fuellbar
+
+
 ## Name von [param hafen] für die Beschriftung; leer ohne Quelle.
 func hafen_name(hafen: int) -> String:
 	return String(_name_quelle.call(hafen)) if _name_quelle.is_valid() else ""
+
+
+func _land_rechnen() -> void:
+	if _land_gerechnet:
+		return
+	_land_gerechnet = true
+	if not _kuesten_quelle.is_valid():
+		return
+	for u: Variant in _kuesten_quelle.call() as Array:
+		if not (u is Dictionary):
+			continue
+		var polygon: PackedVector2Array = PackedVector2Array()
+		for s: Variant in (u as Dictionary).get(Darstellung.UMRISS_STUECKE, []) as Array:
+			var p: Array = s as Array
+			if p.size() != 3:
+				continue
+			var stueck: PackedVector2Array = KarteBogen.polylinie(_v(p[0]), _v(p[1]), _v(p[2]))
+			for i: int in stueck.size():
+				if polygon.is_empty() or not polygon[polygon.size() - 1].is_equal_approx(stueck[i]):
+					polygon.append(stueck[i])
+		if polygon.size() > 1 and polygon[0].is_equal_approx(polygon[polygon.size() - 1]):
+			polygon.remove_at(polygon.size() - 1)
+		if polygon.size() < 3:
+			continue
+		_land.append(polygon)
+		_land_fuellbar.append(not Geometry2D.triangulate_polygon(polygon).is_empty())
 
 
 func _bogen_rechnen(von: int, nach: int) -> PackedVector2Array:

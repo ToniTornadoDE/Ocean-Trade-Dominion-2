@@ -19,10 +19,10 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
 		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
 		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
-		"stundenmarke_min", "fracht_zahl_stellen"]
+		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
-		"zinnober"]
+		"zinnober", "petrol_hoch", "kueste"]
 ## Zulässiger Bereich von `bahnenband` in dp (Karte und Netzdarstellung, Tuning Knobs: 18 bis 24).
 const BAHNENBAND_MIN: float = 18.0
 const BAHNENBAND_MAX: float = 24.0
@@ -148,6 +148,12 @@ var ring_abstand: float = 0.0
 var ring_luecke_grad: float = 0.0
 ## Petrol-Tief `#082C38`: Grund der Karte im Zeitraffer-Lauf (States „Lauf“; Story 014).
 var petrol_tief: Color = Color.BLACK
+## Petrol-Hoch: Fläche des Landes (Ebene 2, Regel 8; Art Bible Primärpalette `#184C58`; Story 016).
+var petrol_hoch: Color = Color.BLACK
+## Küstenlinie: Umriss des Landes (Ebene 2, Regel 8; Art Bible `#648084`; Story 016).
+var kueste: Color = Color.BLACK
+## Strichstärke der Küstenlinie in dp (Art Bible „dünne Kurve“; Mockup-Grundlage `mockup-base.js` 1 dp; Story 016).
+var kueste_strich: float = 0.0
 ## Dauer, in der die Karte nach dem Ende des Laufs auf volle Breite und Petrol-Grund fährt, in ms (States „Lauf“, 150 ms).
 var lauf_ende_ms: float = 0.0
 ## Dauer des Einsetzens von Marken und Frachtpunkten nach „Ende“ von 16 in ms (States „Rückkehr-Einsetzen“, 200 ms; Story 015).

@@ -25,6 +25,8 @@ const PFAD_VORGABEN: String = "res://assets/data/stellschrauben/vorgaben.json"
 const PFAD_STELLSCHRAUBEN: String = "res://assets/data/stellschrauben/stellschrauben.json"
 const PFAD_DARSTELLUNG: String = "res://assets/data/darstellung/weltkarte.json"
 const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
+## Küstenlinien der Karte (Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1); fehlt die Datei, zeichnet die Karte kein Land.
+const PFAD_KUESTEN: String = "res://assets/data/darstellung/kuesten.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
 const PFAD_SPIELSTAND_WERTE: String = "res://assets/data/spielstand/spielstand_werte.json"
 const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
@@ -104,6 +106,8 @@ class Eingaben extends RefCounted:
 	var stellschrauben_roh: String = ""
 	var darstellung_roh: String = ""
 	var hausfarben_roh: String = ""
+	## Text von `kuesten.json`; leer heißt fehlend (nie blockierend, nur ein Protokolleintrag in `Darstellung`).
+	var kuesten_roh: String = ""
 	## Klasse-B-Werte des Scheibenbudgets. Eine Quelle in `LadeBefund` gibt es noch nicht (offen).
 	var scheiben_werte: HostScheiben.Werte = null
 	## Baut den Speicher-Adapter (`func() -> SpeicherAdapter`); ungültig heißt [IdbAdapter] im Web-Build, sonst [FakeAdapter].
@@ -400,6 +404,7 @@ func produktions_eingaben() -> Eingaben:
 	e.stellschrauben_roh = _datei_lesen(PFAD_STELLSCHRAUBEN)
 	e.darstellung_roh = _datei_lesen(PFAD_DARSTELLUNG)
 	e.hausfarben_roh = _datei_lesen(PFAD_HAUSFARBEN)
+	e.kuesten_roh = _datei_lesen(PFAD_KUESTEN)
 	e.kern_klasse_b_roh = HostKlasseB.laden()
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.karte_werte_roh = _datei_lesen(PFAD_KARTE)
@@ -550,7 +555,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.meldung = MELDUNG_DATEN_BESCHAEDIGT
 		_startmeldung = e.meldung
 		return e
-	e.darstellung = Darstellung.aus_text(eingaben.darstellung_roh, e.befund.regeln.welt, eingaben.hausfarben_roh)
+	e.darstellung = Darstellung.aus_text(eingaben.darstellung_roh, e.befund.regeln.welt, eingaben.hausfarben_roh,
+			eingaben.kuesten_roh)
 	_gruendungsdaten_bauen(e)
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
@@ -1292,7 +1298,7 @@ func _karte_quellen_setzen(karte: Karte, e: Ergebnis) -> void:
 	var name: Callable = func(hafen: int) -> String:
 		return HostOberflaeche.schluessel_als_text(welt.text_schluessel(WeltLeser.ART_HAFEN, hafen))
 	karte.weltdaten_setzen(KarteWeltdaten.neu(welt.haefen(), lage, d.boegen, d.namen_seite, name,
-			KommandoDienst.BESITZER_SPIELER))
+			KommandoDienst.BESITZER_SPIELER, d.kuesten))
 
 
 # Prüft die Wertedateien der Oberfläche und hängt sie über der Karte ein (EO Story 023); ungültig ist ein Startfehler.

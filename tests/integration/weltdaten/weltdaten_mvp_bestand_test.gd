@@ -7,6 +7,8 @@ extends GdUnitTestSuite
 const ORDNER: String = "res://assets/data/regeldaten"
 const QUELLE: String = "res://assets/data/regeldaten/quelle"
 const DARSTELLUNG: String = "res://assets/data/darstellung/weltkarte.json"
+## Küstenlinien im Export (Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1).
+const KUESTEN: String = "res://assets/data/darstellung/kuesten.json"
 ## Kennungen aus GDD „Inhalt des MVP“.
 const REGIONEN: Array[int] = [1, 2, 3, 4, 5, 6]
 const HAEFEN: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -125,6 +127,22 @@ func test_bestand_ist_die_ausgabe_des_werkzeugs() -> void:
 	assert_int(erg.exit_code()).is_equal(0)
 	for name: String in [WerkzeugLauf.DATEI_REGELDATEN, WerkzeugLauf.DATEI_ABDRUECKE, WerkzeugLauf.DATEI_KENNUNGEN]:
 		assert_str(str(erg.dateien.get(name, ""))).is_equal(_lesen(ORDNER.path_join(name)))
+	# Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1: Die Darstellungsdatei der Küsten ist ebenfalls genau seine Ausgabe.
+	assert_str(str(erg.darstellung_dateien.get(WerkzeugLauf.DATEI_KUESTEN, ""))).is_equal(_lesen(KUESTEN))
+
+
+# Küsten im Export (Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1, Karte story-016): `darstellung/kuesten.json` gleicht der
+# Quelle, und `Darstellung.kuesten()` liefert alle sechs Landmassen ohne Protokolleintrag.
+func test_kuesten_sind_lesbar_und_gleichen_der_quelle() -> void:
+	var roh: String = _lesen(KUESTEN)
+	assert_str(roh).is_equal(_lesen(QUELLE.path_join(WerkzeugLauf.DATEI_KUESTEN)))
+	var d: Darstellung = Darstellung.aus_text(_lesen(DARSTELLUNG), _befund().regeln.welt, "", roh)
+	assert_array(d.kuesten_protokoll()).is_empty()
+	var namen: Array[String] = []
+	for u: Dictionary in d.kuesten():
+		namen.append(u[Darstellung.UMRISS_NAME] as String)
+		assert_bool((u[Darstellung.UMRISS_STUECKE] as Array).is_empty()).is_false()
+	assert_array(namen).contains_exactly(["europa", "nordamerika", "suedamerika", "afrika", "asien", "ozeanien"])
 
 
 # Darstellung: weltkarte.json liegt unter darstellung/, ist die Kopie der Quelle, und der Leser

@@ -807,7 +807,7 @@ func _eintrag_rechteck(e: Zeichenliste.Eintrag, schrift: Font) -> Rect2:
 			return Rect2(e.punkte[0] - Vector2(0.0, e.groesse), Vector2(breite, e.groesse * 1.2))
 		Zeichenliste.FORM_FLAECHE:
 			return Rect2(e.punkte[0], e.punkte[1] if e.punkte.size() > 1 else Vector2.ZERO).abs()
-		Zeichenliste.FORM_MARKE:
+		Zeichenliste.FORM_MARKE, Zeichenliste.FORM_LAND:
 			var m: Rect2 = Rect2(e.punkte[0], Vector2.ZERO)
 			for p: Vector2 in e.punkte:
 				m = m.expand(p)
@@ -1707,6 +1707,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	if _weltdaten == null:
 		return elemente
 	var w: KarteWeltdaten = _weltdaten
+	elemente.append_array(_land_zeichen(w))
 	var lage: Callable = w.hafen_lage
 	var bogen: Callable = w.bogen
 	var routen: Array[EbeneLinien.Route] = _routen_lesen(b.snapshot)
@@ -1743,6 +1744,33 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_namen(b))
 	elemente.append_array(_engpass_marken(b))
 	return elemente
+
+
+# Land und Küste (Ebene 2, Regel 8; Story 016) aus den Umrissen von `Darstellung.kuesten()`: je Landmasse die Fläche in
+# Petrol-Hoch (nur wenn triangulierbar) und darüber die geschlossene Küstenlinie. Die Abdeckung wirkt hier nie (Regel 12).
+func _land_zeichen(w: KarteWeltdaten) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var flaechen: Array[PackedVector2Array] = w.land_umrisse()
+	var fuellbar: Array[bool] = w.land_fuellbar()
+	for i: int in flaechen.size():
+		if fuellbar[i]:
+			var flaeche: Zeichenliste.Element = Zeichenliste.Element.new()
+			flaeche.ebene = Zeichenliste.EBENE_LAND
+			flaeche.quelle = 2 * i
+			flaeche.form = Zeichenliste.FORM_LAND
+			flaeche.punkte = flaechen[i]
+			flaeche.farbe = _werte.petrol_hoch
+			aus.append(flaeche)
+		var kueste: Zeichenliste.Element = Zeichenliste.Element.new()
+		kueste.ebene = Zeichenliste.EBENE_LAND
+		kueste.quelle = 2 * i + 1
+		kueste.form = Zeichenliste.FORM_LINIE
+		kueste.punkte = flaechen[i].duplicate()
+		kueste.punkte.append(flaechen[i][0])
+		kueste.strich = _werte.kueste_strich
+		kueste.farbe = _werte.kueste
+		aus.append(kueste)
+	return aus
 
 
 # Stehende Rümpfe je Hafen (Ebene 7) samt Ziffern (Ebene 11) nach Dichte-Stufe und Reede-Sektor der Platzwahl (Story 018,
@@ -2278,6 +2306,9 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 				var rand: Color = Color(_werte.knochen_1.lerp(_werte.petrol, e.abdeckung), farbe.a)
 				draw_colored_polygon(e.punkte.slice(0, e.punkte.size() - 1), farbe)
 				draw_polyline(e.punkte, rand, e.strich)
+		Zeichenliste.FORM_LAND:
+			if e.punkte.size() > 2:
+				draw_colored_polygon(e.punkte, farbe)
 
 
 ## Umriss eines Rumpfs mit Mitte [param mitte], Bugrichtung [param richtung], Länge [param laenge] und Breite [param breite]

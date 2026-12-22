@@ -6,7 +6,8 @@
 ##
 ## Aufbau der Datei: `{"haefen": [{"id", "karte_x", "karte_y", "namen_seite"}],
 ## "distanzen": [{"hafen_a", "hafen_b", "boegen": [{"a": P, "k": P, "b": P}]}]}` mit
-## `P = {"x": "…", "y": "…"}`. Küstenlinien liest eine spätere Story. Die Hausfarben stehen in
+## `P = {"x": "…", "y": "…"}`. Die Küstenlinien stehen in `kuesten.json` (`{"umrisse": [{"name", "stuecke": [{"a": P,
+## "k": P, "b": P}]}]}`, Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1) und gehen über `kuesten()` an die Karte. Die Hausfarben stehen in
 ## `hausfarben.json` (`{"hausfarben": {"<schluessel>": "#RRGGBB"}}`) und gehen über `hausfarben()`
 ## als `HausfarbenLeser` an den Kern.
 class_name Darstellung
@@ -16,6 +17,10 @@ extends RefCounted
 const ART_FEHLT: StringName = &"darstellung_fehlt"
 ## Art im Protokoll: Ein Hafen oder ein Paar ist fehlerhaft (Feld fehlt, Typ, Bereich, Bogenzahl).
 const ART_FEHLERHAFT: StringName = &"darstellung_fehlerhaft"
+## Schlüssel eines Umrisses in [method kuesten]: Name der Landmasse (String).
+const UMRISS_NAME: String = "name"
+## Schlüssel eines Umrisses in [method kuesten]: Bézier-Stücke, je Stück `Array[Vector2i]` [A, K, B] in Karten-dp.
+const UMRISS_STUECKE: String = "stuecke"
 
 const _STUFE: int = 6
 const _ABSCHNITT: StringName = &"darstellung"
@@ -34,14 +39,18 @@ var _fehler: Array[Vector2i] = []
 var _protokoll: Array[Verstoss] = []
 var _hausfarben: HausfarbenLeser = null
 var _hausfarben_protokoll: Array[Verstoss] = []
+var _kuesten: Array = []
+var _kuesten_protokoll: Array[Verstoss] = []
 
 
 ## Liest `roh` (Text von `weltkarte.json`) gegen die Häfen und Paare von `welt`. Jeder Fehler
 ## bleibt lokal; die Eingaben ändert der Aufruf nicht. `hausfarben_roh` ist der Text von
-## `hausfarben.json`; ein leerer Text gilt als fehlende Datei (jeder Schlüssel ergibt `""`).
-static func aus_text(roh: String, welt: WeltLeser, hausfarben_roh: String = "") -> Darstellung:
+## `hausfarben.json`; ein leerer Text gilt als fehlende Datei (jeder Schlüssel ergibt `""`). `kuesten_roh` ist der Text
+## von `kuesten.json`; ein leerer Text gilt als fehlende Datei (`kuesten()` leer, Eintrag in `kuesten_protokoll()`).
+static func aus_text(roh: String, welt: WeltLeser, hausfarben_roh: String = "", kuesten_roh: String = "") -> Darstellung:
 	var d: Darstellung = Darstellung.new()
 	d._hausfarben = HausfarbenLeser.aus_text(hausfarben_roh, d._hausfarben_protokoll)
+	d._kuesten_lesen(kuesten_roh)
 	var json: JSON = JSON.new()
 	var wurzel: Variant = json.data if json.parse(roh) == OK else null
 	if not (wurzel is Dictionary):
@@ -92,6 +101,28 @@ func hausfarben_protokoll() -> Array[Verstoss]:
 	return _hausfarben_protokoll.duplicate()
 
 
+## Küstenlinien (Umrisse der Landmassen) als frische Kopie: je Umriss ein Dictionary mit [constant UMRISS_NAME] (String)
+## und [constant UMRISS_STUECKE] (Array der Stücke, je Stück `Array[Vector2i]` [A, K, B] in Karten-dp). Leer, wenn
+## `kuesten.json` fehlt oder fehlerhaft ist; ein fehlerhafter Umriss fehlt allein. Ob ein Umriss geschlossen und
+## überschneidungsfrei ist, prüft das Bauwerkzeug, nicht dieser Leser. Die Karte liest Küste und Land nur hierüber.
+func kuesten() -> Array:
+	var kopie: Array = []
+	for u: Dictionary in _kuesten:
+		var stuecke: Array = []
+		for s: Array in u[UMRISS_STUECKE] as Array:
+			var punkte: Array[Vector2i] = []
+			punkte.assign(s)
+			stuecke.append(punkte)
+		kopie.append({UMRISS_NAME: String(u[UMRISS_NAME]), UMRISS_STUECKE: stuecke})
+	return kopie
+
+
+## Protokolleinträge der Stufe 6 zu `kuesten.json` (Art `ART_FEHLT`, Feld `kuesten`; oder `ART_FEHLERHAFT`, Feld
+## `kuesten`, Kennung gleich dem Namen des Umrisses). Getrennt vom Protokoll der Weltkarte, wie die Hausfarben. Frische Kopie.
+func kuesten_protokoll() -> Array[Verstoss]:
+	return _kuesten_protokoll.duplicate()
+
+
 ## Paare (x = `hafen_a`, y = `hafen_b`) mit fehlerhaften Darstellungsdaten. Frische Kopie.
 func darstellungsfehler() -> Array[Vector2i]:
 	return _fehler.duplicate()
@@ -104,6 +135,45 @@ func protokoll() -> Array[Verstoss]:
 
 static func _paar(a: int, b: int) -> Vector2i:
 	return Vector2i(mini(a, b), maxi(a, b))
+
+
+func _kuesten_lesen(roh: String) -> void:
+	var json: JSON = JSON.new()
+	var wurzel: Variant = json.data if roh != "" and json.parse(roh) == OK else null
+	if not (wurzel is Dictionary) or not ((wurzel as Dictionary).get("umrisse") is Array):
+		_kuesten_protokoll.append(Verstoss.neu(_STUFE, ART_FEHLT, _ABSCHNITT, &"kuesten"))
+		return
+	for e: Variant in (wurzel as Dictionary)["umrisse"] as Array:
+		var umriss: Variant = _umriss_lesen(e)
+		if umriss == null:
+			var name: Variant = (e as Dictionary).get(UMRISS_NAME) if e is Dictionary else null
+			_kuesten_protokoll.append(Verstoss.neu(_STUFE, ART_FEHLERHAFT, _ABSCHNITT, &"kuesten",
+					name as String if name is String else ""))
+		else:
+			_kuesten.append(umriss)
+
+
+# Ein Umriss oder null bei einem Feld-, Typ- oder Bereichsfehler. Punkte dürfen über den Kartenrand reichen (Bereich der
+# Kontrollpunkte), denn ein Umriss schließt außerhalb des Bildes (GDD Weltdaten, Küstenlinien).
+func _umriss_lesen(roh: Variant) -> Variant:
+	if not (roh is Dictionary):
+		return null
+	var name: Variant = (roh as Dictionary).get(UMRISS_NAME)
+	var liste: Variant = (roh as Dictionary).get(UMRISS_STUECKE)
+	if not (name is String) or (name as String).is_empty() or not (liste is Array) or (liste as Array).is_empty():
+		return null
+	var stuecke: Array = []
+	for s: Variant in liste as Array:
+		if not (s is Dictionary):
+			return null
+		var a: Variant = _punkt((s as Dictionary).get("a"), _KONTROLL_X, _KONTROLL_Y)
+		var k: Variant = _punkt((s as Dictionary).get("k"), _KONTROLL_X, _KONTROLL_Y)
+		var b: Variant = _punkt((s as Dictionary).get("b"), _KONTROLL_X, _KONTROLL_Y)
+		if a == null or k == null or b == null:
+			return null
+		var punkte: Array[Vector2i] = [a as Vector2i, k as Vector2i, b as Vector2i]
+		stuecke.append(punkte)
+	return {UMRISS_NAME: name as String, UMRISS_STUECKE: stuecke}
 
 
 func _haefen_lesen(roh: Variant, welt: WeltLeser) -> void:

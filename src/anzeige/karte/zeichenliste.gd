@@ -44,6 +44,9 @@ const FORM_FUEHRUNGSRING: StringName = &"fuehrungsring"
 ## Engpass-Marke (Ebene 12; Story 025): geschlossener Umriss `punkte` (Bild-dp), gefüllt in `farbe`, Rand `strich` in
 ## Knochenweiß.
 const FORM_MARKE: StringName = &"marke"
+## Landfläche (Ebene 2; Story 016): geschlossenes Polygon `punkte` (ohne wiederholten Schlusspunkt), gefüllt in `farbe`.
+## Die Küstenlinie darüber ist eine eigene geschlossene [constant FORM_LINIE].
+const FORM_LAND: StringName = &"land"
 
 
 ## Ein Zeichenelement im Referenzraum, wie die Karte es aus dem Snapshot liest.

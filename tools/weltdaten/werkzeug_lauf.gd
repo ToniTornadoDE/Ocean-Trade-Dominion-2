@@ -3,7 +3,8 @@
 ## Format der Quelldaten stehen in `tools/weltdaten/README.md`.
 ##
 ## Der Lauf ist atomar: Erst werden alle Prüfungen ausgeführt und alle Befunde gesammelt, dann
-## werden die drei Dateien geschrieben. Bei einem einzigen Verstoß schreibt er nichts. Warnungen
+## werden die drei Dateien der Regeldaten und die Darstellungsdatei `kuesten.json` geschrieben (Nachtrag 2026-12-22 zu
+## ADR-0004 Abschnitt 1). Bei einem einzigen Verstoß schreibt er nichts. Warnungen
 ## brechen nicht ab, erscheinen aber in der Ausgabe. Die Stufen 1 bis 5 des Laders und die
 ## Klasse-B-Prüfungen der besitzenden Epics laufen hier nicht; die Ausgabe nennt sie namentlich.
 class_name WerkzeugLauf
@@ -13,6 +14,9 @@ extends RefCounted
 const QUELLE_STANDARD: String = "res://assets/data/regeldaten/quelle"
 ## Standardordner der Ausgabe.
 const ZIEL_STANDARD: String = "res://assets/data/regeldaten"
+## Name des Darstellungsordners neben dem Zielordner (Standard für `--darstellung`): aus dem Standardziel wird
+## `res://assets/data/darstellung`.
+const DARSTELLUNG_ORDNER: String = "darstellung"
 ## Dateinamen der Quelldaten (im Quellordner).
 const DATEI_QUELLE: String = "regeldaten_quelle.json"
 const DATEI_KARTE: String = "weltkarte.json"
@@ -45,6 +49,9 @@ class LaufErgebnis:
 	var dreiecke_geprueft: int = 0
 	## Neue Dateiinhalte (Dateiname -> Text); bei einem Verstoß der Prüfung leer.
 	var dateien: Dictionary = {}
+	## Neue Darstellungsdateien (Dateiname -> Text) für den Darstellungsordner: `kuesten.json`, Text der geprüften
+	## Quelldatei unverändert (keine Version, kein Abdruck). Bei einem Verstoß leer.
+	var darstellung_dateien: Dictionary = {}
 	## Wahr, wenn der Lauf Dateien geschrieben hat.
 	var geschrieben: bool = false
 
@@ -69,12 +76,13 @@ class LaufErgebnis:
 		return zeilen
 
 
-## Liest die Optionen, die Dateien, führt den Lauf aus und schreibt bei Erfolg die drei Dateien.
-## Optionen: `--quelle=<Ordner>`, `--ziel=<Ordner>`, `--konstanten=<Datei>`, `--nur-pruefen`.
-## Eine unbekannte Option ist ein Verstoß.
+## Liest die Optionen, die Dateien, führt den Lauf aus und schreibt bei Erfolg die drei Dateien und `kuesten.json`.
+## Optionen: `--quelle=<Ordner>`, `--ziel=<Ordner>`, `--darstellung=<Ordner>` (Standard: Ordner `darstellung` neben dem
+## Zielordner), `--konstanten=<Datei>`, `--nur-pruefen`. Eine unbekannte Option ist ein Verstoß.
 static func starten(args: PackedStringArray) -> LaufErgebnis:
 	var quelle: String = QUELLE_STANDARD
 	var ziel: String = ZIEL_STANDARD
+	var darstellung: String = ""
 	var konstanten_pfad: String = WerkzeugKonstanten.PFAD
 	var nur_pruefen: bool = false
 	var erg: LaufErgebnis = LaufErgebnis.new()
@@ -83,6 +91,8 @@ static func starten(args: PackedStringArray) -> LaufErgebnis:
 			quelle = arg.trim_prefix("--quelle=")
 		elif arg.begins_with("--ziel="):
 			ziel = arg.trim_prefix("--ziel=")
+		elif arg.begins_with("--darstellung="):
+			darstellung = arg.trim_prefix("--darstellung=")
 		elif arg.begins_with("--konstanten="):
 			konstanten_pfad = arg.trim_prefix("--konstanten=")
 		elif arg == "--nur-pruefen":
@@ -91,6 +101,8 @@ static func starten(args: PackedStringArray) -> LaufErgebnis:
 			erg.verstoesse.append("Unbekannte Option: %s" % arg)
 	if not erg.verstoesse.is_empty():
 		return erg
+	if darstellung == "":
+		darstellung = ziel.get_base_dir().path_join(DARSTELLUNG_ORDNER)
 	var texte: Dictionary = {}
 	for name: String in [DATEI_QUELLE, DATEI_KARTE, DATEI_KUESTEN]:
 		var pfad: String = quelle.path_join(name)
@@ -108,13 +120,14 @@ static func starten(args: PackedStringArray) -> LaufErgebnis:
 	var alt_kennungen: String = _lesen_oder_leer(ziel.path_join(DATEI_KENNUNGEN))
 	erg = bauen(texte, konstanten, alt_abdruecke, alt_kennungen)
 	if erg.verstoesse.is_empty() and not nur_pruefen:
-		_schreiben(erg, ziel)
+		_schreiben(erg, ziel, darstellung)
 	return erg
 
 
 ## Führt alle Prüfungen auf Texten aus, ohne Dateizugriff. `texte` enthält die drei Quelldateien
 ## nach Dateiname. `abdruecke_alt` und `kennungen_alt` sind die bisherigen Inhalte ("" = fehlt).
-## Bei bestandenem Lauf enthält `dateien` die drei neuen Inhalte, sonst bleibt es leer.
+## Bei bestandenem Lauf enthält `dateien` die drei neuen Inhalte und `darstellung_dateien` den Text von `kuesten.json`
+## (die geprüfte Quelle unverändert), sonst bleiben beide leer.
 static func bauen(texte: Dictionary, k: WerkzeugKonstanten, abdruecke_alt: String, kennungen_alt: String) -> LaufErgebnis:
 	var erg: LaufErgebnis = LaufErgebnis.new()
 	if not k.gueltig():
@@ -154,6 +167,8 @@ static func bauen(texte: Dictionary, k: WerkzeugKonstanten, abdruecke_alt: Strin
 		erg.verstoesse.append(v.text())
 	_boegen_pruefen(erg, boegen, lagen, umrisse, umriss_ok, k)
 	_speicher_pruefen(erg, quelle as Dictionary, welt, abdruecke_alt, kennungen_alt)
+	if erg.verstoesse.is_empty():
+		erg.darstellung_dateien = {DATEI_KUESTEN: str(texte[DATEI_KUESTEN])}
 	return erg
 
 
@@ -367,31 +382,40 @@ static func _lesen_oder_leer(pfad: String) -> String:
 	return FileAccess.get_file_as_string(pfad) if FileAccess.file_exists(pfad) else ""
 
 
-# Schreibt alle drei Dateien atomar: erst alle als `.neu`, dann umbenennen. Scheitert ein Schritt,
-# werden die `.neu`-Dateien entfernt und es bleibt ein Verstoß; vorhandene Dateien bleiben.
-static func _schreiben(erg: LaufErgebnis, ziel: String) -> void:
-	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ziel)) != OK:
-		erg.verstoesse.append("Zielordner nicht anlegbar: %s" % ziel)
-		return
-	var namen: Array = erg.dateien.keys()
-	for name: String in namen:
-		var f: FileAccess = FileAccess.open(ziel.path_join(name) + ".neu", FileAccess.WRITE)
-		if f == null:
-			erg.verstoesse.append("Datei nicht schreibbar: %s" % ziel.path_join(name))
-			_neu_entfernen(ziel, namen)
+# Schreibt alle Dateien atomar: erst die drei Regeldaten-Dateien in [param ziel] und `kuesten.json` in [param darstellung]
+# als `.neu`, dann alle umbenennen. Scheitert ein Schritt, werden die `.neu`-Dateien entfernt und es bleibt ein Verstoß;
+# vorhandene Dateien bleiben.
+static func _schreiben(erg: LaufErgebnis, ziel: String, darstellung: String) -> void:
+	var pfade: Array[String] = []
+	var inhalte: Array[String] = []
+	for name: String in erg.dateien.keys():
+		pfade.append(ziel.path_join(name))
+		inhalte.append(erg.dateien[name] as String)
+	for name: String in erg.darstellung_dateien.keys():
+		pfade.append(darstellung.path_join(name))
+		inhalte.append(erg.darstellung_dateien[name] as String)
+	for ordner: String in [ziel, darstellung]:
+		if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ordner)) != OK:
+			erg.verstoesse.append("Zielordner nicht anlegbar: %s" % ordner)
 			return
-		f.store_string(erg.dateien[name] as String)
+	for i: int in pfade.size():
+		var f: FileAccess = FileAccess.open(pfade[i] + ".neu", FileAccess.WRITE)
+		if f == null:
+			erg.verstoesse.append("Datei nicht schreibbar: %s" % pfade[i])
+			_neu_entfernen(pfade)
+			return
+		f.store_string(inhalte[i])
 		f.close()
-	for name: String in namen:
-		var pfad: String = ProjectSettings.globalize_path(ziel.path_join(name))
-		if DirAccess.rename_absolute(pfad + ".neu", pfad) != OK:
-			erg.verstoesse.append("Datei nicht ersetzbar: %s" % ziel.path_join(name))
-			_neu_entfernen(ziel, namen)
+	for pfad: String in pfade:
+		var global: String = ProjectSettings.globalize_path(pfad)
+		if DirAccess.rename_absolute(global + ".neu", global) != OK:
+			erg.verstoesse.append("Datei nicht ersetzbar: %s" % pfad)
+			_neu_entfernen(pfade)
 			return
 	erg.geschrieben = true
 
 
 # Entfernt übrig gebliebene `.neu`-Dateien eines gescheiterten Schreibens.
-static func _neu_entfernen(ziel: String, namen: Array) -> void:
-	for name: String in namen:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(ziel.path_join(name) + ".neu"))
+static func _neu_entfernen(pfade: Array[String]) -> void:
+	for pfad: String in pfade:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(pfad + ".neu"))

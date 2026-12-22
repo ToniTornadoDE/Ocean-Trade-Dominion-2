@@ -93,5 +93,8 @@
  "stundenmarke_l": 6,
  "stundenmarke_strich": 1.5,
  "stundenmarke_min": 8,
- "fracht_zahl_stellen": 4
+ "fracht_zahl_stellen": 4,
+ "petrol_hoch": "#184C58",
+ "kueste": "#648084",
+ "kueste_strich": 1
 }

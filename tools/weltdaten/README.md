@@ -18,6 +18,7 @@ Exit-Code 0 bei Erfolg, 1 bei jedem Verstoß. Bei einem Verstoß schreibt der La
 |---|---|---|
 | `--quelle=<Ordner>` | Ordner der Quelldaten | `res://assets/data/regeldaten/quelle` |
 | `--ziel=<Ordner>` | Ordner der drei Ausgabedateien | `res://assets/data/regeldaten` |
+| `--darstellung=<Ordner>` | Ordner der Darstellungsdatei `kuesten.json` | Ordner `darstellung` neben dem Zielordner (`res://assets/data/darstellung`) |
 | `--konstanten=<Datei>` | Werkzeug-Konstanten | `res://tools/weltdaten/werkzeug.json` |
 | `--nur-pruefen` | alles prüfen, nichts schreiben | aus |
 
@@ -36,7 +37,10 @@ Eine unbekannte Option ist ein Verstoß. Die Pfade dürfen `res://`, `user://` o
 ## Ausgabe
 
 `regeldaten.json` (Mantel mit Abdrücken), `abdruecke.json`, `kennungen.json` (Formate: ADR-0004
-Abschnitt 1). Die Standardausgabe nennt Verstöße (`VERSTOSS:`), Warnungen (`WARNUNG:`),
+Abschnitt 1) im Zielordner, dazu `kuesten.json` im Darstellungsordner (Nachtrag 2026-12-22 zu ADR-0004
+Abschnitt 1): die geprüften Umrisse, Text der Quelldatei unverändert, ohne Version und Abdruck. Die Karte
+liest sie über `Darstellung.kuesten()`. Alle vier Dateien entstehen im selben atomaren Lauf; bei einem
+Verstoß oder mit `--nur-pruefen` entsteht keine. Die Standardausgabe nennt Verstöße (`VERSTOSS:`), Warnungen (`WARNUNG:`),
 `dreiecke_geprueft` und jede nicht gelaufene Prüfstufe (`NICHT GELAUFEN:`).
 
 ## Prüfreihenfolge

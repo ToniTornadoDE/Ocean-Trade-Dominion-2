@@ -44,7 +44,13 @@ func _lauf(texte: Dictionary, optionen: Array[String]) -> Array:
 func _ziel_leer(ziel: String) -> bool:
 	return not FileAccess.file_exists(ziel.path_join("regeldaten.json")) \
 		and not FileAccess.file_exists(ziel.path_join("abdruecke.json")) \
-		and not FileAccess.file_exists(ziel.path_join("kennungen.json"))
+		and not FileAccess.file_exists(ziel.path_join("kennungen.json")) \
+		and not FileAccess.file_exists(_darstellung(ziel).path_join("kuesten.json"))
+
+
+# Ordner der Darstellungs-Ausgabe ohne Option `--darstellung`: Geschwister `darstellung` des Zielordners.
+func _darstellung(ziel: String) -> String:
+	return ziel.get_base_dir().path_join("darstellung")
 
 
 func _hat(erg: WerkzeugLauf.LaufErgebnis, teil: String) -> bool:
@@ -193,3 +199,59 @@ func test_unbekannte_option_und_fehlende_quelle_brechen_ab() -> void:
 	assert_int((r[0] as WerkzeugLauf.LaufErgebnis).exit_code()).is_equal(1)
 	var erg: WerkzeugLauf.LaufErgebnis = WerkzeugLauf.starten(["--quelle=user://gibt_es_nicht", "--ziel=user://x"])
 	assert_int(erg.exit_code()).is_equal(1)
+
+
+# Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1 (Karte story-016): Der bestandene Lauf schreibt die geprüften Umrisse als
+# `kuesten.json` in den Darstellungsordner (Standard: Geschwister `darstellung` des Zielordners), Text gleich der Quelle.
+func test_gueltiger_lauf_schreibt_kuesten_json_in_den_darstellungsordner() -> void:
+	var t: Dictionary = _gueltig()
+	t["kuesten.json"] = JSON.stringify({"umrisse": [_insel("Fernland", 300, 600)]})
+	var r: Array = _lauf(t, [])
+	var erg: WerkzeugLauf.LaufErgebnis = r[0]
+	assert_int(erg.exit_code()).is_equal(0)
+	var ziel: String = r[1]
+	var pfad: String = _darstellung(ziel).path_join("kuesten.json")
+	assert_bool(FileAccess.file_exists(pfad)).is_true()
+	assert_str(FileAccess.get_file_as_string(pfad)).is_equal(t["kuesten.json"] as String)
+	assert_str(str(erg.darstellung_dateien.get(WerkzeugLauf.DATEI_KUESTEN, ""))).is_equal(t["kuesten.json"] as String)
+	# Die Darstellungsdatei steht nicht unter den drei Regeldaten-Dateien und nicht im Zielordner.
+	assert_bool(erg.dateien.has(WerkzeugLauf.DATEI_KUESTEN)).is_false()
+	assert_bool(FileAccess.file_exists(ziel.path_join("kuesten.json"))).is_false()
+
+
+func test_option_darstellung_setzt_den_ordner_der_kuesten() -> void:
+	var pfade: Array[String] = _vorbereiten(_gueltig())
+	var eigener: String = pfade[1].get_base_dir().path_join("eigene_darstellung")
+	var erg: WerkzeugLauf.LaufErgebnis = WerkzeugLauf.starten(
+			["--quelle=" + pfade[0], "--ziel=" + pfade[1], "--darstellung=" + eigener])
+	assert_int(erg.exit_code()).is_equal(0)
+	assert_bool(FileAccess.file_exists(eigener.path_join("kuesten.json"))).is_true()
+	assert_bool(FileAccess.file_exists(_darstellung(pfade[1]).path_join("kuesten.json"))).is_false()
+
+
+# Atomar: Bei einem Verstoß (hier ein offener Umriss) und mit `--nur-pruefen` entsteht auch keine `kuesten.json`.
+func test_verstoss_und_nur_pruefen_schreiben_keine_kuesten() -> void:
+	var t: Dictionary = _gueltig()
+	var p: Callable = func(x: int, y: int) -> Dictionary: return {"x": str(x), "y": str(y)}
+	var offen: Dictionary = {"name": "Offenland", "stuecke": [{"a": p.call(300, 300), "k": p.call(310, 300), "b": p.call(320, 300)}]}
+	t["kuesten.json"] = JSON.stringify({"umrisse": [offen]})
+	var r: Array = _lauf(t, [])
+	assert_int((r[0] as WerkzeugLauf.LaufErgebnis).exit_code()).is_equal(1)
+	assert_bool(_ziel_leer(r[1] as String)).is_true()
+	assert_bool((r[0] as WerkzeugLauf.LaufErgebnis).darstellung_dateien.is_empty()).is_true()
+	var r2: Array = _lauf(_gueltig(), ["--nur-pruefen"])
+	assert_int((r2[0] as WerkzeugLauf.LaufErgebnis).exit_code()).is_equal(0)
+	assert_bool(_ziel_leer(r2[1] as String)).is_true()
+
+
+# Geschlossenes Viereck mit geraden Kanten um (x, y), Kantenlänge 20 dp, fern von allen Bögen der Fixture.
+func _insel(name: String, x: int, y: int) -> Dictionary:
+	var e: Array[Vector2i] = [Vector2i(x, y), Vector2i(x + 20, y), Vector2i(x + 20, y + 20), Vector2i(x, y + 20)]
+	var stuecke: Array = []
+	for i: int in 4:
+		var a: Vector2i = e[i]
+		var b: Vector2i = e[(i + 1) % 4]
+		var m: Vector2i = (a + b) / 2
+		stuecke.append({"a": {"x": str(a.x), "y": str(a.y)}, "k": {"x": str(m.x), "y": str(m.y)},
+				"b": {"x": str(b.x), "y": str(b.y)}})
+	return {"name": name, "stuecke": stuecke}
