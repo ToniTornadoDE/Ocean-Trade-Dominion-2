@@ -59,6 +59,24 @@
 		"groesse_knopf": 16,
 		"zieh_schwelle_pct": 30
 	},
+	"logbuch": {
+		"oberkante": 91,
+		"segment_b": 200,
+		"segment_h": 36,
+		"liste_y": 216,
+		"liste_unten": 810,
+		"glyphe_b": 26,
+		"glyphe_d": 14,
+		"zeit_b": 44,
+		"zeile_h": 48,
+		"tagkopf_h": 32,
+		"abstand": 4,
+		"groesse_tagkopf": 11,
+		"groesse_zeit": 12,
+		"groesse_text": 13,
+		"groesse_segment": 14,
+		"trenn_pct": 20
+	},
 	"texte": {
 		"zr.gesamt_kurz_min": "{n} min",
 		"zr.gesamt_kurz_h": "{n} h",
@@ -73,6 +91,22 @@
 		"zr.verlauf": "VERLAUF",
 		"zr.wird_gerechnet": "Nachweis wird gerechnet",
 		"zr.weiter": "Weiter",
-		"zr.aeltere_nicht_gehalten": "Ältere Einträge nicht gehalten"
+		"zr.aeltere_nicht_gehalten": "Ältere Einträge nicht gehalten",
+		"zr.lb_titel": "Logbuch",
+		"zr.lb_unterzeile": "letzte 7 Tage",
+		"zr.lb_neu": "Neu",
+		"zr.lb_alle": "Alle",
+		"zr.lb_heute": "HEUTE",
+		"zr.lb_gestern": "GESTERN",
+		"zr.lb_tag": "{tag}",
+		"zr.lb_uhr": "{hh}:{mm}",
+		"zr.lb_abrechnung": "Abrechnung {betrag}",
+		"zr.lb_angekuendigt": "Angekündigt: {ereignis}",
+		"zr.lb_begonnen": "Begonnen: {ereignis}",
+		"zr.lb_beendet": "Beendet: {ereignis}",
+		"zr.lb_ki_linie": "{reederei} eröffnet {hub} – {ziel}.",
+		"zr.lb_ki_region": "{reederei} erschließt {region}.",
+		"zr.lb_ruhig": "Ruhige Fahrt. Nichts Besonderes seit {zeit}.",
+		"zr.lb_unbekannt": "{art} · {a}"
 	}
 }

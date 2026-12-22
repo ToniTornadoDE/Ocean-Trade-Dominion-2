@@ -9,6 +9,8 @@
 ## und steht nicht in dieser Datei; jede x-Lage im Streifen muss kleiner als sie sein.
 ## Optional (Halbblatt, Story 014): das Unterobjekt `halbblatt` und die Texte aus [constant TEXTE_HALBBLATT]; fehlt
 ## eines davon oder ist es ungültig, gilt sein Startwert.
+## Optional (Logbuch, Story 016): das Unterobjekt `logbuch` und die Texte aus [constant TEXTE_LOGBUCH]; fehlt eines
+## davon oder ist es ungültig, gilt sein Startwert. Farben, Rand, Titel und Griff teilt das Logbuch mit `halbblatt`.
 class_name ZeitrafferBildWerte
 extends RefCounted
 
@@ -45,6 +47,27 @@ const TEXTE_HALBBLATT: Dictionary = {
 	&"zr.weiter": "Weiter",
 	&"zr.aeltere_nicht_gehalten": "Ältere Einträge nicht gehalten",
 }
+## Logbuch-Texte mit Startwerten (Story 016, vorläufig bis zur Texttabelle); optional wie [constant TEXTE_HALBBLATT].
+const TEXTE_LOGBUCH: Dictionary = {
+	&"zr.lb_titel": "Logbuch",
+	&"zr.lb_unterzeile": "letzte 7 Tage",
+	&"zr.lb_neu": "Neu",
+	&"zr.lb_alle": "Alle",
+	&"zr.lb_heute": "HEUTE",
+	&"zr.lb_gestern": "GESTERN",
+	&"zr.lb_tag": "{tag}",
+	&"zr.lb_uhr": "{hh}:{mm}",
+	&"zr.lb_abrechnung": "Abrechnung {betrag}",
+	&"zr.lb_angekuendigt": "Angekündigt: {ereignis}",
+	&"zr.lb_begonnen": "Begonnen: {ereignis}",
+	&"zr.lb_beendet": "Beendet: {ereignis}",
+	&"zr.lb_ki_linie": "{reederei} eröffnet {hub} – {ziel}.",
+	&"zr.lb_ki_region": "{reederei} erschließt {region}.",
+	&"zr.lb_ruhig": "Ruhige Fahrt. Nichts Besonderes seit {zeit}.",
+	&"zr.lb_unbekannt": "{art} · {a}",
+}
+## Textschlüssel der Uhrzeit ohne Tag in der Logbuch-Zeitspalte („{hh}:{mm}“).
+const TEXT_UHR: StringName = &"zr.lb_uhr"
 
 ## Streifen, Zunge, Pillen (Knochenweiß `#ECE4D4`).
 var knochenweiss: Color = Color.WHITE
@@ -160,6 +183,38 @@ var hb_groesse_klein: int = 12
 var hb_groesse_knopf: int = 16
 ## Halbblatt: Schwelle der Zusatzhöhe beim Hochziehen in Prozent der Blatthöhe (Regel 14).
 var hb_zieh_schwelle_pct: int = 30
+## Logbuch (Story 016, Unterobjekt `logbuch`, optional): Oberkante des Blatts ab Bildoberkante in dp (ZR-UX-E5).
+var lb_oberkante: int = 91
+## Logbuch: Breite des Segment-Schalters „Neu | Alle“ in dp.
+var lb_segment_b: int = 200
+## Logbuch: Höhe des Segment-Schalters in dp.
+var lb_segment_h: int = 36
+## Logbuch: Oberkante der Liste ab Bildoberkante in dp.
+var lb_liste_y: int = 216
+## Logbuch: Unterkante der Liste ab Bildoberkante in dp.
+var lb_liste_unten: int = 810
+## Logbuch: Breite der Glyphenspalte in dp.
+var lb_glyphe_b: int = 26
+## Logbuch: Kantenlänge einer Glyphe in dp.
+var lb_glyphe_d: int = 14
+## Logbuch: Breite der Zeitspalte („06:00“) in dp.
+var lb_zeit_b: int = 44
+## Logbuch: Mindesthöhe einer Zeile in dp.
+var lb_zeile_h: int = 48
+## Logbuch: Höhe eines Tageskopfs in dp.
+var lb_tagkopf_h: int = 32
+## Logbuch: Abstand der Einträge in der Liste in dp.
+var lb_abstand: int = 4
+## Logbuch: Schriftgröße der Tagesköpfe in dp.
+var lb_groesse_tagkopf: int = 11
+## Logbuch: Schriftgröße der Zeitspalte in dp.
+var lb_groesse_zeit: int = 12
+## Logbuch: Schriftgröße des Zeilentexts in dp.
+var lb_groesse_text: int = 13
+## Logbuch: Schriftgröße des Segment-Schalters in dp.
+var lb_groesse_segment: int = 14
+## Logbuch: Deckkraft der Trennlinie unter einer Zeile in Prozent.
+var lb_trenn_pct: int = 20
 ## Wochentage ab Montag (Weltzeit 0 ist Montag 00:00).
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
@@ -179,6 +234,9 @@ const _HB_FARBEN: Array[String] = ["petrol_hoch", "knochen_zwei"]
 const _HB_GANZ: Array[String] = ["griff_b", "griff_h", "griff_y", "radius", "rand", "titel_h", "unterzeile_h",
 		"ueberschrift_h", "zeile_h", "zeitspalte_b", "abstand", "knopfzeile_h", "knopf_h", "groesse_titel",
 		"groesse_text", "groesse_klein", "groesse_knopf", "zieh_schwelle_pct"]
+const _LB_GANZ: Array[String] = ["oberkante", "segment_b", "segment_h", "liste_y", "liste_unten", "glyphe_b", "glyphe_d",
+		"zeit_b", "zeile_h", "tagkopf_h", "abstand", "groesse_tagkopf", "groesse_zeit", "groesse_text", "groesse_segment",
+		"trenn_pct"]
 
 
 ## Liest die Werte-Datei unter [param pfad]; `null`, wenn sie fehlt oder ungültig ist.
@@ -243,6 +301,17 @@ static func aus_text(roh: String) -> ZeitrafferBildWerte:
 		var text_hb: Variant = (t as Dictionary).get(String(schluessel))
 		w.texte[schluessel] = text_hb if text_hb is String and not (text_hb as String).is_empty() \
 				else TEXTE_HALBBLATT[schluessel]
+	var lb: Variant = d.get("logbuch")
+	if lb is Dictionary:
+		for feld: String in _LB_GANZ:
+			var zahl_lb: Variant = (lb as Dictionary).get(feld)
+			if (zahl_lb is float or zahl_lb is int) and is_equal_approx(float(zahl_lb), roundf(float(zahl_lb))) \
+					and roundf(float(zahl_lb)) > 0.0:
+				w.set("lb_" + feld, int(roundf(float(zahl_lb))))
+	for schluessel: StringName in TEXTE_LOGBUCH:
+		var text_lb: Variant = (t as Dictionary).get(String(schluessel))
+		w.texte[schluessel] = text_lb if text_lb is String and not (text_lb as String).is_empty() \
+				else TEXTE_LOGBUCH[schluessel]
 	return w
 
 
@@ -260,3 +329,11 @@ func zeit_text(t_s: int) -> String:
 	var mm: int = (rest - hh * StreifenGeometrie.STUNDE_S) / StreifenGeometrie.MINUTE_S
 	return text(TEXT_ZEIT).replace("{tag}", wochentage[posmod(tag, 7)]).replace("{hh}", "%02d" % hh) \
 			.replace("{mm}", "%02d" % mm)
+
+
+## Uhrzeit ohne Tag der Weltzeit [param t_s] (s), z. B. „06:00“ (Logbuch-Zeitspalte, Story 016).
+func uhr_text(t_s: int) -> String:
+	var rest: int = posmod(t_s, StreifenGeometrie.TAG_S)
+	var hh: int = rest / StreifenGeometrie.STUNDE_S
+	var mm: int = (rest - hh * StreifenGeometrie.STUNDE_S) / StreifenGeometrie.MINUTE_S
+	return text(TEXT_UHR).replace("{hh}", "%02d" % hh).replace("{mm}", "%02d" % mm)

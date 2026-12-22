@@ -1,7 +1,7 @@
 # Story 016: Logbuch: Filter, Eintragsarten und nur lesen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
@@ -87,3 +87,14 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 
 - Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/ki/story-016-ereignisstrom-fuer-das-logbuch.md`
 - Unlocks: `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md`, `production/epics/zeitraffer/story-017-hinweisband-verbote-und-graustufen.md`
+
+## Progress Notes (2026-12-22)
+
+- Umgesetzt: `src/anzeige/zeitraffer/logbuch_blatt.gd`/`.tscn` (`LogbuchBlatt`), Unterobjekt `logbuch` und 16 vorläufige `zr.lb_*`-Texte in `zeitraffer_bild.json`, toleranter Ladeweg in `zeitraffer_bild_werte.gd` (`uhr_text`); Test `tests/unit/zeitraffer/logbuch_blatt_test.gd` (9 Fälle, grün; Gegenproben ohne Sortierung bzw. ohne Ans-Ende-Scrollen rot); Zeitraffer-Suiten 173 Fälle grün.
+- Belege in `production/qa/evidence/story-016-logbuch-filter-eintragsarten-und-nur-lesen/` (Godot, SubViewport 390 × 844): `zr-logbuch-alle.png` (5 Tage, Tagesköpfe, öffnet am Ende), `zr-logbuch-arten.png` (1 Abrechnung, 2 KI-Zeilen, 1 Ergebniskarte, 3 Ereignisphasen).
+- AC-23 erfüllt; AC-31 erfüllt für das Blatt (`oeffnen_kam()` schließt synchron, den Lauf startet der Aufrufer).
+- AC-24 teilweise: Zählung über die echte `LogbuchUebernahme` mit synthetischem Ring nach KI AC-48, nicht mit dem echten Kernlauf; offen „Beendet“ ohne `ereignis_ende` aus der Lesesicht von Ereignisse.
+- AC-26 teilweise: Zeilen nicht antippbar, Karte mit Kerbe sendet `bahn_zeigen_verlangt(bezug)`; Tipp nur per `gui_input.emit` simuliert; „Kerbe öffnet die Karten der Linie“ nicht gebaut.
+- Offen: Der Saldo der Abrechnung erscheint als rohe Ganzzahl („+ 94 400“), nicht als Geldbetrag über das Geldformat; Namen und Ereignistexte kommen über ein injiziertes Callable (ohne: „#id“).
+- Risiko für Story 015: `oeffnen_kam()` sendet dasselbe `geschlossen(aus_rueckkehr)` wie das Schließen durch den Nutzer; 015 muss bei „Öffnen“ ohne Meldung schließen.
+- Abweichungen vom Mockup: Ergebniskarte ohne Rahmen und Chevron (EO-Komponente unverändert), sichtbare Scrollleiste, Tagesköpfe nicht fett; Hinweis „Ältere Einträge nicht gehalten“ liegt beim Öffnen außerhalb des Bilds (nur im Test).
