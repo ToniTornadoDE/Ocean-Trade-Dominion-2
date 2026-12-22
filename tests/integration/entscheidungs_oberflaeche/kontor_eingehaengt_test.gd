@@ -93,6 +93,17 @@ func test_kontor_eingehaengt_abrechnung_ist_ebene_2_ohne_weiter() -> void:
 	assert_object(_o.inhalt_knoten() as Kontor).is_not_null()
 
 
+# GDD Regel 4: Der Bogen ist Knochenweiß mit Petrol-Text; auf dem Petrol-Sheet war er unlesbar (Tipptest 2026-12-22).
+func test_kontor_eingehaengt_bogen_hat_hellen_grund_und_das_kontor_nicht() -> void:
+	var werte: Abrechnungsbogen.Werte = Abrechnungsbogen.Werte.aus_text(_lesen(HostOberflaeche.PFAD_BOGEN))
+	_o.leiste().kontor_getippt.emit()
+	var kontor: Color = (_o._sheet.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color
+	_o._kontor_eintrag(Kontor.EINTRAG_ABRECHNUNG)
+	assert_that((_o._sheet.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(werte.knochenweiss)
+	_o.zurueck()
+	assert_that((_o._sheet.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(kontor)
+
+
 func test_kontor_eingehaengt_kredit_ist_ebene_2_mit_lage() -> void:
 	_kontor().tippen(Kontor.EINTRAG_KREDIT)
 	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KREDIT)

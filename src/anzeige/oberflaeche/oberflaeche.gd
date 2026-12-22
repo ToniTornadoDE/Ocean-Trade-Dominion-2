@@ -249,11 +249,12 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 		_menue.einrichten(spielstand, meldungen_werte)
 
 
-# Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, Radius oben, Seitenrand
+# Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, beim Abrechnungsbogen in
+# Knochenweiß (Regel 4), Radius oben, Seitenrand
 # `rand_ui`, oben die Griffzone `griff_h` mit dem Griff `griff_b` × `griff_dicke` in `griff_farbe`.
 func _sheet_stil_setzen() -> void:
 	var stil := StyleBoxFlat.new()
-	stil.bg_color = _masse.sheet_grund
+	stil.bg_color = _bogen_werte.knochenweiss if _ist_bogen() else _masse.sheet_grund
 	stil.corner_radius_top_left = int(_masse.sheet_radius)
 	stil.corner_radius_top_right = int(_masse.sheet_radius)
 	stil.content_margin_left = _masse.rand_ui
@@ -273,8 +274,13 @@ func griff_rechteck() -> Rect2:
 			_masse.griff_dicke)
 
 
+# Liegt der Abrechnungsbogen oben (heller Grund)?
+func _ist_bogen() -> bool:
+	return _bogen_werte != null and _inhalt_fuer != null and _inhalt_fuer.art == ABRECHNUNGSBOGEN
+
+
 func _griff_zeichnen() -> void:
-	_sheet.draw_rect(griff_rechteck(), _masse.griff_farbe)
+	_sheet.draw_rect(griff_rechteck(), _bogen_werte.petrol if _ist_bogen() else _masse.griff_farbe)
 
 
 # Escape bzw. Zurück-Geste des Systems (`ui_cancel`): eine Ebene zurück, auf Ebene 1 schließen. Nur bei offenem Stapel.
@@ -1047,6 +1053,8 @@ func _inhalt_abgleichen() -> void:
 		_inhalt_knoten.queue_free()
 		_inhalt_knoten = null
 	_inhalt_fuer = oben
+	if _masse != null:
+		_sheet_stil_setzen()
 	_kredit_snapshot = -1
 	if _bp_liste != null and (oben == null or oben.art != BRENNPUNKTLISTE):
 		_bp_liste.schliessen()
