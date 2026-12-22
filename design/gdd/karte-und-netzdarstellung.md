@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-21 (Nachzug aus Nachweis AC-72 und Game Feel: Kerbe als Treffer-Ziel in Regel 15, Formel `treffer`, Edge Cases und AC-45; Entscheidung des Nutzers 2026-12-21); zuvor 2026-12-08 (Nachzüge aus den UX-Specs hauptbildschirm und investieren: `rand_oben_band` (W3), Hafennamen 12 dp (D2), Hafenwahl „ein Hafen“ (IV10); Entscheidungen des Nutzers 2026-12-06 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
+> **Last Updated**: 2026-12-22 (Zeitzeile von System 17 im Rand oben, UI Requirements, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (Nachzug aus Nachweis AC-72 und Game Feel: Kerbe als Treffer-Ziel in Regel 15, Formel `treffer`, Edge Cases und AC-45; Entscheidung des Nutzers 2026-12-21); zuvor 2026-12-08 (Nachzüge aus den UX-Specs hauptbildschirm und investieren: `rand_oben_band` (W3), Hafennamen 12 dp (D2), Hafenwahl „ein Hafen“ (IV10); Entscheidungen des Nutzers 2026-12-06 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -484,7 +484,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 | Zone | Maß | Geste der Karte |
 | ---- | ---- | ---- |
 | Safe Area oben | vom Gerät | keine |
-| Rand oben | `rand_oben` 24 dp unter der Safe Area; steht ein Hinweisband, `rand_oben_band` 44 dp (UX-Spec `hauptbildschirm.md`, W3, Entscheidung des Nutzers 2026-12-06) | keine |
+| Rand oben | `rand_oben` 24 dp unter der Safe Area; steht ein Hinweisband, `rand_oben_band` 44 dp (UX-Spec `hauptbildschirm.md`, W3, Entscheidung des Nutzers 2026-12-06). Ohne Band deckt die Zeitzeile von System 17 (dort Regel 26) Safe Area und Rand; `kf_oben` bleibt gleich, und die Karte zeichnet ihretwegen nicht neu (Entscheidung des Nutzers 2026-12-22) | keine |
 | Ränder seitlich | je `rand_seite` 20 dp | keine |
 | Kartenfläche | Rest | Tipp; Ziehen nur in der Nahsicht |
 | Freihaltezone unten | `leiste_h` 72 dp plus Safe Area, gehört 17 | keine; die Karte zeichnet darunter weiter |

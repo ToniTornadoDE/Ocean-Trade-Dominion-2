@@ -102,6 +102,22 @@
 		"eo_nw_fenster_kopf": "Fenster ab {zeit} · {dauer}",
 		"eo_nw_fenster_kopf_rechnet": "Fenster ab {zeit}",
 		"eo_nw_hafen_vorlaeufig": "Hafen {kennung}",
-		"eo_nw_bezug_takt": "{linie} · Takt {takt}"
+		"eo_nw_bezug_takt": "{linie} · Takt {takt}",
+		"eo_zz_ab_jetzt": "{klasse} legt jetzt ab",
+		"eo_zz_ab_min": "{klasse} legt in {n} min ab",
+		"eo_zz_ab_uhr": "{klasse} legt um {zeit} ab",
+		"eo_zz_ab_tag": "{klasse} legt {zeit} ab",
+		"eo_zz_an_jetzt": "{klasse} jetzt in {hafen}",
+		"eo_zz_an_min": "{klasse} in {n} min in {hafen}",
+		"eo_zz_an_uhr": "{klasse} in {hafen} um {zeit}",
+		"eo_zz_an_tag": "{klasse} in {hafen} {zeit}",
+		"eo_zz_ab_jetzt_kurz": "Abfahrt jetzt",
+		"eo_zz_ab_min_kurz": "Abfahrt in {n} min",
+		"eo_zz_ab_uhr_kurz": "Abfahrt um {zeit}",
+		"eo_zz_ab_tag_kurz": "Abfahrt {zeit}",
+		"eo_zz_an_jetzt_kurz": "{hafen} jetzt",
+		"eo_zz_an_min_kurz": "{hafen} in {n} min",
+		"eo_zz_an_uhr_kurz": "{hafen} um {zeit}",
+		"eo_zz_an_tag_kurz": "{hafen} {zeit}"
 	}
 }

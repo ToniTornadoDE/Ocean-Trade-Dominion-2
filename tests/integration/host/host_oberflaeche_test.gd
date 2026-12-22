@@ -106,7 +106,8 @@ func test_host_oberflaeche_regeln_aus_befund_liest_die_regeldaten() -> void:
 
 func test_host_oberflaeche_aus_roh_prueft_die_panel_wertedateien() -> void:
 	for pfad: String in [HostOberflaeche.PFAD_ERGEBNISKARTE, HostOberflaeche.PFAD_LINIEN_PANEL,
-			HostOberflaeche.PFAD_SCHIFFS_PANEL, HostOberflaeche.PFAD_HAFEN_PANEL, HostOberflaeche.PFAD_PROGNOSE_ZEILE]:
+			HostOberflaeche.PFAD_SCHIFFS_PANEL, HostOberflaeche.PFAD_HAFEN_PANEL, HostOberflaeche.PFAD_PROGNOSE_ZEILE,
+			HostOberflaeche.PFAD_ZEITZEILE, HostOberflaeche.PFAD_ZEITTEXTE]:
 		var roh: Dictionary = HostOberflaeche.dateien_lesen()
 		roh[pfad] = "{}"
 		assert_str(HostOberflaeche.aus_roh(roh).fehler_pfad).is_equal(pfad)

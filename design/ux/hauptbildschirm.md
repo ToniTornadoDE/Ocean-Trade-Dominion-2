@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen; HB-OQ-1 erledigt; neu HB-OQ-12); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Last Updated**: 2026-12-22 (Zeitzeile oben, Variante A, Entscheidung des Nutzers 2026-12-22: Layout Zones, Component Inventory, Information Hierarchy, States, Data Requirements, Transitions, Accessibility, Localization, HB-11, neu HB-14 bis HB-17); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen; HB-OQ-1 erledigt; neu HB-OQ-12); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -109,6 +109,7 @@ y=844  └───────────────────────�
 | ---- | ---- | ---- | ---- | ---- |
 | Safe Area oben | 0 bis `safe_o` (47) | Gerät | keine | Karte, UI Requirements |
 | Hinweisband | sichtbar `safe_o` bis `safe_o` + 32 (47–79), Treffer bis `safe_o` + 44 (91); seitlich `rand_ui` 16 | 17 | Tipp öffnet Menü Spielstand; ohne Welt keine Wirkung (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) | 17 Regel 21 |
+| Zeitzeile | 0 bis `safe_o` + `rand_oben` (0–71) über die ganze Breite; der Text steht in den 24 dp unter der Safe Area, seitlich `rand_ui` 16 | 17 | keine | 17 Regel 26 |
 | Rand oben | `rand_oben` 24 dp unter der Safe Area; **steht ein Band, 44 dp** (W3) | Karte | keine | Karte Regel 14; W3 |
 | Ränder seitlich | je `rand_seite` 20 dp | Karte | keine | Karte Regel 14 |
 | Kartenfläche | `kf_oben` (71, mit Band 91) bis `H − leiste_gesamt` (738) | Karte | Tipp; Ziehen nur in der Nahsicht | Karte Regel 3 |
@@ -124,12 +125,24 @@ Werte auf den anderen Fixtures: iPhone SE 375 × 667 (20/0): Leiste 72 dp, `kf_o
 | Element | Zone | Form | Inhalt | Bedienbar | Muster |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 | Hinweisband | oben | Pille 32 dp hoch, Breite B − 2 · `rand_ui`, Radius 16, Petrol-Hoch `#184C58`, Kante 1 dp Küstenlinie `#648084`, Umriss-Icon „Hinweis“ 16 dp, Pfeil „›“ rechts | Text des Spielstands in Rolle Band; einzeilig, am Ende mit „…“ gekürzt, der volle Text steht im Menü Spielstand | ja, 44 dp Trefferhöhe | R4 Hinweisband |
+| Zeitzeile | oben, nur ohne Band | Deckende Fläche Petrol-Tief `#082C38`, unten eine Kante 1 dp in Petrol-Hoch, wie das Leistenband. Sie deckt Land und Küstenlinie, die in Safe Area und Rand ragen | links Wochentag und Uhrzeit in Ortszeit („Di 22:14“), rechts das nächste Ereignis der eigenen Flotte (Texte unter der Tabelle) | nein | – |
 | Leistenband | unten | Fläche Petrol-Tief `#082C38`, oben eine Kante 1 dp in Petrol-Hoch, Höhe `leiste_gesamt` | – | nein; Tipps zwischen den Pillen bleiben ohne Wirkung | R3 Leiste |
 | Pille Brennpunkte | Leiste links | 44 dp hoch, Breite `pille_b`, Radius 22. Bei N > 0 Knochenweiß-Fläche mit Petrol-Text, bei N = 0 Umriss 1,5 dp Knochen-Zwei mit Knochenweiß-Text | „1 Brennpunkt“, „N Brennpunkte“, bei N = 0 „Brennpunkte“ (eigener Schlüssel `eo_leiste_brennpunkte`, Einzahl und Mehrzahl) | ja | R3 Leiste (Pille gefüllt oder Umriss) |
 | Pille Kontor | Leiste Mitte | Umriss wie oben | „Kontor“ (`eo_leiste_kontor`) | ja | R3 Leiste |
 | Pille Nah/Welt | Leiste rechts | Umriss wie oben | „Nah“ in der Übersicht, „Welt“ in der Nahsicht (`eo_leiste_nah`, `eo_leiste_welt`) | ja | R3 Leiste |
 | Karte | Vollbild unter allem | GDD 15 | GDD 15 | ja (Treffer an 17) | – |
 | Querformat-Hinweis | Vollbild über allem | Petrol-Grund, Text mittig in Rolle Titel, Knochenweiß | „Ocean Trade Dominion läuft im Hochformat. Bitte das Gerät drehen.“ (`eo_querformat`) | nein | – |
+
+**Texte der Zeitzeile** (17 Regel 26). Rechts steht das früheste Ereignis, Abfahrt oder Ankunft:
+
+| Zeit bis zum Ereignis | Abfahrt | Ankunft |
+| ---- | ---- | ---- |
+| dieselbe Minute | „Küstenfrachter legt jetzt ab“ | „Küstenfrachter jetzt in Rotterdam“ |
+| unter 60 Minuten | „Küstenfrachter legt in 12 min ab“ | „Küstenfrachter in 12 min in Rotterdam“ |
+| heute | „Küstenfrachter legt um 23:40 ab“ | „Küstenfrachter in Rotterdam um 23:40“ |
+| anderer Tag | „Küstenfrachter legt Mi 22:26 ab“ | „Küstenfrachter in Rotterdam Mi 00:56“ |
+
+Passt der Text nicht neben die Uhrzeit, entfällt die Schiffsklasse („Abfahrt Mi 22:26“, „Rotterdam Mi 00:56“). Reicht auch das nicht, wird nur der Hafenname mit „…“ gekürzt; die Zeit steht immer ganz da. Ohne kommendes Ereignis steht nur die Uhrzeit.
 
 Die Leiste zeigt nie mehr als diese drei Pillen. Die Pillen sind gleich breit, außer im Edge Case von 17 (Text passt nicht in `pille_b`): Dann bekommt die Brennpunkte-Pille die Breite ihres Texts plus 2 · 12 dp Innenrand, und Kontor und Nah/Welt teilen sich den Rest, jede mindestens 44 dp. Im Mockup braucht „3 Brennpunkte“ in 13 dp 109 dp. Das passt auf der Referenz in 114 dp, auf 320 dp nicht (90,7). Die Messung hängt von der noch offenen Schriftfamilie ab.
 
@@ -142,6 +155,7 @@ Die Leiste zeigt nie mehr als diese drei Pillen. Die Pillen sind gleich breit, a
 | Nebentext | 13 dp | normal, Knochen-Zwei | Beleg, Lesezeilen, Prognose-Zeile, Gründe gesperrter Felder |
 | Pille | 13 dp | normal; Farbe nach Zustand der Pille | Leiste, alle drei Pillen gleich |
 | Band | 13 dp | normal, Knochenweiß | Hinweisband |
+| Zeitzeile | 13 dp | Uhrzeit halbfett, Knochenweiß; Ereignis normal, Knochen-Zwei | Zeitzeile |
 | Hafenname | 12 dp | normal, Knochen-Zwei | Karte: Hafennamen und Ziffern der Ringstapel |
 
 Es gibt keine Schrift unter 12 dp. Die Zeilenhöhe ist 1,3 × Schriftgröße. Die Schrift schrumpft nie, auch nicht in der Übersicht der Karte (Karte Regel 6). Lange Texte brechen um. Nur das Hinweisband kürzt, weil es einzeilig bleiben muss. Die Textkarte von Einstieg (19, 15 sp) entspricht der Rolle Feld. Diese Werte gehören als Daten in die Theme-Datei, nicht in den Code.
@@ -151,8 +165,9 @@ Es gibt keine Schrift unter 12 dp. Die Zeilenhöhe ist 1,3 × Schriftgröße. Di
 1. **Ist etwas zu tun?** Engpass-Marken auf der Karte und die Zahl in der Brennpunkte-Pille. Die Pille ist nur bei N > 0 gefüllt; sie ist dann die einzige helle Fläche der Leiste.
 2. **Läuft es?** Das eigene Netz (Routen, Taktringe) und die fahrenden Rümpfe (Art Bible, Hero-Formen Rang 2 und 3).
 3. **Ist der Spielstand sicher?** Das Hinweisband, nur wenn Spielstand eins meldet.
-4. **Werkzeuge:** Kontor und Nah/Welt als Umriss-Pillen.
-5. **Orientierung:** Hafennamen, fremde Linien, Küste.
+4. **Wie spät ist es, und was kommt als Nächstes?** Die Zeitzeile, leise und ohne eigene Bewegung.
+5. **Werkzeuge:** Kontor und Nah/Welt als Umriss-Pillen.
+6. **Orientierung:** Hafennamen, fremde Linien, Küste.
 
 Ist nichts zu tun, gibt es keine gefüllte Fläche außer den Rümpfen; der Bildschirm ist still (Art Bible, Prinzip 3).
 
@@ -168,6 +183,7 @@ Mockup: `design/ux/mockups/hauptbildschirm-block3.png` (Stand 2026-12-09: mit Dr
 | Ruhe, N = 0 (leer) | keine offenen Brennpunkte | alle drei Pillen als Umriss, links „Brennpunkte“; die Karte zeigt keine Marke. Ein Tipp öffnet trotzdem die Liste mit „Alles bearbeitet. Das Netz läuft.“ |
 | Nahsicht | Tipp auf „Nah“ | rechte Pille zeigt „Welt“; Ziehen auf der Karte ist möglich |
 | Hinweisband | Spielstand meldet ein Band | ein Band oben nach Vorrang (W1); `rand_oben` 44 dp (W3). Wechselt der Vorrang, tauscht der Text ohne Bewegung |
+| Zeitzeile | kein Band | Die Zeile steht. Mit Band entfällt sie, weil das Band denselben Platz braucht (Entscheidung des Nutzers 2026-12-22). Ebenso entfällt sie im Lauf (der Logstreifen zeigt die Zeit), unter der Sperre des Spielstands und ohne geladene Welt. Über einem offenen Sheet bleibt sie stehen; im Einstieg liegt sie unter dessen Abdeckung |
 | Sheet offen (Ebene 1 oder 2) | Pille, Band oder Kartentreffer | die Leiste ist vom Sheet verdeckt (17 Regel 2); das Band bleibt sichtbar (17 Edge Cases). Gestaltung in den Specs der Sheets |
 | Lauf (16) | neuer Besuch mit Lauf | Leiste aus; Karte in Petrol-Tief ohne Namen; 17 nimmt keine Eingabe an |
 | Folge | Ende der Rückkehr (17 Regel 18) | Nachweis-Folge auf der freien Karte mit Leiste, dann öffnen Bogen und Liste als Ebene 1 von selbst |
@@ -210,6 +226,7 @@ Ziele der Navigation: `design/ux/brennpunkt.md`, `design/ux/kontor.md`, `design/
 | Daten | Quelle | Lesen/Schreiben | Aktualisierung | Fehlt oder ungültig | Hinweis |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 | Zahl N der gemeldeten Brennpunkte ohne gesetzte Maßnahme | Brennpunkte und Maßnahmen (9), Lesesicht über `LesesichtPort` | lesen | je Snapshot | Die Pille hält den letzten gültigen Wert von N, bis ein neuer Snapshot gültig ist. Erst nach einem Neuladen ohne gültigen Wert zeigt sie den Umriss „Brennpunkte“ (Entscheidung des Nutzers UR1, 2026-12-09) | Die Zahl wechselt ohne Bewegung (Transitions) |
+| Spielzeit, eigene Schiffe mit voraussichtlicher Abfahrt und Ankunft | Kern (Snapshot), Schiffe und Reisen, Lesesicht | lesen | beim Erscheinen der Zeile, danach je Spielminute | Ohne Lesesicht steht nur die Uhrzeit | Anzeige in Ortszeit; umgerechnet wird nur in `Ortszeit` |
 | Ausschnitt-Zustand (Übersicht oder Nahsicht) | Karte (15), Meldung an 17 | lesen | bei jeder Meldung der Karte | Es gilt die Übersicht, der Grundzustand jedes Besuchs (Karte Regel 4); die Pille zeigt „Nah“ | bestimmt „Nah“ oder „Welt“ |
 | anstehende Meldung für das Band, mit Vorrang | Spielstand, Lesesicht der Meldungen | lesen | bei jeder Meldung des Spielstands | Kein Band ohne Meldung. Fehlt die Lesesicht oder ist sie ungültig, entfällt das Band, wie jede Zeile ohne Lesesicht (17 Edge Cases). Das blendet auch „Speichern nicht möglich“ und „Nicht gesichert“ aus; das Menü Spielstand zeigt den Grund weiter (`spielstand.md`) | Text und Auslöser gehören dem Spielstand; der Vorrang steht hier (W1) |
 | Lauf, Rückkehr, Ende der Rückkehr | Zeitraffer, Rückkehr, Logbuch (16) | lesen (Meldung) | bei jeder Meldung von 16 | Der Lauf beginnt mit „Öffnen“ des Kerns (16 Regel 1); 16 meldet „Ende der Rückkehr“ genau einmal und spätestens nach 100 ms (16 AC-20), sonst bliebe die Leiste aus | blendet die Leiste aus und ein |
@@ -243,6 +260,7 @@ Keine Analytik im MVP. Die Test-Messung zählt Besuche und Eingriffe, keine Tipp
 | Nah ↔ Welt | 250 ms, ease-in-out (Karte) | sofort |
 | Band erscheint, wechselt, geht | ohne Bewegung (Spielstand, Visual/Audio) | – |
 | Zahl N ändert sich | ohne Bewegung | – |
+| Zeitzeile: Text wechselt, Zeile kommt oder geht | ohne Bewegung, höchstens ein Textwechsel je Spielminute | – |
 | Hervorhebung von 19 | 150 ms Einblenden (Einstieg, Bewegung) | sofort |
 | Querformat-Hinweis | sofort | – |
 
@@ -273,14 +291,14 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
 | Trefferflächen | mindestens 44 × 44 dp | Mockup Trefferflächen |
-| Textkontrast ≥ 4,5:1 | Knochenweiß auf Petrol-Tief 11,64:1; Knochen-Zwei-Umriss auf Petrol-Tief 8,14:1; Petrol auf Knochenweiß 10,51:1; Petrol auf Knochen-Zwei (Druck) 7,35:1; Knochenweiß auf Petrol-Hoch (Band) 7,51:1; Band gedrückt Knochenweiß auf Petrol-Grund 10,51:1; Hafenname Knochen-Zwei auf Petrol-Grund 7,35:1, über Land 5,25:1 | per Skript nach WCAG gerechnet, 2026-12-06; Knochenweiß auf Petrol-Tief nachgerechnet und in der Art Bible (UI-Palette) ergänzt, 2026-12-09 |
+| Textkontrast ≥ 4,5:1 | Knochenweiß auf Petrol-Tief 11,64:1; Knochen-Zwei-Umriss auf Petrol-Tief 8,14:1; Petrol auf Knochenweiß 10,51:1; Zeitzeile auf Petrol-Tief: Uhrzeit in Knochenweiß 11,64:1, Ereignis in Knochen-Zwei 8,14:1; Petrol auf Knochen-Zwei (Druck) 7,35:1; Knochenweiß auf Petrol-Hoch (Band) 7,51:1; Band gedrückt Knochenweiß auf Petrol-Grund 10,51:1; Hafenname Knochen-Zwei auf Petrol-Grund 7,35:1, über Land 5,25:1 | per Skript nach WCAG gerechnet, 2026-12-06; Knochenweiß auf Petrol-Tief nachgerechnet und in der Art Bible (UI-Palette) ergänzt, 2026-12-09 |
 | Korrektur | Der Druckzustand des Bands war in Block 3 Küstenlinie mit Knochenweiß (3,35:1, zu wenig) und ist jetzt Petrol-Grund mit Kante 2 dp Knochen-Zwei | – |
 | Mindestschrift | 12 dp (Hafenname); Bedientexte 13 dp und mehr (Schriftrollen) | – |
 | Zustand nie nur über Farbe | N > 0 ist eine gefüllte Fläche, N = 0 ein Umriss; Nah/Welt ändert den Text; das Band trägt Icon und Text; die Hervorhebung ist ein Umriss | Graustufen-Probe im Mockup |
 | Reduzierte Bewegung | alle Übergänge springen in den Endzustand (Transitions) | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Leiste gegen Karte | Petrol-Tief gegen Petrol-Grund hat nur 1,11:1; die Fläche trägt keine Bedeutung, die Kante in Petrol-Hoch trennt. Im Freien am Gerät prüfen | Gerätetest |
 | Screenreader | im MVP nicht vorgesehen (17 OQ-3, Karte OQ-8) | bis Alpha |
-| Systemschrift | Textgröße nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße, wenn lesbar, sonst Feld „Textgröße“ im Darstellung-Sheet (`kontor.md`), Stufen bis 200 %; ersetzt die frühere Festlegung „feste Größen, 130 % als Reserve“ (W2). Die Leiste ist davon ausgenommen (Pille „3 Brennpunkte“; `design/accessibility-requirements.md`). Überlänge in der Leiste fängt der Edge Case `pille_b` auf | ADR; Testplan „Leiste ausgenommen“ |
+| Systemschrift | Textgröße nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße, wenn lesbar, sonst Feld „Textgröße“ im Darstellung-Sheet (`kontor.md`), Stufen bis 200 %; ersetzt die frühere Festlegung „feste Größen, 130 % als Reserve“ (W2). Leiste und Zeitzeile sind davon ausgenommen (Zeitzeile: der Rand oben misst fest 24 dp; Leiste: Pille „3 Brennpunkte“; `design/accessibility-requirements.md`). Überlänge in der Leiste fängt der Edge Case `pille_b` auf | ADR; Testplan „Leiste ausgenommen“ |
 
 ---
 
@@ -290,6 +308,7 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 - **Layout-kritisch, HOHE PRIORITÄT:** die Pille Brennpunkte. Sie muss einzeilig bleiben. „3 Brennpunkte“ braucht im Mockup 109 dp von 114 dp. Schon wenige Zeichen mehr lösen den Edge Case aus: Die Pille wächst, Kontor und Nah/Welt teilen den Rest, je mindestens 44 dp. Bei +40 % Text (etwa 153 dp) bleiben für die beiden anderen je 94,5 dp auf der Referenz und je 59,5 dp auf 320 dp. Das reicht nur, wenn deren Texte kurz bleiben. Für eine Sprache mit langem Wort braucht die Pille ein kürzeres Wort, keine kleinere Schrift.
 - **Kontor, Nah, Welt:** kurz, einzeilig, sonst wie oben.
 - **Hinweisband:** einzeilig; zu langer Text endet mit „…“, der volle Text steht im Menü Spielstand.
+- **Zeitzeile:** einzeilig; sie kürzt in der Reihenfolge aus „Texte der Zeitzeile“.
 - **Querformat-Hinweis:** bricht um, mittig, beliebig lang.
 - **Längengrenzen** (Richtwerte bis zur Schriftfamilie, HB-OQ-3). Maßgeblich ist die Breite in dp, nicht die Zahl der Zeichen.
 
@@ -318,9 +337,13 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 - [ ] **HB-8 (Einstieg)** Ruft `FAKE_19` „Hervorheben“ für die Pille Kontor, trägt sie einen geschlossenen Umriss 2 dp in Knochenweiß. Tipps auf Leiste, Band und Karte öffnen nichts.
 - [ ] **HB-9 (Querformat)** Bei 844 × 390 zeigt das Bild nur den Hinweis und nimmt keine Eingabe an. Zurück im Hochformat ist der vorherige Zustand unverändert.
 - [ ] **HB-10 (Lauf)** Von Beginn des Laufs bis „Ende der Rückkehr“ (`FAKE_16`) ist die Leiste nicht sichtbar und nicht tippbar. Danach erscheint sie in 150 ms. Der Fall mit Nachweis-Folge nach dem Ende der Rückkehr ist hier nicht geprüft; die Leiste ist dann sichtbar, die Wirkung eines Pillen-Tipps ist offen (HB-OQ-11).
-- [ ] **HB-11 (Ruhe)** In Ruhe ohne fahrende Rümpfe und ohne Übergang bewegt sich nichts auf dem Bildschirm (zwei Screenshots im Abstand von 2 s sind gleich).
+- [ ] **HB-11 (Ruhe)** In Ruhe ohne fahrende Rümpfe und ohne Übergang bewegt sich nichts auf dem Bildschirm (zwei Screenshots im Abstand von 2 s innerhalb derselben Spielminute sind gleich).
 - [ ] **HB-12 (Belege)** Screenshots `hb-ruhe.png`, `hb-leer.png`, `hb-band.png`, `hb-einstieg.png`, `hb-querformat.png` und `hb-klein.png` liegen in `production/qa/evidence/`. Mit reduzierter Bewegung springt jeder Übergang aus Transitions in den Endzustand.
 - [ ] **HB-13 (Lesesicht fehlt)** Zeigt die Pille „3 Brennpunkte“ und liefert `FAKE_LS` danach keine oder eine ungültige Lesesicht von 9, zeigt die Pille weiter „3 Brennpunkte“. Mit dem nächsten gültigen Snapshot zeigt sie dessen Wert. Nach einem Neuladen ohne gültigen Wert zeigt sie den Umriss „Brennpunkte“ (UR1).
+- [ ] **HB-14 (Zeitzeile, Inhalt)** Di 22:14, ein eigener Küstenfrachter mit voraussichtlicher Abfahrt 22:26, kein Band: links steht „Di 22:14“, rechts „Küstenfrachter legt in 12 min ab“. Kommt ein anderes eigenes Schiff früher an, steht dessen Ankunft. Fremde Schiffe zählen nicht. Ohne kommendes Ereignis steht nur die Uhrzeit.
+- [ ] **HB-15 (Zeitzeile, Lage)** Auf `EO_REF` deckt die Zeile 0 bis 71 dp, der Text liegt zwischen 47 und 71 dp; auf `EO_KLEIN` deckt sie 0 bis 44 dp. `kf_oben` bleibt gleich. Auch in der Nahsicht liegt weder Land noch Küstenlinie unter dem Text sichtbar. Ein Tipp darauf bewirkt nichts.
+- [ ] **HB-16 (Zeitzeile, Ruhe)** Innerhalb einer Spielminute ändert sich der Text nicht. Uhrzeit und „in N min“ wechseln im selben Bild.
+- [ ] **HB-17 (Zeitzeile, Sichtbarkeit)** Mit Band, im Lauf, unter der Sperre des Spielstands und ohne geladene Welt steht die Zeile nicht. Geht das Band, steht sie ohne Bewegung wieder da.
 
 ---
 

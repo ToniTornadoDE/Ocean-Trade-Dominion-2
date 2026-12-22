@@ -1,0 +1,12 @@
+{
+ "grund": "#082C38",
+ "kante": "#184C58",
+ "kante_px": 1,
+ "uhr_farbe": "#ECE4D4",
+ "ereignis_farbe": "#C8C0B0",
+ "schrift_groesse": 13,
+ "halbfett": 0.5,
+ "rand": 16,
+ "luecke": 12,
+ "hoehe": 24
+}

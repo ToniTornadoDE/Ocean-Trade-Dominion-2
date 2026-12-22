@@ -111,6 +111,7 @@ None.
 | 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 031 | [Brennpunkt-Sheet als Ebene 2 der Liste und Rückmeldung nach dem Kauf](story-031-liste-ebene-2-und-nach-dem-kauf.md) | Integration | Ready | ADR-0007, ADR-0005 |
 | 032 | [Spielstand-Sheets Export, Import, Vergleich und Neue Welt](story-032-spielstand-sheets.md) | Integration | In Review | ADR-0007, ADR-0009 |
+| 033 | [Zeitzeile oben auf der Karte](story-033-zeitzeile-oben.md) | UI | In Review | ADR-0007, ADR-0005 |
 
 **Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 
@@ -128,7 +129,7 @@ QL-STORY-READY übersprungen (Lean-Modus).
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/entscheidungs-oberflaeche.md (AC-1 bis AC-48) verified, dazu die oben verwiesenen Kriterien
+- Every acceptance criterion of design/gdd/entscheidungs-oberflaeche.md (AC-1 bis AC-49) verified, dazu die oben verwiesenen Kriterien
 - Logic and Integration stories have passing tests in `tests/unit/entscheidungs_oberflaeche/` and `tests/integration/entscheidungs_oberflaeche/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel; `art-director` für den Abrechnungsbogen, AC-37)

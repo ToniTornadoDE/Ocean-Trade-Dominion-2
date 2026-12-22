@@ -132,6 +132,7 @@ signal einstieg_wiederholen_gewuenscht
 
 @onready var _leiste: Leiste = $Leiste
 @onready var _hinweisband: Hinweisband = $Hinweisband
+@onready var _zeitzeile: EoZeitzeile = $Zeitzeile
 @onready var _sheet: Control = $Sheet
 @onready var _menue: MenueSpielstand = $Sheet/MenueSpielstand
 @onready var _spielstand_sperre: SpielstandSperre = $SpielstandSperre
@@ -387,12 +388,16 @@ func _process(_delta: float) -> void:
 	if _folge.schritt() == FolgeNachZeitraffer.Schritt.NACHWEIS:
 		var reduziert: bool = _bewegung_reduziert.is_valid() and _bewegung_reduziert.call()
 		_folge_oeffnen(_folge.aktualisieren(_nachweis(), jetzt, reduziert, _stichtag(), offen))
-	if not _band_eingerichtet:
-		return
-	_hinweisband.aktualisieren(status.zustand != KernZustand.LADEN)
-	if _hinweisband.steht() != _band_steht:
-		_band_steht = _hinweisband.steht()
-		_karte.hinweisband_steht(_band_steht)
+	var welt_da: bool = status.zustand != KernZustand.LADEN
+	if _band_eingerichtet:
+		_hinweisband.aktualisieren(welt_da)
+		if _hinweisband.steht() != _band_steht:
+			_band_steht = _hinweisband.steht()
+			_karte.hinweisband_steht(_band_steht)
+	if _snapshot != null:
+		# Band und Zeitzeile teilen sich den Rand oben (Regel 26).
+		_zeitzeile.aktualisieren(_snapshot, _snapshot.spielzeit_s,
+				welt_da and not _band_steht and not _im_lauf and not _spielstand_gesperrt)
 
 
 # Je Bild: Sperre über der Karte nach der Lesesicht. Mit ihr verfallen Wahlen und Stapel, auch ein wartendes Kommando:
@@ -468,6 +473,7 @@ static func _heimathafen_aus(snap: Snapshot) -> int:
 ## [param kf_oben]; meldet die Oberkante neu, wenn ein Sheet offen ist (Regel 20).
 func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 	_hinweisband.bild_setzen(bild)
+	_zeitzeile.bild_setzen(bild)
 	_leiste.safe_u_setzen(bild["safe_u"])
 	_spielstand_sperre.safe_u_setzen(bild["safe_u"])
 	if not is_equal_approx(_zug.safe_u, bild["safe_u"]):
@@ -902,6 +908,16 @@ func sperre_ueber_der_karte() -> SpielstandSperre:
 ## Die Leiste.
 func leiste() -> Leiste:
 	return _leiste
+
+
+## Übergibt Werte und Quellen der Zeitzeile (Regel 26); ohne diesen Aufruf bleibt sie aus.
+func zeitzeile_setzen(werte: EoZeitzeile.Werte, quellen: ZeitzeileText.Quellen) -> void:
+	_zeitzeile.einrichten(werte, quellen)
+
+
+## Die Zeitzeile oben (Regel 26).
+func zeitzeile() -> EoZeitzeile:
+	return _zeitzeile
 
 
 ## Das Hinweisband oben (Regel 21).

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/oberflaeche.gd" id="1_oberflaeche"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/leiste.gd" id="2_leiste"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/hinweisband.gd" id="5_hinweisband"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/menue_spielstand.gd" id="6_menue"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/spielstand_sperre.gd" id="7_spielstandsperre"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/zeitzeile.gd" id="8_zeitzeile"]
 
 [node name="Oberflaeche" type="Control"]
 layout_mode = 3
@@ -17,6 +18,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_oberflaeche")
+
+[node name="Zeitzeile" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("8_zeitzeile")
 
 [node name="Hinweisband" type="Button" parent="."]
 visible = false

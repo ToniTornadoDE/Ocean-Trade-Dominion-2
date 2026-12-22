@@ -46,12 +46,17 @@ const PFAD_PROGNOSE_ZEILE: String = PrognoseZeile.Werte.DATEI
 const PFAD_WELTNAMEN: String = "res://assets/data/darstellung/welt_namen.json"
 ## Texte des Nachweises für die Ergebniskarten auf den Treffer Kerbe ([NachweisSatz]; dieselbe Datei wie beim Zeitraffer).
 const PFAD_NACHWEIS_TEXTE: String = HostZeitraffer.PFAD_NACHWEIS_TEXTE
+## Werte der Zeitzeile ([EoZeitzeile.Werte]).
+const PFAD_ZEITZEILE: String = "res://assets/data/darstellung/zeitzeile.json"
+## Zeittexte der Zeitzeile ([ZeitrafferBildWerte]; dieselbe Datei wie beim Zeitraffer).
+const PFAD_ZEITTEXTE: String = ZeitrafferBildWerte.PFAD
 ## Sekunden je Stunde, für Taktstufen in Stunden.
 const SEKUNDEN_JE_STUNDE: int = 3600
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
-		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN, PFAD_NACHWEIS_TEXTE]
+		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN, PFAD_NACHWEIS_TEXTE,
+		PFAD_ZEITZEILE, PFAD_ZEITTEXTE]
 
 # Texte der Oberfläche für [method schluessel_als_text]; gesetzt von [method einrichten] (der Host übergibt die statische
 # Methode als Textquelle).
@@ -94,6 +99,8 @@ var _info_texte: InfokarteFremdeLinie.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
 var _zeile_werte: PrognoseZeile.Werte = null
 var _nachweis_satz: NachweisSatz = null
+var _zeitzeile_werte: EoZeitzeile.Werte = null
+var _zeittexte: ZeitrafferBildWerte = null
 var _befund: Object = null
 var _kommandos: HostKommandoVerweis = null
 
@@ -146,6 +153,10 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	gueltig.append(namen is Dictionary)
 	a._nachweis_satz = NachweisSatz.aus_text(String(roh.get(PFAD_NACHWEIS_TEXTE, "")))
 	gueltig.append(a._nachweis_satz != null)
+	a._zeitzeile_werte = EoZeitzeile.Werte.aus_text(String(roh.get(PFAD_ZEITZEILE, "")))
+	gueltig.append(a._zeitzeile_werte != null)
+	a._zeittexte = ZeitrafferBildWerte.aus_text(String(roh.get(PFAD_ZEITTEXTE, "")))
+	gueltig.append(a._zeittexte != null)
 	for i: int in gueltig.size():
 		if not gueltig[i]:
 			a.fehler_pfad = PFADE[i]
@@ -159,10 +170,11 @@ func texte() -> Dictionary:
 	return _texte.duplicate()
 
 
-## Setzt die Ortszeit [param o] für den Stichtag in Kontor und Abrechnungsbogen und die Sicherungszeiten im Menü
-## Spielstand (zeitraffer/019); nach [method anhaengen] zu rufen.
+## Setzt die Ortszeit [param o] für den Stichtag in Kontor und Abrechnungsbogen, die Zeitzeile und die Sicherungszeiten
+## im Menü Spielstand (zeitraffer/019); nach [method anhaengen] zu rufen.
 func ortszeit_setzen(o: Ortszeit) -> void:
 	_bogen_werte.ortszeit = o
+	_zeittexte.ortszeit = o
 	if oberflaeche != null:
 		oberflaeche.ortszeit = o
 
@@ -203,6 +215,9 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.einrichten(lesesicht if lesesicht != null else kern.lesesicht_port(), _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
 	eingerichtet = true
+	var zeile: ZeitzeileText.Quellen = zeitzeile_quellen(register, _befund, texte, besitzer, _zeittexte)
+	if zeile != null:
+		oberflaeche.zeitzeile_setzen(_zeitzeile_werte, zeile)
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
 	oberflaeche.karte_zweig_quellen_setzen(liste,
@@ -645,6 +660,26 @@ static func _warteschiffe_benennen(d: HafenPanel.Daten, register: LesesichtRegis
 		w.klasse = _name(welt, texte, WeltLeser.ART_KLASSE, String(s.klasse).to_int())
 		if netz != null:
 			w.linie = _linien_name(netz.linie(s.linie), welt, texte)
+
+
+## Quellen der Zeitzeile (EO Story 033): Schiffe aus der Sicht `schiffe` im [param register], Namen aus den Weltdaten über
+## [param texte], Zeittexte aus [param zeiten]. `null` ohne Register oder Befund.
+static func zeitzeile_quellen(register: LesesichtRegister, befund: Object, texte: Callable, besitzer: int,
+		zeiten: ZeitrafferBildWerte) -> ZeitzeileText.Quellen:
+	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
+		return null
+	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
+	var q: ZeitzeileText.Quellen = ZeitzeileText.Quellen.new()
+	q.schiffe = func(_snapshot: Snapshot) -> Array[SchiffeLesesicht.SchiffSicht]:
+		var sicht: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+		var leer: Array[SchiffeLesesicht.SchiffSicht] = []
+		return sicht.schiffe() if sicht != null else leer
+	q.besitzer = besitzer
+	q.zeiten = zeiten
+	q.texte = texte
+	q.klasse_name = func(id: int) -> String: return _name(welt, texte, WeltLeser.ART_KLASSE, id)
+	q.hafen_name = func(id: int) -> String: return _name(welt, texte, WeltLeser.ART_HAFEN, id)
+	return q
 
 
 ## Leser der Infokarte `func(snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten`: Hafennamen und Takt aus

@@ -35,6 +35,9 @@ class SchiffSicht:
 	var richtung: Linie.Richtung = Linie.Richtung.HIN
 	var t_start: int = Linie.KEINE
 	var t_ankunft: int = Linie.KEINE
+	## Voraussichtliche nächste Abfahrt (GDD Lesesicht, AC-46): wartend die reservierte Zeit, Am Kai das Ende der Liegezeit,
+	## im Wendehafen frühestens die nächste freie Abfahrt der neuen Richtung; sonst [constant Linie.KEINE].
+	var t_abfahrt: int = Linie.KEINE
 	var ladung_teu: int = 0
 
 
@@ -127,9 +130,27 @@ func _sicht_von(s: Schiff) -> SchiffSicht:
 	v.richtung = s.richtung
 	v.t_start = s.t_start
 	v.t_ankunft = s.t_ankunft
+	v.t_abfahrt = _t_abfahrt(s)
 	v.ladung_teu = s.ladung_teu()
 	v.ziel_hafen = _ziel_hafen(s)
 	return v
+
+
+# Voraussichtliche nächste Abfahrt. Am Kai trägt der Zustand nur das Ende der Liegezeit; im Wendehafen reserviert
+# [SchiffeLiegezeitEnde] erst dann nach dem Takt der neuen Richtung, die Sicht rechnet das mit `frei_ab_*` voraus.
+func _t_abfahrt(s: Schiff) -> int:
+	if s.zustand == SchiffZustand.Wert.WARTET_AUF_ABFAHRT:
+		return s.t_abfahrt
+	if s.zustand != SchiffZustand.Wert.AM_KAI or s.ausscheidend or s.t_abfahrt == Schiff.KEINE_ZEIT:
+		return Linie.KEINE
+	var ls: LiniennetzLesesicht.LinienSicht = _liniennetz.linie(s.linie) if _liniennetz != null else null
+	if ls == null:
+		return s.t_abfahrt
+	if s.abschnitt == ls.haefen.size() - 1:
+		return maxi(s.t_abfahrt, ls.frei_ab_zurueck)
+	if s.abschnitt == 0:
+		return maxi(s.t_abfahrt, ls.frei_ab_hin)
+	return s.t_abfahrt
 
 
 # Hafen am Ende der laufenden Reise nach der Regel von SchiffeAnkunft: Überführung zum Wendehafen in

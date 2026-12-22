@@ -575,3 +575,30 @@ func test_host_oberflaeche_leser_linien_fuer_schiff_fehlbedarf_zuerst_dann_naehe
 	assert_array(liste.map(func(e: Dictionary) -> int: return e["linie"])).is_equal([4, 1, 3, 2])
 	assert_int(liste[1]["schiffe"]).is_equal(2)
 	assert_int(liste[1]["bedarf"]).is_equal(BEDARF)
+
+
+# EO Story 033: Die Quellen der Zeitzeile lesen Schiffe aus dem Register und Namen aus den echten Weltdaten.
+func test_zeitzeile_quellen_nennen_naechste_ankunft_der_eigenen_flotte() -> void:
+	var zeiten: ZeitrafferBildWerte = ZeitrafferBildWerte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_ZEITTEXTE))
+	var texte: Dictionary = HostOberflaeche.aus_roh(HostOberflaeche.dateien_lesen()).texte()
+	var texte_quelle: Callable = func(k: StringName) -> String: return String(texte.get(String(k), "?"))
+	for s: SchiffeLesesicht.SchiffSicht in (_register.sichten[&"schiffe"] as FakeSchiffe).liste:
+		if s.t_ankunft == Linie.KEINE:
+			s.t_ankunft = JETZT_S + 7200
+
+	var q: ZeitzeileText.Quellen = HostOberflaeche.zeitzeile_quellen(_register, _befund, texte_quelle, SPIELER, zeiten)
+	var t: ZeitzeileText = ZeitzeileText.bilden(q, null, JETZT_S)
+
+	assert_str(t.uhr).is_equal("Do 02:46")
+	assert_str(t.lang).is_equal("Küstenfrachter in 10 min in Rotterdam")
+	assert_object(HostOberflaeche.zeitzeile_quellen(null, _befund, texte_quelle, SPIELER, zeiten)).is_null()
+
+
+# Die Zeile liegt im gesperrten Rand oben der Karte: gleiche Höhe, sonst ragt sie in die Kartenfläche.
+func test_zeitzeile_hoehe_gleicht_rand_oben_der_karte() -> void:
+	var werte: EoZeitzeile.Werte = EoZeitzeile.Werte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_ZEITZEILE))
+	var karte: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
+
+	assert_int(werte.hoehe).is_equal(int(karte["rand_oben"]))

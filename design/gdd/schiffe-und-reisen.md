@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-12-22 (Lesesicht um `t_abfahrt` ergänzt, AC-46; Entscheidung des Nutzers 2026-12-22 zur Zeitzeile); zuvor 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -113,7 +113,7 @@ Der Kern ist Approved; die Regelnummern beziehen sich auf den freigegebenen Stan
 | Bewegungsobjekte, Eltern-Quelle | Reise: Kennung aus der `quelle` des Schiffs und einem Zähler je Schiff |
 | Zustandsschlüssel (Regel 26) | `schiffe`, Version 1, Schiffe aufsteigend nach `quelle` |
 | Fork (Regel 25) | Der gesamte Zustand liegt unter dem Schlüssel |
-| Lesesicht für die UI | Je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen`, `richtung`, `t_start`, `t_ankunft`, `ladung_teu`; je Linie `schiffe_zugeteilt`; je Besitzer die Flotte je Klasse und `wartezeit_kai_s(t)` (Regel 20); `zuteilung_vorschau(linie, soll)` liefert die Zahl der betroffenen Schiffe und die früheste Ankunft nach Regeln 4 bis 6, ohne den Zustand zu ändern |
+| Lesesicht für die UI | Je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen`, `richtung`, `t_start`, `t_ankunft`, `t_abfahrt`, `ladung_teu`; je Linie `schiffe_zugeteilt`; je Besitzer die Flotte je Klasse und `wartezeit_kai_s(t)` (Regel 20); `zuteilung_vorschau(linie, soll)` liefert die Zahl der betroffenen Schiffe und die früheste Ankunft nach Regeln 4 bis 6, ohne den Zustand zu ändern. `t_abfahrt` ist die voraussichtliche nächste Abfahrt (Entscheidung des Nutzers 2026-12-22): Wartet auf Abfahrt die reservierte Zeit; Am Kai das Ende der Liegezeit, am Wendehafen frühestens die nächste freie Abfahrt des Takts in der neuen Richtung; sonst und bei ausscheidenden Schiffen keine Zeit |
 
 ## Formulas
 
@@ -685,7 +685,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 
 **Lesesicht**
 
-- **AC-46** (Logic) **GIVEN** H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, **WHEN** die Lesesicht gelesen wird, **THEN** enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse und `wartezeit_kai_s`. P und E bleiben unverändert, die Protokolle der Attrappen bleiben leer.
+- **AC-46** (Logic) **GIVEN** H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, **WHEN** die Lesesicht gelesen wird, **THEN** enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `t_abfahrt` keine Zeit, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse und `wartezeit_kai_s`. P und E bleiben unverändert, die Protokolle der Attrappen bleiben leer. Liegt H Am Kai im Wendehafen, das Ende der Liegezeit bei T + 1200 und die nächste freie Abfahrt der neuen Richtung bei T + 60000, ist `t_abfahrt` T + 60000; im Zwischenhafen T + 1200.
 - **AC-47** (Logic) **GIVEN** L ohne Schiffe, K an Hafen 6 und K an Hafen 4, **WHEN** in T `zuteilung_vorschau(L, 2)` tausendmal gelesen wird, **THEN** liefert sie jedes Mal 2 Schiffe und früheste Ankunft T + 9000; P, Log, E und alle Zähler bleiben unverändert, die Protokolle der Attrappen bleiben leer. Das anschließende Kommando ergibt 2 Überführungen mit kleinstem `t_ankunft` T + 9000.
 - **AC-48** (Logic) **GIVEN** L mit 3 zugeteilten Schiffen, **WHEN** `zuteilung_vorschau(L, 1)` gelesen wird, **THEN** liefert sie 2 betroffene Schiffe, und P bleibt unverändert. Die früheste Ankunft ist `KEINE`.
 

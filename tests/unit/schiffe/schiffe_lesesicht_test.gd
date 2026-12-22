@@ -85,6 +85,7 @@ func test_ac46_schiff_in_fahrt_traegt_alle_felder() -> void:
 	assert_int(s.richtung).is_equal(Linie.Richtung.HIN)
 	assert_int(s.t_start).is_equal(T)
 	assert_int(s.t_ankunft).is_equal(T + 20000)
+	assert_int(s.t_abfahrt).is_equal(Linie.KEINE)
 	assert_int(s.ladung_teu).is_equal(180)
 	assert_int(sicht.schiffe_zugeteilt(L)).is_equal(1)
 	assert_int(sicht.flotte(SPIELER).get(KLASSE_H, 0)).is_equal(1)
@@ -183,3 +184,77 @@ func test_sicht_ist_von_spaeterem_zustand_entkoppelt() -> void:
 	assert_int(sicht.schiffe_zugeteilt(L)).is_equal(1)
 	assert_int(sicht.schiffe().size()).is_equal(2)
 	assert_int(sicht.zuteilung_vorschau(L, 2).betroffene).is_equal(1)
+
+
+# Netz mit `letzte_abfahrt` je Richtung (Takt 43200 s), damit der Wendehafen eine spätere freie Abfahrt hat.
+func _letzte_abfahrt_setzen(a: Aufbau, hin: int, zurueck: int) -> void:
+	var ln: LiniennetzRegeldaten.Pruefung = LiniennetzRegeldaten.pruefen(STUFEN, 4, 12, 6, 250)
+	var netz: Liniennetz = Liniennetz.new(KernEinstellungen.new(), ln.regeldaten,
+			WeltLeser.aus_abschnitt(WeltMini.daten()))
+	var haefen: Array[int] = [1, 2, 3]
+	var linie: Linie = Linie.new(L, SPIELER, haefen, 1)
+	linie.richtung(Linie.Richtung.HIN).letzte_abfahrt = hin
+	linie.richtung(Linie.Richtung.ZURUECK).letzte_abfahrt = zurueck
+	netz.zustand().setzen(linie)
+	a.sicht = LiniennetzLesesicht.aufbauen(netz.zustand(), ln.regeldaten,
+			KeineQuelle.new(), {} as Dictionary[int, int], T)
+
+
+func _am_kai(a: Aufbau, hafen: int, abschnitt: int, richtung: Linie.Richtung) -> Schiff:
+	var s: Schiff = _schiff(a, SPIELER, KLASSE_K, hafen, SchiffZustand.Wert.AM_KAI)
+	s.abschnitt = abschnitt
+	s.richtung = richtung
+	s.t_abfahrt = T + 1200
+	return s
+
+
+# AC-46: Am Kai steht im Zustand das Ende der Liegezeit; am Wendehafen fährt das Schiff erst mit dem Takt der neuen Richtung.
+func test_t_abfahrt_am_kai_im_wendehafen_nennt_naechste_freie_abfahrt() -> void:
+	var a: Aufbau = _bauen()
+	_letzte_abfahrt_setzen(a, T - 13200, T - 3200)
+	var ende: Schiff = _am_kai(a, 3, 2, Linie.Richtung.HIN)
+	var anfang: Schiff = _am_kai(a, 1, 0, Linie.Richtung.ZURUECK)
+
+	var sicht: SchiffeLesesicht = _lesen(a)
+
+	assert_int(sicht.schiff(ende.quelle).t_abfahrt).is_equal(T + 40000)
+	assert_int(sicht.schiff(anfang.quelle).t_abfahrt).is_equal(T + 30000)
+
+
+func test_t_abfahrt_am_kai_im_wendehafen_mit_freiem_takt_nennt_ende_der_liegezeit() -> void:
+	var a: Aufbau = _bauen()
+	var s: Schiff = _am_kai(a, 3, 2, Linie.Richtung.HIN)
+
+	assert_int(_lesen(a).schiff(s.quelle).t_abfahrt).is_equal(T + 1200)
+
+
+func test_t_abfahrt_im_zwischenhafen_nennt_ende_der_liegezeit() -> void:
+	var a: Aufbau = _bauen()
+	_letzte_abfahrt_setzen(a, T - 13200, T - 3200)
+	var s: Schiff = _am_kai(a, 2, 1, Linie.Richtung.HIN)
+
+	assert_int(_lesen(a).schiff(s.quelle).t_abfahrt).is_equal(T + 1200)
+
+
+func test_t_abfahrt_wartet_auf_abfahrt_nennt_reservierte_zeit() -> void:
+	var a: Aufbau = _bauen()
+	_letzte_abfahrt_setzen(a, T - 13200, T + 9000)
+	var s: Schiff = _schiff(a, SPIELER, KLASSE_K, 3, SchiffZustand.Wert.WARTET_AUF_ABFAHRT)
+	s.abschnitt = 2
+	s.richtung = Linie.Richtung.ZURUECK
+	s.t_abfahrt = T + 9000
+
+	assert_int(_lesen(a).schiff(s.quelle).t_abfahrt).is_equal(T + 9000)
+
+
+func test_t_abfahrt_ohne_abfahrt_bleibt_keine_zeit() -> void:
+	var a: Aufbau = _bauen()
+	var aus: Schiff = _am_kai(a, 2, 1, Linie.Richtung.HIN)
+	aus.ausscheidend = true
+	var kai: Schiff = _schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.WARTET_AUF_KAI)
+	var frei: Schiff = _schiff(a, SPIELER, KLASSE_K, 1)
+
+	var sicht: SchiffeLesesicht = _lesen(a)
+
+	for s: Schiff in [aus, kai, frei]:
+		assert_int(sicht.schiff(s.quelle).t_abfahrt).is_equal(Linie.KEINE)
