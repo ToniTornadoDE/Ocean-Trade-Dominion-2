@@ -1,10 +1,10 @@
 ## Prüft [Verteilung] und [Einstieg] (einstieg/004, AC-1 bis AC-3; GDD Einstieg Regel 2, AC-2):
-## Zuordnung L1 bis L10 je Tab und App auf Bildschirm, Zustand und Knöpfe; genau ein Wechsel je Start.
+## Zuordnung L1 bis L10 und L12 je Tab und App auf Bildschirm, Zustand und Knöpfe; genau ein Wechsel je Start.
 extends GdUnitTestSuite
 
 const FakeSpeicherKlasse: GDScript = preload("res://tests/support/fakes/fake_speicher.gd")
 
-const ALLE: Array[StringName] = [&"L1", &"L2", &"L3", &"L4", &"L5", &"L6", &"L7", &"L8", &"L9", &"L10"]
+const ALLE: Array[StringName] = [&"L1", &"L2", &"L3", &"L4", &"L5", &"L6", &"L7", &"L8", &"L9", &"L10", &"L12"]
 
 
 ## `true`, wenn der Code in diesem Modus vorkommen darf (GDD Regel 2: L2 nur App, L3 nur Tab).
@@ -51,6 +51,7 @@ func test_ac1_bildschirm_und_zustand_je_zeile_in_tab_und_app() -> void:
 		&"L8": [Verteilung.Bildschirm.UHR_RUECKFRAGE, &"meldung"],
 		&"L9": [Verteilung.Bildschirm.UHR_RUECKFRAGE, &"meldung"],
 		&"L10": [Verteilung.Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH, &"gruendung"],
+		&"L12": [Verteilung.Bildschirm.MELDUNG, &"meldung"],
 	}
 	for code: StringName in ALLE:
 		for app: bool in [false, true]:
@@ -111,6 +112,8 @@ func test_ac2_knoepfe_der_meldung() -> void:
 		assert_array(Verteilung.waehlen(&"L6", app).knoepfe).is_equal([&"rohexport", &"neu_laden", &"neue_welt"])
 		assert_bool(Verteilung.waehlen(&"L6", app).hat_knopf(&"export")).is_false()
 		assert_array(Verteilung.waehlen(&"L7", app).knoepfe).is_equal([&"export", &"neu_laden"])
+		# Lesen gescheitert: Es gibt nichts zu exportieren, und niemand soll einen heilen Stand ersetzen.
+		assert_array(Verteilung.waehlen(&"L12", app).knoepfe).is_equal([&"neu_laden"])
 		assert_array(Verteilung.waehlen(&"L8", app).knoepfe).is_equal([&"nein", &"ja"])
 		assert_bool(Verteilung.waehlen(&"L9", app).hat_knopf(&"ja")).is_false()
 		assert_array(Verteilung.waehlen(&"L9", app).knoepfe).is_empty()
@@ -124,9 +127,9 @@ func test_wahl_teilt_keinen_zustand_mit_der_tabelle() -> void:
 	assert_array(Verteilung.waehlen(&"L4", false).knoepfe).has_size(3)
 
 
-# AC-3: Ein Code außerhalb von L1 bis L10 hat keine Wahl.
+# AC-3: Ein Code außerhalb von L1 bis L10 und L12 hat keine Wahl.
 func test_ac3_unbekannter_code_hat_keine_wahl() -> void:
-	for code: StringName in [&"", &"L0", &"L11", &"L12", &"l1", &"X"]:
+	for code: StringName in [&"", &"L0", &"L11", &"L13", &"l1", &"X"]:
 		assert_bool(Verteilung.ist_bekannt(code)).is_false()
 		assert_object(Verteilung.waehlen(code, false)).is_null()
 		assert_bool(Verteilung.ist_gueltig(code, true)).is_false()
@@ -174,7 +177,7 @@ func test_ac3_ohne_ergebnis_kein_wechsel() -> void:
 	assert_object((a[0] as Einstieg).wahl()).is_null()
 
 
-# AC-3: Ein Code außerhalb L1 bis L10 ist ein Programmfehler: kein Bildschirm, Fehler vermerkt.
+# AC-3: Ein Code außerhalb L1 bis L10 und L12 ist ein Programmfehler: kein Bildschirm, Fehler vermerkt.
 func test_ac3_unbekannter_code_ist_programmfehler_und_kein_bildschirm() -> void:
 	var a: Array = _aufbau(false)
 	var einstieg: Einstieg = a[0]

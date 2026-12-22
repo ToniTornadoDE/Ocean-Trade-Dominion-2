@@ -1,6 +1,6 @@
-## Verteilung des Ladeergebnisses auf den Bildschirm (einstieg/004; GDD Einstieg Regel 2, Tabelle L1 bis L10).
+## Verteilung des Ladeergebnisses auf den Bildschirm (einstieg/004; GDD Einstieg Regel 2, Tabelle L1 bis L10 und L12).
 ##
-## Reine Zuordnung ohne Knoten: [method waehlen] liest den Code des Ladeergebnisses (`&"L1"` bis `&"L10"`) und
+## Reine Zuordnung ohne Knoten: [method waehlen] liest den Code des Ladeergebnisses (`&"L1"` bis `&"L10"` und `&"L12"`) und
 ## liefert Bildschirm, Zustand und Knöpfe der Zeile aus [constant TABELLE]. Die Liste ist abschließend; ein anderer
 ## Code hat keine Wahl (Programmfehler, [method waehlen] gibt `null` zurück). Tab oder App kommt vom Aufrufer
 ## (der Einstieg ruft nie selbst die Browser-Brücke, ADR-0007 §1). L2 gilt nur in der App, L3 nur im Tab; die
@@ -19,7 +19,7 @@ enum Bildschirm {
 	GRUENDUNGSBLATT,
 	## Installationsanleitung (L3, nur Tab).
 	ANLEITUNG,
-	## Meldebildschirm mit Grund (L4 bis L7).
+	## Meldebildschirm mit Grund (L4 bis L7, L12).
 	MELDUNG,
 	## Uhr-Rückfrage (L8, L9).
 	UHR_RUECKFRAGE,
@@ -55,12 +55,15 @@ const TABELLE: Dictionary = {
 	&"L10": {&"bildschirm": Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH, &"zustand": &"gruendung", &"knoepfe": [],
 			&"folge": Bildschirm.GRUENDUNGSBLATT, &"import_link": false, &"folge_zustand": &"ohne_speicher",
 			&"modus": &"beide"},
+	# Lesen gescheitert: kein Export, weil nichts lesbar ist, und kein „Neue Welt“, weil der Stand heil sein kann.
+	&"L12": {&"bildschirm": Bildschirm.MELDUNG, &"zustand": &"meldung", &"knoepfe": [&"neu_laden"],
+			&"folge": Bildschirm.KEINER, &"import_link": false, &"folge_zustand": &"", &"modus": &"beide"},
 }
 
 
 ## Die gewählte Zeile für einen Code.
 class Wahl extends RefCounted:
-	## Code L1 bis L10.
+	## Code L1 bis L10 und L12.
 	var code: StringName = &""
 	## `true` in der installierten App, `false` im Tab; vom Aufrufer, unverändert weitergereicht.
 	var ist_app: bool = false
@@ -92,12 +95,12 @@ static func ist_gueltig(code: StringName, ist_app: bool) -> bool:
 	return modus == &"beide" or (modus == &"app") == ist_app
 
 
-## `true` für L1 bis L10.
+## `true` für L1 bis L10 und L12.
 static func ist_bekannt(code: StringName) -> bool:
 	return TABELLE.has(code)
 
 
-## Die Wahl für [param code] in Tab oder App ([param ist_app]); `null` bei einem Code außerhalb von L1 bis L10
+## Die Wahl für [param code] in Tab oder App ([param ist_app]); `null` bei einem Code außerhalb von L1 bis L10 und L12
 ## oder bei L2 im Tab und L3 in der App ([method ist_gueltig]; Programmfehler, der Aufrufer meldet ihn). Jeder Aufruf liefert ein eigenes Objekt.
 static func waehlen(code: StringName, ist_app: bool) -> Wahl:
 	if not ist_gueltig(code, ist_app):

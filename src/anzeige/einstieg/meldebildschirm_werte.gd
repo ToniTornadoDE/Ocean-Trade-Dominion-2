@@ -7,7 +7,7 @@ extends RefCounted
 ## Pfad der Werte-Datei.
 const DATEI: String = "res://assets/data/darstellung/meldebildschirm.json"
 ## Codes, für die ein Text da sein muss.
-const CODES: Array[StringName] = [&"L4", &"L5", &"L6", &"L7", &"L8", &"L8_nein", &"L9"]
+const CODES: Array[StringName] = [&"L4", &"L5", &"L6", &"L7", &"L8", &"L8_nein", &"L9", &"L12"]
 ## Knöpfe aus [member Verteilung.Wahl.knoepfe], für die eine Aufschrift da sein muss.
 const KNOEPFE: Array[StringName] = [&"export", &"rohexport", &"neue_welt", &"neu_laden", &"nein", &"ja"]
 ## Platzhalter, die [member datum] enthalten muss.

@@ -498,3 +498,61 @@ func test_eintraege_fehlen_steht_nach_dem_neuladen_ueber_der_karte_und_verstande
 	m.schirm().knopf(&"verstanden").pressed.emit()
 	await _bilder(3)
 	assert_bool(m.visible).is_false()
+
+
+# L12: Beanspruchen gelingt, dann scheitert das Lesen eines der drei Stores.
+func test_l12_zeigt_die_meldung_nur_mit_neu_laden_und_schreibt_nichts() -> void:
+	for store: StringName in [AdapterFormat.STORE_PLAETZE, AdapterFormat.STORE_KLEIN, AdapterFormat.STORE_JOURNAL]:
+		var kaputt: LeseFehlerAdapter = LeseFehlerAdapter.new()
+		_fake = kaputt
+		_neu_geladen = 0
+		var erster: Host = await _mit_welt()
+		erster.get_parent().queue_free()
+		await _bilder(2)
+		var plaetze: Array[PackedByteArray] = _bytes_der_plaetze()
+		var zugriffe_vorher: Array[int] = _schreibende_zugriffe()
+		kaputt.store = store
+		var host: Host = await _starten([])
+		var e: Host.Ergebnis = host.start_ergebnis()
+		var m: HostMeldung = e.meldung_schirm
+
+		assert_str(e.einstieg.wahl().code).is_equal(&"L12")
+		assert_bool(m.is_visible_in_tree()).is_true()
+		assert_str(_text(m, "Titel")).is_equal("Laden gescheitert")
+		assert_str(_text(m, "GrundZeile")).is_equal("Spielstand gerade nicht lesbar.")
+		assert_str(_text(m, "Satz")).is_equal(
+				"Der Speicher des Geräts antwortet nicht. Dein Spielstand wurde nicht verändert.")
+		assert_array(m.schirm().knoepfe()).contains_exactly([&"neu_laden"])
+
+		host.sichtbarkeit_gewechselt(false)
+		host.sichtbarkeit_gewechselt(true)
+		await _bilder(5)
+		m.schirm().knopf(&"neu_laden").pressed.emit()
+		await _bilder(2)
+
+		assert_int(_neu_geladen).is_equal(1)
+		assert_array(_bytes_der_plaetze()).is_equal(plaetze)
+		assert_int(plaetze[0].size()).is_greater(0)
+		assert_array(_schreibende_zugriffe()).is_equal(zugriffe_vorher)
+		host.get_parent().queue_free()
+		await _bilder(2)
+
+
+func _schreibende_zugriffe() -> Array[int]:
+	return [_zugriffe(FakeAdapter.ART_SCHREIBEN), _zugriffe(FakeAdapter.ART_LOESCHEN),
+			_zugriffe(FakeAdapter.ART_LOESCHEN_BIS), _zugriffe(FakeAdapter.ART_JOURNAL_ERSETZEN)]
+
+
+class LeseFehlerAdapter extends FakeAdapter:
+	var store: StringName = &""
+
+
+	func _init() -> void:
+		ist_app = true
+
+
+	func lesen_alle(auftrag_id: int, gelesen: StringName) -> void:
+		if gelesen == store:
+			fertig.emit(auftrag_id, GESCHEITERT, PackedByteArray())
+		else:
+			super.lesen_alle(auftrag_id, gelesen)

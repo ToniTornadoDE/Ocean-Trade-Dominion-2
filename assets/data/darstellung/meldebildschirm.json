@@ -34,6 +34,11 @@
    "titel": "Geräteuhr prüfen",
    "grund": "Ungültige Geräteuhr.",
    "satz": "Dein Gerät meldet ein Datum, mit dem Ocean Trade Dominion nicht rechnen kann. Stell die Uhr richtig und öffne Ocean Trade Dominion neu."
+  },
+  "L12": {
+   "titel": "Laden gescheitert",
+   "grund": "Spielstand gerade nicht lesbar.",
+   "satz": "Der Speicher des Geräts antwortet nicht. Dein Spielstand wurde nicht verändert."
   }
  },
  "knoepfe": {

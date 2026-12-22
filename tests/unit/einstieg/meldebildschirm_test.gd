@@ -129,3 +129,10 @@ func test_datum_text_schreibt_monat_aus_und_minuten_zweistellig() -> void:
 
 	assert_str(w.datum_text(int(Time.get_unix_time_from_datetime_string("2026-03-01T04:05:59")))).is_equal(
 			"1. März 2026, 04:05")
+
+
+func test_l12_zeigt_neu_laden_in_voller_breite() -> void:
+	for bild: Vector2 in [EO_REF, SE_BROWSER, EO_KLEIN]:
+		await _aufbauen(bild, SAFE_O, SAFE_U, &"L12", [&"neu_laden"])
+		assert_float(_schirm.knopf(&"neu_laden").size.x).is_equal(bild.x - 32.0)
+		assert_vector(_bereich(&"neu_laden")).is_equal(Vector2(bild.y - SAFE_U - 64.0, bild.y - SAFE_U - 16.0))

@@ -29,7 +29,7 @@ signal ruhe_erreicht
 
 ## `true` in der installierten App, `false` im Tab. Vor dem Ladeergebnis zu setzen.
 var ist_app: bool = false
-## Bei einem Programmfehler (Code außerhalb von L1 bis L10, L2 im Tab, L3 in der App) bricht der Testbau mit einer Assertion ab (AC-3). Tests des
+## Bei einem Programmfehler (Code außerhalb von L1 bis L10 und L12, L2 im Tab, L3 in der App) bricht der Testbau mit einer Assertion ab (AC-3). Tests des
 ## Fehlerwegs schalten das aus, um den Zustand prüfen zu können.
 var assert_bei_fehler: bool = true
 
@@ -86,7 +86,7 @@ func ladebildschirm_verdrahten(beendet: Signal) -> void:
 
 
 ## Verteilt auf den Bildschirm für [param code]. Nach dem ersten Aufruf ohne Wirkung (genau ein Wechsel je Start).
-## Ein Code außerhalb von L1 bis L10 oder L2 im Tab und L3 in der App ist ein Programmfehler: kein Bildschirm, [method ist_programmfehler] wird wahr.
+## Ein Code außerhalb von L1 bis L10 und L12 oder L2 im Tab und L3 in der App ist ein Programmfehler: kein Bildschirm, [method ist_programmfehler] wird wahr.
 func auf_ladeergebnis(code: StringName) -> void:
 	if _wahl != null or _programmfehler:
 		return
@@ -102,8 +102,8 @@ func auf_ladeergebnis(code: StringName) -> void:
 	var w: Verteilung.Wahl = Verteilung.waehlen(code, ist_app)
 	if w == null:
 		_programmfehler = true
-		push_error("Einstieg: Ladeergebnis %s passt nicht zu L1 bis L10 in %s." % [String(code), "der App" if ist_app else "dem Tab"])
-		assert(not assert_bei_fehler, "Einstieg: Ladeergebnis passt nicht zu L1 bis L10 und dem Modus")
+		push_error("Einstieg: Ladeergebnis %s passt nicht zu L1 bis L10 und L12 in %s." % [String(code), "der App" if ist_app else "dem Tab"])
+		assert(not assert_bei_fehler, "Einstieg: Ladeergebnis passt nicht zu L1 bis L10 und L12 und dem Modus")
 		return
 	_wahl = w
 	_bildschirm = w.bildschirm
