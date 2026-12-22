@@ -100,13 +100,18 @@ class FakeLinien extends LiniennetzLesesicht:
 	func linien() -> Array[LiniennetzLesesicht.LinienSicht]:
 		return liste
 
-	## Fügt eine aktive Linie [param quelle] von [param besitzer] über [param haefen] hinzu.
-	func linie_dazu(quelle: int, besitzer: int, haefen: Array[int]) -> void:
+	## Fügt eine aktive Linie [param quelle] von [param besitzer] über [param haefen] hinzu; optional mit
+	## [param abfahrten] je Tag und [param bedarf] Schiffen (Taktringe und Stundenmarken, Story 017; sonst `KEINE`).
+	func linie_dazu(quelle: int, besitzer: int, haefen: Array[int], abfahrten: int = LiniennetzLesesicht.KEINE,
+			bedarf: int = LiniennetzLesesicht.KEINE) -> LiniennetzLesesicht.LinienSicht:
 		var ls: LiniennetzLesesicht.LinienSicht = LiniennetzLesesicht.LinienSicht.new()
 		ls.quelle = quelle
 		ls.besitzer = besitzer
 		ls.haefen = haefen
+		ls.abfahrten_je_tag = abfahrten
+		ls.schiffe_bedarf = bedarf
 		liste.append(ls)
+		return ls
 
 
 ## Lesesicht von Schiffe und Reisen mit festen Schiffen.

@@ -86,5 +86,11 @@
  "marke_start": 0.7,
  "marke_luft": 4,
  "marke_luft_platz": 6,
- "schwinden_ms": 200
+ "schwinden_ms": 200,
+ "taktring_strich": 1.5,
+ "taktring_luft": 2,
+ "kern_ring_luft": 2,
+ "stundenmarke_l": 6,
+ "stundenmarke_strich": 1.5,
+ "stundenmarke_min": 8
 }

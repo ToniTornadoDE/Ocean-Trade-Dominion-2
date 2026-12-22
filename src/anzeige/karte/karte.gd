@@ -666,7 +666,7 @@ func _hafen_bekannt(hafen: int) -> bool:
 		return true
 	if _bild != null and _bild.zeichenliste != null:
 		for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
-			if e.ebene == Zeichenliste.EBENE_HAFEN and e.quelle == hafen:
+			if e.ebene == Zeichenliste.EBENE_HAFEN and e.form == Zeichenliste.FORM_KREIS and e.quelle == hafen:
 				return true
 	return false
 
@@ -1685,6 +1685,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.groesse = _werte.hafen_d
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
+	elemente.append_array(_takt_zeichen(b, routen))
 	elemente.append_array(_bahnen_zeichen(b))
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
@@ -1696,6 +1697,51 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_namen(b))
 	elemente.append_array(_engpass_marken(b))
 	return elemente
+
+
+# Taktringe, Ring plus Ziffer und Stundenmarken (Ebenen 5 und 11; Story 017): Ringe nur an Wendehäfen eigener Linien, so
+# viele wie die höchste Abfahrtenzahl der dort wendenden eigenen Linien; überlappt der Stapel nach der Platzwahl einen
+# Nachbarn, ein Ring und die Ziffer in Knochen-Zwei in der größten Lücke zwischen Routen und Nachbarn. Stundenmarken je
+# eigener Route in Bild-dp (die 8-dp-Grenze gilt im Bild).
+func _takt_zeichen(b: KarteBild, routen: Array[EbeneLinien.Route]) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var w: KarteWeltdaten = _weltdaten
+	var wende: Dictionary[int, int] = {}
+	for r: EbeneLinien.Route in routen:
+		if not EbeneLinien.zeichen_erlaubt(r.besitzer, w.spieler) or r.haefen.size() < 2:
+			continue
+		var n: int = EbeneHafen.abfahrten(r.abfahrten_je_tag, r.takt_s)
+		for h: int in [r.haefen[0], r.haefen[r.haefen.size() - 1]]:
+			wende[h] = maxi(wende.get(h, 0), n)
+		var bild_route: PackedVector2Array = b.transform.punkte_nach_bild(EbeneLinien.polylinie(r, w.bogen, w.hafen_lage))
+		aus.append_array(EbeneHafen.stundenmarken(r.quelle, bild_route, r.schiffe_bedarf, b.hausfarbe, _werte))
+	var orte: Dictionary[int, Vector2] = {}
+	for h: int in w.haefen:
+		var lage: Variant = w.hafen_lage(h)
+		if lage is Vector2:
+			orte[h] = b.transform.nach_bild(lage as Vector2)
+	var hs: Array[int] = wende.keys()
+	hs.sort()
+	for h: int in hs:
+		if not orte.has(h):
+			continue
+		var einzeln: bool = _platzwahl != null and _platzwahl.ergebnisse.has(h) and _platzwahl.ergebnisse[h].ring_einzeln
+		aus.append_array(EbeneHafen.ringe(h, w.hafen_lage(h) as Vector2, wende[h], einzeln, b.hausfarbe, _werte))
+		if not einzeln:
+			continue
+		var richtungen: PackedVector2Array = PackedVector2Array()
+		for r: EbeneLinien.Route in routen:
+			for k: int in r.haefen.size():
+				if r.haefen[k] != h:
+					continue
+				for nb: int in [k - 1, k + 1]:
+					if nb >= 0 and nb < r.haefen.size() and orte.has(r.haefen[nb]):
+						richtungen.append(_richtung_ab(b, h, r.haefen[nb], orte))
+		for o: int in orte:
+			if o != h and KarteFormeln.ringe_ueberlappen(orte[h], orte[o], _werte.ring_luft):
+				richtungen.append((orte[o] - orte[h]).normalized())
+		aus.append(EbeneHafen.ziffer(h, orte[h], wende[h], PlatzwahlHafen.groesste_luecke(richtungen), _werte))
+	return aus
 
 
 # Frachtpunkte (Ebene 10, Bild-dp) am Platz der Platzwahl; ohne Platzwahl oder Fracht-Sicht keine. Im Ruhebetrieb zählt alles
@@ -1860,6 +1906,9 @@ func _routen_lesen(snapshot: Snapshot) -> Array[EbeneLinien.Route]:
 		r.quelle = ls.quelle
 		r.besitzer = ls.besitzer
 		r.haefen = ls.haefen.duplicate()
+		r.abfahrten_je_tag = ls.abfahrten_je_tag
+		r.takt_s = ls.takt_s
+		r.schiffe_bedarf = ls.schiffe_bedarf
 		aus.append(r)
 	return aus
 
@@ -1947,9 +1996,25 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 	var orte: Dictionary[int, Vector2] = {}
 	for h: int in w.haefen:
 		orte[h] = b.transform.nach_bild(w.hafen_lage(h) as Vector2)
+	# Hindernisse anderer Häfen: der Kern, an Wendehäfen eigener Linien der ganze Viererstapel (Story 017, AC-32).
+	var wendet: Dictionary[int, bool] = {}
+	for r: EbeneLinien.Route in routen:
+		if r.besitzer == w.spieler and r.haefen.size() >= 2:
+			wendet[r.haefen[0]] = true
+			wendet[r.haefen[r.haefen.size() - 1]] = true
 	var kerne: Array[Rect2] = []
 	for h: int in w.haefen:
-		kerne.append(Rect2(orte[h] - Vector2.ONE * _werte.hafen_d * 0.5, Vector2.ONE * _werte.hafen_d))
+		var halb: float = KarteFormeln.R_STAPEL if wendet.has(h) else _werte.hafen_d * 0.5
+		kerne.append(Rect2(orte[h] - Vector2.ONE * halb, Vector2.ONE * 2.0 * halb))
+	# Routenstücke in Bild-dp mit ihren Endhäfen (Story 017, AC-32).
+	var stuecke: Array[Array] = []
+	for r: EbeneLinien.Route in routen:
+		for k: int in range(1, r.haefen.size()):
+			var a: int = r.haefen[k - 1]
+			var z: int = r.haefen[k]
+			var pl: PackedVector2Array = EbeneLinien.polylinie(_route_stueck(r, a, z), w.bogen, w.hafen_lage)
+			if pl.size() >= 2:
+				stuecke.append([a, z, b.transform.punkte_nach_bild(pl)])
 	var aus: Array[PlatzwahlHafen.Eingabe] = []
 	for i: int in w.haefen.size():
 		var h: int = w.haefen[i]
@@ -1968,6 +2033,9 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		for j: int in kerne.size():
 			if j != i:
 				e.hindernisse.append(kerne[j])
+		for st: Array in stuecke:
+			if int(st[0]) != h and int(st[1]) != h:
+				e.strecken.append(st[2] as PackedVector2Array)
 		for r: EbeneLinien.Route in routen:
 			var eigen: bool = r.besitzer == w.spieler
 			for k: int in r.haefen.size():
@@ -1985,6 +2053,15 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 						e.fremde_routen.append(richtung)
 		aus.append(e)
 	return aus
+
+
+# Teilroute aus genau einem Abschnitt [param a]–[param z] von [param r] (für die Polylinie eines Stücks).
+func _route_stueck(r: EbeneLinien.Route, a: int, z: int) -> EbeneLinien.Route:
+	var t: EbeneLinien.Route = EbeneLinien.Route.new()
+	t.quelle = r.quelle
+	t.besitzer = r.besitzer
+	t.haefen = [a, z]
+	return t
 
 
 # Richtung der Route von [param von] nach [param nach] am Hafen in Bild-dp (erstes Stück des Bogens, sonst die Gerade).

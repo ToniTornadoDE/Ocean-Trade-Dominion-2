@@ -14,6 +14,11 @@ class Route extends RefCounted:
 	var besitzer: int = 0
 	## Hafenfolge in Richtung Hin.
 	var haefen: Array[int] = []
+	## Abfahrten je Tag, Takt in s und Schiffsbedarf der aktuellen Stufe aus der Lesesicht (−1 ohne Wert; Taktringe und
+	## Stundenmarken, Story 017).
+	var abfahrten_je_tag: int = -1
+	var takt_s: int = -1
+	var schiffe_bedarf: int = -1
 
 
 ## `true`, wenn die Karte für eine Linie von [param besitzer] Zeichen einer Entscheidung (Ringe, Stundenmarken, Engpass,

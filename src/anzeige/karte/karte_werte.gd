@@ -18,7 +18,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand",
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
 		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
-		"schwinden_ms"]
+		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
+		"stundenmarke_min"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober"]
@@ -189,6 +190,16 @@ var marke_luft: float = 0.0
 var marke_luft_platz: float = 0.0
 ## Schwinden der Frachtpunkte, wenn ein eigenes Schiff lädt, in ms (Fracht AC-62, 200 ms; Story 020).
 var schwinden_ms: float = 0.0
+## Taktringe (Liniennetz Visual, Art Bible „Taktring“; Story 017): Strich 1,5 dp, Luft zwischen zwei Ringen 2 dp, Luft vom
+## Hafenkern zum innersten Ring 2 dp. Mit `hafen_d` 10 liegt die Außenkante des vierten Rings bei 19 dp (`R_STAPEL`).
+var taktring_strich: float = 0.0
+var taktring_luft: float = 0.0
+var kern_ring_luft: float = 0.0
+## Stundenmarken (Liniennetz Visual, Art Bible „Stundenmarke“; Story 017): Querstrich `stundenmarke_l` 6 dp über die
+## Routenkante hinaus, Strich 1,5 dp; unter `stundenmarke_min` 8 dp Abstand entfallen alle Marken einer Route.
+var stundenmarke_l: float = 0.0
+var stundenmarke_strich: float = 0.0
+var stundenmarke_min: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

@@ -63,7 +63,9 @@ func test_haefen_routen_ruempfe_und_namen_im_bild() -> void:
 	# Hafen 3 hat keine Lage: weder Kern noch Name (Edge Cases „Daten“, AC-19).
 	var karte: Karte = _karte(_port(s[0], s[1]), KarteFakes.weltdaten(_lagen(), {}, PackedInt64Array([1, 2, 3, 4])))
 	_bilder(karte)
-	var kerne: Array[Zeichenliste.Eintrag] = _je_ebene(karte, Zeichenliste.EBENE_HAFEN)
+	# Ebene 5 trägt seit Story 017 auch Taktringe: hier zählen nur die Kerne.
+	var kerne: Array = _je_ebene(karte, Zeichenliste.EBENE_HAFEN).filter(
+			func(e: Zeichenliste.Eintrag) -> bool: return e.form == Zeichenliste.FORM_KREIS)
 	assert_int(kerne.size()).is_equal(3)
 	for k: Zeichenliste.Eintrag in kerne:
 		assert_bool(k.quelle == 3).is_false()

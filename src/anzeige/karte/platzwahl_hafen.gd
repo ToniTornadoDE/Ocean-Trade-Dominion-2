@@ -63,6 +63,10 @@ class Eingabe extends RefCounted:
 	var bahnen: int = 0
 	## Feste Elemente anderer Häfen (Kerne, Ringe, Beschriftung) als Rechtecke.
 	var hindernisse: Array[Rect2] = []
+	## Routenstücke, die diesen Hafen nicht berühren, als Polylinien in Bild-dp (Story 017, AC-32): Ein Kandidat, der eines
+	## mit `platz_luft` plus halber Routenstärke berührt, hat je Stück eine Kollision. Die Routen ab dem Hafen zählt das
+	## Sektormodell.
+	var strecken: Array[PackedVector2Array] = []
 	## Dichte-Stufe des letzten Laufs; 0 ohne Lauf (Hysterese).
 	var stufe_vorher: int = 0
 	## Mindestens eine eigene Linie wendet hier (Formel `ringe_ueberlappen`).
@@ -400,6 +404,19 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 	for g: Rect2 in gewaehlt:
 		if mit_luft.intersects(g):
 			k += 1
+	k += _strecken_kollisionen(e, w, rect)
+	return k
+
+
+# Zahl der Routenstücke aus [member Eingabe.strecken], die [param rect] mit `platz_luft` plus halber Routenstärke berühren.
+static func _strecken_kollisionen(e: Eingabe, w: KarteWerte, rect: Rect2) -> int:
+	var k: int = 0
+	var g: Rect2 = rect.grow(w.platz_luft + w.eigene_strich * 0.5)
+	for strecke: PackedVector2Array in e.strecken:
+		for i: int in range(1, strecke.size()):
+			if _strecke_trifft_rect(strecke[i - 1], strecke[i], g):
+				k += 1
+				break
 	return k
 
 

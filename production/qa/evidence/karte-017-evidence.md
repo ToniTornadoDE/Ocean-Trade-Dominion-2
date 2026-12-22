@@ -22,11 +22,37 @@ Stand vor Story 018 (Rumpf damals als Strich in Hausfarbe); der Vergleich oben n
 KI-Reederei AC-47, Karten-Hälfte: Playwright zählt in beiden Fällen `getByRole('button')` = 0 (Karte ohne Element mit Rolle
 `button`). Der Treffer „fremde Linie“ mit Kennung ist durch `tests/unit/karte/karte_treffer_test.gd` (Story 008) belegt.
 
+## Taktringe und Ziffer (AC-31), Nachtrag 2026-12-22
+
+Fixture `KN_M` aus `tests/fixtures/karte/kn_s1.gd` (12 Häfen, Hamburg (192, 102), Rotterdam (175, 160); eigene Linien
+101 Hamburg–Rotterdam–Le Havre–Lissabon, 3 Abfahrten, Bedarf 8, und 102 Rotterdam–Dakar, 2 Abfahrten, Bedarf 6). Beleg-Skript
+`tests/web/karte/karte_kn_beleg.gd`, Route `?szene=karte_zeichenliste&fall=kn_<fall>`.
+
+| Bild | Kriterium | Inhalt |
+|---|---|---|
+| `kn-klein.png` | AC-31 | Viewport 320 × 568, Safe Area 20/0, `leiste_h` 72: Maßstab 0,536 wie im GDD-Beispiel. Hamburg und Rotterdam je ein Ring und die Ziffer der Abfahrten (Hamburg 3, Rotterdam 2) in Knochen-Zwei; Lissabon 3 und Dakar 2 Ringe. Stundenmarken als Querstriche rechts in Laufrichtung. |
+| `karte-017/kn-ringe.png` | Gegenprobe | Dieselbe Welt in 390 × 844 (0,790): volle Stapel (Hamburg 3, Rotterdam 2), keine Ziffer. |
+
+Konsole (`KARTE_BELEG_KN`):
+
+```text
+fall=kn_klein massstab=0.536 ringe={1:1, 2:1, 6:3, 11:2} ziffern={1:"3", 2:"2"}
+fall=kn_ringe massstab=0.79 ringe={1:3, 2:2, 6:3, 11:2} ziffern={}
+```
+
+Eigene Entscheidungen (Art-Bible-Nachtrag „Ring plus Ziffer“ fehlt, Liniennetz AC-85 vorläufig): Die Ziffer steht im freien
+Raum des Viererstapels (zwischen dem einzelnen Ring und 19 dp), in der Richtung der größten Lücke zwischen den Routen am Hafen
+und den überlappenden Nachbarn. Stundenmarken: Strich von der Routenmitte bis 6 dp über die Routenkante, rechts in Hin-Richtung
+(gegenüber den Bahnen, die links liegen). Fehlt `abfahrten_je_tag`, gilt `86400 / takt_s`, sonst 1 Ring.
+
+Befund (gehört zu AC-32 und Story 026/005): Der Name Lissabon berührt den eigenen Ringstapel; Kandidaten der Platzwahl stehen
+mit ihrer Mitte `platz_abstand` 30 dp vom Kern, breite Namen reichen dann in den Stapel.
+
 ## Offen
 
-- **AC-31 (`kn-klein.png`):** Die Karte zeichnet Taktringe und die Ziffer bei überlappenden Ringstapeln noch nicht (Ebene 5
-  zeigt nur den Hafenkern; `ring_einzeln` rechnet die Platzwahl, gezeichnet wird es nicht). Kein Bild.
-- **AC-32 (`kn-stufe1.png`):** Fixture `KN_S1` fehlt, Engpass-Marken zeichnet die Karte noch nicht (Stories 025/026). Kein Bild.
+- **AC-32 (`kn-stufe1.png`):** Fixture `KN_S1` liegt vor (`tests/fixtures/karte/kn_s1.gd`, 25 Häfen, 12 eigene Linien, Engpässe
+  Rotterdam, Marseille, Port Said). Der Headless-Test „kein Name über Route, Ring oder Marke“ ist rot (Namen über fremden
+  Routenstücken und Stapeln, Rückfall ohne freien Sektor); Behebung mit dem Ausweichen der Platzwahl (Story 026 AC-37).
 - **KI-Reederei AC-47:** Die Infokarte der fremden Linie gibt es in der EO (`Oberflaeche.INFOKARTE_FREMDE_LINIE`), aber keine
   Web-Beleg-Route, die Karte, EO und eine KI-Linie zusammen zeigt (Zustand „Südkreuz“, Santos – Dakar). Bild
   `ki-reederei-infokarte-[datum].png` offen; gehört zur EO-Session oder einem Produktweg mit KI-Linie.

@@ -166,6 +166,9 @@ func frei(e: Zeichenliste.Eintrag, schiff_linie: Callable) -> bool:
 		Zeichenliste.EBENE_FREMDE_LINIEN, Zeichenliste.EBENE_EIGENE_ROUTEN:
 			return frei_linien.has(e.quelle) or frei_routen.has(e.quelle)
 		Zeichenliste.EBENE_HAFEN, Zeichenliste.EBENE_BESCHRIFTUNG:
+			# Stundenmarken (Ebene 5, Linie mit Quelle = Linie; Story 017) gehören zur Route.
+			if e.ebene == Zeichenliste.EBENE_HAFEN and e.form == Zeichenliste.FORM_LINIE:
+				return frei_linien.has(e.quelle) or frei_routen.has(e.quelle)
 			return frei_haefen.has(e.quelle) or frei_kerne.has(e.quelle)
 		Zeichenliste.EBENE_ENGPASS:
 			return frei_haefen.has(e.quelle) or frei_marken.has(e.quelle)
