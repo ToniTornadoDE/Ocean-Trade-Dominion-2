@@ -198,7 +198,8 @@ func test_ac41_ki_kommandos_sind_keine_massnahmen_und_ohne_prognose_und_nachweis
 	var massnahme: PruefErgebnis = Szenarien.spieler_senden(l, &"takt_setzen", Szenarien.eingriff_nutzdaten(
 			{Liniennetz.NUTZ_LINIE: eigene_linie, Liniennetz.NUTZ_STUFE: 1}))
 	assert_str(String(massnahme.grund)).is_equal("")
-	Szenarien.laufen(l, s, 18_000)
+	# Ein durchgehender Besuch: Ein Öffnen (Kern Regel 17) leerte die Liste der Maßnahmen.
+	Szenarien.laufen(l, s, 18_000, Szenarien.SPRUNG_IM_BESUCH_S)
 	for e: PruefErgebnis in l.spieler_ergebnisse:
 		assert_str(String(e.grund)).is_equal("")
 	assert_int(l.spieler_ergebnisse.size()).is_equal(2)

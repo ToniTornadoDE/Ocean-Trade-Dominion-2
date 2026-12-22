@@ -8,6 +8,8 @@
 ## investitionen_determinismus_test). Keine `static var` mit Dateizugriff: das Skript lädt ohne Datei-I/O.
 extends RefCounted
 
+## Größter Uhrsprung von [method laufen] in einem durchgehenden Besuch, unter `besuch_pause_s` (300).
+const SPRUNG_IM_BESUCH_S: int = 240
 const KiWeltKlasse := preload("res://tests/fixtures/ki-reederei/ki_welt.gd")
 const KiDoubleKlasse := preload("res://tests/support/ki/ki_double.gd")
 
@@ -263,12 +265,14 @@ static func aus_stand_laden(s: Szenario, stand: LadeStand, uhr_s: int, s0: int) 
 
 
 ## Rechnet den Lauf bis Offset [param bis_s]: springt von Schritt zu Schritt (KI-Kommandos, Seams), arbeitet ab.
-static func laufen(l: Lauf, s: Szenario, bis_s: int) -> void:
+## [param sprung_max_s] begrenzt einen Uhrsprung. Ab `besuch_pause_s` ist ein Sprung ein Öffnen (Kern Regel 17): Wer
+## einen durchgehenden Besuch braucht, nimmt [constant SPRUNG_IM_BESUCH_S].
+static func laufen(l: Lauf, s: Szenario, bis_s: int, sprung_max_s: int = 3600) -> void:
 	while true:
 		var jetzt: int = l.a.kern.spielzeit_s() - l.s0
 		if jetzt >= bis_s:
 			return
-		var ziel: int = mini(jetzt + 3600, bis_s)
+		var ziel: int = mini(jetzt + sprung_max_s, bis_s)
 		var n: int = l.ki.naechster_offset()
 		if n >= 0 and n > jetzt:
 			ziel = mini(ziel, n)

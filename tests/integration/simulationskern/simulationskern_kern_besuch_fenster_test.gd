@@ -362,3 +362,17 @@ func test_regel17_takt_schreibt_zuletzt_aktiv_in_live_und_haelt_den_besuch() -> 
 	_kern.sichtbarkeit_setzen(false)
 	_kern.sichtbarkeit_setzen(true)
 	assert_array(_spion.besuch_aufrufe).is_empty()
+
+
+# Gedrosselter Tab oder lange Ruckler: Kommt vor Ablauf von `besuch_pause_s` je ein Bild, bleibt es derselbe Besuch, auch
+# wenn jeder Sprung nach Nachholen führt und die Lücken zusammen weit über `besuch_pause_s` liegen.
+func test_regel17_gedrosselte_bilder_unter_der_pause_beenden_den_besuch_nie() -> void:
+	_kern.bild()
+	assert_bool(_kern.zwischenstand_ablauf().senden(_eingriff(), _sz.uhr.jetzt_s()).angenommen).is_true()
+	var beginn: int = _kern.lesesicht_register().besuch_log_beginn()
+	for luecke_s: int in [_b(&"zuletzt_aktiv_takt_s"), _b(&"besuch_pause_s") - 1]:
+		for _i: int in 20:
+			_sz.uhr.vorwaerts(luecke_s)
+			_kern.bild()
+	assert_array(_spion.besuch_aufrufe).is_empty()
+	assert_int(_kern.lesesicht_register().besuch_log_beginn()).is_equal(beginn)
