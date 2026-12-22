@@ -11,7 +11,12 @@ const LP: Dictionary = {
 	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
 	"texte": {"titel_lage": "{linie} · {lage}", "takt": "Soll {soll} h, Ist {ist} h",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
-		"aufloesen": "Linie auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
+		"aufloesen": "Linie auflösen", "aufloesen_titel": "{linie} auflösen?", "aufloesen_titel_ohne": "Linie auflösen?",
+		"aufloesen_schiffe": "{n} Schiffe sind danach unzugeteilt.",
+		"aufloesen_schiffe_eins": "1 Schiff ist danach unzugeteilt.",
+		"aufloesen_reise": "Sie beenden ihre laufende Reise und liegen dann frei auf Reede.",
+		"aufloesen_reise_eins": "Es beendet seine laufende Reise und liegt dann frei auf Reede.",
+		"aufloesen_abbrechen": "Abbrechen", "aufloesen_ausfuehren": "Auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
 		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
 }
 ## Zinnober der Hausfarben (darf bei Ablehnungen nirgends erscheinen).

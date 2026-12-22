@@ -16,7 +16,9 @@
 ## also auch bei reduzierter Bewegung nur das Schlussbild; kein `_process`, kein Ton.
 ##
 ## Knotennamen: `Titel`, `TaktZeile`, `Wartend0` …, `SchiffeKopf`, `Schiff0` … (Buttons), `Aufloesen`, `Feld` mit
-## `Zaehler` (`Minus`, `Anzeige`, `Plus`, `Bedarf`), `Grund`, `Vorschau`, `Prognose`; `Setzen`.
+## `Zaehler` (`Minus`, `Anzeige`, `Plus`, `Bedarf`), `Grund`, `Vorschau`, `Prognose`; `Setzen`. Bei offenem
+## Bestätigungsstreifen ([method streifen_zeigen]) stehen statt Liste, Feld und `Setzen` `StreifenTitel`, `StreifenGrund`,
+## `StreifenZeile0` … und `Streifen` mit `Abbrechen` und `Ausfuehren` (UX `panels.md`, Z3).
 class_name LinienPanel
 extends VBoxContainer
 
@@ -88,7 +90,9 @@ class Texte extends RefCounted:
 	## Pfad der Wertedatei.
 	const DATEI: String = "res://assets/data/darstellung/linien_panel.json"
 	## Pflichtschlüssel unter `texte`.
-	const SCHLUESSEL: Array[String] = ["titel_lage", "takt", "wartend", "schiffe_kopf", "aufloesen", "minus", "plus",
+	const SCHLUESSEL: Array[String] = ["titel_lage", "takt", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
+			"aufloesen_titel_ohne", "aufloesen_schiffe", "aufloesen_schiffe_eins", "aufloesen_reise",
+			"aufloesen_reise_eins", "aufloesen_abbrechen", "aufloesen_ausfuehren", "minus", "plus",
 			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "setzen"]
 	## Pflichtschlüssel unter `masse` (dp).
 	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h"]
@@ -145,6 +149,8 @@ var _snapshot_id: int = -1
 var _prognose_text: String = ""
 var _anforderung_ms: int = 0
 var _uhr: Callable = Time.get_ticks_msec
+# Offener Bestätigungsstreifen „Linie auflösen“; er überdauert neue Snapshots.
+var _streifen: Bestaetigungsstreifen = null
 
 
 ## [param werte]: Farben und Größen; [param texte]: Wortlaute und Maße; [param weg]: Kommandoweg des Sheets;
@@ -337,6 +343,38 @@ func kommando_zu(soll: int) -> Kommando:
 	return k
 
 
+## Bestätigungsstreifen „Linie auflösen“ mit `linie_aufloesen` für diese Linie (Investition mit Eingriffs-ID, ADR-0005):
+## Titel, Zahl der betroffenen Schiffe und dass sie danach unzugeteilt sind (Liniennetz AC-73). Ohne Schiffe nur der Titel.
+func aufloesen_streifen() -> Bestaetigungsstreifen:
+	var k: Kommando = Kommando.new()
+	k.besitzer = _besitzer
+	k.art = Liniennetz.ART_LINIE_AUFLOESEN
+	k.nutzdaten = {Liniennetz.NUTZ_LINIE: _d.linie_id, KommandoDienst.NUTZ_EINGRIFF: true}
+	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
+	st.art = k.art
+	st.kommando = k
+	st.abbrechen_text = _texte.f("aufloesen_abbrechen")
+	st.ausfuehren_text = _texte.f("aufloesen_ausfuehren")
+	var titel: String = "aufloesen_titel_ohne" if _d.linie.is_empty() else "aufloesen_titel"
+	var zeilen: PackedStringArray = PackedStringArray([_texte.f(titel, {"linie": _d.linie})])
+	if _d.aktuell > 0:
+		var eins: String = "_eins" if _d.aktuell == 1 else ""
+		zeilen.append(_texte.f("aufloesen_schiffe" + eins, {"n": _d.aktuell}))
+		zeilen.append(_texte.f("aufloesen_reise" + eins))
+	st.zeilen = zeilen
+	return st
+
+
+## Zeigt [param st] statt Liste, Feld und Primärknopf, bis er endet (Z3); die Wurzel öffnet ihn im Sheet.
+func streifen_zeigen(st: Bestaetigungsstreifen) -> void:
+	_streifen = st
+	st.geaendert.connect(_neu_aufbauen)
+	st.beendet.connect(func(_folge: Bestaetigungsstreifen.Folge) -> void:
+		_streifen = null
+		_neu_aufbauen())
+	_neu_aufbauen()
+
+
 func _zaehler_einrichten() -> void:
 	_weg.zaehler_einrichten(_d.aktuell, 0, grenze(_d), kommando_zu)
 
@@ -364,6 +402,10 @@ func _neu_aufbauen() -> void:
 		var r: Richtung = d.wartend[i]
 		_label(ab, "Wartend%d" % i, _texte.f("wartend", {"richtung": r.richtung, "teu": teu_runden(r.teu),
 				"hafen": r.hafen}), _werte.groesse_satz, _werte.schrift)
+	if _streifen != null:
+		_streifen_zeichnen(ab)
+		ab.fertig()
+		return
 	_label(ab, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
 	var eingabe: bool = _weg.nimmt_eingabe()
 	for i: int in d.schiffe.size():
@@ -378,6 +420,43 @@ func _neu_aufbauen() -> void:
 	_knopf(ab, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h), _weg.knopf() != KommandoWeg.Knopf.FREI,
 			func() -> void: setzen(_uhr.call()))
 	ab.fertig()
+
+
+# Titel, nach einer Ablehnung der Grund, Text und Knopfzeile des offenen Streifens.
+func _streifen_zeichnen(ab: KnotenAbgleich) -> void:
+	var zeilen: PackedStringArray = _streifen.text_zeilen()
+	_label(ab, "StreifenTitel", zeilen[0], _werte.groesse_satz, _werte.schrift)
+	if not _streifen.grund().is_empty():
+		_label(ab, "StreifenGrund", _streifen.grund(), _werte.groesse_satz, _werte.schrift)
+	for i: int in range(1, zeilen.size()):
+		_label(ab, "StreifenZeile%d" % (i - 1), zeilen[i], _werte.groesse_satz, _werte.schrift)
+	var reihe: BoxContainer = ab.kasten("Streifen", false)
+	reihe.add_theme_constant_override(&"separation", _werte.abstand)
+	var z := KnotenAbgleich.new(reihe)
+	var h: Vector2 = Vector2(0, _texte.knopf_h)
+	var st: Bestaetigungsstreifen = _streifen
+	var ab_knopf: Button = _knopf(z, "Abbrechen", st.abbrechen_text, h, not _weg.nimmt_eingabe(),
+			func() -> void: st.abbrechen())
+	var aus: Button = _knopf(z, "Ausfuehren", st.knopf_text(), h, st.knopf() != KommandoWeg.Knopf.FREI,
+			func() -> void: st.ausfuehren(int(_uhr.call())))
+	for b: Button in [ab_knopf, aus]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if st.stil() == Bestaetigungsstreifen.Stil.UMRISS:
+		_umriss(aus)
+	z.fertig()
+
+
+# Umriss-Knopf ohne Füllung und ohne Zinnober (Regel 7, destruktive Aktion).
+func _umriss(b: Button) -> void:
+	if b.has_theme_stylebox_override(&"normal"):
+		return
+	var stil := StyleBoxFlat.new()
+	stil.draw_center = false
+	stil.border_color = _werte.schrift_leise
+	stil.set_border_width_all(_werte.pille_umriss)
+	stil.set_corner_radius_all(_werte.radius)
+	for zustand: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		b.add_theme_stylebox_override(zustand, stil)
 
 
 func _feld(oben: KnotenAbgleich, d: Daten) -> void:

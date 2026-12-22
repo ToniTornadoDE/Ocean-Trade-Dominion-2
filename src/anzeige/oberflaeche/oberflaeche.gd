@@ -1194,6 +1194,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 				lp.zeit_quelle_setzen(_zeit_ms)
 				lp.schiff_gewaehlt.connect(func(id: int) -> void:
 					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
+				lp.aufloesen_gewaehlt.connect(func(_id: int) -> void: _aufloesen_oeffnen(lp))
 				knoten = lp
 		SCHIFF:
 			if _ek_werte != null and _schiffs_texte != null:
@@ -1222,6 +1223,15 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 		var s: Snapshot = _snapshot if _snapshot != null else (_lesesicht.snapshot() if _lesesicht != null else null)
 		knoten.call(&"aktualisieren", s)
 	return true
+
+
+# „Linie auflösen“ im Linien-Panel [param lp]: Bestätigungsstreifen im Sheet (Regel 7), gezeichnet im Panel.
+func _aufloesen_oeffnen(lp: LinienPanel) -> void:
+	if _sperre.alles_gesperrt() or not eingabe_frei() or _stapel.leer() or _stapel.oben().streifen_aktiv():
+		return
+	var st: Bestaetigungsstreifen = lp.aufloesen_streifen()
+	lp.streifen_zeigen(st)
+	streifen_oeffnen(st)
 
 
 # Bindet [param kennung] an einen Leser `func(snapshot, kennung) -> Daten`; ungültig bleibt ungültig.

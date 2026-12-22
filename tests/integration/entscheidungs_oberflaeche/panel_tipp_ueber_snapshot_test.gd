@@ -38,6 +38,7 @@ func before_test() -> void:
 			HafenPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_HAFEN_PANEL)),
 			InfokarteFremdeLinie.Texte.aus_text(schiffs_roh),
 			PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)))
+	_o.kontor_quellen_setzen(Callable(), BESITZER, Callable(), Callable(), {})
 	_o.karte_zweig_quellen_setzen(func(_s: Snapshot) -> BrennpunktListe: return BrennpunktListe.new(), _linie_lesen,
 			_schiff_lesen, Callable(), Callable())
 
@@ -141,3 +142,66 @@ func test_schiffs_panel_tipp_auf_zur_linie_ueber_neue_snapshots_oeffnet_linie() 
 	await _tippen("ZurLinie")
 	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.LINIE))
 	assert_int(_o.offene_kennung()).is_equal(LINIE_ID)
+
+
+# „Linie auflösen“ (UX `panels.md` PN-10, Liniennetz AC-73): Streifen im Panel, Kommando erst mit „Auflösen“.
+
+
+func _streifen_oeffnen() -> LinienPanel:
+	var lp: LinienPanel = _linien_panel_oeffnen()
+	lp.plus()
+	await _tippen("Aufloesen")
+	return lp
+
+
+func _texte_im_panel(lp: LinienPanel) -> String:
+	var aus: PackedStringArray = PackedStringArray()
+	for l: Node in lp.find_children("*", "Label", true, false):
+		aus.append((l as Label).text)
+	return "\n".join(aus)
+
+
+func test_linien_panel_tipp_auf_aufloesen_oeffnet_streifen_ohne_kommando_und_ohne_wahl() -> void:
+	var lp: LinienPanel = await _streifen_oeffnen()
+	await _naechstes_bild()
+	assert_bool(_o.stapel().oben().streifen_aktiv()).is_true()
+	assert_bool(lp.gewaehlt()).is_false()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+	# Z3: der Streifen ersetzt Liste und Felder; er nennt Linie, Zahl der Schiffe und „unzugeteilt“.
+	for weg: String in ["Schiff0", "Aufloesen", "Feld", "Setzen"]:
+		assert_object(lp.get_node_or_null(weg)).override_failure_message("%s steht noch" % weg).is_null()
+	assert_str(_texte_im_panel(lp)).contains("Nord auflösen?")
+	assert_str(_texte_im_panel(lp)).contains("1 Schiff ist danach unzugeteilt.")
+
+
+func test_linien_panel_streifen_abbrechen_zeigt_das_panel_ohne_wahl() -> void:
+	var lp: LinienPanel = await _streifen_oeffnen()
+	await _tippen("Streifen/Abbrechen")
+	await _naechstes_bild()
+	assert_bool(_o.stapel().oben().streifen_aktiv()).is_false()
+	assert_object(lp.get_node_or_null("Feld/Zaehler/Plus")).is_not_null()
+	assert_object(lp.get_node_or_null("Streifen")).is_null()
+	assert_bool(lp.gewaehlt()).is_false()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+
+
+func test_linien_panel_streifen_aufloesen_sendet_und_schliesst_den_stapel() -> void:
+	await _streifen_oeffnen()
+	await _tippen("Streifen/Ausfuehren")
+	assert_int(_kern.gesendet.size()).is_equal(1)
+	var k: Kommando = _kern.gesendet[0]
+	assert_str(String(k.art)).is_equal(String(Liniennetz.ART_LINIE_AUFLOESEN))
+	assert_int(k.besitzer).is_equal(BESITZER)
+	assert_dict(k.nutzdaten).is_equal({Liniennetz.NUTZ_LINIE: LINIE_ID, KommandoDienst.NUTZ_EINGRIFF: true})
+	assert_bool(_o.stapel().leer()).is_true()
+
+
+func test_linien_panel_streifen_nach_ablehnung_gesperrt_mit_grund() -> void:
+	var lp: LinienPanel = await _streifen_oeffnen()
+	_kern.antwort_senden = PruefErgebnis.new()
+	_kern.antwort_senden.grund = &"linie_aufgeloest"
+	await _tippen("Streifen/Ausfuehren")
+	await _naechstes_bild()
+	assert_bool((lp.get_node("Streifen/Ausfuehren") as Button).disabled).is_true()
+	assert_str(_texte_im_panel(lp)).contains("linie_aufgeloest")
+	assert_bool((lp.get_node("Streifen/Abbrechen") as Button).disabled).is_false()
