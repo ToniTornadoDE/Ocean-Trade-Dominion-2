@@ -17,7 +17,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | Phase | Teil | Inhalt |
 |---|---|---|
 | 0 | `welt` | gründet die Welt, die alle anderen Teile zurücklegen; gilt nur für denselben Bau |
-| 1, zwei gleichzeitig | `kauf` | Kai, Region, Linie, Grundsatz, Schiffszahl, Neuladen, Linie auflösen |
+| 1, zwei gleichzeitig | `kauf` | Kai, Region, Linie, Grundsatz, Schiffszahl, Neuladen, Linie auflösen; Schiff kaufen und der Linie geben |
 | | `kredit` | Kredit, Tilgen bis 0 |
 | | `neuewelt` | Neue Welt abbrechen und gründen |
 | | `dateien` | Export als Datei und Text, Alter der Welt, beide Importe, falscher Text |

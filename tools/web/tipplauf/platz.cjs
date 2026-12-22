@@ -62,6 +62,14 @@ function lage(p, besitzer = 1) {
     n(6); n();
     if (b === besitzer) aus.linien.push({ haefen, takt, status });
   }
+  n = reihe(p.teile.schiffe);
+  aus.schiffe = [];
+  for (let k = n(); k > 0; k--) {
+    n(); const b = n(), klasse = n(), linie = n(), hafen = n(); n(8);
+    for (let m = n(); m > 0; m--) n(3);
+    n();
+    if (b === besitzer) aus.schiffe.push({ klasse, linie, hafen });
+  }
   n = reihe(p.teile.engpass);
   aus.grundsaetze = null;
   for (let k = n(); k > 0; k--) { const b = n(), g = [n(), n(), n()]; if (b === besitzer) aus.grundsaetze = g; }

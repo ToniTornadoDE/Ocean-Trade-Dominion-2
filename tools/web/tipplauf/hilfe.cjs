@@ -194,7 +194,7 @@ class Geraet {
   }
   async lage() { return lage((await this.plaetze())[0]); }
 
-  /** Erster Start bis zur Karte. Im App-Modus kommt das Gründungsblatt ohne Anleitung davor. */
+  /** Erster Start bis zur Karte, ohne die Einführung. Im App-Modus kommt das Gründungsblatt ohne Anleitung davor. */
   async gruenden(name = 'Nord') {
     await this.oeffnen();
     await this.bis('erstes Blatt', async () => [FARBE.sheet, FARBE.blatt].includes(await this.farbe(3, this.u(40))), 40000); await this.w(1000);
@@ -202,7 +202,9 @@ class Geraet {
     await this.nameUndGruenden(name);
     await this.bis('erster Platz', async () => (await this.nummer()) >= 0, 20000);
     await this.bis('Karte', () => this.leisteDa(), 20000);
-    await this.w(1500);
+    // Die Einführung beginnt mit ihrer hellen Textkarte über der Leiste: „Überspringen“ links.
+    await this.bis('Textkarte der Einführung', async () => (await this.farbe(24, this.u(120))) === FARBE.blatt, 20000);
+    await this.w(1000); await this.tipp(113, this.u(120), 1500);
   }
 
   /** Öffnet einen Eintrag des Kontors, von der Karte aus. Die unteren vier stehen erst nach dem Wischen da. */
@@ -213,8 +215,15 @@ class Geraet {
     if (eintrag in unten) await this.zieh(this.W / 2, this.u(70), -400);
     await this.tipp(this.W / 2, this.u(oben[eintrag] || unten[eintrag]), 1500);
   }
-  /** Öffnet einen Eintrag unter Investieren: linie, kai oder region. */
-  async investieren(eintrag) { await this.kontor('investieren'); await this.tipp(this.W / 2, this.u({ linie: 144, kai: 92, region: 40 }[eintrag]), 1500); }
+  /** Öffnet einen Eintrag unter Investieren: kuestenfrachter, hochseefrachter, linie, kai oder region. Die Schiffe stehen
+   *  oben ab `daumen_oben` (unteres Drittel), die übrigen nach dem Wischen unten. */
+  async investieren(eintrag) {
+    await this.kontor('investieren');
+    const unten = { linie: 144, kai: 92, region: 40 };
+    const schiff = ['kuestenfrachter', 'hochseefrachter'].indexOf(eintrag);
+    if (eintrag in unten) await this.zieh(this.W / 2, this.u(70), -400);
+    await this.tipp(this.W / 2, eintrag in unten ? this.u(unten[eintrag]) : this.u((this.H - this.oben - this.unten) / 3 - 24 - 52 * schiff), 1500);
+  }
   /** Öffnet einen Eintrag unter Spielstand: export, import oder welt. */
   async spielstand(eintrag) { await this.kontor('spielstand'); await this.tipp(this.W / 2, this.u({ export: 168, import: 104, welt: 40 }[eintrag]), 1500); }
 
