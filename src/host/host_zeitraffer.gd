@@ -105,6 +105,7 @@ var _abw_s: int = 0
 var _inhalt_schluessel: Array = []
 var _liste_hat_eintraege: Array[bool] = [false]
 var _bild_quelle: Callable = Callable()
+var _port: LesesichtPort = null
 
 
 ## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -160,7 +161,9 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	_uhr = uhr
 	_quelle = quelle
 	var k: Kern = kern
-	var port: LesesichtPort = kern.lesesicht_port()
+	if _port == null:
+		_port = kern.lesesicht_port()
+	var port: LesesichtPort = _port
 	if host.is_inside_tree():
 		var sicht: Viewport = host.get_viewport()
 		_bild_quelle = func() -> Vector2i: return Vector2i(sicht.get_visible_rect().size)
@@ -231,7 +234,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 func bild() -> void:
 	if zeitraffer == null or _kern == null:
 		return
-	_snapshot = _kern.lesesicht_port().snapshot()
+	_snapshot = _port.snapshot()
 	uebernahme.uebernehmen()
 	_inhalte_setzen(_snapshot)
 	zeitraffer.bild_schritt(_snapshot)
@@ -240,6 +243,17 @@ func bild() -> void:
 			streifen.stand_von(_lauf_uhr)
 		_Z.AUFHOLEN:
 			streifen.aufholen_von(_abnehmer)
+
+
+## Setzt den Lesesicht-Port vor [method anhaengen] (der Host gibt die gemeinsame [BildLesesichtPort]-Hülle, ein
+## Snapshot je Bild, ADR-0007 §1). Ohne Aufruf liest der Zeitraffer den Port des Kerns.
+func lesesicht_setzen(port: LesesichtPort) -> void:
+	_port = port
+
+
+## Der Lesesicht-Port, über den der Zeitraffer liest; `null` vor [method anhaengen] ohne [method lesesicht_setzen].
+func lesesicht() -> LesesichtPort:
+	return _port
 
 
 ## Ersetzt die Quelle des Bildmaßes (dp; Standard: sichtbares Rechteck des Viewports). Für Tests.
@@ -299,7 +313,7 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 # Setzt Halbblatt und Logbuch neu, wenn sich Zeilen, Grenze, Kennzeichen oder Fenster geändert haben.
 func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
-	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _kern.lesesicht_port(), snapshot, grenze)
+	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
 	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
 			liste.nachweis_fenster.size(), _abw_s]
 	_liste_hat_eintraege[0] = not liste.verlauf.is_empty() or not liste.nachweis_fenster.is_empty()
@@ -310,5 +324,5 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
 	# Fenster des Nachweises (Ergebniskarte.Daten) baut noch kein Adapter: beide Blätter ohne Fensterzeilen.
 	halbblatt.inhalt_setzen(grenze, _abw_s, [], liste.verlauf, text)
-	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _kern.lesesicht_port(), snapshot, -1)
+	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
 	logbuch.inhalt_setzen(alle.verlauf, [], grenze, snapshot.spielzeit_s)

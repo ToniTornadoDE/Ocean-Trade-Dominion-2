@@ -151,3 +151,17 @@ func test_host_zeitraffer_liest_die_bildgroesse_bei_resize_neu() -> void:
 	assert_vector(Vector2(a.logbuch._bild)).is_equal(Vector2(neu))
 	assert_int(e.zeitraffer._bild_h).is_equal(neu.y)
 	host.queue_free()
+
+
+# Ein Snapshot je Bild (ADR-0007 §1): Karte, Oberfläche und Zeitraffer lesen über dieselbe Hülle; in einem Bild liefert
+# sie dieselbe Instanz.
+func test_host_karte_oberflaeche_und_zeitraffer_teilen_einen_snapshot_je_bild() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var port: LesesichtPort = e.karte._lesesicht
+	assert_bool(port is BildLesesichtPort).is_true()
+	assert_object(e.oberflaeche.oberflaeche._lesesicht).is_same(port)
+	assert_object(e.zeitraffer_anschluss.lesesicht()).is_same(port)
+	assert_object(port.snapshot()).is_same(port.snapshot())
+	host.queue_free()

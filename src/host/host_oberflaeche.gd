@@ -56,6 +56,9 @@ var fehler_pfad: String = ""
 var oberflaeche: Oberflaeche = null
 ## Die Geräte-Einstellungen der Sitzung; `null` vor [method einrichten].
 var geraete: GeraeteEinstellungen = null
+## Lesesicht-Port für die Oberfläche (der Host setzt die gemeinsame [BildLesesichtPort]-Hülle, ein Snapshot je Bild);
+## ohne ihn liest die Oberfläche den Port des Kerns.
+var lesesicht: LesesichtPort = null
 ## Wahr, sobald [method einrichten] gelaufen ist.
 var eingerichtet: bool = false
 
@@ -160,7 +163,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			for _bp: Brennpunkt in (liste.call(snapshot) as BrennpunktListe).eintraege:
 				offen.append(false)
 		return offen
-	oberflaeche.einrichten(kern.lesesicht_port(), _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
+	oberflaeche.einrichten(lesesicht if lesesicht != null else kern.lesesicht_port(), _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
 	eingerichtet = true
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,

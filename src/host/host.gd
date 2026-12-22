@@ -282,6 +282,9 @@ class Ergebnis extends RefCounted:
 	var oberflaeche: HostOberflaeche = null
 	## Zeitraffer des Starts (Rückkehr und Logbuch); `null` ohne [member Eingaben.systeme_starten].
 	var zeitraffer: Zeitraffer = null
+	## Gemeinsamer Lesesicht-Port der Darstellung ([BildLesesichtPort], ein Snapshot je Bild, ADR-0007 §1); Karte,
+	## Oberfläche und Zeitraffer lesen über ihn. `null` ohne Kern; siehe [method Host.lesesicht_der_darstellung].
+	var lesesicht: BildLesesichtPort = null
 	## Anschluss des Zeitraffers ([HostZeitraffer]); `null` ohne [member Eingaben.systeme_starten].
 	var zeitraffer_anschluss: HostZeitraffer = null
 	## Speicher-Umgebung des Starts (für die [SpielstandLesesicht] der Oberfläche); `null` ohne Adapter.
@@ -372,6 +375,7 @@ func _ready() -> void:
 		if _start_ergebnis.fehler == &"" and _start_ergebnis.oberflaeche != null:
 			_start_ergebnis.oberflaeche.regeln_setzen(HostOberflaeche.regeln_aus_befund(_start_ergebnis.befund))
 			_start_ergebnis.oberflaeche.befund_setzen(_start_ergebnis.befund)
+			_start_ergebnis.oberflaeche.lesesicht = lesesicht_der_darstellung(_start_ergebnis)
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
@@ -633,7 +637,16 @@ static func sichten_der_darstellung() -> Array[StringName]:
 ## `LesesichtPort.sichten_anmelden` selbst; die Anmeldung hängt am Kern und gilt nach dem Laden weiter.
 func _sichten_anmelden(e: Ergebnis) -> void:
 	if e.kern != null:
-		e.kern.lesesicht_port().sichten_anmelden(sichten_der_darstellung())
+		lesesicht_der_darstellung(e).sichten_anmelden(sichten_der_darstellung())
+
+
+## Gemeinsamer Lesesicht-Port der Darstellung für den Start [param e]: beim ersten Aufruf eine [BildLesesichtPort]-Hülle
+## um den Port des Kerns, danach dieselbe. Karte, Oberfläche und Zeitraffer bekommen ihn statt des rohen Ports, damit es
+## genau einen Snapshot je Bild gibt (ADR-0007 §1). `null` ohne Kern.
+static func lesesicht_der_darstellung(e: Ergebnis) -> BildLesesichtPort:
+	if e.lesesicht == null and e.kern != null:
+		e.lesesicht = BildLesesichtPort.new(e.kern.lesesicht_port())
+	return e.lesesicht
 
 
 func _ki_port_binden(e: Ergebnis) -> void:
@@ -948,6 +961,10 @@ func _process(_delta: float) -> void:
 	# Platz für Story 016: Drossel-Fenster.
 	_luecke_und_fristen()
 	_kern_scheibe()
+	# Die Scheibe hat den Kern weitergerechnet: Ein Snapshot, den ein Eingabe-Handler vorher in diesem Bild geholt hat, gilt
+	# nicht mehr. Die Darstellung (höhere Priorität) holt danach genau einen neuen.
+	if _start_ergebnis != null and _start_ergebnis.lesesicht != null:
+		_start_ergebnis.lesesicht.verwerfen()
 	_messung_bild()
 	_einstieg_anzeigeart_melden()
 	_einstieg_live_melden()
@@ -1227,7 +1244,7 @@ func _karte_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	host_port.bildkosten_anmelden_ziel = bildkosten_anmelden
 	var lage_quelle: Callable = func() -> PlattformLage: return _plattform.lage() if _plattform != null else null
 	var karte: Karte = KARTE_SZENE.instantiate() as Karte
-	karte.einrichten(e.kern.lesesicht_port(), lage_quelle, e.befund.nachweis_schliesszeiten, Callable(), seams, host_port, werte)
+	karte.einrichten(lesesicht_der_darstellung(e), lage_quelle, e.befund.nachweis_schliesszeiten, Callable(), seams, host_port, werte)
 	_karte_quellen_setzen(karte, e)
 	karte.platzwahl_bild_us_setzen(platzwahl_bild_us(eingaben.stellschrauben_roh))
 	add_child(karte)
@@ -1299,6 +1316,7 @@ func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		_fehler_setzen(e, FEHLER_ZEITRAFFER)
 		return
 	var quelle: LogbuchQuelle = eingaben.logbuch_quelle as LogbuchQuelle
+	a.lesesicht_setzen(lesesicht_der_darstellung(e))
 	a.anhaengen(self, e.kern, e.uhr, e.karte, e.oberflaeche.oberflaeche if e.oberflaeche != null else null,
 			quelle if quelle != null else LogbuchQuelle.new(), plattform(), e.befund, e.gruendung)
 	e.zeitraffer_anschluss = a
