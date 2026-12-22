@@ -122,10 +122,17 @@ func test_ac2_mit_teil1_fertig_meldet_der_einstieg_ruhe() -> void:
 	assert_str(String(host.start_ergebnis().einstieg.zustand())).is_equal("bereit")
 
 
-# Reihenfolge: Live vor dem Abgleiten des Blatts übernimmt erst mit dem Abgleiten.
+# Reihenfolge: Live vor dem Abgleiten des Blatts übernimmt erst mit dem Abgleiten. Das Abgleiten löst der Host selbst aus
+# (nach `welt_angelegt` `ok`, identitaet/010); der Test hält den Tween des Blatts an, damit Live sicher davor liegt, statt
+# auf die Bildrate zu bauen.
 func test_live_vor_dem_abgleiten_des_blatts_uebernimmt_erst_danach() -> void:
 	var host: Host = _aufbauen(false)
-	var einstieg: Einstieg = host.start_ergebnis().einstieg
+	var blatt: Gruendungsblatt = host.start_ergebnis().gruendungsblatt
+	assert_object(blatt).is_not_null()
+	var teil1_beim_abgleiten: Array[int] = []
+	blatt.abgeglitten.connect(func() -> void: teil1_beim_abgleiten.append(_teil1_meldungen))
+	# Ohne Verarbeitung läuft der an das Blatt gebundene Tween nicht weiter.
+	blatt.process_mode = Node.PROCESS_MODE_DISABLED
 	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
 	assert_bool(host.gruendung_bestaetigen(GRUENDUNG_NAME, &"blau", GRUENDUNG_HEIMATHAFEN)).is_true()
 	for _i: int in MAX_SCHRITTE:
@@ -133,8 +140,15 @@ func test_live_vor_dem_abgleiten_des_blatts_uebernimmt_erst_danach() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 	assert_str(String(host.start_ergebnis().kern.zustand())).is_equal("live")
+	assert_array(teil1_beim_abgleiten).is_empty()
 	assert_int(_teil1_meldungen).is_equal(0)
-	einstieg.gruendung_blatt_abgeglitten()
+	blatt.process_mode = Node.PROCESS_MODE_INHERIT
+	for _i: int in 60:
+		if not teil1_beim_abgleiten.is_empty():
+			break
+		await get_tree().process_frame
+	# Teil 1 beginnt im Zug des Abgleitens, genau einmal.
+	assert_array(teil1_beim_abgleiten).is_equal([1])
 	assert_int(_teil1_meldungen).is_equal(1)
 
 
