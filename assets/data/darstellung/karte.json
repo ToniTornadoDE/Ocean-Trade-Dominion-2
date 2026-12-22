@@ -68,5 +68,21 @@
  "bahn_versatz_ms": 150,
  "nachweis_strich": 3,
  "bahn_abstand": 3,
- "abdeckung_rand": 16
+ "abdeckung_rand": 16,
+ "bahn_strich": 6,
+ "bahn_luecke": 4,
+ "bahn_punkt": 2,
+ "bahn_punkt_luft": 2,
+ "staerke_klein": 2,
+ "staerke_mittel": 3,
+ "staerke_gross": 4,
+ "kerbe_b": 10,
+ "kerbe_h": 6,
+ "kerbe_luft": 16,
+ "bogen_luft": 4,
+ "zinnober": "#EC4C20",
+ "marke_rand": 2,
+ "marke_kerbe": 4,
+ "marke_start": 0.7,
+ "schwinden_ms": 200
 }

@@ -43,6 +43,13 @@ const EINSTIEG_RUMPF: StringName = &"rumpf"
 const EINSTIEG_FRACHTPUNKTE: StringName = &"frachtpunkte"
 const EINSTIEG_MARKE: StringName = &"marke"
 const EINSTIEG_KEINS: StringName = &"keins"
+## Arten des Ziels im Ruf [method prognose_wahl] (Story 021): Linie (Takt, Schiffszahl) oder Hafen (Grundsatz-Bogen);
+## leer beendet die gewählte Prognose.
+const WAHL_LINIE: StringName = &"linie"
+const WAHL_HAFEN: StringName = &"hafen"
+const WAHL_KEINE: StringName = &""
+## Höchstzahl Log-Einträge je Nachlesen des Abgleichs Eingriff → Log (Story 021).
+const LOG_NACHLESEN_MAX: int = 256
 ## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist ein Hafen.
 const BRENNPUNKT_ORT_HAFEN := 0
 ## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist eine Linie.
@@ -117,6 +124,13 @@ var _namen_vorher: Dictionary[int, Vector2] = {}
 # `func(snapshot) -> Array[KarteTreffer.Kerbe]`; ungültig heißt: keine.
 var _brennpunkte_quelle: Callable = Callable()
 var _kerben_quelle: Callable = Callable()
+# Abgleich Eingriffs-ID -> Log-Eintrag (Linie der Prognose-Bahn, Log-Position der Kerbe; Story 021/022); liest nur neue Einträge.
+var _log_je_eingriff: Dictionary[int, LogEintrag] = {}
+var _log_gelesen: int = 0
+# Gewählte, noch nicht bestätigte Prognose aus [method prognose_wahl]: [art, kennung, stufe_idx].
+var _prognose_wahl: Array = [WAHL_KEINE, 0, 0]
+# Kerben des letzten Bildes in Bild-dp (Spitze des V-Knicks, Kennung = Log-Position; Story 022).
+var _kerben_bild: Array[KarteTreffer.Kerbe] = []
 var _wechsel_start_ms: int = -1
 # Ausschnitt (Story 010): zuletzt angetippte Referenzlage dieses Besuchs (`null`: keine), Lage zu Beginn eines Wechsels,
 # Grundlage des letzten Bildes ohne Auto-Versatz, Kartenfläche und Maßstab des letzten Bildes (Bildmaß-Änderung), Versatz
@@ -183,6 +197,10 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
 	_eingabe.tipp.connect(_tipp)
 	_eingabe.versatz_geaendert.connect(_versatz_gezogen)
+	# Lieferant der Kerben aus der Nachweis-Sicht (Story 022): die Kerben, die die Karte selbst zeichnet. Ein Ruf von
+	# [method kerben_quelle_setzen] ersetzt ihn.
+	if not _kerben_quelle.is_valid():
+		_kerben_quelle = _kerben_aus_bild
 
 
 ## Setzt den Leseweg zu den Weltdaten der Darstellung (Hafenlagen, Bögen, Namensseite, Namen, Spieler-Kennung). Ohne ihn
@@ -359,7 +377,8 @@ func _sichtbare_signatur(b: KarteBild) -> int:
 		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE or e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
 			teile.append([e.ebene, e.quelle, e.form])
 		else:
-			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse, e.abdeckung, e.abdeckung_punkte])
+			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse, e.strich, e.abdeckung,
+					e.abdeckung_punkte])
 	return hash(teile)
 
 
@@ -438,9 +457,36 @@ func brennpunkte_quelle_setzen(quelle: Callable) -> void:
 
 
 ## Setzt die Quelle der Kerben `func(snapshot: Snapshot) -> Array[KarteTreffer.Kerbe]` (Mitte im Referenzraum, Kennung =
-## Log-Position des Eintrags). Ohne Quelle oder ohne Kerbe im Snapshot gibt es kein Ziel Kerbe (Story 008, AC-45).
+## Log-Position des Eintrags). Ohne Kerbe im Snapshot gibt es kein Ziel Kerbe (Story 008, AC-45). Vorgabe seit Story 022:
+## die Kerben, die die Karte aus der Lesesicht des Nachweises selbst zeichnet ([method kerben]); ein ungültiges Callable
+## stellt die Vorgabe wieder her.
 func kerben_quelle_setzen(quelle: Callable) -> void:
-	_kerben_quelle = quelle
+	_kerben_quelle = quelle if quelle.is_valid() else _kerben_aus_bild
+
+
+## Kerben des letzten Bildes in Bild-dp: Mitte ist die Spitze des V-Knicks, Kennung die Log-Position des Eingriffs
+## (Story 022). Leer ohne Nachweis im Schlussbild. Die Liste gehört der Karte; nicht ändern.
+func kerben() -> Array[KarteTreffer.Kerbe]:
+	return _kerben_bild
+
+
+## Ruf von 17 (Story 021, neu; mit der EO abzustimmen): die gewählte, noch nicht bestätigte Prognose. [param art] ist
+## [constant WAHL_LINIE] (Kennung = Linie) oder [constant WAHL_HAFEN] (Kennung = Hafen, Grundsatz-Bogen),
+## [param stufe_idx] die Stufe des Kandidaten (−3 bis +3) aus der Lesesicht der Prognose. Die gewählte Bahn liegt außen,
+## hinter den bestätigten. [constant WAHL_KEINE] oder Stufe 0 („kaum Wirkung“) zeichnet keine gewählte Bahn.
+func prognose_wahl(art: StringName, kennung: int, stufe_idx: int) -> void:
+	_prognose_wahl = [art, kennung, stufe_idx]
+	queue_redraw()
+
+
+# Vorgabe-Lieferant der Kerben: die Kerben des letzten Bildes, zurück in den Referenzraum.
+func _kerben_aus_bild(_snapshot: Snapshot) -> Array[KarteTreffer.Kerbe]:
+	var aus: Array[KarteTreffer.Kerbe] = []
+	if _bild == null or _bild.transform == null:
+		return aus
+	for k: KarteTreffer.Kerbe in _kerben_bild:
+		aus.append(KarteTreffer.Kerbe.neu(_bild.transform.nach_referenz(k.mitte), k.kennung))
+	return aus
 
 
 ## Bewertet einen Tipp an [param bildpunkt] (dp) gegen das letzte Bild, ohne zu melden; Art `leer` vor dem ersten Bild.
@@ -1049,31 +1095,187 @@ func _nachweis_bahnen(snapshot: Snapshot) -> Array[PackedVector2Array]:
 	return aus
 
 
-# Nachweis-Bahnen in Ebene 6 (Bild-dp, `bahn_abstand` neben der Route): vor der Folge Messing, im Schließen gleitend zu
-# Knochenweiß in `nachweis_strich`, im Schlussbild Knochenweiß. Strichelung, Kerbe und Stufenstärke baut Story 021.
-func _nachweis_zeichen(b: KarteBild) -> Array[Zeichenliste.Element]:
+# Bahnen der Ebene 6 in Bild-dp (Stories 015, 021, 022): je eigene Route bzw. je Heimathafen (Grundsatz-Bogen) die
+# bestätigten Prognose-Bahnen (älteste innen, höchstens 3), die Bahnen der Nachweise (Fenster Bereit oder Gesehen) auf dem
+# Platz ihres Eingriffs und außen die gewählte Prognose. Prognose: Messing im Muster und in der Stärke der Stufe. Nachweis:
+# vor der Folge die Strichelung der Stufe `sp` (ohne Vorstrich nichts), im Schließen gleitend zu Knochenweiß in
+# `nachweis_strich` mit sich schließenden Lücken (ohne Vorstrich über die Deckkraft), im Schlussbild durchgezogen mit einer
+# V-Kerbe je ermitteltem Eingriff. „Nicht ermittelt“: weder Strich noch Kerbe. Die Prognose-Bahn eines Eingriffs, den ein
+# Nachweis übernommen hat, entfällt. Merkt die Kerben des Bildes für den Treffer.
+func _bahnen_zeichen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	var aus: Array[Zeichenliste.Element] = []
-	var sicht: NachweisLesesicht = _nachweis_sicht(b.snapshot)
-	if sicht == null or b.transform == null:
+	_kerben_bild.clear()
+	if _weltdaten == null or b.transform == null:
 		return aus
-	var abstand: float = _werte.eigene_strich * 0.5 + _werte.bahn_abstand + _werte.nachweis_strich * 0.5
-	for f: NachweisLesesicht.FensterSicht in sicht.fenster:
-		if f.zustand != NachweisZustand.Wert.BEREIT and f.zustand != NachweisZustand.Wert.GESEHEN:
+	_log_nachlesen()
+	var routen: Dictionary[int, PackedVector2Array] = {}
+	for r: EbeneLinien.Route in _routen_lesen(b.snapshot):
+		# Prognose und Nachweis nur auf Linien des Spielers (Regel 1, AC-26).
+		if not EbeneLinien.zeichen_erlaubt(r.besitzer, _weltdaten.spieler):
 			continue
-		var p: float = _folgen.fortschritt(f.beginn_s)
-		if p < 0.0:
-			p = 1.0 if _gemeldet.has(f.beginn_s) or f.zustand == NachweisZustand.Wert.GESEHEN else 0.0
-		for bahn: PackedVector2Array in _fenster_bahnen(b.snapshot, f):
-			var el: Zeichenliste.Element = Zeichenliste.Element.new()
-			el.ebene = Zeichenliste.EBENE_BAHNEN
-			el.quelle = f.beginn_s
-			el.form = Zeichenliste.FORM_LINIE
-			el.bildraum = true
-			el.punkte = versetzt(b.transform.punkte_nach_bild(bahn), abstand)
-			el.strich = _werte.nachweis_strich
-			el.farbe = _werte.messing.lerp(_werte.knochen_1, p)
-			aus.append(el)
+		var p: PackedVector2Array = EbeneLinien.polylinie(r, _weltdaten.bogen, _weltdaten.hafen_lage)
+		if p.size() >= 2:
+			routen[r.quelle] = b.transform.punkte_nach_bild(p)
+	var heim: int = _heimathafen(b.snapshot)
+	# Schlüssel des Ziels -> Liste von [ordnung (Eingriffs-ID), art ("p" oder "n"), daten].
+	var ziele: Dictionary[String, Array] = {}
+	var vom_nachweis: Dictionary[int, bool] = {}
+	var sicht: NachweisLesesicht = _nachweis_sicht(b.snapshot)
+	if sicht != null:
+		for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+			if f.zustand != NachweisZustand.Wert.BEREIT and f.zustand != NachweisZustand.Wert.GESEHEN:
+				continue
+			var anteil: float = _folgen.fortschritt(f.beginn_s)
+			if anteil < 0.0:
+				anteil = 1.0 if _gemeldet.has(f.beginn_s) or f.zustand == NachweisZustand.Wert.GESEHEN else 0.0
+			var gruppen: Dictionary[String, Array] = {}
+			for z: NachweisLesesicht.Zeile in f.zeilen:
+				if not z.hat_bahn:
+					continue
+				vom_nachweis[z.eingriff_id] = true
+				var schluessel: String = _bahn_ziel(z.art, z.ziel, heim)
+				if not schluessel.is_empty():
+					gruppen.get_or_add(schluessel, []).append(z)
+			for schluessel: String in gruppen:
+				var zs: Array = gruppen[schluessel]
+				var erste: int = (zs[0] as NachweisLesesicht.Zeile).eingriff_id
+				for z: NachweisLesesicht.Zeile in zs:
+					erste = mini(erste, z.eingriff_id)
+				ziele.get_or_add(schluessel, []).append([erste, "n", [f.beginn_s, anteil, zs]])
+	var prognose: PrognoseLesesicht = _lesesicht.prognose_lesen(b.snapshot) as PrognoseLesesicht
+	if prognose != null:
+		for st: PrognoseLesesicht.Strich in prognose.striche:
+			if vom_nachweis.has(st.eingriffs_id) or not _log_je_eingriff.has(st.eingriffs_id):
+				continue
+			var le: LogEintrag = _log_je_eingriff[st.eingriffs_id]
+			var linie: Variant = le.nutzdaten.get("linie")
+			var schluessel: String = _bahn_ziel(le.art, int(linie) if linie is int or linie is float else 0, heim)
+			if not schluessel.is_empty():
+				ziele.get_or_add(schluessel, []).append([st.eingriffs_id, "p", st.stufe_idx])
+	var wahl: String = ""
+	if int(_prognose_wahl[2]) != 0:
+		if _prognose_wahl[0] == WAHL_LINIE:
+			wahl = "L%d" % int(_prognose_wahl[1])
+		elif _prognose_wahl[0] == WAHL_HAFEN:
+			wahl = "H%d" % int(_prognose_wahl[1])
+		if not wahl.is_empty():
+			ziele.get_or_add(wahl, [])
+	for schluessel: String in ziele:
+		var liste: Array = ziele[schluessel]
+		liste.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+		var n: int = mini(liste.size(), EbeneBahnen.BESTAETIGT_MAX)
+		for platz: int in n:
+			var punkte: PackedVector2Array = _bahn_punkte(b, schluessel, platz, routen)
+			if punkte.size() < 2:
+				continue
+			var eintrag: Array = liste[platz]
+			if eintrag[1] == "p":
+				aus.append_array(EbeneBahnen.strichelung(int(eintrag[0]), punkte, int(eintrag[2]), _werte.messing, _werte))
+			else:
+				aus.append_array(_nachweis_bahn(schluessel, punkte, eintrag[2] as Array))
+		if schluessel == wahl:
+			var punkte: PackedVector2Array = _bahn_punkte(b, schluessel, n, routen)
+			if punkte.size() >= 2:
+				aus.append_array(EbeneBahnen.strichelung(0, punkte, int(_prognose_wahl[2]), _werte.messing, _werte))
 	return aus
+
+
+# Elemente der Nachweis-Bahn auf [param punkte]; [param daten] = [t_z, Anteil der Folge, Zeilen der Gruppe].
+func _nachweis_bahn(schluessel: String, punkte: PackedVector2Array, daten: Array) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var t_z: int = int(daten[0])
+	var p: float = float(daten[1])
+	var ermittelt: Array[NachweisLesesicht.Zeile] = []
+	var sp: int = 0
+	for z: NachweisLesesicht.Zeile in daten[2]:
+		if not z.ermittelt:
+			continue
+		ermittelt.append(z)
+		if sp == 0 and z.abstand_da:
+			sp = z.sp
+	if ermittelt.is_empty():
+		return aus
+	var w: KarteWerte = _werte
+	if p <= 0.0:
+		aus.append_array(EbeneBahnen.strichelung(t_z, punkte, sp, w.messing, w))
+	elif p < 1.0:
+		if sp != 0:
+			aus.append_array(EbeneBahnen.strichelung(t_z, punkte, sp, w.messing.lerp(w.knochen_1, p), w, p,
+					lerpf(EbeneBahnen.staerke(sp, w), w.nachweis_strich, p)))
+		else:
+			aus.append(EbeneBahnen.linie(t_z, punkte, w.nachweis_strich, Color(w.knochen_1, p)))
+	else:
+		var seite: float = EbeneBahnen.SEITE_AUSSEN
+		var ks: PackedFloat32Array = EbeneBahnen.kerben_s(punkte, ermittelt.size(), w)
+		aus.append(EbeneBahnen.linie(t_z, EbeneBahnen.mit_kerben(punkte, ks, seite, w), w.nachweis_strich, w.knochen_1))
+		ermittelt.sort_custom(func(x: NachweisLesesicht.Zeile, y: NachweisLesesicht.Zeile) -> bool:
+			return x.eingriff_id < y.eingriff_id)
+		for i: int in ermittelt.size():
+			var le: LogEintrag = _log_je_eingriff.get(ermittelt[i].eingriff_id)
+			# Kennung der Kerbe ist die Log-Position (Formel `treffer`); ohne Log-Eintrag kein Ziel, das Bild bleibt.
+			if le != null:
+				_kerben_bild.append(KarteTreffer.Kerbe.neu(EbeneBahnen.kerbe_spitze(punkte, ks[i], seite, w), le.log_index))
+	return aus
+
+
+# Schlüssel des Ziels einer Bahn: `H<heimathafen>` für `grundsatz_setzen` (Grundsatz-Bogen am Heimathafen, Prognose
+# Visual/Audio), sonst `L<linie>`; leer ohne Ziel.
+func _bahn_ziel(art: StringName, linie: int, heim: int) -> String:
+	if art == NachweisSatz.ART_GRUNDSATZ:
+		return "H%d" % heim if heim > 0 else ""
+	if art == NachweisSatz.ART_KAI_KAUFEN or art == NachweisSatz.ART_LINIE_AUFLOESEN:
+		return ""
+	return "L%d" % linie if linie > 0 else ""
+
+
+# Lage der Bahn auf Platz [param platz] zum Ziel [param schluessel] in Bild-dp: neben der Route (Bahnenband) oder als
+# Grundsatz-Bogen um den Hafen; leer ohne Route bzw. Hafen.
+func _bahn_punkte(b: KarteBild, schluessel: String, platz: int, routen: Dictionary[int, PackedVector2Array]) -> PackedVector2Array:
+	var kennung: int = int(schluessel.substr(1))
+	if schluessel.begins_with("L"):
+		if not routen.has(kennung):
+			return PackedVector2Array()
+		return versetzt(routen[kennung], EbeneBahnen.abstand(platz, _werte))
+	var lage: Variant = _weltdaten.hafen_lage(kennung)
+	if lage == null:
+		return PackedVector2Array()
+	var kern: Vector2 = b.transform.nach_bild(lage as Vector2)
+	var richtungen: PackedVector2Array = PackedVector2Array()
+	for r: PackedVector2Array in routen.values():
+		for i: int in r.size():
+			if r[i].distance_to(kern) > 0.5:
+				continue
+			for schritt: int in [-1, 1]:
+				var j: int = i + schritt
+				while j >= 0 and j < r.size() and r[j].distance_to(kern) < 8.0:
+					j += schritt
+				if j >= 0 and j < r.size():
+					richtungen.append((r[j] - kern).normalized())
+	var marke: int = -1
+	if _platzwahl != null and _platzwahl.ergebnisse.has(kennung):
+		marke = _platzwahl.ergebnisse[kennung].marke_sektor
+	return EbeneBahnen.bogen(kern, EbeneBahnen.bogen_radius(platz, _werte), EbeneBahnen.bogen_winkel(richtungen, marke),
+			EbeneBahnen.BOGEN_L)
+
+
+# Heimathafen des Spielers aus der Lesesicht der Reederei-Identität; 0 ohne Sicht.
+func _heimathafen(snapshot: Snapshot) -> int:
+	var sicht: IdentitaetLesesicht = _sicht(snapshot, SICHT_IDENTITAET) as IdentitaetLesesicht
+	return sicht.heimathafen if sicht != null else 0
+
+
+# Liest neue Einträge des Kommando-Logs in den Abgleich Eingriffs-ID -> Log-Eintrag (Story 021); ohne neue Einträge ein Aufruf.
+func _log_nachlesen() -> void:
+	if _lesesicht == null:
+		return
+	while true:
+		var neu: Array[LogEintrag] = _lesesicht.log_lesen(_log_gelesen, LOG_NACHLESEN_MAX)
+		for le: LogEintrag in neu:
+			if le.eingriff_id > 0:
+				_log_je_eingriff[le.eingriff_id] = le
+			_log_gelesen = maxi(_log_gelesen, le.log_index + 1)
+		if neu.size() < LOG_NACHLESEN_MAX:
+			return
 
 
 # Marken und Frachtpunkte (Ebenen 10 und 12) mit dem Anteil des Einsetzens (States „Rückkehr-Einsetzen“).
@@ -1385,7 +1587,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.groesse = _werte.hafen_d
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
-	elemente.append_array(_nachweis_zeichen(b))
+	elemente.append_array(_bahnen_zeichen(b))
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot),

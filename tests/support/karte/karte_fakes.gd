@@ -26,6 +26,25 @@ class FakePort extends LesesichtPort:
 	func nachweis_lesen(_snapshot: Snapshot) -> Lesesicht:
 		return nachweis
 
+	## Lesesicht der Prognose für [method prognose_lesen]; null: keine Prognose (Story 021).
+	var prognose: Lesesicht = null
+	## Kommando-Log für [method log_lesen] (Story 021: Linie der Prognose-Bahn, Log-Position der Kerbe).
+	var log: Array[LogEintrag] = []
+
+	func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
+		return prognose
+
+	## Hängt einen Log-Eintrag an (Position = bisherige Länge) und gibt ihn zurück.
+	func log_dazu(eingriff_id: int, art: StringName, nutzdaten: Dictionary = {}) -> LogEintrag:
+		var le: LogEintrag = LogEintrag.new()
+		le.log_index = log.size()
+		le.eingriff_id = eingriff_id
+		le.art = art
+		le.besitzer = 1
+		le.nutzdaten = nutzdaten
+		log.append(le)
+		return le
+
 	func snapshot() -> Snapshot:
 		var s: Snapshot = FakeSnapshot.new() if mit_sicht else Snapshot.new()
 		s.snapshot_id = ids[mini(aufrufe, ids.size() - 1)]
@@ -39,8 +58,12 @@ class FakePort extends LesesichtPort:
 	func kern_status() -> KernStatus:
 		return KernStatus.new()
 
-	func log_lesen(_ab_index: int, _max_n: int) -> Array[LogEintrag]:
-		return []
+	func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+		var aus: Array[LogEintrag] = []
+		for le: LogEintrag in log:
+			if le.log_index >= ab_index and aus.size() < max_n:
+				aus.append(le)
+		return aus
 
 	func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
 		return PackedInt64Array()

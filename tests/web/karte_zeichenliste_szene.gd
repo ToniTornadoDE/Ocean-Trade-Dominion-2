@@ -4,7 +4,8 @@
 ## `?szene=karte_zeichenliste` (Zusatz `&nah=1`); dort bleibt die Szene offen für den Screenshot. Mit `&fall=<fall>` zeigt
 ## sie stattdessen den Beleg der Stories 010 bis 013 (`karte_abdeckung_beleg.gd`), mit `&fall=r16_<fall>` den Beleg der
 ## Story 016 (`karte/karte_ruhebild_beleg.gd`), mit `&fall=r18_<fall>` den Beleg der Story 018 (`karte/karte_ruempfe_beleg.gd`),
-## mit `&fall=r19_<fall>` den Beleg der Story 019 (`karte/karte_fracht_beleg.gd`).
+## mit `&fall=r19_<fall>` den Beleg der Story 019 (`karte/karte_fracht_beleg.gd`), mit `&fall=r21_<fall>` oder `r22_<fall>`
+## den Beleg der Stories 021/022 (`karte/karte_bahnen_beleg.gd`).
 ## Maßstab 0,790 und Versatz (40,9, 71) sind die Werte von `KN_REF` (Story 003). Nur Testgerüst, kein Spielcode.
 extends Control
 
@@ -14,6 +15,7 @@ const BELEG_010_013: GDScript = preload("res://tests/web/karte_abdeckung_beleg.g
 const BELEG_016: GDScript = preload("res://tests/web/karte/karte_ruhebild_beleg.gd")
 const BELEG_018: GDScript = preload("res://tests/web/karte/karte_ruempfe_beleg.gd")
 const BELEG_019: GDScript = preload("res://tests/web/karte/karte_fracht_beleg.gd")
+const BELEG_021: GDScript = preload("res://tests/web/karte/karte_bahnen_beleg.gd")
 
 
 ## Karte mit fester Transformation `KN_REF` und den Elementen der Fixture.
@@ -36,6 +38,10 @@ func _ready() -> void:
 	if str(argumente.get("fall", "")).begins_with("r16_") or str(argumente.get("fall", "")).begins_with("r17_"):
 		# Beleg der Story 016 (Ruhebild, Fokus, KI-Linie, Brennpunkt-Bild).
 		BELEG_016.zeigen(self, str(argumente["fall"]))
+		return
+	if str(argumente.get("fall", "")).begins_with("r21_") or str(argumente.get("fall", "")).begins_with("r22_"):
+		# Beleg der Stories 021 und 022 (Bahnen, Nachweislinie, Kerbe).
+		BELEG_021.zeigen(self, str(argumente["fall"]))
 		return
 	if str(argumente.get("fall", "")).begins_with("r19_"):
 		# Beleg der Story 019 (Frachtpunkte).

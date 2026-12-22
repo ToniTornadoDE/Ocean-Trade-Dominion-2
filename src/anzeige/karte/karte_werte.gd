@@ -16,9 +16,12 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
 		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
 		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand",
-		"abdeckung_rand"]
+		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
+		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start",
+		"schwinden_ms"]
 ## Farbfelder (HTML-Hex).
-const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing"]
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
+		"zinnober"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -157,6 +160,31 @@ var nachweis_strich: float = 0.0
 var bahn_abstand: float = 0.0
 ## Weicher Rand der Freistellung in dp (Regel 12, 16 dp; Story 016).
 var abdeckung_rand: float = 0.0
+## Muster der Prognose-Strichelung in dp (Prognose Visual/Audio; Story 021): Plus `bahn_strich`/`bahn_luecke` (6/4), Minus
+## Strich-Punkt `bahn_strich`/`bahn_punkt_luft`/`bahn_punkt`/`bahn_punkt_luft` (6/2/2/2).
+var bahn_strich: float = 0.0
+var bahn_luecke: float = 0.0
+var bahn_punkt: float = 0.0
+var bahn_punkt_luft: float = 0.0
+## Stärken der Prognose-Strichelung je Stärke der Stufe (klein, mittel, groß: 2, 3, 4 dp; Story 021).
+var staerke_klein: float = 0.0
+var staerke_mittel: float = 0.0
+var staerke_gross: float = 0.0
+## V-Kerbe der Nachweislinie (Nachweis Visual/Audio; Story 021/022): Breite 10 dp, Tiefe 6 dp, Abstand zweier Kerben 16 dp.
+var kerbe_b: float = 0.0
+var kerbe_h: float = 0.0
+var kerbe_luft: float = 0.0
+## Abstand des Grundsatz-Bogens außerhalb des äußersten Taktrings in dp (Prognose Visual/Audio, 4 dp; Story 021).
+var bogen_luft: float = 0.0
+## Zinnober `#EC4C20`: nur die Engpass-Marke (Art Bible Abschnitt 4; Story 025).
+var zinnober: Color = Color.BLACK
+## Engpass-Marke (Engpass Visual/Audio; Story 025): Rand 2 dp Knochenweiß, Tiefe der Kerbe an der abgewandten Spitze in dp;
+## Größe beim Einsetzen am Anfang (70 %, Story 026). Die Größe 16 dp ist `marke_mass`.
+var marke_rand: float = 0.0
+var marke_kerbe: float = 0.0
+var marke_start: float = 0.0
+## Schwinden der Frachtpunkte, wenn ein eigenes Schiff lädt, in ms (Fracht AC-62, 200 ms; Story 020).
+var schwinden_ms: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -179,7 +207,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		if float(zahl) < 0.0 or (untergrenze_offen and float(zahl) == 0.0):
 			return null
 		w.set(feld, float(zahl))
-	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.ring_luecke_grad >= 360.0:
+	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
 		return null

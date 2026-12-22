@@ -13,7 +13,7 @@ static func schliesszeiten() -> NachweisSchliesszeiten:
 
 
 ## Lesesicht mit je einem Fenster je Eintrag von [param fenster] (`{t_z: linie}`, nach `t_z` geordnet), alle im Zustand
-## [param zustand], Ergebnisse frei, eine Zeile `takt` mit Bahn auf der Linie.
+## [param zustand], Ergebnisse frei, eine Zeile `takt` mit Bahn auf der Linie und Vorstrich +2.
 static func sicht(fenster: Dictionary, zustand: int = NachweisZustand.Wert.BEREIT) -> NachweisLesesicht:
 	var s: NachweisLesesicht = NachweisLesesicht.new()
 	var beginne: Array = fenster.keys()
@@ -30,6 +30,9 @@ static func sicht(fenster: Dictionary, zustand: int = NachweisZustand.Wert.BEREI
 		z.zustand = zustand
 		z.ermittelt = true
 		z.hat_bahn = true
+		# Mit Vorstrich: Prognose +2 an `strich_m` (Story 021: die Strichelung steht bis zur Folge).
+		z.abstand_da = true
+		z.sp = 2
 		f.zeilen.append(z)
 		s.fenster.append(f)
 	return s
