@@ -90,3 +90,5 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 - AC-27 teilweise: Platz und Kopf ohne Pille und Zinnober geprüft; offen die Z-Ordnung im echten EO-Baum (Halbblatt und Logbuch dort noch nicht eingehängt). Kein eigener Schalter im Zeitraffer (ADR-0007 §2: der Zeitraffer zeigt keine eigene Meldung).
 - AC-36 teilweise: Formtest grün, Beleg vorhanden; offen die Abnahme durch den Lead. Hinweis: die halbe Scheibe (KI) wirkt bei 14 dp wie ein flacher Balken.
 - Abweichung: Graustufen per `Image` statt Playwright/CSS; Ablage im Unterordner der Story.
+
+- Nachtrag 2026-12-22: Halbblatt und Logbuch hängt der Host jetzt ein (ade0ac2c), als Kinder des Hosts über der Oberfläche. AC-27 offen: Ob das Hinweisband der Oberfläche im echten Host über Halbblatt und Logbuch steht, ist nicht geprüft. Die Belegszene zeigt es ohne Überdeckung. AC-36 offen: Abnahme durch den Lead.

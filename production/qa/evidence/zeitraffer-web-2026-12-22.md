@@ -27,6 +27,7 @@ Wartezeit je Seite 7 s, dann Screenshot des Viewports.
   „Neu“ (66, 192) schaltet den Filter: `story-016-…/zr-logbuch-touch-neu-web.png`; Tipp auf „Alle“ (166, 192) zurück:
   `zr-logbuch-touch-alle-web.png`. Eingaben im Lauf (Story 012) bleiben im Web unbelegt: Die Eingabe-Szene lädt ein
   Double aus `tests/unit/`, das der Testbau nicht exportiert.
-- **Echtes Spiel:** Die Bilder kommen aus Belegszenen mit festen Sätzen, nicht aus einem Lauf im Host (der Host-Anschluss
-  ist seit ade0ac2c da; Streifen ohne Zeichen-Quelle, Halbblatt und Logbuch ohne Nachweis-Fenster).
+- **Echtes Spiel:** Die Bilder kommen aus Belegszenen mit festen Sätzen, nicht aus einem Lauf im Host. Der Host-Anschluss
+  ist seit ade0ac2c da; seit b09d1c5d bekommt der Streifen seine Zeichen aus dem Ereignisstrom, seit 43e6342b zeigen
+  Halbblatt und Logbuch die Nachweis-Fenster. Ein Beleg aus einem Lauf im Host steht aus.
 - **iPhone-Lauf** steht aus; Beleg nur Chromium. Sign-off der Leads offen.
