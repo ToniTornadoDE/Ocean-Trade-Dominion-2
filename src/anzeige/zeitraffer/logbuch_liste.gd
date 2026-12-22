@@ -30,6 +30,8 @@ class Eintrag:
 var verlauf: Array[Eintrag] = []
 ## Block NACHWEIS: Fenster nach Beginn, das ältere zuerst; leer ohne Nachweis.
 var nachweis_fenster: Array[NachweisLesesicht.FensterSicht] = []
+## Skala der Geldwerte der Nachweis-Lesesicht ([member NachweisLesesicht.skala_geld]); 0 ohne Nachweis.
+var nachweis_skala_geld: int = 0
 
 
 ## Baut das Modell aus [param quelle] und der Lesesicht des Nachweises im Snapshot [param snapshot] über
@@ -50,6 +52,7 @@ static func bauen(quelle: LogbuchQuelle, port: LesesichtPort, snapshot: Snapshot
 		var sicht: NachweisLesesicht = port.nachweis_lesen(snapshot) as NachweisLesesicht
 		if sicht != null:
 			liste.nachweis_fenster.assign(sicht.fenster)
+			liste.nachweis_skala_geld = sicht.skala_geld
 	return liste
 
 

@@ -165,3 +165,25 @@ func test_host_karte_oberflaeche_und_zeitraffer_teilen_einen_snapshot_je_bild() 
 	assert_object(e.zeitraffer_anschluss.lesesicht()).is_same(port)
 	assert_object(port.snapshot()).is_same(port.snapshot())
 	host.queue_free()
+
+
+# Nachweis-Fenster als Ergebniskarten (ADR-0013-Nachtrag §4): Der Host lädt die Texte des Nachweises und gibt
+# `fenster_max_s` und die Wörter der Oberfläche an den Zeitraffer.
+func test_host_zeitraffer_bekommt_nachweis_texte_und_fenster_quellen() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var a: HostZeitraffer = e.zeitraffer_anschluss
+	assert_object(a._satz).is_not_null()
+	assert_int(e.fenster_max_s).is_greater(0)
+	assert_int(a._fenster_max_s).is_equal(e.fenster_max_s)
+	assert_bool(a._texte.is_valid()).is_true()
+	host.queue_free()
+
+
+func test_host_zeitraffer_ungueltige_nachweis_texte_sind_startfehler() -> void:
+	var host: Host = _host(func(e: Host.Eingaben) -> void:
+		_anpassen(e)
+		e.zeitraffer_roh[HostZeitraffer.PFAD_NACHWEIS_TEXTE] = "")
+	assert_str(String(host.start_ergebnis().fehler)).is_equal(String(Host.FEHLER_ZEITRAFFER))
+	host.queue_free()

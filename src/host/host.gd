@@ -1317,6 +1317,7 @@ func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	var quelle: LogbuchQuelle = eingaben.logbuch_quelle as LogbuchQuelle
 	a.lesesicht_setzen(lesesicht_der_darstellung(e))
+	a.fenster_quellen_setzen(e.fenster_max_s, HostOberflaeche.schluessel_als_text)
 	a.anhaengen(self, e.kern, e.uhr, e.karte, e.oberflaeche.oberflaeche if e.oberflaeche != null else null,
 			quelle if quelle != null else LogbuchQuelle.new(), plattform(), e.befund, e.gruendung)
 	e.zeitraffer_anschluss = a

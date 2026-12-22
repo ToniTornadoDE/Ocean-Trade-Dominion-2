@@ -21,7 +21,9 @@ const PFAD_EINGABE: String = LaufEingabeWerte.PFAD
 ## Regeldaten des Zeitraffers ([ZeitrafferRegeln]); geprüft gegen `besuch_pause_s` aus Klasse B des Kerns.
 const PFAD_REGELN: String = "res://assets/data/darstellung/zeitraffer_regeln.json"
 ## Alle Dateien in der Reihenfolge der Prüfung.
-const PFADE: Array[String] = [PFAD_BILD, PFAD_EINGABE, PFAD_REGELN]
+## Texte des Nachweises (Stufenwort, Geld, Dauer, Zusätze der Ergebniskarten der Nachweis-Fenster, [NachweisSatz]).
+const PFAD_NACHWEIS_TEXTE: String = "res://assets/data/darstellung/nachweis_texte.json"
+const PFADE: Array[String] = [PFAD_BILD, PFAD_EINGABE, PFAD_REGELN, PFAD_NACHWEIS_TEXTE]
 const SZENE_STREIFEN: PackedScene = preload("res://src/anzeige/zeitraffer/logstreifen.tscn")
 const SZENE_HALBBLATT: PackedScene = preload("res://src/anzeige/zeitraffer/rueckkehr_halbblatt.tscn")
 const SZENE_LOGBUCH: PackedScene = preload("res://src/anzeige/zeitraffer/logbuch_blatt.tscn")
@@ -106,6 +108,9 @@ var _inhalt_schluessel: Array = []
 var _liste_hat_eintraege: Array[bool] = [false]
 var _bild_quelle: Callable = Callable()
 var _port: LesesichtPort = null
+var _satz: NachweisSatz = null
+var _fenster_max_s: int = -1
+var _texte: Callable = Callable()
 
 
 ## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -136,6 +141,7 @@ static func aus_roh(roh: Dictionary, besuch_pause_s: int, karte_werte_roh: Strin
 	a._eingabe_werte = LaufEingabeWerte.aus_text(String(roh.get(PFAD_EINGABE, "")))
 	a._regeln = ZeitrafferRegeln.aus_text(String(roh.get(PFAD_REGELN, "")), besuch_pause_s)
 	a._karte_werte = ErgebniskarteWerte.aus_text(karte_werte_roh)
+	a._satz = NachweisSatz.aus_text(String(roh.get(PFAD_NACHWEIS_TEXTE, "")))
 	if a._bild_werte == null:
 		a.fehler_pfad = PFAD_BILD
 	elif a._eingabe_werte == null:
@@ -144,6 +150,8 @@ static func aus_roh(roh: Dictionary, besuch_pause_s: int, karte_werte_roh: Strin
 		a.fehler_pfad = PFAD_REGELN
 	elif a._karte_werte == null:
 		a.fehler_pfad = HostOberflaeche.PFAD_ERGEBNISKARTE
+	elif a._satz == null:
+		a.fehler_pfad = PFAD_NACHWEIS_TEXTE
 	return a
 
 
@@ -245,6 +253,34 @@ func bild() -> void:
 			streifen.aufholen_von(_abnehmer)
 
 
+## Setzt die Quellen der Ergebniskarten der Nachweis-Fenster: [param fenster_max_s] (Klasse B; ≤ 0: kein Zusatz
+## „Fenster 48 h“) und [param texte] (`func(StringName) -> String`, Wörter aus `oberflaeche_texte.json`). Ohne Aufruf
+## bleiben die Vergleichswörter leer.
+func fenster_quellen_setzen(fenster_max_s: int, texte: Callable) -> void:
+	_fenster_max_s = fenster_max_s
+	_texte = texte
+	_inhalt_schluessel = []
+
+
+## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
+## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
+## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
+## Ergebnissen, `bezug` ist der Beginn des Fensters. Ohne [param satz] beide leer.
+static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], satz: NachweisSatz, skala_geld: int,
+		fenster_max_s: int, texte: Callable) -> Dictionary:
+	var hb: Array = []
+	var lb: Array = []
+	if satz != null:
+		for f: NachweisLesesicht.FensterSicht in fenster:
+			if ErgebniskarteDatenAusFenster.rechnet(f):
+				hb.append({"daten": null, "rechnet": true})
+				continue
+			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte):
+				hb.append({"daten": d, "rechnet": false})
+				lb.append({"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s})
+	return {"halbblatt": hb, "logbuch": lb}
+
+
 ## Setzt den Lesesicht-Port vor [method anhaengen] (der Host gibt die gemeinsame [BildLesesichtPort]-Hülle, ein
 ## Snapshot je Bild, ADR-0007 §1). Ohne Aufruf liest der Zeitraffer den Port des Kerns.
 func lesesicht_setzen(port: LesesichtPort) -> void:
@@ -316,13 +352,17 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
 	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
 			liste.nachweis_fenster.size(), _abw_s]
+	# Ein Fenster wechselt von „wird gerechnet“ zu Karten, ohne dass sich die Zahl der Fenster ändert.
+	for f: NachweisLesesicht.FensterSicht in liste.nachweis_fenster:
+		schluessel.append_array([f.beginn_s, f.zustand, f.ergebnisse_da, f.zeilen.size()])
 	_liste_hat_eintraege[0] = not liste.verlauf.is_empty() or not liste.nachweis_fenster.is_empty()
 	if schluessel == _inhalt_schluessel:
 		return
 	_inhalt_schluessel = schluessel
 	var werte: ZeitrafferBildWerte = _bild_werte
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
-	# Fenster des Nachweises (Ergebniskarte.Daten) baut noch kein Adapter: beide Blätter ohne Fensterzeilen.
-	halbblatt.inhalt_setzen(grenze, _abw_s, [], liste.verlauf, text)
+	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
+			_texte)
+	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text)
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
-	logbuch.inhalt_setzen(alle.verlauf, [], grenze, snapshot.spielzeit_s)
+	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s)
