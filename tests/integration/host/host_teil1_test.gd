@@ -44,7 +44,7 @@ func test_ac1_in_der_app_beginnt_teil_1_nach_der_gruendung_mit_fuenf_schritten()
 			"Hamburg, dein Heimathafen. Hier beginnt die Reederei Nordlicht.",
 			"Deine erste Linie: Hamburg–Rotterdam. Die Ringe am Hafen zeigen den Takt.",
 			"Dein Küstenfrachter. Er fährt die Linie hin und zurück, im Takt.",
-			"Hier sammelt sich wartende Fracht. Jeder Punkt steht für 120 TEU.",
+			"Wartet hier Fracht, stehen Punkte am Hafen. Jeder Punkt steht für 120 TEU.",
 			"Braucht dich das Netz, zeigt es hier Brennpunkte. Im Kontor: Kasse 100 000 und Spielstand.",
 		])
 
@@ -87,7 +87,11 @@ func test_ac2_karte_und_umriss_zeigen_das_element() -> void:
 	var host: Host = await _starten(true)
 	await _gruenden(host)
 	var e: Host.Ergebnis = host.start_ergebnis()
-	for art: StringName in [Karte.EINSTIEG_HAFEN, Karte.EINSTIEG_LINIE, Karte.EINSTIEG_RUMPF, Karte.EINSTIEG_FRACHTPUNKTE]:
+	var ring: Rect2 = e.karte.einstieg_rechteck()
+	# In einer neuen Welt wartet weniger als ein Frachtpunkt: Schritt 4 zeigt den Heimathafen wie Schritt 1.
+	for art: StringName in [Karte.EINSTIEG_HAFEN, Karte.EINSTIEG_LINIE, Karte.EINSTIEG_RUMPF, Karte.EINSTIEG_HAFEN]:
+		if art == Karte.EINSTIEG_HAFEN:
+			assert_that(e.karte.einstieg_rechteck()).is_equal(ring)
 		assert_bool(e.karte.einstieg_rechteck().has_area()).is_true()
 		assert_str(String(e.karte._einstieg_art)).is_equal(String(art))
 		assert_that(e.teil1.umriss().aussen()).is_equal(Rect2())

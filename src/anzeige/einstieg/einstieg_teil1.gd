@@ -11,7 +11,7 @@ const ART_HEIMATHAFEN: StringName = &"heimathafen"
 const ART_STARTLINIE: StringName = &"startlinie"
 ## Der Rumpf des Startschiffs.
 const ART_STARTSCHIFF: StringName = &"startschiff"
-## Die Frachtpunkte am Heimathafen oder ihr leerer Platz.
+## Die Frachtpunkte am Heimathafen; ohne Punkte hebt der Schritt den Heimathafen hervor (Regel 7).
 const ART_FRACHTPUNKTE: StringName = &"frachtpunkte"
 ## Die Pillenreihe der Leiste.
 const ART_LEISTE: StringName = &"leiste"
@@ -29,7 +29,7 @@ signal beendet
 
 ## Inhalt der Textkarte für einen Schritt.
 class Schritt extends RefCounted:
-	## Element des Schritts, einer der Werte `ART_*`.
+	## Art des Schritts, einer der Werte `ART_*`.
 	var art: StringName = &""
 	## Titel der Karte.
 	var titel: String = ""
@@ -64,7 +64,7 @@ func beginnen() -> void:
 	if laeuft() or not _einstieg.teil1_beginnen():
 		return
 	_anschluss.welt_zeigen()
-	_schritte = ARTEN.filter(_anschluss.vorhanden)
+	_schritte = ARTEN.filter(func(art: StringName) -> bool: return _anschluss.vorhanden(_element(art)))
 	_index = -1
 	_naechster()
 
@@ -102,13 +102,13 @@ func schritt() -> Schritt:
 # Ein Element, das seit dem Beginn verschwunden ist, wird übersprungen; war es das letzte, endet der Teil (Edge Cases).
 func _naechster() -> void:
 	_index += 1
-	while _index < _schritte.size() and not _anschluss.vorhanden(_schritte[_index]):
+	while _index < _schritte.size() and not _anschluss.vorhanden(_element(_schritte[_index])):
 		_index += 1
 	if _index >= _schritte.size():
 		_beenden()
 		return
 	_schritt = _bauen(_schritte[_index])
-	_anschluss.zeigen(_schritt.art)
+	_anschluss.zeigen(_element(_schritt.art))
 	schritt_gezeigt.emit(_schritt)
 
 
@@ -123,11 +123,18 @@ func _schliessen() -> void:
 	beendet.emit()
 
 
+# Das Element, das der Schritt hervorhebt: ohne Frachtpunkte zeigt Schritt 4 den Heimathafen wie Schritt 1.
+func _element(art: StringName) -> StringName:
+	return ART_HEIMATHAFEN if _ohne_punkte(art, _anschluss.werte()) else art
+
+
+func _ohne_punkte(art: StringName, w: Teil1Anschluss.Werte) -> bool:
+	return art == ART_FRACHTPUNKTE and EbeneFracht.punkte(w.wartend, w.teu_je_punkt) == 0
+
+
 func _bauen(art: StringName) -> Schritt:
 	var w: Teil1Anschluss.Werte = _anschluss.werte()
-	var text_art: StringName = art
-	if art == ART_FRACHTPUNKTE and EbeneFracht.punkte(w.wartend, w.teu_je_punkt) == 0:
-		text_art = TextkarteWerte.FRACHTPUNKTE_LEER
+	var text_art: StringName = TextkarteWerte.FRACHTPUNKTE_LEER if _ohne_punkte(art, w) else art
 	var s: Schritt = Schritt.new()
 	s.art = art
 	s.titel = _werte.titel(text_art)

@@ -95,12 +95,30 @@ func test_ac2_titel_und_texte_stehen_woertlich_nach_der_ux_spec() -> void:
 	])
 
 
-func test_ac2_ohne_frachtpunkt_steht_der_ersatztext() -> void:
+func test_ac3_ohne_frachtpunkt_zeigt_schritt_4_den_heimathafen_mit_ersatztext() -> void:
 	for wartend: int in [0, 100, 119]:
 		_aufbauen(APP, wartend)
 		_durchlaufen()
-		assert_str(_gezeigt[3].text).is_equal("Hier sammelt sich wartende Fracht. Jeder Punkt steht für 120 TEU.")
-		assert_str(String(_gezeigt[3].art)).is_equal("frachtpunkte")
+		assert_str(_gezeigt[3].text).is_equal("Wartet hier Fracht, stehen Punkte am Hafen. Jeder Punkt steht für 120 TEU.")
+		assert_str(_gezeigt[3].titel).is_equal("Wartende Fracht")
+		assert_array(_anschluss.rufe).is_equal(
+				["welt", "heimathafen", "startlinie", "startschiff", "heimathafen", "leiste", "ende"])
+
+
+func test_ac3_ab_120_teu_zeigt_schritt_4_die_frachtpunkte() -> void:
+	_aufbauen(APP, 120)
+	_durchlaufen()
+
+	assert_str(_gezeigt[3].text).is_equal("Hier wartet Fracht. Jeder Punkt steht für 120 TEU.")
+	assert_str(_anschluss.rufe[4]).is_equal("frachtpunkte")
+
+
+func test_ac3_ohne_frachtpunkt_braucht_schritt_4_kein_rechteck_der_punkte() -> void:
+	_aufbauen(APP, 0)
+	_anschluss.elemente.erase(&"frachtpunkte")
+	_durchlaufen()
+
+	assert_array(_spalte("zaehler")).is_equal(["1 / 5", "2 / 5", "3 / 5", "4 / 5", "5 / 5"])
 
 
 func test_ac2_ein_name_mit_klammern_bleibt_unveraendert() -> void:

@@ -18,7 +18,7 @@
   },
   "frachtpunkte_leer": {
    "titel": "Wartende Fracht",
-   "text": "Hier sammelt sich wartende Fracht. Jeder Punkt steht für {teu_je_punkt} TEU."
+   "text": "Wartet hier Fracht, stehen Punkte am Hafen. Jeder Punkt steht für {teu_je_punkt} TEU."
   },
   "leiste": {
    "titel": "Leiste",
