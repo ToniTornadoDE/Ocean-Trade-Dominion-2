@@ -245,13 +245,23 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	host.add_child(takt)
 
 
+## Übernahme ins Logbuch für ein Bild: die Zusammenfassungen aus dem Ring, danach die Zeilen „Beendet“ abgelehnter
+## Ereignisse aus der Lesesicht [constant SICHT_EREIGNISSE] des [param snapshot] (Ereignisse Edge Case „Fracht lehnt
+## ab“, ZR AC-24).
+func logbuch_uebernehmen(snapshot: Snapshot) -> void:
+	if uebernahme == null:
+		return
+	uebernahme.uebernehmen()
+	uebernahme.abgelehnte_beenden(ereignisse_der_sicht(snapshot))
+
+
 ## Ein Bild: eigener Snapshot, Übernahme ins Logbuch, Inhalte (bei Änderung), [method Zeitraffer.bild_schritt],
 ## Stand des Streifens. Die Inhalte kommen vor dem Schritt, damit „hat Einträge“ beim Öffnen des Halbblatts stimmt.
 func bild() -> void:
 	if zeitraffer == null or _kern == null:
 		return
 	_snapshot = _port.snapshot()
-	uebernahme.uebernehmen()
+	logbuch_uebernehmen(_snapshot)
 	_inhalte_setzen(_snapshot)
 	zeitraffer.bild_schritt(_snapshot)
 	match _zustand.zustand():
@@ -292,7 +302,7 @@ static func abgeliefert_seit(snapshot: Snapshot, teu_t0: int) -> int:
 
 
 ## Ereignisse der Lesesicht [constant SICHT_EREIGNISSE] im [param snapshot]; leer ohne Snapshot oder ohne Sicht.
-static func aktive_ereignisse(snapshot: Snapshot) -> Array[EreignisseLesesicht.EreignisSicht]:
+static func ereignisse_der_sicht(snapshot: Snapshot) -> Array[EreignisseLesesicht.EreignisSicht]:
 	var sicht: EreignisseLesesicht = snapshot.sicht(SICHT_EREIGNISSE) as EreignisseLesesicht if snapshot != null else null
 	if sicht == null:
 		return [] as Array[EreignisseLesesicht.EreignisSicht]
@@ -387,7 +397,7 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		# aktiven Ereignisse kommen aus der Lesesicht, weil ihr Beginn nicht im Strom steht (ADR-0007 §3, Nachtrag 2026-12-22).
 		streifen.lauf_setzen(t0, _abw_s, PackedInt64Array(), PackedInt64Array(), PackedInt64Array(),
 				PackedInt64Array())
-		streifen.zeichen_anhaengen(StreifenZeichenQuelle.offene_klammern(aktive_ereignisse(_snapshot), t0))
+		streifen.zeichen_anhaengen(StreifenZeichenQuelle.offene_klammern(ereignisse_der_sicht(_snapshot), t0))
 	_inhalt_schluessel = []
 	if _lauf_beginnt.is_valid():
 		_lauf_beginnt.call()

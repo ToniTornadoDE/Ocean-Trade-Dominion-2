@@ -110,6 +110,44 @@ func uebernehmen() -> int:
 	return _uebernehmen(false)
 
 
+## Zeilen „Beendet“ für abgelehnte Ereignisse (Ereignisse (klein), Edge Case „Fracht lehnt ab“; ZR Regel 17, Quelle der
+## Ereigniszeilen; ADR-0007 §3): Lehnt Fracht den Faktor ab, wird das Ereignis sofort Beendet mit Ende = Beginn, und es
+## steht kein `ereignis_ende` in den Zusammenfassungen. Jedes solche Ereignis aus [param ereignisse] (Lesesicht von
+## Ereignisse (klein)) gibt eine Zeile wie aus `ereignis_ende` (Zeit = Ende, Phase Beendet, Bezug B = k · 2^32), sofern
+## `logbuch` sie noch nicht hält; F7 gilt wie bei [method uebernehmen]. Liefert die Zahl der neuen Zeilen.
+func abgelehnte_beenden(ereignisse: Array[EreignisseLesesicht.EreignisSicht]) -> int:
+	var vorhanden: Dictionary = {}
+	for z: LogbuchQuelle.Zeile in _quelle.zeilen():
+		if z.art == ART_EREIGNIS and z.a == PHASE_BEENDET:
+			vorhanden[[z.zeit, z.b]] = true
+	var neue: Array[LogbuchQuelle.Zeile] = []
+	for e: EreignisseLesesicht.EreignisSicht in ereignisse:
+		if e.zustand != EreignisEintrag.BEENDET or e.ende != e.beginn:
+			continue
+		var b: int = e.kennung << 32
+		if vorhanden.has([e.ende, b]):
+			continue
+		var z: LogbuchQuelle.Zeile = LogbuchQuelle.Zeile.new(e.ende, ART_EREIGNIS, PHASE_BEENDET, b)
+		if z.gueltig():
+			neue.append(z)
+			vorhanden[[e.ende, b]] = true
+	if neue.is_empty():
+		return 0
+	# Einsortieren hinter die letzte Zeile mit Zeit ≤ Ende: Die Zusammenfassungen kommen in Zeitfolge, und das Ereignis
+	# steht erst in der Lesesicht, wenn der Kern sein Ende gerechnet hat. So hängt die Lage der Zeile nicht davon ab, in
+	# welchem Bild sie entsteht, und Zuschauen und Überspringen ergeben dasselbe `logbuch` (ZR AC-13).
+	var alle: Array[LogbuchQuelle.Zeile] = _quelle.zeilen()
+	for z: LogbuchQuelle.Zeile in neue:
+		var i: int = alle.size()
+		while i > 0 and alle[i - 1].zeit > z.zeit:
+			i -= 1
+		alle.insert(i, z)
+	if not _quelle.zeilen_setzen(alle):
+		return 0
+	_haltung.halten(int(_jetzt_s.call()), int(_t0_s.call()))
+	return neue.size()
+
+
 func _vor_abgabe() -> void:
 	_uebernehmen(true)
 

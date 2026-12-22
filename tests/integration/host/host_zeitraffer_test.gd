@@ -216,3 +216,27 @@ func test_host_zeitraffer_klammer_fuer_beim_laden_aktives_ereignis() -> void:
 	a.streifen.stand_setzen(t0 + 1000, false, false)
 	assert_int(LogstreifenZeichen.mit_rolle(a.streifen.zeichen(), &"klammer").size()).is_equal(1)
 	host.queue_free()
+
+
+# AC-24, Ereignisse Edge Case „Fracht lehnt ab“: Ein Bild übernimmt neben dem Ring die Zeile „Beendet“ eines
+# abgelehnten Ereignisses aus der Lesesicht `ereignisse` des Snapshots.
+func test_host_zeitraffer_logbuch_beendet_fuer_abgelehntes_ereignis() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	var e: EreignisseLesesicht.EreignisSicht = EreignisseLesesicht.EreignisSicht.new()
+	e.kennung = 11
+	e.zustand = EreignisEintrag.BEENDET
+	e.beginn = host.start_ergebnis().kern.spielzeit_s()
+	e.ende = e.beginn
+	var sicht: EreignisseLesesicht = EreignisseLesesicht.new()
+	sicht._ereignisse = [e] as Array[EreignisseLesesicht.EreignisSicht]
+	var snapshot: Snapshot = Snapshot.new()
+	snapshot.spielzeit_s = e.ende
+	snapshot.sicht_ablegen(HostZeitraffer.SICHT_EREIGNISSE, sicht)
+	var vorher: int = a._quelle.zeilen_anzahl()
+	a.logbuch_uebernehmen(snapshot)
+	assert_int(a._quelle.zeilen_anzahl()).is_equal(vorher + 1)
+	var z: LogbuchQuelle.Zeile = a._quelle.zeilen().back()
+	assert_int(z.a).is_equal(LogbuchUebernahme.PHASE_BEENDET)
+	assert_int(z.b).is_equal(11 << 32)
+	host.queue_free()

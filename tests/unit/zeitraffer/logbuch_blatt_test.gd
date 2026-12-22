@@ -308,3 +308,43 @@ func test_fensterkopf_steht_vor_der_ersten_karte_des_fensters() -> void:
 	assert_str(namen[i + 1]).is_equal("Fenster0")
 	assert_str(namen[i + 2]).is_equal("Fenster1")
 	assert_str((lb.find_child("FensterKopf0", true, false) as Label).text).is_equal("Fenster ab Do 10:00 · 8 h")
+
+
+func _sicht_ereignis(k: int, zustand: int, beginn: int, ende: int) -> EreignisseLesesicht.EreignisSicht:
+	var e: EreignisseLesesicht.EreignisSicht = EreignisseLesesicht.EreignisSicht.new()
+	e.kennung = k
+	e.zustand = zustand
+	e.beginn = beginn
+	e.ende = ende
+	return e
+
+
+# AC-24, Ereignisse Edge Case „Fracht lehnt ab“: Ein abgelehntes Ereignis endet ohne `ereignis_ende` (Ende = Beginn);
+# die Zeile „Beendet“ kommt aus der Lesesicht, genau einmal. Regulär beendete und angekündigte Ereignisse geben keine.
+func test_ac24_abgelehntes_ereignis_beendet_aus_der_lesesicht() -> void:
+	var port: RingPort = RingPort.new()
+	port.eintrag(10 * STUNDE, NR_PLANEN, 0, 8)
+	port.eintrag(12 * STUNDE, NR_BEGINN, 0, 8)
+	port.eintrag(13 * STUNDE, NR_BEGINN, 0, 9)
+	port.eintrag(14 * STUNDE, NR_ENDE, 0, 9)
+	var quelle: LogbuchQuelle = LogbuchQuelle.new()
+	var regeln: ZeitrafferRegeln = ZeitrafferRegeln.aus_text(FileAccess.get_file_as_string(PFAD_REGELN), BESUCH_PAUSE_S)
+	var uebernahme: LogbuchUebernahme = LogbuchUebernahme.new(quelle, LogbuchHaltung.new(quelle, regeln), port,
+			{&"ereignis_planen": NR_PLANEN, &"ereignis_beginn": NR_BEGINN, &"ereignis_ende": NR_ENDE}, {},
+			func() -> int: return 20 * STUNDE, func() -> int: return 0)
+	uebernahme.uebernehmen()
+	var sicht: Array[EreignisseLesesicht.EreignisSicht] = [
+		_sicht_ereignis(8, EreignisEintrag.BEENDET, 12 * STUNDE, 12 * STUNDE),
+		_sicht_ereignis(9, EreignisEintrag.BEENDET, 13 * STUNDE, 14 * STUNDE),
+		_sicht_ereignis(10, EreignisEintrag.ANGEKUENDIGT, 30 * STUNDE, 40 * STUNDE),
+	]
+	assert_int(uebernahme.abgelehnte_beenden(sicht)).is_equal(1)
+	assert_int(uebernahme.abgelehnte_beenden(sicht)).is_equal(0)
+	var beendet: Array[LogbuchQuelle.Zeile] = []
+	for z: LogbuchQuelle.Zeile in quelle.zeilen():
+		if z.art == LogbuchUebernahme.ART_EREIGNIS and z.a == LogbuchUebernahme.PHASE_BEENDET:
+			beendet.append(z)
+	assert_int(beendet.size()).is_equal(2)
+	assert_int(beendet[0].zeit).is_equal(12 * STUNDE)
+	assert_int(beendet[0].b).is_equal(8 << 32)
+	assert_int(quelle.zeilen_anzahl()).is_equal(5)
