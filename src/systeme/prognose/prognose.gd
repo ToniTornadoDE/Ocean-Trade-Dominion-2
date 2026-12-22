@@ -278,9 +278,9 @@ func _lesesicht_ohne_striche() -> PrognoseLesesicht:
 
 
 ## Verdrahtet die Eingabe der stehenden Strichelung (Story 017): Spielzeit, Annahmezeit `t_i` und Fensterende `t_ende` je
-## Maßnahme, bis zum Nachweis-Epic vom Host oder vom Test geliefert. Ohne Aufruf steht nie ein Strich. Die Prognose hält die
-## Quelle stark: Hält die Quelle (der spätere Nachweis) selbst die Prognose oder den Kern, entsteht ein RefCounted-Zyklus; im
-## Nachweis-Epic prüfen.
+## Maßnahme; im Spiel liefert sie der Host (Story 024, `HostStrichQuelle`). Ohne Aufruf steht nie ein Strich. Die Prognose hält die
+## Quelle stark: Die Quelle darf die Prognose, den Kern oder den Nachweis deshalb nur schwach halten, sonst entsteht ein
+## RefCounted-Zyklus.
 func strich_quelle_verdrahten(quelle: PrognoseStrichQuelle) -> void:
 	_strich_quelle = quelle
 

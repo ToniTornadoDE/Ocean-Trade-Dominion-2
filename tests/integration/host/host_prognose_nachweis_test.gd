@@ -9,6 +9,7 @@ const SPIELER: int = 1
 const VORLAUF_S: int = 86_400
 const SCHRITT_S: int = 3_600
 const BILDER_MAX: int = 200_000
+const ABWESEND_S: int = 90_000
 
 var _max_fps_vorher: int = 0
 var _uhr_us: int = 0
@@ -167,3 +168,68 @@ func test_ohne_platz_im_fenster_gibt_es_keinen_abschluss() -> void:
 		assert_bool(_nachweis.eintrag_finden(id).platz).is_equal(i < plaetze)
 		assert_bool(p.ablage().eintrag(id).eigener_nachweis).is_equal(i < plaetze)
 		assert_bool(p.abschluss_ids().has(id)).is_equal(i < plaetze)
+
+
+func _striche(p: Prognose) -> Array[PrognoseLesesicht.Strich]:
+	return (p.lesesicht() as PrognoseLesesicht).striche
+
+
+# Story 024 (GDD Regel 14, `strich_m`): Nach dem Bestätigen steht erst nach 1 h Spielzeit ein Strich, er trägt die Stufe des
+# erreichten Messpunkts, und er weicht dem Nachweis, sobald dessen Ergebnis bereit ist.
+func test_bestaetigte_massnahme_hat_eine_stehende_strichelung_bis_zum_nachweis() -> void:
+	# Arrange
+	var e: Host.Ergebnis = _start().start_ergebnis()
+	var a: EchterKernAufbau = _aufbau(e)
+	var p: Prognose = a.kern.prognose as Prognose
+	# Alle Schiffe weg: eine Wirkung mit Stufe ungleich 0, sonst steht zu Recht kein Strich.
+	var k: Kommando = _schiffszahl(0)
+	assert_int(_lauf_bis(a, k, 5)).is_equal(5)
+	var id: int = _bestaetigen(a, k)
+	a.abarbeiten()
+	assert_bool(p.ablage().eintrag(id).vollstaendig).is_true()
+	var messpunkte: Array[int] = e.befund.prognose_einstellungen.messpunkte_s
+
+	# Act / Assert: vor dem ersten Messpunkt
+	assert_array(_striche(p)).is_empty()
+
+	# Rückkehr nach 25 h: Bild für Bild, bis das Ergebnis bereit ist. Danach steht der Strich am Messpunkt 24 h.
+	var gesehen: Array[int] = []
+	var t_i: int = _nachweis.eintrag_finden(id).t_i
+	_fake_uhr.vorwaerts(ABWESEND_S)
+	a.kern.zeit_pruefen()
+	for i: int in BILDER_MAX:
+		if _nachweis.eintrag_zustand(id) >= NachweisZustand.Wert.BEREIT or not a.kern.arbeit_offen():
+			break
+		for s: PrognoseLesesicht.Strich in _striche(p):
+			assert_int(s.eingriffs_id).is_equal(id)
+			assert_int(messpunkte[s.messpunkt_idx]).is_less_equal(a.kern.spielzeit_s() - t_i)
+			assert_int(s.stufe_idx).is_less(0)
+			if not gesehen.has(s.messpunkt_idx):
+				gesehen.append(s.messpunkt_idx)
+		a.kern.bild()
+	assert_array(gesehen).is_not_empty()
+	assert_int(messpunkte[gesehen[-1]]).is_equal(86_400)
+
+	# Nach dem Ergebnis zeichnet der Nachweis
+	assert_int(_nachweis.eintrag_zustand(id)).is_greater_equal(NachweisZustand.Wert.BEREIT)
+	assert_array(_striche(p)).is_empty()
+
+
+# Story 024: Die Prognose hält ihre Quelle stark; die Quelle hält Kern und Nachweis deshalb nur schwach (kein Zyklus).
+func test_strichquelle_haelt_kern_und_nachweis_nicht_am_leben() -> void:
+	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
+	var nachweis: Nachweis = Nachweis.new()
+	var kern: Kern = Kern.new(FakeUhr.new(EchterKernAufbau.UHR_START_S), FakeScheibe.new(), FakeSpeicher.new(), sz.regeln,
+			null, KernEinstellungen.new())
+	var kern_ref: WeakRef = weakref(kern)
+	var nachweis_ref: WeakRef = weakref(nachweis)
+	var quelle: HostStrichQuelle = HostStrichQuelle.new(kern, nachweis)
+
+	kern = null
+	nachweis = null
+
+	assert_object(kern_ref.get_ref()).is_null()
+	assert_object(nachweis_ref.get_ref()).is_null()
+	assert_array(quelle.eingriffs_ids()).is_empty()
+	assert_int(quelle.spielzeit_s()).is_equal(0)
+	assert_int(quelle.fensterende_s(1)).is_equal(PrognoseStrichM.FENSTER_OFFEN)

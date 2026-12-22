@@ -686,6 +686,8 @@ func _prognose_nachweis_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	if echt == null or e.kern == null or not e.kern.prognose is Prognose:
 		return
 	(e.kern.prognose as Prognose).nachweis_verdrahten(echt.hat_eigenen_nachweis, e.befund.regeln.kommandoart_nummern())
+	# Story 024: stehende Strichelung bis zum Nachweis (Regel 14); die Quelle hält Kern und Nachweis nur schwach.
+	(e.kern.prognose as Prognose).strich_quelle_verdrahten(HostStrichQuelle.new(e.kern, echt))
 
 
 # KI Story 006: Die KI-Reederei sendet im Hauptverlauf über den Kommando-Port des Kerns (ADR-0005 §7). Der Kern baut
