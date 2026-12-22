@@ -180,6 +180,9 @@ class Eingaben extends RefCounted:
 	var gruendungsblatt_texte_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
+	## Neulade-Callable nach dem Ersetzen durch einen Import (ADR-0002 §19, spielstand/050). Ungültig: im Web-Build
+	## `location.reload()`, sonst nichts.
+	var neu_laden: Callable = Callable()
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
 	## wenn der Kern sie hat, sonst 0.
 	var ereignis_quelle: Callable = Callable()
@@ -280,6 +283,8 @@ class Ergebnis extends RefCounted:
 	var lader: HostLaden = null
 	## Test-Messung des Starts (messung/007); `null` ohne [member Eingaben.systeme_starten] oder mit eigener Quelle.
 	var messung: HostMessung = null
+	## Import-Weg des Starts (spielstand/050); `null` ohne Lader.
+	var import: HostImport = null
 	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
 	var karte: Karte = null
 	## Anschluss der Entscheidungs-Oberfläche (EO Story 023); `null` ohne [member Eingaben.systeme_starten].
@@ -611,6 +616,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	_prognose_quelle_bauen(e, eingaben)
 	_lader_bauen(e, eingaben, tag.call(TAG_WEB))
+	_import_bauen(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
 	_sichten_anmelden(e)
 	if eingaben.systeme_starten:
@@ -1183,11 +1189,43 @@ func _messung_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	e.messung = HostMessung.fuer_host(e.befund.messung_einstellungen, e.uhr, HostEingaenge.new(), e.kern, eingaben.nachweis)
 	eingaben.messung_quelle = e.messung.quelle()
+	var messung: HostMessung = e.messung
+	# ADR-0002 §19: Bei L1 mit geladenem Import folgt ein Besuchssatz (Test-Messung Regel 3, AC-27 Teile 2 und 3).
+	if eingaben.speicher != null:
+		eingaben.speicher.geladen.connect(func(le: LadeErgebnis) -> void:
+			if le != null and le.code == &"L1" and le.import_geladen:
+				messung.import_geladen())
 	if e.gruendung != null:
-		var messung: HostMessung = e.messung
 		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void:
 			if ergebnis == &"ok":
 				messung.welt_angelegt())
+
+
+## Baut den Import-Weg (spielstand/050, ADR-0002 §19): Prüfen mit den Fachabschnitten und Quellen des Laders, Ersetzen
+## über den Adapter des Starts, danach die Neulade-Callable der Eingaben (Web ohne eigene: `location.reload()`).
+func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
+	if e.lader == null or e.adapter == null or e.spielstand == null:
+		return
+	var neu_laden: Callable = eingaben.neu_laden
+	if not neu_laden.is_valid() and web:
+		neu_laden = func() -> void: JavaScriptBridge.eval("location.reload()", true)
+	var lader: HostLaden = e.lader
+	e.import = HostImport.new(e.spielstand, e.adapter, lader.fachabschnitte, lader.quellen, neu_laden)
+
+
+## Prüft einen Importblock mit den Systemen und Quellen des laufenden Spiels (spielstand/050, Regel 16); schreibt nichts.
+## `null` ohne Import-Weg.
+func import_pruefen(block: PackedByteArray) -> ImportPruefung:
+	if _start_ergebnis == null or _start_ergebnis.import == null:
+		return null
+	return _start_ergebnis.import.pruefen(block)
+
+
+## Ersetzt den lokalen Stand mit [param pruefung] (Regel 17); danach lädt der Host neu. -1, wenn nichts beginnt.
+func import_ersetzen(pruefung: ImportPruefung) -> int:
+	if _start_ergebnis == null or _start_ergebnis.import == null:
+		return -1
+	return _start_ergebnis.import.ersetzen(pruefung)
 
 
 ## Kern-Status und Nachweis-Lesesicht an die Test-Messung, nach jedem Bild und jedem Sichtbarkeitswechsel (messung/007).

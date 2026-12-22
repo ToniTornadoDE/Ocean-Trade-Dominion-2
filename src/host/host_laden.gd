@@ -91,6 +91,22 @@ func _init(spielstand: Spielstand, adapter: SpeicherAdapter, bruecke: SpeicherBr
 	bruecke.lader_setzen(laden_starten)
 
 
+## Die Fachabschnitte aus den Modulen des Kerns, wie sie die Ladereihenfolge in Schritt 5 nutzt (spielstand/050: Prüfen
+## eines Importblocks).
+func fachabschnitte() -> Array:
+	var liste: Array[AbschnittMigration.Fachabschnitt] = []
+	if _module.is_valid():
+		var module: Array[Fachsystem] = _module.call()
+		for modul: Fachsystem in module:
+			liste.append(ModulAbschnitt.new(modul, module))
+	return liste
+
+
+## Die Eigenabschnitt-Quellen des Ladewegs (spielstand/050).
+func quellen() -> Dictionary:
+	return _quellen.duplicate()
+
+
 ## Hält die Pipeline bis zum Ergebnis; [code]true[/code], solange das Laden läuft.
 func laeuft() -> bool:
 	return _pipeline != null
