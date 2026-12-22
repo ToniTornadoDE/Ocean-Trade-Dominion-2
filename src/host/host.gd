@@ -658,6 +658,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.gruendung = eingaben.gruendung
 	if klasse_b != null:
 		HostKlasseB.frist_bild_max_anwenden(e.spielstand, e.gruendung, klasse_b)
+		HostKlasseB.zwischenstand_max_anwenden(e.spielstand, klasse_b)
 	_messung_bauen(e, eingaben)
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	_prognose_quelle_bauen(e, eingaben)

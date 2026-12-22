@@ -19,6 +19,8 @@ var _schreiber: PlatzSchreiber = null
 var _zwischenstand_schreiber: ZwischenstandSchreiber = null
 var _sichtbare_zeit_ms: int = 0
 var _frist_bild_max_ms: int = -1
+# `zwischenstand_max` der Regeldaten für jede Ladepipeline; 0 lässt ihren Vorschlagswert.
+var _zwischenstand_max: int = 0
 var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
 var _journal: Journal = null
 var _ohne_speicher: bool = false
@@ -46,7 +48,15 @@ func eigenabschnitt_anmelden(quelle: EigenabschnittQuelle) -> void:
 ## Baut die Ladepipeline für Schritte 1 bis 3 (Story 010) über [param adapter] und dem Port
 ## zur Regeldaten-Prüfung. Der Aufrufer verbindet [signal LadePipeline.fertig] und ruft `starten()`.
 func lade_pipeline_bauen(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer) -> LadePipeline:
-	return LadePipeline.new(adapter, pruefer)
+	var pipeline: LadePipeline = LadePipeline.new(adapter, pruefer)
+	if _zwischenstand_max > 0:
+		pipeline.zwischenstand_max_setzen(_zwischenstand_max)
+	return pipeline
+
+
+## Setzt `zwischenstand_max` (Regeldaten, ADR-0015 Regel 7) für jede später gebaute Ladepipeline.
+func zwischenstand_max_setzen(wert: int) -> void:
+	_zwischenstand_max = wert
 
 
 ## Der Host meldet je Iteration den Stand seines Zählers sichtbarer Zeit (ADR-0003 §6,

@@ -108,6 +108,14 @@ static func setter_anwenden(kern: Kern, l: Lesung) -> void:
 		kern.frist_bild_max_setzen(l.frist_bild_max_ms)
 
 
+## Gibt `zwischenstand_max` (ADR-0015 Regel 7) an [param spielstand]: So viele Zwischenstand-Datensätze behält das Laden.
+## Fehlt der Wert oder ist er keine Ganzzahl ab 1, bleibt der Vorschlagswert der [LadePipeline].
+static func zwischenstand_max_anwenden(spielstand: Spielstand, l: Lesung) -> void:
+	var wert: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("zwischenstand_max"))
+	if wert.ok and wert.wert > 0:
+		spielstand.zwischenstand_max_setzen(wert.wert)
+
+
 ## Gibt `frist_bild_max_ms` an [param spielstand] und [param gruendung] (beide zählen `platz_frist_ms`). [param gruendung]
 ## darf `null` sein.
 static func frist_bild_max_anwenden(spielstand: Spielstand, gruendung: SpielstandGruendung, l: Lesung) -> void:

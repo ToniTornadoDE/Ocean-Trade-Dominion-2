@@ -183,6 +183,38 @@ func test_host_gibt_frist_bild_max_an_kern_spielstand_und_gruendung() -> void:
 	assert_bool(s.nicht_gesichert()).is_true()
 
 
+# ADR-0015 Regel 7: Das Laden behält so viele Zwischenstand-Datensätze, wie `zwischenstand_max` der Regeldaten erlaubt. 3 statt
+# des Dateiwerts zeigt, dass der Vorschlagswert der Pipeline nicht mehr gilt.
+func test_host_gibt_zwischenstand_max_der_regeldaten_an_das_laden() -> void:
+	# Arrange
+	var stand: Spielstand = Spielstand.new()
+	var ein: Host.Eingaben = _eingaben(_roh_mit(func(b: Dictionary) -> void: b["zwischenstand_max"] = "3"))
+	ein.spielstand_fabrik = func() -> Spielstand: return stand
+	var e: Host.Ergebnis = _host().starten(ein)
+	assert_str(String(e.fehler)).is_empty()
+	var adapter: FakeAdapter = FakeAdapter.new()
+	adapter.beanspruchen(1, false)
+	var kopf: PlatzFormat.Kopf = PlatzFormat.Kopf.new()
+	kopf.schema_version = 1
+	kopf.regeldaten_version = e.befund.regeln.version()
+	kopf.generation = 1
+	kopf.sicherungsnummer = 1
+	var bytes: PackedByteArray = PlatzFormat.bauen(kopf, {}, StFixture.uhr()).bytes
+	adapter.schreiben(2, AdapterFormat.STORE_PLAETZE, "A".to_utf8_buffer(), bytes, 1)
+	for i: int in range(1, 5):
+		adapter.schreiben(2 + i, AdapterFormat.STORE_PLAETZE, ZwischenstandSchreiber.schluessel_fuer(i * 3600).to_utf8_buffer(),
+				bytes, 1)
+
+	# Act
+	var pipeline: LadePipeline = stand.lade_pipeline_bauen(adapter, RegeldatenPruefer.new())
+	var liste: Array[AbschnittMigration.Fachabschnitt] = []
+	pipeline.abschnitte_setzen(liste, {})
+	pipeline.starten()
+
+	# Assert: die drei jüngsten
+	assert_array(pipeline.ergebnis().zwischenstaende.keys()).contains_exactly_in_any_order([7200, 10800, 14400])
+
+
 func test_ac1_nachweis_vorlauf_der_datei_folgt_der_gdd() -> void:
 	var l: HostKlasseB.Lesung = HostKlasseB.lesen(HostKlasseB.laden(), false)
 	assert_str(String(l.block["nachweis_vorlauf_us"])).is_equal("2000000")
