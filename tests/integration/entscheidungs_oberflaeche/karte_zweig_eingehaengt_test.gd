@@ -32,7 +32,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	bild.add_child(_o)
 	_o.set_process(false)
-	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, HostOberflaeche.schluessel_als_text,
+	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, EoFakeLs.schluessel_als_text,
 			EoFakeLs.brennpunkte_lesen)
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
@@ -130,7 +130,7 @@ func test_karte_zweig_leiste_h_geht_nur_mit_masse_an_die_karte() -> void:
 	var o2: Oberflaeche = load(SZENE).instantiate() as Oberflaeche
 	add_child(o2)
 	o2.set_process(false)
-	o2.einrichten(_ls, _kern, EoFakePrognose.new(), karte2, HostOberflaeche.schluessel_als_text,
+	o2.einrichten(_ls, _kern, EoFakePrognose.new(), karte2, EoFakeLs.schluessel_als_text,
 			EoFakeLs.brennpunkte_lesen, OberflaecheMasse.aus_text(_lesen(HostOberflaeche.PFAD_MASSE)))
 	assert_array(karte2.ruf_namen()).contains([EoFakeKarte.RUF_LEISTE_H])
 	o2.free()

@@ -23,6 +23,12 @@ var kern: EoFakeKern = null
 var aufrufe: int = 0
 
 
+## Textquelle für [method Oberflaeche.einrichten]: der Schlüssel selbst. Nicht `HostOberflaeche.schluessel_als_text`: Dessen
+## Tabelle ist statisch und bleibt nach jedem Hoststart derselben Sitzung gefüllt, das Ergebnis hinge an der Reihenfolge.
+static func schluessel_als_text(schluessel: StringName) -> String:
+	return String(schluessel)
+
+
 ## Quelle der Brennpunkte für [method Oberflaeche.einrichten]: liest nur aus [param snapshot].
 static func brennpunkte_lesen(snapshot: Snapshot) -> Array[bool]:
 	return (snapshot as FakeSnapshot).brennpunkte_gesetzt.duplicate()

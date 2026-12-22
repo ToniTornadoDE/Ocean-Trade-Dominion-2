@@ -49,7 +49,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	bild.add_child(_o)
 	_o.set_process(false)
-	var texte: Callable = HostOberflaeche.schluessel_als_text
+	var texte: Callable = EoFakeLs.schluessel_als_text
 	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, texte, EoFakeLs.brennpunkte_lesen)
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
 	_o.nachweis_schliesszeiten_setzen(EoSchliesszeitenFixture.start())

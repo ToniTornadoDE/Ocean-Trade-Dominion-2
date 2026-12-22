@@ -37,7 +37,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	bild.add_child(_o)
 	_o.set_process(false)
-	_o.einrichten(_ls, _kern, _prognose, _karte, HostOberflaeche.schluessel_als_text, EoFakeLs.brennpunkte_lesen)
+	_o.einrichten(_ls, _kern, _prognose, _karte, EoFakeLs.schluessel_als_text, EoFakeLs.brennpunkte_lesen)
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),
@@ -101,7 +101,7 @@ func test_brennpunkt_sheet_zeichnet_feld_hafen_ansehen_und_knopf() -> void:
 	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
 	var k: EoBrennpunktSheetKnoten = _knoten()
 	var hafen: Button = k.find_child("HafenAnsehen", false, false) as Button
-	assert_str(hafen.text).is_equal(HostOberflaeche.schluessel_als_text(EoBrennpunktSheetKnoten.S_HAFEN_ANSEHEN))
+	assert_str(hafen.text).is_equal(EoFakeLs.schluessel_als_text(EoBrennpunktSheetKnoten.S_HAFEN_ANSEHEN))
 	assert_object(k.find_child("Feld0", false, false)).is_not_null()
 	var knopf: Button = k.find_child("Bestaetigen", false, false) as Button
 	assert_bool(knopf.disabled).is_true()
@@ -132,7 +132,7 @@ func test_brennpunkt_sheet_verschwundener_brennpunkt_zeigt_sonderlage() -> void:
 	_liste.eintraege.clear()
 	_knoten().aktualisieren(_ls.snapshot())
 	assert_bool(_o.brennpunkt_sheet().geloest()).is_true()
-	assert_str((_knoten().find_child("Hinweis", false, false) as Label).text).is_equal(HostOberflaeche.schluessel_als_text(BrennpunktSheet.S_GELOEST))
+	assert_str((_knoten().find_child("Hinweis", false, false) as Label).text).is_equal(EoFakeLs.schluessel_als_text(BrennpunktSheet.S_GELOEST))
 
 
 func test_brennpunkt_sheet_schliessen_verwirft_den_lauf() -> void:

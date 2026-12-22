@@ -42,7 +42,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	bild.add_child(_o)
 	_o.set_process(false)
-	_o.einrichten(_ls, _kern, _prognose, _karte, HostOberflaeche.schluessel_als_text, EoFakeLs.brennpunkte_lesen)
+	_o.einrichten(_ls, _kern, _prognose, _karte, EoFakeLs.schluessel_als_text, EoFakeLs.brennpunkte_lesen)
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),

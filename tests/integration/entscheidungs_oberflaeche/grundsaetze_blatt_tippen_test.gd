@@ -27,7 +27,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	_bild.add_child(_o)
 	_o.set_process(false)
-	_o.einrichten(_ls, _kern, EoFakePrognose.new(), auto_free(EoFakeKarte.new()), HostOberflaeche.schluessel_als_text,
+	_o.einrichten(_ls, _kern, EoFakePrognose.new(), auto_free(EoFakeKarte.new()), EoFakeLs.schluessel_als_text,
 			EoFakeLs.brennpunkte_lesen, OberflaecheMasse.aus_text(_lesen(HostOberflaeche.PFAD_MASSE)))
 	_o.zeit_quelle_setzen(func() -> int: return 0)
 	var zeile_h: float = PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)).zeile_h
