@@ -13,6 +13,8 @@ const ZUSTAND_OHNE_SPEICHER: StringName = &"ohne_speicher"
 const ZUSTAND_TEIL1: StringName = &"teil1"
 ## Zustand "Bereit" (Entscheidungs-Oberfläche in Ruhe).
 const ZUSTAND_BEREIT: StringName = &"bereit"
+## Teil 2 der Führung steht (Regeln 10 und 11).
+const ZUSTAND_TEIL2: StringName = &"teil2"
 ## Zustand vor dem Ladeergebnis.
 const ZUSTAND_LADEN: StringName = &"laden"
 
@@ -24,7 +26,7 @@ signal bildschirm_gewechselt(bildschirm: Verteilung.Bildschirm)
 signal zustand_gewechselt(zustand: StringName)
 ## Nach der Gründung beginnt Teil 1 (`teil1_fertig` false); die spätere Führung hängt sich hier an. Je Start höchstens einmal.
 signal teil1_beginnt
-## Nach der Gründung ist die Entscheidungs-Oberfläche in Ruhe (`teil1_fertig` true). Je Start höchstens einmal.
+## Die Entscheidungs-Oberfläche ist in Ruhe: nach der Gründung mit `teil1_fertig` true oder nach dem Ende von Teil 1.
 signal ruhe_erreicht
 
 ## `true` in der installierten App, `false` im Tab. Vor dem Ladeergebnis zu setzen.
@@ -49,6 +51,11 @@ var _welt_gescheitert: bool = false
 var _wartender_code: StringName = &""
 var _wartet_auf_anzeigeart: bool = false
 var _teil2_bedingung: Teil2Bedingung = null
+# Zustand vor Teil 1; dorthin führen Ende und Abbruch.
+var _teil1_rueck: StringName = ZUSTAND_BEREIT
+# „Einstieg wiederholen“ läuft: Beide Werte des Fortschritts bleiben, wie sie sind (Regel 13).
+var _wiederholt: bool = false
+var _teil1_wiederholen: bool = false
 var _gruendungsfall: GruendungsblattZustand.Fall = GruendungsblattZustand.Fall.LEER
 var _rueck_bildschirm: Verteilung.Bildschirm = Verteilung.Bildschirm.KEINER
 var _rueck_zustand: StringName = &""
@@ -223,7 +230,7 @@ func gruendung_blatt_abgeglitten() -> void:
 ## `true`, wenn ein Bedienelement das Gründungsblatt öffnen darf: nie ohne Ladeergebnis, nie bei offenem Sheet
 ## (L10: erst [method sheet_schliessen]) und nie ohne Speicher (bis zum Neuladen).
 func darf_gruendungsblatt_oeffnen() -> bool:
-	return _wahl != null and not _sheet_offen and _zustand != ZUSTAND_OHNE_SPEICHER
+	return _wahl != null and not _sheet_offen and not _ist_ohne_speicher()
 
 
 ## Öffnet das Gründungsblatt, wenn [method darf_gruendungsblatt_oeffnen]. Liefert `false` und ändert nichts, wenn nicht.
@@ -263,7 +270,7 @@ func neue_welt_waehlen() -> bool:
 ## der Entscheidungs-Oberfläche. Liefert `false` und ändert nichts, wenn nicht die Karte mit einer Welt (Bereit oder Teil 1) steht.
 func neue_welt_bei_bestehender_welt() -> bool:
 	if _wahl == null or _sheet_offen or _welt_gescheitert or _bildschirm != Verteilung.Bildschirm.KARTE \
-			or (_zustand != ZUSTAND_BEREIT and _zustand != ZUSTAND_TEIL1):
+			or (_zustand != ZUSTAND_BEREIT and _zustand != ZUSTAND_TEIL1) or _ist_ohne_speicher():
 		return false
 	_gruendung_beginnen(GruendungsblattZustand.Fall.BESTEHENDE_WELT)
 	return true
@@ -314,8 +321,122 @@ func teil2_bedingung_bauen(quellen: Teil2Quellen) -> Teil2Bedingung:
 	if fortschritt == null or nachweis_schliesszeiten == null:
 		push_error("Einstieg: Teil 2 braucht fortschritt und nachweis_schliesszeiten.")
 		return null
-	_teil2_bedingung = Teil2Bedingung.new(fortschritt, nachweis_schliesszeiten, quellen, func() -> bool: return _zustand == ZUSTAND_BEREIT)
+	_teil2_bedingung = Teil2Bedingung.new(fortschritt, nachweis_schliesszeiten, quellen, func() -> bool:
+		return _zustand == ZUSTAND_BEREIT and not _teil1_wiederholen)
 	return _teil2_bedingung
+
+
+## Teil 1 ist zu Ende („Los geht’s“ oder „Überspringen“, GDD Regel 8): `teil1_fertig` gilt sofort im Speicher, gesichert
+## wird es mit dem nächsten Platz. Aus dem Zustand Teil 1 geht der Einstieg nach Bereit, ohne Speicher zurück nach „Ohne
+## Speicher“; danach prüft er Teil 2 (Regel 9).
+func teil1_beenden() -> void:
+	if _wiederholt:
+		# Ohne passenden Brennpunkt endet die Wiederholung hier; sonst gilt sie bis zum Ende von Teil 2.
+		_teil1_wiederholen = false
+		if _teil2_bedingung == null or _teil2_bedingung.ersten_passenden_brennpunkt() < 0 or _ist_ohne_speicher():
+			_wiederholung_beenden()
+		else:
+			_teil2_bedingung.wiederholen_setzen(true)
+	elif fortschritt != null:
+		fortschritt.teil1_setzen(true)
+	if _teil1_verlassen():
+		ruhe_erreicht.emit()
+	if _teil2_bedingung != null:
+		_teil2_bedingung.teil1_beendet()
+
+
+## „Einstieg wiederholen“ (Regel 13, AC-13): Teil 1 steht wieder an, danach Teil 2, wenn ein passender Brennpunkt besteht.
+## `teil1_fertig` und `teil2_fertig` ändern sich dabei nicht. Liefert `false`, wenn keine Karte mit einer Welt steht.
+func wiederholen() -> bool:
+	if fortschritt == null or not _teil1_moeglich():
+		return false
+	_wiederholt = true
+	_teil1_wiederholen = true
+	return true
+
+
+## T2-1 erscheint: Der Zustand wird Teil 2. Liefert `false` außerhalb von Bereit.
+func teil2_beginnen() -> bool:
+	if _zustand != ZUSTAND_BEREIT:
+		return false
+	_zustand = ZUSTAND_TEIL2
+	zustand_gewechselt.emit(_zustand)
+	return true
+
+
+## Teil 2 ist zu Ende („Verstanden“ oder „Überspringen“, Regel 11): `teil2_fertig` gilt sofort im Speicher, außer beim
+## Wiederholen.
+func teil2_beenden() -> void:
+	if _wiederholt:
+		_wiederholung_beenden()
+	elif fortschritt != null:
+		fortschritt.teil2_setzen(true)
+	_teil2_verlassen()
+
+
+## Der Brennpunkt ist verschwunden oder eine Unterbrechung hat den Schritt beendet: `teil2_fertig` bleibt, und Regel 9 wird
+## neu geprüft.
+func teil2_abbrechen() -> void:
+	_teil2_verlassen()
+	if _teil2_bedingung != null:
+		_teil2_bedingung.zuruecksetzen()
+		_teil2_bedingung.brennpunktliste_geaendert()
+
+
+## `true`, wenn Teil 1 beginnen soll: `teil1_fertig` ist false und die Karte einer Welt steht, nach der Gründung, nach dem
+## Laden (GDD Edge Case „`teil1_fertig` false lädt“) oder ohne Speicher (Regel 4, Entscheidung des Nutzers 2026-12-22). Ruhe
+## der Oberfläche und ein gezeichnetes Bild prüft der Aufrufer.
+func teil1_steht_an() -> bool:
+	return fortschritt != null and (_teil1_wiederholen or not fortschritt.teil1_fertig()) and _teil1_moeglich()
+
+
+## Schritt 1 erscheint: Der Zustand wird Teil 1; der bisherige kommt mit dem Ende oder dem Abbruch zurück. Liefert `false`
+## und ändert nichts, wenn keine Karte mit einer Welt steht.
+func teil1_beginnen() -> bool:
+	if not _teil1_moeglich():
+		return false
+	if _zustand != ZUSTAND_TEIL1:
+		_teil1_rueck = _zustand
+		_zustand = ZUSTAND_TEIL1
+		zustand_gewechselt.emit(_zustand)
+	return true
+
+
+## Eine Unterbrechung hat den Schritt beendet (Lauf, Uhr-Rückfrage, „woanders geöffnet“; GDD Edge Cases): Beide Werte
+## bleiben, und Teil 1 steht beim nächsten Eintritt in Ruhe wieder an.
+func teil1_abbrechen() -> void:
+	_teil1_verlassen()
+
+
+# Die Karte mit einer Welt steht, und nichts anderes liegt darüber.
+func _teil1_moeglich() -> bool:
+	return _bildschirm == Verteilung.Bildschirm.KARTE and not _welt_gescheitert \
+			and _zustand in [ZUSTAND_TEIL1, ZUSTAND_BEREIT, ZUSTAND_OHNE_SPEICHER]
+
+
+func _teil2_verlassen() -> void:
+	if _zustand == ZUSTAND_TEIL2:
+		_zustand = ZUSTAND_BEREIT
+		zustand_gewechselt.emit(_zustand)
+
+
+func _wiederholung_beenden() -> void:
+	_wiederholt = false
+	if _teil2_bedingung != null:
+		_teil2_bedingung.wiederholen_setzen(false)
+
+
+func _teil1_verlassen() -> bool:
+	if _zustand != ZUSTAND_TEIL1:
+		return false
+	_zustand = _teil1_rueck
+	zustand_gewechselt.emit(_zustand)
+	return true
+
+
+# Ohne Speicher gilt bis zum Neuladen, auch während Teil 1.
+func _ist_ohne_speicher() -> bool:
+	return _zustand == ZUSTAND_OHNE_SPEICHER or (_zustand == ZUSTAND_TEIL1 and _teil1_rueck == ZUSTAND_OHNE_SPEICHER)
 
 
 # Wechselt in die Gründung mit dem Fall; Fall und Rückweg stehen vor den Signalen, damit der Host das Blatt richtig baut.
@@ -359,6 +480,7 @@ func _uebernehmen_pruefen() -> bool:
 	_bildschirm = Verteilung.Bildschirm.KARTE
 	if fortschritt != null and not fortschritt.teil1_fertig():
 		_zustand = ZUSTAND_TEIL1
+		_teil1_rueck = ZUSTAND_BEREIT
 		zustand_gewechselt.emit(_zustand)
 		bildschirm_gewechselt.emit(_bildschirm)
 		teil1_beginnt.emit()

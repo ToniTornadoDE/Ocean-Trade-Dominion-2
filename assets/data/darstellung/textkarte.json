@@ -1,0 +1,91 @@
+{
+ "schritte": {
+  "heimathafen": {
+   "titel": "Heimathafen",
+   "text": "{hafen}, dein Heimathafen. Hier beginnt die Reederei {name}."
+  },
+  "startlinie": {
+   "titel": "Startlinie",
+   "text": "Deine erste Linie: {hafen_a}–{hafen_b}. Die Ringe am Hafen zeigen den Takt."
+  },
+  "startschiff": {
+   "titel": "Küstenfrachter",
+   "text": "Dein Küstenfrachter. Er fährt die Linie hin und zurück, im Takt."
+  },
+  "frachtpunkte": {
+   "titel": "Wartende Fracht",
+   "text": "Hier wartet Fracht. Jeder Punkt steht für {teu_je_punkt} TEU."
+  },
+  "frachtpunkte_leer": {
+   "titel": "Wartende Fracht",
+   "text": "Hier sammelt sich wartende Fracht. Jeder Punkt steht für {teu_je_punkt} TEU."
+  },
+  "leiste": {
+   "titel": "Leiste",
+   "text": "Braucht dich das Netz, zeigt es hier Brennpunkte. Im Kontor: Kasse {kasse} und Spielstand."
+  },
+  "hinweisband": {
+   "titel": "Probe im Browser",
+   "text": "Im Browser bleibt dein Stand womöglich nur einige Tage. Über dieses Band ziehst du in die App um."
+  },
+  "t2_engpass": {
+   "titel": "Brennpunkt",
+   "text": "Dein erster Brennpunkt. Eine Ecke auf der Karte heißt: hier stockt etwas. In {hafen} ist ein Engpass."
+  },
+  "t2_frachtberg": {
+   "titel": "Brennpunkt",
+   "text": "Dein erster Brennpunkt. Hier stockt etwas. In {hafen} türmt sich Fracht für {linie}."
+  },
+  "t2_hinkt": {
+   "titel": "Brennpunkt",
+   "text": "Dein erster Brennpunkt. Hier stockt etwas. {linie} fährt nicht im Takt."
+  },
+  "t2_unterbesetzt": {
+   "titel": "Brennpunkt",
+   "text": "Dein erster Brennpunkt. Hier stockt etwas. {linie} hat zu wenige Schiffe für ihren Takt."
+  },
+  "t2_leer": {
+   "titel": "Brennpunkt",
+   "text": "Dein erster Brennpunkt. Hier stockt etwas. {linie} fährt fast leer."
+  },
+  "t2_prognose": {
+   "titel": "Prognose",
+   "text": "Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe."
+  }
+ },
+ "ueberspringen": "Überspringen",
+ "weiter": "Weiter ›",
+ "schlusswort": "Los geht’s",
+ "verstanden": "Verstanden",
+ "zaehler": "{n} / {anzahl}",
+ "geld_skala": 100,
+ "tausender_trenner": " ",
+ "grund": "#ECE4D4",
+ "schrift": "#0C3440",
+ "druck": "#B3AEA2",
+ "umriss": "#ECE4D4",
+ "zaehler_deckkraft": 0.75,
+ "halbfett": 0.5,
+ "radius": 12,
+ "aussenrand": 16,
+ "innenrand": 16,
+ "abstand_leiste": 8,
+ "titel_h": 20,
+ "titel_luft": 4,
+ "zeile_h": 19.5,
+ "zeilen_max": 6,
+ "text_luft": 12,
+ "knopf_h": 48,
+ "knopf_radius": 24,
+ "groesse_text": 15,
+ "groesse_zaehler": 13,
+ "umriss_strich": 2,
+ "umriss_abstand": 4,
+ "karte_warten_ms": 200,
+ "karte_ein_ms": 150,
+ "karte_aus_ms": 200,
+ "umriss_ein_ms": 150,
+ "umriss_wechsel_ms": 200,
+ "sheet_deckkraft": 0.82,
+ "zeile_radius": 6
+}

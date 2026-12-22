@@ -18,6 +18,7 @@ var _quellen: Teil2Quellen = null
 var _einstieg_bereit: Callable = Callable()
 var _wartet_bis_ms: int = -1
 var _begonnen: bool = false
+var _wiederholt: bool = false
 
 
 ## [param fortschritt]: Eigenabschnitt mit `teil1_fertig` und `teil2_fertig`. [param schliesszeiten]: das vom Host
@@ -90,6 +91,14 @@ func zuruecksetzen() -> void:
 	_begonnen = false
 
 
+## „Einstieg wiederholen“ (Regel 13): Mit [param an] zählen `teil1_fertig` und `teil2_fertig` nicht, und Teil 2 darf in diesem
+## Besuch noch einmal beginnen.
+func wiederholen_setzen(an: bool) -> void:
+	_wiederholt = an
+	if an:
+		zuruecksetzen()
+
+
 ## Index des ersten nicht bearbeiteten Brennpunkts mit annehmbarer Maßnahme in Listenreihenfolge; -1 ohne.
 func ersten_passenden_brennpunkt() -> int:
 	for i: int in _quellen.brennpunkte_anzahl():
@@ -98,9 +107,16 @@ func ersten_passenden_brennpunkt() -> int:
 	return -1
 
 
+## `true`, solange Teil 2 in diesem Besuch noch beginnen kann (Fortschritt oder Wiederholung); reine Vorprüfung.
+func steht_an() -> bool:
+	return not _begonnen and (_wiederholt or (_fortschritt.teil1_fertig() and not _fortschritt.teil2_fertig()))
+
+
 ## `true`, wenn alle Bedingungen aus Regel 9 jetzt gelten (ohne den Merker „begonnen“).
 func bedingung_gilt() -> bool:
-	if _fortschritt == null or not _fortschritt.teil1_fertig() or _fortschritt.teil2_fertig():
+	if _fortschritt == null:
+		return false
+	if not _wiederholt and (not _fortschritt.teil1_fertig() or _fortschritt.teil2_fertig()):
 		return false
 	if not _einstieg_bereit.is_valid() or not (_einstieg_bereit.call() as bool):
 		return false
