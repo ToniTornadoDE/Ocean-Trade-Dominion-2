@@ -101,7 +101,7 @@ None.
 | 020 | [Darstellung: Bewegung reduzieren und Textgröße im Geräte-Speicher](story-020-darstellung-bewegung-und-textgroesse.md) | Integration | In Review | ADR-0009, ADR-0007 |
 | 021 | [Hinweisband und Menü Spielstand](story-021-hinweisband-und-menue-spielstand.md) | Integration | In Review | ADR-0007, ADR-0009 |
 | 022 | [Brennpunkt-Sheet mit echter Karte: Fokus über der Oberkante](story-022-sheet-mit-echter-karte.md) | Integration | Ready | ADR-0007 |
-| 023 | [Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat](story-023-beleg-ruhe-sheet-klein-querformat.md) | UI | In Progress (eingehängt, Belege offen) | ADR-0007, ADR-0009 |
+| 023 | [Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat](story-023-beleg-ruhe-sheet-klein-querformat.md) | UI | In Progress (Belege teilweise: Querformat, klein, Ruhe, Sheet; Kopf, K10, AC-44 offen) | ADR-0007, ADR-0009 |
 | 024 | [Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe](story-024-beleg-bogen-hafenwahl-kaeufe.md) | Visual/Feel | Ready | ADR-0007 |
 | 025 | [Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile](story-025-beleg-brennpunkte-und-prognose.md) | UI | Ready | ADR-0007, ADR-0006 |
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |

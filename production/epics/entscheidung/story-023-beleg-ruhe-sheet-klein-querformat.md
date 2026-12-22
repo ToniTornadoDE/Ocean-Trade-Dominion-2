@@ -108,3 +108,21 @@ Offen:
 - Linienname und Lage als Wortlaut, Schiffsklasse, KI-Name: keine Lesesicht liefert sie.
 - Vorläufige Wortlaute ohne GDD-/UX-Quelle: `eo_inv_weiter`, `eo_inv_kai_titel`, `eo_inv_region_titel`, `eo_inv_schiff_titel`, `eo_inv_preis`, `eo_inv_kai_zahl`; `bm_art_0` „Engpass“, `bm_art_2` „Linie aus dem Takt“ (Artnamen aus Regel 5).
 - Eigene Entscheidungen (Empfehlung übernommen, Auftrag des Koordinators): Karten-Treffer am Ort mehrerer Brennpunkte nimmt den ranghöchsten, Hafen vor Linie; `frei` = unzugeteilte plus ausscheidende Schiffe der Linie; Obergrenze des Schiffszählers = zugeteilt + frei + 1; „hohl“ = Hafen mit `kais_max` Kais; nächste Region = erste nicht erschlossene in Weltdaten-Reihenfolge.
+
+## Stand 2026-12-22 (Belege, dritter Lauf)
+
+Commits: 35453088 (Hafennamen aus `welt_namen.json`, vorläufige Texttabelle bis zur Lokalisierungs-ADR), c23fd352
+(Prognose-Zeile im Linien-Panel), 1328b18d (Brennpunkt-Sheet: Feldnamen, „Maßnahme bestätigen“, Feld- und Knopfhöhen,
+`n_felder`; Belegszene `?szene=eo_oberflaeche&fall=ruhe|brennpunkt|klein`). Belege in
+`production/qa/evidence/story-023-eo-host-web/` (`evidence.md`, `stamp.txt`).
+
+| AC | Stand |
+|---|---|
+| AC-35 | `eo-ruhe-drei-brennpunkte.png`: drei gleich breite Felder der Leiste, „3 Brennpunkte“. Belegszene ohne Kartenbild und ohne Safe Area; Leiste noch im Grundstil, nicht als Pillen. Teilweise. |
+| AC-36 | `eo-brennpunkt.png`: alle Bedienelemente unter `daumen_oben` (Linie eingezeichnet, 540 dp ohne Safe Area; 506 dp mit `safe_u` 34 im Test), Prognose als Wort, kein Zinnober. Sheet-Kopf und Messing-Muster fehlen noch. Teilweise. |
+| AC-39 | `eo-querformat.png` (echter Host, Hinweis über allem) und `eo-klein.png` (320 × 568, keine Überlappung). Erfüllt bis auf K10 (`zeile_h` 80 fehlt). |
+| AC-44 | Schriftgröße gleich (16 dp auf beiden Bildern); zweizeilig nur in geteilter Knopfzeile, dafür fehlt ein Bild. Offen. |
+
+Verdict: bleibt In Progress. Offen: Sheet-Kopf (Titel, Beleg-Zeile), Messing-Muster vor der Stufe, K10, Pillen-Stil
+der Leiste und Knöpfe, AC-44-Bild, vorläufige Feldnamen „Linie {kennung}“ und „Takt ändern statt {alt} h“ (keine
+Lesesicht für Liniennamen und Taktstunden je Stufe).
