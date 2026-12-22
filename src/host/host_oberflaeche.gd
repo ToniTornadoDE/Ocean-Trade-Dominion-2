@@ -87,6 +87,7 @@ var _kredit_werte: KreditSheet.Werte = null
 var _gruende: KreditSheet.Gruende = null
 var _regeln: Dictionary = {}
 var _ek_werte: ErgebniskarteWerte = null
+var _marke_werte: KarteWerte = null
 var _linien_texte: LinienPanel.Texte = null
 var _schiffs_texte: SchiffsPanel.Texte = null
 var _info_texte: InfokarteFremdeLinie.Texte = null
@@ -207,6 +208,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
 	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, _kommandos_zu(kern)), je_bp)
+	oberflaeche.brennpunkt_verweise_setzen(verweise_quelle(register, _befund, _kommandos_zu(kern)), _marke_werte)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
 	var hausfarbe: Callable = hausfarbe_quelle(register)
@@ -324,6 +326,12 @@ func _kommandos_zu(kern: Kern) -> HostKommandoVerweis:
 ## `kais_max` als ganze Zahlen); vor [method einrichten] zu rufen. Ohne Aufruf gelten sie als 0.
 func regeln_setzen(regeln: Dictionary) -> void:
 	_regeln = regeln.duplicate()
+
+
+## Übergibt die Kartenwerte [param werte], aus denen Verweis-Einträge die Engpass-Raute zitieren; vor [method einrichten]
+## zu rufen. Ohne Aufruf fehlt die Raute.
+func marke_werte_setzen(werte: KarteWerte) -> void:
+	_marke_werte = werte
 
 
 ## Übergibt den Lade-Befund [param befund] (für die Brennpunkte-Adapter); vor [method einrichten] zu rufen.
@@ -679,6 +687,7 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		k.art = Investitionen.ART_KAI_KAUFEN
 		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, (p.kais if p != null else 0) + 1, kai_preis)
 		return k
+	q.kai_preis = func() -> String: return _betrag(kai_preis, bogen)
 	q.region_kommando = func(region: int) -> Kommando:
 		var k: Kommando = Kommando.new()
 		k.besitzer = besitzer
@@ -990,6 +999,18 @@ static func _name(welt: WeltLeser, texte: Callable, art: StringName, id: int) ->
 ## [method BrennpunkteLesesicht.kandidaten] mit den Katalog-Sichten der Brennpunkte-Adapter, den Regeln aus
 ## [param befund] und [param kommandos] (wirkungsfreies Prüfen). Ungültig ohne Register, Befund oder Regeln.
 static func kandidaten_quelle(register: LesesichtRegister, befund: Object, kommandos: KommandoPort) -> Callable:
+	return _katalog_quelle(register, befund, kommandos, BrennpunkteLesesicht.kandidaten)
+
+
+## Verweise des Brennpunkt-Sheets auf Investitionen `func(brennpunkt: Brennpunkt) -> Array[StringName]` über
+## [method BrennpunkteLesesicht.verweise]. Ungültig ohne Register, Befund oder Regeln.
+static func verweise_quelle(register: LesesichtRegister, befund: Object, kommandos: KommandoPort) -> Callable:
+	return _katalog_quelle(register, befund, kommandos, BrennpunkteLesesicht.verweise)
+
+
+# Bindet [param lesen] (`func(brennpunkt, sichten, regeln, kommandos) -> Array`) an Sichten, Regeln und Kommandoport.
+static func _katalog_quelle(register: LesesichtRegister, befund: Object, kommandos: KommandoPort,
+		lesen: Callable) -> Callable:
 	if register == null or not (befund is LadeBefund) or kommandos == null:
 		return Callable()
 	var lb: LadeBefund = befund as LadeBefund
@@ -998,5 +1019,5 @@ static func kandidaten_quelle(register: LesesichtRegister, befund: Object, komma
 		return Callable()
 	var regeln: BrennpunkteRegeln = lb.brennpunkte_regeln
 	var sichten: BrennpunktKatalogSichten = a.sichten
-	return func(brennpunkt: Brennpunkt) -> Array[Kommando]:
-		return BrennpunkteLesesicht.kandidaten(brennpunkt, sichten, regeln, kommandos)
+	return func(brennpunkt: Brennpunkt) -> Array:
+		return lesen.call(brennpunkt, sichten, regeln, kommandos)

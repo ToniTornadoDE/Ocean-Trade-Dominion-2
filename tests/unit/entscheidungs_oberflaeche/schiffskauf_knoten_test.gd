@@ -14,6 +14,8 @@ const ZEILE_H: float = 60.0
 const ZU_TEUER: String = "Die Kasse reicht dafür nicht."
 const TEXTE: Dictionary = {
 	&"eo_inv_schiff_preis": "Schiffe · {preis}", &"eo_inv_fehlen": " · fehlen {n}",
+	&"eo_inv_verweis_kai": "Kai in {hafen}", &"eo_inv_verweis_linie": "Direkte Linie planen",
+	&"eo_inv_verweis_preis": "Verweis · {preis}",
 	&"eo_nsk_titel": "Neuer {klasse}", &"eo_nsk_ort": "Frei in {hafen}", &"eo_nsk_linie": "{n} Schiffe",
 	&"eo_nsk_linie_eins": "1 Schiff", &"eo_nsk_bedarf": " · Bedarf {n}",
 	&"eo_nsk_feld": "{linie} · {aktuell}{pfeil}{ziel} Schiffe", &"eo_nsk_feld_eins": "{linie} · {aktuell}{pfeil}1 Schiff",
@@ -77,6 +79,8 @@ func _quellen() -> InvestierenBlatt.Quellen:
 	var q: InvestierenBlatt.Quellen = InvestierenBlatt.Quellen.new()
 	q.vorpruefen = func(_k: Kommando) -> StringName: return InvestierenBlatt.VORPRUEFUNG_OK
 	q.kai_kommando = func(h: int) -> Kommando: return _kommando(Investitionen.ART_KAI_KAUFEN, {Investitionen.NUTZ_HAFEN: h})
+	q.kai_preis = func() -> String: return "30"
+	q.linie_preis = func() -> String: return "20"
 	q.schiffe = func() -> Array[Dictionary]:
 		return [{"klasse": KUESTE, "name": "Küste", "preis": "72", "fehlt": ""},
 				{"klasse": HOCHSEE, "name": "Hochsee", "preis": "240", "fehlt": _fehlt}] as Array[Dictionary]
@@ -281,3 +285,74 @@ func test_nach_schiffskauf_ohne_linie_fuehrt_zu_linie_anlegen() -> void:
 	assert_object(_stapel.oben()).is_same(_blatt.sheet())
 	assert_int(_stapel.tiefe()).is_equal(2)
 	assert_str(String(_blatt.hafenwahl().form())).is_equal(String(Hafenwahl.FORM_WAEHLEN))
+
+
+# --- Verweise der Brennpunkte (GDD Regel 8, Formel `bedien_h`; UX „Mit Verweisen“) -----------------------------------
+
+func _aus_brennpunkt(arten: Array[StringName], hafen: int = DAKAR) -> EoInvestierenBlattKnoten:
+	_stapel.schliessen()
+	_stapel.oeffnen(Sheet.new(Oberflaeche.BRENNPUNKT))
+	_blatt.verweise_oeffnen(arten, hafen)
+	return _knoten()
+
+
+func test_verweis_kai_bauen_oeffnet_den_streifen_des_hafens() -> void:
+	_aus_brennpunkt([BrennpunktKatalog.VERWEIS_KAI_BAUEN])
+	assert_int(_stapel.tiefe()).is_equal(2)
+	assert_str(String(_blatt.streifen().kommando.art)).is_equal(String(Investitionen.ART_KAI_KAUFEN))
+	assert_int(_blatt.streifen().kommando.nutzdaten[Investitionen.NUTZ_HAFEN]).is_equal(DAKAR)
+
+
+func test_mehrere_verweise_stehen_mit_preis_ueber_der_liste() -> void:
+	var k: EoInvestierenBlattKnoten = _aus_brennpunkt(
+			[BrennpunktKatalog.VERWEIS_DIREKTE_LINIE, BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE])
+	var linie: EoZweiZeilenEintrag = k.verweis_eintrag(BrennpunktKatalog.VERWEIS_DIREKTE_LINIE)
+	var klasse: EoZweiZeilenEintrag = k.verweis_eintrag(BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE)
+	assert_object(_blatt.streifen()).is_null()
+	assert_str(linie.titel_text() + "|" + linie.unterzeile_text()).is_equal("Direkte Linie planen|Verweis · 20")
+	assert_str(klasse.titel_text() + "|" + klasse.unterzeile_text()).is_equal("Hochsee|Verweis · 240 · fehlen 120")
+	assert_int(linie.get_index()).is_equal(0)
+	assert_int(klasse.get_index()).is_less(k.schiff_eintrag(KUESTE).get_index())
+
+
+func test_verweis_groessere_klasse_oeffnet_den_streifen_der_groessten_klasse_im_hafen() -> void:
+	var k: EoInvestierenBlattKnoten = _aus_brennpunkt(
+			[BrennpunktKatalog.VERWEIS_DIREKTE_LINIE, BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE])
+	k.verweis_eintrag(BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE).pressed.emit()
+	assert_dict(_blatt.streifen().kommando.nutzdaten).is_equal(InvestitionenKauf.schiff_nutzdaten(DAKAR, HOCHSEE))
+
+
+func test_verweis_direkte_linie_beginnt_linie_anlegen_mit_dem_hafen() -> void:
+	var k: EoInvestierenBlattKnoten = _aus_brennpunkt(
+			[BrennpunktKatalog.VERWEIS_DIREKTE_LINIE, BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE])
+	k.verweis_eintrag(BrennpunktKatalog.VERWEIS_DIREKTE_LINIE).pressed.emit()
+	assert_array(Array(_blatt.hafenwahl().folge())).is_equal([DAKAR])
+	assert_str(String(_blatt.hafenwahl().form())).is_equal(String(Hafenwahl.FORM_WAEHLEN))
+
+
+func test_verweis_schiff_kaufen_mit_hafen_laesst_die_hafenwahl_aus_bis_aendern() -> void:
+	var k: EoInvestierenBlattKnoten = _aus_brennpunkt([BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN])
+	assert_object(_blatt.streifen()).is_null()
+	k.schiff_eintrag(KUESTE).pressed.emit()
+	assert_dict(_blatt.streifen().kommando.nutzdaten).is_equal(InvestitionenKauf.schiff_nutzdaten(DAKAR, KUESTE))
+	_blatt.hafen_aendern()
+	assert_bool(_blatt.nimmt_treffer()).is_true()
+
+
+func test_verweis_schiff_kaufen_ohne_hafen_fragt_nach_dem_hafen() -> void:
+	var k: EoInvestierenBlattKnoten = _aus_brennpunkt([BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN], 0)
+	k.schiff_eintrag(KUESTE).pressed.emit()
+	assert_object(_blatt.streifen()).is_null()
+	assert_bool(_blatt.nimmt_treffer()).is_true()
+
+
+func test_blatt_aus_dem_kontor_vergisst_verweise_und_hafen() -> void:
+	_aus_brennpunkt([BrennpunktKatalog.VERWEIS_KAI_BAUEN, BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN])
+	assert_int(_blatt.verweise().size()).is_equal(1)
+	_stapel.schliessen()
+	_stapel.oeffnen(Sheet.new(&"kontor"))
+	_blatt.oeffnen()
+	var k: EoInvestierenBlattKnoten = _knoten()
+	assert_array(_blatt.verweise()).is_empty()
+	k.schiff_eintrag(KUESTE).pressed.emit()
+	assert_bool(_blatt.nimmt_treffer()).is_true()

@@ -28,6 +28,9 @@ const T_PREIS_FEST: StringName = &"eo_inv_preis_fest"
 
 const T_SCHIFF_PREIS: StringName = &"eo_inv_schiff_preis"
 const T_FEHLEN: StringName = &"eo_inv_fehlen"
+const T_VERWEIS_KAI: StringName = &"eo_inv_verweis_kai"
+const T_VERWEIS_LINIE: StringName = &"eo_inv_verweis_linie"
+const T_VERWEIS_PREIS: StringName = &"eo_inv_verweis_preis"
 
 ## Der Knoten hat seine Ansicht neu aufgebaut; die Wurzel gibt dem scrollenden Teil dann wieder seine Höhe.
 signal gezeichnet
@@ -41,6 +44,9 @@ var _knoepfe: Dictionary[StringName, Button] = {}
 var _stufen: Array[Button] = []
 ## Einträge der Liste je Schiffsklasse.
 var _schiffe: Dictionary[int, EoZweiZeilenEintrag] = {}
+## Verweis-Einträge über der Liste je Kennung.
+var _verweise: Dictionary[StringName, EoZweiZeilenEintrag] = {}
+var _marke: KarteWerte
 var _hafen_eintrag: Button = null
 var _werte: ErgebniskarteWerte
 # Streifen, dessen Änderungen der Knoten hört, und die Zeile für den Grund einer Ablehnung.
@@ -50,10 +56,12 @@ var _grund_zeile: Label = null
 
 ## [param zeit_ms] `func() -> int` für [method Bestaetigungsstreifen.ausfuehren]; [param texte] löst Schlüssel auf.
 ## [param masse] gibt Listeneinträgen `eintrag_h` und Knöpfen der Knopfzeile `knopf_h` als Mindesthöhe; ohne Maße
-## (`null`) bleibt die Höhe beim Inhalt. [param werte] gibt Unterzeilen Größe und Farbe (optional).
+## (`null`) bleibt die Höhe beim Inhalt. [param werte] gibt Unterzeilen Größe und Farbe (optional), [param marke] den
+## Verweis-Einträgen die zitierte Engpass-Raute (optional).
 func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable, masse: OberflaecheMasse = null,
-		werte: ErgebniskarteWerte = null) -> void:
+		werte: ErgebniskarteWerte = null, marke: KarteWerte = null) -> void:
 	_werte = werte
+	_marke = marke
 	_blatt = blatt
 	_masse = masse
 	_zeit_ms = zeit_ms
@@ -77,6 +85,7 @@ func _neu_zeichnen() -> void:
 	_knoepfe.clear()
 	_stufen.clear()
 	_schiffe.clear()
+	_verweise.clear()
 	_hafen_eintrag = null
 	_grund_zeile = null
 	var st: Bestaetigungsstreifen = _blatt.streifen()
@@ -120,6 +129,12 @@ func _neu_zeichnen() -> void:
 	# Reihenfolge Schiffe, Linien, Kais, Regionen (Investitionen und Netzstile, UI-1); was nicht passt, scrollt.
 	var rolle := RollBereich.new()
 	add_child(rolle)
+	for v: Dictionary in _blatt.verweise():
+		var b := EoZweiZeilenEintrag.new(_eintrag_h(), _werte)
+		b.marke_setzen(_marke)
+		b.pressed.connect(_blatt.verweis_tippen.bind(v["art"]))
+		rolle.inhalt().add_child(b)
+		_verweise[v["art"]] = b
 	for s: Dictionary in _blatt.schiffe():
 		var b := EoZweiZeilenEintrag.new(_eintrag_h(), _werte)
 		b.pressed.connect(_blatt.schiff_tippen.bind(int(s["klasse"])))
@@ -142,16 +157,31 @@ func aktualisieren(_snapshot: Snapshot) -> void:
 
 # Name, Preis und „fehlen N“ der stehenden Schiffseinträge (IV5).
 func _schiffe_abgleichen() -> void:
-	if _schiffe.is_empty():
+	if _schiffe.is_empty() and _verweise.is_empty():
 		return
+	for v: Dictionary in _blatt.verweise():
+		if _verweise.has(v["art"]):
+			_eintrag_setzen(_verweise[v["art"]], _verweis_name(v), T_VERWEIS_PREIS, v)
 	for s: Dictionary in _blatt.schiffe():
 		var b: EoZweiZeilenEintrag = _schiffe.get(int(s["klasse"]))
 		if b == null:
 			continue
-		var fehlt: String = String(s["fehlt"])
-		var unter: String = _text(T_SCHIFF_PREIS).format({"preis": s["preis"]})
-		b.setzen(String(s["name"]), unter if fehlt.is_empty() else unter + _text(T_FEHLEN).format({"n": fehlt}),
-				not fehlt.is_empty())
+		_eintrag_setzen(b, String(s["name"]), T_SCHIFF_PREIS, s)
+
+
+func _eintrag_setzen(b: EoZweiZeilenEintrag, titel: String, preis_schluessel: StringName, e: Dictionary) -> void:
+	var fehlt: String = String(e["fehlt"])
+	var unter: String = _text(preis_schluessel).format({"preis": e["preis"]})
+	b.setzen(titel, unter if fehlt.is_empty() else unter + _text(T_FEHLEN).format({"n": fehlt}), not fehlt.is_empty())
+
+
+func _verweis_name(v: Dictionary) -> String:
+	match v["art"]:
+		BrennpunktKatalog.VERWEIS_KAI_BAUEN:
+			return _text(T_VERWEIS_KAI).format({"hafen": _blatt.hafen_name(_blatt.verweis_hafen())})
+		BrennpunktKatalog.VERWEIS_DIREKTE_LINIE:
+			return _text(T_VERWEIS_LINIE)
+	return String(v["name"])
 
 
 # Hört auf [param st] statt auf den bisherigen Streifen.
@@ -250,6 +280,11 @@ func stufen_knopf(index: int) -> Button:
 ## Listeneintrag der Schiffsklasse [param klasse]; `null`, wenn die Liste nicht steht.
 func schiff_eintrag(klasse: int) -> EoZweiZeilenEintrag:
 	return _schiffe.get(klasse)
+
+
+## Verweis-Eintrag [param art] über der Liste; `null`, wenn er nicht steht.
+func verweis_eintrag(art: StringName) -> EoZweiZeilenEintrag:
+	return _verweise.get(art)
 
 
 ## Eintrag „Hafen: … · ändern ›“ über dem Streifen; `null` ohne.

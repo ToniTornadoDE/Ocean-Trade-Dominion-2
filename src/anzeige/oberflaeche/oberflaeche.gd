@@ -224,6 +224,8 @@ var _massnahmen_je_bp: int = 0
 var _bp_sheet: BrennpunktSheet = null
 # Investieren-Zweig (Story 023 Teil E, EO Story 011): das Blatt mit seiner Hafenwahl, sobald der Host Quellen setzt.
 var _investieren: InvestierenBlatt = null
+var _verweise_quelle: Callable = Callable()
+var _verweis_marke: KarteWerte = null
 # Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets; Abstand der Ortszeit zu UTC in Minuten.
 var _spielstand: EoSpielstandSheets = null
 var _spielstand_sicht: SpielstandLesesicht = null
@@ -1333,7 +1335,7 @@ func _inhalt_abgleichen() -> void:
 		INVESTIEREN:
 			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
 			if _investieren != null and is_same(oben, _investieren.sheet()):
-				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse, _ek_werte)
+				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse, _ek_werte, _verweis_marke)
 				_sheet.add_child(ik)
 				_inhalt_knoten = ik
 				ik.gezeichnet.connect(_platz_setzen)
@@ -1613,6 +1615,14 @@ func brennpunkt_quellen_setzen(kandidaten: Callable, massnahmen_je_brennpunkt: i
 	_massnahmen_je_bp = massnahmen_je_brennpunkt
 
 
+## Übergibt die Verweise des Brennpunkt-Sheets auf Investitionen: [param quelle] ist
+## `func(brennpunkt: Brennpunkt) -> Array[StringName]` ([method BrennpunkteLesesicht.verweise]), [param marke] gibt den
+## Verweis-Einträgen des Investieren-Blatts die Engpass-Raute der Karte. Ohne Quelle steht kein Verweis-Knopf.
+func brennpunkt_verweise_setzen(quelle: Callable, marke: KarteWerte) -> void:
+	_verweise_quelle = quelle
+	_verweis_marke = marke
+
+
 ## Die Logik des offenen Brennpunkt-Sheets; `null`, wenn es nicht oben liegt.
 func brennpunkt_sheet() -> BrennpunktSheet:
 	return _bp_sheet
@@ -1663,6 +1673,11 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
 	if _masse != null:
 		k.masse_setzen(_masse.knopf_h, _zeile_werte.zeile_h, _zeile_werte.zeile_h)
+	if _investieren != null and _verweise_quelle.is_valid():
+		var arten: Array[StringName] = []
+		arten.assign(_verweise_quelle.call(bp))
+		k.verweise_setzen(arten, _masse.luecke if _masse != null else 0.0)
+		k.verweise_getippt.connect(_investieren.verweise_oeffnen)
 	k.hafen_ansehen.connect(func(hafen: int) -> void: ebene_aufsetzen(Sheet.new(HAFEN, PackedInt64Array([hafen]))))
 	k.heimathafen_quelle_setzen(_heimathafen_aus)
 	if _karte != null:

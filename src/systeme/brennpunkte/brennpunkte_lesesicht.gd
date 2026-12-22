@@ -34,6 +34,19 @@ static func kandidaten(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten
 	return ergebnis
 
 
+## Kennungen der Verweise auf Investitionen am geöffneten Brennpunkt (GDD Regel 9): die Verweise seiner Art, auch ohne
+## gültigen Eintrag, und der Schiffskauf, wenn ein Eintrag nur an `zu_wenig_schiffe` scheitert. Jede Kennung höchstens
+## einmal, in der Reihenfolge der Tabelle. Prüft wirkungsfrei und sendet nie.
+static func verweise(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten, regeln: BrennpunkteRegeln,
+		kommandos: KommandoPort) -> Array[StringName]:
+	var ergebnis: Array[StringName] = BrennpunktKatalog.verweise_je_art(brennpunkt, sichten)
+	for e: KatalogEintrag in BrennpunktKatalog.geprueft(brennpunkt, sichten, regeln, kommandos):
+		for kennung: StringName in e.verweise:
+			if not ergebnis.has(kennung):
+				ergebnis.append(kennung)
+	return ergebnis
+
+
 ## Neuprüfung vor dem Bestätigen (Story 013; GDD Regel 12, AC-25): reicht den Grund des besitzenden Systems
 ## unverändert durch, zum Beispiel `soll_unveraendert`, `takt_unveraendert` oder `wahl_unveraendert`; `&""`
 ## heißt angenommen. Brennpunkte fügt keinen eigenen Grund hinzu und sendet nicht. Die nächste Lesung

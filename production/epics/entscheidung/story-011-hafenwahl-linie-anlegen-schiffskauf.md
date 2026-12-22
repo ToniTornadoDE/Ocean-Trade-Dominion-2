@@ -112,3 +112,10 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 - Tests: `tests/integration/host/host_oberflaeche_schiffskauf_test.gd` (Kontor bis Schiff auf der Linie), `tests/unit/entscheidungs_oberflaeche/schiffskauf_knoten_test.gd`; im Web-Bau der Tipplauf-Teil `kauf`. Bild: `production/qa/evidence/eo-schiffskauf-ablauf-2026-12-22.png`.
 - Annahmen: „Nähe“ der Linien ist die kürzeste Entfernung vom Hafen des Schiffs zu einem Hafen der Linie. Wortlaute „Neuer {klasse}“ und „Frei auf Reede in {hafen} · kostet Betrieb“, weil IV-OQ-2 keinen festlegt.
 - Offen: Kopf des Blatts mit Kasse und Netzstil, Preise an „Neue Linie“, „Kai kaufen“ und „Nächste Region“, V-Kerbe am gesetzten Feld, `zeile_h` 80 auf schmalen Bildern (K10).
+
+## Nachtrag 2026-12-22 (Verweise im Brennpunkt-Sheet)
+- Nachgezogen: Verweis-Knopf links in der Knopfzeile („Kai bauen ›“, „Schiff kaufen ›“, bei mehreren „Investieren ›“), Verweis-Einträge mit zitierter Raute über der Liste, „Direkte Linie planen“ mit dem Hafen des Brennpunkts als Hafen 1, „Größere Klasse“ als Hochseefrachter; „Hier hilft gerade keine Maßnahme.“ ohne annehmbaren Eintrag (17 Regel 8, Formel `bedien_h`, Edge Cases).
+- Tests: `brennpunkte_kandidaten_test.gd`, `schiffskauf_knoten_test.gd`, `brennpunkt_sheet_eingehaengt_test.gd`. Bild aus dem Web-Bau mit eingesetzten Brennpunkten: `production/qa/evidence/eo-brennpunkt-verweise-2026-12-22.png`.
+- Ungeklärt, vorläufig gelöst: Die Specs nennen für „Schiff kaufen ›“ keine Schiffsklasse. Der Verweis öffnet darum die Liste statt des Streifens; der Hafen des Brennpunkts gilt als bekannt, nach der Wahl der Klasse steht gleich der Streifen. Steht „Schiff kaufen“ neben anderen Verweisen, hat es keinen eigenen Eintrag.
+- Ungeklärt, vorläufig gelöst: Eine Linie aus dem Takt hat keinen Hafen; dort fragt die Hafenwahl.
+- Offen: Umriss-Form des Verweis-Knopfs (`brennpunkt.md`), „‹ Zurück“ auf Ebene 2 (Story 031), gesperrte Maßnahmen als Feld mit „Kein freies Schiff“ (K6).

@@ -63,6 +63,8 @@ class Quellen:
 	var vorpruefen: Callable
 	## `func(hafen: int) -> Kommando`: `kai_kaufen` (+1 Kai) für den Hafen.
 	var kai_kommando: Callable
+	## `func() -> String`: Preis eines Kais als Anzeigetext.
+	var kai_preis: Callable
 	## `func(region: int) -> Kommando`: `region_erschliessen`.
 	var region_kommando: Callable
 	## `func(region: int) -> PackedInt64Array`: Häfen der Region.
@@ -113,6 +115,11 @@ var _stufe: int = KEINE_STUFE
 var _zu_haefen: bool = false
 # Schiffsklasse, der die Hafenwahl „ein Hafen“ gilt.
 var _klasse: int = KEINE_KLASSE
+# Verweise des Brennpunkts, aus dem das Blatt kam (Kennungen des Katalogs), sein Hafen und der bekannte Hafen für den
+# Schiffskauf (0 = Hafenwahl).
+var _verweise: Array[StringName] = []
+var _verweis_hafen: int = 0
+var _schiff_hafen: int = 0
 # „Nach dem Schiffskauf“: der Kauf, die gewählte Linie mit ihrer Schiffszahl, die Zeit der Wahl und ob schon gesetzt ist.
 var _kauf: Kommando = null
 var _linie: int = KEINE_LINIE
@@ -183,8 +190,16 @@ func schiffe() -> Array[Dictionary]:
 
 
 ## Listeneintrag der Schiffsklasse [param klasse]: Hafenwahl „ein Hafen“ mit allen erschlossenen Häfen (IV-5), auch wenn
-## die Kasse den Preis nicht deckt (IV-2; der Streifen sperrt dann „Kaufen“). Liefert false ohne Daten.
+## die Kasse den Preis nicht deckt (IV-2; der Streifen sperrt dann „Kaufen“). Kam das Blatt mit dem Verweis „Schiff
+## kaufen“ von einem Brennpunkt mit Hafen, ist der Hafen bekannt und der Streifen öffnet direkt (Regel 19). Liefert false
+## ohne Daten.
 func schiff_tippen(klasse: int) -> bool:
+	if _schiff_hafen != 0:
+		return _kauf_oeffnen(_quellen.schiff_kommando.call(_schiff_hafen, klasse))
+	return _schiff_hafen_waehlen(klasse)
+
+
+func _schiff_hafen_waehlen(klasse: int) -> bool:
 	var e: Dictionary = eintraege()
 	if e.is_empty():
 		return false
@@ -198,7 +213,7 @@ func hafen_aendern() -> void:
 	var st: Bestaetigungsstreifen = _streifen
 	if st == null or st.kommando == null or st.kommando.art != InvestitionenKauf.ART_SCHIFF_KAUFEN or not st.abbrechen():
 		return
-	schiff_tippen(int(st.kommando.nutzdaten[InvestitionenKauf.NUTZ_KLASSE]))
+	_schiff_hafen_waehlen(int(st.kommando.nutzdaten[InvestitionenKauf.NUTZ_KLASSE]))
 
 
 ## Listeneintrag „Nächste Region“ mit der Region aus [method eintraege]. Liefert false, wenn keine Region mehr offen
@@ -215,9 +230,77 @@ func satz() -> String:
 	return _satz
 
 
-## Öffnet das Blatt als Ebene 2 (aus Kontor oder Verweis).
+## Öffnet das Blatt als Ebene 2 (aus Kontor oder Verweis), ohne Verweise.
 func oeffnen() -> void:
+	_verweise = []
+	_verweis_hafen = 0
+	_schiff_hafen = 0
 	_wurzel.ebene_aufsetzen.call(_sheet)
+
+
+## Verweis-Knopf des Brennpunkt-Sheets (Regel 8, Formel `bedien_h`) mit den Kennungen [param arten]
+## ([BrennpunktKatalog], `VERWEIS_*`) und dem Hafen [param hafen] des Brennpunkts (0 ohne Hafen): Ein Verweis führt
+## direkt zu seinem Kauf, mehrere zeigen die Liste mit den Verweisen oben. „Schiff kaufen“ allein zeigt die Liste, weil
+## der Verweis keine Schiffsklasse nennt; der Hafen des Brennpunkts gilt dann als bekannt.
+func verweise_oeffnen(arten: Array[StringName], hafen: int) -> void:
+	oeffnen()
+	_verweis_hafen = hafen
+	if arten.has(BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN):
+		_schiff_hafen = hafen
+	if arten.size() == 1 and arten[0] != BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN:
+		verweis_tippen(arten[0])
+		return
+	_verweise = arten.duplicate()
+	geaendert.emit()
+
+
+## Verweis-Einträge über der Liste (UX `investieren.md`, „Mit Verweisen“), je `art` (Kennung), `name` (leer, wenn ihn der
+## Zeichenknoten aus den Texten bildet), `preis` und `fehlt` (Anzeigetexte). „Schiff kaufen“ hat keinen eigenen Eintrag:
+## Die Schiffsklassen stehen gleich darunter.
+func verweise() -> Array[Dictionary]:
+	var aus: Array[Dictionary] = []
+	for art: StringName in _verweise:
+		match art:
+			BrennpunktKatalog.VERWEIS_KAI_BAUEN:
+				aus.append({"art": art, "name": "", "fehlt": "",
+						"preis": String(_quellen.kai_preis.call()) if _quellen.kai_preis.is_valid() else ""})
+			BrennpunktKatalog.VERWEIS_DIREKTE_LINIE:
+				aus.append({"art": art, "name": "", "preis": linie_preis(), "fehlt": ""})
+			BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE:
+				var s: Dictionary = _groesste_klasse()
+				if not s.is_empty():
+					aus.append({"art": art, "name": s["name"], "preis": s["preis"], "fehlt": s["fehlt"]})
+	return aus
+
+
+## Hafen des Brennpunkts, aus dem das Blatt kam; 0 ohne.
+func verweis_hafen() -> int:
+	return _verweis_hafen
+
+
+## Tipp auf den Verweis [param art]: „Kai bauen“ und „Größere Klasse“ öffnen den Streifen für den Hafen des Brennpunkts,
+## „Direkte Linie planen“ öffnet Linie anlegen mit ihm als erstem Hafen. Liefert false, wenn der Schritt nicht steht.
+func verweis_tippen(art: StringName) -> bool:
+	match art:
+		BrennpunktKatalog.VERWEIS_KAI_BAUEN:
+			return _kauf_oeffnen(_quellen.kai_kommando.call(_verweis_hafen))
+		BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE:
+			var s: Dictionary = _groesste_klasse()
+			return not s.is_empty() and _kauf_oeffnen(_quellen.schiff_kommando.call(_verweis_hafen, int(s["klasse"])))
+		BrennpunktKatalog.VERWEIS_DIREKTE_LINIE:
+			var e: Dictionary = eintraege()
+			if e.is_empty():
+				return false
+			linie_anlegen(e["waehlbar"], e["nicht_erschlossen"], PackedInt64Array([_verweis_hafen]), e["haefen_min"],
+					e["haefen_max"])
+			return true
+	return false
+
+
+# „Größere Klasse“ ist der Hochseefrachter (Regel 8), die letzte der nach Größe geordneten Schiffsklassen; leer ohne.
+func _groesste_klasse() -> Dictionary:
+	var alle: Array[Dictionary] = schiffe()
+	return {} if alle.is_empty() else alle.back()
 
 
 ## „Neue Linie“: Linie anlegen mit der Hafenwahl „Wählen“ (Regel 19). [param start] ist die Startfolge.

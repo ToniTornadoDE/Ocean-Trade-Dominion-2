@@ -12,11 +12,22 @@ extends VBoxContainer
 const S_HAFEN_ANSEHEN: StringName = &"eo_hafen_ansehen"
 ## Schlüssel der Standardbeschriftung des Primärknopfs („Maßnahme bestätigen“).
 const S_BESTAETIGEN: StringName = &"bm_bestaetigen"
+## Schlüssel des Satzes ohne annehmbare Maßnahme (UX `brennpunkt.md`, Zustand 10).
+const S_KEINE_MASSNAHME: StringName = &"bm_keine_massnahme"
+## Beschriftung des Verweis-Knopfs: ein Verweis mit seinem Text, sonst „Investieren ›“ (GDD Formel `bedien_h`).
+const S_VERWEIS: Dictionary[StringName, StringName] = {
+	BrennpunktKatalog.VERWEIS_KAI_BAUEN: &"eo_vw_kai_bauen",
+	BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN: &"eo_vw_schiff_kaufen",
+}
+const S_INVESTIEREN: StringName = &"eo_vw_investieren"
 ## Abstand der Hervorhebung zur Prognose-Zeile in dp (`design/ux/einstieg.md`, EI-UX-AC-9).
 const UMRISS_ABSTAND: float = 4.0
 
 ## „Hafen ansehen“ wurde getippt; [param hafen] ist die Kennung des Hafens des Brennpunkts.
 signal hafen_ansehen(hafen: int)
+## Der Verweis-Knopf wurde getippt; [param arten] sind die Kennungen seiner Verweise, [param hafen] der Hafen des
+## Brennpunkts (0 ohne).
+signal verweise_getippt(arten: Array[StringName], hafen: int)
 ## Die gewählte, noch nicht bestätigte Prognose hat sich geändert ([method BrennpunktSheet.prognose_wahl]); die Wurzel
 ## reicht sie an [method Karte.prognose_wahl]. Feuert nur bei Änderung des Tripels, nicht je Bild.
 signal prognose_wahl_geaendert(art: StringName, kennung: int, stufe_idx: int)
@@ -29,6 +40,7 @@ var _hinweis: Label
 var _hafen: Button = null
 var _felder: Array[Button] = []
 var _knopf: Button
+var _verweis: Button = null
 var _snapshot: Snapshot = null
 var _heimathafen: Callable = Callable()
 var _gemeldete_wahl: Array = [Karte.WAHL_KEINE, -1, 0]
@@ -44,6 +56,7 @@ func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte:
 	_texte = texte
 	_hinweis = Label.new()
 	_hinweis.name = "Hinweis"
+	_hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hinweis)
 	var bp: Brennpunkt = sheet.brennpunkt()
 	if bp != null and bp.hafen != 0:
@@ -58,6 +71,7 @@ func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte:
 		f.name = "Feld%d" % i
 		# Der gedrückte Stand zeigt die Wahl; ohne `toggle_mode` verwirft der Button ihn.
 		f.toggle_mode = true
+		f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		f.pressed.connect(_feld_getippt.bind(i))
 		add_child(f)
 		_felder.append(f)
@@ -70,6 +84,31 @@ func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte:
 	sheet.geaendert.connect(zeichnen)
 
 
+## Stellt links in die Knopfzeile den Verweis-Knopf für [param arten] ([BrennpunktKatalog], `VERWEIS_*`), halb so breit
+## wie die Zeile; [param luecke] ist der Abstand zum Primärknopf in dp. Ohne Verweise bleibt der Primärknopf allein.
+func verweise_setzen(arten: Array[StringName], luecke: float) -> void:
+	if arten.is_empty() or _verweis != null:
+		return
+	var reihe := HBoxContainer.new()
+	reihe.name = "Knopfzeile"
+	reihe.add_theme_constant_override(&"separation", int(luecke))
+	_verweis = Button.new()
+	_verweis.name = "Verweis"
+	_verweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_verweis.custom_minimum_size.y = _knopf.custom_minimum_size.y
+	var schluessel: StringName = S_VERWEIS.get(arten[0], S_INVESTIEREN) if arten.size() == 1 else S_INVESTIEREN
+	_verweis.text = String(_texte.call(schluessel)) if _texte.is_valid() else String(schluessel)
+	var bp: Brennpunkt = _sheet.brennpunkt()
+	var hafen: int = bp.hafen if bp != null else 0
+	_verweis.pressed.connect(func() -> void: verweise_getippt.emit(arten, hafen))
+	remove_child(_knopf)
+	add_child(reihe)
+	for b: Button in [_verweis, _knopf]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		reihe.add_child(b)
+	zeichnen()
+
+
 ## Setzt die Maße (GDD Formel `bedien_h`, `liste_min`): Felder [param zeile_h] hoch, „Hafen ansehen“ als Listeneintrag
 ## [param liste_h] hoch, der Primärknopf [param knopf_h] hoch; der Inhalt steht unten im Sheet (Knopfzeile zuletzt).
 func masse_setzen(knopf_h: float, zeile_h: float, liste_h: float) -> void:
@@ -79,6 +118,8 @@ func masse_setzen(knopf_h: float, zeile_h: float, liste_h: float) -> void:
 	if _hafen != null:
 		_hafen.custom_minimum_size.y = liste_h
 	_knopf.custom_minimum_size.y = knopf_h
+	if _verweis != null:
+		_verweis.custom_minimum_size.y = knopf_h
 
 
 # Beschriftung des Primärknopfs: der Ersatztext des Kommandowegs (etwa „Netz holt auf“), sonst „Maßnahme bestätigen“;
@@ -109,7 +150,11 @@ func zeichnen() -> void:
 	if _prognose.is_valid() and _snapshot != null:
 		sicht = _prognose.call(_snapshot) as PrognoseLesesicht
 	_hinweis.text = _sheet.hinweis_text()
-	_hinweis.visible = _sheet.geloest()
+	if not _sheet.geloest() and _felder.is_empty():
+		_hinweis.text = String(_texte.call(S_KEINE_MASSNAHME)) if _texte.is_valid() else String(S_KEINE_MASSNAHME)
+	_hinweis.visible = _sheet.geloest() or _felder.is_empty()
+	if _verweis != null:
+		_verweis.disabled = _sheet.verweise_gesperrt()
 	if _hafen != null:
 		_hafen.disabled = _sheet.verweise_gesperrt()
 	for i: int in _felder.size():

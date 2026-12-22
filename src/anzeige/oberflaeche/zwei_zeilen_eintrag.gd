@@ -13,6 +13,8 @@ var _spalte: VBoxContainer
 var _name: Label
 var _unter: Label
 var _min_h: float
+# Zitierte Engpass-Raute links neben dem Namen; `null` ohne.
+var _marke: KarteWerte = null
 
 
 ## [param min_h] ist die Mindesthöhe in dp. [param werte] gibt der Unterzeile Größe und Farbe; ohne sie (`null`) gilt das
@@ -34,6 +36,7 @@ func _init(min_h: float, werte: ErgebniskarteWerte = null) -> void:
 		_unter.add_theme_font_size_override(&"font_size", werte.groesse_klein)
 		_unter.add_theme_color_override(&"font_color", werte.schrift_leise)
 	_spalte.minimum_size_changed.connect(_hoehe_anpassen)
+	_spalte.sort_children.connect(queue_redraw)
 
 
 ## Setzt [param titel] und [param unterzeile]; [param gedimmt] dimmt nur den Namen.
@@ -42,6 +45,28 @@ func setzen(titel: String, unterzeile: String, gedimmt: bool = false) -> void:
 	_name.modulate.a = GEDIMMT_ALPHA if gedimmt else 1.0
 	_unter.text = unterzeile
 	accessibility_name = "%s, %s" % [titel, unterzeile]
+
+
+## Zitiert die Engpass-Raute der Karte links neben dem Namen (Verweis-Eintrag, UX `investieren.md`) mit Form, Größe und
+## Farbe aus [param werte].
+func marke_setzen(werte: KarteWerte) -> void:
+	_marke = werte
+	queue_redraw()
+
+
+## Mitte der Raute im Eintrag; ohne Raute [constant Vector2.INF].
+func marke_mitte() -> Vector2:
+	if _marke == null:
+		return Vector2.INF
+	return Vector2(_marke.marke_mass, _name.position.y + _name.size.y * 0.5)
+
+
+func _draw() -> void:
+	if _marke == null:
+		return
+	var punkte: PackedVector2Array = EbeneEngpass.umriss(marke_mitte(), Vector2.UP, _marke.marke_mass, _marke.marke_kerbe)
+	punkte.remove_at(punkte.size() - 1)
+	draw_colored_polygon(punkte, _marke.zinnober)
 
 
 ## Der Name des Eintrags.

@@ -174,3 +174,60 @@ func test_brennpunkt_sheet_treffer_mit_ort_hafen_findet_keine_linie() -> void:
 			PackedInt64Array([LINIE_OHNE_HAFEN, Oberflaeche.BRENNPUNKT_ORT_HAFEN]))
 	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKT)
 	assert_object(_o.brennpunkt_sheet()).is_null()
+
+
+# --- Verweis-Knopf (GDD Regel 8, Formel `bedien_h`; UX `brennpunkt.md`, Zustände 9 und 10) ---------------------------
+
+# Verweise mit einem Investieren-Blatt, dessen Kauf-Kommandos nur Art und Hafen tragen.
+func _verweise_anschliessen(arten: Array[StringName]) -> void:
+	var q := InvestierenBlatt.Quellen.new()
+	q.vorpruefen = func(_k: Kommando) -> StringName: return InvestierenBlatt.VORPRUEFUNG_OK
+	q.kai_kommando = func(hafen: int) -> Kommando:
+		var k := Kommando.new()
+		k.art = Investitionen.ART_KAI_KAUFEN
+		k.nutzdaten = {Investitionen.NUTZ_HAFEN: hafen}
+		return k
+	q.streifen_zu = func(_k: Kommando) -> Bestaetigungsstreifen: return Bestaetigungsstreifen.new()
+	_o.investieren_quellen_setzen(q, EoFakeLs.schluessel_als_text, func(_b: int) -> int: return Hafenwahl.KEIN_HAFEN)
+	_o.brennpunkt_verweise_setzen(func(_bp: Brennpunkt) -> Array[StringName]: return arten, null)
+
+
+func _verweis() -> Button:
+	return _knoten().find_child("Verweis", true, false) as Button
+
+
+func test_verweis_knopf_steht_links_neben_dem_primaerknopf_und_oeffnet_investieren_als_ebene_2() -> void:
+	_verweise_anschliessen([BrennpunktKatalog.VERWEIS_KAI_BAUEN])
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	assert_str(_verweis().text).is_equal("eo_vw_kai_bauen")
+	assert_int(_verweis().get_index()).is_equal(0)
+	assert_str(String(_verweis().get_parent().get_child(1).name)).is_equal("Bestaetigen")
+	_verweis().pressed.emit()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.INVESTIEREN)
+	assert_int(_o.investieren_blatt().streifen().kommando.nutzdaten[Investitionen.NUTZ_HAFEN]).is_equal(HAFEN_ID)
+	_o.zurueck()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKT)
+
+
+func test_verweis_knopf_heisst_bei_mehreren_verweisen_investieren_und_fehlt_ohne() -> void:
+	_verweise_anschliessen([BrennpunktKatalog.VERWEIS_DIREKTE_LINIE, BrennpunktKatalog.VERWEIS_GROESSERE_KLASSE])
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	assert_str(_verweis().text).is_equal("eo_vw_investieren")
+	_o.schliessen()
+	_verweise_anschliessen([])
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	assert_object(_verweis()).is_null()
+
+
+func test_verweis_knopf_bleibt_ohne_massnahme_frei_und_ist_bei_geloestem_brennpunkt_gesperrt() -> void:
+	_verweise_anschliessen([BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN])
+	_o.brennpunkt_quellen_setzen(func(_bp: Brennpunkt) -> Array[Kommando]: return [], JE_BP)
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	var hinweis: Label = _knoten().find_child("Hinweis", true, false)
+	assert_bool(hinweis.visible).is_true()
+	assert_str(hinweis.text).is_equal("bm_keine_massnahme")
+	assert_bool(_verweis().disabled).is_false()
+	_liste.eintraege.clear()
+	_knoten().aktualisieren(_ls.snapshot())
+	assert_str(hinweis.text).is_equal("bm_geloest")
+	assert_bool(_verweis().disabled).is_true()

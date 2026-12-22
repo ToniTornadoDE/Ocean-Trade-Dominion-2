@@ -115,3 +115,35 @@ func test_neu_pruefen_liefert_leeren_grund_bei_annahme() -> void:
 	var kern: BmKernDouble = BmKernDouble.new()
 	var k: Array[Kommando] = BrennpunkteLesesicht.kandidaten(_fb(), _welt(), _regeln(), kern.kommandos)
 	assert_str(BrennpunkteLesesicht.neu_pruefen(k[0], kern.kommandos)).is_equal("")
+
+
+# --- Verweise auf Investitionen (GDD Regel 9, Tabellenspalte „Verweis auf Investitionen“; Edge Case ohne Eintrag) ----
+
+func _verweise(b: Brennpunkt, s: KatalogSichtenDouble, kern: BmKernDouble) -> Array[StringName]:
+	return BrennpunkteLesesicht.verweise(b, s, _regeln(), kern.kommandos)
+
+
+func test_verweise_je_art_stehen_auch_ohne_gueltigen_eintrag() -> void:
+	var kern: BmKernDouble = BmKernDouble.new()
+	for art: StringName in [&"schiffszahl_setzen", &"takt_setzen", &"grundsatz_setzen"]:
+		kern.pruefung_je_art_setzen(art, &"andere")
+	var s: KatalogSichtenDouble = _welt()
+	assert_array(_verweise(_fb(), s, kern)).is_equal([&"schiff_kaufen"])
+	assert_array(_verweise(Brennpunkt.neu(Brennpunkt.Art.TAKT, 0, A, 1200, [&"hinkt"]), s, kern)).is_equal([&"schiff_kaufen"])
+	assert_array(_verweise(Brennpunkt.neu(Brennpunkt.Art.LEER, 0, A, 1100, []), s, kern)).is_empty()
+	assert_array(_verweise(Brennpunkt.neu(Brennpunkt.Art.ENGPASS, 2, 0, 1300, [&"kai"]), s, kern)).is_equal([&"kai_bauen"])
+	assert_array(_verweise(Brennpunkt.neu(Brennpunkt.Art.ENGPASS, 2, 0, 1300, [&"umstieg"]), s, kern)) \
+			.is_equal([&"direkte_linie", &"groessere_klasse"])
+	assert_int(kern.sende_protokoll.size()).is_equal(0)
+
+
+func test_verweise_zu_wenig_schiffe_ergaenzt_den_schiffskauf_einmal() -> void:
+	var kern: BmKernDouble = BmKernDouble.new()
+	kern.pruefung_je_art_setzen(&"schiffszahl_setzen", &"zu_wenig_schiffe")
+	var s: KatalogSichtenDouble = KatalogSichtenDouble.new()
+	s.linie_setzen(A, 1, 2, 3)
+	s.am_hafen(2, [A])
+	s.hl[2 * 1000 + A] = 50
+	var b: Brennpunkt = Brennpunkt.neu(Brennpunkt.Art.ENGPASS, 2, 0, 1300, [&"umstieg"])
+	assert_array(_verweise(b, s, kern)).is_equal([&"direkte_linie", &"groessere_klasse", &"schiff_kaufen"])
+	assert_array(_verweise(_fb(), _welt(), kern)).is_equal([&"schiff_kaufen"])

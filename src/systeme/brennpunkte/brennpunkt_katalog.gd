@@ -28,10 +28,9 @@ static func eintraege(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten,
 		Brennpunkt.Art.ENGPASS:
 			alle = _engpass(brennpunkt, sichten)
 		Brennpunkt.Art.FRACHTBERG:
-			alle = _linie(brennpunkt.linie, sichten, [VERWEIS_SCHIFF_KAUFEN], true, true)
+			alle = _linie(brennpunkt.linie, sichten, verweise_je_art(brennpunkt, sichten), true, true)
 		Brennpunkt.Art.TAKT:
-			var verweise: Array[StringName] = [VERWEIS_SCHIFF_KAUFEN]
-			alle = _linie(brennpunkt.linie, sichten, verweise,
+			alle = _linie(brennpunkt.linie, sichten, verweise_je_art(brennpunkt, sichten),
 					not brennpunkt.gruende.has(&"unterbesetzt"), false)
 		Brennpunkt.Art.LEER:
 			alle = _leer(brennpunkt.linie, sichten)
@@ -72,6 +71,21 @@ static func ohne_gueltige_massnahme(liste: Array[KatalogEintrag]) -> bool:
 		if e.zustand == KatalogEintrag.Zustand.ANGEBOTEN:
 			return false
 	return true
+
+
+## Verweise auf Investitionen, die [param brennpunkt] nach seiner Art und seinem Grund trägt (GDD Regel 9, Spalte „Verweis
+## auf Investitionen“). Sie hängen nicht an gültigen Einträgen (Edge Case „kein Katalog-Eintrag gültig“).
+static func verweise_je_art(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten) -> Array[StringName]:
+	match brennpunkt.art:
+		Brennpunkt.Art.FRACHTBERG, Brennpunkt.Art.TAKT:
+			return [VERWEIS_SCHIFF_KAUFEN]
+		Brennpunkt.Art.ENGPASS:
+			match katalog_grund(brennpunkt, sichten):
+				&"kai":
+					return [VERWEIS_KAI_BAUEN]
+				&"umstieg":
+					return [VERWEIS_DIREKTE_LINIE, VERWEIS_GROESSERE_KLASSE]
+	return []
 
 
 ## Der Grund, dessen Katalog gilt: der mit der größeren Schwere, bei Gleichstand `kai`
@@ -139,15 +153,15 @@ static func taktlinie(hafen: int, sichten: BrennpunktKatalogSichten) -> int:
 static func _engpass(b: Brennpunkt, s: BrennpunktKatalogSichten) -> Array[KatalogEintrag]:
 	var r: Array[KatalogEintrag] = []
 	var grund: StringName = katalog_grund(b, s)
+	var verweise: Array[StringName] = verweise_je_art(b, s)
 	if grund == &"kai":
 		var stau: int = staulinie(b.hafen, s)
-		_anhaengen(r, _schiffe_minus(stau, s), [VERWEIS_KAI_BAUEN])
-		_anhaengen(r, _takt_laenger(taktlinie(b.hafen, s), s), [VERWEIS_KAI_BAUEN])
+		_anhaengen(r, _schiffe_minus(stau, s), verweise)
+		_anhaengen(r, _takt_laenger(taktlinie(b.hafen, s), s), verweise)
 		if s.grundsatz(FACH_BEI_STAU) != WAHL_KURZ_LADEN:
-			_anhaengen(r, _grundsatz(FACH_BEI_STAU, WAHL_KURZ_LADEN), [VERWEIS_KAI_BAUEN])
+			_anhaengen(r, _grundsatz(FACH_BEI_STAU, WAHL_KURZ_LADEN), verweise)
 	elif grund == &"umstieg":
 		var weiter: int = weiterlinie(b.hafen, s)
-		var verweise: Array[StringName] = [VERWEIS_DIREKTE_LINIE, VERWEIS_GROESSERE_KLASSE]
 		_anhaengen(r, _schiffe_plus(weiter, s), verweise)
 		_anhaengen(r, _takt_dichter(weiter, s), verweise)
 		if s.grundsatz(FACH_BEIM_LADEN) != WAHL_DIREKT:

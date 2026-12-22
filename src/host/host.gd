@@ -1485,6 +1485,7 @@ func _oberflaeche_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.fehler_grund = "Ungültige Datei: %s" % a.fehler_pfad
 		_fehler_setzen(e, FEHLER_OBERFLAECHE)
 		return
+	a.marke_werte_setzen(KarteWerte.aus_text(eingaben.karte_werte_roh))
 	a.anhaengen(self, e.karte)
 	e.oberflaeche = a
 
