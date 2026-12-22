@@ -1,12 +1,12 @@
 # Story 017: Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -30,7 +30,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 
 ## Acceptance Criteria
 
-- [ ] **AC-30** `kn-nah.png` **GIVEN** Nahsicht Europa, **WHEN** aufgenommen, **THEN** sind Zeichen und Schrift gleich groß wie in `kn-ruhe.png`.
+- [x] **AC-30** `kn-nah.png` **GIVEN** Nahsicht Europa, **WHEN** aufgenommen, **THEN** sind Zeichen und Schrift gleich groß wie in `kn-ruhe.png`.
 - [ ] **AC-31** `kn-klein.png` **GIVEN** `KN_M` auf 320 × 568, **WHEN** aufgenommen, **THEN** zeigen Hamburg und Rotterdam je einen Ring und die Ziffer.
 - [ ] **AC-32** `kn-stufe1.png` **GIVEN** `KN_S1` mit 3 Engpässen, **WHEN** aufgenommen, **THEN** steht jede Marke, kein Name überdeckt eine Route, einen Ring oder eine Marke, und gekürzte Namen sind im Protokoll aufgelistet.
 - [ ] **KI-Reederei AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
@@ -70,7 +70,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-017-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-017-evidence.md`; AC-31, AC-32, KI AC-47 offen)
 
 ---
 
@@ -79,3 +79,16 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 - Depends on: `production/epics/karte/story-016-beleg-ruhebild-und-fokus.md`, `production/epics/karte/story-010-nahsicht-welt-und-bildmass.md`, `production/epics/karte/story-008-treffer.md`
 - Depends on (anderes Epic): Infokarte der fremden Linie im Epic Entscheidungs-Oberfläche (für AC-47)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 1/4: AC-30 erfüllt; AC-31, AC-32 und KI-Reederei AC-47 offen.
+- AC-30: `kn-nah.png` (Route `?szene=karte_zeichenliste&fall=r17_nah`, Fall in `tests/web/karte/karte_ruhebild_beleg.gd`);
+  Strich und Größe je Ebene und Form in Übersicht und Nahsicht gleich (Konsolenzeile `KARTE_MASSE`).
+- KI AC-47, Karten-Hälfte: 0 Elemente mit Rolle `button` in der Karte (Playwright); Treffer „fremde Linie“ aus Story 008.
+  Die Infokarte steht in der EO, ein Web-Beleg mit Karte, EO und KI-Linie fehlt: offen.
+- Offen: AC-31 (Taktringe und Ziffer zeichnet die Karte nicht), AC-32 (Fixture `KN_S1`, Engpass-Marken 025/026), Sign-off
+  `art-director`. Keine Code-Änderung am Spiel in dieser Story; Karte-Suiten 199 Tests, Exit 0.

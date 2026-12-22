@@ -6,6 +6,8 @@
 ##   fahrender KI-Rumpf, ein gesehener Nachweis auf Rotterdam–Dakar (Nachweislinie Knochenweiß).
 ## [br]- `r16_fokus`: Fokus auf Rotterdam (AC-29), weicher Rand 16 dp.
 ## [br]- `r16_bm_fokus`: Fokus FB(1, A) auf Hafen 1 (Hamburg) und Route A (Brennpunkte AC-35 Fokus).
+## [br]- `r17_nah`: dasselbe Ruhebild in der Nahsicht (Story 017, AC-30), Mitte Rotterdam. Dazu eine Zeile `KARTE_MASSE` mit
+##   Strich und Größe je Ebene und Form (zum Vergleich mit `r16_ruhe`).
 ## Nach dem Schlussbild meldet die Szene eine Konsolenzeile `KARTE_BELEG_016` mit den Prüfwerten der Freihaltezone und eine
 ## Zeile `KARTE_MESSPUNKTE` mit Mitte und Normale je Linie in Bild-dp (für `karte_bild_messung.gd`). Nur Testgerüst.
 extends RefCounted
@@ -64,7 +66,11 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 			karte.fokus([[ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]])
 		"r16_bm_fokus":
 			karte.fokus([[HAMBURG, Karte.BRENNPUNKT_ORT_HAFEN], [ROUTE_A, Karte.BRENNPUNKT_ORT_LINIE]])
+		"r17_nah":
+			karte._tipp(karte.bild().transform.nach_bild(LAGEN[ROTTERDAM]))
+			karte.nah()
 	await wurzel.get_tree().create_timer(0.6).timeout
+	print("KARTE_MASSE fall=%s %s" % [fall, JSON.stringify(_masse(karte))])
 	print("KARTE_BELEG_016 fall=%s art=%s %s" % [fall, karte.abdeckung().art, _pruefen(karte)])
 	print("KARTE_MESSPUNKTE ", JSON.stringify(_messpunkte(karte)))
 
@@ -119,4 +125,16 @@ static func _messpunkte(karte: Karte) -> Array:
 		elif e.form == Zeichenliste.FORM_RUMPF:
 			aus.append({"ebene": e.ebene, "quelle": e.quelle, "x": e.punkte[0].x, "y": e.punkte[0].y, "strich": e.strich,
 					"farbe": e.farbe.to_html(false)})
+	return aus
+
+
+# Strich und Größe je Ebene und Form in Bild-dp (Story 017, AC-30: in Übersicht und Nahsicht gleich), sortiert.
+static func _masse(karte: Karte) -> Array:
+	var menge: Dictionary = {}
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_MEER:
+			continue
+		menge["%02d %s strich=%.1f groesse=%.1f" % [e.ebene, e.form, e.strich, e.groesse]] = true
+	var aus: Array = menge.keys()
+	aus.sort()
 	return aus

@@ -33,7 +33,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		argumente["nah"] = TESTGERUEST.parameter(TESTGERUEST.startsuche, "nah")
 		argumente["fall"] = TESTGERUEST.parameter(TESTGERUEST.startsuche, "fall")
-	if str(argumente.get("fall", "")).begins_with("r16_"):
+	if str(argumente.get("fall", "")).begins_with("r16_") or str(argumente.get("fall", "")).begins_with("r17_"):
 		# Beleg der Story 016 (Ruhebild, Fokus, KI-Linie, Brennpunkt-Bild).
 		BELEG_016.zeigen(self, str(argumente["fall"]))
 		return
