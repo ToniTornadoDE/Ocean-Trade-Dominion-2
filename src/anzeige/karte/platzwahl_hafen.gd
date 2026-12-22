@@ -78,6 +78,9 @@ class Eingabe extends RefCounted:
 	var belegt_vorher: Array[Rect2] = []
 	var _huellen: Array[Rect2] = []
 	var _huellen_n: int = -1
+	# Korridore und Bänder der eigenen Routen als gedrehte Rechtecke samt Hülle ([method PlatzwahlHafen._reihe_flaechen]).
+	var _flaechen: Array = []
+	var _flaechen_n: int = -1
 
 	## Hüllen der Routenstücke in [member strecken] (einmal je Eingabe gerechnet; für den schnellen Ausschluss).
 	func strecken_huellen() -> Array[Rect2]:
@@ -718,6 +721,22 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 # zum Ende des Korridors.
 static func _korridor_treffer(e: Eingabe, w: KarteWerte, rects: Array[Rect2], mit_band: bool) -> int:
 	var k: int = 0
+	var flaechen: Array = _reihe_flaechen(e, w)
+	for i: int in range(0, flaechen.size(), 2):
+		for r: Rect2 in rects:
+			if _trifft_flaeche(r, flaechen[i] as Array) or (mit_band and _trifft_flaeche(r, flaechen[i + 1] as Array)):
+				k += 1
+				break
+	return k
+
+
+# Je eigene Route der Korridor und das Band als `[mitte, längsachse, halbe Maße, Hülle]`, einmal je Eingabe gerechnet (die
+# Platzwahl prüft sie für jeden Kandidaten; Laufzeit `kl_platzwahl`).
+static func _reihe_flaechen(e: Eingabe, w: KarteWerte) -> Array:
+	if e._flaechen_n == e.eigene_routen.size():
+		return e._flaechen
+	e._flaechen = []
+	e._flaechen_n = e.eigene_routen.size()
 	for i: int in e.eigene_routen.size():
 		var d: Vector2 = e.eigene_routen[i].normalized()
 		var n: Vector2 = korridor_normale(d, _hin(e, i))
@@ -729,11 +748,16 @@ static func _korridor_treffer(e: Eingabe, w: KarteWerte, rects: Array[Rect2], mi
 		var b_bis: float = w.korridor_start + KORRIDOR_L
 		var b_mitte: Vector2 = e.ort + d * (b_von + b_bis) * 0.5 - n * (w.eigene_strich * 0.5 + w.bahnenband * 0.5)
 		var b_halb: Vector2 = Vector2((b_bis - b_von) * 0.5, w.bahnenband * 0.5) + Vector2.ONE * w.platz_luft
-		for r: Rect2 in rects:
-			if _rect_trifft_gedreht(r, k_mitte, d, k_halb) or (mit_band and _rect_trifft_gedreht(r, b_mitte, d, b_halb)):
-				k += 1
-				break
-	return k
+		for f: Array in [[k_mitte, k_halb], [b_mitte, b_halb]]:
+			var m: Vector2 = f[0]
+			var h: Vector2 = f[1]
+			var aus: Vector2 = Vector2(absf(d.x) * h.x + absf(d.y) * h.y, absf(d.y) * h.x + absf(d.x) * h.y)
+			e._flaechen.append([m, d, h, Rect2(m - aus, aus * 2.0)])
+	return e._flaechen
+
+
+static func _trifft_flaeche(r: Rect2, f: Array) -> bool:
+	return (f[3] as Rect2).intersects(r) and _rect_trifft_gedreht(r, f[0] as Vector2, f[1] as Vector2, f[2] as Vector2)
 
 
 # Trennende Achsen: Schneidet das achsparallele [param r] das gedrehte Rechteck mit Mitte [param m], Längsachse [param u]
