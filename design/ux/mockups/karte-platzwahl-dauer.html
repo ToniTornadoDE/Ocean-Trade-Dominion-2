@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Karte: Dauer der Platzwahl</title>
+<style>body{margin:0;background:#0E3640;color:#ECE4D4;font:15px/1.4 system-ui,sans-serif;padding:16px;width:900px}
+h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;color:#C8C0B0}.v{background:#0B3540;border:1px solid #184C58;border-radius:12px;padding:10px;margin-bottom:12px}
+.v h2{font-size:15px;margin:0 0 2px}.v small{color:#C8C0B0}.leg span{display:inline-block;width:14px;height:14px;vertical-align:middle;margin:0 4px 0 12px;border-radius:3px}</style></head><body>
+<h1>Frage 8c: Wie lange darf die Platzwahl dauern?</h1>
+<p>Die Platzwahl ordnet Namen, Marken und Frachtpunkte neu, aber nur wenn sich das Netz ändert (Linie angelegt, Takt geändert, Nah/Übersicht gewechselt). Während sie rechnet, bleibt das alte Bild stehen, danach springt alles auf einmal um. Gemessen: 48 ms Rechenzeit für 25 Häfen (Desktop-Chromium, kein iPhone-Wert). Ein Kästchen = ein Bild (16,7 ms bei 60 Bildern/s).</p>
+<div class="leg"><span style="background:#C8C0B0"></span>altes Bild steht <span style="background:#40D0B0"></span>neue Beschriftung <span style="background:#D4A848"></span>Bild rechnet Platzwahl mit</div>
+<div id="r"></div>
+<script>
+const V=[
+ {t:"Heute: 4 ms je Bild",s:"12 Bilder ≈ 200 ms bis zum Umspringen. Über der Grenze von 150 ms.",n:12},
+ {t:"A: Grenze auf 300 ms anheben",s:"Nichts am Code. Nach dem Tipp steht das alte Bild etwa 0,2 s, dann springt es um. Spiel bleibt ruhig.",n:12},
+ {t:"B: 8 ms je Bild (empfohlen)",s:"6 Bilder ≈ 100 ms. Der Simulationskern rechnet in diesen 6 Bildern etwas weniger; sonst keine Folgen.",n:6},
+ {t:"C: einfachere Platzwahl",s:"8 statt 12 Sektoren, kein Wandern auf dem Bogen: etwa halbe Rechenzeit, aber Namen öfter gekürzt oder umgebrochen.",n:6},
+];
+const r=document.getElementById('r');
+for(const v of V){const d=document.createElement('div');d.className='v';
+let s=`<svg width="880" height="66">`;
+for(let i=0;i<24;i++){const x=i*36;let c=i==0?"#ECE4D4":(i<=v.n?"#D4A848":"#40D0B0");if(i>0&&i<=v.n)c="#D4A848";
+ s+=`<rect x="${x}" y="6" width="32" height="24" rx="3" fill="${i==0?'#ECE4D4':(i<=v.n?'#C8C0B0':'#40D0B0')}"/>`;
+ if(i>0&&i<=v.n)s+=`<rect x="${x}" y="26" width="32" height="4" fill="#D4A848"/>`;}
+s+=`<text x="0" y="46" fill="#C8C0B0" font-size="12">Tipp</text><text x="${(v.n+1)*36}" y="46" fill="#40D0B0" font-size="12">umgesprungen nach ${Math.round(v.n*16.7)} ms</text>`;
+s+=`<line x1="${9*36-2}" y1="0" x2="${9*36-2}" y2="34" stroke="#E06A50" stroke-width="2" stroke-dasharray="4 3"/><text x="${9*36+2}" y="62" fill="#E06A50" font-size="11">150 ms</text></svg>`;
+d.innerHTML=`<h2>${v.t}</h2><small>${v.s}</small>`+s;r.appendChild(d);}
+</script></body></html>
