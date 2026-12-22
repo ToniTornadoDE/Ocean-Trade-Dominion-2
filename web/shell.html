@@ -2,7 +2,8 @@
 <!--
 	Eigene HTML-Shell von Ocean Trade Dominion (ADR-0009 §1).
 	Quelle: Standard-Shell `godot.html` aus `web_nothreads_release.zip` der Exportvorlagen 4.7.2.
-	Abweichungen von der Quelle: (1) das Viewport-Meta mit `viewport-fit=cover`, (2) das Inline-Skript `otdPlattform`.
+	Abweichungen von der Quelle: (1) das Viewport-Meta mit `viewport-fit=cover`, (2) das Inline-Skript `otdPlattform`,
+	(3) die Gesten-Sperre per CSS auf html, body und #canvas (ADR-0009 §3).
 	Alle Platzhalter der Quelle bleiben, vor allem $GODOT_HEAD_INCLUDE und $GODOT_CONFIG.
 	PFLICHT bei jeder Engine-Aktualisierung: Abgleich dieser Shell gegen die Standard-Shell der neuen Version.
 -->
@@ -18,11 +19,27 @@ html, body, #canvas {
 	border: 0;
 }
 
+/* Gesten-Sperre (ADR-0009 §3, TR-karte-005): user-scalable=no gilt in iOS-Safari nicht als Schutz. */
+html, body, #canvas {
+	touch-action: none;
+	overscroll-behavior: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* Das Texteingabefeld (§9) erbt die Sperre der Auswahl nicht: Safari nimmt in einem Feld mit user-select: none keine Eingabe an. */
+input, textarea {
+	-webkit-user-select: text;
+	user-select: text;
+}
+
 body {
 	color: white;
 	background-color: black;
 	overflow: hidden;
-	touch-action: none;
 }
 
 #canvas {
@@ -99,7 +116,7 @@ body {
 		</style>
 		$GODOT_HEAD_INCLUDE
 		<script id="otd-plattform">
-/* otdPlattform (ADR-0009 §1, §4, §5, §7, §9): Texteingabe über ein echtes HTML-Feld, Tastaturhöhe, Safe Area,
+/* otdPlattform (ADR-0009 §1, §3, §4, §5, §7, §9): Gesten-Sperre, Texteingabe über ein echtes HTML-Feld, Tastaturhöhe, Safe Area,
    reduzierte Bewegung, Zurück-Wächter und Geräte-Speicher. Läuft vor dem Start der
    Engine. Jede Meldung geht über api.melden (Rückruf von GDScript mit einem JSON-Text von [art, wert, feld]). Das Skript entscheidet
    nicht über das Ende der Eingabe: Enter und blur werden nur gemeldet, das Feld entfernt allein feldSchliessen. */
@@ -289,6 +306,15 @@ body {
 		waechterAnlegen();
 		api.melden('zurueck', true, -1);
 	});
+	// Gesten-Sperre (§3): Pinch-Zoom (gesture*, nur WebKit), Doppeltipp-Zoom (dblclick) und Mehrfinger-Wischen.
+	// passive: false, sonst ignoriert der Browser preventDefault() bei Touch-Ereignissen.
+	function sperren(e) { e.preventDefault(); }
+	document.addEventListener('gesturestart', sperren, { passive: false });
+	document.addEventListener('gesturechange', sperren, { passive: false });
+	document.addEventListener('dblclick', sperren, { passive: false });
+	document.addEventListener('touchmove', function (e) {
+		if (e.touches && e.touches.length > 1) { e.preventDefault(); }
+	}, { passive: false });
 	window.otdPlattform = api;
 }());
 		</script>
