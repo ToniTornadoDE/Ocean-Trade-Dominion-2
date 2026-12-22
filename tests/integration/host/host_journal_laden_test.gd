@@ -157,10 +157,13 @@ func _kai_kaufen(host: Host) -> void:
 	assert_int(_spieler_kaeufe(host)).is_equal(vorher + 1)
 
 
+# Ein Sprung ab `besuch_pause_s` ist ein Öffnen (Kern Regel 17) und startet den Zeitraffer, der die Rechnung bremst; der
+# Test tippt ihn weg wie ein Spieler.
 func _uhr_weiter(host: Host, sekunden: int) -> void:
 	_uhr_s += sekunden
 	for _i: int in MAX_SCHRITTE:
 		await _bild()
+		host.start_ergebnis().zeitraffer_anschluss.eingabe.karte_tipp()
 		var kern: Kern = host.start_ergebnis().kern
 		if kern.zustand() == KernZustand.LIVE and kern.spielzeit_s() == _uhr_s and not kern.arbeit_offen():
 			return

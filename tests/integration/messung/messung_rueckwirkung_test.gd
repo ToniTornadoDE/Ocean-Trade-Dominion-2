@@ -129,8 +129,9 @@ func test_ac1_messung_an_und_aus_ergeben_gleiche_pruefsummen_log_und_journal() -
 	var an: Lauf = _lauf(true)
 	var aus: Lauf = _lauf(false)
 
-	# Die Messung lief wirklich: ein Besuchssatz je Öffnen im Lauf „an“, nichts im Lauf „aus“
-	assert_int(an.besuche).is_equal(3)
+	# Die Messung lief wirklich: ein Besuchssatz je Öffnen im Lauf „an“, nichts im Lauf „aus“. Je Durchgang öffnen das Zeigen
+	# nach der Pause und der Uhrsprung um FENSTER_S in Live (Kern Regel 17, Übergang Live → Nachholen).
+	assert_int(an.besuche).is_equal(6)
 	assert_int(aus.besuche).is_equal(0)
 	assert_int(an.eingriffe).is_equal(6)
 	assert_int(aus.eingriffe).is_equal(0)

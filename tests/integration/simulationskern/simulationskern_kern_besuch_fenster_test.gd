@@ -327,3 +327,38 @@ func test_zeitraffer004_oeffnen_setzt_oeffnen_seit_und_verstecken_setzt_minus_ei
 	_kern.sichtbarkeit_setzen(true)
 	assert_array(_spion.besuch_aufrufe).has_size(1)
 	assert_int(_kern.kern_status().oeffnen_seit).is_equal(-1)
+
+
+# Regel 17: Auch der Übergang Live → Nachholen wegen Rückstand ist ein Öffnen, wenn mindestens `besuch_pause_s` ohne
+# Rechnen vergingen (Gerät schlief ohne Sichtbarkeitssignal). Der Takt von `zuletzt_aktiv` darf es nicht verdecken.
+func test_regel17_luecke_in_live_ohne_sichtbarkeitssignal_ist_beim_naechsten_bild_ein_oeffnen() -> void:
+	_kern.bild()
+	_sz.uhr.vorwaerts(_b(&"besuch_pause_s"))
+	_kern.bild()
+	assert_array(_spion.besuch_aufrufe).has_size(1)
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(_sz.uhr.jetzt_s())
+	# Das folgende Verstecken und Zeigen gehört zum selben Besuch.
+	_kern.sichtbarkeit_setzen(false)
+	_kern.sichtbarkeit_setzen(true)
+	assert_array(_spion.besuch_aufrufe).has_size(1)
+
+
+func test_regel17_kurze_luecke_in_live_setzt_den_besuch_fort() -> void:
+	_kern.bild()
+	_sz.uhr.vorwaerts(_b(&"besuch_pause_s") - 1)
+	_kern.bild()
+	assert_array(_spion.besuch_aufrufe).is_empty()
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(-1)
+
+
+func test_regel17_takt_schreibt_zuletzt_aktiv_in_live_und_haelt_den_besuch() -> void:
+	var takt_s: int = _b(&"zuletzt_aktiv_takt_s")
+	_kern.bild()
+	_speicher.klein_spur.clear()
+	for _i: int in _b(&"besuch_pause_s") + takt_s:
+		_sz.uhr.vorwaerts(1)
+		_kern.bild()
+	assert_int(_speicher.klein_spur.count(Besuch.SCHLUESSEL)).is_equal((_b(&"besuch_pause_s") + takt_s) / takt_s)
+	_kern.sichtbarkeit_setzen(false)
+	_kern.sichtbarkeit_setzen(true)
+	assert_array(_spion.besuch_aufrufe).is_empty()

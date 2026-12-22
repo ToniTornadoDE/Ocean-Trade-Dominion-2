@@ -976,7 +976,10 @@ func zeit_pruefen() -> void:
 		# Nachholen → Live; Nachholen ohne Scheiben dauert keinen Durchlauf.
 		_zustand.uhr_erreicht()
 	elif rueckstand > _rueckstand_max_s:
-		_zustand.rueckstand_ueberschritten()
+		# Regel 17: Vergingen dabei mindestens `besuch_pause_s` ohne Rechnen, ist der Übergang ein Öffnen, auch ohne
+		# Sichtbarkeitssignal. Die Prüfung kommt vor dem Takt in [method bild], der `zuletzt_aktiv` auffrischt.
+		if _zustand.rueckstand_ueberschritten() and rueckstand >= _besuch_pause_s:
+			_oeffnen_pruefen()
 
 
 ## Spielzeit in Sekunden; läuft nie rückwärts.
