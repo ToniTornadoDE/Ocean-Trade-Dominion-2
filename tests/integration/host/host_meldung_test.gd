@@ -400,6 +400,8 @@ func test_l8_ueber_offenem_export_nimmt_die_tippflaechen_weg_und_ja_bringt_sie_z
 	var host: Host = await _mit_welt()
 	var e: Host.Ergebnis = host.start_ergebnis()
 	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	# Nach der Gründung steht Schritt 1 der Führung (einstieg/014) und sperrt die Oberfläche ebenso.
+	e.teil1.teil().ueberspringen()
 	o.spielstand_export_zeigen("otd.otd", false, 10, UHR_START_S, 0)
 	await _bilder(3)
 	assert_bool(_feste.tippflaechen().is_empty()).is_false()

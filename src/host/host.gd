@@ -92,6 +92,8 @@ const FEHLER_PLATTFORM: StringName = &"plattform_wechsel"
 const FEHLER_GRUENDUNGSBLATT: StringName = &"gruendungsblatt"
 ## Fehlerart: Texte oder Maße des Meldebildschirms sind ungültig (einstieg/011).
 const FEHLER_MELDUNG: StringName = &"meldebildschirm"
+## Fehlerart: Texte oder Maße der Textkarte der Führung sind ungültig (einstieg/014).
+const FEHLER_TEXTKARTE: StringName = &"textkarte"
 ## Szene des Gründungsblatts (identitaet/009); der Host hängt sie im Produktweg an, sobald der Einstieg sie wählt.
 const GRUENDUNGSBLATT_SZENE: PackedScene = preload("res://src/anzeige/identitaet/gruendungsblatt.tscn")
 ## Deckkraft der Abdeckung hinter dem Gründungsblatt (UX-Spec Gründungsblatt, Petrol 82 %).
@@ -323,6 +325,12 @@ class Ergebnis extends RefCounted:
 	var meldung_schirm: HostMeldung = null
 	## Hinweisband über Ladebildschirm, Anleitung und Gründungsblatt; `null` ohne Adapter.
 	var einstieg_band: HostEinstiegBand = null
+	## Gemeinsame Sperre `EINSTIEG` für Meldung und Führung (einstieg/014).
+	var einstieg_sperre: HostEinstiegSperre = null
+	## Teil 1 der Führung (einstieg/014); `null` ohne Karte, Oberfläche oder Zeitraffer.
+	var teil1: HostTeil1 = null
+	## Teil 2 der Führung (einstieg/018 bis 020).
+	var teil2: HostTeil2 = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
@@ -1545,6 +1553,14 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		umgebung.pruefen()
 	e.einstieg.nachweis_schliesszeiten = e.befund.nachweis_schliesszeiten
 	e.einstieg.ist_ios_quelle = eingaben.ist_ios_quelle
+	if eingaben.einstieg_quelle is EinstiegFortschritt:
+		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
+	e.einstieg_sperre = HostEinstiegSperre.new(func(an: bool) -> void:
+		if e.oberflaeche != null:
+			e.oberflaeche.oberflaeche.einstieg_schritt(an))
+	if not _teil1_anhaengen(e, eingaben):
+		bild.free()
+		return
 	# Ohne Adapter (nur in Tests) gibt es weder Laden noch Export, also auch keine Meldung.
 	if e.merker != null:
 		var band_sicht: HostMeldung.BandSicht = null
@@ -1554,15 +1570,12 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 			bild.free()
 			return
 		e.meldung_schirm.verbinden(e.einstieg, e.kern, func(an: bool) -> void:
-			if e.oberflaeche != null:
-				e.oberflaeche.oberflaeche.einstieg_schritt(an))
+			e.einstieg_sperre.setzen(HostEinstiegSperre.MELDUNG, an))
 		if eingaben.speicher != null:
 			eingaben.speicher.geladen.connect(e.meldung_schirm.ladeergebnis_melden)
 		if band_sicht != null:
 			e.einstieg_band = HostEinstiegBand.new(e.einstieg, plattform(), band_sicht, e.meldung_schirm.band_werte())
 	_anleitung_verdrahten(e, texte, anleitung_werte)
-	if eingaben.einstieg_quelle is EinstiegFortschritt:
-		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
 	if e.gruendung != null:
 		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void: e.einstieg.welt_angelegt(ergebnis))
 	_gruendungsblatt_verdrahten(e, gruendungsblatt_texte)
@@ -1574,6 +1587,77 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	if e.einstieg_band != null:
 		add_child(e.einstieg_band)
 	e.ladebildschirm = bild
+
+
+# Hängt Teil 1 der Führung (einstieg/014) über Karte, Oberfläche und Zeitraffer ein, unter der Meldung. `false` bei einer
+# ungültigen Datei (Startfehler).
+func _teil1_anhaengen(e: Ergebnis, eingaben: Eingaben) -> bool:
+	if e.karte == null or e.oberflaeche == null or e.zeitraffer_anschluss == null:
+		return true
+	var werte: TextkarteWerte = TextkarteWerte.aus_text(_datei_lesen(TextkarteWerte.DATEI))
+	if werte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % TextkarteWerte.DATEI
+		_fehler_setzen(e, FEHLER_TEXTKARTE)
+		return false
+	var q: HostTeil1.Quellen = HostTeil1.Quellen.new()
+	q.einstieg = e.einstieg
+	q.karte = e.karte
+	q.oberflaeche = e.oberflaeche.oberflaeche
+	q.zeitraffer = e.zeitraffer_anschluss.zustand()
+	q.lesesicht = lesesicht_der_darstellung(e)
+	q.plattform = plattform()
+	q.sperre = e.einstieg_sperre
+	# Die Geräte-Einstellungen entstehen erst beim Einrichten der Oberfläche.
+	var anschluss: HostOberflaeche = e.oberflaeche
+	q.ruhe = HostTeil2Quellen.new(q.oberflaeche, q.zeitraffer, q.lesesicht, q.sperre,
+			func() -> bool: return anschluss.geraete != null and anschluss.geraete.bewegung_reduziert())
+	if e.einstieg.fortschritt == null or e.einstieg.nachweis_schliesszeiten == null:
+		return true
+	q.teil2 = e.einstieg.teil2_bedingung_bauen(q.ruhe)
+	teil2_bedingung_setzen(q.teil2)
+	var welt: WeltLeser = e.befund.regeln.welt
+	q.hafen_name = func(hafen: int) -> String:
+		return HostOberflaeche.schluessel_als_text(welt.text_schluessel(WeltLeser.ART_HAFEN, hafen))
+	q.schrift_faktor_pm = func() -> int:
+		return anschluss.geraete.schrift_faktor_pm() if anschluss.geraete != null else 1000
+	q.teu_je_punkt = int(KarteWerte.aus_text(eingaben.karte_werte_roh).teu_je_punkt)
+	e.teil1 = HostTeil1.new(q, werte)
+	add_child(e.teil1)
+	_teil2_anhaengen(e, q, werte)
+	return true
+
+
+# Hängt Teil 2 (einstieg/018 und 019) über Teil 1 ein und verbindet „Einstieg wiederholen“ (einstieg/020).
+func _teil2_anhaengen(e: Ergebnis, q1: HostTeil1.Quellen, werte: TextkarteWerte) -> void:
+	var register: LesesichtRegister = e.kern.lesesicht_register()
+	var adapter: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, e.befund)
+	if adapter != null:
+		var kandidaten: Callable = HostOberflaeche.kandidaten_quelle(register, e.befund,
+				HostKommandoVerweis.new(e.kern.kommando_dienst, e.kern.zwischenstand_ablauf))
+		q1.ruhe.brennpunkte_setzen(
+				HostOberflaeche.brennpunkt_liste_quelle(register, e.befund, KommandoDienst.BESITZER_SPIELER),
+				func(bp: Brennpunkt) -> bool:
+					return BrennpunkteBearbeitet.ist_bearbeitet(bp, BrennpunkteBearbeitet.lesen(q1.lesesicht), adapter.sichten),
+				func(bp: Brennpunkt) -> bool: return not (kandidaten.call(bp) as Array).is_empty())
+	var o: Oberflaeche = q1.oberflaeche
+	var q: HostTeil2.Quellen = HostTeil2.Quellen.new()
+	q.einstieg = q1.einstieg
+	q.karte = q1.karte
+	q.oberflaeche = o
+	q.zeitraffer = q1.zeitraffer
+	q.lesesicht = q1.lesesicht
+	q.plattform = q1.plattform
+	q.sperre = q1.sperre
+	q.ruhe = q1.ruhe
+	q.bedingung = q1.teil2
+	q.hafen_name = q1.hafen_name
+	q.linie_name = HostOberflaeche.linien_name_quelle(q1.lesesicht, e.befund.regeln.welt, HostOberflaeche.schluessel_als_text)
+	q.schrift_faktor_pm = q1.schrift_faktor_pm
+	e.teil2 = HostTeil2.new(q, werte)
+	add_child(e.teil2)
+	o.einstieg_wiederholen_gewuenscht.connect(func() -> void:
+		if e.einstieg.wiederholen():
+			o.schliessen())
 
 
 # Zeigt die Installationsanleitung (einstieg/008), wenn der Einstieg sie wählt, und nimmt sie mit dem Wechsel des Bildschirms

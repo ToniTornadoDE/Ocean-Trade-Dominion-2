@@ -481,6 +481,13 @@ static func _linien_name(linie: LiniennetzLesesicht.LinienSicht, welt: WeltLeser
 	return HostZeitrafferNamen.TRENNER_HAEFEN.join(namen)
 
 
+## Name der Linie [param linie] nach ihren Häfen für die Führung (`func(linie: int) -> String`).
+static func linien_name_quelle(lesesicht: LesesichtPort, welt: WeltLeser, texte: Callable) -> Callable:
+	return func(linie: int) -> String:
+		var netz: LiniennetzLesesicht = lesesicht.snapshot().sicht(Karte.SICHT_LINIENNETZ) as LiniennetzLesesicht
+		return _linien_name(netz.linie(linie), welt, texte)
+
+
 # Lage von [param linie] als Wort aus [param linien_texte]; leer ohne Texte oder ohne Urteil.
 static func _lage_wort(linie: LiniennetzLesesicht.LinienSicht, linien_texte: LinienPanel.Texte) -> String:
 	if linien_texte == null or linie.lage < 0 or linie.lage >= BrennpunkteQuellenRegister.LAGEN.size():
