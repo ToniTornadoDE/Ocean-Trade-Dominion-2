@@ -20,6 +20,8 @@ Accepted
 
 ## Last Updated
 
+2026-12-22 — Nachtrag §13 Datei sichern, Datei wählen und Text kopieren (Key Interfaces, Prüfpunkte P11 bis P16; Anlass: Export und Import aus dem Menü Spielstand). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+
 2026-12-22 — Nachtrag Klarstellung §5 (Anlass: ADR-0002 §19, Neuladen nach dem Ersetzen): „Die Seite lädt nie neu“ betrifft nur die Zurück-Geste; ein vom Host nach bestätigter Aktion angestoßenes Neuladen (Import, Update) ist erlaubt. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
 2026-12-20 — Nachtrag Schriftfaktor (§11; Anlass: web-plattform/story-004): Das Skript misst nur und meldet `px` und `unterstuetzt`; Formel `schrift_faktor_pm` und `schrift_system_lesbar` bildet `WebPlattform` (GDScript, ohne Browser testbar). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-20 (Option A).
@@ -192,6 +194,20 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 - Die Oberfläche legt den Vollbild-Hinweis über alles und sperrt die Eingabe über die zentrale Eingabe-Sperre (EO). Die Simulation läuft weiter, Sheets und Wahl bleiben.
 - Das Manifest setzt `orientation: portrait` (ADR-0010). iOS beachtet das nicht; der Hinweis ist deshalb Pflicht.
 
+### 13. Datei sichern, Datei wählen und Text kopieren
+
+> **Nachtrag 2026-12-22**, vom Nutzer freigegeben am 2026-12-22 (Weg A: HTML-Element über dem Eintrag; Teilen-Menü zuerst, Download als Rückfall). Status bleibt Accepted.
+
+- **Warum ein HTML-Element:** Browser erlauben Teilen, Zwischenablage und Dateiauswahl nur als Folge einer Nutzergeste. Godot verarbeitet Eingaben erst im nächsten Bild; ob ein Aufruf von dort noch als Geste gilt, ist auf dem iPhone nicht gemessen. Verworfen: ein Listener auf dem Canvas (B) und der Aufruf aus GDScript (C). Es gibt keinen stillen Rückfall auf C: Fehlt das Element, meldet der Eintrag „nicht geklappt“.
+- Die Oberfläche meldet dem Port beim Zeichnen eines Eintrags eine **Tippfläche** an: Kennung, Art, Rechteck und Inhalt. Das Skript legt dafür ein durchsichtiges HTML-Element über das Canvas. Der Inhalt liegt vor dem Tipp bereit; im Tipp wird nichts kodiert.
+- Arten: `datei_sichern`, `text_kopieren`, `datei_waehlen`.
+- **`datei_sichern`:** Kann der Browser die Datei teilen (`navigator.canShare` mit `files`), öffnet das Skript das Teilen-Menü. Sonst lädt es die Datei über einen `<a download>`-Link herunter.
+- **`text_kopieren`:** `navigator.clipboard.writeText`, im Ereignis aufgerufen.
+- **`datei_waehlen`:** Das Element ist ein `<input type="file">` ohne `accept`, damit iOS die Endung `.otd` nicht ausgraut. Vor dem Lesen prüft das Skript die Größe gegen eine Grenze aus den Daten; zu große Dateien meldet es als `zu_gross`.
+- Das Ergebnis kommt als Signal: `ok`, `abgebrochen`, `gescheitert` oder `zu_gross`. „Abgebrochen“ ist kein Fehler und setzt keine Kerbe. Beim Download meldet `ok` nur, dass er angestoßen wurde; ob die Datei gespeichert ist, erfährt die Seite nicht.
+- Die Oberfläche entfernt die Tippfläche beim Schließen des Sheets, unter einem Dialog und solange der Eintrag gesperrt ist. Beim Scrollen und Drehen meldet sie das neue Rechteck.
+- Der Inhalt verlässt das Gerät nur durch die Wahl des Spielers im Teilen-Menü.
+
 ### Key Interfaces
 
 ```gdscript
@@ -211,6 +227,12 @@ signal texteingabe_beendet(grund: StringName)
 @abstract func texteingabe_setzen(text: String) -> void
 @abstract func texteingabe_schliessen() -> void
 @abstract func live_ansage(text: String) -> void                  # wirkt nur bei lage().ansage_ueber_host (§10)
+# Nachtrag 2026-12-22 (§13):
+signal tippflaeche_gedrueckt(kennung: int, gedrueckt: bool)
+signal tippflaeche_ergebnis(kennung: int, ergebnis: StringName, daten: PackedByteArray)  # daten nur bei datei_waehlen
+@abstract func tippflaeche_setzen(kennung: int, art: StringName, rechteck: Rect2, name: String, inhalt: PackedByteArray) -> bool
+@abstract func tippflaeche_bewegen(kennung: int, rechteck: Rect2) -> void
+@abstract func tippflaeche_entfernen(kennung: int) -> void
 ```
 
 `PlattformLage` ist ein `RefCounted` mit nur lesbaren Feldern (Liste in §2, einschließlich `schrift_system_lesbar` und `ansage_ueber_host`). Die genaue Signatur legt die Story fest; Einheiten und Felder sind hier verbindlich.
@@ -284,6 +306,12 @@ signal texteingabe_beendet(grund: StringName)
 | P8 | Ändert sich die berechnete Größe von `font: -apple-system-body` mit der iOS-Textgröße bis zur größten Stufe? Nur bei Ja gilt `schrift_system_lesbar = true` auf iOS; sonst bleibt das Feld „Textgröße“. | Gerätelauf, drei Stufen |
 | P9 | Wirft `localStorage.setItem` im privaten Modus von Safari, und bleibt der Wert in der App über einen Neustart? | Gerätelauf |
 | P10 | Leertaste und Escape mit Hardware-Tastatur (iPhone oder iPad mit Bluetooth-Tastatur, ersatzweise Safari auf dem Mac): Kommen beide nach dem Start und nach dem Schließen des HTML-Felds bei Godot an? Scrollt die Leertaste die Seite nicht, und löst Escape keine Browser-Wirkung aus? | Gerätelauf |
+| P11 | Öffnet das Teilen-Menü aus dem Tipp auf die Tippfläche (§13), und nimmt es eine `.otd`-Datei an? Nicht gemessen. | Gerätelauf |
+| P12 | Kopiert `clipboard.writeText` einen Text von etwa 12 500 Zeichen vollständig? Nicht gemessen. | Gerätelauf |
+| P13 | Öffnet das `<input type="file">` die Dateiauswahl, und ist eine `.otd`-Datei wählbar? Nicht gemessen. | Gerätelauf |
+| P14 | Funktioniert der Download-Link in der Home-Screen-App, falls Teilen fehlt? Nicht gemessen. | Gerätelauf |
+| P15 | Gegenprobe zu Weg C: Geht derselbe Aufruf aus dem nächsten Bild, und ab welcher Verzögerung nicht mehr? Nicht gemessen. | Gerätelauf |
+| P16 | Meldet die Seite nach Teilen-Menü oder Dateiauswahl `hidden`, und lädt iOS sie dabei neu? Nicht gemessen. | Gerätelauf |
 
 ## GDD Requirements Addressed
 

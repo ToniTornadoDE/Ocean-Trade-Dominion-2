@@ -296,7 +296,7 @@ Eingabe: nur Touch, ein Finger. Tastatur im Menü Spielstand nur in „Text einf
 
 | Aktion des Spielers | Signal | Daten |
 | ---- | ---- | ---- |
-| „Datei sichern / teilen“ | Export an Spielstand, `download_buffer` aus dem Tipp | Block, Dateiname |
+| „Datei sichern / teilen“ | Export an Spielstand; Teilen-Menü, sonst Download, über die Tippfläche des Plattform-Ports (ADR-0009 §13) | Block, Dateiname |
 | „Als Text kopieren“ | Export als Text | Base64 |
 | „Prüfen“, Datei gewählt | Import prüfen | Bytes |
 | „Ersetzen“ | Import ersetzen | geprüfter Block |
@@ -387,7 +387,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 
 - [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“ und „Speichern nicht möglich“, also für alle fünf Bänder (SP1, 17 Regel 21). Im Zustand Einstieg wirkt der Tipp nicht. Solange keine Welt angelegt oder geladen ist (Ladebildschirm, Installationsanleitung beim Start, Gründungsblatt vor dem Gründen, auch nach L10, Meldebildschirm, Uhr-Rückfrage und Ladebildschirm in Zustand 5; Prüfung in `einstieg.md`, EI-UX-AC-27), wirkt der Tipp auf kein Band (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **SP-2 (Menü)** Im Tab mit `messung_aktiv` hat das Menü 5 Einträge in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; in der App ohne Messung 3. Die Liste beginnt bei `daumen_oben` 555,7 (`EO_REF`) bzw. 385,3 (`EO_KLEIN`).
-- [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) ruft „Datei sichern / teilen“ `download_buffer` im selben Tipp mit `otd-2026-12-08.otd`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
+- [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) öffnet „Datei sichern / teilen“ im selben Tipp das Teilen-Menü (ohne Teilen: den Download) mit `otd-2026-12-08.otd` (ADR-0009 §13); danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
 - [ ] **SP-4 (Text)** „Als Text kopieren“ legt 1 336 Zeichen für einen Block von 1 000 Byte in die Zwischenablage (S AC-11).
 - [ ] **SP-5 (Rohexport)** Mit zwei ungültigen Plätzen bietet Export nur „Rohexport sichern / teilen“.
 - [ ] **SP-6 (Tastatur)** Im Menü Spielstand und seinen Sheets (Menü, Export, Import, Vergleich, Streifen) öffnet nur „Text einfügen“ die Tastatur. Ausgenommen ist das Gründungsblatt, das Neue Welt öffnet; sein Namensfeld gehört Reederei-Identität (17 Regel 13, AC-18). In „Text einfügen“ liegen Textfeld und Knopfzeile ganz über ihr auf allen drei Fixtures. „Prüfen“ ist ohne Text gesperrt.
