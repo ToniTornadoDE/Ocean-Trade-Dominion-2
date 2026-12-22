@@ -13,6 +13,36 @@ class Adapter extends RefCounted:
 	var sichten: BrennpunktKatalogSichtenRegister = null
 
 
+## Register für einen Aufruf der Darstellung (ADR-0005 §3, ADR-0007 §1): nimmt eine Lesesicht aus dem Snapshot des Bildes;
+## trägt er sie nicht, baut das Register des Verlaufs sie einmal und der Rest des Aufrufs teilt sie. Die Adapter fragen
+## dieselbe Sicht je Hafen und Ziel ab; ohne das Teilen entstand sie je Bild über fünfzigmal. Außerhalb von
+## [method beginnen] und [method beenden] liest es wie [LesesichtRegisterLesend] jedes Mal neu und hält nichts.
+class AufrufRegister extends LesesichtRegisterLesend:
+	var _snapshot: Snapshot = null
+	var _gelesen: Dictionary[StringName, Lesesicht] = {}
+	var _offen: bool = false
+
+	## Beginnt einen Aufruf zu [param snapshot]; `null` heißt: alle Sichten aus dem Register.
+	func beginnen(snapshot: Snapshot) -> void:
+		_snapshot = snapshot
+		_gelesen.clear()
+		_offen = true
+
+	## Beendet den Aufruf und gibt Snapshot und Sichten frei.
+	func beenden() -> void:
+		_snapshot = null
+		_gelesen.clear()
+		_offen = false
+
+	func sicht(schluessel: StringName) -> Lesesicht:
+		if not _offen:
+			return super.sicht(schluessel)
+		if not _gelesen.has(schluessel):
+			var s: Lesesicht = _snapshot.sicht(schluessel) if _snapshot != null else null
+			_gelesen[schluessel] = s if s != null else super.sicht(schluessel)
+		return _gelesen[schluessel]
+
+
 ## Baut die Adapter über [param register] mit den Weltdaten und den Taktstufen aus [param befund]. `null`, wenn
 ## das Register oder ein nötiges Regeldaten-Objekt (Welt, Liniennetz) fehlt.
 static func bauen(register: LesesichtRegister, befund: LadeBefund) -> Adapter:

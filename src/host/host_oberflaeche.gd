@@ -353,18 +353,23 @@ static func texte_aus(roh: String) -> Variant:
 
 ## Quelle der Brennpunktliste `func(snapshot: Snapshot) -> BrennpunktListe` über den Brennpunkte-Adaptern des
 ## Hauptverlaufs ([method HostBrennpunkte.bauen]) und den Regeln aus [param befund]; ungültig ohne Register, Befund
-## oder Regeln. Die Adapter lesen bei jedem Aufruf neu aus [param register].
+## oder Regeln. Jeder Aufruf liest die Sichten des Snapshots; was er nicht trägt, baut [param register] je Aufruf einmal
+## ([HostBrennpunkte.AufrufRegister]).
 static func brennpunkt_liste_quelle(register: LesesichtRegister, befund: Object, besitzer: int) -> Callable:
 	if register == null or not (befund is LadeBefund):
 		return Callable()
 	var lb: LadeBefund = befund as LadeBefund
-	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, lb)
+	var je_aufruf: HostBrennpunkte.AufrufRegister = HostBrennpunkte.AufrufRegister.new(register)
+	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(je_aufruf, lb)
 	if a == null or lb.brennpunkte_regeln == null:
 		return Callable()
 	var regeln: BrennpunkteRegeln = lb.brennpunkte_regeln
 	var fehler: Fehlerzaehler = Fehlerzaehler.new()
-	return func(_snapshot: Snapshot) -> BrennpunktListe:
-		return BrennpunkteLesesicht.liste_lesen(besitzer, a.quellen, regeln, fehler)
+	return func(snapshot: Snapshot) -> BrennpunktListe:
+		je_aufruf.beginnen(snapshot)
+		var bl: BrennpunktListe = BrennpunkteLesesicht.liste_lesen(besitzer, a.quellen, regeln, fehler)
+		je_aufruf.beenden()
+		return bl
 
 
 ## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten` (Story 023 Teil D). Liest bei
