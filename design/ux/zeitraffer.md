@@ -262,7 +262,7 @@ Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`).
 ## Localization Considerations
 
 - Alle Texte über Sprachschlüssel `zr.*`; Wortlaute aus 16 UI Requirements.
-- Wochentag-Kürzel und Uhrzeit nach Spielformat („Di 03:00“). Das Etikett ist für „Mi 23:59“ bei 12 dp fett bemessen (rund 62 dp); längere Kürzel anderer Sprachen wachsen nach rechts in die Karte.
+- Wochentag-Kürzel und Uhrzeit nach Spielformat („Di 03:00“), in der Ortszeit des Geräts (GDD UI Requirements). Das Etikett ist für „Mi 23:59“ bei 12 dp fett bemessen (rund 62 dp); längere Kürzel anderer Sprachen wachsen nach rechts in die Karte.
 - Gesamtzeit im Streifen höchstens 5 Zeichen („40 T“, „14 h“, „42 min“ wird zu „42 m“); bei längeren Einheiten anderer Sprachen gilt die Kurzform.
 - Geldformat nach Wirtschaft und Abrechnung, echtes Minuszeichen U+2212.
 - Zeitspalte: in Tagesgruppen 44 dp („03:00“), im Halbblatt ohne Tagesköpfe 64 dp („Mo 21:40“).

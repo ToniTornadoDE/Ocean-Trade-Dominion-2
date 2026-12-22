@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-12-08 (UX-Nachzüge aus `kontor.md` KO4 bis KO8, KO11, KZ1, KZ2, KZ4 und `investieren.md` IV5, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-12-22 (Regel 9: Stichtage erscheinen in der Ortszeit des Geräts, gerechnet wird weiter in Weltzeit; Entscheidung des Nutzers 2026-12-22, „Ja“); zuvor 2026-12-08 (UX-Nachzüge aus `kontor.md` KO4 bis KO8, KO11, KZ1, KZ2, KZ4 und `investieren.md` IV5, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -51,7 +51,7 @@ Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Pro
 
 **Stichtag**
 
-9. Jedes Konto hat genau ein geplantes Ereignis `stichtag` in Phase 50 mit dem Konto als Quelle, um 06:00 und um 18:00 Weltzeit. Damit läuft es nach allen Ereignissen von Fracht (Phasen 5 und 10) und Schiffe und Reisen (Phasen 20 bis 40) derselben Sekunde und vor allen Kommandos dieser Sekunde (Phase 255). Eine Ablieferung in der Stichtagssekunde gehört noch zur endenden Periode, ein Kauf in dieser Sekunde schon zur neuen. Der Stichtag führt diese Schritte in fester Reihenfolge aus:
+9. Jedes Konto hat genau ein geplantes Ereignis `stichtag` in Phase 50 mit dem Konto als Quelle, um 06:00 und um 18:00 Weltzeit. Der Spieler sieht beide Zeiten in der Ortszeit seines Geräts, in Deutschland also 07:00 und 19:00 im Winter, 08:00 und 20:00 im Sommer; Uhrzeiten in den Beispielen und Kriterien dieses GDDs gelten für den Versatz 0. Damit läuft es nach allen Ereignissen von Fracht (Phasen 5 und 10) und Schiffe und Reisen (Phasen 20 bis 40) derselben Sekunde und vor allen Kommandos dieser Sekunde (Phase 255). Eine Ablieferung in der Stichtagssekunde gehört noch zur endenden Periode, ein Kauf in dieser Sekunde schon zur neuen. Der Stichtag führt diese Schritte in fester Reihenfolge aus:
    1. **Betriebskosten.** Jedes eigene Schiff kostet `betriebskosten_tag` seiner Klasse, anteilig je Sekunde, die es in der Periode im Besitz war, ob es fährt, wartet oder auf Reede liegt. Die Flotte je Klasse liest Wirtschaft am Stichtag aus der Lesesicht von Schiffe und Reisen; Schiffe aus Kaufmarken zählen erst ab ihrer Kaufsekunde (Formulas).
    2. **Saldo.** Saldo = Erlöse der Periode − Betriebskosten. Er geht auf die Kasse.
    3. **Zinsen.** Zinsbasis ist `schuld` plus Dispo nach Schritt 2. Die Zinsen sind ein Anteil der Zinsbasis je Periode, höchstens ein Anteil der Erlöse der Periode (Deckel, Formulas). Sie gehen von der Kasse ab.

@@ -193,8 +193,8 @@ static func zeilen_art(z: LogbuchQuelle.Zeile) -> StringName:
 
 ## Kopf eines Tages [param t_s] relativ zu [param jetzt_s]: „HEUTE“, „GESTERN“, sonst der Wochentag in Großbuchstaben.
 static func tag_text(werte: ZeitrafferBildWerte, t_s: int, jetzt_s: int) -> String:
-	var tag: int = _tag(t_s)
-	var heute: int = _tag(jetzt_s)
+	var tag: int = werte.tag_nr(t_s)
+	var heute: int = werte.tag_nr(jetzt_s)
 	if tag == heute:
 		return werte.text(TEXT_HEUTE)
 	if tag == heute - 1:
@@ -318,10 +318,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		schliessen()
 
 
-static func _tag(t_s: int) -> int:
-	return floori(float(t_s) / StreifenGeometrie.TAG_S)
-
-
 static func _name(namen: Callable, art: StringName, wert: int) -> String:
 	var n: String = String(namen.call(art, wert)) if namen.is_valid() else ""
 	return n if not n.is_empty() else "#%d" % wert
@@ -434,7 +430,7 @@ func _liste_bauen() -> void:
 			_inhalt.add_child(_zeile(&"Hinweis", &"hinweis", "", _werte.text(LogbuchListe.HINWEIS_NICHT_GEHALTEN),
 					_werte.hb_knochen_zwei))
 			continue
-		var tag: int = _tag(int(e["t"]))
+		var tag: int = _werte.tag_nr(int(e["t"]))
 		if tag != tag_vorher:
 			tag_vorher = tag
 			var kopf: Label = _label(tag_text(_werte, int(e["t"]), _jetzt_s), _werte.hb_knochen_zwei,

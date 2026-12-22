@@ -237,6 +237,8 @@ var zg_tempo: int = 500
 var zg_fenster_ms: int = 100
 ## Dauer des Zurückfederns in ms (Game Feel „Halbblatt ziehen“).
 var zg_feder_ms: int = 200
+## Ortszeit der gezeigten Zeiten; der Host setzt sie, ohne ihn gilt Weltzeit.
+var ortszeit: Ortszeit = Ortszeit.new()
 ## Wochentage ab Montag; den Tag dazu nennt [method wochentag].
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
@@ -350,25 +352,29 @@ func text(schluessel: StringName) -> String:
 	return texte.get(schluessel, "")
 
 
-## Kürzel des Wochentags zum Tag [param tag] seit der UTC-Epoche; Tag 0 (1. Januar 1970) war ein Donnerstag.
+## Kürzel des Wochentags zum Tag [param tag] seit der Epoche; Tag 0 (1. Januar 1970) war ein Donnerstag.
 func wochentag(tag: int) -> String:
 	return wochentage[posmod(tag + EPOCHE_WOCHENTAG, wochentage.size())]
 
 
-## Wochentag und Uhrzeit der Weltzeit [param t_s] (s), z. B. „Di 06:40“. Weltzeit zählt ab der UTC-Epoche.
+## Tag der Ortszeit zur Weltzeit [param t_s] (s), gezählt ab der Epoche (Tagesgruppen des Logbuchs).
+func tag_nr(t_s: int) -> int:
+	return Festkomma.ab_div(ortszeit.lokal(t_s), StreifenGeometrie.TAG_S, Fehlerzaehler.new())
+
+
+## Wochentag und Uhrzeit der Ortszeit zur Weltzeit [param t_s] (s), z. B. „Di 06:40“.
 func zeit_text(t_s: int) -> String:
-	var f: Fehlerzaehler = Fehlerzaehler.new()
-	var tag: int = Festkomma.ab_div(t_s, StreifenGeometrie.TAG_S, f)
-	var rest: int = t_s - tag * StreifenGeometrie.TAG_S
+	var tag: int = tag_nr(t_s)
+	var rest: int = ortszeit.lokal(t_s) - tag * StreifenGeometrie.TAG_S
 	var hh: int = rest / StreifenGeometrie.STUNDE_S
 	var mm: int = (rest - hh * StreifenGeometrie.STUNDE_S) / StreifenGeometrie.MINUTE_S
 	return text(TEXT_ZEIT).replace("{tag}", wochentag(tag)).replace("{hh}", "%02d" % hh) \
 			.replace("{mm}", "%02d" % mm)
 
 
-## Uhrzeit ohne Tag der Weltzeit [param t_s] (s), z. B. „06:00“ (Logbuch-Zeitspalte, Story 016).
+## Uhrzeit der Ortszeit ohne Tag zur Weltzeit [param t_s] (s), z. B. „06:00“ (Logbuch-Zeitspalte, Story 016).
 func uhr_text(t_s: int) -> String:
-	var rest: int = posmod(t_s, StreifenGeometrie.TAG_S)
+	var rest: int = posmod(ortszeit.lokal(t_s), StreifenGeometrie.TAG_S)
 	var hh: int = rest / StreifenGeometrie.STUNDE_S
 	var mm: int = (rest - hh * StreifenGeometrie.STUNDE_S) / StreifenGeometrie.MINUTE_S
 	return text(TEXT_UHR).replace("{hh}", "%02d" % hh).replace("{mm}", "%02d" % mm)

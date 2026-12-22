@@ -339,7 +339,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | ---- | ---- | ---- |
 | Hafen-Panel, Kopf | wartende TEU gesamt, Aufteilung eigen, Welt, fremd | Balken in drei Stufen, darunter die drei Zahlen |
 | Hafen-Panel, Ziele | Ziele nach wartender Menge absteigend; je Ziel TEU und „über L…“ oder „kein Weg“ | höchstens 4 Ziele, der Rest als eine Zeile; gefülltes oder Umriss-Zeichen wie auf der Karte, dazu immer das Wort |
-| Hafen-Panel, Fuß | heute abgelieferte eigene TEU | ab 00:00 Weltzeit |
+| Hafen-Panel, Fuß | heute abgelieferte eigene TEU | ab 00:00 Weltzeit; das ist in Deutschland 01:00 oder 02:00 Ortszeit, die Zählung liegt im Kern |
 | Linien-Panel | wartende TEU je Richtung, deren Wegplan diese Linie nennt | Lehre aus dem Prototyp: Nachfrage je Linie sichtbar |
 
 - Alle Mengen in TEU, auf 10 gerundet (`rund_div(x, 10) · 10`, 725 wird 730).

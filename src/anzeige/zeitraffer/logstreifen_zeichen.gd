@@ -87,7 +87,7 @@ func _streifen(befehle: Array[Dictionary], w: ZeitrafferBildWerte, punkt_abstand
 	while y_loch < hoehe:
 		_kreis(befehle, &"lochung", Vector2(w.lochung_x, y_loch), w.lochung_d / 2.0, w.petrol_tief)
 		y_loch += w.lochung_abstand
-	for paar: Array in StreifenGeometrie.strich_liste(t0, abw_s, f):
+	for paar: Array in StreifenGeometrie.strich_liste(t0, abw_s, f, w.ortszeit.versatz_s):
 		if int(paar[0]) > t_lauf:
 			break
 		var y_s: int = StreifenGeometrie.y_von(paar[0], t0, abw_s, hoehe, f)

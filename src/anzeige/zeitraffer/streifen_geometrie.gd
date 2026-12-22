@@ -68,18 +68,20 @@ static func striche(t0: int, abw_s: int, fehler: Fehlerzaehler) -> int:
 
 
 ## Zeitstriche als Liste von Paaren [`t` in s Weltzeit, `lang`] in zeitlicher Folge (F3, Visual).
-## `lang` ist wahr für den Strich um 00:00 Weltzeit, wenn `schritt_s` kleiner als ein Tag ist.
-static func strich_liste(t0: int, abw_s: int, fehler: Fehlerzaehler) -> Array:
+## `lang` ist wahr für den Strich um 00:00 Ortszeit, wenn `schritt_s` kleiner als ein Tag ist. Die Striche stehen auf
+## vollen Vielfachen der Ortszeit; [param versatz_s] ist ihr Versatz gegen UTC ([member Ortszeit.versatz_s]).
+static func strich_liste(t0: int, abw_s: int, fehler: Fehlerzaehler, versatz_s: int = 0) -> Array:
 	var liste: Array = []
-	var anzahl: int = striche(t0, abw_s, fehler)
+	var lokal_t0: int = t0 + versatz_s
+	var anzahl: int = striche(lokal_t0, abw_s, fehler)
 	if anzahl == 0:
 		return liste
 	var schritt: int = schritt_s(abw_s, fehler)
-	var erstes_k: int = Festkomma.ab_div(t0, schritt, fehler) + 1
+	var erstes_k: int = Festkomma.ab_div(lokal_t0, schritt, fehler) + 1
 	for i: int in anzahl:
 		var t: int = (erstes_k + i) * schritt
 		var lang: bool = schritt < TAG_S and Festkomma.ab_div(t, TAG_S, fehler) * TAG_S == t
-		liste.append([t, lang])
+		liste.append([t - versatz_s, lang])
 	return liste
 
 

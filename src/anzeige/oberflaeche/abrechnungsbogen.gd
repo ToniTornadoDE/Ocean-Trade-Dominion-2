@@ -38,6 +38,8 @@ class Werte:
 
 	## Teiler von Rohzahl zu ganzem Geld (Wirtschaft `skala`).
 	var geld_skala: int = 0
+	## Ortszeit der Uhrzeit des Stichtags; der Host setzt sie, ohne ihn gilt Weltzeit.
+	var ortszeit: Ortszeit = Ortszeit.new()
 	## Sekunden je Tag für die Uhrzeit des Stichtags.
 	var tag_s: int = 0
 	## Trenner je drei Stellen.
@@ -211,9 +213,9 @@ static func betrag(roh: int, werte: Werte, mit_plus: bool = false) -> String:
 	return text
 
 
-## Uhrzeit `hh:mm` der Spielsekunde [param s] im Tag.
+## Uhrzeit `hh:mm` der Ortszeit zur Spielsekunde [param s].
 static func uhrzeit(s: int, werte: Werte) -> String:
-	var im_tag: int = posmod(s, werte.tag_s)
+	var im_tag: int = posmod(werte.ortszeit.lokal(s), werte.tag_s)
 	return "%02d:%02d" % [im_tag / 3600, (im_tag / 60) % 60]
 
 
