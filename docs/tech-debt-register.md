@@ -1,6 +1,6 @@
 ## Technical Debt Register
 Last updated: 2026-12-22
-Total items: 5 | Estimated total effort: M
+Total items: 6 | Estimated total effort: M
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Status | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|--------|-------|--------|
@@ -9,3 +9,4 @@ Total items: 5 | Estimated total effort: M
 | TD-003 | UI | Im Linien-Panel und in der Abrechnung können Einträge über `daumen_oben` stehen, also außerhalb des Daumenbereichs. Das GDD Entscheidungs-Oberfläche verlangt den Listenbereich darunter. Beide Blätter scrollen Lesezeilen und Einträge seit `124dab8c` in einem gemeinsamen Bereich. Vorschlag: Einträge wie im Kontor in einen eigenen Listenbereich ab `daumen_oben` legen. | `src/anzeige/oberflaeche/linien_panel.gd`, `src/anzeige/oberflaeche/abrechnungsbogen.gd`, `src/anzeige/oberflaeche/roll_bereich.gd` | S | — | — | Open | 2026-12-22 | Backlog |
 | TD-004 | UI | Die Pille des Hinweisbands liegt auf 390 × 844 bei 53 bis 85 dp, die UX-Spec Einstieg nennt 47 bis 79. `Hinweisband` mittet die 32 dp hohe Pille in der 44 dp hohen Tippfläche. Die Lage ist auf der Karte und vor der Welt dieselbe. Vorschlag: Pille oben an die Tippfläche setzen oder die Spec anpassen. | `src/anzeige/oberflaeche/hinweisband.gd` | S | — | — | Open | 2026-12-22 | Backlog |
 | TD-005 | UI | Über der Installationsanleitung fehlt der Schriftzug „Ocean Trade Dominion“, den das Mockup der UX-Spec Einstieg dort zeigt; die Fläche ist leer. Vorschlag: den Grund des Ladebildschirms mit Schriftzug wie beim Meldebildschirm zeigen. | `src/anzeige/einstieg/`, `src/host/host.gd` | S | — | — | Open | 2026-12-22 | Backlog |
+| TD-006 | Performance | Ein KI-Zug kostet zu viel: 48 Züge in 48 Stunden brauchten zusammen 1005 ms, im Mittel 20,9 ms und höchstens 61,7 ms. Das GDD KI nimmt höchstens 380 µs je Zug an, und kein Ereignis darf über `c_max_us` (2000 µs) liegen. Die Züge machen 63 % der Rechenzeit beim Nachholen aus. Gemessen einmal, headless auf einem Rechner unter Last (Stand `0645c938`), deshalb grob; die Ursache ist nicht gesucht. Vorschlag: Kosten je Teil des Zugs messen, dann beschleunigen oder auf mehrere Ereignisse teilen; die Prüfsumme über 48 Stunden muss gleich bleiben. | `src/systeme/ki/ki_reederei.gd` | M | — | — | Open | 2026-12-22 | Backlog |

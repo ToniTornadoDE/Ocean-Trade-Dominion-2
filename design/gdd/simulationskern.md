@@ -279,7 +279,11 @@ The scheiben_budget formula is defined as:
 
 `scheiben_budget_us = clamp(frame_us − render_us − reserve_us, budget_min_us, budget_max_us)`
 
-Der Host misst und rechnet; der Kern kennt keine Echtzeit.
+Nur im Zustand Nachholen gilt stattdessen (Entscheidung des Nutzers 2026-12-22):
+
+`scheiben_budget_us = max(Wert der Formel oben, min(frame_us / nachhol_bild_teiler, nachhol_bild_max_us))`
+
+Der Host misst und rechnet; der Kern kennt keine Echtzeit. Zieht der Host vom Wert der Formel oben Zusatzkosten oder die Stufen seiner Überzugsregel ab (ADR-0003 §4), geschieht das vor dem Maximum; der zweite Teil des Maximums bleibt davon unberührt.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -288,10 +292,12 @@ Der Host misst und rechnet; der Kern kennt keine Echtzeit.
 | render_us | int | 0 bis 100000, Platzhalter 6000, `vorläufig, Spike` | calculated | Gemessener Anteil von Rendering und Zeitraffer |
 | reserve_us | int | 0 bis 8000, Platzhalter 2000, `vorläufig, Spike` | data file | Sicherheitsabstand |
 | budget_min_us | int | ≥ 1, Platzhalter 2000, `vorläufig, Spike` | data file | Untergrenze, sichert Fortschritt |
-| budget_max_us | int | ≥ budget_min_us, Platzhalter 10000, `vorläufig, Spike` | data file | Obergrenze |
+| budget_max_us | int | ≥ budget_min_us, Platzhalter 10000, `vorläufig, Spike` | data file | Obergrenze, im Zustand Nachholen nur für den ersten Teil des Maximums |
+| nachhol_bild_teiler | int | ≥ 1, Startwert 3, vorläufig | data file | Teil der Bildzeit, den Rechnen im Zustand Nachholen erhält: 1 durch diesen Wert |
+| nachhol_bild_max_us | int | ≥ 0, Startwert 150000, vorläufig | data file | Obergrenze dieses Teils |
 
-**Output Range:** budget_min_us bis budget_max_us. Eine Scheibe rechnet mindestens ein Ereignis und endet nach dem Ereignis, das das Budget überschreitet; sie dauert also höchstens scheiben_budget_us + c_max_us, wobei `c_max_us` die Obergrenze für die Kosten eines einzelnen Ereignisses ist. Eine große Abrechnung als einzelnes Ereignis würde jede Scheibe sprengen und ist vom besitzenden System zu teilen.
-**Example:** 16667 − 6000 − 2000 = 8667. Bei render_us = 30000 ergibt die Differenz −15333, das Budget wird 2000.
+**Output Range:** budget_min_us bis budget_max_us, im Zustand Nachholen bis zum größeren Wert aus budget_max_us und nachhol_bild_max_us. `frame_us` liegt auf langsamen Geräten über der genannten Spanne und enthält die Rechenzeit selbst; das Budget pendelt sich deshalb bei der Hälfte der übrigen Bildzeit ein, und ein Bild wird höchstens um die Hälfte länger. Eine Scheibe rechnet mindestens ein Ereignis und endet nach dem Ereignis, das das Budget überschreitet; sie dauert also höchstens scheiben_budget_us + c_max_us, wobei `c_max_us` die Obergrenze für die Kosten eines einzelnen Ereignisses ist. Eine große Abrechnung als einzelnes Ereignis würde jede Scheibe sprengen und ist vom besitzenden System zu teilen.
+**Example:** 16667 − 6000 − 2000 = 8667. Bei render_us = 30000 ergibt die Differenz −15333, das Budget wird 2000. Im Zustand Nachholen: bei frame_us = 16667 ist 16667 / 3 = 5555, es bleibt bei 8667; bei frame_us = 319000 wird das Budget 106333, bei frame_us = 600000 gilt die Obergrenze 150000.
 
 The scheiben_anzahl formula is defined as:
 
@@ -301,7 +307,7 @@ The scheiben_anzahl formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | rechenzeit_us | int | ≥ 0 | calculated | Nachhol-Rechenzeit |
-| scheiben_budget_us | int | budget_min_us bis budget_max_us | calculated | Aus der vorigen Formel, nie 0 |
+| scheiben_budget_us | int | wie in der vorigen Formel, Zustand Nachholen | calculated | Aus der vorigen Formel, nie 0 |
 
 **Output Range:** 0 bis rechenzeit_us / budget_min_us, aufgerundet. 0 Scheiben heißt: sofort Live. Bei Abwesenheit über 0 und leerer Warteschlange gibt es genau eine Scheibe, die die Zeit zur Uhr springen lässt.
 **Example:** (1999987 + 8667 − 1) / 8667 = 231.
@@ -490,6 +496,8 @@ Werte mit der Markierung `vorläufig, Spike` sind Platzhalter, die die Spikes vo
 | `reserve_us` | 2000, vorläufig, Spike | geschätzt 1000 bis 4000 | Scheibe schrumpft | Bilder überziehen | B |
 | `budget_min_us` | 2000, vorläufig, Spike | gerechnet 386 bis 8667 | Bilder überziehen | Nachholtempo nähert sich 1 | B |
 | `budget_max_us` | 10 000, vorläufig, Spike | gerechnet 8667 bis 25 333 | Wirkungslos | Drosselt 60 Hz | B |
+| `nachhol_bild_teiler` | 3, vorläufig (Entscheidung des Nutzers 2026-12-22); gilt nur im Zustand Nachholen | geschätzt 2 bis 6 | Nachholen dauert auf langsamen Geräten länger | Bilder werden während des Nachholens länger | B |
+| `nachhol_bild_max_us` | 150 000, vorläufig (Entscheidung des Nutzers 2026-12-22); gilt nur im Zustand Nachholen | geschätzt 50 000 bis 250 000 | Ein Bild kommt mit einem teuren Ereignis über `sichtbar_luecke_ms`; der Host hält die Seite dann für versteckt | Nachholen dauert auf langsamen Geräten länger | B |
 | `c_max_us` | 2000, vorläufig, Spike | geschätzt höchstens `reserve_us` | Einzelereignis überzieht das Bild | Systeme müssen unnötig teilen | B |
 | `puffer_max` | 65 536, vorläufig | gerechnet mindestens 52 000; geschätzt höchstens 131 072 | Speicher | Früher Gegendruck | B |
 | `zeitraffer_us` | kein eigener Wert: `lauf_ms` · 1000 (Zeitraffer, Rückkehr, Logbuch, F6) | 2 000 000 bis 5 000 000, gestellt über `lauf_min_ms` und `lauf_max_ms` im Zeitraffer | Läufer hält seltener, Lauf dauert länger | Läufer hält früher (Zeitraffer F5) | B |
@@ -504,6 +512,7 @@ Werte mit der Markierung `vorläufig, Spike` sind Platzhalter, die die Spikes vo
 **Zusammenhänge**
 
 - `budget_max_us` und `frame_us`: Bei 60 Hz ergibt die Formel 8667, der Deckel ist dort wirkungslos und greift erst bei 30 Hz.
+- `nachhol_bild_teiler` und `nachhol_bild_max_us`: Bei 60 Hz ergibt der Teil 5555 und bleibt unter dem gewöhnlichen Budget; schnelle Geräte rechnen wie zuvor. Sie ändern nur, wie viele Ereignisse ein Bild rechnet, nie das Ergebnis.
 - `budget_min_us` und `reserve_us`: Bei 120 Hz klemmt das Budget von 333 auf 2000. Die Reserve zählt dann nicht mehr, jedes Bild überzieht.
 - `ereignisse_je_sekunde_max` und `live_rueckstand_max_s`: Die Höchstzahl darf `live_rueckstand_max_s · 10^6 · scheiben_budget_us / (frame_us · c_e_us)` nicht übersteigen, gerechnet rund 68 400, sonst fällt der Kern schon bei einer vollen Sekunde aus Live. Die Höchstzahl schützt vor Endlosläufen und ist keine Budgetgrenze: Tempo über 1 erlaubt bei 38 µs dauerhaft nur rund 13 680 Ereignisse je Sekunde.
 - `puffer_max` und `zeitraffer_us`: Wegen der Rechengrenze (Regel 24) hält der Puffer im Lauf nur Ereignisse bis `t_lauf` plus eine Scheibe und wird dort nicht voll. Ab rund 2,6 Tagen Abwesenheit rechnet das Nachholen länger als der längste Lauf von 5 Sekunden; dann hält der Läufer (Zeitraffer F5).
@@ -521,7 +530,7 @@ Der Kern zeigt nichts und spielt nichts ab. Seine einzigen Ausgaben sind Snapsho
 
 Der Kern hat kein eigenes Spielgefühl. Er beeinflusst es an drei Stellen, deren Zielwerte in den Tuning Knobs stehen und vorläufig sind:
 
-- **Flüssiges Bild:** Rechnen darf ein Bild höchstens um `c_max_us` überziehen (`scheiben_budget`).
+- **Flüssiges Bild:** Rechnen darf ein Bild höchstens um `c_max_us` überziehen (`scheiben_budget`). Im Zustand Nachholen darf Rechnen auf langsamen Geräten bis zu einem Drittel der Bildzeit belegen, höchstens `nachhol_bild_max_us`, damit das Netz früher Live ist (Entscheidung des Nutzers 2026-12-22).
 - **Öffnen:** 48 Stunden Abwesenheit kosten höchstens `nachhol_budget_us` Rechenzeit; der Zeitraffer beginnt schon ab der ersten fertigen Scheibe. Fällige Kontrollverläufe im Nachweis-Vorlauf verlängern den Weg nach Live um höchstens `nachweis_vorlauf_us`; dafür steht ihr Ergebnis beim Übergang nach Live meist schon fest.
 - **Eingriff:** In Live wirkt ein angenommenes Kommando, sobald sein Journal-Eintrag bestätigt ist; Spike 3 misst im Mittel 2,44 ms bis zur Bestätigung (100 Transaktionen, Referenzgerät). Eine Ablehnung aus der Prüfung kommt mit Grund sofort zurück.
 
@@ -653,6 +662,7 @@ Kriterien von `qa-lead`, anschließend um die geklärten Punkte ergänzt. Fixtur
 - **AC-82** (Regel 25, Nachweis-Vorlauf) **GIVEN** `SZ`, eine Fake-Wanduhr und eine Abwesenheit von 48 Stunden mit 2 fälligen Fenstern und zusammen 6 Kontrollverläufen, deren Rechenzeit zusammen unter `nachweis_vorlauf_us` liegt, **WHEN** nachgeholt wird, **THEN** sind alle sechs Ergebnisse beim Übergang nach Live fertig, Live wird höchstens `nachweis_vorlauf_us` plus ein Durchlauf später erreicht als im selben Lauf ohne Vorlauf, und die Prüfsumme des Hauptverlaufs gleicht diesem Lauf.
 - **AC-83** (Regel 25, Edge Case Drosselung) **GIVEN** ein offener Kontrollauftrag in Live, eine laufende Prognose und ein Fake des Scheibenbudgets, der `gedrosselt` meldet, **WHEN** Durchläufe laufen, **THEN** rechnet kein Kontrollverlauf und kein Nachweis-Vorlauf, der Versuchszähler bleibt unverändert, Hauptverlauf und Prognose rechnen weiter; endet `gedrosselt`, rechnet der Auftrag an seinem Stand weiter.
 - **AC-84** (Edge Case Klasse-B-Grenzen) **GIVEN** `SZ` und eine Klasse-B-Datei mit `eingriffe_nachweis_max` = 3 und `investitionen_nachweis_max` = 3, **WHEN** geladen wird, **THEN** wird die Datei abgelehnt, es gelten die Vorgaben 3 und 2, ein Protokolleintrag entsteht, und Prüfsumme und Zwischenstände bleiben unverändert.
+- **AC-85** **GIVEN** `nachhol_bild_teiler` 3 und `nachhol_bild_max_us` 150000, **WHEN** der Host das Budget rechnet, **THEN** gilt im Zustand Nachholen 8667 bei `frame_us` 16667, 106333 bei 319000 und 150000 bei 600000; in Live gilt bei denselben Werten die Formel ohne den zweiten Teil. 48 Stunden ergeben mit und ohne diesen Teil dieselbe Prüfsumme und dieselben Einträge im Ereignisstrom. (Entscheidung des Nutzers 2026-12-22)
 
 ### Golden-Run: Web-Build in Chrome und in Safari auf einem echten Apple-Gerät (deterministisch)
 

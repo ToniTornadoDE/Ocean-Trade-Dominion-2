@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-22 — Nachtrag „Nachholen auf langsamen Geräten“ (§4; Anlass: 48 Stunden Nachholen dauerten bei 4-fach gebremster CPU rund 55 s, weil der Kern je Bild nur 1 bis 2 Ereignisse rechnete). Entscheidung des Nutzers 2026-12-22; Status bleibt Accepted.
+
 2026-12-22 — Nachtrag „Lange Bilder zählen gekürzt“ (§6, Punkt „Fristen“; Anlass: Bei Bildern über etwa 300 ms lief `journal_frist_ms` ab, obwohl der Speicher arbeitete, und der Kern sperrte bis zum Neuladen). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22.
 
 2026-12-14 — Nachtrag Startfehler (Sprint 17 V1, Entscheidung TD 2026-12-14, Key Interfaces): `Host.starten` meldet Startfehler über `Ergebnis.fehler` als einzigen maschinenlesbaren Weg und zusätzlich genau einmal je Fehler an die injizierbare Senke `Eingaben.fehler_senke` (`func(art: StringName) -> void`, Standard `push_error`). Startfehler gehen nie über `Kern.fehler_melden` oder einen `FehlerPort`, weil E in der Prüfsumme steht. Umsetzung: host/story-015 AC-B1. Status bleibt Accepted; **vom Nutzer freigegeben am 2026-12-14**.
@@ -129,6 +131,7 @@ Es gibt noch keinen Produktionscode. Die Spikes zeigen:
 - `HostScheiben.budget_us()` rechnet die Kern-Formel. `frame_us` ist der Median der Abstände der letzten 30 Hauptschleifen-Durchläufe. `render_us` ist ein Klasse-B-Wert mit zwei Fällen: `render_us` (Platzhalter 6 000) für Bilder, die zeichnen, und `render_leer_us` (Platzhalter 1 000, neu) für Bilder ohne Zeichnen. Ob ein Bild zeichnet, meldet die Darstellung im Bild davor (ADR-0007, „Bildkosten“).
 - Die Darstellung kann für das nächste Bild zusätzliche Kosten anmelden (`bildkosten_anmelden(us)`, ADR-0007). Der Host zieht sie vom Budget ab, aber nie unter `budget_min_us`.
 - **Überzugsregel:** Liegt der Median der Bildabstände über ein Fenster von 60 Bildern mehr als `reserve_us` über dem Soll-Takt, senkt der Host das Budget schrittweise um `reserve_us` bis höchstens `budget_min_us`. Hält das Fenster wieder, steigt das Budget schrittweise zurück. Das gleicht den ungemessenen Anteil von Rendering und Browser aus.
+- (Nachtrag 2026-12-22, Entscheidung des Nutzers 2026-12-22) **Nachholen auf langsamen Geräten:** Nur im Zustand Nachholen ist das Budget mindestens `min(frame_us / nachhol_bild_teiler, nachhol_bild_max_us)` (Startwerte 3 und 150 000, Klasse B, aus den Daten). Angemeldete Bildkosten und die Überzugsregel mindern nur die Kern-Formel, nicht diesen Teil, denn die gemessene Bildzeit enthält sie schon. Der Host meldet den Zustand vor jeder Scheibe mit `HostScheiben.nachholen_melden(ja: bool)`; `ScheibenPort` bleibt unverändert. Bei 60 Hz liegt der Teil mit 5 555 µs unter der Kern-Formel, schnelle Geräte rechnen wie zuvor. Das Ergebnis ist gleich, weil es nicht davon abhängt, wo eine Scheibe endet. Die Obergrenze hält Bilder unter `sichtbar_luecke_ms` (§6), solange die übrige Bildzeit und das letzte Ereignis zusammen unter 850 ms bleiben. Der Nachweis-Vorlauf erhält weiter `vorlauf_anteil` vom Budget. Preis: Bilder werden während des Nachholens auf langsamen Geräten um bis zur Hälfte länger. Verworfen: `budget_min_us` erhöhen (gälte auch in Live und auf schnellen Geräten) und nur die Überzugsregel aussetzen (das Budget bliebe bei 10 ms).
 - **Folge der Safari-Auflösung von 1 ms:** Eine einzelne Scheibe kann wegen der Rundung bis zu 1 000 µs länger dauern, als der Timer anzeigt. Deshalb muss `reserve_us` mindestens 1 000 µs betragen (der Platzhalter 2 000 erfüllt das). Für die Messung gilt: Einzelne Scheiben unter 10 ms gelten wie in Spike 2 als nicht gemessen. Budgettreue und Kosten je Ereignis werden über Summen gemessen, etwa die Wanduhr-Summe vieler Scheiben geteilt durch die Zahl der Ereignisse. Bei einem Fenster von 10 s mit rund 5 s Rechenzeit liegt der Rundungsfehler unter 1 %.
 
 ### 5. W6: Zeichnen gegen Rechnen
@@ -308,7 +311,7 @@ func zeichnen_erzwingen(an: bool) -> void    # einziger Aufrufer von KarteSeams.
 
 ## Performance Implications
 
-- **CPU**: Bei offener Arbeit bis zu `budget_max_us` je Iteration; im Leerlauf nur Host-Verwaltung (geschätzt unter 0,2 ms je Iteration, zu messen).
+- **CPU**: Bei offener Arbeit bis zu `budget_max_us` je Iteration, im Zustand Nachholen auf langsamen Geräten bis zu `nachhol_bild_max_us` (§4, Nachtrag 2026-12-22); im Leerlauf nur Host-Verwaltung (geschätzt unter 0,2 ms je Iteration, zu messen).
 - **Memory**: Vernachlässigbar (Fenster mit 60 Werten).
 - **Load Time**: Keine Wirkung.
 - **Network**: Keine Wirkung.
@@ -341,6 +344,8 @@ Es gibt keinen Bestandscode. Die Spike-Projekte bleiben unverändert.
 | Name | Platzhalter | Sichere Spanne (geschätzt) | Wirkung |
 |---|---|---|---|
 | `render_leer_us` | 1 000 | 500 bis 3 000 | Anteil der Schleife in Bildern ohne Zeichnen |
+| `nachhol_bild_teiler` | 3 | 2 bis 6 | Teil der Bildzeit für Rechnen im Zustand Nachholen (Nachtrag 2026-12-22) |
+| `nachhol_bild_max_us` | 150 000 | 50 000 bis 250 000 | Obergrenze dieses Teils (Nachtrag 2026-12-22) |
 | `leerlauf_takt_fps` | 0 (kein Deckel) | 0 oder 10 bis 60 | Takt der Schleife im Leerlauf; über 0 erst nach Akku-Messung |
 | `sichtbar_luecke_ms` | 1 000 | 500 bis 5 000 | Lücke zwischen Iterationen, die als Verstecken gilt |
 | `drossel_fenster_s` | 10 | 5 bis 60 | Fenster Y des Durchsatz-Proxys |
