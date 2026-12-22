@@ -17,6 +17,8 @@ const BILDER_JE_SEKUNDE: int = 5
 const LEERLAUF_FPS: int = 30
 ## Vorlauf in Sekunden vor dem nächsten geplanten Ereignis.
 const VORLAUF_S: int = 3
+## Abstand zweier Iterationen, der sicher über `luecke_ms` liegt.
+const LUECKE_MS: int = 3_600_000
 
 var _uhr_s: int = UHR_START_S
 var _uhr_us: int = 0
@@ -151,3 +153,48 @@ func test_ruhiges_live_schaltet_nicht_auf_volle_bildrate() -> void:
 	assert_int(kern.spielzeit_s()).is_equal(_uhr_s)
 	assert_int(offen).is_equal(0)
 	assert_int(volle_rate).is_equal(0)
+
+
+# Der Tab wird versteckt und in derselben Sekunde der Uhr wieder gezeigt: Es gibt nichts nachzuholen, der Kern ist nach
+# einer Iteration wieder Live (GDD Zustandstabelle „auch sofort bei 0 Scheiben“, Edge Case „Abwesenheit 0“).
+func test_verstecken_und_zeigen_in_derselben_sekunde_ist_nach_einer_iteration_live() -> void:
+	# Arrange
+	var kern: Kern = await _live_kern()
+	var host: Host = _host()
+
+	# Act
+	host.sichtbarkeit_gewechselt(false)
+	host.sichtbarkeit_gewechselt(true)
+	await get_tree().process_frame
+
+	# Assert
+	await _live_folgt_der_uhr(kern)
+
+
+# Die Lücken-Erkennung meldet Versteckt und Sichtbar in einem Zug; steht die Uhr dabei, gilt dasselbe.
+func test_luecke_ohne_rueckstand_ist_in_derselben_iteration_live() -> void:
+	# Arrange
+	var kern: Kern = await _live_kern()
+	await get_tree().process_frame
+	var sichtbar_vorher_ms: int = _host().sichtbare_zeit_ms()
+
+	# Act
+	_sichtbar_ms += LUECKE_MS
+	await get_tree().process_frame
+
+	# Assert: Die Lücke hat gewirkt (sie zählt nicht als sichtbare Zeit), und der Kern ist Live.
+	assert_int(_host().sichtbare_zeit_ms() - sichtbar_vorher_ms).is_less(LUECKE_MS)
+	await _live_folgt_der_uhr(kern)
+
+
+func _host() -> Host:
+	return get_child(get_child_count() - 1) as Host
+
+
+func _live_folgt_der_uhr(kern: Kern) -> void:
+	assert_str(String(kern.zustand())).is_equal(String(KernZustand.LIVE))
+	for _i: int in VORLAUF_S:
+		_uhr_s += 1
+		await get_tree().process_frame
+		assert_int(kern.spielzeit_s()).is_equal(_uhr_s)
+	assert_str(String(kern.zustand())).is_equal(String(KernZustand.LIVE))

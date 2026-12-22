@@ -266,7 +266,99 @@ func test_versteckter_tab_liest_keine_uhr_und_rechnet_nicht_sichtbar_holt_nach()
 	_live_auf_uhr(_a)
 
 
+func test_verstecken_und_zeigen_in_derselben_sekunde_ist_wieder_live() -> void:
+	# Arrange
+	_sekunden(_a, 3)
+
+	# Act: Die Uhr steht zwischen Verstecken und Zeigen, der Rückstand ist 0.
+	_a.kern.sichtbarkeit_setzen(false)
+	_a.kern.sichtbarkeit_setzen(true)
+	_bilder(_a)
+
+	# Assert
+	_live_auf_uhr(_a)
+	_sekunden(_a, 3)
+	_live_auf_uhr(_a)
+
+
+func test_zeigen_mit_uhr_hinter_der_spielzeit_ist_wieder_live() -> void:
+	# Arrange
+	_sekunden(_a, 3)
+	var t: int = _a.kern.spielzeit_s()
+	_a.kern.sichtbarkeit_setzen(false)
+
+	# Act
+	_a.uhr.vorwaerts(-2)
+	_a.kern.sichtbarkeit_setzen(true)
+	_bilder(_a)
+
+	# Assert
+	assert_str(String(_a.kern.zustand())).is_equal(String(KernZustand.LIVE))
+	assert_int(_a.kern.spielzeit_s()).is_equal(t)
+
+
+# Der Zeitraffer hat seine Grenze schon erreicht: Sie hält den Übergang nach Live nicht auf, denn es ist nichts zu rechnen,
+# und das Nachholen mit 0 Scheiben verkleinert seinen Puffer nicht.
+func test_zeigen_in_derselben_sekunde_mit_zeitraffer_an_der_grenze_ist_live_und_behaelt_den_puffer() -> void:
+	# Arrange
+	var strom: Ereignisstrom = _strom_anmelden(_a)
+	_a.uhr.vorwaerts(TAG_S)
+	for _i: int in MAX_BILDER:
+		_a.kern.bild()
+		strom.entnehmen(MAX_BILDER)
+		if _a.kern.spielzeit_s() == _a.uhr.jetzt_s():
+			break
+	_live_auf_uhr(_a)
+	var kapazitaet: int = strom._kapazitaet
+	assert_int(kapazitaet).is_greater(1)
+	strom.t_lauf_melden(_a.kern.spielzeit_s())
+
+	# Act
+	_a.kern.sichtbarkeit_setzen(false)
+	_a.kern.sichtbarkeit_setzen(true)
+	_a.kern.bild()
+
+	# Assert
+	_live_auf_uhr(_a)
+	assert_int(strom._kapazitaet).is_equal(kapazitaet)
+
+
 # --- Journal und Frist ---
+
+func test_verstecken_bei_offenem_journal_und_zeigen_in_derselben_sekunde_ist_nach_der_antwort_live() -> void:
+	# Arrange
+	_sekunden(_a, 3)
+	_a.speicher.modus_setzen(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.VERSPAETET)
+	assert_bool(_a.kern.kommando_dienst().kommando_senden(_kredit()).offen).is_true()
+
+	# Act: Das Zeigen verwirft das zurückgehaltene Verstecken; erst danach kommt die Bestätigung.
+	_a.kern.sichtbarkeit_setzen(false)
+	_a.kern.sichtbarkeit_setzen(true)
+	_a.kern.bild()
+	assert_str(String(_a.kern.zustand())).is_equal(String(KernZustand.LIVE))
+	_a.speicher.ausliefern()
+	_bilder(_a)
+
+	# Assert
+	_live_auf_uhr(_a)
+
+
+func test_verstecken_nach_der_journal_antwort_und_zeigen_in_derselben_sekunde_ist_wieder_live() -> void:
+	# Arrange
+	_sekunden(_a, 3)
+	_a.speicher.modus_setzen(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.VERSPAETET)
+	assert_bool(_a.kern.kommando_dienst().kommando_senden(_kredit()).offen).is_true()
+
+	# Act: Die Bestätigung kommt im versteckten Tab; das zurückgehaltene Verstecken wirkt dann.
+	_a.kern.sichtbarkeit_setzen(false)
+	_a.speicher.ausliefern()
+	assert_str(String(_a.kern.zustand())).is_equal(String(KernZustand.PAUSIERT))
+	_a.kern.sichtbarkeit_setzen(true)
+	_bilder(_a)
+
+	# Assert
+	_live_auf_uhr(_a)
+
 
 func test_wartendes_journal_haelt_live_an_und_das_kommando_wirkt_vor_dem_nachholen() -> void:
 	# Arrange

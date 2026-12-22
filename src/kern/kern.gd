@@ -687,6 +687,10 @@ func _haupt_hat_arbeit() -> bool:
 	var zustand: StringName = _zustand.zustand()
 	if zustand != KernZustand.NACHHOLEN and zustand != KernZustand.LIVE:
 		return false
+	# Nachholen ohne Rückstand (Tab in derselben Sekunde versteckt und gezeigt, Uhr hinter der Spielzeit) ist Arbeit:
+	# Erst das Beginnen mit 0 Scheiben führt nach Live (GDD Zustandstabelle „auch sofort bei 0 Scheiben“).
+	if zustand == KernZustand.NACHHOLEN:
+		return true
 	return _nachholen.laeuft() or zielzeit_s() > _spielzeit.sekunden()
 
 
@@ -697,12 +701,12 @@ func _haupt_rechnen(budget_us: int) -> int:
 	var anfang_us: int = _scheiben.messen_us()
 	if not _nachholen.laeuft():
 		_nachholen_gestartet = true
-		# Nur im Nachholen: In Live ist der Rückstand eine Sekunde; danach bemessen, schrumpfte der Puffer eines laufenden
-		# Zeitraffers auf einen Platz und bremste das Rechnen auf ein Ereignis je Bild.
-		if _zustand.zustand() == KernZustand.NACHHOLEN:
-			_strom_bemessen()
 		if not _nachholen.starten(zielzeit_s()):
 			return 0
+		# Nur im Nachholen mit Rückstand: In Live ist er eine Sekunde; danach (oder nach 0) bemessen, schrumpfte der Puffer
+		# eines laufenden Zeitraffers auf einen Platz und bremste das Rechnen auf ein Ereignis je Bild.
+		if _zustand.zustand() == KernZustand.NACHHOLEN:
+			_strom_bemessen()
 	var war_laufend: bool = _nachholen.laeuft()
 	var im_nachholen: bool = _zustand.zustand() == KernZustand.NACHHOLEN
 	_ereignisse_scheibe += _nachholen.scheibe_rechnen(budget_us)
