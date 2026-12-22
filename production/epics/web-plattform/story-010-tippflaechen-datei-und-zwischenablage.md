@@ -26,7 +26,7 @@ Der Host konnte exportieren und prüfen, aber der Port hatte keinen Weg zu Teile
 ## Acceptance Criteria
 
 - [x] **AC-1 Port.** `PlattformPort` trägt die zwei Signale und drei Methoden aus ADR-0009 §13. `WebPlattform` rechnet das Rechteck in CSS-Pixel um, auch nach einer neuen Bildgröße. `DesktopPlattform` liefert `false`. `FestePlattform` hält die Flächen und speist beide Signale ein. Scheitert das Setzen, liegt auch keine frühere Fläche mehr.
-- [ ] **AC-2 Browser.** Im Chromium-Lauf (Playwright-Plugin): Download mit Name und Inhalt, Kopie von 12 500 Zeichen, Dateiauswahl mit bytegleichem Inhalt, `zu_gross` über der Grenze, je Tipp genau ein Ergebnis. Teilen mit `ok`, Abbruch und Ablehnung über ein gestelltes `navigator.share`.
+- [x] **AC-2 Browser.** Im Chromium-Lauf (Playwright-Plugin): Download mit Name und Inhalt, Kopie von 12 500 Zeichen, Dateiauswahl mit bytegleichem Inhalt, `zu_gross` über der Grenze, je Tipp genau ein Ergebnis. Teilen mit `ok`, Abbruch und Ablehnung über ein gestelltes `navigator.share`.
 - [x] **AC-3 Grenze.** Die größte lesbare Datei kommt aus `assets/data/host/host_werte.json` (`datei_max_bytes`, vorläufig 4 194 304).
 - [x] **AC-4 Host.** Der Inhalt steht mit dem Öffnen von „Exportieren“ fest. `ok` setzt die Kerbe am getippten Eintrag, `abgebrochen` ändert nichts, `gescheitert` meldet „nicht geklappt“. Eine gewählte Datei geht in die Prüfung und schreibt nichts ohne „Ersetzen“. Trifft der Tipp den Knopf in Godot statt der Fläche, meldet der Export „nicht geklappt“.
 - [ ] **AC-5 Gerät.** P11 bis P16 am iPhone. Diesen Lauf macht der Nutzer. Stand: nicht gemessen.
