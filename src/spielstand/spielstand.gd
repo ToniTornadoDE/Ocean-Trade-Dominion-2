@@ -179,6 +179,15 @@ func eigenabschnitte_ziehen() -> Dictionary:
 	return werte
 
 
+## Version jeder angemeldeten Quelle unter ihrem Schlüssel (als Text), für die Versionen der Eigenabschnitte im Platz
+## ([method PlatzVersionen.platz_bauen], ADR-0002 §15).
+func eigenabschnitt_versionen() -> Dictionary:
+	var versionen: Dictionary = {}
+	for schluessel: StringName in _reihenfolge:
+		versionen[String(schluessel)] = (_quellen[schluessel] as EigenabschnittQuelle).version()
+	return versionen
+
+
 ## Gibt jeder angemeldeten Quelle ihren geprüften Wert (`laden(wert)`), in Reihenfolge der
 ## Anmeldung. Nur nach gelungenem Laden aufrufen; fehlt ein Schlüssel, bleibt die Quelle unberührt.
 func eigenabschnitte_uebernehmen(werte: Dictionary) -> void:

@@ -119,7 +119,7 @@ func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben")
-	_zuletzt_gebaut = _bauen(abschnitte)
+	_zuletzt_gebaut = _platz_bauen(abschnitte)
 	return schreiber.schreiben(_zuletzt_gebaut, kopf)
 
 
@@ -130,7 +130,7 @@ func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben_in_scheiben")
-	_zuletzt_gebaut = _bauen(abschnitte)
+	_zuletzt_gebaut = _platz_bauen(abschnitte)
 	return schreiber.schreiben_in_scheiben(_zuletzt_gebaut, kopf, c_max_us, log_ende)
 
 
@@ -228,7 +228,23 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	return _gruendung.welt_anlegen(_zuletzt_gebaut, eigener_kopf)
 
 
-func _bauen(abschnitte: Dictionary) -> Dictionary:
+# Ein Platz am Ereignisrand: die Abschnitte des Kerns plus `wert_lesen()` jeder angemeldeten Eigenabschnitt-Quelle unter
+# ihrem Schlüssel und mit ihrer Version (ADR-0002 §15, „Ziehen statt Schieben“). Zwischenstände tragen keine Eigenabschnitte
+# (ADR-0015 Lücke 4a, Regel 1) und laufen weiter direkt über [method _bauen].
+func _platz_bauen(abschnitte: Dictionary) -> Dictionary:
+	var eigene: Dictionary = _spielstand.eigenabschnitte_ziehen()
+	if eigene.is_empty():
+		return _bauen(abschnitte)
+	var eingabe: Dictionary = abschnitte.duplicate()
+	for schluessel: StringName in eigene:
+		eingabe.erase(schluessel)
+		eingabe[String(schluessel)] = eigene[schluessel]
+	var versionen: Dictionary = _eigene.duplicate()
+	versionen.merge(_spielstand.eigenabschnitt_versionen(), true)
+	return _bauen(eingabe, versionen)
+
+
+func _bauen(abschnitte: Dictionary, eigene_versionen: Variant = null) -> Dictionary:
 	var module: Array[Fachsystem] = []
 	if _module.is_valid():
 		module = _module.call()
@@ -245,7 +261,7 @@ func _bauen(abschnitte: Dictionary) -> Dictionary:
 			if not tabelle.has(k):
 				tabelle[k] = eintraege[k]
 		eingabe["verwaltung"] = tabelle
-	return PlatzVersionen.platz_bauen(eingabe, module, _eigene)
+	return PlatzVersionen.platz_bauen(eingabe, module, _eigene if eigene_versionen == null else eigene_versionen as Dictionary)
 
 
 func _auf_welt_angelegt(auftrag_id: int, ergebnis: StringName) -> void:
