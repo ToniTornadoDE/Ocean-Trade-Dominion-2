@@ -20,6 +20,8 @@ Accepted
 
 ## Last Updated
 
+2026-12-22 — Nachtrag Bildfaktor (§2, Key Interfaces; Anlass: Auf Bildschirmen mit Gerätefaktor 2 oder 3 war die Anzeige nur halb bzw. ein Drittel so groß). Der Port meldet die Bildpixel je CSS-Pixel, der Host setzt sie als `Window.content_scale_factor`. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+
 2026-12-22 — Nachtrag §13 Datei sichern, Datei wählen und Text kopieren (Key Interfaces, Prüfpunkte P11 bis P16; Anlass: Export und Import aus dem Menü Spielstand). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
 2026-12-22 — Nachtrag Klarstellung §5 (Anlass: ADR-0002 §19, Neuladen nach dem Ersetzen): „Die Seite lädt nie neu“ betrifft nur die Zurück-Geste; ein vom Host nach bestätigter Aktion angestoßenes Neuladen (Import, Update) ist erlaubt. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
@@ -102,7 +104,8 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 - `WebPlattform` (`src/host/web_plattform.gd`) implementiert den Port im Web-Build. `FestePlattform` (in `tests/`) liefert feste Werte für headless Tests, Golden-Run und Editor; Texteingabe und Ende der Texteingabe speist ein Test über `eingabe_einspeisen(text)` und `beendet_einspeisen(grund: StringName)` ein (Nachtrag 2026-12-20). Auf Nicht-Web-Plattformen nutzt der Host eine Desktop-Variante mit Safe Area 0, kein iOS, `reduzierte_bewegung_system = false`, Schriftfaktor 1000 ‰, `schrift_system_lesbar = false` und `ansage_ueber_host = false`.
 - `PlattformLage` enthält: `safe_o`, `safe_u`, `safe_l`, `safe_r` (Godot-Bildeinheiten), `tastatur_hoehe` (Godot-Bildeinheiten), `querformat` (bool), `ist_ios` (bool), `ist_app` (bool, Home-Screen-App), `reduzierte_bewegung_system` (bool), `schrift_faktor_pm` (int, 1000 bis 2000), `schrift_system_lesbar` (bool, §11), `ansage_ueber_host` (bool, §10).
 - Die Darstellung erreicht die Lage nur über einen Host-Dienst `Host.plattform()`, wie die anderen Dienste aus ADR-0003 (Key Interfaces). Kein Darstellungsknoten ruft `JavaScriptBridge`.
-- **Weg der Werte:** Das Skript hält die Rohwerte in CSS-Pixeln und ruft bei jeder Änderung einen gehaltenen Callback. `WebPlattform` rechnet in Godot-Einheiten um: `godot = css × sichtbare_breite_godot / fenster_breite_css` (gleichwertig zur früheren Fassung mit `devicePixelRatio`, weil das Canvas bei `canvas_resize_policy=2` CSS-Größe × `devicePixelRatio` hat; Review-Hinweis). Die Formel ist bei `canvas_resize_policy=2` und Stretch-Modus `canvas_items` am Gerät zu bestätigen (P2).
+- **Weg der Werte:** Das Skript hält die Rohwerte in CSS-Pixeln und ruft bei jeder Änderung einen gehaltenen Callback. `WebPlattform` rechnet in Godot-Einheiten um: `godot = css × sichtbare_breite_godot / fenster_breite_css` (gleichwertig zur früheren Fassung mit `devicePixelRatio`, weil das Canvas bei `canvas_resize_policy=2` CSS-Größe × `devicePixelRatio` hat; Review-Hinweis). Die Formel ist bei `canvas_resize_policy=2` und Stretch-Modus `disabled` am Gerät zu bestätigen (P2).
+- **Bildfaktor (Nachtrag 2026-12-22): 1 dp = 1 CSS-Pixel.** Das Canvas hat CSS-Größe × `devicePixelRatio`. Ohne Ausgleich wäre eine Godot-Einheit ein Gerätepixel. Das Skript meldet `["bildfaktor", devicePixelRatio, -1]` beim Anmelden des Rückrufs, bei `resize` und bei jedem Wechsel der Auflösung (`matchMedia('(resolution: …dppx)')`). Bei `resize` und Wechsel wartet es, bis die Engine das Canvas an Fenster und Faktor angepasst hat (höchstens 120 Bilder), damit die Umrechnung nie mit einer alten Breite läuft. Die eigene Meldung ist nötig, weil beim Browser-Zoom die Pixelzahl gleich bleibt und die Engine dann kein `size_changed` sendet. `PlattformPort` gibt den Wert als `bildfaktor()` und `bildfaktor_geaendert(faktor)` weiter; ohne Browser ist er 1. Der Host setzt ihn als `Window.content_scale_factor` des Hauptfensters (Stretch-Modus `disabled`), bevor er die sichtbare Größe meldet. Gezeichnet wird weiter in voller Auflösung. Die Formel oben bleibt gültig und ergibt damit das Verhältnis 1. Safe Area und Tastaturhöhe rechnet `WebPlattform` bei jeder neuen Größe aus den letzten Rohwerten noch einmal um. Der Bildfaktor ist nicht die Textgröße: §11 gilt unverändert, der Schriftfaktor läuft weiter nur über die Schriftgrößen im Theme.
 
 ### 3. Zoom und Browsergesten sperren (TR-karte-005)
 
@@ -215,6 +218,9 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 @abstract
 class_name PlattformPort extends RefCounted
 signal lage_geaendert(lage: PlattformLage)
+# Nachtrag 2026-12-22 (§2):
+signal bildfaktor_geaendert(faktor: float)
+func bildfaktor() -> float                                          # Bildpixel je CSS-Pixel, > 0; ohne Browser 1
 signal zurueck_geste()
 signal texteingabe_geaendert(text: String)
 # Nachtrag 2026-12-20 (§9): grund ist &"bestaetigt" (Enter im <input>) oder &"verlassen" (blur);
