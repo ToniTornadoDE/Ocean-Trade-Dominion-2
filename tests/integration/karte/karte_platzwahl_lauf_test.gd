@@ -82,6 +82,45 @@ func test_ac14_ohne_geaenderte_geometrie_kein_neuer_lauf() -> void:
 	assert_int(karte.platzwahl_laeufe() - nach_nah).is_equal(2)
 
 
+# Fenster ohne Platz für ein Feld innerhalb von `platz_rand` (headless etwa 64 x 64): kein Lauf, keine Anmeldung, das Bild
+# steht trotzdem. Bei normaler Größe kommt danach genau das Ergebnis einer Karte, die nie klein war.
+func test_zu_kleine_kartenflaeche_beginnt_keinen_lauf() -> void:
+	var karte: Karte = _karte(KarteFakes.FakeLinien.new(), 1000000)
+	for klein: Vector2 in [Vector2(64, 64), Vector2(390, 40), Vector2(20, 844)]:
+		karte.size = klein
+		for i: int in 5:
+			karte._process(0.0)
+			assert_bool(karte.platzwahl_laeuft()).override_failure_message("Lauf bei %s" % klein).is_false()
+	assert_int(karte.platzwahl_laeufe()).is_equal(0)
+	assert_int(_anmeldungen).is_equal(0)
+	assert_object(karte.bild()).is_not_null()
+	karte.size = Vector2(390, 844)
+	_bis_fertig(karte)
+	assert_int(karte.platzwahl_laeufe()).is_equal(1)
+	var frisch: Karte = _karte(KarteFakes.FakeLinien.new(), 1000000)
+	_bis_fertig(frisch)
+	assert_int(karte.platzwahl().ergebnisse.size()).is_equal(13)
+	for h: int in frisch.platzwahl().ergebnisse:
+		var soll: PlatzwahlHafen.Ergebnis = frisch.platzwahl().ergebnisse[h]
+		var ist: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[h]
+		assert_array([ist.name_sektor, ist.name_abstand, ist.name_form, ist.fracht_sektor, ist.reede_sektor, ist.stufe]) \
+				.is_equal([soll.name_sektor, soll.name_abstand, soll.name_form, soll.fracht_sektor, soll.reede_sektor,
+				soll.stufe])
+
+
+# Wird das Fenster vorübergehend zu klein, bleibt die letzte Platzwahl stehen; die alte Größe rechnet nicht neu.
+func test_voruebergehend_zu_klein_behaelt_die_platzwahl() -> void:
+	var karte: Karte = _karte(KarteFakes.FakeLinien.new(), 1000000)
+	_bis_fertig(karte)
+	var alt: Platzwahl = karte.platzwahl()
+	karte.size = Vector2(64, 64)
+	_bis_fertig(karte)
+	karte.size = Vector2(390, 844)
+	_bis_fertig(karte)
+	assert_object(karte.platzwahl()).is_same(alt)
+	assert_int(karte.platzwahl_laeufe()).is_equal(1)
+
+
 func test_ac44_lauf_in_schritten_gleicht_dem_lauf_am_stueck() -> void:
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	netz.linie_dazu(10, SPIELER, [1, 2, 5])

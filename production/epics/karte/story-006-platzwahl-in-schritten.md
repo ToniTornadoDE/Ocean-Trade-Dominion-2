@@ -119,3 +119,12 @@ Bild belegt.
 - `platzwahl_wechsel_ms` 150 als Darstellungswert in `karte.json`; der Übergang interpoliert den Versatz des Namens vom alten
   zum neuen Platz linear · kept 2026-12-22
 - Hysterese: `stufe_vorher` je Hafen aus der zuletzt gültigen Platzwahl · kept 2026-12-22
+
+## Nachtrag 2026-12-22: zu kleine Kartenfläche
+- **Anlass:** Ohne Bildschirm ist das Fenster so klein, dass `Rect2.grow(-platz_rand)` negativ wird. Ein Lauf der Host-Suite schrieb
+  deshalb rund 1,14 Millionen Mal „Rect2 size is negative“.
+- **Geändert:** `PlatzwahlHafen.innenfeld` wird nie negativ und gilt je Eingabe einmal gerechnet (`Eingabe.innen`). Bleibt innerhalb von
+  `platz_rand` kein Feld, beginnt die Karte keinen Lauf und behält die letzte Platzwahl; kommt dieselbe Größe zurück, rechnet sie nicht
+  neu. `_bildrate_milli` fragt eine Fläche ohne Inhalt nicht mehr mit `has_point`.
+- **Unverändert bei normaler Größe:** `karte_platzwahl_soll_test` (147 Häfen gegen Sollwerte) ist grün.
+- **Host-Suite** (312 Tests, je ein Lauf, Protokoll gefiltert): vorher 143,9 s, 129,5 s CPU, 1 144 712 Meldungen; nachher 97,5 s, 80,3 s CPU, 0 Meldungen.

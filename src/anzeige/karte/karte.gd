@@ -352,7 +352,7 @@ func _bildrate_milli() -> int:
 	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
 		if e.form != Zeichenliste.FORM_RUMPF or e.punkte.is_empty():
 			continue
-		if flaeche.size != Vector2.ZERO and not flaeche.has_point(e.punkte[0]):
+		if flaeche.size != Vector2.ZERO and not (flaeche.has_area() and flaeche.has_point(e.punkte[0])):
 			continue
 		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE:
 			eigen = true
@@ -1572,6 +1572,10 @@ func _bild_vorlesen() -> KarteBild:
 # der aktuellen Platzwahl gezeichnet werden darf (kein Lauf oder Lauf eben fertig).
 func _platzwahl_fortsetzen(b: KarteBild) -> bool:
 	if _weltdaten == null:
+		return true
+	# Kein Feld innerhalb von `platz_rand` (Fenster zu klein, etwa ohne Bildschirm): kein Lauf, die letzte Platzwahl bleibt.
+	if not PlatzwahlHafen.innenfeld(b.kartenflaeche, _werte.platz_rand).has_area():
+		_lauf = null
 		return true
 	var schluessel: int = _geometrie_schluessel(b)
 	if _lauf == null and schluessel == _platzwahl_schluessel and _platzwahl != null:

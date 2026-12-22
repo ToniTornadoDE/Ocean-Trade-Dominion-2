@@ -58,6 +58,18 @@ func test_sektor_zaehlt_im_uhrzeigersinn_ab_rechts() -> void:
 	assert_float(PlatzwahlHafen.platz_kosten(0, 5, 2)).is_equal_approx(50.02, 0.0001)
 
 
+# Feld innerhalb von `platz_rand`: bei normaler Größe genau `grow(-rand)`, bei zu kleiner Fläche nie negativ (Größe 0).
+func test_innenfeld_nie_negativ() -> void:
+	assert_that(PlatzwahlHafen.innenfeld(BILD, 12.0)).is_equal(BILD.grow(-12.0))
+	assert_that(PlatzwahlHafen.innenfeld(Rect2(8, 16, 48, 10), 12.0)).is_equal(Rect2(20, 21, 24, 0))
+	assert_that(PlatzwahlHafen.innenfeld(Rect2(8, 16, 10, -40), 12.0).size).is_equal(Vector2.ZERO)
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(false)
+	assert_that(e.innen(12.0)).is_equal(BILD.grow(-12.0))
+	e.rand = Rect2(0, 0, 100, 100)
+	assert_that(e.innen(12.0)).is_equal(Rect2(12, 12, 76, 76))
+	assert_that(e.innen(10.0)).is_equal(Rect2(10, 10, 80, 80))
+
+
 # AC-4: Marke in Sektor 7 (Mitte der größten routenfreien Folge 5 bis 9), Name in Sektor 2 (Land, Kosten 0,02).
 func test_ac4_marke_in_sektor_7_und_name_in_sektor_2() -> void:
 	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(_rotterdam(true), _w)

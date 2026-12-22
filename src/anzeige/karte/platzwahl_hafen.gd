@@ -93,6 +93,10 @@ class Eingabe extends RefCounted:
 	## Plätze von Name und Frachtpunkten der Häfen, die der Lauf vorher gerechnet hat (Bild-dp; setzt der Lauf, Story 017
 	## AC-32): weich wie Hindernisse, damit Namen benachbarter Häfen einander nicht überdecken.
 	var belegt_vorher: Array[Rect2] = []
+	# Feld innerhalb von `platz_rand` ([method innen]) samt den Werten, für die es gilt.
+	var _feld: Rect2 = Rect2()
+	var _feld_rand: Rect2 = Rect2()
+	var _feld_abzug: float = -1.0
 	var _huellen: Array[Rect2] = []
 	var _huellen_n: int = -1
 	# Korridore und Bänder der eigenen Routen, je Route zwei Einträge ([method PlatzwahlHafen._reihe_flaechen]).
@@ -103,6 +107,14 @@ class Eingabe extends RefCounted:
 	var _enden_n: int = -1
 	# Hüllen dieser Strahlen, um [constant PlatzwahlHafen.HUELLE_RAND] vergrößert.
 	var _enden_huellen: Array[Rect2] = []
+
+	## [method PlatzwahlHafen.innenfeld] von [member rand] mit [param abzug] dp; gerechnet nur, wenn sich eins davon ändert.
+	func innen(abzug: float) -> Rect2:
+		if abzug != _feld_abzug or rand != _feld_rand:
+			_feld = PlatzwahlHafen.innenfeld(rand, abzug)
+			_feld_rand = rand
+			_feld_abzug = abzug
+		return _feld
 
 	## Hüllen der Routenstücke in [member strecken] (einmal je Eingabe gerechnet; für den schnellen Ausschluss).
 	func strecken_huellen() -> Array[Rect2]:
@@ -224,6 +236,17 @@ static func groesste_freie_mitte(belegt: Array[bool], ausser: Array[int] = []) -
 		if beste.is_empty() or f.size() > beste.size():
 			beste = f
 	return -1 if beste.is_empty() else int(beste[(beste.size() - 1) / 2])
+
+
+## [param rand] auf jeder Seite um [param abzug] dp verkleinert. Ist er in einer Richtung zu schmal, hat das Feld dort die
+## Größe 0 in der Mitte und nie eine negative (`Rect2.encloses` meldet sonst bei jedem Aufruf einen Fehler).
+static func innenfeld(rand: Rect2, abzug: float) -> Rect2:
+	var feld: Rect2 = rand.grow(-abzug)
+	for achse: int in 2:
+		if feld.size[achse] < 0.0:
+			feld.position[achse] = rand.position[achse] + rand.size[achse] * 0.5
+			feld.size[achse] = 0.0
+	return feld
 
 
 ## Rechnet die Platzwahl für [param e] mit den Werten [param w].
@@ -405,7 +428,7 @@ static func _korridor_frei(e: Eingabe, w: KarteWerte, r: Vector2, laenge: float,
 	var a: Vector2 = e.ort + d * w.korridor_start + n * w.korridor_achse
 	var b: Vector2 = a + d * laenge
 	var halb: float = w.korridor_b * 0.5 + puffer
-	if mit_rand and not (_innen(e.rand.grow(-w.platz_rand), a) and _innen(e.rand.grow(-w.platz_rand), b)):
+	if mit_rand and not (_innen(e.innen(w.platz_rand), a) and _innen(e.innen(w.platz_rand), b)):
 		return false
 	for strecke: PackedVector2Array in e.fremde_strecken:
 		for i: int in range(1, strecke.size()):
@@ -490,7 +513,7 @@ static func _marke_abstaende(e: Eingabe, w: KarteWerte, erg: Ergebnis, alle_bele
 		var m: Vector2 = e.ort + richtung * r
 		var luft: float = marke_routen_luft(e.ort, m, routen, w)
 		var rect: Rect2 = Rect2(m - mass * 0.5, mass)
-		var frei: bool = luft >= w.marke_luft and (not e.rand.has_area() or e.rand.grow(-w.platz_rand).encloses(rect))
+		var frei: bool = luft >= w.marke_luft and (not e.rand.has_area() or e.innen(w.platz_rand).encloses(rect))
 		if frei:
 			for h: Rect2 in e.hindernisse:
 				if rect.grow(w.platz_luft).intersects(h):
@@ -770,7 +793,7 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 	var ohne_band: bool = luft_ohne_band >= 0.0
 	var luft: float = luft_ohne_band if ohne_band else w.platz_luft
 	var k: int = 0 if geometrisch else routen[s] + fest[s]
-	var innen: Rect2 = e.rand.grow(-w.platz_rand)
+	var innen: Rect2 = e.innen(w.platz_rand)
 	var huelle: Rect2 = rects[0]
 	for i: int in range(1, rects.size()):
 		huelle = huelle.merge(rects[i])
@@ -868,7 +891,7 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 	if k > grenze:
 		return k
 	var rect: Rect2 = _rect(e.ort, s, abstand, mass)
-	if not e.rand.grow(-w.platz_rand).encloses(rect):
+	if not e.innen(w.platz_rand).encloses(rect):
 		k += 1
 	k += _korridor_treffer(e, w, [rect], rect, true)
 	if k > grenze:
