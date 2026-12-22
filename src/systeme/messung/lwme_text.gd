@@ -47,9 +47,28 @@ static func bauen(stand: MessungStand, erzeugt_utc_s: int, erzeugt_offset_min: i
 
 
 ## Dateiname zum Teilen: `otd-messung-JJJJ-MM-TT.json` nach dem lokalen Kalendertag (UTC plus Offset).
+## Rein ganzzahlig, ohne Wanduhr-API (Architektur-Scan `wanduhr`): gregorianischer Kalender aus dem
+## Tag seit 1970-01-01, abrundend auch für negative Sekunden.
 static func dateiname(utc_s: int, offset_min: int) -> String:
-	var d: Dictionary = Time.get_datetime_dict_from_unix_time(utc_s + offset_min * 60)
-	return "otd-messung-%04d-%02d-%02d.json" % [d["year"], d["month"], d["day"]]
+	var s: int = utc_s + offset_min * 60
+	var tage: int = floori_div(s, 86_400) + 719_468
+	var ara: int = floori_div(tage, 146_097)
+	var ara_tage: int = tage - ara * 146_097
+	var jahr_der_ara: int = (ara_tage - ara_tage / 1_460 + ara_tage / 36_524 - ara_tage / 146_096) / 365
+	var jahres_tage: int = ara_tage - (365 * jahr_der_ara + jahr_der_ara / 4 - jahr_der_ara / 100)
+	var mp: int = (5 * jahres_tage + 2) / 153
+	var monatstag: int = jahres_tage - (153 * mp + 2) / 5 + 1
+	var monat: int = mp + 3 if mp < 10 else mp - 9
+	var jahr: int = jahr_der_ara + ara * 400 + (1 if monat <= 2 else 0)
+	return "otd-messung-%04d-%02d-%02d.json" % [jahr, monat, monatstag]
+
+
+## Ganzzahlige Division, die zu −∞ abrundet.
+static func floori_div(a: int, b: int) -> int:
+	var q: int = a / b
+	if (a % b != 0) and ((a < 0) != (b < 0)):
+		q -= 1
+	return q
 
 
 static func _eingriff(e: MessungStand.EingriffsSatz) -> String:

@@ -121,3 +121,11 @@ func test_ac24_dateiname_traegt_das_lokale_datum() -> void:
 	# 2026-12-21 23:30 UTC mit +60 Minuten ist lokal schon der 22.
 	assert_str(LwmeText.dateiname(1_797_895_800, 60)).is_equal("otd-messung-2026-12-22.json")
 	assert_str(LwmeText.dateiname(1_797_895_800, 0)).is_equal("otd-messung-2026-12-21.json")
+
+
+func test_dateiname_rechnet_schalttag_und_tage_vor_1970() -> void:
+	# Grenzwerte: Schalttag 2000 (Anfang und letzte Sekunde) und negative Sekunden.
+	assert_str(LwmeText.dateiname(951_782_400, 0)).is_equal("otd-messung-2000-02-29.json")
+	assert_str(LwmeText.dateiname(951_868_799, 0)).is_equal("otd-messung-2000-02-29.json")
+	assert_str(LwmeText.dateiname(-86_400, 0)).is_equal("otd-messung-1969-12-31.json")
+	assert_str(LwmeText.dateiname(0, -1)).is_equal("otd-messung-1969-12-31.json")
