@@ -42,7 +42,7 @@ func _lauf(karte: int) -> Array:
 		for s: SchiffeLesesicht.SchiffSicht in sicht.schiffe():
 			ruempfe.append(_rumpf(s))
 		var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, float(t) + 0.5, SrLauf.BESITZER_SPIELER,
-				werte.hausfarbe_rueckfall, werte, _ohne_bogen, _lage, karte == 1, (t - SrLauf.T) * 1000)
+				werte, _ohne_bogen, _lage, karte == 1, (t - SrLauf.T) * 1000)
 		wellen += erg.heckwellen.size()
 	return [a.pruefsumme(), wellen, a.fehler()]
 

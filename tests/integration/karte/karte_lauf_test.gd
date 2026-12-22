@@ -160,8 +160,8 @@ func test_ende_bei_reduzierter_bewegung_im_ersten_bild_volle_breite() -> void:
 
 func test_ruempfe_im_lauf_zur_zeit_von_16_ohne_heckwelle() -> void:
 	var karte: Karte = _karte_welt()
-	# Ruhe: eigener fahrender Rumpf mit Heckwelle.
-	assert_int(_anzahl(karte, Zeichenliste.EBENE_FAHRENDE_EIGENE)).is_equal(2)
+	# Ruhe: eigener fahrender Rumpf mit Heckwelle (drei Marken, Story 018).
+	assert_int(_anzahl(karte, Zeichenliste.EBENE_FAHRENDE_EIGENE)).is_equal(4)
 	karte.lauf(true)
 	karte.t_lauf(-100)
 	_bilder(karte, 1)

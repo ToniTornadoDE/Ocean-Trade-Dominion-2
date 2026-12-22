@@ -32,6 +32,11 @@ const FORM_LINIE: StringName = &"linie"
 const FORM_KREIS: StringName = &"kreis"
 const FORM_RING: StringName = &"ring"
 const FORM_RUMPF: StringName = &"rumpf"
+## Strich der Heckwelle (Story 018): `punkte` = [Anker im Referenzraum, Versatz in Bild-dp]; Länge `groesse`, Breite
+## `strich`, ausgerichtet am Versatz. Nur der Anker skaliert (Regel 6).
+const FORM_WELLE_STRICH: StringName = &"welle_strich"
+## Punkt der Heckwelle (Story 018): `punkte` wie [constant FORM_WELLE_STRICH]; Durchmesser `groesse`.
+const FORM_WELLE_PUNKT: StringName = &"welle_punkt"
 const FORM_TEXT: StringName = &"text"
 ## Führungsring (Ebene 14): offener Bogen um die Mitte `punkte[0]` mit den Halbachsen `punkte[1]` (nicht transformiert),
 ## Stärke `strich`, Lücke `groesse` Grad oben rechts (Einstieg-GDD Visual; Story 013).
@@ -56,6 +61,13 @@ class Element extends RefCounted:
 	var text: String = ""
 	## `true`: [member punkte] liegen schon in Bild-dp (etwa das Meer über dem ganzen Bild).
 	var bildraum: bool = false
+	## Rumpf (Story 018): Breite in dp; 0 zeichnet einen Strich der Länge [member groesse] und Stärke [member strich].
+	var breite: float = 0.0
+	## Rumpf (Story 018): Zahl der Laderaum-Segmente (1 Küstenfrachter, 2 Hochseefrachter mit Querstrich).
+	var segmente: int = 1
+	## Rumpf (Story 018): `true` zeichnet den Umriss (Kontur [member strich] in [member farbe], innen Petrol, außen
+	## Petrol-Rand), `false` den gefüllten Rumpf.
+	var umriss: bool = false
 
 
 ## Ein Eintrag der Liste in Bild-dp.
@@ -73,6 +85,12 @@ class Eintrag extends RefCounted:
 	var groesse: float = 0.0
 	var farbe: Color = Color.WHITE
 	var text: String = ""
+	## Rumpf: Breite in dp (siehe [member Element.breite]).
+	var breite: float = 0.0
+	## Rumpf: Laderaum-Segmente (siehe [member Element.segmente]).
+	var segmente: int = 1
+	## Rumpf: Umriss statt gefüllt (siehe [member Element.umriss]).
+	var umriss: bool = false
 	## Anteil der Abdeckung in [code][0, 1][/code] (Regel 12; Story 011): Die Karte mischt [member farbe] um diesen Anteil
 	## zum Petrol-Grund. 0 heißt frei oder ohne Abdeckung.
 	var abdeckung: float = 0.0
@@ -137,9 +155,13 @@ static func _eintrag(el: Element, transform: KarteTransform, snapshot_id: int) -
 	e.groesse = el.groesse
 	e.farbe = el.farbe
 	e.text = el.text
+	e.breite = el.breite
+	e.segmente = el.segmente
+	e.umriss = el.umriss
 	if el.bildraum:
 		e.punkte = el.punkte.duplicate()
-	elif el.form == FORM_FLAECHE or el.form == FORM_RUMPF or el.form == FORM_FUEHRUNGSRING:
+	elif el.form == FORM_FLAECHE or el.form == FORM_RUMPF or el.form == FORM_FUEHRUNGSRING or el.form == FORM_WELLE_STRICH \
+			or el.form == FORM_WELLE_PUNKT:
 		# Zweiter Punkt ist Größe bzw. Richtung: nur der erste ist eine Lage.
 		e.punkte = el.punkte.duplicate()
 		if e.punkte.size() > 0:

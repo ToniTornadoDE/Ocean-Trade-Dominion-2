@@ -1387,7 +1387,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot),
-			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, b.hausfarbe, _werte, bogen, lage,
+			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, _werte, bogen, lage,
 			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_namen(b))
@@ -1495,6 +1495,10 @@ func _ruempfe_lesen(snapshot: Snapshot) -> Array[EbeneRumpf.Rumpf]:
 				and s.ziel_hafen > 0 and s.ziel_hafen != s.hafen
 		r.t_start = s.t_start
 		r.t_ankunft = s.t_ankunft
+		r.klasse = s.klasse
+		r.ueberfuehrung = s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG
+		r.unzugeteilt = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT
+		r.ausscheidend = s.ausscheidend
 		aus.append(r)
 	return aus
 
@@ -1637,14 +1641,57 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 		Zeichenliste.FORM_RING:
 			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, farbe, e.strich)
 		Zeichenliste.FORM_RUMPF:
-			var richtung: Vector2 = e.punkte[1].normalized() if e.punkte.size() > 1 else Vector2.RIGHT
-			var halb: Vector2 = richtung * e.groesse * 0.5
-			draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
+			_rumpf_zeichnen(e, farbe)
+		Zeichenliste.FORM_WELLE_STRICH:
+			if e.punkte.size() > 1 and e.punkte[1] != Vector2.ZERO:
+				var mitte: Vector2 = e.punkte[0] + e.punkte[1]
+				var halb_w: Vector2 = e.punkte[1].normalized() * e.groesse * 0.5
+				draw_line(mitte - halb_w, mitte + halb_w, farbe, e.strich)
+		Zeichenliste.FORM_WELLE_PUNKT:
+			if e.punkte.size() > 1:
+				draw_circle(e.punkte[0] + e.punkte[1], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_TEXT:
 			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
 		Zeichenliste.FORM_FUEHRUNGSRING:
 			if e.punkte.size() > 1:
 				draw_polyline(fuehrungsring_punkte(e.punkte[0], e.punkte[1], e.groesse), farbe, e.strich)
+
+
+## Umriss eines Rumpfs mit Mitte [param mitte], Bugrichtung [param richtung], Länge [param laenge] und Breite [param breite]
+## in dp (Story 018): spitzer Bug, gerades Heck; geschlossen (erster Punkt am Ende wiederholt).
+static func rumpf_punkte(mitte: Vector2, richtung: Vector2, laenge: float, breite: float) -> PackedVector2Array:
+	var r: Vector2 = richtung.normalized() if richtung != Vector2.ZERO else Vector2.RIGHT
+	var n: Vector2 = r.orthogonal() * breite * 0.5
+	var bug: Vector2 = mitte + r * laenge * 0.5
+	var schulter: Vector2 = mitte + r * (laenge * 0.5 - breite * 0.5)
+	var heck: Vector2 = mitte - r * laenge * 0.5
+	return PackedVector2Array([bug, schulter + n, heck + n, heck - n, schulter - n, bug])
+
+
+# Rumpf nach Schiffe und Reisen (Story 018): gefüllt in [param farbe] mit Laderaum-Trennern in Petrol, oder Umriss mit
+# Kontur `strich` in [param farbe], innen Petrol und außen dem Petrol-Rand `rumpf_rand`; Trenner als Querstrich.
+func _rumpf_zeichnen(e: Zeichenliste.Eintrag, farbe: Color) -> void:
+	var richtung: Vector2 = e.punkte[1] if e.punkte.size() > 1 else Vector2.RIGHT
+	if e.breite <= 0.0:
+		var halb: Vector2 = richtung.normalized() * e.groesse * 0.5
+		draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
+		return
+	var umriss: PackedVector2Array = rumpf_punkte(e.punkte[0], richtung, e.groesse, e.breite)
+	var flaeche: PackedVector2Array = umriss.slice(0, umriss.size() - 1)
+	var grund: Color = Color(_werte.petrol, farbe.a)
+	if e.umriss:
+		draw_polyline(umriss, grund, e.strich + 2.0 * _werte.rumpf_rand)
+		draw_colored_polygon(flaeche, grund)
+		draw_polyline(umriss, farbe, e.strich)
+	else:
+		draw_colored_polygon(flaeche, farbe)
+	# Laderaum-Trenner zwischen den Segmenten, zwischen Heck und Schulter gleich verteilt.
+	var r: Vector2 = richtung.normalized() if richtung != Vector2.ZERO else Vector2.RIGHT
+	var n: Vector2 = r.orthogonal() * e.breite * 0.5
+	var raum: float = e.groesse - e.breite * 0.5
+	for i: int in range(1, maxi(1, e.segmente)):
+		var q: Vector2 = e.punkte[0] - r * e.groesse * 0.5 + r * raum * float(i) / float(e.segmente)
+		draw_line(q + n, q - n, farbe if e.umriss else grund, e.strich if e.umriss else 1.0)
 
 
 ## Punkte des offenen Führungsrings um [param mitte] mit den Halbachsen [param halb]: Die Lücke von [param luecke_grad] Grad

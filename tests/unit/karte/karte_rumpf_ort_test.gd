@@ -96,9 +96,10 @@ func _ohne_bogen(_von: int, _nach: int) -> PackedVector2Array:
 func test_ebenen_der_ruempfe_und_heckwelle() -> void:
 	var ruempfe: Array[EbeneRumpf.Rumpf] = [_rumpf(5, SPIELER, true), _rumpf(9, KI, true), _rumpf(6, SPIELER, false),
 			_rumpf(10, KI, false)]
-	var mit: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, float(T_START + 3600), SPIELER, Color.RED, _w,
+	var mit: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, float(T_START + 3600), SPIELER, _w,
 			_ohne_bogen, _lage, true, 0)
-	assert_int(mit.heckwellen.size()).is_equal(1)
+	# Story 018: drei Marken je fahrendem eigenem Rumpf.
+	assert_int(mit.heckwellen.size()).is_equal(3)
 	assert_int(mit.heckwellen[0].ebene).is_equal(Zeichenliste.EBENE_FAHRENDE_EIGENE)
 	var liste: Zeichenliste = Zeichenliste.bauen(mit.elemente(), KarteTransform.new(), 1)
 	var ebenen: Array[int] = []
@@ -106,12 +107,12 @@ func test_ebenen_der_ruempfe_und_heckwelle() -> void:
 	for e: Zeichenliste.Eintrag in liste.eintraege():
 		ebenen.append(e.ebene)
 		quellen.append(e.quelle)
-	assert_array(ebenen).is_equal([7, 7, 8, 9, 9])
+	assert_array(ebenen).is_equal([7, 7, 8, 9, 9, 9, 9])
 	# Fremder stehender Rumpf (10) unter dem eigenen (6).
 	assert_int(quellen[0]).is_equal(10)
 	assert_float(mit.ruempfe[0].punkte[0].distance_to(BOGEN_120[0])).is_equal_approx(43.2, TOL)
 	assert_object(mit.ruempfe[1].farbe).is_equal(_w.fremd_1)
-	var ohne: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, float(T_START + 3600), SPIELER, Color.RED, _w,
+	var ohne: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, float(T_START + 3600), SPIELER, _w,
 			_ohne_bogen, _lage, false, 0)
 	assert_int(ohne.heckwellen.size()).is_equal(0)
 	assert_int(ohne.ruempfe.size()).is_equal(4)
@@ -122,5 +123,5 @@ func test_ohne_hafenlage_entfaellt_der_rumpf() -> void:
 	var r: EbeneRumpf.Rumpf = _rumpf(5, SPIELER, true)
 	r.ziel_hafen = 99
 	var ruempfe: Array[EbeneRumpf.Rumpf] = [r]
-	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, 0.0, SPIELER, Color.RED, _w, _ohne_bogen, _lage, true, 0)
+	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, 0.0, SPIELER, _w, _ohne_bogen, _lage, true, 0)
 	assert_int(erg.elemente().size()).is_equal(0)

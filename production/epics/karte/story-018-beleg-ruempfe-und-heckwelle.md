@@ -1,12 +1,12 @@
 # Story 018: Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -32,10 +32,10 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 
 *Übertragen aus `design/gdd/schiffe-und-reisen.md`, Wortlaut unverändert:*
 
-- [ ] **Schiffe AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
+- [x] **Schiffe AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
 - [ ] **Schiffe AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
-- [ ] **Schiffe AC-51** (Visual) **GIVEN** live eigene Rümpfe in Fährt, in Überführung und `ausscheidend` in Fahrt, dazu stehende und fremde fahrende Rümpfe, **WHEN** der Screenshot `sr-heckwelle.png` entsteht, **THEN** tragen die drei eigenen fahrenden Rümpfe je 3 Marken im Abstand von 8 dp, auf der Route Striche von 2 × 4 dp in Petrol, auf der Überführung Punkte von 2 dp in Knochen-Zwei. Stehende und fremde Rümpfe tragen keine.
-- [ ] **Schiffe AC-52** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`sr-heckwelle-reduziert.png`) und im Zeitraffer (`sr-heckwelle-zeitraffer.png`) aufgenommen wird, **THEN** ist in beiden Bildern keine Marke zu sehen, die Rümpfe bleiben sichtbar.
+- [x] **Schiffe AC-51** (Visual) **GIVEN** live eigene Rümpfe in Fährt, in Überführung und `ausscheidend` in Fahrt, dazu stehende und fremde fahrende Rümpfe, **WHEN** der Screenshot `sr-heckwelle.png` entsteht, **THEN** tragen die drei eigenen fahrenden Rümpfe je 3 Marken im Abstand von 8 dp, auf der Route Striche von 2 × 4 dp in Petrol, auf der Überführung Punkte von 2 dp in Knochen-Zwei. Stehende und fremde Rümpfe tragen keine.
+- [x] **Schiffe AC-52** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`sr-heckwelle-reduziert.png`) und im Zeitraffer (`sr-heckwelle-zeitraffer.png`) aufgenommen wird, **THEN** ist in beiden Bildern keine Marke zu sehen, die Rümpfe bleiben sichtbar.
 
 ---
 
@@ -72,7 +72,7 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-018-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-018-evidence.md`; AC-50 und Sign-off offen)
 
 ---
 
@@ -80,3 +80,29 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 
 - Depends on: `production/epics/karte/story-004-rumpfort-fremde-linien-heckwelle.md`, `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`, `production/epics/karte/story-014-lauf-im-zeitraffer.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 3/4: AC-49, AC-51, AC-52 erfüllt; AC-50 offen.
+- Befund aus Story 016 behoben: Eigene Rümpfe sind Knochenweiß (`knochen_1`), fremde Fremd 1; kein Rumpf trägt Hausfarbe.
+  `EbeneRumpf.bauen` nimmt keine Hausfarbe mehr.
+- Form je Zustand: eigene in Überführung, Unzugeteilt oder `ausscheidend` als Umriss (Kontur `rumpf_kontur` 1,5 dp
+  Knochenweiß, innen Petrol, außen Petrol-Rand `rumpf_rand` 2 dp), sonst gefüllt; fremde immer gefüllt, unzugeteilte fremde
+  nicht gezeichnet. Maße und Laderaum-Segmente je Klasse aus `rumpf_klassen` (14 × 6 / 1, 22 × 8 / 2; Trenner als
+  Querstrich, im Umriss erhalten). Rumpf als Polygon mit spitzem Bug (`Karte.rumpf_punkte`).
+- Heckwelle: `welle_marken` 3 Marken im Abstand `welle_abstand` 8 dp hinter dem Heck, wandern je Periode 8 dp und blenden aus;
+  auf der Route Striche 2 × 4 dp Petrol (`FORM_WELLE_STRICH`), auf der Überführung Punkte 2 dp Knochen-Zwei
+  (`FORM_WELLE_PUNKT`). Aus bei reduzierter Bewegung und im Lauf. Abstände in Bild-dp (Regel 6).
+- `karte.json`: `rumpf_l`, `rumpf_strich`, `heckwelle_l` ersetzt durch `rumpf_klassen`, `rumpf_kontur`, `rumpf_rand`,
+  `welle_marken`, `welle_abstand`, `welle_strich_l`, `welle_strich_b`, `welle_punkt_d`.
+- Tests: `tests/unit/karte/karte_rumpf_aussehen_test.gd` (9), angepasst `karte_rumpf_ort_test`, `karte_bildrate_test`,
+  `karte_lauf_test`, `karte_heckwelle_pruefsumme_test` (drei Marken je Rumpf). Karte-Suiten 191 Tests, Exit 0.
+- Belege: `sr-zustaende.png`, `sr-heckwelle.png`, `sr-heckwelle-reduziert.png`, `sr-heckwelle-zeitraffer.png`,
+  Lupen in `production/qa/evidence/karte-018/`; Beschreibung in `karte-018-evidence.md`.
+- Eigene Entscheidungen: Strich 2 × 4 dp liegt längs der Fahrtrichtung (4 dp lang, 2 dp breit); erste Marke eine halbe
+  Teilung hinter dem Heck; unbekannte Klasse erhält das kürzeste Maß.
+- Offen: AC-50 (stehende Rümpfe an Kette, Kai, Abfahrtsreihe und Reede samt Ziffern nach Dichte-Stufe zeichnet die Karte
+  noch nicht; Platzwahl-Ergebnis aus Story 005 liegt vor), Muster fremder Rümpfe, Sign-off `art-director`.

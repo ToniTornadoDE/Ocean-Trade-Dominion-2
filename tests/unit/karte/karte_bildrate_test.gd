@@ -133,7 +133,8 @@ func _heckwellen(karte: Karte) -> int:
 
 func test_reduzierte_bewegung_stoppt_die_heckwelle_sofort() -> void:
 	var karte: Karte = _karte(_schiffe(1), _zeiten())
-	assert_int(_heckwellen(karte)).is_equal(1)
+	# Story 018: drei Marken je fahrendem eigenem Rumpf.
+	assert_int(_heckwellen(karte)).is_equal(3)
 	karte.bewegung_reduziert_setzen(true)
 	karte._process(BILD_S)
 	assert_int(_heckwellen(karte)).is_equal(0)

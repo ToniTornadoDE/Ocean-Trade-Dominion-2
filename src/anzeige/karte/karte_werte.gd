@@ -7,7 +7,8 @@ extends RefCounted
 
 ## Zahlenfelder, die größer als 0 sein müssen (Tuning Knobs der Karte).
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
-		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
+		"fremd_strich", "eigene_strich", "rumpf_kontur", "rumpf_rand", "welle_marken", "welle_abstand", "welle_strich_l",
+		"welle_strich_b", "welle_punkt_d", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
@@ -42,12 +43,24 @@ var fremd_1: Color = Color.BLACK
 var fremd_strich: float = 0.0
 ## Strichstärke eigener Routen in dp (Regel 8, Ebene 4: 3 bis 5 dp; Startwert 3).
 var eigene_strich: float = 0.0
-## Länge eines Rumpfs in dp (Platzhalter bis Story 018).
-var rumpf_l: float = 0.0
-## Strichstärke eines Rumpfs in dp (Platzhalter bis Story 018).
-var rumpf_strich: float = 0.0
-## Größte Länge der Heckwelle in dp (Platzhalter bis Story 018).
-var heckwelle_l: float = 0.0
+## Rumpfmaße je Schiffsklasse (Schlüssel = Klassenkennung als Text) als `Vector3(länge, breite, segmente)` in dp
+## (Schiffe und Reisen, Visual: Küstenfrachter 14 × 6 dp mit 1, Hochseefrachter 22 × 8 dp mit 2 Laderaum-Segmenten;
+## Story 018). In `karte.json` als `{"<klasse>": [länge, breite, segmente]}`; mindestens ein Eintrag.
+var rumpf_klassen: Dictionary[StringName, Vector3] = {}
+## Kontur des Umriss-Rumpfs in dp (Schiffe und Reisen: 1,5 dp Knochenweiß; Story 018).
+var rumpf_kontur: float = 0.0
+## Petrol-Rand außen um den Umriss-Rumpf in dp (Schiffe und Reisen: 2 dp; Story 018).
+var rumpf_rand: float = 0.0
+## Zahl der Marken der Heckwelle (Schiffe und Reisen: 3; Story 018).
+var welle_marken: float = 0.0
+## Abstand der Marken der Heckwelle und Weg je Periode in dp (Schiffe und Reisen: 8 dp; Story 018).
+var welle_abstand: float = 0.0
+## Länge eines Strichs der Heckwelle auf der Route in dp (Schiffe und Reisen: 2 × 4 dp; Story 018).
+var welle_strich_l: float = 0.0
+## Breite eines Strichs der Heckwelle auf der Route in dp (Schiffe und Reisen: 2 × 4 dp; Story 018).
+var welle_strich_b: float = 0.0
+## Durchmesser eines Punkts der Heckwelle auf einer Überführung in dp (Schiffe und Reisen: 2 dp; Story 018).
+var welle_punkt_d: float = 0.0
 ## Periode der Heckwelle in ms (Schiffe AC-53: Phase `quelle mod 1600`).
 var heckwelle_ms: float = 0.0
 ## Breite des Bahnenbands neben jeder eigenen Route in dp (Regel 10, Startwert 14).
@@ -157,7 +170,39 @@ static func aus_text(roh: String) -> KarteWerte:
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
+	if w.welle_marken != floorf(w.welle_marken) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
+		return null
 	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
 	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):
 		return null
 	return w
+
+
+## Rumpfmaße der Klasse [param klasse] als `Vector3(länge, breite, segmente)`; eine unbekannte Klasse erhält das kürzeste
+## Maß (Küstenfrachter), damit ein Rumpf nie entfällt (Story 018).
+func rumpf_mass(klasse: StringName) -> Vector3:
+	if rumpf_klassen.has(klasse):
+		return rumpf_klassen[klasse]
+	var kurz: Vector3 = Vector3.ZERO
+	for m: Vector3 in rumpf_klassen.values():
+		if kurz == Vector3.ZERO or m.x < kurz.x:
+			kurz = m
+	return kurz
+
+
+# `rumpf_klassen`: Objekt mit mindestens einem Eintrag `[länge > 0, breite > 0, segmente ganzzahlig ≥ 1]`.
+static func _rumpf_klassen_lesen(roh: Variant, w: KarteWerte) -> bool:
+	if not (roh is Dictionary) or (roh as Dictionary).is_empty():
+		return false
+	for k: Variant in (roh as Dictionary).keys():
+		var m: Variant = (roh as Dictionary)[k]
+		if not (k is String) or not (m is Array) or (m as Array).size() != 3:
+			return false
+		var z: Array = m as Array
+		for v: Variant in z:
+			if not (v is float or v is int) or not is_finite(float(v)) or float(v) <= 0.0:
+				return false
+		if float(z[2]) != floorf(float(z[2])):
+			return false
+		w.rumpf_klassen[StringName(k as String)] = Vector3(float(z[0]), float(z[1]), float(z[2]))
+	return true

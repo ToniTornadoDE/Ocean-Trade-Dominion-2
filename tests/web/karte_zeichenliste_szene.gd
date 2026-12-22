@@ -3,7 +3,7 @@
 ## Nutzer-Argumenten nach `--`: `--bild=<absoluter Pfad.png>`, optional `--nah=1` (Positionen mal `nah_faktor`). Im Web-Testbau über
 ## `?szene=karte_zeichenliste` (Zusatz `&nah=1`); dort bleibt die Szene offen für den Screenshot. Mit `&fall=<fall>` zeigt
 ## sie stattdessen den Beleg der Stories 010 bis 013 (`karte_abdeckung_beleg.gd`), mit `&fall=r16_<fall>` den Beleg der
-## Story 016 (`karte/karte_ruhebild_beleg.gd`).
+## Story 016 (`karte/karte_ruhebild_beleg.gd`), mit `&fall=r18_<fall>` den Beleg der Story 018 (`karte/karte_ruempfe_beleg.gd`).
 ## Maßstab 0,790 und Versatz (40,9, 71) sind die Werte von `KN_REF` (Story 003). Nur Testgerüst, kein Spielcode.
 extends Control
 
@@ -11,6 +11,7 @@ const KN_M: GDScript = preload("res://tests/fixtures/karte/kn_m_zeichenarten.gd"
 const TESTGERUEST: GDScript = preload("res://tests/web/testgeruest_web.gd")
 const BELEG_010_013: GDScript = preload("res://tests/web/karte_abdeckung_beleg.gd")
 const BELEG_016: GDScript = preload("res://tests/web/karte/karte_ruhebild_beleg.gd")
+const BELEG_018: GDScript = preload("res://tests/web/karte/karte_ruempfe_beleg.gd")
 
 
 ## Karte mit fester Transformation `KN_REF` und den Elementen der Fixture.
@@ -33,6 +34,10 @@ func _ready() -> void:
 	if str(argumente.get("fall", "")).begins_with("r16_"):
 		# Beleg der Story 016 (Ruhebild, Fokus, KI-Linie, Brennpunkt-Bild).
 		BELEG_016.zeigen(self, str(argumente["fall"]))
+		return
+	if str(argumente.get("fall", "")).begins_with("r18_"):
+		# Beleg der Story 018 (Rümpfe je Zustand, Heckwelle).
+		BELEG_018.zeigen(self, str(argumente["fall"]))
 		return
 	if not str(argumente.get("fall", "")).is_empty():
 		# Beleg der Stories 010 bis 013 (Ausschnitt, Abdeckung, Einstieg) mit einer kleinen Fake-Welt.

@@ -5,7 +5,11 @@
 ## stehende Rümpfe auf Ebene 7 (fremde unter eigenen), fahrende fremde auf Ebene 8, fahrende eigene auf Ebene 9 mit
 ## Heckwelle. Nur fahrende Rümpfe werden zwischen zwei Snapshots auf der Bogenlänge weiterbewegt. Die Heckwelle ist reine
 ## Darstellung: Ihre Phase hängt nur an `quelle` und der sichtbaren Zeit, sie wird nie in den Kern gerechnet.
-## Aussehen je Zustand und Form der Heckwelle legt Story 018 fest; hier nur Lage, Ebene, Farbe und Phase.
+## Aussehen (Story 018, Schiffe und Reisen Visual): Kein Rumpf trägt Hausfarbe. Eigene Rümpfe sind Knochenweiß, fremde
+## Fremd 1 und immer gefüllt; eigene in Überführung, Unzugeteilt oder `ausscheidend` sind Umriss (Kontur Knochenweiß, innen
+## Petrol). Maße und Segmente je Klasse aus `rumpf_klassen`. Unzugeteilte fremde Schiffe zeichnet die Karte nicht. Die
+## Heckwelle sind `welle_marken` Marken im Abstand `welle_abstand` hinter dem Heck, die je Periode um `welle_abstand` nach
+## hinten wandern und ausblenden: auf der Route Striche in Petrol, auf einer Überführung Punkte in Knochen-Zwei.
 class_name EbeneRumpf
 extends RefCounted
 
@@ -27,9 +31,17 @@ class Rumpf extends RefCounted:
 	## Abfahrt und Ankunft des Abschnitts in Spielsekunden.
 	var t_start: int = 0
 	var t_ankunft: int = 0
+	## Schiffsklasse (Schlüssel in `rumpf_klassen`; Story 018).
+	var klasse: StringName = &""
+	## Zustand `Überführung`: fährt ohne Route (Umriss, Heckwelle aus Punkten; Story 018).
+	var ueberfuehrung: bool = false
+	## Zustand `Unzugeteilt` (eigen: Umriss; fremd: nicht gezeichnet; Story 018).
+	var unzugeteilt: bool = false
+	## Merkmal `ausscheidend` (eigen: Umriss; Story 018).
+	var ausscheidend: bool = false
 
 
-## Ergebnis eines Aufbaus: Rümpfe und Heckwellen getrennt (Tests zählen die Heckwellen).
+## Ergebnis eines Aufbaus: Rümpfe und Marken der Heckwellen getrennt (Tests zählen die Marken).
 class Ergebnis extends RefCounted:
 	var ruempfe: Array[Zeichenliste.Element] = []
 	var heckwellen: Array[Zeichenliste.Element] = []
@@ -70,19 +82,20 @@ static func heckwelle_phase(quelle: int, sicht_ms: int, periode_ms: int) -> floa
 ## Spieler [param spieler]. [param bogen_quelle] ist `func(von: int, nach: int) -> PackedVector2Array` im Referenzraum (leer,
 ## wenn die Darstellungsdaten fehlen), [param hafen_lage] ist `func(hafen: int) -> Variant` mit `Vector2` oder `null`.
 ## Ohne Bogen fährt der Rumpf auf der Geraden zwischen den Häfen; ohne Hafenlage entfällt er. [param heckwelle] `false`
-## (reduzierte Bewegung) lässt die Heckwellen weg; [param sicht_ms] ist die sichtbare Zeit für ihre Phase.
-static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, hausfarbe: Color, werte: KarteWerte,
+## (reduzierte Bewegung, Lauf) lässt die Heckwellen weg; [param sicht_ms] ist die sichtbare Zeit für ihre Phase.
+static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, werte: KarteWerte,
 		bogen_quelle: Callable, hafen_lage: Callable, heckwelle: bool, sicht_ms: int) -> Ergebnis:
 	var erg: Ergebnis = Ergebnis.new()
 	for r: Rumpf in ruempfe:
 		var eigen: bool = r.besitzer == spieler
-		var farbe: Color = hausfarbe if eigen else werte.fremd_1
+		if r.unzugeteilt and not eigen:
+			continue
 		var start: Variant = hafen_lage.call(r.hafen)
 		if not (start is Vector2):
 			continue
 		if not r.faehrt:
 			erg.ruempfe.append(_element(Zeichenliste.EBENE_STEHENDE_RUEMPFE,
-					r.quelle + (EIGENE_OBEN if eigen else 0), start as Vector2, Vector2.RIGHT, farbe, werte))
+					r.quelle + (EIGENE_OBEN if eigen else 0), start as Vector2, Vector2.RIGHT, r, eigen, werte))
 			continue
 		var bogen: PackedVector2Array = bogen_quelle.call(r.hafen, r.ziel_hafen) as PackedVector2Array
 		if bogen.size() < 2:
@@ -94,24 +107,54 @@ static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, hausfarbe: Colo
 		var p: Vector2 = KarteBogen.punkt_bei(bogen, l)
 		var richtung: Vector2 = KarteBogen.richtung_bei(bogen, l)
 		var ebene: int = Zeichenliste.EBENE_FAHRENDE_EIGENE if eigen else Zeichenliste.EBENE_FAHRENDE_FREMDE
+		var rumpf: Zeichenliste.Element = _element(ebene, r.quelle, p, richtung, r, eigen, werte)
 		if eigen and heckwelle:
-			var welle: Zeichenliste.Element = _element(ebene, r.quelle, p, -richtung, farbe, werte)
-			welle.groesse = werte.heckwelle_l * (0.5 + 0.5 * heckwelle_phase(r.quelle, sicht_ms, int(werte.heckwelle_ms)))
-			welle.strich = maxf(1.0, werte.rumpf_strich * 0.5)
-			welle.farbe = Color(farbe, 0.5)
-			erg.heckwellen.append(welle)
-		erg.ruempfe.append(_element(ebene, r.quelle, p, richtung, farbe, werte))
+			erg.heckwellen.append_array(welle(r.quelle, p, richtung, rumpf.groesse, r.ueberfuehrung, sicht_ms, werte))
+		erg.ruempfe.append(rumpf)
 	return erg
 
 
-static func _element(ebene: int, quelle: int, p: Vector2, richtung: Vector2, farbe: Color,
+## Marken der Heckwelle eines fahrenden eigenen Rumpfs mit Mitte [param p], Bugrichtung [param richtung] und Länge
+## [param laenge] (dp): Marke `i` steht `(i + 0,5 + phase) · welle_abstand` dp hinter dem Heck, Deckkraft
+## `1 − (i + phase) / welle_marken`. [param ueberfuehrung] wählt Punkte in Knochen-Zwei statt Strichen in Petrol.
+static func welle(quelle: int, p: Vector2, richtung: Vector2, laenge: float, ueberfuehrung: bool, sicht_ms: int,
+		werte: KarteWerte) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var r: Vector2 = richtung.normalized() if richtung != Vector2.ZERO else Vector2.RIGHT
+	var phase: float = heckwelle_phase(quelle, sicht_ms, int(werte.heckwelle_ms))
+	var n: int = int(werte.welle_marken)
+	for i: int in n:
+		var el: Zeichenliste.Element = Zeichenliste.Element.new()
+		el.ebene = Zeichenliste.EBENE_FAHRENDE_EIGENE
+		el.quelle = quelle
+		var abstand: float = laenge * 0.5 + (float(i) + 0.5 + phase) * werte.welle_abstand
+		el.punkte = PackedVector2Array([p, -r * abstand])
+		var deckkraft: float = 1.0 - (float(i) + phase) / float(n)
+		if ueberfuehrung:
+			el.form = Zeichenliste.FORM_WELLE_PUNKT
+			el.groesse = werte.welle_punkt_d
+			el.farbe = Color(werte.knochen_2, deckkraft)
+		else:
+			el.form = Zeichenliste.FORM_WELLE_STRICH
+			el.groesse = werte.welle_strich_l
+			el.strich = werte.welle_strich_b
+			el.farbe = Color(werte.petrol, deckkraft)
+		aus.append(el)
+	return aus
+
+
+static func _element(ebene: int, quelle: int, p: Vector2, richtung: Vector2, r: Rumpf, eigen: bool,
 		werte: KarteWerte) -> Zeichenliste.Element:
+	var mass: Vector3 = werte.rumpf_mass(r.klasse)
 	var el: Zeichenliste.Element = Zeichenliste.Element.new()
 	el.ebene = ebene
 	el.quelle = quelle
 	el.form = Zeichenliste.FORM_RUMPF
 	el.punkte = PackedVector2Array([p, richtung])
-	el.groesse = werte.rumpf_l
-	el.strich = werte.rumpf_strich
-	el.farbe = farbe
+	el.groesse = mass.x
+	el.breite = mass.y
+	el.segmente = int(mass.z)
+	el.strich = werte.rumpf_kontur
+	el.umriss = eigen and (r.ueberfuehrung or r.unzugeteilt or r.ausscheidend)
+	el.farbe = werte.knochen_1 if eigen else werte.fremd_1
 	return el
