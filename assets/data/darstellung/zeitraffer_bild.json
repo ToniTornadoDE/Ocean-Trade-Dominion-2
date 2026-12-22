@@ -79,6 +79,13 @@
 		"trenn_pct": 20,
 		"geld_skala": 100
 	},
+	"zug": {
+		"ab": 8,
+		"weg": 24,
+		"tempo": 500,
+		"fenster_ms": 100,
+		"feder_ms": 200
+	},
 	"texte": {
 		"zr.gesamt_kurz_min": "{n} min",
 		"zr.gesamt_kurz_h": "{n} h",

@@ -101,3 +101,4 @@ Ein Besuch ist die Zeit zwischen zwei Öffnen. Als Öffnen gilt jede Rückkehr n
 - ADVISORY AC-67 (Test): `neu.besuch.laden(klein)` ohne `letzter_eingriff_s`; die Ableitung in `Besuch.laden` ist im Test nur in AC-62 berührt.
 - ADVISORY ungetestet: `Besuch.takt`, `Besuch.verstecken`, Wiederholung nach gescheitertem Schreiben, `Fenster.oeffnen` mit Zielzeit hinter `grenze_s`, Scheitern des kleinen Eintrags ohne Frist.
 - ADVISORY `besuch.gd`/`fenster.gd`: Das Muster `_sofort_id` steht doppelt.
+- 2026-12-22: `Kern.bild` ruft `Besuch.takt` in Nachholen und Live (Regel 17). Vorher rief es niemand: Nach einem Besuch über `besuch_pause_s` ohne Kommando galt ein Neuladen als neues Öffnen, und die Rückkehr-Ansicht kam erneut. Test `host_rueckkehr_zeiten_test.gd`.

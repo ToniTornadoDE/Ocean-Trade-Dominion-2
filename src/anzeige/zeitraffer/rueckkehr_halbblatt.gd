@@ -36,6 +36,7 @@ var _liste: ScrollContainer
 var _inhalt: VBoxContainer
 var _knopfzeile: Control
 var _weiter: Button
+var _zug: BlattZug
 
 
 ## Höhe des Blatts (Regel 14, F8): die Inhaltshöhe [param inhalt_h], höchstens [param pct] Prozent der Bildhöhe
@@ -126,6 +127,16 @@ func nach_unten_gewischt() -> void:
 	schliessen_verlangt.emit()
 
 
+## Ersetzt die Uhr (`func() -> int`, ms) für das Tempo beim Wischen; nach [method einrichten]. Für Tests.
+func uhr_setzen(uhr: Callable) -> void:
+	_zug.uhr_setzen(uhr)
+
+
+## Setzt den wirksamen Wert „Bewegung reduzieren“; nach [method einrichten]. Dann federt das Blatt ohne Fahrt zurück.
+func bewegung_reduziert_setzen(an: bool) -> void:
+	_zug.reduziert = an
+
+
 ## Aktuelle Blatthöhe in dp; −1 vor der ersten Messung.
 func blatt_hoehe() -> int:
 	return _hoehe
@@ -134,6 +145,20 @@ func blatt_hoehe() -> int:
 ## Aktuelle Oberkante in dp ab Bildoberkante; −1 vor der ersten Messung.
 func oberkante() -> int:
 	return _oberkante
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Escape wirkt wie „Weiter“ (UX-Spec, Interaction Map „Tastatur“).
+	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		schliessen_verlangt.emit()
+
+
+func _bei_zug(nach_unten: bool) -> void:
+	if nach_unten:
+		nach_unten_gewischt()
+	else:
+		logbuch_neu_verlangt.emit(true)
 
 
 func _bauen() -> void:
@@ -171,6 +196,10 @@ func _bauen() -> void:
 		_weiter.add_theme_color_override(farbe, _werte.petrol)
 	_weiter.pressed.connect(func() -> void: schliessen_verlangt.emit())
 	_knopfzeile.add_child(_weiter)
+	_zug = BlattZug.new(self, _werte, func() -> float: return _liste.position.y, true, _liste)
+	_zug.versatz_geaendert.connect(func(_dy: float) -> void: _anordnen())
+	_zug.ausgeloest.connect(_bei_zug)
+	add_child(_zug)
 
 
 func _fest_oben() -> int:
@@ -184,7 +213,10 @@ func _fuss() -> int:
 func _anordnen() -> void:
 	var b: float = float(_bild.x)
 	var r: float = float(_werte.hb_rand)
-	var h: int = maxi(_hoehe, _fest_oben() + _fuss())
+	var ruhe_h: int = maxi(_hoehe, _fest_oben() + _fuss())
+	# Nach oben wächst das Blatt mit dem Finger, nach unten gleitet es; die Oberkante für die Karte bleibt die der Ruhelage.
+	var dy: float = maxf(_zug.versatz(), ruhe_h - _bild.y)
+	var h: float = ruhe_h - minf(dy, 0.0)
 	_kopf.position = Vector2(r, r)
 	_kopf.size = Vector2(b - 2.0 * r, _werte.hb_titel_h)
 	_unterzeile.position = Vector2(r, r + _werte.hb_titel_h)
@@ -195,7 +227,7 @@ func _anordnen() -> void:
 	_knopfzeile.size = Vector2(b, _fuss())
 	_weiter.position = Vector2(r, (_werte.hb_knopfzeile_h - _werte.hb_knopf_h) / 2.0)
 	_weiter.size = Vector2(b - 2.0 * r, _werte.hb_knopf_h)
-	position = Vector2(0.0, _bild.y - h)
+	position = Vector2(0.0, _bild.y - ruhe_h + dy)
 	size = Vector2(b, h)
 	queue_redraw()
 

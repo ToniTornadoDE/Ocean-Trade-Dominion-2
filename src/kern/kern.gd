@@ -646,6 +646,7 @@ func bild() -> void:
 			_prognose_pausiert()
 		return
 	_maschine_bauen()
+	_besuch_takt(zustand)
 	if prognose != null and zustand == KernZustand.LIVE:
 		# Sicherheitsnetz für Erstaufbau und Neuverdrahtung: Der Planer hat dann noch keinen Rechner der Prognose.
 		if _rechen_planer.prognose() == null:
@@ -660,6 +661,17 @@ func bild() -> void:
 func _live_uhr_folgen() -> void:
 	if _zustand.zustand() == KernZustand.LIVE and not _frist_sperrt():
 		zeit_pruefen()
+
+
+# Regel 17: `zuletzt_aktiv` in Nachholen und Live mindestens alle `zuletzt_aktiv_takt_s`. Ohne den Takt gälte ein Neuladen
+# nach einem Besuch ohne Kommando, der länger als `besuch_pause_s` dauerte, als neues Öffnen. Den Abstand prüft [Besuch].
+# In Live gilt die Uhr, die [method bild] schon gelesen hat (ein Lesen je Bild); im Nachholen liest sie sonst niemand.
+func _besuch_takt(zustand: StringName) -> void:
+	if _besuch == null:
+		return
+	var uhr_s: int = _uhr_s if zustand == KernZustand.LIVE else _uhr.jetzt_s()
+	if Spielzeit.ist_gueltig(uhr_s):
+		_besuch.takt(uhr_s)
 
 
 # Der Port der Prognose für die Meldungen des [ZwischenstandAblauf]; null ohne Prognose.

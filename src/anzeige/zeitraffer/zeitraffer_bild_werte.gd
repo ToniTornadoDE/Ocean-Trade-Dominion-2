@@ -225,6 +225,16 @@ var lb_groesse_segment: int = 14
 var lb_trenn_pct: int = 20
 ## Logbuch: Teiler von Wirtschaft-Rohzahl zu ganzem Geld (Wirtschaft `skala`, wie `geld_skala` der EO).
 var lb_geld_skala: int = 100
+## Weg in dp, ab dem eine Bewegung am Blatt als Ziehen gilt und kein Tipp mehr ist (Unterobjekt `zug`).
+var zg_ab: int = 8
+## Mindestweg eines Wischens in dp.
+var zg_weg: int = 24
+## Mindesttempo eines Wischens beim Loslassen in dp/s.
+var zg_tempo: int = 500
+## Zeitfenster vor dem Loslassen in ms, über das das Tempo gemessen wird.
+var zg_fenster_ms: int = 100
+## Dauer des Zurückfederns in ms (Game Feel „Halbblatt ziehen“).
+var zg_feder_ms: int = 200
 ## Wochentage ab Montag (Weltzeit 0 ist Montag 00:00).
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
@@ -247,6 +257,7 @@ const _HB_GANZ: Array[String] = ["griff_b", "griff_h", "griff_y", "radius", "ran
 const _LB_GANZ: Array[String] = ["oberkante", "segment_b", "segment_h", "liste_y", "liste_unten", "glyphe_b", "glyphe_d",
 		"zeit_b", "zeile_h", "tagkopf_h", "abstand", "groesse_tagkopf", "groesse_zeit", "groesse_text", "groesse_segment",
 		"trenn_pct", "geld_skala"]
+const _ZG_GANZ: Array[String] = ["ab", "weg", "tempo", "fenster_ms", "feder_ms"]
 
 
 ## Liest die Werte-Datei unter [param pfad]; `null`, wenn sie fehlt oder ungültig ist.
@@ -318,6 +329,13 @@ static func aus_text(roh: String) -> ZeitrafferBildWerte:
 			if (zahl_lb is float or zahl_lb is int) and is_equal_approx(float(zahl_lb), roundf(float(zahl_lb))) \
 					and roundf(float(zahl_lb)) > 0.0:
 				w.set("lb_" + feld, int(roundf(float(zahl_lb))))
+	var zg: Variant = d.get("zug")
+	if zg is Dictionary:
+		for feld: String in _ZG_GANZ:
+			var zahl_zg: Variant = (zg as Dictionary).get(feld)
+			if (zahl_zg is float or zahl_zg is int) and is_equal_approx(float(zahl_zg), roundf(float(zahl_zg))) \
+					and roundf(float(zahl_zg)) > 0.0:
+				w.set("zg_" + feld, int(roundf(float(zahl_zg))))
 	for schluessel: StringName in TEXTE_LOGBUCH:
 		var text_lb: Variant = (t as Dictionary).get(String(schluessel))
 		w.texte[schluessel] = text_lb if text_lb is String and not (text_lb as String).is_empty() \

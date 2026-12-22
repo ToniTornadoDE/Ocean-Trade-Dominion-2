@@ -1092,6 +1092,8 @@ func _takt_messen() -> void:
 ## Genau ein [method Kern.bild] je Iteration. Danach meldet der Host Scheibenzeit (Wanduhr um
 ## [method Kern.bild]) und Ereignisse an die Drosselung; dann endet das Bild für die Scheiben.
 func _kern_scheibe() -> void:
+	if _start_ergebnis != null and _start_ergebnis.zeitraffer_anschluss != null:
+		_start_ergebnis.zeitraffer_anschluss.vor_scheibe()
 	var anfang_us: int = _scheibe_us()
 	_kern.bild()
 	_scheiben.scheibe_gemessen(maxi(0, _scheibe_us() - anfang_us), _ereignisse_lesen())

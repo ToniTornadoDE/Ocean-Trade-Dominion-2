@@ -111,3 +111,4 @@ Die Story baut die Zustandsmaschine Ruhe → Lauf / Warten / Aufholen / Einsetze
 - Tipp bei Kern Live führt aus Lauf und Warten nach Einsetzen; Tipp in Einsetzen führt nach Rückkehr · kept 2026-12-21
 - aus_rueckkehr wird erst nach dem Signal zustand_geaendert gelöscht (für Story 016) · kept 2026-12-21
 - Reduzierte Bewegung wird bis Story 012 über bewegung_reduziert_setzen von außen gesetzt · kept 2026-12-21
+- 2026-12-22: `abw_s` und `t0` zählen ab der Spielzeit vor der Kern-Scheibe des Öffnen-Bilds (`HostZeitraffer.vor_scheibe`, `ZeitrafferZustand.stand_vor_scheibe_setzen`). Vorher rechnete der Kern erst eine Scheibe, und das Blatt zeigte etwa „8 min“ statt „20 min“. Test `host_rueckkehr_zeiten_test.gd`. Beleg `production/qa/evidence/zeitraffer-gesten-zeiten-2026-12-22.md`.

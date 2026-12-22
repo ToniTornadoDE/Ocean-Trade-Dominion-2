@@ -116,6 +116,11 @@ var _teu_gezeigt: int = -1
 # true von der Rückkehr nach RUHE aus einem laufenden Lauf (nur ein neues Öffnen tut das) bis zum nächsten Lauf-Beginn.
 var _lauf_abgebrochen: bool = false
 var _snapshot: Snapshot = null
+# Spielzeit und abgelieferte TEU vor der Kern-Scheibe dieses Bilds ([method vor_scheibe]); -1 ohne geladenen Stand.
+var _vor_s: int = -1
+var _teu_vor: int = -1
+# `oeffnen_seit` beim letzten [method vor_scheibe].
+var _oeffnen_gesehen: int = ZeitrafferZustand.KEIN_OEFFNEN
 var _abw_s: int = 0
 var _inhalt_schluessel: Array = []
 var _liste_hat_eintraege: Array[bool] = [false]
@@ -298,6 +303,23 @@ func logbuch_uebernehmen(snapshot: Snapshot) -> void:
 	uebernahme.abgelehnte_beenden(ereignisse_der_sicht(snapshot))
 
 
+## Der Host ruft dies je Bild unmittelbar vor der Kern-Scheibe. Es hält Spielzeit und abgelieferte TEU des Stands fest, von
+## dem ein „Öffnen“ in diesem Bild ausgeht (Regel 2, F1): Nach der Scheibe zeigt der Snapshot schon nachgeholte Zeit.
+func vor_scheibe() -> void:
+	if zeitraffer == null or _kern == null:
+		return
+	var status: KernStatus = _port.kern_status()
+	if status.zustand == ZeitrafferZustand.KERN_LADEN:
+		_vor_s = -1
+		_teu_vor = -1
+	else:
+		_vor_s = _kern.spielzeit_s()
+		# Ein Snapshot kostet Bildzeit: nur beim „Öffnen“ einen eigenen, sonst gilt der des vorigen Bilds.
+		_teu_vor = abgeliefert_teu(_port.snapshot() if status.oeffnen_seit != _oeffnen_gesehen else _snapshot)
+	_oeffnen_gesehen = status.oeffnen_seit
+	_zustand.stand_vor_scheibe_setzen(_vor_s)
+
+
 ## Ein Bild: eigener Snapshot, Übernahme ins Logbuch, Inhalte (bei Änderung), [method Zeitraffer.bild_schritt],
 ## Stand des Streifens. Die Inhalte kommen vor dem Schritt, damit „hat Einträge“ beim Öffnen des Halbblatts stimmt.
 func bild() -> void:
@@ -306,7 +328,7 @@ func bild() -> void:
 	_snapshot = _port.snapshot()
 	if _t0_offen[0] and _port.kern_status().zustand != ZeitrafferZustand.KERN_LADEN:
 		_t0_offen[0] = false
-		_t0_s[0] = _snapshot.spielzeit_s
+		_t0_s[0] = _vor_s if _vor_s >= 0 else _snapshot.spielzeit_s
 	logbuch_uebernehmen(_snapshot)
 	_inhalte_setzen(_snapshot)
 	zeitraffer.bild_schritt(_snapshot)
@@ -429,9 +451,11 @@ func bild_neu_lesen() -> void:
 func geraete_anbinden(geraete: GeraeteEinstellungen) -> void:
 	if eingabe == null or geraete == null:
 		return
-	eingabe.bewegung_reduziert_setzen(geraete.bewegung_reduziert())
-	if not geraete.bewegung_geaendert.is_connected(eingabe.bewegung_reduziert_setzen):
-		geraete.bewegung_geaendert.connect(eingabe.bewegung_reduziert_setzen)
+	for ziel: Callable in [eingabe.bewegung_reduziert_setzen, halbblatt.bewegung_reduziert_setzen,
+			logbuch.bewegung_reduziert_setzen]:
+		ziel.call(geraete.bewegung_reduziert())
+		if not geraete.bewegung_geaendert.is_connected(ziel):
+			geraete.bewegung_geaendert.connect(ziel)
 
 
 ## Ersetzt das Ziel des Rufs „Lauf beginnt“ (Standard `Oberflaeche.lauf_beginnt`); Naht für Tests.
@@ -456,7 +480,10 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		return
 	var t0: int = _zustand.geladen_s
 	_abw_s = maxi(0, _zustand.abw_s)
-	_teu_t0 = _teu_gezeigt if _lauf_abgebrochen else abgeliefert_teu(_snapshot)
+	if _lauf_abgebrochen:
+		_teu_t0 = _teu_gezeigt
+	else:
+		_teu_t0 = _teu_vor if _teu_vor >= 0 else abgeliefert_teu(_snapshot)
 	_teu_gezeigt = _teu_t0
 	_lauf_abgebrochen = false
 	if neu == _Z.LAUF:

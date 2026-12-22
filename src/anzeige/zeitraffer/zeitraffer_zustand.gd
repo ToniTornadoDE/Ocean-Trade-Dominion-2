@@ -127,6 +127,8 @@ var _zuletzt_gesehen: int = KEIN_OEFFNEN
 var _oeffnen_offen: bool = false
 # Zuletzt gemeldetes `t_lauf` des laufenden Laufs ([method lauf_stand_melden]); -1, solange in diesem Lauf keins kam.
 var _lauf_t_s: int = -1
+# Spielzeit vor der Kern-Scheibe dieses Bilds ([method stand_vor_scheibe_setzen]); -1 ohne Meldung.
+var _vor_scheibe_s: int = -1
 # `t0` für ein Öffnen, das einen Lauf abbricht (letztes `t_lauf`); -1 sonst (Zeitraffer-Story 006).
 var _t0_abbruch: int = -1
 
@@ -161,6 +163,12 @@ func lauf_stand_melden(t_lauf_s: int) -> void:
 	_lauf_t_s = t_lauf_s
 
 
+## Meldet die Spielzeit [param spielzeit_s] vor der Kern-Scheibe des Bilds; -1, wenn es keinen geladenen Stand gab. Im Bild
+## des „Öffnens“ rechnet der Kern vor [method bild] schon eine Scheibe; ohne die Meldung begänne `abw_s` (F1) erst danach.
+func stand_vor_scheibe_setzen(spielzeit_s: int) -> void:
+	_vor_scheibe_s = spielzeit_s
+
+
 ## Ob gerade ein Öffnen auf das Ende von Laden wartet (Edge Case „Kern bleibt in Laden“).
 func oeffnen_wartet() -> bool:
 	return _oeffnen_offen
@@ -185,7 +193,7 @@ func bild(snapshot: Snapshot) -> void:
 		_wechseln(Zustand.RUHE)
 	if _oeffnen_offen and status.zustand != KERN_LADEN:
 		_oeffnen_offen = false
-		_oeffnen_auswerten(snapshot.spielzeit_s, status.zustand)
+		_oeffnen_auswerten(_vor_scheibe_s if _vor_scheibe_s >= 0 else snapshot.spielzeit_s, status.zustand)
 	if _zustand == Zustand.AUFHOLEN and status.zustand == KERN_LIVE:
 		ereignis(E_LIVE)
 

@@ -1,0 +1,137 @@
+## Befund 5 des Tipplaufs vom 2026-12-22 im echten Host (GDD `zeitraffer-rueckkehr-logbuch.md` Regeln 1, 2, 12 und 15):
+## Die Abwesenheit im Rückkehr-Blatt zählt ab der Spielzeit des geladenen Stands, nicht ab der ersten Kern-Scheibe
+## danach, und ein Neuladen im selben Besuch zeigt das Blatt nicht noch einmal.
+extends GdUnitTestSuite
+
+const HOST_SZENE: String = "res://src/host/host.tscn"
+const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
+## 05:50 Weltzeit: In die Abwesenheit fällt der Stichtag 06:00, das Blatt hat also eine Zeile.
+const UHR_START_S: int = 1_699_941_000
+const VERZUG_MS: int = 10
+const MAX_SCHRITTE: int = 400
+## Abwesenheit ohne Lauf (unter `lauf_min_s`), aber über `besuch_pause_s`.
+const ABWESEND_S: int = 1200
+## Der Spieler lässt das Blatt länger als `besuch_pause_s` offen, ohne ein Kommando; die Uhr geht in Schritten unter
+## `live_rueckstand_max_s`.
+const OFFEN_S: int = 400
+const UHR_SCHRITT_S: int = 4
+const NEULADEN_NACH_S: int = 10
+const _Z := ZeitrafferZustand.Zustand
+
+var _adapter: FakeAdapter = null
+var _uhr_s: int = UHR_START_S
+var _uhr_us: int = 0
+var _max_fps_vorher: int = 0
+
+
+func before_test() -> void:
+	_max_fps_vorher = Engine.max_fps
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	_uhr_us = 0
+
+
+func after_test() -> void:
+	Engine.max_fps = _max_fps_vorher
+
+
+func _hauptszene() -> Host:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
+		e.uhr_quelle = func() -> float: return _uhr_s
+		e.scheiben_zeit = func() -> int:
+			_uhr_us += 1000
+			return _uhr_us
+		e.scheibe_uhr = e.scheiben_zeit
+		e.sichtbar_uhr_ms = func() -> int: return 0
+		e.tag_quelle = func(name: StringName) -> bool: return name == Host.TAG_WEB
+		e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
+		e.fehler_senke = func(_art: StringName) -> void: pass
+		e.max_fps_schnittstelle = HostTakt.MaxFps.new()
+		e.adapter_fabrik = func() -> SpeicherAdapter: return _adapter
+		(e.einstieg_quelle as EinstiegFortschritt).teil1_setzen(true)
+	add_child(host)
+	return auto_free(host)
+
+
+func _bild() -> void:
+	_adapter.vorruecken(VERZUG_MS)
+	await get_tree().process_frame
+
+
+func _maschine(host: Host) -> ZeitrafferZustand:
+	return host.start_ergebnis().zeitraffer_anschluss.zustand()
+
+
+func _bis_live(host: Host) -> void:
+	for _i: int in MAX_SCHRITTE:
+		await _bild()
+		if host.start_ergebnis().kern.zustand() == KernZustand.LIVE:
+			break
+	assert_str(String(host.start_ergebnis().kern.zustand())).is_equal("live")
+
+
+func _schliessen(host: Host) -> void:
+	remove_child(host)
+	host.free()
+	await get_tree().process_frame
+
+
+# Gründet, sichert beim Verstecken und schließt. Liefert die Spielzeit des Platzes.
+func _gruenden_und_schliessen() -> int:
+	var host: Host = _hauptszene()
+	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
+	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	await _bis_live(host)
+	host.start_ergebnis().kern.sichtbarkeit_setzen(false)
+	for _i: int in 60:
+		await _bild()
+	var stand_s: int = host.start_ergebnis().kern.spielzeit_s()
+	await _schliessen(host)
+	return stand_s
+
+
+# Lädt und wartet, bis das Rückkehr-Blatt offen ist.
+func _bis_blatt() -> Host:
+	var host: Host = _hauptszene()
+	for _i: int in MAX_SCHRITTE:
+		await _bild()
+		if _maschine(host).zustand() == _Z.RUECKKEHR:
+			break
+	assert_int(_maschine(host).zustand()).is_equal(_Z.RUECKKEHR)
+	return host
+
+
+func test_host_abwesenheit_zaehlt_ab_der_spielzeit_des_geladenen_stands() -> void:
+	# Arrange
+	var stand_s: int = await _gruenden_und_schliessen()
+	_uhr_s += ABWESEND_S
+	# Act
+	var host: Host = await _bis_blatt()
+	# Assert
+	assert_int(_maschine(host).geladen_s).is_equal(stand_s)
+	assert_int(_maschine(host).abw_s).is_equal(ABWESEND_S)
+	var zeile: Label = host.start_ergebnis().zeitraffer_anschluss.halbblatt.get_node("Unterzeile")
+	assert_str(zeile.text).starts_with("20 min")
+
+
+func test_host_neuladen_im_selben_besuch_zeigt_das_blatt_nicht_erneut() -> void:
+	# Arrange: Das Blatt steht offen und wird nicht bestätigt.
+	await _gruenden_und_schliessen()
+	_uhr_s += ABWESEND_S
+	var erster: Host = await _bis_blatt()
+	for _i: int in OFFEN_S / UHR_SCHRITT_S:
+		_uhr_s += UHR_SCHRITT_S
+		await _bild()
+	await _schliessen(erster)
+	_uhr_s += NEULADEN_NACH_S
+	# Act
+	var zweiter: Host = _hauptszene()
+	await _bis_live(zweiter)
+	for _i: int in 60:
+		await _bild()
+	# Assert
+	assert_int(zweiter.start_ergebnis().kern.kern_status().oeffnen_seit).is_equal(-1)
+	assert_int(_maschine(zweiter).zustand()).is_equal(_Z.RUHE)

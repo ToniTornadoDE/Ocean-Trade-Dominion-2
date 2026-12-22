@@ -91,6 +91,7 @@ var _knopf_neu: Button
 var _knopf_alle: Button
 var _liste: ScrollContainer
 var _inhalt: VBoxContainer
+var _zug: BlattZug
 
 
 ## Glyphe einer Zeile in der 26-dp-Spalte (UX-Spec Component Inventory „Logbuch-Zeile“): Hinweis drei Lochungspunkte,
@@ -292,13 +293,23 @@ func zuletzt_durch_oeffnen() -> bool:
 	return _durch_oeffnen
 
 
-## Schließt das Blatt sofort (Escape); true, wenn es offen war.
+## Schließt das Blatt sofort (Escape, Griff oder Kopf nach unten); true, wenn es offen war.
 func schliessen() -> bool:
 	if not visible:
 		return false
 	visible = false
 	geschlossen.emit(_aus_rueckkehr)
 	return true
+
+
+## Ersetzt die Uhr (`func() -> int`, ms) für das Tempo beim Wischen; nach [method einrichten]. Für Tests.
+func uhr_setzen(uhr: Callable) -> void:
+	_zug.uhr_setzen(uhr)
+
+
+## Setzt den wirksamen Wert „Bewegung reduzieren“; nach [method einrichten]. Dann federt das Blatt ohne Fahrt zurück.
+func bewegung_reduziert_setzen(an: bool) -> void:
+	_zug.reduziert = an
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -341,6 +352,10 @@ func _bauen() -> void:
 	_inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inhalt.add_theme_constant_override(&"separation", _werte.lb_abstand)
 	_liste.add_child(_inhalt)
+	_zug = BlattZug.new(self, _werte, func() -> float: return _liste.position.y, false)
+	_zug.versatz_geaendert.connect(func(dy: float) -> void: position.y = _werte.lb_oberkante + dy)
+	_zug.ausgeloest.connect(func(_nach_unten: bool) -> void: schliessen())
+	add_child(_zug)
 	_schalter_faerben()
 
 
@@ -397,7 +412,7 @@ func _anordnen() -> void:
 		k.custom_minimum_size = Vector2(_werte.lb_segment_b / 2.0, _werte.lb_segment_h)
 	_liste.position = Vector2(r, liste_y)
 	_liste.size = Vector2(b - 2.0 * r, _werte.lb_liste_unten - _werte.lb_liste_y)
-	position = Vector2(0.0, _werte.lb_oberkante)
+	position = Vector2(0.0, _werte.lb_oberkante + _zug.versatz())
 	size = Vector2(b, h)
 	queue_redraw()
 
