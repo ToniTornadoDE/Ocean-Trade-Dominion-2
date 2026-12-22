@@ -3,7 +3,8 @@
 	Eigene HTML-Shell von Ocean Trade Dominion (ADR-0009 §1).
 	Quelle: Standard-Shell `godot.html` aus `web_nothreads_release.zip` der Exportvorlagen 4.7.2.
 	Abweichungen von der Quelle: (1) das Viewport-Meta mit `viewport-fit=cover`, (2) das Inline-Skript `otdPlattform`,
-	(3) die Gesten-Sperre per CSS auf html, body und #canvas (ADR-0009 §3).
+	(3) die Gesten-Sperre per CSS auf html, body und #canvas (ADR-0009 §3), (4) Manifest-Link und App-Metas, solange die
+	PWA-Option der Presets aus ist (ADR-0010, Rollback plan). Mit PWA-Option fügt der Export den Link selbst ein: dann hier entfernen.
 	Alle Platzhalter der Quelle bleiben, vor allem $GODOT_HEAD_INCLUDE und $GODOT_CONFIG.
 	PFLICHT bei jeder Engine-Aktualisierung: Abgleich dieser Shell gegen die Standard-Shell der neuen Version.
 -->
@@ -11,6 +12,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<link rel="manifest" href="index.manifest.json">
 		<title>$GODOT_PROJECT_NAME</title>
 		<style>
 html, body, #canvas {

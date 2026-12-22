@@ -114,6 +114,18 @@ if grep -aqF 'build/web/' "$aus/index.pck"; then
   fehler "index.pck enthaelt den Pfadteil build/web/: ein frueherer Build steckt im Paket (ADR-0012 B6)."
 fi
 
+# --- Manifest und Icons ohne PWA-Option (ADR-0010, Rollback plan) ----------------------------
+# Mit PWA-Option schreibt der Export Manifest und Icons selbst.
+if [[ "$pwa" -eq 0 ]]; then
+  grep -qF 'rel="manifest" href="index.manifest.json"' "$aus/index.html" || fehler "index.html bindet das Manifest nicht ein."
+  cp -- "${auszug:-$root}"/web/pwa/index.manifest.json "${auszug:-$root}"/web/pwa/index.*x*.png "$aus/"
+  python3 - "$aus" <<'PY' || fehler "Manifest unlesbar oder ein Icon daraus fehlt."
+import json, os, sys
+m = json.load(open(os.path.join(sys.argv[1], "index.manifest.json"), encoding="utf-8"))
+sys.exit(not m["icons"] or any(not os.path.isfile(os.path.join(sys.argv[1], i["src"])) for i in m["icons"]))
+PY
+fi
+
 # --- Vorcache-Schritt nur mit PWA (Schritt 4, ADR-0010 Entscheidung 7) ----------------------
 if [[ "$pwa" -eq 1 ]]; then
   sw="$aus/index.service.worker.js"
