@@ -111,3 +111,9 @@ und die Zinnober-Grenzwert-Messung (AC-38).
   Route. **Offen:** am 12-Linien-Knoten legen Name und Frachtpunkte ihren Rückfall über die Marke (−1,0 und −3,5 dp statt
   6 dp); ihr Ausweichen nach Dichte-Stufen fehlt. `karte_platzwahl_test.gd` (AC-4 wenigste) prüft jetzt `marke_r_min`.
 - AC-38: Graustufen, Protanopie, Deuteranopie per Canvas-Filter; Marke, Rand und Einschnitt erkennbar.
+
+**Nachtrag 2026-12-22 (Platzwahl-Fixes):** Korridor der Abfahrtsreihe zählt für Name, Frachtpunkte und Marke geometrisch,
+das Bahnenband für Name und Marke (0c91fe39, 15520ad1, Story 018); Land und fremde Routen gehen in die Eingabe (8d6e8f11,
+Story 005). Der AC-4-Rückfalltest „wenigste Kollisionen“ erwartet jetzt Sektor 8 statt 5, und das AC-4-Beispiel gilt nur
+mit einer eigenen Route: Regel 10 (geometrisch) widerspricht dem rein sektoriellen GDD-Beispiel; gemeldet. Neu
+aufgenommen: `eg-platzwahl-bildrand.png` samt Lupe; `eg-platzwahl-knoten.png` und `fn-platzmangel.png` unverändert.

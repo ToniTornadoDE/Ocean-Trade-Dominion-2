@@ -60,3 +60,9 @@ Unit-Tests (`tests/unit/karte/karte_engpass_test.gd`): neuer Engpass im Besuch e
 - **Eingeblendete Abstände:** Die Bilder zeigen die Abstände nicht im Bild; sie stehen in der Konsole oben.
 - **Zinnober-Grenzwerte der Art Bible Abschnitt 4** nicht nachgemessen; Sign-off `art-director` offen.
 - Eine reservierte Prognose-Bahn am Knoten ist im Bild nicht gesetzt (das Bahnenband gilt in der Platzwahl immer als belegt).
+
+**Nachtrag 2026-12-22 (Review vor dem Push, Befunde b und c; Story 005/018):** `eg-platzwahl-bildrand.png` und
+`karte-026/eg-platzwahl-bildrand-lupe.png` neu aufgenommen (Testbau 15520ad1): Namen ziehen jetzt Land- oder Seeseite nach
+`namen_seite` vor und meiden Korridor und Bahnenband. Konsole `fall=r26_bildrand marke=1 sektor=6 route=21.5 ring=4.0
+name=36.0 bildrand=14.6` (Name vorher 53,5 dp von der Marke); Marke unverändert. `eg-platzwahl-knoten.png` und
+`fn-platzmangel.png` sind pixelgleich geblieben.

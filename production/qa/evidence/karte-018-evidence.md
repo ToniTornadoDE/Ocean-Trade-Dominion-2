@@ -130,3 +130,25 @@ Tabelle oben (Konsole `KARTE_BELEG_KN`: Stufe 1 stehende 12, 1, 3, 4, 5, 8, 9, 1
 Stufe 3: 1, 3, 4, 5, Ziffern 2, 5, 10). **Lesbarkeit:** In Stufe 1 und 2 stehen die Ziffer der Kette („5“) und die Ziffer
 daneben („4“ der Reihe in Stufe 1, „2“ der fremden Reihe in Stufe 2) so dicht, dass sie wie „45“ bzw. „25“ lesen
 (`karte-018/sr-dichte-1-lupe.png`, `-2-lupe.png`). Die Reihe steht 1 dp neben der Kette (wie vorher, nur gespiegelt).
+
+### Nachtrag 2026-12-22: Name auf der Reihe und Ziffern in Dakar behoben, Bilder neu
+
+Ursache des Namens belegt: Die Platzwahl zählte Korridor und Bahnenband nur im Sektor der eigenen Route (`fest`); ein Name
+im Nachbarsektor wurde nur gegen den Routenstrahl geprüft. `eigene_hin` aus der Beleg-Szene war richtig (Hin ab Rotterdam).
+Rot belegt mit `test_name_fracht_und_marke_schneiden_die_reihe_nie` (24 Treffer, 9 Winkel × beide Richtungen × eine/zwei
+Routen). Fix in zwei Schritten: 0c91fe39 (Korridor geometrisch), danach lief „Rotterdam“ auf die Bahnen; 15520ad1 (Name und
+Marke halten auch Abstand zum Bahnenband, Test `test_name_und_marke_schneiden_das_bahnenband_nie`, rot gesehen; Korridor und
+Band als gedrehte Rechtecke; der Name rückt vor dem Wandern nach außen). Frachtpunkte prüfen nur den Korridor, nicht das
+Band: Am Durchgangshafen fänden fünf Punkte sonst nie Platz (`test_durchgangshafen_behaelt_fuenf_frachtpunkte`, mit Band 14
+von 16 Fällen rot). Das weicht von GDD Regel 10 („Band immer belegt“) ab und ist gemeldet.
+
+Ziffern: GDD Karte, Schiffe und Reisen und Art Bible haben keine Regel zur Lage der Ziffern zueinander. Eigene Entscheidung
+(693c1f31): Zwischen zwei Ziffern eines Hafens bleiben `ziffer_luft` (karte.json, 1) Ziffernbreiten frei; eine Ziffer der
+Reihe rückt dafür in 1-dp-Schritten von der Route weg. Test `test_ziffern_am_wendehafen_halten_eine_ziffernbreite_abstand`
+(Stufe 1 bis 3, rot gesehen).
+
+Neu aufgenommen (Testbau 15520ad1, Chromium, Cache geleert): `karte-018/sr-bahnenband-abfahrtsreihe.png` und `-lupe.png`
+(Overlay jetzt mit 4 Name), `sr-dichte-1.png` bis `-3.png` und die drei Lupen. Abstände der Tabelle oben unverändert.
+Lesbarkeit: „Rotterdam“ steht links neben der Reihe, frei von Rumpf und Band. In Dakar stehen „4“ und „5“ jetzt mit Lücke
+(mehr als eine Ziffernbreite). Rest: Die Ziffer der Kette („5“) liegt auf der Route; der Name „Lissabon“ kommt einem Rumpf
+der Kette von Dakar bis etwa 2 dp nahe (stehende Rümpfe anderer Häfen sind keine Hindernisse der Platzwahl).

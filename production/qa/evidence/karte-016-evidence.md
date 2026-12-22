@@ -48,3 +48,10 @@ MESSUNG ebene=8 quelle=6 mitte=9c9888 soll=9c9888
   die Land-Umrisse noch nicht: `PlatzwahlHafen.Eintrag.land` bleibt leer, der Vorzugssektor des Namens (GDD Formel
   `platz_kosten`, `vorzug_r`) gilt darum für alle Sektoren gleich. Die Umrisse liegen jetzt über
   `KarteWeltdaten.land_umrisse()` vor; das Verdrahten gehört zur Platzwahl (Story 005/017), nicht zu dieser Story.
+
+**Nachtrag 2026-12-22 (Review vor dem Push, Befunde b und c; Story 005):** `kn-ruhe.png`, `kn-ruhe-grau.png`, `kn-fokus.png`,
+`bm-karte-ruhe.png`, `bm-karte-fokus.png`, `bm-karte-fokus-wahl.png` und das gleiche Bild `ki-reederei-fremd1-2026-12-22.png`
+neu aufgenommen (Testbau 15520ad1). Die Karte reicht jetzt die Land-Umrisse an die Platzwahl: „New York“ (`namen_seite` =
+`see`) steht nun unter dem Hafen auf dem Meer statt oben im Land. Lesbarkeit: Der Name steht damit näher am Kern von
+Savannah als am eigenen. Folgt aus den Weltdaten, kein Fehler der Platzwahl; als Befund vermerkt. Konsolenwerte (Freihaltezone,
+Ränder, Land) unverändert.

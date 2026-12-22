@@ -78,3 +78,9 @@ nicht immer eindeutig. Sieben von 25 Namen sind gekürzt.
   Web-Beleg-Route, die Karte, EO und eine KI-Linie zusammen zeigt (Zustand „Südkreuz“, Santos – Dakar). Bild
   `ki-reederei-infokarte-[datum].png` offen; gehört zur EO-Session oder einem Produktweg mit KI-Linie.
 - **Sign-off `art-director`:** offen (Lean-Lauf).
+
+**Nachtrag 2026-12-22 (Platzwahl-Fixes, Story 018/005):** `kn-stufe1.png` neu aufgenommen (Testbau 15520ad1). Korridor und
+Bahnenband zählen jetzt geometrisch; Konsole `gekuerzt=["2 Rotterdam", "3 Antwerpen", "9 Marseille", "16 Dschidda",
+"17 Dubai", "19 Colombo", "21 Hongkong", "22 Shanghai", "24 Yokohama"]` (9 statt 7 von 25), Marken 2, 9, 15 stehen; mehrere
+Namen stehen weiter von ihrem Hafen ab. Die AC-32-Tests über `KN_S1` bleiben grün. Lesbarkeit am 12-Linien-Knoten schlechter
+als vorher, ehrlich vermerkt.

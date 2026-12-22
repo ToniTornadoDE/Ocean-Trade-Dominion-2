@@ -46,6 +46,67 @@
    },
    "lauf_median_us": 128477.5,
    "schaetzung_chromium": "Aus dem Chromium-Vorwert (48,3 ms je Lauf, 25 Häfen, rund 1,9 ms je Hafen; ein Schritt endet nach dem Hafen, der das Budget erreicht): bei 4000 µs etwa 3 Häfen je Bild, also rund 9 Bilder je Lauf; bei 8000 µs etwa 5 Häfen je Bild, also rund 5 Bilder. Schätzung, nicht gemessen."
+  },
+  "bilder_je_lauf_nach_8c_chromium": {
+   "hinweis": "Nachgeholt 2026-12-22 im Web-Testbau (Stand 6086cbf3) in Desktop-Chromium (Playwright, headless). VORWERT, kein Gerätewert. Der Lauf ist seit den Platzwahl-Fixes vom selben Tag (Korridor und Bahnenband zählen geometrisch, Land und fremde Routen in der Eingabe) langsamer als der Vorwert 48,3 ms: mehr Kandidaten gehen in den geometrischen Rückfall. Gleicher Rechner, Last gering (load 1,6 bei 4 Kernen).",
+   "umgebung": "chrome",
+   "laeufe_us": [
+    135600,
+    131500,
+    157200,
+    135800,
+    167600,
+    173800,
+    134000,
+    132900,
+    137500,
+    131700
+   ],
+   "lauf_median_us": 135700,
+   "lauf_max_us": 173800,
+   "bilder_je_lauf": {
+    "4000": [
+     22,
+     17,
+     22,
+     19,
+     23,
+     23
+    ],
+    "8000": [
+     20,
+     17,
+     21,
+     13,
+     22,
+     18
+    ]
+   },
+   "median_bilder": {
+    "4000": 22,
+    "8000": 19
+   },
+   "zwischenstand_vor_cache": {
+    "lauf_median_us": 163900,
+    "bilder_je_lauf": {
+     "4000": [
+      23,
+      24,
+      23,
+      23,
+      23,
+      22
+     ],
+     "8000": [
+      21,
+      12,
+      21,
+      14,
+      21,
+      13
+     ]
+    }
+   }
   }
  },
  "kl_ac33": {

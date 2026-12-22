@@ -123,3 +123,9 @@ Schiffe AC-62 nur als Chromium-Vorwert.
   Draw-Calls je Bild (+1). Bildzahlen und Verlust bleiben Gerätemessung.
 - Anleitung für den Gerätelauf in `karte-023-evidence.md`.
 
+
+**Nachtrag 2026-12-22 (8c, Chromium nachgeholt):** `kl_platzwahl` im Testbau (Stand 6086cbf3): Bilder je Lauf bei
+`platzwahl_bild_us` 4000 Median 22, bei 8000 Median 19; Lauf-Median 135,7 ms statt Vorwert 48,3 ms. Ursache: Korridor und
+Bahnenband zählen seit den Fixes zu Story 018 geometrisch, mehr Kandidaten erreichen den geometrischen Rückfall; Flächen je
+Eingabe sind zwischengespeichert (6086cbf3). Vorwert, kein Gerätewert. Folgearbeit: Lauf beschleunigen. Beleg
+`production/qa/evidence/karte-023-evidence.md`, `karte-leistung-2026-12-22-chromium.json`.

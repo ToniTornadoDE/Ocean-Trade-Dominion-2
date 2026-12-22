@@ -144,3 +144,10 @@ AC-51, AC-52 belegt.
   Teilung hinter dem Heck; unbekannte Klasse erhält das kürzeste Maß.
 - Offen: AC-50 (stehende Rümpfe an Kette, Kai, Abfahrtsreihe und Reede samt Ziffern nach Dichte-Stufe zeichnet die Karte
   noch nicht; Platzwahl-Ergebnis aus Story 005 liegt vor), Muster fremder Rümpfe, Sign-off `art-director`.
+
+**Nachtrag 2026-12-22 (Name auf der Reihe, Ziffern in Dakar):** Beide Lupen-Befunde test-first behoben. Name, Frachtpunkte
+und Marke halten den Korridor der Reihe geometrisch frei (0c91fe39), Name und Marke auch das Bahnenband (15520ad1);
+Frachtpunkte nicht das Band, sonst fänden am Durchgangshafen fünf Punkte nie Platz (Abweichung von GDD Regel 10, gemeldet).
+Ziffern eines Hafens halten `ziffer_luft` (1 Ziffernbreite, karte.json) Abstand (693c1f31, eigene Entscheidung, keine Regel in
+GDD und Art Bible). Heckwelle folgt der Zeitquelle der Karte (2d78fee8). Bilder neu: `karte-018/sr-bahnenband-abfahrtsreihe*`,
+`sr-dichte-1..3` samt Lupen. Folge für die Laufzeit: Story 023. Beleg `production/qa/evidence/karte-018-evidence.md`.

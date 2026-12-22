@@ -63,11 +63,18 @@ als Platzhalter und bleibt unverändert; der Rückfall `Karte.PLATZWAHL_BILD_US_
 `kl_platzwahl` zählt jetzt zusätzlich die Bilder je Lauf in Schritten bei 4000 und 8000 (je 6 Läufe aus dem Wechsel
 Nahsicht/Übersicht).
 
-- **Chromium: nicht gemessen.** Das geteilte Playwright-Browserprofil war über 40 min von einer anderen Session belegt.
+- **Chromium: zuerst nicht gemessen.** Das geteilte Playwright-Browserprofil war über 40 min von einer anderen Session belegt (nachgeholt, siehe unten).
 - Ersatz nativ headless (KN_S1, stark belasteter Rechner, Lauf-Median 128,5 ms statt 48,3 ms in Chromium, verrauscht):
   Bilder je Lauf bei 4000: 23, 12, 24, 14, 25, 12 (Median 18,5); bei 8000: 16, 15, 22, 9, 20, 9 (Median 15,5).
 - Schätzung für Chromium aus dem Vorwert 48,3 ms (rund 1,9 ms je Hafen): etwa 9 Bilder je Lauf bei 4000, etwa 5 bei 8000.
 - Messbau: nicht gemessen (gleicher Grund; die Messbau-Szene `fall=platzwahl` misst nur die Laufdauer, keine Bilder).
+- **Chromium nachgeholt (2026-12-22, Testbau-Stand 6086cbf3, Last gering):** Bilder je Lauf bei 4000: 22, 17, 22, 19, 23,
+  23 (Median 22); bei 8000: 20, 17, 21, 13, 22, 18 (Median 19). Lauf-Median 135,7 ms, Maximum 173,8 ms. Der Lauf ist damit
+  fast dreimal so lang wie der Vorwert 48,3 ms: Seit den Platzwahl-Fixes desselben Tags zählen Korridor und Bahnenband
+  geometrisch (Story 018), und mehr Kandidaten erreichen den geometrischen Rückfall. Zwischenstand vor dem Zwischenspeichern
+  der Flächen je Eingabe: 163,9 ms. Nativ headless sank der Lauf dadurch von 77 auf 65 ms (vorher 30 ms ohne die
+  Korridor-Prüfung). Die Schätzung oben (9 und 5 Bilder) ist überholt. Folgearbeit: Platzwahl-Lauf beschleunigen, bevor
+  ein Gerätewert entsteht. Werte in `karte-leistung-2026-12-22-chromium.json` (`bilder_je_lauf_nach_8c_chromium`).
 
 ## Messbau mit Produktionsdaten (getrennt, nicht vergleichbar), 2026-12-22
 
