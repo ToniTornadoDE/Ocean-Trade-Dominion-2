@@ -3,8 +3,8 @@
 > **Layer**: Presentation
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
-> **Status**: Ready
-> **Stories**: 11 angelegt (story-001 bis story-010: 11 Complete; Stand 2026-12-22); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
+> **Status**: In Progress
+> **Stories**: 21 angelegt (001 bis 011 Complete; 012 bis 015 und 017 bis 021 Ready; 016 Blocked; Stand 2026-12-22)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -19,7 +19,23 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 
 **Layer.** Das GDD nennt in seiner Kurzreferenz `Polish`; die Architektur ordnet den Einstieg der Presentation-Schicht zu. Das Epic folgt der Architektur.
 
-**Noch nicht zerlegt.** Teil 1 (GDD AC-5 bis AC-8), Wiederholen (AC-13), Umzug (AC-14), Unterbrechungen (AC-15, AC-16, AC-20), Querformat (AC-21), Textgröße (AC-25), Querschnitt-Belege (AC-6, AC-23) und der Teil-2-Ablauf nach dem Start (AC-11, AC-17 bis AC-19) brauchen die Karte (Rufe „Einstieg“, „Welt“, Rechtecke), die Entscheidungs-Oberfläche (Zustände Ruhe und Folge, „Hervorheben“, `EingabeSperre`, TR-einstieg-008) und Zeitraffer, Rückkehr, Logbuch (Lauf). Diese Epics haben noch keine Stories.
+**Geführter Teil.** Die Stories 001 bis 011 decken den Start bis zur Gründung und die Meldungen ab, nicht die Führung selbst. Nach der Gründung sieht ein neuer Spieler deshalb nur die Karte (Beleg: `production/qa/evidence/einstieg-teil1-ist-stand.md`). Die Stories 012 bis 021 (angelegt 2026-12-22) liefern Teil 1, Teil 2 und Wiederholen.
+
+| GDD-Kriterien | Story |
+|---|---|
+| AC-1 bis AC-4 | 001 bis 005, 008, 010, 011; der Beginn von Schritt 1 aus AC-4 in 014 |
+| AC-5, AC-7, AC-8 | 012, 014 |
+| AC-6 | 013 (Teil 1), 019 (T2-2) |
+| AC-9, AC-10 | 009 (Logik), 018 (im Spiel) |
+| AC-11 | 019 |
+| AC-12 | 002 |
+| AC-13 | 020 |
+| AC-14 | keine Story: Der Link „Spielstand importieren“ auf dem Gründungsblatt ist nur ein Platzhalter (identitaet/009 und /012 nehmen ihn aus). Der Besitzer ist zu klären. |
+| AC-15, AC-16, AC-20 | 015 |
+| AC-17 | 012 (Teil 1), 018 (T2-1) |
+| AC-18, AC-19 | 018 |
+| AC-21, AC-25 | 017 |
+| AC-22 bis AC-24 | 021 |
 
 ## Governing ADRs
 
@@ -50,7 +66,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | TR-einstieg-009 | Startbedingung Teil 2; Wartezeit aus `schliessen_halten_ms`, `schliessen_max_ms` des Nachweises | ADR-0013 ✅ (seit 2026-12-19) |
 | TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ADR-0009 ✅ |
 
-**Untraced Requirements**: keine. TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
+**Untraced Requirements**: Schrittfolge, Textkarte, Schritte von Teil 2 und Wiederholen (GDD Regeln 5, 7, 8, 10, 11, 13) haben keine TR-ID; der Nachtrag im Register steht aus (Befund 2026-12-22). TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
 
 ## Stories
 
@@ -67,6 +83,16 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 009 | Startbedingung von Teil 2 | Logic | Complete | ADR-0013, ADR-0007 |
 | 010 | Übernahme nach der Gründung | Integration | Complete | ADR-0002 |
 | 011 | Meldungen nach dem Laden | UI | Complete | ADR-0002, ADR-0009 |
+| 012 | Ablauf von Teil 1 | Logic | Ready | ADR-0007 |
+| 013 | Textkarte der Führung | UI | Ready | ADR-0007, ADR-0009 |
+| 014 | Teil 1 nach der Gründung im Spiel | Integration | Ready | ADR-0007, ADR-0003 |
+| 015 | Teil 1 nach dem Laden und nach Unterbrechungen | Integration | Ready | ADR-0007 |
+| 016 | Teil 1 ohne Speicher | Integration | Blocked | ADR-0002, ADR-0007 |
+| 017 | Bewegung, Querformat und Textgröße der Führung | UI | Ready | ADR-0009, ADR-0007 |
+| 018 | Teil 2: Beginn und erster Schritt | Integration | Ready | ADR-0013, ADR-0007 |
+| 019 | Teil 2: Prognose-Schritt und Ende | Integration | Ready | ADR-0007 |
+| 020 | Einstieg wiederholen | Integration | Ready | ADR-0007 |
+| 021 | Gleichheit und Belege der Führung | Integration | Ready | ADR-0008, ADR-0005 |
 
 ## Definition of Done
 
