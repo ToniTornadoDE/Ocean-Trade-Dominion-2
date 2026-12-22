@@ -53,6 +53,7 @@ func _ready() -> void:
 		sicht.size = BILD
 		sicht.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		rahmen.add_child(sicht)
+		rahmen.size = Vector2(BILD)
 		var szene: Control = Control.new()
 		szene.size = Vector2(BILD)
 		szene.set_script(load(szenen[i]))

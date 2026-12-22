@@ -18,11 +18,15 @@ Wartezeit je Seite 7 s, dann Screenshot des Viewports.
 
 ## Offen
 
-- **Touch-Eingabe (ADR-0007 §7):** Ein Tipp per CDP-Touch (`Input.dispatchTouchEvent`, Touch-Emulation an) auf das Segment
-  „Neu“ des Logbuchs schaltete den Filter nicht um; das Bild ist verworfen. Ursache ungeklärt (Weitergabe von
-  `InputEventScreenTouch` durch den `SubViewportContainer` der Belegszene oder Touch-Ziel im Canvas). Eingaben im Lauf
-  (Story 012) sind deshalb im Web nicht belegt; die Eingabe-Szene lädt außerdem ein Double aus `tests/unit/`, das der
-  Testbau nicht exportiert.
+- **Touch-Eingabe (ADR-0007 §7), geklärt:** Der erste CDP-Touch auf „Neu“ wirkte nicht. Ursache: Der
+  `SubViewportContainer` der Belegszenen war 0 × 0 groß und gab deshalb kein Zeiger-Ereignis an den SubViewport weiter
+  (Maus und Touch gleich; das Canvas erhielt `touchstart`/`touchend`). Weder die Karte noch die Fläche darunter waren
+  beteiligt, und das Logbuch selbst reagiert (Tipp in einem SubViewport ohne Container schaltet). Behoben in den
+  Belegszenen (`rahmen.size = BILD`), Regressionstest `tests/unit/zeitraffer/zeitraffer_belegszene_eingabe_test.gd`
+  (vorher rot, Größe und Filter). Danach im Web: CDP-Touch (`Input.dispatchTouchEvent`, Touch-Emulation an) auf
+  „Neu“ (66, 192) schaltet den Filter: `story-016-…/zr-logbuch-touch-neu-web.png`; Tipp auf „Alle“ (166, 192) zurück:
+  `zr-logbuch-touch-alle-web.png`. Eingaben im Lauf (Story 012) bleiben im Web unbelegt: Die Eingabe-Szene lädt ein
+  Double aus `tests/unit/`, das der Testbau nicht exportiert.
 - **Echtes Spiel:** Die Bilder kommen aus Belegszenen mit festen Sätzen, nicht aus einem Lauf im Host (der Host-Anschluss
   ist seit ade0ac2c da; Streifen ohne Zeichen-Quelle, Halbblatt und Logbuch ohne Nachweis-Fenster).
 - **iPhone-Lauf** steht aus; Beleg nur Chromium. Sign-off der Leads offen.

@@ -45,6 +45,8 @@ func _ready() -> void:
 	sicht.size = BILD
 	sicht.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	rahmen.add_child(sicht)
+	# Ohne Größe ist der Container 0 × 0 und gibt keine Zeiger-Ereignisse an den SubViewport weiter (Touch im Web-Testbau).
+	rahmen.size = Vector2(BILD)
 	var wurzel: Control = Control.new()
 	wurzel.size = Vector2(BILD)
 	sicht.add_child(wurzel)
