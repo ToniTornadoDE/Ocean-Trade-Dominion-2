@@ -205,7 +205,7 @@ static func tag_text(werte: ZeitrafferBildWerte, t_s: int, jetzt_s: int) -> Stri
 ## Ordnet die Einträge für [param filter] (Regel 16): Ergebnis je Eintrag ein Dictionary `{t: int, art: StringName,
 ## wert: Variant}`. Unter „Alle“ steht ein Hinweis aus [param verlauf] zuerst; danach Zeilen und Fenster nach Zeit
 ## (Fenster nach `beginn_s`), bei gleicher Zeit das Fenster zuerst, sonst in der Eingangsreihenfolge. Unter „Neu“ nur
-## Zeilen mit `zeit > neu_ab_s` und Fenster mit `beginn_s > neu_ab_s`, ohne Hinweis.
+## Zeilen mit `zeit > neu_ab_s` und Fenster mit `neu` (ohne dieses Feld solche mit `beginn_s > neu_ab_s`), ohne Hinweis.
 static func ordnen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, filter: Filter, neu_ab_s: int) -> Array:
 	var kopf: Array = []
 	var rest: Array = []
@@ -219,7 +219,7 @@ static func ordnen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, filter:
 		if not (f is Dictionary):
 			continue
 		var beginn: int = int((f as Dictionary).get("beginn_s", 0))
-		if filter == Filter.ALLE or beginn > neu_ab_s:
+		if filter == Filter.ALLE or bool((f as Dictionary).get("neu", beginn > neu_ab_s)):
 			rest.append({"t": beginn, "art": &"fenster", "wert": f, "rang": 0, "i": rest.size()})
 	rest.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
 		if x["t"] != y["t"]:
@@ -242,7 +242,7 @@ func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bil
 
 ## Setzt den Inhalt und baut die Liste für den aktuellen Filter neu. [param verlauf] hält die Logbuch-Einträge
 ## chronologisch (Hinweis zuerst, wie [member LogbuchListe.verlauf] mit `neu_ab_s = −1`); [param fenster] je
-## Nachweis-Fenster ein Dictionary `{daten: Ergebniskarte.Daten, beginn_s: int, bezug: Variant}` je Karte (die erste Karte
+## Nachweis-Fenster ein Dictionary `{daten: Ergebniskarte.Daten, beginn_s: int, bezug: Variant, neu: bool}` je Karte (die erste Karte
 ## eines Fensters kann `kopf: String` tragen, dann steht der Fensterkopf als eigene Zeile davor); [param neu_ab_s] die
 ## Grenze für „Neu“; [param jetzt_s] die Weltzeit für HEUTE/GESTERN; [param namen] siehe [method zeilen_text].
 func inhalt_setzen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, neu_ab_s: int, jetzt_s: int,

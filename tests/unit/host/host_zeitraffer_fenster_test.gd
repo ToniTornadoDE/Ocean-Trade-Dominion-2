@@ -166,3 +166,22 @@ func test_linien_takt_leser_liest_takt_aus_dem_snapshot() -> void:
 	assert_int(int(leser.call(5))).is_equal(28_800)
 	assert_int(int(leser.call(6))).is_equal(-1)
 	assert_int(int(HostZeitraffer.linien_takt_leser(null).call(5))).is_equal(-1)
+
+
+# Regel 12 und 18a: Ein im letzten Besuch gezeigtes Fenster fehlt im Halbblatt und unter „Neu“, steht aber unter „Alle“.
+# Das Fenster beginnt bei 3600 und endet nach ACHT_H_S.
+func test_fenster_eintraege_neu_nach_ende_und_zustand(zustand: int, grenze_nach_ende_s: int, neu: bool, _test_parameters := [
+		[NachweisZustand.Wert.IM_LOGBUCH, 0, false],
+		[NachweisZustand.Wert.IM_LOGBUCH, -1, true],
+		[NachweisZustand.Wert.GESEHEN, 0, true],
+		[NachweisZustand.Wert.BEREIT, 600, true]]) -> void:
+	var liste: Array[NachweisLesesicht.FensterSicht] = _zwei_fenster()
+	liste[0].zustand = zustand
+	var grenze: int = 3600 + ACHT_H_S + grenze_nach_ende_s
+	var e: Dictionary = HostZeitraffer.fenster_eintraege(liste, _satz, SKALA, MAX_S, _texte, Callable(), null, grenze)
+	# Das rechnende Fenster steht immer im Halbblatt.
+	assert_int((e["halbblatt"] as Array).size()).is_equal(3 if neu else 1)
+	assert_bool((e["halbblatt"] as Array).back()["rechnet"]).is_true()
+	var verlauf: Array[LogbuchListe.Eintrag] = []
+	assert_int(LogbuchBlatt.ordnen(verlauf, e["logbuch"], LogbuchBlatt.Filter.ALLE, grenze).size()).is_equal(2)
+	assert_int(LogbuchBlatt.ordnen(verlauf, e["logbuch"], LogbuchBlatt.Filter.NEU, grenze).size()).is_equal(2 if neu else 0)

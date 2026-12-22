@@ -11,6 +11,8 @@ const VERZUG_MS: int = 10
 const MAX_SCHRITTE: int = 400
 ## Abwesenheit ohne Lauf (unter `lauf_min_s`), aber über `besuch_pause_s`.
 const ABWESEND_S: int = 1200
+const ABWESEND_LANG_S: int = 48 * 3600
+const VIEWPORT: Vector2i = Vector2i(390, 844)
 ## Der Spieler lässt das Blatt länger als `besuch_pause_s` offen, ohne ein Kommando; die Uhr geht in Schritten unter
 ## `live_rueckstand_max_s`.
 const OFFEN_S: int = 400
@@ -22,10 +24,13 @@ var _adapter: FakeAdapter = null
 var _uhr_s: int = UHR_START_S
 var _uhr_us: int = 0
 var _max_fps_vorher: int = 0
+var _groesse_vorher: Vector2i = Vector2i.ZERO
 
 
 func before_test() -> void:
 	_max_fps_vorher = Engine.max_fps
+	_groesse_vorher = get_tree().root.size
+	get_tree().root.size = VIEWPORT
 	_adapter = FakeAdapter.new()
 	_adapter.ist_app = true
 	_uhr_s = UHR_START_S
@@ -34,6 +39,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	Engine.max_fps = _max_fps_vorher
+	get_tree().root.size = _groesse_vorher
 
 
 func _hauptszene() -> Host:
@@ -135,3 +141,74 @@ func test_host_neuladen_im_selben_besuch_zeigt_das_blatt_nicht_erneut() -> void:
 	# Assert
 	assert_int(zweiter.start_ergebnis().kern.kern_status().oeffnen_seit).is_equal(-1)
 	assert_int(_maschine(zweiter).zustand()).is_equal(_Z.RUHE)
+
+
+# Kontor, Investieren, „Kai kaufen“, Hafen, „Weiter“, „Kaufen“; wartet, bis der Kauf im Log steht.
+func _kai_kaufen(host: Host) -> void:
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	o._kontor_oeffnen()
+	o._kontor_eintrag(Kontor.EINTRAG_INVESTIEREN)
+	var k: EoInvestierenBlattKnoten = o.inhalt_knoten() as EoInvestierenBlattKnoten
+	k.knopf(EoInvestierenBlattKnoten.T_KAI_KAUFEN).pressed.emit()
+	var hafen: int = (o.investieren_blatt().eintraege()["waehlbar"] as PackedInt64Array)[0]
+	o._auf_treffer(Karte.TREFFER_HAFEN, PackedInt64Array([hafen]), Vector2.ZERO)
+	k.knopf(EoInvestierenBlattKnoten.T_WEITER).pressed.emit()
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+	for _i: int in 60:
+		await _bild()
+	assert_array(_nachweis(host).fenster_beginne()).has_size(1)
+
+
+func _nachweis(host: Host) -> Nachweis:
+	return host.start_ergebnis().kern.get(&"_nachweis") as Nachweis
+
+
+func _verstecken_und_schliessen(host: Host) -> void:
+	host.start_ergebnis().kern.sichtbarkeit_setzen(false)
+	for _i: int in 60:
+		await _bild()
+	await _schliessen(host)
+
+
+func _hat_nachweis(blatt: Control) -> bool:
+	return blatt.find_child("NachweisKopf", true, false) != null
+
+
+# Regel 12: Der Block NACHWEIS zeigt nur Fenster, die seit dem letzten Besuch fertig wurden oder noch rechnen. Nach
+# „Weiter“ steht das alte Fenster nur noch im Logbuch unter „Alle“.
+func test_host_zweite_rueckkehr_zeigt_das_fenster_der_ersten_nicht_erneut() -> void:
+	# Arrange: Eingriff, zwei Tage weg, erste Rückkehr mit dem Fenster.
+	var host: Host = _hauptszene()
+	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
+	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	await _bis_live(host)
+	await _kai_kaufen(host)
+	_uhr_s += 1
+	await _bild()
+	await _verstecken_und_schliessen(host)
+	_uhr_s += ABWESEND_LANG_S
+	var erster: Host = await _bis_blatt()
+	var t_z: int = _nachweis(erster).fenster_beginne()[0]
+	for _i: int in MAX_SCHRITTE:
+		if _nachweis(erster).fenster_freigegeben(t_z):
+			break
+		await _bild()
+	assert_bool(_nachweis(erster).fenster_freigegeben(t_z)).is_true()
+	assert_bool(_hat_nachweis(erster.start_ergebnis().zeitraffer_anschluss.halbblatt)).is_true()
+	erster.start_ergebnis().zeitraffer_anschluss.halbblatt.schliessen_verlangt.emit()
+	for _i: int in 60:
+		await _bild()
+	await _verstecken_und_schliessen(erster)
+	# Act: 20 min später, über den Stichtag 06:00 hinweg; das Blatt hat also eine Zeile.
+	_uhr_s += ABWESEND_S
+	var zweiter: Host = await _bis_blatt()
+	await _bild()
+	# Assert
+	var anschluss: HostZeitraffer = zweiter.start_ergebnis().zeitraffer_anschluss
+	assert_bool(_hat_nachweis(anschluss.halbblatt)).is_false()
+	assert_array(_nachweis(zweiter).fenster_beginne()).is_equal([t_z])
+	anschluss.logbuch.oeffnen(LogbuchBlatt.Filter.NEU)
+	assert_object(anschluss.logbuch.find_child("FensterKopf0", true, false)).is_null()
+	anschluss.logbuch.oeffnen(LogbuchBlatt.Filter.ALLE)
+	assert_object(anschluss.logbuch.find_child("FensterKopf0", true, false)).is_not_null()

@@ -3,9 +3,9 @@
 ## „Spielstand ohne `logbuch`“; ADR-0007 §3). Gezeichnet wird in Story 014 und 016; hier stehen nur Werte.
 ##
 ## VERLAUF: Ist „verworfen“ gesetzt, steht zuerst der Hinweis [constant HINWEIS_NICHT_GEHALTEN]; danach die Zeilen
-## mit `t_zeile > neu_ab_s`, chronologisch. NACHWEIS: alle Fenster der Lesesicht des Nachweises in deren Reihenfolge
-## (älteres zuerst). Das Logbuch kopiert sie nie, es liest sie bei jedem Bauen aus dem Nachweis; deshalb stehen sie
-## auch bei leerem `logbuch`. Welche Fenster „seit dem letzten Besuch“ zählen, entscheidet Story 014.
+## mit `t_zeile > neu_ab_s`, chronologisch. NACHWEIS: die Fenster der Lesesicht des Nachweises, die nach [method fenster_neu]
+## seit dem letzten Besuch fertig wurden oder noch rechnen, in deren Reihenfolge (älteres zuerst). Das Logbuch kopiert
+## sie nie, es liest sie bei jedem Bauen aus dem Nachweis; deshalb stehen sie auch bei leerem `logbuch`.
 class_name LogbuchListe
 extends RefCounted
 
@@ -28,8 +28,10 @@ class Eintrag:
 
 ## Block VERLAUF, oben zuerst.
 var verlauf: Array[Eintrag] = []
-## Block NACHWEIS: Fenster nach Beginn, das ältere zuerst; leer ohne Nachweis.
+## Block NACHWEIS: neue Fenster nach Beginn, das ältere zuerst; leer ohne Nachweis.
 var nachweis_fenster: Array[NachweisLesesicht.FensterSicht] = []
+## Alle gehaltenen Fenster in derselben Reihenfolge, für den Filter „Alle“ des Logbuchs.
+var nachweis_alle: Array[NachweisLesesicht.FensterSicht] = []
 ## Skala der Geldwerte der Nachweis-Lesesicht ([member NachweisLesesicht.skala_geld]); 0 ohne Nachweis.
 var nachweis_skala_geld: int = 0
 
@@ -51,9 +53,19 @@ static func bauen(quelle: LogbuchQuelle, port: LesesichtPort, snapshot: Snapshot
 	if port != null:
 		var sicht: NachweisLesesicht = port.nachweis_lesen(snapshot) as NachweisLesesicht
 		if sicht != null:
-			liste.nachweis_fenster.assign(sicht.fenster)
+			liste.nachweis_alle.assign(sicht.fenster)
+			for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+				if fenster_neu(f, neu_ab_s):
+					liste.nachweis_fenster.append(f)
 			liste.nachweis_skala_geld = sicht.skala_geld
 	return liste
+
+
+## true, wenn [param f] zu „seit dem letzten Besuch“ gehört (Regeln 12 und 18a): Es rechnet noch, es endete nach
+## [param neu_ab_s], oder der Nachweis führt es noch nicht als „Im Logbuch“. Das Letzte deckt ein Fenster, das vor der
+## Grenze endete und erst danach fertig gerechnet wurde; „Im Logbuch“ wird es mit dem nächsten Besuch nach dem Zeigen.
+static func fenster_neu(f: NachweisLesesicht.FensterSicht, neu_ab_s: int) -> bool:
+	return not f.ergebnisse_da or f.zustand < NachweisZustand.Wert.IM_LOGBUCH or f.beginn_s + f.laenge_s > neu_ab_s
 
 
 ## Zahl der Logbuch-Zeilen in VERLAUF, ohne Hinweis.

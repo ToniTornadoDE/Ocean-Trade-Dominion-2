@@ -387,17 +387,19 @@ static func ereignisse_der_sicht(snapshot: Snapshot) -> Array[EreignisseLesesich
 ## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
 ## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
 ## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
-## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
+## Ergebnissen, `bezug` ist der Beginn des Fensters. `halbblatt` hält nur Fenster, die nach [param neu_ab_s] neu sind
+## ([method LogbuchListe.fenster_neu]); `logbuch` hält alle und sagt es mit `neu` für den Filter „Neu“. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
 ## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). [param bausteine] gehen an den Adapter.
 ## Ohne [param satz] beide leer.
 static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], satz: NachweisSatz, skala_geld: int,
 		fenster_max_s: int, texte: Callable, zeit_text: Callable = Callable(),
-		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null) -> Dictionary:
+		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null, neu_ab_s: int = -1) -> Dictionary:
 	var hb: Array = []
 	var lb: Array = []
 	if satz != null:
 		for f: NachweisLesesicht.FensterSicht in fenster:
 			var kopf: String = ErgebniskarteDatenAusFenster.kopf(f, satz, zeit_text, texte)
+			var neu: bool = LogbuchListe.fenster_neu(f, neu_ab_s)
 			if ErgebniskarteDatenAusFenster.rechnet(f):
 				var r: Dictionary = {"daten": null, "rechnet": true}
 				if kopf != "":
@@ -408,12 +410,13 @@ static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], sa
 			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte,
 					bausteine):
 				var h: Dictionary = {"daten": d, "rechnet": false}
-				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s}
+				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s, "neu": neu}
 				if erste and kopf != "":
 					h["kopf"] = kopf
 					l["kopf"] = kopf
 				erste = false
-				hb.append(h)
+				if neu:
+					hb.append(h)
 				lb.append(l)
 	return {"halbblatt": hb, "logbuch": lb}
 
@@ -503,9 +506,9 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
 	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
 	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
-			liste.nachweis_fenster.size(), _abw_s, abgeliefert_seit(snapshot, _teu_t0)]
+			liste.nachweis_alle.size(), _abw_s, abgeliefert_seit(snapshot, _teu_t0)]
 	# Ein Fenster wechselt von „wird gerechnet“ zu Karten, ohne dass sich die Zahl der Fenster ändert.
-	for f: NachweisLesesicht.FensterSicht in liste.nachweis_fenster:
+	for f: NachweisLesesicht.FensterSicht in liste.nachweis_alle:
 		schluessel.append_array([f.beginn_s, f.zustand, f.ergebnisse_da, f.zeilen.size()])
 	schluessel.append_array(HostZeitrafferNamen.stand(snapshot))
 	_liste_hat_eintraege[0] = not liste.verlauf.is_empty() or not liste.nachweis_fenster.is_empty()
@@ -517,8 +520,8 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z, namen)
 	_bausteine.namen = _namen.karten_namen(snapshot) if _namen != null else Callable()
 	_bausteine.linien_takt_s = linien_takt_leser(snapshot)
-	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
-			_texte, werte.zeit_text, _bausteine)
+	var karten: Dictionary = fenster_eintraege(liste.nachweis_alle, _satz, liste.nachweis_skala_geld, _fenster_max_s,
+			_texte, werte.zeit_text, _bausteine, grenze)
 	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text, abgeliefert_seit(snapshot, _teu_t0))
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
 	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s, namen)
