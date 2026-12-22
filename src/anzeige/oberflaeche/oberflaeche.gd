@@ -126,6 +126,10 @@ signal einstieg_wiederholen_gewuenscht
 @onready var _querformat: QuerformatHinweis = $QuerformatEbene
 @onready var _sperre: EingabeSperre = $EingabeSperre
 
+## Inhalt der Tippflächen im Spielstand-Sheet, `func(kennung: int) -> PackedByteArray` mit den Kennungen
+## `PlattformPort.TIPPFLAECHE_*` (ADR-0009 §13); setzt der Host. Ungültig ohne Host.
+var spielstand_inhalt: Callable = Callable()
+
 var _lesesicht: LesesichtPort = null
 var _kommandos: KommandoPort = null
 var _prognose: PrognosePort = null

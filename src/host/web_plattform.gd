@@ -3,7 +3,7 @@
 ## Deckt die Texteingabe über ein echtes HTML-Feld, die Tastaturhöhe aus `visualViewport`, den Schriftfaktor
 ## (web-plattform/004, ADR-0009 §11), die Systemgeste Zurück (web-plattform/006, ADR-0009 §5) und die Safe Area
 ## (web-plattform/005, ADR-0009 §4), das Querformat (web-plattform/009, §12) und den Systemwert der reduzierten Bewegung
-## (web-plattform/007, §7) sowie den Geräte-Speicher (web-plattform/008, §8) ab. Die übrigen Felder der
+## (web-plattform/007, §7) sowie den Geräte-Speicher (web-plattform/008, §8) und die Tippflächen (web-plattform/010, §13) ab. Die übrigen Felder der
 ## Lage und die übrigen Methoden liefern die neutralen Werte der [DesktopPlattform]. Alle Browser-Zugriffe gehen über
 ## eine [PlattformBruecke]. Die Regeln für das Ende der Eingabe (ein Ende je Feld, nichts beim Entfernen durch die
 ## Oberfläche) gelten hier und nicht im Skript, damit sie ohne Browser prüfbar sind. Kein `Node`.
@@ -32,6 +32,10 @@ const MELDUNG_ZURUECK: StringName = &"zurueck"
 const MELDUNG_SAFE: StringName = &"safe"
 ## Meldung des Skripts: `prefers-reduced-motion: reduce` als bool (ADR-0009 §7).
 const MELDUNG_BEWEGUNG: StringName = &"bewegung"
+## Meldung des Skripts: Finger auf der Tippfläche (bool); `feld` ist die Kennung (ADR-0009 §13).
+const MELDUNG_TIPP_DRUCK: StringName = &"tipp_druck"
+## Meldung des Skripts: Ergebnis eines Tipps, `{"e": Ergebnis, "d": Base64 der Datei}`; `feld` ist die Kennung.
+const MELDUNG_TIPP_ERGEBNIS: StringName = &"tipp_ergebnis"
 ## Einziger Schlüssel des Geräte-Speichers in `localStorage` (ADR-0009 §8; Ausnahme im Control-Manifest).
 const GERAET_SCHLUESSEL: String = "otd.geraet.v1"
 ## Schalter: `true`, sobald der Gerätelauf P8 den Messweg bestätigt und ein Nachtrag zu ADR-0009 §11 die Systemschrift auf
@@ -39,6 +43,10 @@ const GERAET_SCHLUESSEL: String = "otd.geraet.v1"
 const SCHRIFT_P8_BESTAETIGT: bool = false
 ## iOS-Grundgröße „Body“ in CSS-Pixeln (ADR-0009 §11).
 const SCHRIFT_BASIS_PX: float = 17.0
+
+## Größte Datei in Byte, die „Datei wählen“ liest ([member HostWerte.datei_max_bytes]); 0 heißt: unbekannt, dann legt
+## [method tippflaeche_setzen] keine solche Fläche an.
+var datei_max_bytes: int = 0
 
 var _bruecke: PlattformBruecke
 var _breite_quelle: Callable
@@ -48,6 +56,8 @@ var _feld: int = 0
 var _beendet: bool = false
 var _ios_quelle: Callable
 var _p8_bestaetigt: bool
+# Rechteck je liegender Tippfläche in Godot-Einheiten.
+var _tippflaechen: Dictionary[int, Rect2] = {}
 
 
 ## [param bruecke] ist die Naht zum Skript; [param breite_quelle] liefert die sichtbare Breite des Bildes in
@@ -145,8 +155,11 @@ func texteingabe_schliessen() -> void:
 
 ## Übernimmt die sichtbare Größe des Bildes [param groesse] (Godot-Einheiten, aus `get_visible_rect().size`) als
 ## `querformat` in die Lage (ADR-0009 §12; web-plattform/009). Sendet [signal lage_geaendert] genau dann, wenn sich
-## `querformat` ändert. Der Host ruft das beim Start und bei jedem `size_changed` des Viewports.
+## `querformat` ändert. Der Host ruft das beim Start und bei jedem `size_changed` des Viewports. Liegende Tippflächen
+## rücken an die Stelle, die ihr Rechteck in der neuen Breite hat.
 func groesse_melden(groesse: Vector2) -> void:
+	for kennung: int in _tippflaechen:
+		tippflaeche_bewegen(kennung, _tippflaechen[kennung])
 	var quer: bool = PlattformLage.ist_querformat(groesse)
 	if quer == _lage.querformat:
 		return
@@ -157,6 +170,38 @@ func groesse_melden(groesse: Vector2) -> void:
 ## Ohne Wirkung; die Ansage über den Host folgt mit ADR-0009 §10.
 func live_ansage(_text: String) -> void:
 	pass
+
+
+## Siehe [method PlattformPort.tippflaeche_setzen]. Falsch mit Warnung bei unbekannter Art, unbekannter Breite oder ohne
+## [member datei_max_bytes] für „Datei wählen“; falsch auch, wenn das Skript die Fläche nicht anlegt.
+func tippflaeche_setzen(kennung: int, art: StringName, rechteck: Rect2, name: String, inhalt: PackedByteArray) -> bool:
+	tippflaeche_entfernen(kennung)
+	var sichtbar: float = _sichtbare_breite()
+	var canvas: float = _bruecke.fenster_breite_css()
+	if not art in [TIPP_DATEI_SICHERN, TIPP_TEXT_KOPIEREN, TIPP_DATEI_WAEHLEN] or not _umrechenbar(sichtbar, canvas) \
+			or (art == TIPP_DATEI_WAEHLEN and datei_max_bytes <= 0):
+		push_warning("WebPlattform: keine Tippfläche %s (Breite Godot %s, CSS %s, Grenze %d)" % [art, sichtbar, canvas,
+				datei_max_bytes])
+		return false
+	if not _bruecke.tippflaeche_setzen(kennung, art, rechteck_in_css(rechteck, sichtbar, canvas), name, inhalt,
+			datei_max_bytes):
+		return false
+	_tippflaechen[kennung] = rechteck
+	return true
+
+
+## Rückt die Fläche; rechnet immer mit der jetzigen Breite des Canvas um.
+func tippflaeche_bewegen(kennung: int, rechteck: Rect2) -> void:
+	if not _tippflaechen.has(kennung):
+		return
+	_tippflaechen[kennung] = rechteck
+	_bruecke.tippflaeche_bewegen(kennung, rechteck_in_css(rechteck, _sichtbare_breite(), _bruecke.fenster_breite_css()))
+
+
+## Entfernt die Fläche. Das Ergebnis eines schon begonnenen Tipps kommt noch.
+func tippflaeche_entfernen(kennung: int) -> void:
+	if _tippflaechen.erase(kennung):
+		_bruecke.tippflaeche_entfernen(kennung)
 
 
 # Rückruf, der den Adapter nur schwach hält: Brücke und Adapter bilden so keinen Referenzzyklus. Statisch, damit das
@@ -209,6 +254,11 @@ func _auf_meldung(art: StringName, wert: Variant, feld: int) -> void:
 		MELDUNG_TEXT:
 			if _feld_gilt(feld) and wert is String:
 				texteingabe_geaendert.emit(wert)
+		MELDUNG_TIPP_DRUCK:
+			if wert is bool and _tippflaechen.has(feld):
+				tippflaeche_gedrueckt.emit(feld, wert)
+		MELDUNG_TIPP_ERGEBNIS:
+			_tipp_ergebnis_melden(feld, wert)
 		MELDUNG_FOKUS:
 			if _feld_gilt(feld):
 				_beendet = false
@@ -270,3 +320,15 @@ func _schrift_melden(wert: Variant) -> void:
 		return
 	_lage = _lage.mit({&"schrift_faktor_pm": faktor, &"schrift_system_lesbar": lesbar})
 	lage_geaendert.emit(_lage)
+
+
+# Ergebnis eines Tipps (ADR-0009 §13); auch von einer inzwischen entfernten Fläche. Dass je Tipp nur eines kommt, sichert
+# das Skript.
+func _tipp_ergebnis_melden(kennung: int, wert: Variant) -> void:
+	if not wert is Dictionary:
+		return
+	var ergebnis: StringName = StringName(str((wert as Dictionary).get("e", "")))
+	if not ergebnis in [TIPP_OK, TIPP_ABGEBROCHEN, TIPP_GESCHEITERT, TIPP_ZU_GROSS]:
+		return
+	var text: String = str((wert as Dictionary).get("d", ""))
+	tippflaeche_ergebnis.emit(kennung, ergebnis, Marshalls.base64_to_raw(text) if text != "" else PackedByteArray())

@@ -5,7 +5,7 @@
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
-> **Manifest Version**: 2026-12-19
+> **Manifest Version**: 2026-12-21
 > **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
 
 ## Context

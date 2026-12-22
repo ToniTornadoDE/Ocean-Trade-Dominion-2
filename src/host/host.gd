@@ -398,7 +398,7 @@ func _ready() -> void:
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
 			if _start_ergebnis.spielstand_ablauf != null and _start_ergebnis.einstieg != null:
 				_start_ergebnis.spielstand_anschluss = HostSpielstandAnschluss.new(_start_ergebnis.spielstand_ablauf,
-						_start_ergebnis.oberflaeche.oberflaeche, _start_ergebnis.einstieg, gruendung_bestaetigen)
+						_start_ergebnis.oberflaeche.oberflaeche, _start_ergebnis.einstieg, gruendung_bestaetigen, plattform())
 			# Die Geräte-Einstellungen entstehen erst in `einrichten`; danach bekommt der Zeitraffer „Bewegung reduzieren“.
 			if _start_ergebnis.zeitraffer_anschluss != null:
 				_start_ergebnis.zeitraffer_anschluss.geraete_anbinden(_start_ergebnis.oberflaeche.geraete)
@@ -577,6 +577,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
 	var host_werte: HostWerte = HostWerte.aus_text(eingaben.host_werte_roh) if eingaben.host_werte_roh != "" else null
+	if host_werte != null and _plattform is WebPlattform:
+		(_plattform as WebPlattform).datei_max_bytes = host_werte.datei_max_bytes
 	var klasse_b: HostKlasseB.Lesung = null
 	if eingaben.kern_klasse_b_roh != "" or eingaben.systeme_starten:
 		klasse_b = HostKlasseB.lesen(eingaben.kern_klasse_b_roh, messbau_tag)

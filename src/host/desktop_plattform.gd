@@ -54,3 +54,18 @@ func groesse_melden(groesse: Vector2) -> void:
 		return
 	_lage = _lage.mit({&"querformat": quer})
 	lage_geaendert.emit(_lage)
+
+
+## Liefert immer `false`: Ohne Browser gibt es keine Tippflächen (ADR-0009 §13).
+func tippflaeche_setzen(_kennung: int, _art: StringName, _rechteck: Rect2, _name: String, _inhalt: PackedByteArray) -> bool:
+	return false
+
+
+## Ohne Wirkung.
+func tippflaeche_bewegen(_kennung: int, _rechteck: Rect2) -> void:
+	pass
+
+
+## Ohne Wirkung.
+func tippflaeche_entfernen(_kennung: int) -> void:
+	pass

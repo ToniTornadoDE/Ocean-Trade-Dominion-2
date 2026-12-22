@@ -78,6 +78,33 @@ func geraet_schreiben_roh(schluessel: String, wert: String) -> bool:
 	return skript.call("geraetSchreiben", schluessel, wert) == true
 
 
+## Siehe [method PlattformBruecke.tippflaeche_setzen]; der Inhalt geht als Base64 über die Brücke.
+func tippflaeche_setzen(kennung: int, art: StringName, rechteck_css: Rect2, beschriftung: String,
+		inhalt: PackedByteArray, grenze: int) -> bool:
+	var skript: JavaScriptObject = _skript_holen()
+	if skript == null:
+		return false
+	# Ein leerer Puffer wird ohne raw_to_base64 zum leeren Text (wie im IdbAdapter).
+	var text: String = Marshalls.raw_to_base64(inhalt) if not inhalt.is_empty() else ""
+	return skript.call("tippSetzen", kennung, String(art), rechteck_css.position.x, rechteck_css.position.y,
+			rechteck_css.size.x, rechteck_css.size.y, beschriftung, text, grenze) == true
+
+
+## Siehe [method PlattformBruecke.tippflaeche_bewegen].
+func tippflaeche_bewegen(kennung: int, rechteck_css: Rect2) -> void:
+	var skript: JavaScriptObject = _skript_holen()
+	if skript != null:
+		skript.call("tippBewegen", kennung, rechteck_css.position.x, rechteck_css.position.y,
+				rechteck_css.size.x, rechteck_css.size.y)
+
+
+## Siehe [method PlattformBruecke.tippflaeche_entfernen].
+func tippflaeche_entfernen(kennung: int) -> void:
+	var skript: JavaScriptObject = _skript_holen()
+	if skript != null:
+		skript.call("tippEntfernen", kennung)
+
+
 func _skript_holen() -> JavaScriptObject:
 	if _skript != null:
 		return _skript

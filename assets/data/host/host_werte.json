@@ -8,7 +8,9 @@
 		"drossel_pause_s": "120",
 		"akku_min_pm": "200",
 		"sichtbar_luecke_ms": "1000",
-		"leerlauf_takt_fps": "0"
+		"leerlauf_takt_fps": "0",
+		"datei_max_bytes": "4194304"
 	},
+	"_datei_max_bytes": "Groesste Datei in Byte, die Datei waehlen liest (ADR-0009 §13). Vorlaeufig: weit ueber einem Export von heute (rund 10 KB als Text). Sichere Spanne 65536 bis 67108864.",
 	"_leerlauf_takt_fps": "Engine.max_fps ohne offene Arbeit. Sichere Spanne: 0 (kein Deckel) oder 10 bis 60. Ueber 0 erst nach der Akku-Messung an Pruefpunkt A."
 }

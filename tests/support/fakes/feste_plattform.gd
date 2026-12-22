@@ -18,6 +18,8 @@ var _lage: PlattformLage
 var _geraet: Dictionary = {}
 var _aufrufe: Array[Dictionary] = []
 var _geraet_schreiben_erlaubt: bool = true
+var _tippflaechen: Dictionary = {}
+var _tippflaechen_erlaubt: bool = true
 
 
 ## Baut den Fake; ohne [param lage_] gilt die neutrale Lage.
@@ -61,6 +63,45 @@ func texteingabe_schliessen() -> void:
 ## Merkt den Aufruf in [method aufrufe].
 func live_ansage(text: String) -> void:
 	_aufrufe.append({&"name": ANSAGE, &"text": text})
+
+
+## Merkt die Fläche in [method tippflaechen]; `false`, wenn [method tippflaechen_erlauben] es verweigert.
+func tippflaeche_setzen(kennung: int, art: StringName, rechteck: Rect2, name: String, inhalt: PackedByteArray) -> bool:
+	_tippflaechen.erase(kennung)
+	if _tippflaechen_erlaubt:
+		_tippflaechen[kennung] = {&"art": art, &"rechteck": rechteck, &"beschriftung": name, &"inhalt": inhalt}
+	return _tippflaechen_erlaubt
+
+
+## Ändert das Rechteck der gemerkten Fläche.
+func tippflaeche_bewegen(kennung: int, rechteck: Rect2) -> void:
+	if _tippflaechen.has(kennung):
+		_tippflaechen[kennung][&"rechteck"] = rechteck
+
+
+## Vergisst die Fläche.
+func tippflaeche_entfernen(kennung: int) -> void:
+	_tippflaechen.erase(kennung)
+
+
+## Die liegenden Tippflächen je Kennung: `art`, `rechteck`, `beschriftung`, `inhalt`.
+func tippflaechen() -> Dictionary:
+	return _tippflaechen
+
+
+## Lässt `tippflaeche_setzen` ab jetzt [param erlaubt] oder scheitern (`false`), wie ein Browser ohne das Skript.
+func tippflaechen_erlauben(erlaubt: bool) -> void:
+	_tippflaechen_erlaubt = erlaubt
+
+
+## Speist den Druckzustand ein (sendet [signal tippflaeche_gedrueckt]).
+func druck_einspeisen(kennung: int, gedrueckt: bool) -> void:
+	tippflaeche_gedrueckt.emit(kennung, gedrueckt)
+
+
+## Speist das Ergebnis eines Tipps ein (sendet [signal tippflaeche_ergebnis]).
+func ergebnis_einspeisen(kennung: int, ergebnis: StringName, daten: PackedByteArray = PackedByteArray()) -> void:
+	tippflaeche_ergebnis.emit(kennung, ergebnis, daten)
 
 
 ## Setzt die Lage und sendet [signal lage_geaendert] genau einmal.

@@ -12,6 +12,8 @@ const OEFFNEN: StringName = &"oeffnen"
 const SETZEN: StringName = &"setzen"
 ## Aufruf von `feld_schliessen`.
 const SCHLIESSEN: StringName = &"schliessen"
+## Aufruf von `tippflaeche_entfernen`.
+const TIPP_ENTFERNEN: StringName = &"tipp_entfernen"
 
 ## Was `verfuegbar()` liefert.
 var verfuegbar_wert: bool = true
@@ -24,6 +26,10 @@ var blur_beim_entfernen: bool = false
 ## und ändert nichts (privater Modus, Speicher voll oder gesperrt).
 var speicher_wirft: bool = false
 
+## Was `tippflaeche_setzen` liefert; `false` heißt, das Skript konnte keine Fläche anlegen.
+var tippflaeche_erlaubt: bool = true
+
+var _tippflaechen: Dictionary = {}
 var _ziel: Callable = Callable()
 var _speicher: Dictionary = {}
 var _aufrufe: Array[Dictionary] = []
@@ -71,6 +77,29 @@ func geraet_schreiben_roh(schluessel: String, wert: String) -> bool:
 		return false
 	_speicher[schluessel] = wert
 	return true
+
+
+func tippflaeche_setzen(kennung: int, art: StringName, rechteck_css: Rect2, beschriftung: String,
+		inhalt: PackedByteArray, grenze: int) -> bool:
+	_tippflaechen.erase(kennung)
+	if tippflaeche_erlaubt:
+		_tippflaechen[kennung] = {&"art": art, &"rechteck": rechteck_css, &"beschriftung": beschriftung,
+				&"inhalt": inhalt, &"grenze": grenze}
+	return tippflaeche_erlaubt
+
+
+func tippflaeche_bewegen(kennung: int, rechteck_css: Rect2) -> void:
+	_tippflaechen[kennung][&"rechteck"] = rechteck_css
+
+
+func tippflaeche_entfernen(kennung: int) -> void:
+	_aufrufe.append({&"name": TIPP_ENTFERNEN, &"kennung": kennung})
+	_tippflaechen.erase(kennung)
+
+
+## Die liegenden Tippflächen je Kennung: `art`, `rechteck` (CSS), `beschriftung`, `inhalt`, `grenze`.
+func tippflaechen() -> Dictionary:
+	return _tippflaechen
 
 
 ## Speist eine Meldung des Skripts ein; [param feld] ist standardmäßig das zuletzt geöffnete Feld.

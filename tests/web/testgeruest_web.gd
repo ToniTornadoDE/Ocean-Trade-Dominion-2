@@ -87,6 +87,10 @@ const PARAMETER_EINSTIEG_ANLEITUNG: String = "szene=einstieg_anleitung"
 const GRUENDUNGSBLATT_SZENE: String = "res://tests/web/gruendungsblatt_test.tscn"
 ## Startparameter, der die Szene des Gründungsblatts wählt.
 const PARAMETER_GRUENDUNGSBLATT: String = "szene=gruendungsblatt"
+## Szene der Tippflächen (Web-Plattform-Story 010), erreichbar über `?szene=tippflaechen`.
+const TIPPFLAECHEN_SZENE: String = "res://tests/web/tippflaechen_szene.tscn"
+## Startparameter, der die Szene der Tippflächen wählt.
+const PARAMETER_TIPPFLAECHEN: String = "szene=tippflaechen"
 
 ## Produktweg des Hosts im Testbau-Export (Einstieg-Story 008), erreichbar über `?szene=einstieg_produkt`: startet den echten
 ## Host mit `produktions_eingaben`, ohne weiteren Parameter. Browser und User-Agent bestimmen Tab, App und iOS.
@@ -183,6 +187,8 @@ static func waehle_szene(suche: String) -> String:
 			return EINSTIEG_ANLEITUNG_SZENE
 		if teil == PARAMETER_GRUENDUNGSBLATT:
 			return GRUENDUNGSBLATT_SZENE
+		if teil == PARAMETER_TIPPFLAECHEN:
+			return TIPPFLAECHEN_SZENE
 		if teil == PARAMETER_EINSTIEG_PRODUKT:
 			return EINSTIEG_PRODUKT_SZENE
 		if teil == PARAMETER_KARTE_ZEICHENLISTE:

@@ -24,6 +24,10 @@ signal schliessen
 ## Zeichen eines gültigen Base64-Texts (ohne Leerraum).
 const BASE64_MUSTER: String = "^[A-Za-z0-9+/]+={0,2}$"
 
+## Block des zuletzt gezeigten Exports: Er bleibt, wie „Exportieren“ ihn anbietet, auch wenn der Spielstand danach neu
+## sichert. Die Tippflächen brauchen ihn vor dem Tipp (ADR-0009 §13).
+var angebotener_block: PackedByteArray = PackedByteArray()
+
 var _import: HostImport
 var _merker: HostMerkAdapter
 var _uhr: UhrPort
@@ -78,8 +82,9 @@ func bestaetigung_gewuenscht(eintrag: StringName) -> void:
 func export_anbieten() -> void:
 	var stand: SpielstandExport = _merker.lokaler_stand()
 	var platz: LadePipeline.GelesenerPlatz = stand.gewaehlter_platz()
+	angebotener_block = stand.exportieren()
 	export_zeigen.emit(_dateiname(platz == null), platz == null,
-			SpielstandExport.text_aus_block(stand.exportieren()).length(),
+			SpielstandExport.text_aus_block(angebotener_block).length(),
 			platz.sicherungszeit if platz != null else 0, platz.spielzeit if platz != null else 0)
 
 

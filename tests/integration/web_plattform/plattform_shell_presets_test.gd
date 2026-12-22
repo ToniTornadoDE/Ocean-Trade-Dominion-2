@@ -12,7 +12,8 @@ const PLATZHALTER: PackedStringArray = [
 	"$GODOT_URL", "$GODOT_CONFIG", "$GODOT_THREADS_ENABLED",
 ]
 const PRESET_NAMEN: PackedStringArray = ["Spieler", "Messbau", "Testbau"]
-const SKRIPT_GRENZE_BYTES: int = 10 * 1024
+## ADR-0009 schätzt „unter 10 KB“. Mit den Tippflächen aus §13 sind es 12,2 KB (web-plattform/010).
+const SKRIPT_GRENZE_BYTES: int = 13 * 1024
 
 
 func _shell() -> String:
@@ -127,7 +128,7 @@ func test_plattform_skript_traegt_die_texteingabe_aus_adr_0009_9() -> void:
 
 func test_plattform_skript_entfernt_das_feld_nur_in_entfernen() -> void:
 	var skript: String = _plattform_skript()
-	assert_int(skript.count(".remove()")).is_equal(1)
+	assert_int(skript.count("f.el.remove()")).is_equal(1)
 	assert_bool(skript.contains("f.aktiv = false;\n\t\tf.el.remove()")).is_true()
 
 
@@ -183,3 +184,13 @@ func test_plattform_skript_liest_und_schreibt_den_geraete_speicher() -> void:
 	for noetig: String in ["geraetLesen: function", "geraetSchreiben: function", "localStorage.getItem(",
 			"localStorage.setItem(", "catch (e)"]:
 		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+
+
+## web-plattform/010 AC-2: Tippflächen (ADR-0009 §13). Kein `accept`, Aktion im `click`; das Verhalten prüft der Chromium-Lauf.
+func test_plattform_skript_legt_tippflaechen_an() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["api.tippSetzen", "api.tippBewegen", "api.tippEntfernen", "navigator.canShare", "navigator.share",
+			"navigator.clipboard.writeText", "a.download", "el.type = 'file'", "'cancel'", "f.size > grenze",
+			"api.melden('tipp_druck'", "api.melden('tipp_ergebnis'"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+	assert_bool(skript.contains("accept")).is_false()

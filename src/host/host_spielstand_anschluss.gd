@@ -5,8 +5,10 @@
 ## Der Streifen „Neue Welt“ steht in der Oberfläche unter dem Gründungsblatt; solange er offen ist, blendet der Anschluss
 ## Blatt und Abdeckung aus. „Abbrechen“ zeigt beide wieder, mit den Eingaben.
 ##
-## Noch ohne Wirkung: Datei sichern, Datei wählen und Text kopieren brauchen Wege im [PlattformPort] (ADR-0009, Nachtrag
-## offen); bis dahin meldet der Export „gescheitert“. „Einstieg wiederholen“ hat kein Ziel, solange Teil 1 fehlt.
+## Datei sichern, Text kopieren und Datei wählen laufen über die Tippflächen des [PlattformPort] (ADR-0009 §13): Die
+## Oberfläche legt sie mit den Kennungen `TIPPFLAECHE_*` und dem Inhalt aus [member Oberflaeche.spielstand_inhalt], der
+## Port meldet das Ergebnis hierher. Kommt der Tipp doch am Knopf in Godot an, fehlt die Fläche: „nicht geklappt“.
+## „Einstieg wiederholen“ hat kein Ziel, solange Teil 1 fehlt.
 class_name HostSpielstandAnschluss
 extends RefCounted
 
@@ -22,8 +24,10 @@ var _zustand: GruendungsblattZustand = null
 
 
 ## Verbindet [param oberflaeche] und [param einstieg] mit [param ablauf]. [param gruenden] ist
-## `func(name: String, hausfarbe: StringName, heimathafen: int) -> bool` ([method Host.gruendung_bestaetigen]).
-func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Einstieg, gruenden: Callable) -> void:
+## `func(name: String, hausfarbe: StringName, heimathafen: int) -> bool` ([method Host.gruendung_bestaetigen]);
+## [param plattform] meldet die Ergebnisse der Tippflächen.
+func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Einstieg, gruenden: Callable,
+		plattform: PlattformPort) -> void:
 	_ablauf = ablauf
 	_oberflaeche = oberflaeche
 	_einstieg = einstieg
@@ -44,6 +48,18 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_oberflaeche.spielstand_zuerst_exportieren_getippt.connect(_ablauf.export_anbieten)
 	_oberflaeche.spielstand_export_datei_getippt.connect(_export_nicht_moeglich)
 	_oberflaeche.spielstand_export_text_getippt.connect(_export_nicht_moeglich)
+	_oberflaeche.spielstand_inhalt = tippflaeche_inhalt
+	plattform.tippflaeche_ergebnis.connect(_auf_tippflaeche)
+
+
+## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.
+func tippflaeche_inhalt(kennung: int) -> PackedByteArray:
+	match kennung:
+		PlattformPort.TIPPFLAECHE_EXPORT_DATEI:
+			return _ablauf.angebotener_block
+		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
+			return SpielstandExport.text_aus_block(_ablauf.angebotener_block).to_utf8_buffer()
+	return PackedByteArray()
 
 
 ## Das Gründungsblatt steht über einer bestehenden Welt oder nach „Laden gescheitert“: „Reederei gründen“ zeigt den
@@ -78,3 +94,20 @@ func _blatt_sichtbar(sichtbar: bool) -> void:
 
 func _export_nicht_moeglich() -> void:
 	_oberflaeche.spielstand_export_melden(EXPORT_GESCHEITERT)
+
+
+# „Abgebrochen“ ist kein Fehler: Das Sheet bleibt, wie es ist.
+func _auf_tippflaeche(kennung: int, ergebnis: StringName, daten: PackedByteArray) -> void:
+	if ergebnis == PlattformPort.TIPP_ABGEBROCHEN:
+		return
+	var ok: bool = ergebnis == PlattformPort.TIPP_OK
+	match kennung:
+		PlattformPort.TIPPFLAECHE_EXPORT_DATEI:
+			_oberflaeche.spielstand_export_melden(EoSpielstandSheets.ERGEBNIS_DATEI if ok else EXPORT_GESCHEITERT)
+		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
+			_oberflaeche.spielstand_export_melden(EoSpielstandSheets.ERGEBNIS_TEXT if ok else EXPORT_GESCHEITERT)
+		PlattformPort.TIPPFLAECHE_IMPORT_DATEI:
+			# Eine Auswahl, die nach dem Schließen des Sheets endet, öffnet nichts mehr. Eine zu große oder unlesbare Datei
+			# zählt als beschädigt, wie ein Text, der kein Export ist.
+			if _oberflaeche.offene_oberflaeche() == EoSpielstandSheets.IMPORT:
+				_ablauf.block_pruefen(daten if ok else PackedByteArray())

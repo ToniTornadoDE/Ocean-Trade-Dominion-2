@@ -117,7 +117,7 @@ body {
 		$GODOT_HEAD_INCLUDE
 		<script id="otd-plattform">
 /* otdPlattform (ADR-0009 §1, §3, §4, §5, §7, §9): Gesten-Sperre, Texteingabe über ein echtes HTML-Feld, Tastaturhöhe, Safe Area,
-   reduzierte Bewegung, Zurück-Wächter und Geräte-Speicher. Läuft vor dem Start der
+   reduzierte Bewegung, Zurück-Wächter, Geräte-Speicher und Tippflächen (§13). Läuft vor dem Start der
    Engine. Jede Meldung geht über api.melden (Rückruf von GDScript mit einem JSON-Text von [art, wert, feld]). Das Skript entscheidet
    nicht über das Ende der Eingabe: Enter und blur werden nur gemeldet, das Feld entfernt allein feldSchliessen. */
 (function () {
@@ -206,6 +206,92 @@ body {
 			if (entfernen()) { document.getElementById('canvas').focus(); }
 		},
 	};
+	// ADR-0009 §13: Tippflächen. Die Aktion läuft im click des Elements; Datei und Text liegen vorher bereit. Je Tipp genau
+	// ein Ergebnis, auch wenn die Fläche inzwischen entfernt ist. Der Fokus bleibt am Canvas (mousedown gesperrt).
+	const flaechen = {};
+	function lage(el, x, y, b, h) {
+		const r = document.getElementById('canvas').getBoundingClientRect();
+		el.style.cssText = 'position:fixed;z-index:10;opacity:0;margin:0;padding:0;border:0;touch-action:none;left:' +
+			(r.left + x) + 'px;top:' + (r.top + y) + 'px;width:' + b + 'px;height:' + h + 'px;';
+	}
+	api.tippSetzen = function (id, art, x, y, b, h, name, inhalt, grenze) {
+		api.tippEntfernen(id);
+		const waehlen = art === 'datei_waehlen';
+		const el = document.createElement(waehlen ? 'input' : 'button');
+		const ende = function (e, d) { api.melden('tipp_ergebnis', { e: e, d: d || '' }, id); };
+		try {
+			if (waehlen) { dateiWaehlen(el, grenze, ende); } else { ausfuehren(el, art, name, inhalt, ende); }
+		} catch (e) {
+			return false;
+		}
+		el.setAttribute('aria-label', name);
+		el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+		[['pointerdown', true], ['pointerup', false], ['pointercancel', false], ['pointerleave', false]].forEach(function (p) {
+			el.addEventListener(p[0], function () {
+				if (el.gedrueckt !== p[1]) { el.gedrueckt = p[1]; api.melden('tipp_druck', p[1], id); }
+			});
+		});
+		lage(el, x, y, b, h);
+		flaechen[id] = el;
+		document.body.appendChild(el);
+		return true;
+	};
+	api.tippBewegen = function (id, x, y, b, h) {
+		if (flaechen[id]) { lage(flaechen[id], x, y, b, h); }
+	};
+	api.tippEntfernen = function (id) {
+		if (flaechen[id]) { flaechen[id].remove(); delete flaechen[id]; }
+	};
+	function dateiWaehlen(el, grenze, ende) {
+		el.type = 'file';
+		el.addEventListener('cancel', function () { ende('abgebrochen'); });
+		el.addEventListener('change', function () {
+			const f = el.files[0];
+			if (!f) { ende('abgebrochen'); return; }
+			if (f.size > grenze) {
+				ende('zu_gross');
+			} else {
+				const leser = new FileReader();
+				leser.onload = function () { ende('ok', leser.result.split(',')[1]); };
+				leser.onerror = function () { ende('gescheitert'); };
+				leser.readAsDataURL(f);
+			}
+			el.value = '';
+		});
+	}
+	function ausfuehren(el, art, name, inhalt, ende) {
+		const roh = Uint8Array.from(atob(inhalt), function (c) { return c.charCodeAt(0); });
+		const text = art === 'text_kopieren' ? new TextDecoder().decode(roh) : null;
+		const datei = new File([roh], name, { type: 'application/octet-stream' });
+		let laeuft = false;
+		const fertig = function (e) { laeuft = false; ende(e); };
+		const scheitern = function () { fertig('gescheitert'); };
+		const laden = function () {
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(datei);
+			a.download = name;
+			a.click();
+			setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+			fertig('ok');
+		};
+		el.addEventListener('click', function () {
+			if (laeuft) { return; }
+			laeuft = true;
+			try {
+				if (text !== null) {
+					navigator.clipboard.writeText(text).then(function () { fertig('ok'); }, scheitern);
+				} else if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+					navigator.share({ files: [datei] }).then(function () { fertig('ok'); }, function (e) {
+						if (e && e.name === 'AbortError') { fertig('abgebrochen'); } else { laden(); }
+					});
+				} else {
+					laden();
+				}
+			} catch (e) {
+				scheitern();
+			}
+		});
+	}
 	// Das Feld gilt vor dem Entfernen als inaktiv, damit das blur des Browsers beim Entfernen nichts meldet.
 	function entfernen() {
 		if (!aktuell) { return false; }

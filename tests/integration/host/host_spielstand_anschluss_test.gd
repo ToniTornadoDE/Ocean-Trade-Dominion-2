@@ -16,11 +16,13 @@ var _fake: FakeAdapter
 var _uhr_us: int = 0
 var _neu_geladen: int = 0
 var _max_fps_vorher: int = 0
+var _feste: FestePlattform
 
 
 func before_test() -> void:
 	_max_fps_vorher = Engine.max_fps
 	_neu_geladen = 0
+	_feste = FestePlattform.new()
 
 
 func after_test() -> void:
@@ -33,6 +35,7 @@ func _aufbauen(gruenden: bool = true, plaetze: Array[PackedByteArray] = []) -> H
 	for i: int in plaetze.size():
 		_fake.schreiben(5000 + i, AdapterFormat.STORE_PLAETZE, ["A", "B"][i].to_utf8_buffer(), plaetze[i], 0)
 	var fake: FakeAdapter = _fake
+	var feste: FestePlattform = _feste
 	var host: Host = load(HOST_SZENE).instantiate()
 	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
 		e.uhr_quelle = func() -> float: return UHR_START_S
@@ -44,6 +47,7 @@ func _aufbauen(gruenden: bool = true, plaetze: Array[PackedByteArray] = []) -> H
 		e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
 		e.fehler_senke = func(_art: StringName) -> void: pass
 		e.max_fps_schnittstelle = HostTakt.MaxFps.new()
+		e.plattform = feste
 		e.neu_laden = func() -> void: _neu_geladen += 1
 		e.adapter_fabrik = func() -> SpeicherAdapter: return fake
 	add_child(host)
@@ -205,3 +209,107 @@ func test_laden_gescheitert_schreibt_erst_nach_dem_streifen() -> void:
 		await get_tree().process_frame
 
 	assert_int(_nummern().min()).is_greater(SicherungRegeln.UNGUELTIG)
+
+
+# --- Tippflächen des Plattform-Ports (ADR-0009 §13; web-plattform/010). Die Flächen legt die Oberfläche; hier meldet der
+# Port ihre Ergebnisse, und der Host liefert den Inhalt.
+
+func _export_oeffnen(host: Host) -> void:
+	_o(host).spielstand_eintrag_gewaehlt.emit(SpielstandLesesicht.EINTRAG_EXPORTIEREN)
+	await get_tree().process_frame
+
+
+func _import_oeffnen(host: Host) -> void:
+	_o(host).spielstand_eintrag_gewaehlt.emit(SpielstandLesesicht.EINTRAG_IMPORTIEREN)
+	await get_tree().process_frame
+
+
+func _export_ergebnis(host: Host) -> StringName:
+	var o: Oberflaeche = _o(host)
+	var sheets: EoSpielstandSheets = o.get("_spielstand")
+	return sheets.stand((o.get("_stapel") as SheetStapel).oben()).ergebnis
+
+
+func test_inhalt_der_tippflaechen_ist_der_stand_beim_oeffnen_des_exports() -> void:
+	var host: Host = await _aufbauen()
+	await _export_oeffnen(host)
+	var ablauf: HostSpielstandAblauf = host.start_ergebnis().spielstand_ablauf
+	var block: PackedByteArray = ablauf.export_block()
+	var text: String = ablauf.export_text()
+
+	_fake.schreiben(6000, AdapterFormat.STORE_PLAETZE, "A".to_utf8_buffer(), PackedByteArray([1]), 0)
+	host.start_ergebnis().merker.schreiben(6001, AdapterFormat.STORE_PLAETZE, "A".to_utf8_buffer(), PackedByteArray([1]), 0)
+	host.start_ergebnis().merker.schreiben(6002, AdapterFormat.STORE_PLAETZE, "B".to_utf8_buffer(), PackedByteArray([1]), 0)
+
+	assert_array(_o(host).spielstand_inhalt.call(PlattformPort.TIPPFLAECHE_EXPORT_DATEI)).is_equal(block)
+	assert_str((_o(host).spielstand_inhalt.call(PlattformPort.TIPPFLAECHE_EXPORT_TEXT) as PackedByteArray)
+			.get_string_from_utf8()).is_equal(text)
+	assert_array(_o(host).spielstand_inhalt.call(PlattformPort.TIPPFLAECHE_IMPORT_DATEI)).is_empty()
+
+
+func test_ok_setzt_die_kerbe_am_getippten_eintrag() -> void:
+	var host: Host = await _aufbauen()
+	await _export_oeffnen(host)
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_OK)
+	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_DATEI)
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_TEXT, PlattformPort.TIPP_OK)
+	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_TEXT)
+
+
+func test_abgebrochen_aendert_nichts_und_gescheitert_wird_gemeldet() -> void:
+	var host: Host = await _aufbauen()
+	await _export_oeffnen(host)
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_ABGEBROCHEN)
+	assert_that(_export_ergebnis(host)).is_equal(&"")
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_EXPORT_DATEI, PlattformPort.TIPP_GESCHEITERT)
+	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
+
+
+func test_tipp_am_html_element_vorbei_meldet_nicht_geklappt() -> void:
+	var host: Host = await _aufbauen()
+	await _export_oeffnen(host)
+
+	_knopf(host, "Datei").pressed.emit()
+	await get_tree().process_frame
+
+	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
+
+
+func test_gewaehlte_datei_fuehrt_zum_vergleich_und_schreibt_nichts() -> void:
+	var quelle: Host = await _aufbauen()
+	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
+	remove_child(quelle)
+	var host: Host = await _aufbauen()
+	var vorher: Array[PackedByteArray] = _plaetze()
+	await _import_oeffnen(host)
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_ABGEBROCHEN)
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.VERGLEICH)
+	assert_array(_plaetze()).is_equal(vorher)
+
+
+func test_zu_grosse_oder_unlesbare_datei_nennt_den_grund_im_import() -> void:
+	var host: Host = await _aufbauen()
+	for ergebnis: StringName in [PlattformPort.TIPP_ZU_GROSS, PlattformPort.TIPP_GESCHEITERT]:
+		await _import_oeffnen(host)
+		_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, ergebnis)
+		var sheets: EoSpielstandSheets = _o(host).get("_spielstand")
+		var stand: EoSpielstandSheets.Stand = sheets.stand((_o(host).get("_stapel") as SheetStapel).oben())
+		assert_that(stand.art).is_equal(EoSpielstandSheets.IMPORT)
+		assert_that(stand.grund).is_equal(&"datei_beschaedigt")
+
+
+func test_spaete_datei_nach_dem_schliessen_oeffnet_nichts() -> void:
+	var host: Host = await _aufbauen()
+	var block: PackedByteArray = host.start_ergebnis().spielstand_ablauf.export_block()
+	await _import_oeffnen(host)
+	_o(host).spielstand_sheet_schliessen()
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	assert_that(_o(host).offene_oberflaeche()).is_not_equal(EoSpielstandSheets.VERGLEICH)

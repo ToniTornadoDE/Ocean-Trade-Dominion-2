@@ -60,3 +60,20 @@ func test_vorab_gerufener_dienst_verwirft_die_fake_bruecke_nicht() -> void:
 	h.starten(_web_eingaben(FakePlattformBruecke.new()))
 	assert_bool(h.plattform() is WebPlattform).is_true()
 	assert_bool(h.plattform() == h.plattform()).is_true()
+
+
+## web-plattform/010: Die Grenze für „Datei wählen“ kommt aus den Host-Werten.
+func test_starten_gibt_die_dateigrenze_aus_den_daten_weiter() -> void:
+	var h: Host = _host()
+	var e: Host.Eingaben = _web_eingaben(FakePlattformBruecke.new())
+	e.host_werte_roh = FileAccess.get_file_as_string(HostWerte.PFAD)
+	h.starten(e)
+	assert_int((h.plattform() as WebPlattform).datei_max_bytes).is_equal(HostWerte.laden().datei_max_bytes)
+	assert_int(HostWerte.laden().datei_max_bytes).is_greater(0)
+
+
+func test_dateigrenze_ausserhalb_der_spanne_ist_ungueltig() -> void:
+	var roh: String = FileAccess.get_file_as_string(HostWerte.PFAD)
+	var ab: int = roh.find("\"datei_max_bytes\": \"") + 20
+	for wert: String in ["65535", "67108865", "x"]:
+		assert_object(HostWerte.aus_text(roh.substr(0, ab) + wert + roh.substr(roh.find("\"", ab)))).is_null()
