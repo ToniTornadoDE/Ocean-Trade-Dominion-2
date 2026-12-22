@@ -11,7 +11,7 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"welle_strich_b", "welle_punkt_d", "teu_je_punkt", "fracht_d", "fracht_abstand", "fracht_ring_luft",
 		"fracht_kontur", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "doppeltipp_ms", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "tipp_bild_max_ms", "doppeltipp_ms", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
 		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
@@ -112,6 +112,8 @@ var korridor_b: float = 0.0
 var tipp_weg: float = 0.0
 ## Ein Tipp dauert weniger als `tipp_dauer` ms (Regel 14, 500).
 var tipp_dauer: float = 0.0
+## Höchste Zeit je Bild in ms, die zur Dauer eines Tipps zählt: Ein langes Bild macht aus einem Tipp keinen Langdruck.
+var tipp_bild_max_ms: float = 0.0
 ## Ein zweiter Tipp innerhalb von `doppeltipp_ms` ms nach dem gezählten und weniger als `tipp_weg` von ihm entfernt wird
 ## verworfen; der erste zählt sofort (Regel 14, AC-35; Nutzerentscheid 8d: 300, Bereich 200 bis 500).
 var doppeltipp_ms: float = 0.0

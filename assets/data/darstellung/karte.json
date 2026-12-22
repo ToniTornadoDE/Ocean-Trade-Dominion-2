@@ -40,6 +40,7 @@
  "korridor_b": 8,
  "tipp_weg": 12,
  "tipp_dauer": 500,
+ "tipp_bild_max_ms": 100,
  "doppeltipp_ms": 300,
  "hafen_d": 10,
  "knochen_2": "#C8C0B0",

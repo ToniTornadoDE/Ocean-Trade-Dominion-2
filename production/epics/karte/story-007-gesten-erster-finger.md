@@ -109,3 +109,12 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 - Neue Eingänge an `Karte` (nur ergänzt): `eingabe()`, `ausschnitt()`, `zeit_quelle_setzen(quelle)`; `_gui_input`; `einrichten` legt Ausschnitt und Eingabe an · kept 2026-12-22
 
 **Nachtrag 2026-12-22 (Verdrahtung):** In `Karte._elemente_lesen` eingehängt; Weltdaten über `KarteWeltdaten` (Host aus `Darstellung`), Lesesichten über `Snapshot.sicht` mit injizierter Quelle als Rückfall; `karte.tscn` auf `MOUSE_FILTER_STOP`. Beleg: `production/qa/evidence/karte-verdrahtung/`.
+
+**Nachtrag 2026-12-22 (Tipp bei langen Bildern; Tipplauf b4c7a06f, Befund 1):** Nach 48 h Abwesenheit nahm die Karte fast
+keinen Tipp an. Ursache: Der Browser liefert das Loslassen erst nach dem laufenden Bild aus. Bei 150 bis 300 ms je Bild kam ein
+Tipp von 80 ms mit 463 bis 1493 ms an, und ab `tipp_dauer` 500 ms gilt er als Langdruck. Jetzt zählt jedes Bild höchstens
+`tipp_bild_max_ms` 100 ms zur Haltezeit; ein Langdruck bleibt ohne Wirkung. Im Browser (Bau Spieler, release, mit
+Diagnoseausgaben, dieselbe Welt mit Grundsatz und 48 h): vorher 1 von 12 Tipps gewertet, nachher 12 von 12 bei gleich langsamen
+Bildern; „Neue Linie“ nimmt Häfen wieder an. Die Touch-Ereignisse kamen aus Chromium über CDP; am Gerät nicht gemessen.
+Bilder: `production/qa/evidence/karte-007/tipp-48h-hafen.png`, `tipp-48h-hafenwahl.png`. Die lange Bildzeit selbst (Befund 2)
+liegt nicht an der Platzwahl und ist hier nicht behoben. `tipp_bild_max_ms` steht noch nicht in den Tuning Knobs des GDD.

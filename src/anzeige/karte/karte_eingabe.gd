@@ -9,6 +9,10 @@
 ## verworfen. Tipp: Weg unter `tipp_weg` und Dauer unter `tipp_dauer`. Ziehen nur in der Nahsicht ab `tipp_weg`:
 ## Versatz = Startversatz + Fingerweg, geklemmt mit `nah_versatz`, im selben Ereignis (kein Bild Verzug) und ohne Nachlauf.
 ## Pinch, Doppeltipp und Langdruck haben keine eigene Wirkung; vom Doppeltipp zählt nur der erste Tipp (`doppeltipp_ms`). Die Zeit kommt aus einer injizierten Quelle.
+##
+## Die Dauer eines Tipps ist die Summe der Zeit zwischen Aufsetzen, Bildern ([method bild]) und Loslassen, je Abschnitt höchstens
+## `tipp_bild_max_ms`: Rechnet ein Bild lange, liefert der Browser das Loslassen erst danach aus, und ein Tipp von 80 ms käme
+## sonst mit über 500 ms an und ginge verloren (Tipplauf b4c7a06f, Befund 1).
 class_name KarteEingabe
 extends RefCounted
 
@@ -30,7 +34,9 @@ var _letzter_tipp: Vector2 = Vector2.ZERO
 var _aktiv: bool = false
 var _index: int = 0
 var _start: Vector2 = Vector2.ZERO
-var _start_ms: int = 0
+# Gezählte Haltezeit (ms) des ersten Fingers und Zeit, bis zu der sie gezählt ist.
+var _gehalten_ms: int = 0
+var _gezaehlt_bis_ms: int = 0
 var _start_versatz: Vector2 = Vector2.ZERO
 var _weg_max: float = 0.0
 var _zieht: bool = false
@@ -63,6 +69,18 @@ func zieht() -> bool:
 	return _zieht
 
 
+## Meldung der Karte in jedem Bild; zählt die Haltezeit des aufliegenden Fingers weiter.
+func bild() -> void:
+	if _aktiv:
+		_haltezeit_zaehlen()
+
+
+func _haltezeit_zaehlen() -> void:
+	var jetzt: int = _jetzt()
+	_gehalten_ms += mini(jetzt - _gezaehlt_bis_ms, int(_werte.tipp_bild_max_ms))
+	_gezaehlt_bis_ms = jetzt
+
+
 ## Verarbeitet [param ev]. Liefert `true`, wenn die Karte das Ereignis angenommen hat.
 func verarbeiten(ev: InputEvent) -> bool:
 	if ev is InputEventMouse:
@@ -86,7 +104,8 @@ func _touch(t: InputEventScreenTouch) -> bool:
 		_aktiv = true
 		_index = t.index
 		_start = t.position
-		_start_ms = _jetzt()
+		_gehalten_ms = 0
+		_gezaehlt_bis_ms = _jetzt()
 		_start_versatz = _ausschnitt.versatz_nah
 		_weg_max = 0.0
 		_zieht = false
@@ -95,11 +114,11 @@ func _touch(t: InputEventScreenTouch) -> bool:
 		return false
 	_aktiv = false
 	_weg_max = maxf(_weg_max, t.position.distance_to(_start))
-	var dauer: int = _jetzt() - _start_ms
+	_haltezeit_zaehlen()
 	if t.canceled or _zieht:
 		_zieht = false
 		return true
-	if _weg_max < _werte.tipp_weg and dauer < int(_werte.tipp_dauer):
+	if _weg_max < _werte.tipp_weg and _gehalten_ms < int(_werte.tipp_dauer):
 		var jetzt: int = _jetzt()
 		# Doppeltipp (Regel 14, AC-35): Der erste Tipp zählt sofort; ein zweiter innerhalb von `doppeltipp_ms` und unter
 		# `tipp_weg` vom gezählten entfernt wird verworfen.

@@ -273,6 +273,7 @@ func platzwahl() -> Platzwahl:
 func _process(delta: float) -> void:
 	if _lesesicht == null:
 		return
+	_eingabe.bild()
 	var delta_ms: float = delta * 1000.0
 	var b: KarteBild = _bild_vorlesen()
 	if _bild != null and (delta_ms >= _werte.pause_ms or b.snapshot.spielzeit_s < _bild.snapshot.spielzeit_s):

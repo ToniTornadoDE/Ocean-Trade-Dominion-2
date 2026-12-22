@@ -11,6 +11,10 @@ const KF: Rect2 = Rect2(20, 71, 350, 667)
 const S_N: float = 1.58
 const START: Vector2 = Vector2(200, 400)
 const START_VERSATZ: Vector2 = Vector2(-100, -200)
+## Bild bei 60 Bildern je Sekunde.
+const BILD_MS: int = 16
+## Langes Bild nach langer Abwesenheit (Tipplauf b4c7a06f: 180 bis 440 ms).
+const LANGES_BILD_MS: int = 300
 
 var _ms: int = 0
 var _w: KarteWerte = null
@@ -52,11 +56,20 @@ func _drag(index: int, pos: Vector2) -> bool:
 	return _eingabe.verarbeiten(d)
 
 
+# [param dauer_ms] vergehen in Bildern zu höchstens [param bild_ms]; die Karte meldet jedes Bild an die Eingabe.
+func _bilder(dauer_ms: int, bild_ms: int = BILD_MS) -> void:
+	var rest: int = dauer_ms
+	while rest > 0:
+		_ms += mini(rest, bild_ms)
+		rest -= bild_ms
+		_eingabe.bild()
+
+
 # Eine Geste: aufsetzen, auf [param weg] ziehen, nach [param dauer_ms] loslassen.
 func _geste(weg: Vector2, dauer_ms: int, index: int = FINGER) -> void:
 	_touch(index, START, true)
 	_drag(index, START + weg)
-	_ms += dauer_ms
+	_bilder(dauer_ms)
 	_touch(index, START + weg, false)
 
 
@@ -73,6 +86,33 @@ func test_ac11_tipp_unter_12_dp_und_500_ms() -> void:
 	_geste(Vector2(12, 0), 499)
 	_geste(Vector2(11, 0), 500)
 	_geste(Vector2(0, 12), 100)
+	assert_int(_tipps.size()).is_equal(1)
+
+
+# Regel 14: Bei langen Bildern kommt das Loslassen erst nach dem Bild an. Ein kurzer Tipp erscheint dann als 600 ms (im
+# Browser gemessen: 80 ms Haltezeit als 595 und 671 ms) und zählt trotzdem.
+func test_regel14_kurzer_tipp_zaehlt_auch_bei_langen_bildern() -> void:
+	_touch(FINGER, START, true)
+	_bilder(2 * LANGES_BILD_MS, LANGES_BILD_MS)
+	_touch(FINGER, START, false)
+	assert_int(_tipps.size()).is_equal(1)
+
+
+# Regel 14: Dasselbe, wenn zwischen Aufsetzen und Loslassen gar kein Bild lag.
+func test_regel14_kurzer_tipp_zaehlt_ohne_bild_dazwischen() -> void:
+	_touch(FINGER, START, true)
+	_ms += 2 * LANGES_BILD_MS
+	_touch(FINGER, START, false)
+	assert_int(_tipps.size()).is_equal(1)
+
+
+# Regel 14: Ein Langdruck bleibt auch bei langen Bildern ohne Wirkung, und die Zeit einer Geste zählt nicht für die nächste.
+func test_regel14_langdruck_bei_langen_bildern_ist_kein_tipp() -> void:
+	_touch(FINGER, START, true)
+	_bilder(6 * LANGES_BILD_MS, LANGES_BILD_MS)
+	_touch(FINGER, START, false)
+	assert_int(_tipps.size()).is_equal(0)
+	_geste(Vector2.ZERO, 80)
 	assert_int(_tipps.size()).is_equal(1)
 
 

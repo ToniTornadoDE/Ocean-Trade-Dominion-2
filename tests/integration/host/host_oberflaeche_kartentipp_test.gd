@@ -67,6 +67,8 @@ func _gruenden(host: Host) -> void:
 
 ## Feste Zeit der Kartengesten (ms), damit die Tippdauer null ist.
 const ZEIT_MS: int = 0
+## Langes Bild wie im Tipplauf b4c7a06f nach 48 h Abwesenheit (ms).
+const LANGES_BILD_MS: int = 300
 ## Viewport wie im Web-Befund (Hochformat 390 × 844); headless ist das Fenster sonst 64 × 64.
 const VIEWPORT: Vector2i = Vector2i(390, 844)
 
@@ -148,6 +150,33 @@ func test_host_oberflaeche_kartentipp_hafen_oeffnet_hafen_panel() -> void:
 		t.pressed = gedrueckt
 		get_viewport().push_input(t)
 		await get_tree().process_frame
+	# Assert
+	assert_str(String(o.offene_oberflaeche())).is_equal(String(Oberflaeche.HAFEN))
+	assert_int(o.offene_kennung()).is_equal(hp[0])
+
+
+# Befund 1 im Tipplauf b4c7a06f (2026-12-22): Nach 48 h Abwesenheit dauerten Bilder 180 bis 440 ms, ein kurzer Tipp kam als
+# rund 600 ms an, und die Karte verwarf ihn als Langdruck.
+func test_host_oberflaeche_kartentipp_hafen_oeffnet_auch_bei_langen_bildern() -> void:
+	# Arrange
+	var host: Host = _hauptszene()
+	var r: Array = await _bereit(host)
+	var o: Oberflaeche = r[0]
+	var karte: Karte = r[1]
+	var hp: Array = r[2]
+	assert_array(hp).is_not_empty()
+	var ms: Array[int] = [0]
+	karte.zeit_quelle_setzen(func() -> int: return ms[0])
+	# Act: zwischen Drücken und Loslassen liegen zwei lange Bilder
+	for gedrueckt: bool in [true, false]:
+		var t: InputEventScreenTouch = InputEventScreenTouch.new()
+		t.index = 0
+		t.position = hp[1]
+		t.pressed = gedrueckt
+		get_viewport().push_input(t)
+		for _i: int in 2:
+			ms[0] += LANGES_BILD_MS
+			await get_tree().process_frame
 	# Assert
 	assert_str(String(o.offene_oberflaeche())).is_equal(String(Oberflaeche.HAFEN))
 	assert_int(o.offene_kennung()).is_equal(hp[0])
