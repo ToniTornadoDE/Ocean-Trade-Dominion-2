@@ -104,23 +104,45 @@ class GlyphenFeld:
 	## Kantenlänge der Glyphe in dp.
 	var d: float = 14.0
 
-	func _draw() -> void:
-		var m: Vector2 = size / 2.0
-		var h: float = d / 2.0
+	## Form der Glyphe je Art (ZR AC-36, Story 017): `typ` (`punkte`, `bogen`, `winkel`, `scheibe`) und die Stützpunkte
+	## relativ zur Mitte bei Kantenlänge [param kante]. Die Arten unterscheiden sich in der Form, nicht nur in der Farbe.
+	static func form(art: StringName, kante: float) -> Dictionary:
+		var h: float = kante / 2.0
+		var punkte: PackedVector2Array = []
 		match art:
 			&"hinweis":
 				for i: int in 3:
-					draw_circle(m + Vector2((i - 1) * h * 0.8, 0.0), 1.5, farbe)
+					punkte.append(Vector2((i - 1) * h * 0.8, 0.0))
+				return {"typ": &"punkte", "punkte": punkte}
 			&"abrechnung":
-				draw_arc(m + Vector2(0.0, h * 0.4), h, PI, TAU, 16, farbe, 1.5, true)
+				for i: int in 16:
+					var w: float = PI + PI * i / 15.0
+					punkte.append(Vector2(0.0, h * 0.4) + Vector2(cos(w), sin(w)) * h)
+				return {"typ": &"bogen", "punkte": punkte}
 			&"ereignis":
-				draw_polyline(PackedVector2Array([m + Vector2(-h, h * 0.6), m + Vector2(-h * 0.6, -h * 0.5),
-						m + Vector2(h, -h * 0.5)]), farbe, 2.0, true)
+				punkte = PackedVector2Array([Vector2(-h, h * 0.6), Vector2(-h * 0.6, -h * 0.5), Vector2(h, -h * 0.5)])
+				return {"typ": &"winkel", "punkte": punkte}
 			&"ki":
-				var punkte: PackedVector2Array = []
 				for i: int in 13:
 					var w: float = PI * i / 12.0
-					punkte.append(m + Vector2(cos(w) * h, sin(w) * h * 0.5 - h * 0.15))
+					punkte.append(Vector2(cos(w) * h, sin(w) * h * 0.5 - h * 0.15))
+				return {"typ": &"scheibe", "punkte": punkte}
+		return {"typ": &"", "punkte": punkte}
+
+	func _draw() -> void:
+		var f: Dictionary = form(art, d)
+		var punkte: PackedVector2Array = f["punkte"]
+		for i: int in punkte.size():
+			punkte[i] += size / 2.0
+		match f["typ"]:
+			&"punkte":
+				for p: Vector2 in punkte:
+					draw_circle(p, 1.5, farbe)
+			&"bogen":
+				draw_polyline(punkte, farbe, 1.5, true)
+			&"winkel":
+				draw_polyline(punkte, farbe, 2.0, true)
+			&"scheibe":
 				draw_colored_polygon(punkte, farbe)
 
 

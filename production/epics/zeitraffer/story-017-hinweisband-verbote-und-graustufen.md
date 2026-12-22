@@ -1,7 +1,7 @@
 # Story 017: Hinweisband, Verbote und Graustufen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (bis 4 h)
@@ -81,3 +81,12 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 
 - Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
 - Unlocks: None
+
+## Progress Notes (2026-12-22)
+
+- Umgesetzt: Tests `tests/unit/zeitraffer/hinweisband_platz_test.gd` (AC-27, 6), `verbote_test.gd` (AC-33, 6), `glyphen_form_test.gd` (AC-36, 3), Fixtures `tests/fixtures/zeitraffer/verbote_017.gd` und `zr_017_saetze.gd`, Belegszene `tests/web/zeitraffer_beleg_017_szene.gd`; `logbuch_blatt.gd`: `GlyphenFeld.form(art, kante)` als prüfbare Glyphenform (Bogen als Polylinie). Zeitraffer-Suiten 211 Fälle grün; Gegenprobe mit „%“ in der JSON rot.
+- Belege in `production/qa/evidence/story-017-hinweisband-verbote-und-graustufen/` (Godot, SubViewport): `zr-nicht-gesichert.png` (echtes Hinweisband von 17 über Halbblatt und Logbuch, ohne Überdeckung), `zr-graustufen.png` (Halbblatt und Logbuch in Graustufen nach Rec. 709); Evidence-Datei `production/qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md` mit leerem Sign-off, Status „wartet auf Abnahme“.
+- AC-33 erfüllt (alle Texte beider JSON, gebaute Labels von Halbblatt und Logbuch bei 10 Besuchen, Texte von Lauf und Aufholen; Lauf und Aufholen nur als Text, nicht als Pixel).
+- AC-27 teilweise: Platz und Kopf ohne Pille und Zinnober geprüft; offen die Z-Ordnung im echten EO-Baum (Halbblatt und Logbuch dort noch nicht eingehängt). Kein eigener Schalter im Zeitraffer (ADR-0007 §2: der Zeitraffer zeigt keine eigene Meldung).
+- AC-36 teilweise: Formtest grün, Beleg vorhanden; offen die Abnahme durch den Lead. Hinweis: die halbe Scheibe (KI) wirkt bei 14 dp wie ein flacher Balken.
+- Abweichung: Graustufen per `Image` statt Playwright/CSS; Ablage im Unterordner der Story.
