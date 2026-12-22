@@ -74,6 +74,8 @@ var frei_routen: Dictionary[int, bool] = {}
 var frei_ruempfe: Dictionary[int, bool] = {}
 ## Häfen, deren Frachtpunkte frei bleiben (Ebene 10).
 var frei_fracht: Dictionary[int, bool] = {}
+## Häfen, deren Engpass-Marke frei bleibt (Ebene 12; Einstieg).
+var frei_marken: Dictionary[int, bool] = {}
 ## Linie des Linienfilters; 0 ohne Filter (Frachtpunkte nur der Linie, Story 020).
 var filter_linie: int = 0
 ## Hafenwahl: Form (`FORM_*`), übergebene Häfen in Reihenfolge und hohl gezeichnete Häfen.
@@ -103,6 +105,7 @@ func setzen(neue_art: StringName, ziel: float, dauer_ms: int) -> void:
 	frei_routen.clear()
 	frei_ruempfe.clear()
 	frei_fracht.clear()
+	frei_marken.clear()
 	filter_linie = 0
 	hafenwahl_form = &""
 	hafenwahl_haefen = PackedInt64Array()
@@ -155,7 +158,7 @@ func frei(e: Zeichenliste.Eintrag, schiff_linie: Callable) -> bool:
 		Zeichenliste.EBENE_HAFEN, Zeichenliste.EBENE_BESCHRIFTUNG:
 			return frei_haefen.has(e.quelle) or frei_kerne.has(e.quelle)
 		Zeichenliste.EBENE_ENGPASS:
-			return frei_haefen.has(e.quelle)
+			return frei_haefen.has(e.quelle) or frei_marken.has(e.quelle)
 		Zeichenliste.EBENE_FRACHTPUNKTE:
 			return frei_haefen.has(e.quelle) or frei_fracht.has(e.quelle)
 		Zeichenliste.EBENE_STEHENDE_RUEMPFE, Zeichenliste.EBENE_FAHRENDE_FREMDE, Zeichenliste.EBENE_FAHRENDE_EIGENE:
@@ -187,6 +190,7 @@ func _leeren() -> void:
 	frei_routen.clear()
 	frei_ruempfe.clear()
 	frei_fracht.clear()
+	frei_marken.clear()
 	filter_linie = 0
 	hafenwahl_form = &""
 	hafenwahl_haefen = PackedInt64Array()

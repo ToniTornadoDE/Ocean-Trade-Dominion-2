@@ -33,6 +33,9 @@ const FORM_KREIS: StringName = &"kreis"
 const FORM_RING: StringName = &"ring"
 const FORM_RUMPF: StringName = &"rumpf"
 const FORM_TEXT: StringName = &"text"
+## Führungsring (Ebene 14): offener Bogen um die Mitte `punkte[0]` mit den Halbachsen `punkte[1]` (nicht transformiert),
+## Stärke `strich`, Lücke `groesse` Grad oben rechts (Einstieg-GDD Visual; Story 013).
+const FORM_FUEHRUNGSRING: StringName = &"fuehrungsring"
 
 
 ## Ein Zeichenelement im Referenzraum, wie die Karte es aus dem Snapshot liest.
@@ -106,6 +109,16 @@ func eintraege() -> Array[Eintrag]:
 	return _eintraege
 
 
+## Hängt [param e] hinten an; nur für Einträge, deren Ebene nicht unter der des letzten liegt (Abdeckung und Führungsring,
+## die die Karte nach dem Bau aus dem fertigen Bild ableitet). Sonst `false`, nichts geändert.
+func dazu(e: Eintrag) -> bool:
+	if not _eintraege.is_empty() and e.ebene < _eintraege.back().ebene:
+		push_error("Zeichenliste.dazu: Ebene %d unter der letzten" % e.ebene)
+		return false
+	_eintraege.append(e)
+	return true
+
+
 ## Zahl der Einträge.
 func anzahl() -> int:
 	return _eintraege.size()
@@ -123,7 +136,7 @@ static func _eintrag(el: Element, transform: KarteTransform, snapshot_id: int) -
 	e.text = el.text
 	if el.bildraum:
 		e.punkte = el.punkte.duplicate()
-	elif el.form == FORM_FLAECHE or el.form == FORM_RUMPF:
+	elif el.form == FORM_FLAECHE or el.form == FORM_RUMPF or el.form == FORM_FUEHRUNGSRING:
 		# Zweiter Punkt ist Größe bzw. Richtung: nur der erste ist eine Lage.
 		e.punkte = el.punkte.duplicate()
 		if e.punkte.size() > 0:

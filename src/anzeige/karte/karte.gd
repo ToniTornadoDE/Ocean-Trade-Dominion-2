@@ -10,8 +10,8 @@
 ## Bild liest sie nur daraus. Die Karte hält nur Darstellungszustand und schreibt nie in den Simulationszustand.
 ##
 ## Rufe von EO (17), Zeitraffer (16) und Einstieg (19) sind hier als Methoden angelegt, Meldungen nach außen als Signale
-## (TR-karte-008). Die Rümpfe sind leer; die Wirkung kommt in den Stories 010 bis 015, die Parameter legt die Story der
-## jeweiligen Wirkung endgültig fest.
+## (TR-karte-008). Nah/Welt (Story 010), Fokus, Sheet- und Halbblatt-Oberkante (011), Hafenauswahl, Hafenwahl, Linienfilter
+## (012) und Einstieg (013) wirken; Lauf, `t_lauf` und die Einsetz-Folge kommen mit den Stories 014 und 015.
 class_name Karte
 extends Control
 
@@ -34,6 +34,13 @@ const TREFFER_HAFEN: StringName = &"hafen"
 const TREFFER_EIGENE_LINIE: StringName = &"eigene_linie"
 const TREFFER_FREMDE_LINIE: StringName = &"fremde_linie"
 const TREFFER_LEER: StringName = &"leer"
+## Arten des Elements im Ruf [method einstieg] (States „Einstieg“; Story 013).
+const EINSTIEG_HAFEN: StringName = &"hafen"
+const EINSTIEG_LINIE: StringName = &"linie"
+const EINSTIEG_RUMPF: StringName = &"rumpf"
+const EINSTIEG_FRACHTPUNKTE: StringName = &"frachtpunkte"
+const EINSTIEG_MARKE: StringName = &"marke"
+const EINSTIEG_KEINS: StringName = &"keins"
 ## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist ein Hafen.
 const BRENNPUNKT_ORT_HAFEN := 0
 ## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist eine Linie.
@@ -47,7 +54,8 @@ signal treffer(art: StringName, kennungen: PackedInt64Array, bildpunkt: Vector2)
 ## Zustand des Ausschnitts hat sich geändert: Nahsicht an oder aus und Versatz in dp (Story 010).
 @warning_ignore("unused_signal")
 signal ausschnitt_zustand(nah: bool, versatz: Vector2)
-## Rechtecke der Elemente in Bildschirm-dp, auch für Rumpf und Frachtpunkte (Story 016 und folgende).
+## Rechtecke der Elemente in Bildschirm-dp, auch für Rumpf und Frachtpunkte (Story 013): bei jedem Ruf [method einstieg]
+## mit dem Schlüssel `"einstieg"` und dem Rechteck des gerufenen Elements (leer ohne Element oder unbekanntes Element).
 @warning_ignore("unused_signal")
 signal element_rechtecke(rechtecke: Dictionary)
 ## Ein Tipp fiel in einen laufenden Zeitraffer (Story 014).
@@ -128,6 +136,9 @@ var _halbblatt_oben: float = INF
 var _versatz_offen: bool = false
 var _versatz_sofort: bool = false
 var _nachweis_bahnen_quelle: Callable = Callable()
+# Einstieg (Story 013): Art und Kennung des gerufenen Elements und sein Rechteck in Bildschirm-dp zum Zeitpunkt des Rufs.
+var _einstieg_art: StringName = &""
+var _einstieg_rechteck: Rect2 = Rect2()
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -229,6 +240,7 @@ func _process(delta: float) -> void:
 		return
 	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
 	_abdeckung.anwenden(b.zeichenliste, _schiff_linie_fn(b.snapshot))
+	_fuehrungsring_anhaengen(b)
 	_bild = b
 	_versatz_pruefen(b)
 	var signatur: int = _sichtbare_signatur(b)
@@ -806,9 +818,117 @@ func halbblatt_oberkante(dp: float) -> void:
 	queue_redraw()
 
 
-## Ruf von 19: Abdeckung und Führungsring für ein Element, [param auftrag] beschreibt es (Story 016).
-func einstieg(_auftrag: Dictionary) -> void:
-	pass
+## Ruf von 19: Abdeckung und Führungsring für ein Element (States „Einstieg“; Story 013). [param auftrag] hat die Schlüssel
+## `"art"` (`EINSTIEG_HAFEN`, `EINSTIEG_LINIE`, `EINSTIEG_RUMPF` (Kennung = Schiff), `EINSTIEG_FRACHTPUNKTE` (Kennung =
+## Hafen), `EINSTIEG_MARKE` (Brennpunkt-Marke, Kennung = Hafen) oder `EINSTIEG_KEINS`) und `"kennung"` (int). Die Karte legt
+## die neutrale Abdeckung `einstieg_deckkraft` auf die Ebenen 3 bis 12, lässt nur das Element frei, zeichnet den Führungsring
+## (Ebene 14) und meldet sofort über [signal element_rechtecke] das Rechteck des Elements in Bildschirm-dp aus dem letzten Bild
+## (Hafen samt Ringstapel und Name, Rumpf an seinem Ort, Frachtpunkte am Platz der Platzwahl, unabhängig von der Menge).
+## `EINSTIEG_KEINS`: Abdeckung ohne Freistellung, leeres Rechteck. Ein leeres Dictionary beendet den Einstieg (200 ms).
+## Der Einstieg ersetzt Fokus, Linienfilter, Hafenauswahl und Hafenwahl (der letzte Ruf gilt). „Welt“ ruft 19 über [method welt].
+func einstieg(auftrag: Dictionary) -> void:
+	if auftrag.is_empty():
+		_abdeckung_beenden(KarteAbdeckung.ART_EINSTIEG)
+		_einstieg_art = &""
+		_einstieg_rechteck = Rect2()
+		return
+	var art: StringName = StringName(str(auftrag.get("art", EINSTIEG_KEINS)))
+	var kennung: int = int(auftrag.get("kennung", 0))
+	_abdeckung_setzen(KarteAbdeckung.ART_EINSTIEG, _werte.einstieg_deckkraft)
+	match art:
+		EINSTIEG_HAFEN:
+			_abdeckung.frei_kerne[kennung] = true
+		EINSTIEG_LINIE:
+			_abdeckung.frei_routen[kennung] = true
+		EINSTIEG_RUMPF:
+			_abdeckung.frei_ruempfe[kennung] = true
+		EINSTIEG_FRACHTPUNKTE:
+			_abdeckung.frei_fracht[kennung] = true
+		EINSTIEG_MARKE:
+			_abdeckung.frei_marken[kennung] = true
+		_:
+			art = EINSTIEG_KEINS
+	_einstieg_art = art
+	_einstieg_rechteck = element_rechteck(art, kennung)
+	element_rechtecke.emit({"einstieg": _einstieg_rechteck})
+
+
+## Rechteck des Elements [param art] (`EINSTIEG_*`) mit [param kennung] im letzten Bild in Bildschirm-dp; leer, wenn das
+## Element nicht im Bild ist. Liest nur Zeichenliste und Platzwahl, startet keinen Platzwahl-Lauf.
+func element_rechteck(art: StringName, kennung: int) -> Rect2:
+	if _bild == null or _bild.zeichenliste == null:
+		return Rect2()
+	var schrift: Font = get_theme_default_font()
+	var huelle: Rect2 = Rect2()
+	var leer: bool = true
+	var kern: Variant = null
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		var r: Variant = null
+		match art:
+			EINSTIEG_HAFEN:
+				if e.quelle != kennung:
+					continue
+				if e.ebene == Zeichenliste.EBENE_HAFEN and e.form == Zeichenliste.FORM_KREIS:
+					r = Rect2(e.punkte[0] - Vector2.ONE * KarteFormeln.R_STAPEL, Vector2.ONE * 2.0 * KarteFormeln.R_STAPEL)
+				elif e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.form == Zeichenliste.FORM_TEXT and _weltdaten != null \
+						and e.text == _weltdaten.hafen_name(kennung):
+					r = _eintrag_rechteck(e, schrift)
+			EINSTIEG_LINIE:
+				if e.quelle == kennung and e.form == Zeichenliste.FORM_LINIE and (e.ebene == Zeichenliste.EBENE_EIGENE_ROUTEN
+						or e.ebene == Zeichenliste.EBENE_FREMDE_LINIEN):
+					r = _eintrag_rechteck(e, schrift)
+			EINSTIEG_RUMPF:
+				if e.form == Zeichenliste.FORM_RUMPF and (e.quelle & (EbeneRumpf.EIGENE_OBEN - 1)) == kennung \
+						and e.ebene >= Zeichenliste.EBENE_STEHENDE_RUEMPFE and e.ebene <= Zeichenliste.EBENE_FAHRENDE_EIGENE:
+					# Die Heckwelle liegt vor ihrem Rumpf und trägt dieselbe Quelle: der letzte Eintrag zählt.
+					huelle = Rect2(e.punkte[0] - Vector2.ONE * e.groesse * 0.5, Vector2.ONE * e.groesse)
+					leer = false
+					continue
+			EINSTIEG_FRACHTPUNKTE, EINSTIEG_MARKE:
+				if e.ebene == Zeichenliste.EBENE_HAFEN and e.quelle == kennung and e.form == Zeichenliste.FORM_KREIS:
+					kern = e.punkte[0]
+		if r != null:
+			huelle = r as Rect2 if leer else huelle.merge(r as Rect2)
+			leer = false
+	if (art == EINSTIEG_FRACHTPUNKTE or art == EINSTIEG_MARKE) and kern != null and _platzwahl != null \
+			and _platzwahl.ergebnisse.has(kennung):
+		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[kennung]
+		if art == EINSTIEG_FRACHTPUNKTE and erg.fracht_sektor >= 0:
+			var b: float = _werte.fracht_b if erg.fracht_form == PlatzwahlHafen.FRACHT_FUENF else _werte.fracht_klein_b
+			var mass: Vector2 = Vector2(b, _werte.zeile_h)
+			return Rect2(kern as Vector2 + PlatzwahlHafen.mitte(erg.fracht_sektor) * _werte.platz_abstand - mass * 0.5, mass)
+		if art == EINSTIEG_MARKE and erg.marke_sektor >= 0:
+			var m: Vector2 = Vector2.ONE * _werte.marke_mass
+			return Rect2(kern as Vector2 + PlatzwahlHafen.mitte(erg.marke_sektor) * erg.marke_abstand - m * 0.5, m)
+		return Rect2()
+	return Rect2() if leer else huelle
+
+
+## Rechteck des zuletzt gerufenen Einstieg-Elements in Bildschirm-dp; leer ohne Einstieg oder ohne Element.
+func einstieg_rechteck() -> Rect2:
+	return _einstieg_rechteck
+
+
+# Führungsring (Ebene 14) um das Rechteck des Einstiegs: Kreis um Hafen und Rumpf, Oval um Linie, Frachtpunkte und Marke,
+# `ring_abstand` dp außen, Lücke `ring_luecke_grad` oben rechts, Knochenweiß (Einstieg-GDD Visual).
+func _fuehrungsring_anhaengen(b: KarteBild) -> void:
+	if _abdeckung.art != KarteAbdeckung.ART_EINSTIEG or not _abdeckung.aktiv() or not _einstieg_rechteck.has_area():
+		return
+	var r: Rect2 = _einstieg_rechteck
+	var halb: Vector2 = r.size * 0.5
+	if _einstieg_art == EINSTIEG_HAFEN or _einstieg_art == EINSTIEG_RUMPF:
+		halb = Vector2.ONE * halb.length()
+	else:
+		halb *= sqrt(2.0)
+	var e: Zeichenliste.Eintrag = Zeichenliste.Eintrag.new()
+	e.ebene = Zeichenliste.EBENE_FUEHRUNGSRING
+	e.snapshot_id = b.snapshot_id
+	e.form = Zeichenliste.FORM_FUEHRUNGSRING
+	e.punkte = PackedVector2Array([r.get_center(), halb + Vector2.ONE * _werte.ring_abstand])
+	e.strich = _werte.ring_strich
+	e.groesse = _werte.ring_luecke_grad
+	e.farbe = _werte.knochen_1
+	b.zeichenliste.dazu(e)
 
 
 # Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm. Ohne Transformation und Zeichenliste: die baut
@@ -1215,6 +1335,22 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 			draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
 		Zeichenliste.FORM_TEXT:
 			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
+		Zeichenliste.FORM_FUEHRUNGSRING:
+			if e.punkte.size() > 1:
+				draw_polyline(fuehrungsring_punkte(e.punkte[0], e.punkte[1], e.groesse), farbe, e.strich)
+
+
+## Punkte des offenen Führungsrings um [param mitte] mit den Halbachsen [param halb]: Die Lücke von [param luecke_grad] Grad
+## liegt oben rechts (Mitte bei −45°, Bild-y nach unten).
+static func fuehrungsring_punkte(mitte: Vector2, halb: Vector2, luecke_grad: float) -> PackedVector2Array:
+	var aus: PackedVector2Array = PackedVector2Array()
+	var start: float = deg_to_rad(-45.0 + luecke_grad * 0.5)
+	var bogen: float = deg_to_rad(360.0 - luecke_grad)
+	var n: int = 48
+	for i: int in n + 1:
+		var w: float = start + bogen * float(i) / float(n)
+		aus.append(mitte + Vector2(cos(w) * halb.x, sin(w) * halb.y))
+	return aus
 
 
 # Hausfarbe nur über `identitaet_lesen().hausfarbe_hex` der Lesesicht des Snapshots; ohne Sicht oder mit leerem oder

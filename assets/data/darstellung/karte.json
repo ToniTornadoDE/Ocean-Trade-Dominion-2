@@ -43,5 +43,10 @@
  "abdeckung_deckkraft": 0.7,
  "hohl_strich": 1.5,
  "wahl_ring_d": 18,
- "wahl_ring_strich": 2
+ "wahl_ring_strich": 2,
+ "einstieg_deckkraft": 0.82,
+ "knochen_1": "#ECE4D4",
+ "ring_strich": 2,
+ "ring_abstand": 6,
+ "ring_luecke_grad": 60
 }

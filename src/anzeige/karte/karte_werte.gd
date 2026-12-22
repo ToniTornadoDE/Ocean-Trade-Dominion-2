@@ -11,9 +11,10 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
-		"hohl_strich", "wahl_ring_d", "wahl_ring_strich"]
+		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
+		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad"]
 ## Farbfelder (HTML-Hex).
-const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -104,6 +105,14 @@ var hohl_strich: float = 0.0
 ## Durchmesser und Strich des Rings am gewählten Hafen in der Form „ein Hafen“ in dp (Story 012).
 var wahl_ring_d: float = 0.0
 var wahl_ring_strich: float = 0.0
+## Deckkraft der Abdeckung im Einstieg (Einstieg-GDD Visual, 82 %, höher als Fokus; Story 013).
+var einstieg_deckkraft: float = 0.0
+## Knochenweiß `#ECE4D4`: Führungsring des Einstiegs (Einstieg-GDD Visual).
+var knochen_1: Color = Color.BLACK
+## Führungsring (Einstieg-GDD Visual): Strich 2 dp, Abstand 6 dp zum Rechteck, Lücke 60° oben rechts.
+var ring_strich: float = 0.0
+var ring_abstand: float = 0.0
+var ring_luecke_grad: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -126,7 +135,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		if float(zahl) < 0.0 or (untergrenze_offen and float(zahl) == 0.0):
 			return null
 		w.set(feld, float(zahl))
-	if w.abdeckung_deckkraft > 1.0:
+	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
 	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
 	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):
