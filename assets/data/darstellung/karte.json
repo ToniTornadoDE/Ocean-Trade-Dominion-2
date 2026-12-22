@@ -50,5 +50,12 @@
  "ring_abstand": 6,
  "ring_luecke_grad": 60,
  "petrol_tief": "#082C38",
- "lauf_ende_ms": 150
+ "lauf_ende_ms": 150,
+ "einsetzen_ms": 200,
+ "messing": "#D4A848",
+ "schliessen_bahn_ms": 280,
+ "kerbe_ms": 120,
+ "bahn_versatz_ms": 150,
+ "nachweis_strich": 3,
+ "bahn_abstand": 3
 }

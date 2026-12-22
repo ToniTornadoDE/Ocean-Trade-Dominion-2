@@ -11,7 +11,7 @@
 ##
 ## Rufe von EO (17), Zeitraffer (16) und Einstieg (19) sind hier als Methoden angelegt, Meldungen nach außen als Signale
 ## (TR-karte-008). Nah/Welt (Story 010), Fokus, Sheet- und Halbblatt-Oberkante (011), Hafenauswahl, Hafenwahl, Linienfilter
-## (012), Einstieg (013) und Lauf mit `t_lauf` (014) wirken; die Einsetz-Folge kommt mit Story 015.
+## (012), Einstieg (013), Lauf mit `t_lauf` (014), Rückkehr-Einsetzen und Schließ-Folge des Nachweises (015) wirken.
 class_name Karte
 extends Control
 
@@ -144,6 +144,14 @@ var _einstieg_rechteck: Rect2 = Rect2()
 var _lauf_zustand: KarteLauf = KarteLauf.new()
 var _lauf_ende_lief: bool = false
 var _lauf_offen: bool = false
+# Folgen (Story 015): Rückkehr-Einsetzen und Schließ-Folge des Nachweises, ob sie im Bild davor liefen, ob das Schlussbild
+# erzwungen ist (Tipp, Abdeckungs-Ruf, Sheet), ob das Ende der Einsetz-Folge in diesem Bild zu melden ist, und die Fenster,
+# deren Beginn der Host schon erhielt.
+var _folgen: KarteFolgen = KarteFolgen.new()
+var _folgen_lief: bool = false
+var _folgen_schluss_erzwungen: bool = false
+var _folge_melden: bool = false
+var _gemeldet: Dictionary[int, bool] = {}
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -238,18 +246,24 @@ func _process(delta: float) -> void:
 			_abdeckung.fortschreiten(int(delta_ms))
 		if _lauf_ende_lief:
 			_lauf_zustand.anteil.fortschreiten(int(delta_ms))
+		if _folgen_lief:
+			_folgen.fortschreiten(int(delta_ms))
 	b.transform = _transform_lesen(b)
+	_folgen_pruefen(b)
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
 		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 		_abdeckung_lief = _abdeckung.laeuft()
 		_lauf_ende_lief = _lauf_zustand.laeuft()
+		_folgen_lief = _folgen.laeuft()
+		_folge_meldung_senden()
 		return
 	var elemente: Array[Zeichenliste.Element] = _elemente_lesen(b)
 	if _lauf_zustand.sichtbar():
 		elemente = KarteLauf.filtern(elemente, _lauf_zustand.grund(_werte.petrol, _werte.petrol_tief))
 	b.zeichenliste = Zeichenliste.bauen(elemente, b.transform, b.snapshot_id)
+	_marken_einsetzen(b.zeichenliste)
 	_abdeckung.anwenden(b.zeichenliste, _schiff_linie_fn(b.snapshot))
 	_fuehrungsring_anhaengen(b)
 	_bild = b
@@ -267,6 +281,8 @@ func _process(delta: float) -> void:
 	_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 	_abdeckung_lief = _abdeckung.laeuft()
 	_lauf_ende_lief = _lauf_zustand.laeuft()
+	_folgen_lief = _folgen.laeuft()
+	_folge_meldung_senden()
 
 
 ## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
@@ -305,7 +321,7 @@ func _bildrate_milli() -> int:
 
 func _uebergang_laeuft() -> bool:
 	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft() \
-			or _lauf_zustand.laeuft()
+			or _lauf_zustand.laeuft() or _folgen.laeuft()
 
 
 func _uebergaenge_beenden() -> void:
@@ -317,6 +333,8 @@ func _uebergaenge_beenden() -> void:
 		_abdeckung.ans_ende()
 	if _lauf_ende_lief:
 		_lauf_zustand.anteil.ans_ende()
+	if _folgen_lief:
+		_folgen.ans_ende()
 
 
 # Meldet dem Host im Bild N, ob die Karte in N+1 zeichnet (Übergang, Ziehen, erzwungen oder fälliger Takt).
@@ -387,6 +405,8 @@ func _tipp(bildpunkt: Vector2) -> void:
 		return
 	if _bild == null:
 		return
+	# Tipp während Einsetzen oder Schließ-Folge: im nächsten Bild steht das Schlussbild (Story 015, AC-42).
+	_folgen_schliessen()
 	var erg: KarteTreffer.Ergebnis = treffer_bewerten(bildpunkt)
 	_letzten_tipp_merken(erg, bildpunkt)
 	treffer.emit(erg.art, erg.kennungen, bildpunkt)
@@ -598,6 +618,8 @@ func _linie_freistellen(linie: int) -> void:
 # Neue Abdeckung der Art [param art] mit Deckkraft [param ziel] (der letzte Ruf gilt); Übergang `abdeckung_ms`, bei
 # reduzierter Bewegung sofort. Der Auto-Versatz wird neu gerechnet.
 func _abdeckung_setzen(art: StringName, ziel: float) -> void:
+	# Kommt während einer Folge ein Abdeckungs-Ruf, steht zuerst das Schlussbild, dann gilt der Ruf (Story 015).
+	_folgen_schliessen()
 	_abdeckung.setzen(art, ziel, _uebergang_ms(_werte.abdeckung_ms))
 	_versatz_offen = true
 	queue_redraw()
@@ -619,8 +641,9 @@ func abdeckung() -> KarteAbdeckung:
 
 
 ## Setzt die Quelle der Bahnen, die das Rückkehr-Halbblatt im Block NACHWEIS zeigt: `func(snapshot: Snapshot) ->
-## Array[PackedVector2Array]` mit Polylinien im Referenzraum (Regel 7, Nachzug Zeitraffer). Ohne Quelle oder ohne Bahn
-## verschiebt das Halbblatt die Karte nicht (Story 011).
+## Array[PackedVector2Array]` mit Polylinien im Referenzraum (Regel 7, Nachzug Zeitraffer). Ohne Quelle liest die Karte die
+## Bahnen selbst aus der Lesesicht des Nachweises (Fenster Bereit oder Gesehen, Route der Linie jeder Zeile mit Bahn; mit
+## der Zeitraffer-Session abgestimmt, Story 015). Ohne Bahn verschiebt das Halbblatt die Karte nicht (Story 011).
 func nachweis_bahnen_quelle_setzen(quelle: Callable) -> void:
 	_nachweis_bahnen_quelle = quelle
 	_versatz_offen = true
@@ -651,10 +674,10 @@ func fokus_rechteck() -> Rect2:
 
 # Hülle der Bahnen aus der Quelle der Nachweise in Bildschirm-dp ohne Auto-Versatz; leer ohne Bahn.
 func _bahnen_rechteck(b: KarteBild) -> Rect2:
-	if not _nachweis_bahnen_quelle.is_valid():
-		return Rect2()
+	var bahnen: Array = _nachweis_bahnen_quelle.call(b.snapshot) as Array if _nachweis_bahnen_quelle.is_valid() \
+			else _nachweis_bahnen(b.snapshot)
 	var punkte: PackedVector2Array = PackedVector2Array()
-	for bahn: PackedVector2Array in _nachweis_bahnen_quelle.call(b.snapshot) as Array:
+	for bahn: PackedVector2Array in bahnen:
 		punkte.append_array(b.transform.punkte_nach_bild(bahn))
 	if punkte.is_empty():
 		return Rect2()
@@ -816,6 +839,8 @@ func leiste_h_setzen(dp: float) -> void:
 ## Meldung von 17: Oberkante des Sheets in dp (Regel 7; Story 011). Die Bildhöhe oder mehr heißt: kein Sheet. Bei offenem
 ## Sheet verschiebt sich die Karte so, dass das Fokus-Rechteck der Freistellung darüber liegt (Formel `auto_versatz`).
 func sheet_oberkante(dp: float) -> void:
+	if _offen(dp) and not _offen(_sheet_oben):
+		_folgen_schliessen()
 	_sheet_oben = dp
 	_versatz_offen = true
 	queue_redraw()
@@ -836,6 +861,12 @@ func lauf(an: bool) -> void:
 	_lauf_offen = true
 	_lauf_zustand.beginnen()
 	_lauf_ende_lief = false
+	# Ein neuer Lauf beendet jede Folge ohne Meldung (der Zeitraffer beginnt neu).
+	_folgen.ans_ende()
+	_folgen.phase = KarteFolgen.PHASE_KEINE
+	_folgen.rueckkehr = false
+	_folgen_schluss_erzwungen = false
+	_folge_melden = false
 	_abdeckung.leeren_sofort()
 	_einstieg_art = &""
 	_einstieg_rechteck = Rect2()
@@ -853,11 +884,196 @@ func t_lauf(t: int) -> void:
 ## Meldung von 16: Ende, nach dem Lauf, nach dem Aufholen oder ohne Lauf; 16 ruft sie immer (Story 014/015). Folgt sie auf
 ## einen Lauf, fährt die Karte in `lauf_ende_ms` auf volle Breite und Petrol-Grund (bei reduzierter Bewegung sofort), und
 ## der Besuch aus `lauf(true)` gilt weiter. Ohne vorherigen Lauf beginnt sie einen Besuch in der Übersicht (Story 010).
+## Danach läuft die Einsetz-Folge (States „Rückkehr-Einsetzen“): Marken und Frachtpunkte setzen in `einsetzen_ms` ein, dann
+## schließen bereite Nachweise ihre Folge, sofern die Karte frei ist. Ihr Ende meldet die Karte genau einmal mit
+## [signal einsetz_folge_beendet]: im Bild des Schlussbilds der letzten Bahn, nach einem Tipp im Bild des Schlussbilds, ohne
+## bereiten Nachweis im Bild, in dem die Marken stehen, bei reduzierter Bewegung im ersten Bild.
 func ende() -> void:
+	var nach_lauf: bool = _lauf_zustand.an
 	if not _lauf_offen:
 		_besuch_beginnen()
 	_lauf_offen = false
 	_lauf_beenden()
+	_folgen_schluss_erzwungen = false
+	_folgen.rueckkehr_beginnen(nach_lauf, _uebergang_ms(_werte.einsetzen_ms))
+	_folgen_lief = false
+	queue_redraw()
+
+
+## Laufende Folge (Phase `KarteFolgen.PHASE_*`, Fenster, Fortschritt); Rückkehr-Einsetzen und Schließ-Folge (Story 015).
+func folgen() -> KarteFolgen:
+	return _folgen
+
+
+## `true`, wenn die Karte frei ist: kein Lauf, keine Abdeckung (Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Einstieg),
+## kein offenes Sheet und kein offenes Halbblatt (States „Nachweis-Folge (im Besuch)“).
+func frei() -> bool:
+	return not _lauf_zustand.sichtbar() and not _abdeckung.aktiv() and not _offen(_sheet_oben) \
+			and not _offen(_halbblatt_oben)
+
+
+# Schlussbild der laufenden Folge erzwingen (Tipp, Abdeckungs-Ruf, Sheet); wirkt ab dem nächsten Bild.
+func _folgen_schliessen() -> void:
+	if _folgen.phase == KarteFolgen.PHASE_KEINE:
+		return
+	_folgen_schluss_erzwungen = true
+	_folgen.ans_ende()
+	if _folgen.phase == KarteFolgen.PHASE_LAUF_ENDE:
+		_lauf_zustand.anteil.ans_ende()
+	queue_redraw()
+
+
+# Schaltet die Phasen der Folgen im Bild [param b] weiter. Übergänge ohne Dauer (reduzierte Bewegung, erzwungenes
+# Schlussbild) folgen im selben Bild aufeinander. Bei freier Karte beginnt eine Schließ-Folge für bereite Fenster, deren
+# Beginn der Host noch nicht erhielt.
+func _folgen_pruefen(b: KarteBild) -> void:
+	var schluss: bool = b.bewegung_reduziert or _folgen_schluss_erzwungen
+	for _i: int in 4:
+		match _folgen.phase:
+			KarteFolgen.PHASE_LAUF_ENDE:
+				if _lauf_zustand.sichtbar():
+					return
+				_folgen.einsetzen_beginnen(0 if schluss else int(_werte.einsetzen_ms))
+			KarteFolgen.PHASE_EINSETZEN:
+				if _folgen.einsetzen.laeuft():
+					return
+				if not _nachweis_beginnen(b, schluss):
+					_folgen_ende()
+					return
+			KarteFolgen.PHASE_NACHWEIS:
+				if _folgen.laeuft():
+					return
+				_folgen_ende()
+				return
+			_:
+				if _lauf_zustand.sichtbar() or not _nachweis_beginnen(b, schluss):
+					return
+
+
+func _folgen_ende() -> void:
+	_folgen.phase = KarteFolgen.PHASE_KEINE
+	_folgen_schluss_erzwungen = false
+	if _folgen.rueckkehr:
+		_folgen.rueckkehr = false
+		_folge_melden = true
+
+
+func _folge_meldung_senden() -> void:
+	if _folge_melden:
+		_folge_melden = false
+		einsetz_folge_beendet.emit()
+
+
+# Beginnt die Schließ-Folge (Schritt 0) für die bereiten Fenster, deren Beginn der Host noch nicht erhielt, sofern die Karte
+# frei ist; meldet jedem Fenster genau einmal `nachweis_folge_begonnen(t_z)`. `false` ohne solches Fenster.
+func _nachweis_beginnen(b: KarteBild, schluss: bool) -> bool:
+	if not frei():
+		return false
+	var sicht: NachweisLesesicht = _nachweis_sicht(b.snapshot)
+	if sicht == null:
+		return false
+	var t_zs: Array[int] = []
+	var bahnen: Array[int] = []
+	for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+		if f.zustand != NachweisZustand.Wert.BEREIT or _gemeldet.has(f.beginn_s):
+			continue
+		t_zs.append(f.beginn_s)
+		bahnen.append(_bahnen_im_ausschnitt(b, f))
+	if t_zs.is_empty():
+		return false
+	_folgen.nachweis_planen(t_zs, bahnen, schluss, _schliesszeiten, _werte)
+	_folgen_lief = false
+	for t_z: int in t_zs:
+		_gemeldet[t_z] = true
+		if _host != null:
+			_host.nachweis_folge_begonnen(t_z)
+	return true
+
+
+# Zahl der Bahnen von [param f], die im Ausschnitt (Kartenfläche) von [param b] liegen; eine Bahn außerhalb zählt nicht
+# (Schlussbild ohne Animation, kein Nachholen).
+func _bahnen_im_ausschnitt(b: KarteBild, f: NachweisLesesicht.FensterSicht) -> int:
+	var n: int = 0
+	for bahn: PackedVector2Array in _fenster_bahnen(b.snapshot, f):
+		for p: Vector2 in bahn:
+			if not b.kartenflaeche.has_area() or b.kartenflaeche.has_point(b.transform.nach_bild(p)):
+				n += 1
+				break
+	return n
+
+
+# Lesesicht des Nachweises zu [param snapshot] über den [LesesichtPort] (ADR-0005 §7, Zeile Karte); null ohne Nachweis.
+func _nachweis_sicht(snapshot: Snapshot) -> NachweisLesesicht:
+	if _lesesicht == null:
+		return null
+	return _lesesicht.nachweis_lesen(snapshot) as NachweisLesesicht
+
+
+# Bahnen der Zeilen von [param f] mit `hat_bahn` als Polylinien im Referenzraum: die eigene Route der Linie `ziel` aus der
+# Lesesicht von Liniennetz und Takt. Zeilen ohne bekannte Linie (Grundsatz-Bogen) entfallen (Story 021).
+func _fenster_bahnen(snapshot: Snapshot, f: NachweisLesesicht.FensterSicht) -> Array[PackedVector2Array]:
+	var aus: Array[PackedVector2Array] = []
+	if _weltdaten == null:
+		return aus
+	var routen: Dictionary[int, EbeneLinien.Route] = {}
+	for r: EbeneLinien.Route in _routen_lesen(snapshot):
+		routen[r.quelle] = r
+	for z: NachweisLesesicht.Zeile in f.zeilen:
+		if not z.hat_bahn or not routen.has(z.ziel):
+			continue
+		var punkte: PackedVector2Array = EbeneLinien.polylinie(routen[z.ziel], _weltdaten.bogen, _weltdaten.hafen_lage)
+		if punkte.size() >= 2:
+			aus.append(punkte)
+	return aus
+
+
+# Bahnen der Nachweise, die das Rückkehr-Halbblatt im Block NACHWEIS zeigt (Fenster Bereit oder Gesehen), im Referenzraum.
+func _nachweis_bahnen(snapshot: Snapshot) -> Array[PackedVector2Array]:
+	var aus: Array[PackedVector2Array] = []
+	var sicht: NachweisLesesicht = _nachweis_sicht(snapshot)
+	if sicht == null:
+		return aus
+	for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+		if f.zustand == NachweisZustand.Wert.BEREIT or f.zustand == NachweisZustand.Wert.GESEHEN:
+			aus.append_array(_fenster_bahnen(snapshot, f))
+	return aus
+
+
+# Nachweis-Bahnen in Ebene 6 (Bild-dp, `bahn_abstand` neben der Route): vor der Folge Messing, im Schließen gleitend zu
+# Knochenweiß in `nachweis_strich`, im Schlussbild Knochenweiß. Strichelung, Kerbe und Stufenstärke baut Story 021.
+func _nachweis_zeichen(b: KarteBild) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var sicht: NachweisLesesicht = _nachweis_sicht(b.snapshot)
+	if sicht == null or b.transform == null:
+		return aus
+	var abstand: float = _werte.eigene_strich * 0.5 + _werte.bahn_abstand + _werte.nachweis_strich * 0.5
+	for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+		if f.zustand != NachweisZustand.Wert.BEREIT and f.zustand != NachweisZustand.Wert.GESEHEN:
+			continue
+		var p: float = _folgen.fortschritt(f.beginn_s)
+		if p < 0.0:
+			p = 1.0 if _gemeldet.has(f.beginn_s) or f.zustand == NachweisZustand.Wert.GESEHEN else 0.0
+		for bahn: PackedVector2Array in _fenster_bahnen(b.snapshot, f):
+			var el: Zeichenliste.Element = Zeichenliste.Element.new()
+			el.ebene = Zeichenliste.EBENE_BAHNEN
+			el.quelle = f.beginn_s
+			el.form = Zeichenliste.FORM_LINIE
+			el.bildraum = true
+			el.punkte = versetzt(b.transform.punkte_nach_bild(bahn), abstand)
+			el.strich = _werte.nachweis_strich
+			el.farbe = _werte.messing.lerp(_werte.knochen_1, p)
+			aus.append(el)
+	return aus
+
+
+# Marken und Frachtpunkte (Ebenen 10 und 12) mit dem Anteil des Einsetzens (States „Rückkehr-Einsetzen“).
+func _marken_einsetzen(liste: Zeichenliste) -> void:
+	var a: float = _folgen.marken_anteil()
+	if a >= 1.0:
+		return
+	for e: Zeichenliste.Eintrag in liste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_FRACHTPUNKTE or e.ebene == Zeichenliste.EBENE_ENGPASS:
+			e.farbe = Color(e.farbe, e.farbe.a * a)
 
 
 # Ende der Lauf-Darstellung: Übergang `lauf_ende_ms` (reduzierte Bewegung: sofort); ohne Lauf ohne Wirkung.
@@ -1159,6 +1375,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.groesse = _werte.hafen_d
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
+	elemente.append_array(_nachweis_zeichen(b))
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot),
@@ -1446,3 +1663,20 @@ func _bewegung_reduziert(lage: PlattformLage) -> bool:
 	if _bewegung_quelle.is_valid():
 		return _bewegung_quelle.call() as bool
 	return lage != null and lage.reduzierte_bewegung_system
+
+
+## Polylinie [param punkte] um [param abstand] dp seitlich versetzt (links in Laufrichtung; Mittel der Normalen an jedem
+## inneren Punkt). Weniger als zwei Punkte bleiben unverändert.
+static func versetzt(punkte: PackedVector2Array, abstand: float) -> PackedVector2Array:
+	if punkte.size() < 2 or abstand == 0.0:
+		return punkte
+	var aus: PackedVector2Array = PackedVector2Array()
+	aus.resize(punkte.size())
+	for i: int in punkte.size():
+		var n: Vector2 = Vector2.ZERO
+		if i > 0:
+			n += (punkte[i] - punkte[i - 1]).orthogonal().normalized()
+		if i < punkte.size() - 1:
+			n += (punkte[i + 1] - punkte[i]).orthogonal().normalized()
+		aus[i] = punkte[i] + (n.normalized() * abstand if n.length_squared() > 0.0 else Vector2.ZERO)
+	return aus

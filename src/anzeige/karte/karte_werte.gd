@@ -12,9 +12,10 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
-		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms"]
+		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
+		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand"]
 ## Farbfelder (HTML-Hex).
-const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief"]
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -117,6 +118,18 @@ var ring_luecke_grad: float = 0.0
 var petrol_tief: Color = Color.BLACK
 ## Dauer, in der die Karte nach dem Ende des Laufs auf volle Breite und Petrol-Grund fährt, in ms (States „Lauf“, 150 ms).
 var lauf_ende_ms: float = 0.0
+## Dauer des Einsetzens von Marken und Frachtpunkten nach „Ende“ von 16 in ms (States „Rückkehr-Einsetzen“, 200 ms; Story 015).
+var einsetzen_ms: float = 0.0
+## Messing `#D4A848`: Prognose-Strich vor dem Schließen (Nachweis Visual/Audio; Story 015, Aussehen Story 021).
+var messing: Color = Color.BLACK
+## Schließ-Folge je Fenster (Nachweis Visual/Audio „Schließen der Striche“): Schließen einer Bahn 280 ms, Kerbe 120 ms, Versatz
+## der Bahnen 150 ms. Die Obergrenzen und das Halten kommen aus `NachweisSchliesszeiten` (ADR-0013), nicht von hier.
+var schliessen_bahn_ms: float = 0.0
+var kerbe_ms: float = 0.0
+var bahn_versatz_ms: float = 0.0
+## Strich der Nachweislinie in dp (3 dp) und ihr Abstand neben der eigenen Route in dp (3 dp; Nachweis Visual/Audio).
+var nachweis_strich: float = 0.0
+var bahn_abstand: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

@@ -1,12 +1,12 @@
 # Story 015: Rückkehr-Einsetzen und Nachweis-Folge im Besuch
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22 (Done, `/story-done`)
 
 ## Context
 
@@ -32,10 +32,10 @@ Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schli
 
 ## Acceptance Criteria
 
-- [ ] **AC-42** (Rückkehr-Einsetzen, 16) **GIVEN** `KN_M` und `FAKE_16`, **WHEN** `FAKE_16` „Ende“ meldet, **THEN** meldet die Karte genau einmal „Ende der Einsetz-Folge“, und zwar: mit einem bereiten Nachweis im Bild, in dem das Schlussbild seiner letzten Bahn steht; nach einem Tipp während der Folge im Bild des Schlussbilds; ohne bereiten Nachweis im Bild, in dem die Marken stehen (nach 200 ms); bei reduzierter Bewegung im ersten Bild. Dasselbe gilt, wenn `FAKE_16` „Ende“ ohne vorherigen Lauf meldet.
-- [ ] **AC-43** (Nachweis-Folge im Besuch) **GIVEN** `KN_M` in Ruhe, **WHEN** ein Nachweis der Fake-Lesesicht Bereit wird, **THEN** läuft seine Folge sofort, und weder `FAKE_16` noch `FAKE_17` erhalten eine Meldung. **GIVEN** ein offener Fokus, **WHEN** der Nachweis Bereit wird, **THEN** bleibt die Strichelung stehen, und die Folge läuft, sobald `FAKE_17` den Fokus beendet. **GIVEN** eine laufende Folge, **WHEN** `FAKE_17` Fokus ruft, **THEN** steht im selben Bild das Schlussbild, danach blendet der Fokus in 200 ms ein.
-- [ ] **Nachweis AC-74** (Logic, Folge, Cross-Review I11) **GIVEN** drei bereite Fenster F1 (ältestes), F2 und F3 und eine freie Karte, **WHEN** die Folge läuft, **THEN** schließen F1 und dann F2 mit Halten und Schließen innerhalb von 2 000 ms ab Schritt 1, F3 zeigt im ersten Bild nach Schritt 0 sein Schlussbild, und alle drei sind Gesehen.
-- [ ] **Meldung an den Host** (ADR-0007 §2, Nachtrag): Für jedes Fenster ruft die Karte zu Schritt 0 genau einmal `Host.nachweis_folge_begonnen(t_z)`, auch wenn die Folge ohne Animation endet (Schlussbild, reduzierte Bewegung, Bahn außerhalb des Ausschnitts).
+- [x] **AC-42** (Rückkehr-Einsetzen, 16) **GIVEN** `KN_M` und `FAKE_16`, **WHEN** `FAKE_16` „Ende“ meldet, **THEN** meldet die Karte genau einmal „Ende der Einsetz-Folge“, und zwar: mit einem bereiten Nachweis im Bild, in dem das Schlussbild seiner letzten Bahn steht; nach einem Tipp während der Folge im Bild des Schlussbilds; ohne bereiten Nachweis im Bild, in dem die Marken stehen (nach 200 ms); bei reduzierter Bewegung im ersten Bild. Dasselbe gilt, wenn `FAKE_16` „Ende“ ohne vorherigen Lauf meldet.
+- [x] **AC-43** (Nachweis-Folge im Besuch) **GIVEN** `KN_M` in Ruhe, **WHEN** ein Nachweis der Fake-Lesesicht Bereit wird, **THEN** läuft seine Folge sofort, und weder `FAKE_16` noch `FAKE_17` erhalten eine Meldung. **GIVEN** ein offener Fokus, **WHEN** der Nachweis Bereit wird, **THEN** bleibt die Strichelung stehen, und die Folge läuft, sobald `FAKE_17` den Fokus beendet. **GIVEN** eine laufende Folge, **WHEN** `FAKE_17` Fokus ruft, **THEN** steht im selben Bild das Schlussbild, danach blendet der Fokus in 200 ms ein.
+- [x] **Nachweis AC-74** (Logic, Folge, Cross-Review I11) **GIVEN** drei bereite Fenster F1 (ältestes), F2 und F3 und eine freie Karte, **WHEN** die Folge läuft, **THEN** schließen F1 und dann F2 mit Halten und Schließen innerhalb von 2 000 ms ab Schritt 1, F3 zeigt im ersten Bild nach Schritt 0 sein Schlussbild, und alle drei sind Gesehen.
+- [x] **Meldung an den Host** (ADR-0007 §2, Nachtrag): Für jedes Fenster ruft die Karte zu Schritt 0 genau einmal `Host.nachweis_folge_begonnen(t_z)`, auch wenn die Folge ohne Animation endet (Schlussbild, reduzierte Bewegung, Bahn außerhalb des Ausschnitts).
 
 ---
 
@@ -74,7 +74,7 @@ Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schli
 **Story Type**: Integration
 **Required evidence**: beide Testdateien oben mit `FAKE_16`, `FAKE_17` und Host-Double, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -82,3 +82,45 @@ Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schli
 
 - Depends on: `production/epics/karte/story-011-auto-versatz-sheet-und-halbblatt.md`, `production/epics/karte/story-014-lauf-im-zeitraffer.md`
 - Unlocks: `production/epics/karte/story-021-beleg-bahnen-prognose-und-nachweis.md`, `production/epics/karte/story-022-beleg-nachweis-auf-der-karte.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 4/4 in `tests/integration/karte/karte_einsetzen_test.gd` (7 Tests) und
+`tests/integration/karte/karte_nachweis_folge_test.gd` (9 Tests); Rufe wie von `FAKE_16`/`FAKE_17`, Host-Double über
+`KarteHostPort`, Fenster aus der Lesesicht des Fake-Ports (`FakePort.nachweis`), Schließzeiten aus der Fixture
+`tests/fixtures/karte/nachweis_fenster.gd` (400/1 000/1 600).
+- AC-42: Meldung `einsetz_folge_beendet()` genau einmal; mit bereitem Nachweis im Bild, in dem das Schlussbild der letzten
+  Bahn steht (im Bild davor nicht); nach Tipp im nächsten Bild (Schlussbild); ohne Nachweis nach 200 ms, wenn die Marken
+  (Ebene 12) voll stehen; nach Lauf nach 150 ms Breite plus 200 ms Einsetzen; bei reduzierter Bewegung im ersten Bild; ohne
+  vorherigen Lauf ebenso. Ein neuer Lauf während der Folge meldet nichts.
+- AC-43: In Ruhe beginnt die Folge im ersten Bild, ohne Signal an 16 oder 17; bei offenem Fokus bleibt die Bahn Messing,
+  die Folge beginnt im Bild nach `fokus([])`; Fokus während der Folge: im nächsten Bild Schlussbild, Abdeckung blendet in
+  200 ms ein. Dazu offenes Halbblatt hält die Folge bis „Halbblatt zu“.
+- Nachweis AC-74: drei Fenster; Schritt 0 meldet F1, F2, F3; F3 im ersten Bild danach im Schlussbild; F1 schließt nach dem
+  Halten, F2 danach; Ende ≤ 2 000 ms ab Schritt 1. Obergrenze 1 600 ms (zwei Fenster) und 1 000 ms (ein Fenster) gekürzt.
+- Meldung an den Host: je Fenster genau einmal `nachweis_folge_begonnen(t_z)`, auch bei reduzierter Bewegung und für eine
+  Bahn außerhalb des Ausschnitts (Schlussbild ohne Animation).
+**Tests**: Karte-Suiten (unit + integration) 178 Tests, Exit 0.
+**Test Evidence**: die beiden Integrationstests oben.
+**Deviations**:
+- ADVISORY: „Gesehen“ ist über die Host-Meldungen geprüft (Host-Double), nicht im Aufbau mit echtem Nachweis; der echte Weg
+  `Host.nachweis_folge_begonnen` → `Nachweis.folge_begonnen` besteht (host.gd) und ist dort getestet.
+- ADVISORY: Bahnen liest die Karte selbst aus der Nachweis-Sicht (`LesesichtPort.nachweis_lesen`, kein neuer Sicht-Schlüssel):
+  je Zeile mit `hat_bahn` die eigene Route der Linie `ziel`. Der Grundsatz-Bogen (Ziel ist kein Linienschlüssel) entfällt bis
+  Story 021. Ohne injizierte Quelle nimmt das Halbblatt diese Bahnen (Fenster Bereit oder Gesehen); mit der Zeitraffer-Session
+  so abgestimmt.
+- ADVISORY: Aussehen nur vorläufig (Story 021): Nachweis-Bahn als durchgehende Linie in Ebene 6, 3 dp neben der Route,
+  Messing vor der Folge, im Schließen gleitend zu Knochenweiß; keine Strichelung, keine Kerbe, keine Stufenstärke.
+- ADVISORY: Engpass-Marken und Frachtpunkte zeichnet die Karte noch nicht (Ebenen 10, 12 leer im echten Bild); das Einsetzen
+  wirkt auf ihre Deckkraft und ist mit der KN_M-Fixture geprüft.
+- ADVISORY: Obergrenze überschritten: beide Schließdauern schrumpfen anteilig (GDD: „schrumpft der Versatz“).
+- ADVISORY: Tipp während der Einsetz-Folge sendet kein `tipp_im_lauf` (nur im Lauf); der Zeitraffer erhält das Ende über
+  `einsetz_folge_beendet` im Bild des Schlussbilds. Zeitraffer-Callable `folge_freigeben` braucht die Karte nicht: Sie startet
+  die Folge selbst, sobald sie frei ist (auch nach `halbblatt_oberkante` ≥ Bildhöhe oder ≤ 0).
+- ADVISORY: Sheet-Öffnen und jeder Abdeckungs-Ruf während einer Folge setzen das Schlussbild.
+- Neu: `KarteFolgen` (`src/anzeige/karte/karte_folgen.gd`), `EbeneLinien.polylinie`, `Karte.folgen()`, `Karte.frei()`,
+  static `Karte.versetzt()`; Werte `einsetzen_ms`, `messing`, `schliessen_bahn_ms`, `kerbe_ms`, `bahn_versatz_ms`,
+  `nachweis_strich`, `bahn_abstand` in `karte.json`; `FakePort.nachweis`.

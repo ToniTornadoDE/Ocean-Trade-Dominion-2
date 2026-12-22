@@ -20,6 +20,11 @@ class FakePort extends LesesichtPort:
 	var mit_sicht: bool = true
 	## Spielzeit je Aufruf (die letzte bleibt); leer: 0.
 	var zeiten: Array[int] = []
+	## Lesesicht des Nachweises für [method nachweis_lesen]; null: kein Nachweis (Story 015).
+	var nachweis: Lesesicht = null
+
+	func nachweis_lesen(_snapshot: Snapshot) -> Lesesicht:
+		return nachweis
 
 	func snapshot() -> Snapshot:
 		var s: Snapshot = FakeSnapshot.new() if mit_sicht else Snapshot.new()

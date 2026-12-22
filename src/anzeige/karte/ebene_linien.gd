@@ -45,6 +45,19 @@ static func bauen(linien: Array[Route], spieler: int, hausfarbe: Color, werte: K
 	return aus
 
 
+## Polylinie der ganzen Route [param li] im Referenzraum: alle Abschnitte hintereinander (Nachweis-Bahn, Story 015).
+static func polylinie(li: Route, bogen_quelle: Callable, hafen_lage: Callable) -> PackedVector2Array:
+	var aus: PackedVector2Array = PackedVector2Array()
+	for i: int in range(1, li.haefen.size()):
+		var punkte: PackedVector2Array = _abschnitt(li.haefen[i - 1], li.haefen[i], bogen_quelle, hafen_lage)
+		if punkte.size() < 2:
+			continue
+		if not aus.is_empty() and aus[aus.size() - 1].is_equal_approx(punkte[0]):
+			punkte = punkte.slice(1)
+		aus.append_array(punkte)
+	return aus
+
+
 static func _abschnitt(von: int, nach: int, bogen_quelle: Callable, hafen_lage: Callable) -> PackedVector2Array:
 	var bogen: PackedVector2Array = bogen_quelle.call(von, nach) as PackedVector2Array
 	if bogen.size() >= 2:
