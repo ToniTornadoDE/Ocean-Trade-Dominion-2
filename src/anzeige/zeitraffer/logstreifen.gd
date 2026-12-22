@@ -4,8 +4,8 @@
 ##
 ## Füllt das ganze Bild, zeichnet aber nur den Streifen (x 0 bis [constant ZeitrafferRegeln.STREIFEN_B]), das Etikett,
 ## die Pillen und die Decke; die Karte darunter gehört dem Epic Karte. Gezeichnet wird nur nach einer Änderung
-## (`queue_redraw()` in den Settern und bei Größenänderung), nie dauernd; einzige Animation ist die 150-ms-Blende von
-## Warte-Pille und Decke. Eingaben nimmt der Knoten nicht an (Story 012). Die Zeichen rechnet [LogstreifenZeichen].
+## (`queue_redraw()` in den Settern und bei Größenänderung), nie dauernd; Animationen sind die 150-ms-Blende von
+## Warte-Pille und Decke und das Hinausfahren am Ende des Laufs ([method hinausfahren], Story 013). Eingaben nimmt der Knoten nicht an (Story 012). Die Zeichen rechnet [LogstreifenZeichen].
 class_name Logstreifen
 extends Control
 
@@ -19,6 +19,9 @@ var _fehler: Fehlerzaehler = Fehlerzaehler.new()
 var _schrift_fett: FontVariation
 var _blende: Dictionary = {LogstreifenZeichen.KANAL_PILLE: 0.0, LogstreifenZeichen.KANAL_DECKE: 0.0}
 var _tweens: Dictionary = {}
+var _uhr: Callable = Callable()
+# Uhrstand in ms beim Beginn des Hinausfahrens; −1, solange der Streifen nicht hinausfährt.
+var _hinaus_ab_ms: int = -1
 
 
 func _init() -> void:
@@ -41,6 +44,7 @@ func einrichten(werte: ZeitrafferBildWerte, punkt_abstand_dp: int) -> void:
 ## Zustand Lauf, Läufer auf `t0`.
 func lauf_setzen(t0: int, abw_s: int, ankuenfte: PackedInt64Array, beginne: PackedInt64Array,
 		enden: PackedInt64Array, stichtage: PackedInt64Array) -> void:
+	_hinaus_beenden()
 	_zeichen.t0 = t0
 	_zeichen.abw_s = abw_s
 	_zeichen.t_lauf = t0
@@ -75,6 +79,7 @@ func stand_von(uhr: LaufUhr) -> void:
 
 ## Zustand Aufholen mit den beiden Weltzeiten der Pille: [param gerechnet_s] und [param ziel_s]. Kein Streifen.
 func aufholen_setzen(gerechnet_s: int, ziel_s: int) -> void:
+	_hinaus_beenden()
 	if _zeichen.bild == LogstreifenZeichen.Bild.AUFHOLEN and _zeichen.gerechnet_s == gerechnet_s \
 			and _zeichen.ziel_s == ziel_s:
 		return
@@ -91,10 +96,52 @@ func aufholen_von(abnehmer: ZeitrafferAbnehmer) -> void:
 	aufholen_setzen(abnehmer.pille_gerechnet_s(), abnehmer.pille_zielzeit_s())
 
 
-## Nichts zeichnen (Ruhe). Das Hinausfahren baut Story 013.
+## Nichts zeichnen (Ruhe), sofort und ohne Hinausfahren.
 func aus() -> void:
+	_hinaus_ab_ms = -1
+	set_process(false)
 	_zeichen.bild = LogstreifenZeichen.Bild.AUS
 	queue_redraw()
+
+
+## Setzt die Wanduhr [param uhr] (`func() -> int` in ms) für das Hinausfahren; ungültig heißt `Time.get_ticks_msec`.
+func uhr_setzen(uhr: Callable) -> void:
+	_uhr = uhr
+
+
+## Ende des Laufs (Regel 10, Story 013): Der Streifen fährt in [member ZeitrafferBildWerte.streifen_aus_ms] nach links
+## hinaus, danach gilt [method aus]. Bei reduzierter Bewegung oder Dauer 0 sofort aus. Der Fortschritt folgt der Uhr aus
+## [method uhr_setzen], nicht einem Tween, damit er sich mit einer injizierten Uhr prüfen lässt.
+func hinausfahren() -> void:
+	if reduzierte_bewegung or _werte == null or _werte.streifen_aus_ms <= 0:
+		aus()
+		return
+	_hinaus_ab_ms = _jetzt_ms()
+	set_process(true)
+	queue_redraw()
+
+
+## Schreibt das Hinausfahren auf den Uhrstand fort; nach Ablauf der Dauer [method aus]. Ohne Hinausfahren ohne Wirkung.
+## Läuft im Baum je Bild von selbst; der besitzende Knoten darf es zusätzlich rufen.
+func hinaus_fortschreiben() -> void:
+	if _hinaus_ab_ms < 0:
+		return
+	if hinaus_anteil() >= 1.0:
+		aus()
+	else:
+		queue_redraw()
+
+
+## true, solange der Streifen hinausfährt.
+func faehrt_hinaus() -> bool:
+	return _hinaus_ab_ms >= 0
+
+
+## Anteil des Hinausfahrens von 0 bis 1 am aktuellen Uhrstand; 0 ohne Hinausfahren.
+func hinaus_anteil() -> float:
+	if _hinaus_ab_ms < 0 or _werte == null or _werte.streifen_aus_ms <= 0:
+		return 0.0
+	return clampf(float(_jetzt_ms() - _hinaus_ab_ms) / float(_werte.streifen_aus_ms), 0.0, 1.0)
 
 
 ## Aktueller Bildzustand.
@@ -109,6 +156,24 @@ func zeichen() -> Array[Dictionary]:
 	return _zeichen.rechnen(_werte, _punkt_abstand_dp, int(size.x), int(size.y), _fehler)
 
 
+func _ready() -> void:
+	set_process(_hinaus_ab_ms >= 0)
+
+
+func _process(_delta: float) -> void:
+	hinaus_fortschreiben()
+
+
+# Ein neuer Lauf oder Aufholen bricht ein laufendes Hinausfahren ab (neues „Öffnen“ ohne Übergang).
+func _hinaus_beenden() -> void:
+	_hinaus_ab_ms = -1
+	set_process(false)
+
+
+func _jetzt_ms() -> int:
+	return int(_uhr.call()) if _uhr.is_valid() else Time.get_ticks_msec()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		queue_redraw()
@@ -116,6 +181,8 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	# Achsparallele Striche als draw_rect, nicht draw_line (4.7: 2D-Linien ohne Antialiasing-Saum).
+	# Beim Hinausfahren verschiebt sich das ganze Bild nach links, bis es die volle Breite hinter sich hat.
+	draw_set_transform(Vector2(-hinaus_anteil() * maxf(size.x, float(ZeitrafferRegeln.STREIFEN_B)), 0.0))
 	for b: Dictionary in zeichen():
 		var deck: float = _blende.get(b.kanal, 1.0)
 		if deck <= 0.0:

@@ -1,7 +1,7 @@
 # Story 013: Ende des Laufs und Einsetz-Folge
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -85,3 +85,11 @@ Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Da
 
 - Depends on: `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`, `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`; Einsetz-Folge der Karte aus `production/epics/karte/EPIC.md`
 - Unlocks: `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md`
+
+## Progress Notes (2026-12-22)
+
+- Umgesetzt: Wurzelknoten `src/anzeige/zeitraffer/zeitraffer.gd` (`class_name Zeitraffer`, `einrichten(...)` mit allen Abhängigkeiten, `bild_schritt(snapshot)` je Bild vom Host); `Logstreifen.hinausfahren()` nach injizierter Uhr (150 ms, bei reduzierter Bewegung sofort); Pflichtschlüssel `streifen_aus_ms` 150 in `zeitraffer_bild.json`. Test `tests/integration/zeitraffer/zeitraffer_ende_einsetz_test.gd` (12 Fälle, grün; Gegenprobe ohne Warten auf `einsetz_folge_beendet` rot); Zeitraffer-Suiten 185 Fälle grün; Bild aus Story 011 danach pixelgleich.
+- AC-17 teilweise: mit injizierter Uhr belegt (Streifen bei 150 ms draußen, Halbblatt erst nach `einsetz_folge_beendet`, `karte.ende()` genau einmal in jedem Weg); offen Playwright-Zeitstempel und Screenshot mit echter Karte im Web-Build, „Marken danach“ liegt bei der Karte.
+- AC-30 teilweise: Zeile wechselt ohne Animation, Kartenfolge bis zum Schließen zurückgehalten, ein neues Öffnen verwirft sie; Reihenfolge zur EO nur gegen ein Double mit manuellem `ende_der_rueckkehr` (echt mit Story 015); `folge_freigeben` hat noch keinen Empfänger in der Karten-API (Karte-Epic).
+- Eigene Entscheidungen: Karte als `Object` per Duck-Typing; E_ENDE bei LAUF, Kern live und `t_lauf >= zielzeit_s`; ohne Einträge direkt RUHE (greift Story 015 vor); Tipp und Folgeende wirken nur in EINSETZEN; `ende_der_rueckkehr` deklariert, noch nicht gesendet; Testname abweichend von der Story (`zeitraffer_ende_einsetz_test.gd`).
+- Offen, Folgearbeit: Karten-Tipp in LAUF oder WARTEN geht noch nicht an `abnehmer.tipp()` (Host-Verdrahtung mit `LaufEingabe.karte_tipp()`); Host legt den Knoten noch nicht an (`ergebnis.oberflaeche.oberflaeche.zeitraffer_verbinden(zeitraffer)`).

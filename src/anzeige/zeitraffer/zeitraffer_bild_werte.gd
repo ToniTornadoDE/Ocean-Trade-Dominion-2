@@ -143,6 +143,8 @@ var decke_pct: int = 0
 var pille_ein_ms: int = 0
 ## Einblenddauer der Aufholen-Decke in ms (0 bei reduzierter Bewegung).
 var decke_ein_ms: int = 0
+## Dauer des Hinausfahrens des Streifens nach links am Ende des Laufs in ms (Regel 10, Story 013; 0 = sofort aus).
+var streifen_aus_ms: int = 0
 ## Halbblatt (Story 014, Unterobjekt `halbblatt`, optional): Grund Petrol-Hoch `#184C58` (Art Bible Zeile 287).
 var hb_petrol_hoch: Color = Color("#184C58")
 ## Halbblatt: Zweittext und Griff in Knochen-Zwei `#C8C0B0`.
@@ -223,7 +225,7 @@ var texte: Dictionary = {}
 const _FARBEN: Array[String] = ["knochenweiss", "petrol", "petrol_tief"]
 const _GANZ_AB_NULL: Array[String] = ["gesamt_x", "gesamt_y", "lochung_x", "lochung_y0", "punkt_x_a", "punkt_x_b",
 		"klammer_x0", "klammer_x1", "etikett_innen", "pille_innen", "pille_abstand_unten", "safe_u", "pille_ein_ms",
-		"decke_ein_ms"]
+		"decke_ein_ms", "streifen_aus_ms"]
 const _GANZ_POSITIV: Array[String] = ["gesamt_groesse", "lochung_d", "lochung_abstand", "strich_kurz", "strich_lang",
 		"strich_dicke", "punkt_d", "klammer_dicke", "klammer_fuss", "marke_breite", "marke_hoehe", "laeufer_dicke", "zunge",
 		"etikett_hoehe", "etikett_groesse", "pille_hoehe", "pille_groesse"]

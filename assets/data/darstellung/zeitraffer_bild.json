@@ -36,6 +36,7 @@
 	"decke_pct": 55,
 	"pille_ein_ms": 150,
 	"decke_ein_ms": 150,
+	"streifen_aus_ms": 150,
 	"wochentage": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
 	"halbblatt": {
 		"petrol_hoch": "#184C58",
