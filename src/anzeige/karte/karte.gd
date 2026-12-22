@@ -1035,11 +1035,13 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 	var ue: KarteTransform = KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
 	if _ausschnitt == null:
 		_basis_letzte = ue
+		b.transform_ruhe = ue
 		return _mit_versatz(b, ue)
 	if _nah_mitte_offen:
 		_ausschnitt.versatz_nah = KarteFormeln.nah_versatz_mitte(_ausschnitt.mitte, b.kartenflaeche, s_n)
 		_nah_mitte_offen = false
 	var ziel: KarteTransform = KarteTransform.neu(s_n, _ausschnitt.versatz_nah) if _ausschnitt.nah else ue
+	b.transform_ruhe = ziel
 	var basis: KarteTransform = ziel
 	if _ausschnitt.laeuft() and _wechsel_von != null:
 		var a: float = _ausschnitt.anteil_weich()
@@ -1248,8 +1250,15 @@ func _geometrie_schluessel(b: KarteBild) -> int:
 
 
 # Eingaben der Platzwahl je Hafen in Bild-dp: Richtungen der Routen ab dem Hafen (erstes Stück des Bogens), Namensbreite,
-# Seite, Kerne der anderen Häfen als Hindernisse.
-func _platzwahl_eingaben(b: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
+# Seite, Kerne der anderen Häfen als Hindernisse. Gerechnet wird in der Ruhe-Transformation des Ausschnitt-Ziels (ohne
+# laufenden Wechsel und ohne Auto-Versatz), damit das Ergebnis nicht vom Bild abhängt, in dem der Lauf beginnt.
+func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
+	var b: KarteBild = bild
+	if bild.transform_ruhe != null:
+		b = KarteBild.new()
+		b.snapshot = bild.snapshot
+		b.kartenflaeche = bild.kartenflaeche
+		b.transform = bild.transform_ruhe
 	var w: KarteWeltdaten = _weltdaten
 	var routen: Array[EbeneLinien.Route] = _routen_lesen(b.snapshot)
 	var schrift: Font = get_theme_default_font()

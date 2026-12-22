@@ -167,3 +167,36 @@ func test_ziehen_verschiebt_die_mitte_die_beim_bildmass_bleibt() -> void:
 	karte.size = Vector2(390, 760)
 	_bilder(karte, 3, BILD_S)
 	assert_vector(_bild_von(karte, mitte)).is_equal_approx(karte.kartenflaeche().get_center(), Vector2.ONE * TOL)
+
+
+func _namen_ergebnis(karte: Karte) -> Dictionary:
+	var aus: Dictionary = {}
+	for h: int in karte.platzwahl().ergebnisse:
+		var e: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[h]
+		aus[h] = [e.name_sektor, e.name_form, e.fracht_sektor, e.stufe]
+	return aus
+
+
+# Die Platzwahl nach einem Wechsel rechnet mit der Geometrie des Ziels, nicht mit dem Bild am Anfang des Übergangs.
+func test_platzwahl_nach_animiertem_wechsel_rechnet_mit_dem_ziel() -> void:
+	var karte: Karte = _karte()
+	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
+	netz.linie_dazu(10, 1, [HAMBURG, ROTTERDAM])
+	(karte._lesesicht as KarteFakes.FakePort).sichten[Karte.SICHT_LINIENNETZ] = netz
+	karte.weltdaten_setzen(KarteFakes.weltdaten({HAMBURG: HAMBURG_REF, ROTTERDAM: ROTTERDAM_REF, 3: Vector2(20, 400),
+			4: Vector2(370, 420), 5: Vector2(30, 820)}))
+	_bilder(karte, 5, 0.0)
+	var uebersicht: Dictionary = _namen_ergebnis(karte)
+	karte.nah()
+	_bilder(karte, 10, BILD_S)
+	var nah_animiert: Dictionary = _namen_ergebnis(karte)
+	karte.welt()
+	_bilder(karte, 10, BILD_S)
+	assert_dict(_namen_ergebnis(karte)).is_equal(uebersicht)
+	# Dieselbe Nahsicht ohne Übergang gibt dieselbe Platzwahl wie die animierte.
+	karte.ende()
+	_bilder(karte, 5, 0.0)
+	karte.bewegung_reduziert_setzen(true)
+	karte.nah()
+	_bilder(karte, 5, BILD_S)
+	assert_dict(_namen_ergebnis(karte)).is_equal(nah_animiert)

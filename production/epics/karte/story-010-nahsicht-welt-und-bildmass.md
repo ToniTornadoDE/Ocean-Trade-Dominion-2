@@ -106,6 +106,9 @@ dazu `test_tipp_auf_linienpunkt_ist_die_mitte`, `test_wechsel_dauert_250_ms_und_
   Namen gleiten nach dem neuen Platzwahl-Lauf nicht. Der Lauf selbst geht wie immer über Schritte (Regel 11).
 - ADVISORY: Wechsel mit ease-out (kubisch); die Kurve legt das GDD nicht fest. Er rückt erst ab dem Bild nach dem Ruf vor.
 - ADVISORY: Querformat-Hinweis gehört 17; die Karte rechnet dieselbe Formel.
+- FIX 2026-12-22: Die Platzwahl nach einem animierten Wechsel rechnete mit der Transformation am Anfang des Übergangs
+  (und mit dem Auto-Versatz). Jetzt rechnet sie mit der Ruhe-Transformation des Ziels (`KarteBild.transform_ruhe`).
+  Regressionstest `test_platzwahl_nach_animiertem_wechsel_rechnet_mit_dem_ziel` (vor dem Fix rot gesehen).
 **Reviewed by**: lean (Gates übersprungen)
 
 ## Calls beyond the design

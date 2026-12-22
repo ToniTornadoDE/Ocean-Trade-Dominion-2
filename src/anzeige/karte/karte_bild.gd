@@ -34,6 +34,9 @@ var ebenen: Array[Ebene] = []
 var kartenflaeche: Rect2 = Rect2()
 ## Maßstab der Übersicht `massstab_ue` dieses Bildes (Story 003); 1 ohne Bildgröße.
 var massstab: float = 1.0
+## Ruhe-Transformation des Ausschnitt-Ziels ohne Übergang und ohne Auto-Versatz; die Platzwahl rechnet nur mit ihr
+## (Regel 11, Story 010). `null` ohne Bildgröße.
+var transform_ruhe: KarteTransform = null
 ## Auto-Versatz `dy` in dp, der in [member transform] steckt (Regel 7; Story 011).
 var versatz_dy: float = 0.0
 ## Transformation Referenz → Bild dieses Bildes (Story 002, Werte aus Story 003).
