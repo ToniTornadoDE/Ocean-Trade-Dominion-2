@@ -14,6 +14,8 @@ Accepted (2026-12-20)
 
 ## Last Verified
 
+2026-12-22 — Nachtrag „Bausteine der Ergebniskarte“ (Abschnitt „Nachtrag 2026-12-22“; Anlass: Felder 3 bis 5 der Ergebniskarte, GDD Nachweis Edge Cases „kürzer als ein Umlauf“ und „noch kein Schiff zugeteilt“, Sonderbausteine, AC-42, AC-46, AC-63): Die Lesesicht trägt Bausteine statt fertiger Sätze; neue Festwerte `umlauf_s`, Merker `ohne_schiff` und `ergebnis_v` im Eintrag; Fensterdaten Version 2 mit Migration aus Version 1. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22 („1-7: Ja“).
+
 2026-12-20 — gegen ADR-0001 (Entscheidung 3, Nachtrag 2026-12-16, Key Interfaces), ADR-0002 (Kopf „Enables“, §9 Schritte 7 und 11, Nachtrag „Kontrollverwaltung beim Laden“ nach TD 2026-12-14), ADR-0005 (§3, §4, §7), ADR-0006 (§3), ADR-0007 (§1, §2, Key Interfaces „Darstellung → Host“); GDD Nachweis (Regeln 6 und 13, States and Transitions, Formel `basis`, Edge Case „Tab während eines Kontrollverlaufs geschlossen“, AC-38, AC-53, AC-56, AC-73); GDD Simulationskern (Regeln 17 und 26, Edge Cases Z.402 und Z.428, AC-17, AC-37, AC-72); TR-nachweis-001, -006, -008; Code-Stand von `src/kern/ports/nachweis_port.gd`, `src/kern/wirkung.gd`, `src/kern/kontroll_auftrag.gd`, `src/kern/zwischenstand_ablauf.gd`, `src/kern/kontroll_verwaltung.gd`, `src/kern/nachweis_vorlauf.gd`, `src/kern/kontrollverlauf.gd`, `src/kern/ereignis_lauf.gd`, `src/kern/kern.gd` und `src/anzeige/einstieg/teil2_bedingung.gd`.
 
 ## Decision Makers
@@ -341,6 +343,30 @@ func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> in
 - `kontrolle_gestartet` darf erst nach der bestätigten Versuchsmarke kommen und muss nach dem Laden für jeden offenen Auftrag mit `versuche` > 0 erneut kommen.
 - Ein Zwischenstand-Datensatz wird genau einmal geschrieben und nie mit einem Platz neu kodiert.
 - Keine neue Datei in `src/kern` nutzt `Node`, `Time`, `OS`, `Engine` oder `JavaScriptBridge`; kein neuer Code in `src/systeme` nutzt `float`.
+
+## Nachtrag 2026-12-22: Bausteine der Ergebniskarte (Felder 3 bis 5)
+
+**Vom Nutzer freigegeben am 2026-12-22** („1-7: Ja“, über die koordinierende Session). Status bleibt Accepted. Anlass: Drei Teile der Ergebniskarte ließen sich aus der Lesesicht nicht bilden. Es fehlten der Zusatz „Das Fenster war kürzer als ein Umlauf“ (GDD Nachweis Edge Cases, Sonderbausteine, AC-42), der Zusatz „noch kein Schiff zugeteilt“ (Edge Case Investition, AC-46) und der Satz je Zeile mit Warum und dem Rest „Dabei …“ (Sonderbausteine, AC-63). GDD Nachweis Z. 94 nennt „Stufe, Satz, Betrag, Vergleich“ als Inhalt der Lesesicht, legt aber keine Rohwerte fest; Story nachweis/016 ließ offen, ob der Nachweis fertige Sätze oder Bausteine liefert.
+
+**1. Bausteine statt fertiger Sätze.**
+- Die Lesesicht des Nachweises trägt je Zeile Bausteine mit Werten, keine fertigen Sätze. Den Satz baut die Darstellung (Adapter der Ergebniskarte) mit `NachweisSatz` und den Texten aus `nachweis_texte.json`. Die Namen von Linie, Hafen und Grundsatz liest sie aus ihren eigenen Lesesichten über `art` und `ziel` der Zeile.
+- Grund: Der Nachweis kennt die Namen nicht, und Texte gehören nicht in den Simulationszustand (ADR-0005 §3). So bleibt die Lesesicht frei von Text, und Sprache oder Wortlaut ändern sich ohne Eingriff in den Kern.
+- `NachweisLesesicht.Zeile.satz` bleibt leer und entfällt bei der nächsten Änderung der Lesesicht.
+
+**2. Neue Festwerte im Eintrag.** Sie stehen fest, sobald der Eintrag `fertig` ist, wie die übrigen Festwerte.
+- **`umlauf_s`** (int, Sekunden; −1 = kein Umlauf). Nur bei `takt_setzen`, `schiffszahl_setzen` und `linie_kaufen` und nur für die Linie `ziel`. Der Nachweis liest den Umlauf beim Annehmen des Eingriffs (`kommando_angenommen`) aus der Liniennetz-Lesesicht (`LinienSicht`, liniennetz/022). Am Fensterende des Hauptverlaufs (`fensterende_erreicht`) liest er ihn erneut und überschreibt den Wert, wenn die Linie dort noch besteht. Ist die Linie im Fenster aufgelöst, gilt also der Wert vom Annehmen. Bei Grundsatz, Kaikauf, `linie_aufloesen`, Rest und „zusammen“ bleibt −1, und der Zusatz entfällt (GDD Sonderbausteine: „Entfällt ohne Umlauf“).
+- **Merker `ohne_schiff`** (bool). Nur bei `linie_kaufen`. Wahr, wenn die gekaufte Linie am Fensterende des Hauptverlaufs besteht und ihr kein Schiff zugeteilt ist (Liniennetz-Lesesicht, Zahl der zugeteilten Schiffe aus Schiffe und Reisen). Fehlt die Linie dort, bleibt er falsch.
+- **`ergebnis_v`** (int) mit Gültigkeitsbit. Der rohe Erklärwert `ergebnis_v` des dominanten Erklärwerts (`ursache` ≠ 0), wie ihn das Fertigstellen schon rechnet (`fenster_delta(v, Haupt) − fenster_delta(v, Verlauf)`, Story 015). Auch Rest und „zusammen“ tragen ihn; daraus entsteht „Dabei …“. Bei `ursache` = 0 oder ohne gültigen Wert ist das Bit aus, und das Warum entfällt.
+
+**3. Lesesicht.** `NachweisLesesicht.Zeile` bekommt `umlauf_s`, `ohne_schiff`, `ergebnis_v` und `ergebnis_v_da`. Die Fensterlänge steht schon in `FensterSicht.laenge_s`. Den Zusatz „kürzer als ein Umlauf“ zeigt die Darstellung, wenn `umlauf_s` > 0 und `laenge_s` < `umlauf_s` (Werte {x} = `laenge_s`, {y} = `umlauf_s` im Dauerformat). Den Zusatz „noch kein Schiff zugeteilt“ zeigt sie bei `ohne_schiff`.
+
+**4. Ablageformat und Migration.**
+- Die Fensterdaten des Nachweises (Schlüssel `version` im Nachweis-Teil, nicht die Version des Platz-Abschnitts `fenster` aus ADR-0002 §8) gehen von Version 1 auf **Version 2**.
+- Version 2 erweitert den Text des Eintrags (`NachweisEintrag.zu_text`): Auf die 20 festen Felder folgen `umlauf_s` und `ergebnis_v` als Felder 21 und 22, danach die Beiträge. Das Bitfeld bekommt `ohne_schiff` (32) und `ergebnis_v` gültig (64).
+- **Migration beim Laden.** Version 1 wird gelesen wie bisher: 20 feste Felder, `umlauf_s` = −1, `ohne_schiff` falsch, `ergebnis_v` ungültig. Ein alter Eintrag zeigt also keinen der neuen Zusätze und kein Warum. Er wird nicht nachgerechnet, weil die Festwerte nach `fertig` unveränderlich sind. Version 2 wird mit 22 festen Feldern gelesen. Jede andere Version bleibt „unlesbar“ wie bisher (Fehlerart `nachweis_fensterdaten_unlesbar`).
+- Gesichert wird immer Version 2. Das Budget von 1 536 Byte je Fenster bleibt; die zwei Felder kosten je Eintrag höchstens 40 Zeichen. Ein Test belegt das Budget am größten Fenster der Fixtures.
+
+**Folge-Änderungen.** GDD Nachweis Interaktionstabelle Z. 94: „Bausteine statt Satz“ (an `game-designer` gemeldet). Umsetzung in einer Story im Nachweis-Epic und im Adapter der Ergebniskarte. `control-manifest.md` gleicht die koordinierende Session ab.
 
 ## Alternatives Considered
 
