@@ -67,7 +67,8 @@ var _melde_ms: int = -1
 ## Richtet den Knoten ein. [param lesesicht] liefert den Kern-Status (Live), [param zustand] ist die Darstellungsmaschine,
 ## [param abnehmer] und [param lauf_uhr] gehören zu ihr (Story 005), [param besuchsgrenze] schreibt die Grenze (Story 008),
 ## [param streifen] und [param halbblatt] sind die Knoten von Story 011 und 014. [param karte] ist die Karte (oder ein
-## Double) mit den Methoden `ende()` und `halbblatt_oberkante(dp: float)` und den Signalen `einsetz_folge_beendet()` und
+## Double) mit den Methoden `lauf(an: bool)`, `t_lauf(t: int)`, `ende()` und `halbblatt_oberkante(dp: float)` und den
+## Signalen `einsetz_folge_beendet()` und
 ## `tipp_im_lauf()`. [param bild_h] ist die Bildhöhe in dp (Halbblatt zu). [param uhr_ms] ist die Wanduhr
 ## `func() -> int` in ms (ungültig: `Time.get_ticks_msec`), auch für den Streifen. [param hat_eintraege] ist
 ## `func() -> bool`: ob das Halbblatt Einträge hat (ungültig: true; Story 014/015). [param folge_freigeben] ist
@@ -144,6 +145,8 @@ func bild_schritt(snapshot: Snapshot) -> void:
 		return
 	_besuchsgrenze.bild(snapshot)
 	var neu: PackedInt64Array = _abnehmer.bild(snapshot)
+	if _zustand.zustand() == _Z.LAUF or _zustand.zustand() == _Z.WARTEN:
+		_karte.call(&"t_lauf", _lauf_uhr.t_lauf())
 	if not neu.is_empty() and not _zeichen_ids.is_empty():
 		_streifen.zeichen_anhaengen(StreifenZeichenQuelle.teilen(neu, _zeichen_ids))
 	if _zustand.zustand() == _Z.LAUF and _kern_live() and _lauf_uhr.t_lauf() >= _zustand.zielzeit_s:
@@ -205,6 +208,10 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 	# Ein neuer Besuch beginnt (Öffnen aus RUHE): der Merker „Ende gemeldet“ gilt wieder (Story 015).
 	if alt == _Z.RUHE and (neu == _Z.LAUF or neu == _Z.AUFHOLEN or neu == _Z.EINSETZEN):
 		_ende_gemeldet = false
+	# Regel 3: die Karte geht in die Darstellung Lauf und meldet dort jeden Tipp als „Tipp im Lauf“. Warten → Lauf ist
+	# derselbe Lauf. Sie verlässt ihn erst mit `ende()`, also auch im Aufholen nicht (der gezeigte Stand bleibt stehen).
+	if neu == _Z.LAUF and alt != _Z.WARTEN:
+		_karte.call(&"lauf", true)
 	if neu == _Z.EINSETZEN:
 		if alt == _Z.LAUF or alt == _Z.WARTEN:
 			_streifen.hinausfahren()

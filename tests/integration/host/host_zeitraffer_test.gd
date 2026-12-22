@@ -268,3 +268,51 @@ func test_host_gibt_die_kontingente_an_zeitraffer_und_oberflaeche() -> void:
 		assert_object(e.oberflaeche.ergebnis_bausteine).is_not_null()
 		assert_int(e.oberflaeche.ergebnis_bausteine.eingriffe_max).is_equal(a._bausteine.eingriffe_max)
 	host.queue_free()
+
+
+# Regel 7 im echten Baum: Die Karte liegt vollflächig unter dem Streifen und nimmt jeden Zeiger an. Ein Tipp auf den
+# Streifen und einer auf die Karte beenden den Lauf, auf dem Streifen auch ein Mausklick (Befund im Web-Testbau
+# 2026-12-22: alles blieb ohne Wirkung). Eigener Viewport, weil der Headless-Viewport nur 64 × 64 misst.
+func test_host_tipp_auf_streifen_und_karte_beendet_den_lauf() -> void:
+	assert_int(await _zustand_nach_zeiger(Vector2(28.0, 400.0), false)).is_not_equal(_Z.LAUF)
+	assert_int(await _zustand_nach_zeiger(Vector2(28.0, 400.0), true)).is_not_equal(_Z.LAUF)
+	assert_int(await _zustand_nach_zeiger(Vector2(250.0, 400.0), false)).is_not_equal(_Z.LAUF)
+
+
+# Zustand nach Druck und Loslassen bei [param ort] in einem Lauf des echten Hosts.
+func _zustand_nach_zeiger(ort: Vector2, maus: bool) -> int:
+	var bild: SubViewport = auto_free(SubViewport.new())
+	bild.size = Vector2i(390, 844)
+	add_child(bild)
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	bild.add_child(host)
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	e.ladebildschirm.visible = false
+	for i: int in 3:
+		await get_tree().process_frame
+	# Ohne Spielstand liegt das Blatt „Anleitung“ über allem; im Lauf steht es nicht.
+	var anleitung: Control = host.find_child("Anleitung", true, false) as Control
+	if anleitung != null:
+		anleitung.visible = false
+	var z: ZeitrafferZustand = e.zeitraffer_anschluss.zustand()
+	z._wechseln(_Z.LAUF)
+	for gedrueckt: bool in [true, false]:
+		var ev: InputEvent = null
+		if maus:
+			var m: InputEventMouseButton = InputEventMouseButton.new()
+			m.button_index = MOUSE_BUTTON_LEFT
+			m.position = ort
+			m.pressed = gedrueckt
+			ev = m
+		else:
+			var t: InputEventScreenTouch = InputEventScreenTouch.new()
+			t.position = ort
+			t.pressed = gedrueckt
+			ev = t
+		bild.push_input(ev, true)
+	var danach: int = z.zustand()
+	host.queue_free()
+	await get_tree().process_frame
+	return danach

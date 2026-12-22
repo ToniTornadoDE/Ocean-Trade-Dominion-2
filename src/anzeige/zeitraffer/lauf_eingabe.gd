@@ -28,6 +28,8 @@ var _sperre: EingabeSperre
 var _werte: LaufEingabeWerte
 var _live_region: Label
 var _streifen: Logstreifen
+# Tippfläche über dem Streifen ([method streifen_anbinden]); nimmt nur in Lauf und Warten Zeiger an.
+var _tippflaeche: Control
 var _leiste: Control
 var _reduziert: bool = false
 var _ansagen: int = 0
@@ -50,9 +52,20 @@ func einrichten(zustand: ZeitrafferZustand, plattform: PlattformPort, sperre: Ei
 	_sperre_anwenden(_zustand.zustand())
 
 
-## Bindet den Streifen an: Tipp darauf beendet den Lauf; bei reduzierter Bewegung bleibt er unsichtbar.
+## Bindet den Streifen an: Tipp darauf beendet den Lauf; bei reduzierter Bewegung bleibt er unsichtbar. Den Tipp nimmt eine
+## eigene Fläche in Streifenbreite an: Die Karte liegt vollflächig darunter und nimmt jeden Zeiger an, `_unhandled_input`
+## bekäme ihn nie.
 func streifen_anbinden(streifen: Logstreifen) -> void:
 	_streifen = streifen
+	if _tippflaeche != null:
+		_tippflaeche.queue_free()
+	_tippflaeche = Control.new()
+	_tippflaeche.name = &"Tippflaeche"
+	_tippflaeche.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	_tippflaeche.offset_right = ZeitrafferRegeln.STREIFEN_B
+	_tippflaeche.gui_input.connect(_bei_tippflaeche)
+	_streifen.add_child(_tippflaeche)
+	_tippflaeche_anwenden(_zustand.zustand())
 	_streifen_anwenden()
 
 
@@ -120,9 +133,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _zustand != null and zeiger(event):
-		get_viewport().set_input_as_handled()
+func _bei_tippflaeche(event: InputEvent) -> void:
+	if zeiger(event):
+		_tippflaeche.accept_event()
+
+
+func _tippflaeche_anwenden(z: ZeitrafferZustand.Zustand) -> void:
+	if _tippflaeche != null:
+		_tippflaeche.mouse_filter = Control.MOUSE_FILTER_STOP if _im_lauf(z) else Control.MOUSE_FILTER_IGNORE
 
 
 func _tipp_im_lauf() -> bool:
@@ -133,6 +151,7 @@ func _tipp_im_lauf() -> bool:
 
 func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand) -> void:
 	_sperre_anwenden(neu)
+	_tippflaeche_anwenden(neu)
 	if _im_lauf(neu) and not _im_lauf(alt) and neu == _Z.LAUF:
 		_ansagen_lauf_satz()
 	_streifen_anwenden()

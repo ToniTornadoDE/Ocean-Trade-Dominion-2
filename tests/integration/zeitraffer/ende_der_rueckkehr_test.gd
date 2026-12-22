@@ -31,6 +31,12 @@ class KarteDouble extends Node:
 	signal einsetz_folge_beendet()
 	var protokoll: Array[String] = []
 
+	func lauf(_an: bool) -> void:
+		pass
+
+	func t_lauf(_t: int) -> void:
+		pass
+
 	func ende() -> void:
 		protokoll.append("ende")
 

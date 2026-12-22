@@ -31,6 +31,15 @@ class KarteDouble extends Node:
 	var protokoll: Array[String] = []
 	var enden: int = 0
 	var oberkanten: Array[float] = []
+	## Rufe `lauf(an)` und die Zeiten aus `t_lauf(t)` (Regel 3); nicht im gemeinsamen Protokoll.
+	var laeufe: Array[bool] = []
+	var zeiten: Array[int] = []
+
+	func lauf(an: bool) -> void:
+		laeufe.append(an)
+
+	func t_lauf(t: int) -> void:
+		zeiten.append(t)
 
 	func ende() -> void:
 		enden += 1
@@ -395,3 +404,33 @@ func test_bild_schritt_haengt_ankunft_aus_dem_strom_an_den_streifen() -> void:
 		_streifen.stand_von(_lauf_uhr)
 	assert_int(_streifen.bild()).is_equal(LogstreifenZeichen.Bild.LAUF)
 	assert_int(LogstreifenZeichen.mit_rolle(_streifen.zeichen(), &"punkt").size()).is_equal(1)
+
+
+# Regel 3 und Interactions „Lauf, `t_lauf`, Ende“: 16 ruft die Karte einmal in die Darstellung Lauf und meldet ihr je Bild
+# die gezeigte Zeit. Befund im Web-Testbau 2026-12-22: ohne den Ruf meldete die Karte keinen „Tipp im Lauf“.
+func test_regel3_lauf_ruft_die_karte_einmal_in_den_lauf_und_meldet_die_zeit() -> void:
+	_aufbau()
+	_oeffnen(ABW_LAUF_S)
+	assert_array(_karte.laeufe).is_equal([true] as Array[bool])
+	_lauf_bis_ende()
+	assert_array(_karte.laeufe).is_equal([true] as Array[bool])
+	assert_int(_karte.zeiten.size()).is_greater(1)
+	assert_int(_karte.zeiten[0]).is_between(T_S - ABW_LAUF_S, T_S)
+	assert_int(_karte.zeiten[-1]).is_greater(_karte.zeiten[0])
+
+
+# Warten → Lauf ist derselbe Lauf: ein zweites `lauf(true)` begänne auf der Karte einen neuen Besuch.
+func test_regel3_warten_und_weiterlaufen_ruft_lauf_nicht_erneut() -> void:
+	_aufbau()
+	_oeffnen(ABW_LAUF_S)
+	_zustand.ereignis(ZeitrafferZustand.E_SCHEIBE_FEHLT)
+	_zustand.ereignis(ZeitrafferZustand.E_SCHEIBE_FERTIG)
+	assert_int(_zustand.zustand()).is_equal(Z.LAUF)
+	assert_array(_karte.laeufe).is_equal([true] as Array[bool])
+
+
+func test_regel3_ohne_lauf_kein_ruf_lauf() -> void:
+	_aufbau()
+	_oeffnen(ABW_KURZ_S)
+	assert_array(_karte.laeufe).is_empty()
+	assert_array(_karte.zeiten).is_empty()
