@@ -171,3 +171,20 @@ func test_fensterkopf_steht_vor_der_ersten_karte_und_unterzeile_zaehlt_fenster()
 	var inhalt: Node = hb.find_child("Inhalt", true, false)
 	assert_str((inhalt.get_node("FensterKopf1") as Label).text).is_equal("Fenster ab Mo 20:00 · 8 h")
 	assert_str((hb.find_child("Unterzeile", true, false) as Label).text).ends_with("· 2 Fenster")
+
+
+# Fracht AC-63: Die Rückkehr-Ansicht nennt die Summe der in der Abwesenheit abgelieferten TEU als Teil der Unterzeile,
+# mit Leerzeichen je drei Stellen; ohne Ablieferung entfällt der Teil.
+func test_unterzeile_nennt_abgelieferte_teu() -> void:
+	var hb: RueckkehrHalbblatt = _blatt()
+	hb.inhalt_setzen(KOPF_T_S, ABW_S, [_rechnet(), _fertig()], _eintraege(2), Callable(), 1240)
+	await _warten()
+	assert_str((hb.find_child("Unterzeile", true, false) as Label).text).is_equal(
+			"14 h · 2 Fenster · abgeliefert 1 240 TEU")
+
+
+func test_unterzeile_ohne_ablieferung_ohne_teu() -> void:
+	var hb: RueckkehrHalbblatt = _blatt()
+	hb.inhalt_setzen(KOPF_T_S, ABW_S, [_rechnet(), _fertig()], _eintraege(2), Callable(), 0)
+	await _warten()
+	assert_str((hb.find_child("Unterzeile", true, false) as Label).text).is_equal("14 h · 2 Fenster")

@@ -77,14 +77,19 @@ func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bla
 ## hält je Ergebniskarte ein Dictionary `{daten: Ergebniskarte.Daten | null, rechnet: bool}` in Listenreihenfolge (älteres
 ## oben); die erste Karte eines Fensters kann `kopf: String` tragen, dann steht der Fensterkopf als eigene Zeile davor
 ## und die Unterzeile zählt die Einträge mit Kopf als Fenster (ohne jeden Kopf zählt jeder Eintrag); [param verlauf] die Einträge des Blocks VERLAUF, oben zuerst. [param zeilen_text] formt eine
-## [LogbuchQuelle.Zeile] zum Text; ohne gültiges Callable steht ein Platzhalter „{art} · {a}“.
+## [LogbuchQuelle.Zeile] zum Text; ohne gültiges Callable steht ein Platzhalter „{art} · {a}“. [param abgeliefert_teu]:
+## in der Abwesenheit abgelieferte TEU des Spielers (Fracht AC-63); größer 0 hängt „· abgeliefert {n} TEU“ an die
+## Unterzeile, sonst entfällt der Teil.
 func inhalt_setzen(kopf_t_s: int, abw_s: int, fenster: Array, verlauf: Array[LogbuchListe.Eintrag],
-		zeilen_text: Callable = Callable()) -> void:
+		zeilen_text: Callable = Callable(), abgeliefert_teu: int = -1) -> void:
 	_kopf.text = _werte.text(ZeitrafferBildWerte.TEXT_SEIT).replace("{zeit}", _werte.zeit_text(kopf_t_s))
 	var kurz: Array = StreifenGeometrie.gesamtzeit_kurz(abw_s, Fehlerzaehler.new())
 	var gesamt: String = _werte.text(kurz[0]).replace("{n}", str(kurz[1]))
 	_unterzeile.text = _werte.text(ZeitrafferBildWerte.TEXT_UNTERZEILE).replace("{gesamt}", gesamt) \
 			.replace("{n}", str(fenster_anzahl(fenster)))
+	if abgeliefert_teu > 0:
+		_unterzeile.text += _werte.text(ZeitrafferBildWerte.TEXT_ABGELIEFERT).replace("{n}",
+				StufenChips.betrag_text(abgeliefert_teu, 1, " "))
 	for kind: Node in _inhalt.get_children():
 		_inhalt.remove_child(kind)
 		kind.queue_free()

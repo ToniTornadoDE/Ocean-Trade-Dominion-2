@@ -31,6 +31,9 @@ const _Z := ZeitrafferZustand.Zustand
 ## Schlüssel der Lesesicht von Ereignisse (klein), die der Zeitraffer beim Lauf-Beginn liest (ADR-0007 §3, Nachtrag
 ## 2026-12-22); [method Host.sichten_der_darstellung] meldet ihn an.
 const SICHT_EREIGNISSE: StringName = &"ereignisse"
+## Schlüssel der Lesesicht von Fracht und Nachfrage für die Summe abgelieferter TEU (Fracht AC-63); die Karte meldet ihn
+## schon an ([method Karte.benoetigte_sichten]).
+const SICHT_FRACHT: StringName = &"fracht"
 
 
 ## Ruft je Bild [method HostZeitraffer.bild]. Standardpriorität 0: läuft nach dem Host ([constant Host.HOST_PRIORITAET]),
@@ -105,6 +108,8 @@ var _uhr: UhrPort = null
 var _lauf_beginnt: Callable = Callable()
 # Spielzeit des geladenen Stands (`t0_s` der Übernahme, Regel 18a); als Kasten, damit Callables kein `self` halten.
 var _t0_s: Array[int] = [0]
+# Abgelieferte TEU des Spielers beim geladenen Stand (Fracht AC-63); −1 vor dem ersten Lauf-Beginn.
+var _teu_t0: int = -1
 var _snapshot: Snapshot = null
 var _abw_s: int = 0
 var _inhalt_schluessel: Array = []
@@ -270,6 +275,22 @@ func fenster_quellen_setzen(fenster_max_s: int, texte: Callable) -> void:
 ## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
 ## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
 ## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). Ohne [param satz] beide leer.
+## Abgelieferte TEU des Spielers gesamt laut Lesesicht [constant SICHT_FRACHT] im [param snapshot]; −1 ohne Snapshot oder
+## ohne Sicht.
+static func abgeliefert_teu(snapshot: Snapshot) -> int:
+	var sicht: FrachtLesesicht = snapshot.sicht(SICHT_FRACHT) as FrachtLesesicht if snapshot != null else null
+	return sicht.abgeliefert_gesamt(KommandoDienst.BESITZER_SPIELER) if sicht != null else -1
+
+
+## In der Abwesenheit abgelieferte TEU (Fracht AC-63): Wert im [param snapshot] minus [param teu_t0], dem Wert beim
+## geladenen Stand; −1, wenn einer der beiden fehlt.
+static func abgeliefert_seit(snapshot: Snapshot, teu_t0: int) -> int:
+	var jetzt: int = abgeliefert_teu(snapshot)
+	if teu_t0 < 0 or jetzt < 0:
+		return -1
+	return maxi(0, jetzt - teu_t0)
+
+
 ## Ereignisse der Lesesicht [constant SICHT_EREIGNISSE] im [param snapshot]; leer ohne Snapshot oder ohne Sicht.
 static func aktive_ereignisse(snapshot: Snapshot) -> Array[EreignisseLesesicht.EreignisSicht]:
 	var sicht: EreignisseLesesicht = snapshot.sicht(SICHT_EREIGNISSE) as EreignisseLesesicht if snapshot != null else null
@@ -359,6 +380,7 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		return
 	var t0: int = _snapshot.spielzeit_s if _snapshot != null else _kern.spielzeit_s()
 	_abw_s = maxi(0, _uhr.jetzt_s() - t0) if _uhr != null else 0
+	_teu_t0 = abgeliefert_teu(_snapshot)
 	if neu == _Z.LAUF:
 		# Der Lauf beginnt leer; die Zeichen (Ankünfte, Ereignisse, Stichtage) hängt Zeitraffer.bild_schritt je Bild
 		# aus dem Ereignisstrom an (Zeitraffer.zeichen_ids_setzen in anhaengen). Nur die Klammern der beim Laden schon
@@ -376,7 +398,7 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
 	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
 	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
-			liste.nachweis_fenster.size(), _abw_s]
+			liste.nachweis_fenster.size(), _abw_s, abgeliefert_seit(snapshot, _teu_t0)]
 	# Ein Fenster wechselt von „wird gerechnet“ zu Karten, ohne dass sich die Zahl der Fenster ändert.
 	for f: NachweisLesesicht.FensterSicht in liste.nachweis_fenster:
 		schluessel.append_array([f.beginn_s, f.zustand, f.ergebnisse_da, f.zeilen.size()])
@@ -388,6 +410,6 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
 	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
 			_texte, werte.zeit_text)
-	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text)
+	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text, abgeliefert_seit(snapshot, _teu_t0))
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
 	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s)

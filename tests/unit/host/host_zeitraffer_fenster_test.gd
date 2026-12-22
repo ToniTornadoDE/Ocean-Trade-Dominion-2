@@ -95,3 +95,20 @@ func test_fenster_eintraege_erster_eintrag_je_fenster_traegt_den_kopf() -> void:
 	var lb: Array = e["logbuch"]
 	assert_bool((lb[0] as Dictionary).has("kopf")).is_true()
 	assert_bool((lb[1] as Dictionary).has("kopf")).is_false()
+
+
+func _mit_fracht(teu: int) -> Snapshot:
+	var sicht: FrachtLesesicht = FrachtLesesicht.new()
+	sicht._abgeliefert = {KommandoDienst.BESITZER_SPIELER: teu} as Dictionary[int, int]
+	var snapshot: Snapshot = Snapshot.new()
+	snapshot.sicht_ablegen(HostZeitraffer.SICHT_FRACHT, sicht)
+	return snapshot
+
+
+# Fracht AC-63: abgelieferte TEU des Spielers seit dem geladenen Stand; −1 ohne Ausgangswert oder ohne Sicht.
+func test_abgeliefert_seit_ist_differenz_zum_geladenen_stand() -> void:
+	assert_int(HostZeitraffer.abgeliefert_teu(_mit_fracht(5000))).is_equal(5000)
+	assert_int(HostZeitraffer.abgeliefert_seit(_mit_fracht(5000), 3760)).is_equal(1240)
+	assert_int(HostZeitraffer.abgeliefert_seit(_mit_fracht(5000), -1)).is_equal(-1)
+	assert_int(HostZeitraffer.abgeliefert_seit(Snapshot.new(), 3760)).is_equal(-1)
+	assert_int(HostZeitraffer.abgeliefert_teu(null)).is_equal(-1)

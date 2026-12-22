@@ -89,6 +89,7 @@
 		"zr.aufholen_pille": "Netz holt auf · {gerechnet} von {ziel}",
 		"zr.seit": "Seit {zeit}",
 		"zr.unterzeile": "{gesamt} · {n} Fenster",
+		"zr.abgeliefert": " · abgeliefert {n} TEU",
 		"zr.nachweis": "NACHWEIS",
 		"zr.verlauf": "VERLAUF",
 		"zr.wird_gerechnet": "Nachweis wird gerechnet",

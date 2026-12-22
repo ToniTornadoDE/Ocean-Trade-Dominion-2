@@ -29,6 +29,8 @@ const SCHLUESSEL: Array[StringName] = [StreifenGeometrie.SCHLUESSEL_MIN, Streife
 const TEXT_SEIT: StringName = &"zr.seit"
 ## Textschlüssel der Halbblatt-Unterzeile („{gesamt}“, „{n}“).
 const TEXT_UNTERZEILE: StringName = &"zr.unterzeile"
+## Zusatz der Unterzeile mit der Summe abgelieferter TEU der Abwesenheit (Fracht AC-63; „{n}“).
+const TEXT_ABGELIEFERT: StringName = &"zr.abgeliefert"
 ## Textschlüssel der Überschrift NACHWEIS.
 const TEXT_NACHWEIS: StringName = &"zr.nachweis"
 ## Textschlüssel der Überschrift VERLAUF.
@@ -41,6 +43,7 @@ const TEXT_WEITER: StringName = &"zr.weiter"
 const TEXTE_HALBBLATT: Dictionary = {
 	&"zr.seit": "Seit {zeit}",
 	&"zr.unterzeile": "{gesamt} · {n} Fenster",
+	&"zr.abgeliefert": " · abgeliefert {n} TEU",
 	&"zr.nachweis": "NACHWEIS",
 	&"zr.verlauf": "VERLAUF",
 	&"zr.wird_gerechnet": "Nachweis wird gerechnet",
