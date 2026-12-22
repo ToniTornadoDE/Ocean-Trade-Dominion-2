@@ -159,3 +159,14 @@ wird umgebrochen, gekürzt und zuletzt das Bahnenband berührt. Rot belegt mit `
 Bildmaßen und mit Safe Area und Leiste. Kein Name berührt eine Engpass-Marke oder die Abfahrtsreihe, mit einer Ausnahme:
 Hafen 21 (Hongkong) mit 25 Häfen auf 320 × 568, dort kreuzt der Korridor jede Lage im eigenen Gebiet, und das Gebiet geht
 vor. Gekürzt in `kn-stufe1`: 9 von 25, wie vor der Regel. Bilder: `production/qa/evidence/karte-018-evidence.md`.
+
+**Nachtrag 2026-12-22 (nächste Kante des Namens, Befund 7 in `eo-tippen-2026-12-22.md`):** „Savannah“ hielt die Regel nur mit
+der Mitte ein (52 dp zum eigenen Hafen, 56 dp zu Dakar); das Schriftende stand 28 dp vor Dakar und 44 dp vor Savannah. Das
+lag am Maß der Regel, nicht an Bildgröße, Zoom oder Pixelfaktor, und trat in allen geprüften Netzen auf. Regel 10 und AC-4 verlangen
+jetzt Mitte und nächste Kante; gibt es dafür keine Lage, gilt nur die Mitte.
+- Test zuerst (`karte_name_am_hafen_test.gd`, vorher 20 von 32 Bildern rot): Weltkarte mit vier Netzen, 390 × 844 und
+  375 × 568, mit und ohne Leisten, Welt und Nah, alle 12 Häfen. Kein Name wird dadurch zusätzlich gekürzt; „Sydney“,
+  „Durban“ und „Savannah“ (375 × 568, Nah) brechen in einigen Bildern um.
+- Grenze: Im Stresstest mit 25 Häfen auf 375 × 568 mit Leisten liegen vier gekürzte Namen (15, 17, 21, 22) auch mit der Mitte
+  näher an einem Nachbarn, wie vor dieser Änderung. Die Weltkarte hat 12 Häfen.
+- Sollwerte der Platzwahl neu geschrieben: 22 von 183 Zeilen geändert.

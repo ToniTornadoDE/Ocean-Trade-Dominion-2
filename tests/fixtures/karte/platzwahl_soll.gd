@@ -41,6 +41,15 @@ static func karte(fall: String, mass: Vector2, w: KarteWerte, mit_leisten: bool 
 				netz.linie_dazu(11, KN.SPIELER, [2, NEW_YORK] as Array[int])
 				netz.linie_dazu(20, KI, [5, 6] as Array[int])
 				netz.linie_dazu(21, KI, [5, 7] as Array[int])
+			elif fall == "tipplauf":
+				# Linien des Tipplaufs `eo-lauf3-kai-kaufen.png` (Befund 7: „Savannah“ stand am Punkt von Dakar).
+				netz.linie_dazu(10, KN.SPIELER, [1, 2] as Array[int])
+				netz.linie_dazu(11, KN.SPIELER, [1, NEW_YORK] as Array[int])
+				netz.linie_dazu(12, KN.SPIELER, [1, 4] as Array[int])
+				netz.linie_dazu(13, KN.SPIELER, [2, NEW_YORK] as Array[int])
+				netz.linie_dazu(20, KI, [5, 6] as Array[int])
+			elif fall == "ohne":
+				pass
 			else:
 				netz.linie_dazu(101, KN.SPIELER, [1, 2, 3] as Array[int], 2, 4)
 				netz.linie_dazu(102, KN.SPIELER, [2, 5, 8] as Array[int], 2, 4)

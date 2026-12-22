@@ -135,6 +135,8 @@ class Eingabe extends RefCounted:
 	var _nah_strecken: PackedInt32Array = PackedInt32Array()
 	# Die Kerne aus [member andere_kerne] als (Abstandsquadrat zum eigenen Kern, x, y), aufsteigend.
 	var _kerne_nach_abstand: PackedVector3Array = PackedVector3Array()
+	# Letzte Stufe der Namenswahl: Nur die Mitte des Namens muss näher am eigenen Hafen liegen, nicht auch die Kante.
+	var _nur_mitte: bool = false
 
 	## Rechnet die Vorauswahl nach Abstand neu; am Beginn jedes [method PlatzwahlHafen.rechnen].
 	func nah_setzen() -> void:
@@ -359,19 +361,26 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 				# Korridor und Bahnenband der eigenen Routen (Regel 10) wie die Routen: lieber rücken als wandern.
 				if frei and _korridor_treffer(e, w, [platz], platz, true, 0) > 0:
 					frei = false
-			# Weiter außen bleibt die Lage im Gebiet des Nachbarn; sie scheidet ohnehin aus.
-			if frei or not _im_gebiet(e, e.ort + achse * r):
+			# Weiter außen bleibt die Mitte im Gebiet des Nachbarn; die Lage scheidet ohnehin aus.
+			if frei or not _mitte_im_gebiet(e, e.ort + achse * r):
 				break
 			r += 2.0
 		return r
-	var wahl_n: Array = _platz_suchen(e, w, routen, fest, gewaehlt, hart, [NAME_VOLL, NAME_UMBRUCH, NAME_GEKUERZT],
-			func(form: StringName, s: int, r: float) -> Array[Rect2]: return [_rect(e.ort, s, r, massen[form])],
-			name_r,
-			func(s: int) -> int: return _schritte_zu(s, vorzug_name), true)
-	if int(wahl_n[3]) > 0:
-		var auf_band: Array = _name_auf_band(e, w, gewaehlt, hart, massen[NAME_GEKUERZT], vorzug_name)
-		if not auf_band.is_empty():
-			wahl_n = auf_band
+	# Mitte und Kante näher am eigenen Hafen; gibt es dafür im dichten Netz keine Lage, gilt nur die Mitte (Regel 10).
+	var wahl_n: Array = []
+	for nur_mitte: bool in [false, true]:
+		e._nur_mitte = nur_mitte
+		wahl_n = _platz_suchen(e, w, routen, fest, gewaehlt, hart, [NAME_VOLL, NAME_UMBRUCH, NAME_GEKUERZT],
+				func(form: StringName, s: int, r: float) -> Array[Rect2]: return [_rect(e.ort, s, r, massen[form])],
+				name_r,
+				func(s: int) -> int: return _schritte_zu(s, vorzug_name), true)
+		if int(wahl_n[3]) > 0:
+			var auf_band: Array = _name_auf_band(e, w, gewaehlt, hart, massen[NAME_GEKUERZT], vorzug_name)
+			if not auf_band.is_empty():
+				wahl_n = auf_band
+		var platz_n: Rect2 = _rect(e.ort, int(wahl_n[1]), float(wahl_n[2]), massen[wahl_n[0] as StringName])
+		if _mitte_im_gebiet(e, platz_n.get_center()) and _kante_im_gebiet(e, platz_n):
+			break
 	erg.name_form = wahl_n[0] as StringName
 	erg.name_sektor = int(wahl_n[1])
 	erg.name_abstand = float(wahl_n[2])
@@ -618,7 +627,8 @@ static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
 # Hafen, weil die Sektorzählung am vollen Knoten und beim Rücken nie sinkt): jede Form am Grundradius, dann die letzte Form
 # in 2-dp-Schritten nach außen bis `MARKE_SCHRITTE · marke_mass`. Ohne freien Platz gewinnt der Kandidat mit den wenigsten
 # Kollisionen. Ein Kandidat, der [param hart] (Marken mit `marke_luft_platz`) berührt, wird nie gewählt, solange es einen
-# anderen gibt. Beim Namen ([param strahlen]) scheiden Lagen außerhalb des eigenen Gebiets aus ([method _im_gebiet]).
+# anderen gibt. Beim Namen ([param strahlen]) scheiden Lagen außerhalb des eigenen Gebiets aus ([method _mitte_im_gebiet],
+# [method _kante_im_gebiet]).
 # Liefert `[form, sektor, abstand, kollisionen]`.
 static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
 		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
@@ -648,9 +658,11 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if routen[s] + fest[s] > 0:
 				continue
 			var r: float = basis.call(form, s)
-			if strahlen and not _im_gebiet(e, e.ort + mitte(s) * r):
+			if strahlen and not _mitte_im_gebiet(e, e.ort + mitte(s) * r):
 				continue
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
+			if strahlen and not _kante_im_gebiet(e, rects[0]):
+				continue
 			if _trifft(rects, hart):
 				continue
 			var k: float = platz_kosten(0, weg[s], s)
@@ -678,9 +690,11 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if r < 0.0:
 				r = basis.call(form, s)
 			r += aussen
-			if strahlen and not _im_gebiet(e, e.ort + mitte(s) * r):
+			if strahlen and not _mitte_im_gebiet(e, e.ort + mitte(s) * r):
 				continue
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
+			if strahlen and not _kante_im_gebiet(e, rects[0]):
+				continue
 			if _trifft(rects, hart):
 				continue
 			# Höchstens so viele Kollisionen darf der Kandidat haben, um den bisher besten zu schlagen.
@@ -722,10 +736,10 @@ static func _name_auf_band(e: Eingabe, w: KarteWerte, gewaehlt: Array[Rect2], ha
 			for k: int in int(MARKE_SCHRITTE * w.marke_mass / 2.0) + 1:
 				var r: float = r0 + 2.0 * k
 				var rest: float = 10.0 * weg[s] + 0.01 * s + 0.001 * r
-				if rest >= wert or not _im_gebiet(e, e.ort + achse * r):
+				if rest >= wert or not _mitte_im_gebiet(e, e.ort + achse * r):
 					break
 				var rects: Array[Rect2] = [Rect2(e.ort + achse * r - mass * 0.5, mass)]
-				if _trifft(rects, hart):
+				if not _kante_im_gebiet(e, rects[0]) or _trifft(rects, hart):
 					continue
 				var im_korridor: int = _reihe_treffer(korridore, rects)
 				if im_korridor > 0 and stufe < 2:
@@ -760,8 +774,27 @@ static func _reihe_treffer(korridore: Array[Flaeche], rects: Array[Rect2]) -> in
 	return k
 
 
-# Liegt [param p] näher am eigenen Hafenkern als an jedem anderen (Regel 10, AC-4)?
-static func _im_gebiet(e: Eingabe, p: Vector2) -> bool:
+# Liegt die nächste Kante des Namens [param r] näher am eigenen Hafenkern als an jedem anderen (Regel 10, AC-4)? Ein breiter
+# Name kann mit der Mitte beim eigenen Hafen liegen und mit dem Schriftende am Punkt des Nachbarn stehen. Setzt
+# [method _mitte_im_gebiet] voraus; mit `_nur_mitte` immer wahr.
+static func _kante_im_gebiet(e: Eingabe, r: Rect2) -> bool:
+	if e._nur_mitte:
+		return true
+	var d: float = e.ort.distance_squared_to(e.ort.clamp(r.position, r.end))
+	# Ein Kern weiter weg als das Doppelte der Mitte plus die halbe Diagonale liegt nie näher an einer Kante.
+	var weit: float = 2.0 * r.get_center().distance_to(e.ort) + r.size.length() * 0.5
+	for k: Vector3 in e._kerne_nach_abstand:
+		if k.x > weit * weit:
+			break
+		var p: Vector2 = Vector2(k.y, k.z)
+		if p.distance_squared_to(p.clamp(r.position, r.end)) <= d:
+			return false
+	return true
+
+
+# Liegt die Mitte [param p] näher am eigenen Hafenkern als an jedem anderen? Auf einem Strahl ab dem eigenen Kern gilt: einmal
+# außerhalb, immer außerhalb (für die Kante gilt das nicht).
+static func _mitte_im_gebiet(e: Eingabe, p: Vector2) -> bool:
 	var d: float = p.distance_squared_to(e.ort)
 	for k: Vector3 in e._kerne_nach_abstand:
 		# Ein Kern, der mehr als doppelt so weit vom eigenen liegt wie der Punkt, ist nie näher.
