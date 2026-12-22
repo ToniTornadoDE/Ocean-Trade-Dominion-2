@@ -1,0 +1,31 @@
+{
+ "_hinweis": "Vorläufige Texttabelle der Weltdaten-Namen (Weltdaten Regel 7, name_key -> Wortlaut), bis die Lokalisierungs-ADR das Format festlegt. Gelesen von HostOberflaeche (EO Story 023); Karte und Oberfläche lösen Namen darüber auf.",
+ "texte": {
+  "hafen.hamburg": "Hamburg",
+  "hafen.rotterdam": "Rotterdam",
+  "hafen.new_york": "New York",
+  "hafen.savannah": "Savannah",
+  "hafen.santos": "Santos",
+  "hafen.buenos_aires": "Buenos Aires",
+  "hafen.dakar": "Dakar",
+  "hafen.durban": "Durban",
+  "hafen.singapur": "Singapur",
+  "hafen.schanghai": "Schanghai",
+  "hafen.perth": "Perth",
+  "hafen.sydney": "Sydney",
+  "region.europa": "Europa",
+  "region.nordamerika": "Nordamerika",
+  "region.suedamerika": "Südamerika",
+  "region.afrika": "Afrika",
+  "region.asien": "Asien",
+  "region.ozeanien": "Ozeanien",
+  "klasse.kuestenfrachter": "Küstenfrachter",
+  "klasse.hochseefrachter": "Hochseefrachter",
+  "ereignis.anlass.ernte": "Ernte",
+  "ereignis.anlass.hafenmesse": "Hafenmesse",
+  "ereignis.anlass.hafenstreik": "Hafenstreik",
+  "ereignis.anlass.handelsabkommen": "Handelsabkommen",
+  "ereignis.anlass.sturmsaison": "Sturmsaison",
+  "ereignis.anlass.zollstreit": "Zollstreit"
+ }
+}

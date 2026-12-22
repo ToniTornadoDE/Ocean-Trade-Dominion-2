@@ -41,10 +41,13 @@ const PFAD_SCHIFFS_PANEL: String = SchiffsPanel.Texte.DATEI
 const PFAD_HAFEN_PANEL: String = "res://assets/data/darstellung/hafen_panel.json"
 ## Werte der Prognose-Zeile ([PrognoseZeile.Werte]).
 const PFAD_PROGNOSE_ZEILE: String = PrognoseZeile.Werte.DATEI
+## Vorläufige Texttabelle der Weltdaten-Namen (`texte`: `name_key` → Wortlaut, Weltdaten Regel 7), bis die
+## Lokalisierungs-ADR das Format festlegt; [method schluessel_als_text] löst darüber auch die Hafennamen der Karte auf.
+const PFAD_WELTNAMEN: String = "res://assets/data/darstellung/welt_namen.json"
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
-		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE]
+		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN]
 
 # Texte der Oberfläche für [method schluessel_als_text]; gesetzt von [method einrichten] (der Host übergibt die statische
 # Methode als Textquelle).
@@ -112,6 +115,11 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	a._info_texte = InfokarteFremdeLinie.Texte.aus_text(String(roh.get(PFAD_SCHIFFS_PANEL, "")))
 	a._hafen_texte = HafenPanel.Texte.aus_text(String(roh.get(PFAD_HAFEN_PANEL, "")))
 	a._zeile_werte = PrognoseZeile.Werte.aus_text(String(roh.get(PFAD_PROGNOSE_ZEILE, "")))
+	var namen: Variant = texte_aus(String(roh.get(PFAD_WELTNAMEN, "")))
+	if namen is Dictionary:
+		for k: String in namen:
+			if not a._texte.has(k):
+				a._texte[k] = namen[k]
 	var werte: Array[Object] = [a._masse, a._weg_werte, a._band_werte, a._meldungen_werte, a._darstellung_werte]
 	var gueltig: Array[bool] = []
 	for w: Object in werte:
@@ -123,11 +131,18 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	gueltig.append(a._schiffs_texte != null and a._info_texte != null)
 	for w: Object in [a._hafen_texte, a._zeile_werte]:
 		gueltig.append(w != null)
+	gueltig.append(namen is Dictionary)
 	for i: int in gueltig.size():
 		if not gueltig[i]:
 			a.fehler_pfad = PFADE[i]
 			break
 	return a
+
+
+## Die Texte der Oberfläche samt Weltdaten-Namen (Schlüssel → Wortlaut), wie [method schluessel_als_text] sie nach
+## [method einrichten] nachschlägt; eine Kopie.
+func texte() -> Dictionary:
+	return _texte.duplicate()
 
 
 ## Hängt die Oberfläche als Kind von [param host] direkt über [param karte] ein (unter Ladebildschirm und
