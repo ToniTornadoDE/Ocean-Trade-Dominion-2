@@ -104,12 +104,17 @@ var _abnehmer: ZeitrafferAbnehmer = null
 var _lauf_uhr: LaufUhr = null
 var _quelle: LogbuchQuelle = null
 var _kern: Kern = null
-var _uhr: UhrPort = null
 var _lauf_beginnt: Callable = Callable()
 # Spielzeit des geladenen Stands (`t0_s` der Übernahme, Regel 18a); als Kasten, damit Callables kein `self` halten.
 var _t0_s: Array[int] = [0]
+# true, solange der Abschnitt `logbuch` geladen ist, `_t0_s` aber noch nicht aus dem fertig geladenen Kern stammt.
+var _t0_offen: Array[bool] = [false]
 # Abgelieferte TEU des Spielers beim geladenen Stand (Fracht AC-63); −1 vor dem ersten Lauf-Beginn.
 var _teu_t0: int = -1
+# Abgelieferte TEU im zuletzt gezeigten Bild des laufenden Laufs; Beginn der Zählung, wenn ein neues Öffnen ihn abbricht.
+var _teu_gezeigt: int = -1
+# true von der Rückkehr nach RUHE aus einem laufenden Lauf (nur ein neues Öffnen tut das) bis zum nächsten Lauf-Beginn.
+var _lauf_abgebrochen: bool = false
 var _snapshot: Snapshot = null
 var _abw_s: int = 0
 var _inhalt_schluessel: Array = []
@@ -205,7 +210,6 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	if fehler_pfad != "" or zeitraffer != null or kern == null or karte == null:
 		return
 	_kern = kern
-	_uhr = uhr
 	_quelle = quelle
 	var k: Kern = kern
 	if _port == null:
@@ -265,7 +269,11 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	zeitraffer.zeichen_ids_setzen(ids)
 	uebernahme = LogbuchUebernahme.new(quelle, LogbuchHaltung.new(quelle, _regeln), port, ids, nummern,
 			func() -> int: return k.spielzeit_s(), func() -> int: return t0[0])
-	quelle.geladen.connect(func() -> void: t0[0] = k.spielzeit_s())
+	# Der Abschnitt kommt vor dem Kern an; [method bild] setzt `t0` nach, sobald der Kern den Stand geladen hat.
+	var t0_offen: Array[bool] = _t0_offen
+	quelle.geladen.connect(func() -> void:
+		t0[0] = k.spielzeit_s()
+		t0_offen[0] = true)
 	if gruendung != null:
 		var u: LogbuchUebernahme = uebernahme
 		gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void:
@@ -292,12 +300,16 @@ func bild() -> void:
 	if zeitraffer == null or _kern == null:
 		return
 	_snapshot = _port.snapshot()
+	if _t0_offen[0] and _port.kern_status().zustand != ZeitrafferZustand.KERN_LADEN:
+		_t0_offen[0] = false
+		_t0_s[0] = _snapshot.spielzeit_s
 	logbuch_uebernehmen(_snapshot)
 	_inhalte_setzen(_snapshot)
 	zeitraffer.bild_schritt(_snapshot)
 	match _zustand.zustand():
 		_Z.LAUF, _Z.WARTEN:
 			streifen.stand_von(_lauf_uhr)
+			_teu_gezeigt = abgeliefert_teu(_snapshot)
 		_Z.AUFHOLEN:
 			streifen.aufholen_von(_abnehmer)
 
@@ -421,12 +433,19 @@ func zustand() -> ZeitrafferZustand:
 
 # Verlassen von RUHE in einen Lauf (LAUF, AUFHOLEN oder EINSETZEN, mit der EO abgestimmt): genau ein Ruf
 # `lauf_beginnt`; Folgewechsel im Lauf lösen nichts aus. Beim Eintritt in LAUF aus RUHE bekommt der Streifen den Lauf.
+# `t0` und Dauer kommen aus der Darstellungsmaschine: Bricht ein neues Öffnen einen Lauf ab, gilt dort das letzte
+# `t_lauf` (AC-28), nicht die Spielzeit des Snapshots. Die TEU zählen dann ab dem zuletzt gezeigten Bild.
 func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand) -> void:
+	if neu == _Z.RUHE and (alt == _Z.LAUF or alt == _Z.WARTEN):
+		_lauf_abgebrochen = true
+		return
 	if alt != _Z.RUHE or not (neu in [_Z.LAUF, _Z.AUFHOLEN, _Z.EINSETZEN]):
 		return
-	var t0: int = _snapshot.spielzeit_s if _snapshot != null else _kern.spielzeit_s()
-	_abw_s = maxi(0, _uhr.jetzt_s() - t0) if _uhr != null else 0
-	_teu_t0 = abgeliefert_teu(_snapshot)
+	var t0: int = _zustand.geladen_s
+	_abw_s = maxi(0, _zustand.abw_s)
+	_teu_t0 = _teu_gezeigt if _lauf_abgebrochen else abgeliefert_teu(_snapshot)
+	_teu_gezeigt = _teu_t0
+	_lauf_abgebrochen = false
 	if neu == _Z.LAUF:
 		# Der Lauf beginnt leer; die Zeichen (Ankünfte, Ereignisse, Stichtage) hängt Zeitraffer.bild_schritt je Bild
 		# aus dem Ereignisstrom an (Zeitraffer.zeichen_ids_setzen in anhaengen). Nur die Klammern der beim Laden schon

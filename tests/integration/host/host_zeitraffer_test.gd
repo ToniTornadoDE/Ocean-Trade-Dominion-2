@@ -212,7 +212,7 @@ func test_host_zeitraffer_klammer_fuer_beim_laden_aktives_ereignis() -> void:
 	snapshot.sicht_ablegen(Ereignisse.SCHLUESSEL, sicht)
 	a._snapshot = snapshot
 	a.lauf_beginnt_ziel_setzen(func() -> void: pass)
-	a.zustand().zustand_geaendert.emit(_Z.RUHE, _Z.LAUF)
+	a.zustand()._oeffnen_auswerten(t0, &"aufholen")
 	a.streifen.stand_setzen(t0 + 1000, false, false)
 	assert_int(LogstreifenZeichen.mit_rolle(a.streifen.zeichen(), &"klammer").size()).is_equal(1)
 	host.queue_free()
@@ -316,3 +316,95 @@ func _zustand_nach_zeiger(ort: Vector2, maus: bool) -> int:
 	host.queue_free()
 	await get_tree().process_frame
 	return danach
+
+
+# AC-28: Bricht ein neues „Öffnen“ den Lauf ab, beginnen Streifen und Dauer beim letzten `t_lauf` und nicht bei der
+# Spielzeit des Snapshots, die der Kern schon darüber hinaus gerechnet hat.
+func test_host_abbruch_durch_neues_oeffnen_beginnt_beim_letzten_t_lauf() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	var gezeigt: int = 1_699_900_000
+	a.lauf_beginnt_ziel_setzen(func() -> void: pass)
+	a._snapshot = _snapshot_bei(gezeigt)
+	a.zustand()._oeffnen_auswerten(gezeigt, &"aufholen")
+	a.zustand()._wechseln(_Z.RUHE)
+	a.zustand()._t0_abbruch = gezeigt
+	a._snapshot = _snapshot_bei(gezeigt + 5000)
+	a.zustand()._oeffnen_auswerten(gezeigt + 5000, &"aufholen")
+	assert_int(a.zustand().zustand()).is_equal(_Z.LAUF)
+	assert_int(a.streifen._zeichen.t0).is_equal(gezeigt)
+	assert_int(a._abw_s).is_equal(1_700_000_000 - gezeigt)
+	host.queue_free()
+
+
+# AC-28 mit Fracht AC-63: Nach dem Abbruch zählen die TEU ab dem zuletzt gezeigten Stand, passend zur Dauer.
+func test_host_abbruch_zaehlt_teu_ab_dem_zuletzt_gezeigten_stand() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	a.lauf_beginnt_ziel_setzen(func() -> void: pass)
+	a._snapshot = _snapshot_bei(1_699_900_000)
+	a.zustand()._oeffnen_auswerten(1_699_900_000, &"aufholen")
+	a._teu_gezeigt = 120
+	a.zustand()._wechseln(_Z.RUHE)
+	a.zustand()._t0_abbruch = 1_699_900_000
+	a.zustand()._oeffnen_auswerten(1_699_905_000, &"aufholen")
+	assert_int(a._teu_t0).is_equal(120)
+	# Ein Öffnen ohne Abbruch zählt wieder ab dem Snapshot (hier ohne Fracht-Sicht: −1).
+	a.zustand()._wechseln(_Z.EINSETZEN)
+	a.zustand()._wechseln(_Z.RUHE)
+	a.zustand()._oeffnen_auswerten(1_699_905_000, &"aufholen")
+	assert_int(a._teu_t0).is_equal(-1)
+	host.queue_free()
+
+
+# Regel 18a: Fehlen die Zeiten im Abschnitt `logbuch`, gilt die Spielzeit des geladenen Stands. Der Abschnitt kommt vor
+# dem Kern an; das erste Bild nach dem Laden setzt den Wert nach.
+func test_host_t0_folgt_dem_geladenen_kern_stand() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	var port: PortDouble = PortDouble.new()
+	port.stand = _snapshot_bei(1_699_900_000)
+	a._port = port
+	a._quelle.geladen.emit()
+	var vor_dem_kern: int = a._t0_s[0]
+	port.status.zustand = &"laden"
+	a.bild()
+	assert_int(a._t0_s[0]).is_equal(vor_dem_kern)
+	port.status.zustand = &"aufholen"
+	a.bild()
+	assert_int(a._t0_s[0]).is_equal(1_699_900_000)
+	# Danach bleibt der Wert stehen: Er ist der geladene Stand, nicht die laufende Zeit.
+	port.stand = _snapshot_bei(1_699_903_600)
+	a.bild()
+	assert_int(a._t0_s[0]).is_equal(1_699_900_000)
+	host.queue_free()
+
+
+# Lesesicht mit einstellbarem Kern-Status und Snapshot.
+class PortDouble extends LesesichtPort:
+	var status: KernStatus = KernStatus.new()
+	var stand: Snapshot = null
+
+	func kern_status() -> KernStatus:
+		return status
+
+	func snapshot() -> Snapshot:
+		return stand
+
+	func log_lesen(_ab_index: int, _max_n: int) -> Array[LogEintrag]:
+		return []
+
+	func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+		return PackedInt64Array()
+
+	func zusammenfassungen_ende() -> int:
+		return 0
+
+	func zusammenfassungen_verworfen() -> int:
+		return 0
+
+
+func _snapshot_bei(spielzeit_s: int) -> Snapshot:
+	var s: Snapshot = Snapshot.new()
+	s.spielzeit_s = spielzeit_s
+	return s
