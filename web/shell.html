@@ -426,6 +426,10 @@ body {
 	document.addEventListener('gesturestart', sperren, { passive: false });
 	document.addEventListener('gesturechange', sperren, { passive: false });
 	document.addEventListener('dblclick', sperren, { passive: false });
+	// Godot liest `pointermove` als Maus, ohne `pointerType` zu prüfen, und bekäme jeden Fingerzug ein zweites Mal.
+	window.addEventListener('pointermove', function (e) {
+		if (e.pointerType === 'touch') { e.stopImmediatePropagation(); }
+	}, true);
 	document.addEventListener('touchmove', function (e) {
 		if (e.touches && e.touches.length > 1) { e.preventDefault(); }
 	}, { passive: false });

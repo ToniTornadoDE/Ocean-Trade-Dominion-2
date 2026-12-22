@@ -119,6 +119,14 @@ func test_plattform_skript_sperrt_die_browsergesten_aus_adr_0009_3() -> void:
 			+ "\t\tif (e.touches && e.touches.length > 1) { e.preventDefault(); }\n\t}, { passive: false });")).is_true()
 
 
+# ADR-0009 §3: Die Engine hört auf `pointermove` ohne Blick auf `pointerType` und bekäme jeden Fingerzug zweimal, einmal als
+# Touch und einmal als Maus; Listen rollten doppelt so weit wie der Finger. Das Verhalten prüft der Tipplauf (Teil `rollen`).
+func test_plattform_skript_haelt_pointermove_vom_finger_von_der_engine_fern() -> void:
+	var skript: String = _plattform_skript()
+	assert_bool(skript.contains("window.addEventListener('pointermove', function (e) {\n"
+			+ "\t\tif (e.pointerType === 'touch') { e.stopImmediatePropagation(); }\n\t}, true);")).is_true()
+
+
 func test_plattform_skript_traegt_die_texteingabe_aus_adr_0009_9() -> void:
 	var skript: String = _plattform_skript()
 	for noetig: String in ["autocapitalize', 'words'", "autocorrect', 'off'", "spellcheck', 'false'", "font-size:16px",
