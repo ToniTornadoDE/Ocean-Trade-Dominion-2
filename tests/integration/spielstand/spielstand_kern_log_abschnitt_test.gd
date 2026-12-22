@@ -299,8 +299,8 @@ func test_ac1_unlesbarer_logeintrag_lehnt_der_kern_ab() -> void:
 	assert_str(_laden_aus(c, stand).kern.lade_grund()).is_equal(&"log_ende_unstimmig")
 
 
-# AC-2: log_ende stammt aus dem geladenen Stand, nicht aus dem laufenden Log
-func test_ac2_live_kommandos_zaehlen_nicht_fuer_regel_9() -> void:
+# AC-2 (berichtigt durch Story 051): Der in Live gesicherte Platz enthält die Live-Kommandos, log_ende zählt sie mit
+func test_ac2_live_kommandos_im_platz_zaehlen_fuer_regel_9() -> void:
 	var c: Lauf = _gesicherter_lauf(0)
 	var d: Lauf = _laden_aus(c, _stand_aus_platz(c))
 	d.kern.log_voll = true
@@ -311,8 +311,8 @@ func test_ac2_live_kommandos_zaehlen_nicht_fuer_regel_9() -> void:
 
 	var stand: LadeStand = _stand_aus_platz(d)
 
-	assert_int(stand.log_ende).is_equal(2)
-	assert_int(stand.log.size()).is_equal(2)
+	assert_int(stand.log_ende).is_equal(4)
+	assert_int(stand.log.size()).is_equal(4)
 
 
 # AC-3 / K1: der gespeicherte Wertbaum trägt die Kommandoart als Text

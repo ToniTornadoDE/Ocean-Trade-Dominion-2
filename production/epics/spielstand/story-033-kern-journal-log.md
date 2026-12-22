@@ -88,3 +88,4 @@
 
 - Stand 2026-12-14: In Progress, weil AC-B2 und AC-B3 offen sind und K1 für das Log noch fehlt.
 - `lade_stand_bauen` füllt `log`, `log_ende` und `eintraege` weiterhin nicht; der Test setzt sie selbst (Log aus den gesendeten Kommandos, Einträge über `JournalLeser`). Die Verdrahtung im echten Ladeweg (Journal lesen, Log-Abschnitt) braucht den echten SpeicherPort (Story 036).
+- Nachtrag 2026-12-22: Der echte Ladeweg füllt `log` und `log_ende` seit Story 046 und `eintraege` seit Story 051.

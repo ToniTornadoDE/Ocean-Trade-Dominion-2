@@ -257,7 +257,8 @@ func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 ## Nur Fachabschnitte gehen hinein, mit der Build-Version aus [member LadePipeline.Ergebnis.versionen];
 ## `verwaltung` und die Eigenabschnitte bleiben beim Spielstand. Der Kopf trägt Spielzeit,
 ## Regeldaten-Version und `journal_basis`. Der Abschnitt `log` füllt `log`, `log_beginn` und `log_ende`
-## ([LogAbschnittLeser], Story 046); Journal-Einträge liest [JournalLeser]. Ohne Platz oder ohne Migration:
+## ([LogAbschnittLeser], Story 046); die Einträge des Journals (Schritt 6)
+## wählt [method JournalLeser.auswaehlen]. Ohne Platz oder ohne Migration:
 ## leerer Stand.
 func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis,
 		fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []) -> LadeStand:
@@ -272,6 +273,8 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis,
 		return stand
 	LogAbschnittLeser.uebernehmen(ergebnis.migration.abschnitte.get(Kern.LOG_SCHLUESSEL), stand)
 	_kern_uebernehmen(ergebnis, stand)
+	# Erst jetzt steht `log_ende` fest (Abschnitt `kern` vor Abschnitt `log`).
+	stand.eintraege = JournalLeser.auswaehlen(ergebnis.journal, stand.log_ende, stand.kopf.journal_basis)
 	var fenster: Variant = ergebnis.migration.abschnitte.get(Kern.FENSTER_SCHLUESSEL)
 	if fenster is Dictionary:
 		var kern_zustand: Variant = (fenster as Dictionary).get("kern")

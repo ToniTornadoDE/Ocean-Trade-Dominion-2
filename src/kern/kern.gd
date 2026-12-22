@@ -1613,10 +1613,12 @@ func _kodieren_verwerfen() -> void:
 # Sicherungs-Haken am Ereignisrand: schreibt einen Platz über den Ablauf [Laden], damit das Journal
 # erst nach zwei bestätigten Plätzen gekürzt wird. Einträge mit Zeitstempel bis [param zeit_s] gelten
 # als eingearbeitet; die übrigen bleiben offen (ihre Generation bestimmt [code]journal_basis[/code]).
-# VORLÄUFIG: Ein Kommando mit Zeitstempel gleich [param zeit_s], das noch nicht lief, gilt als gelaufen.
+# Ein Eintrag, der noch in der Warteschlange wartet, gilt als offen, auch mit Zeitstempel [param zeit_s].
 func _nachhol_sichern(zeit_s: int) -> void:
-	# log_ende stammt nur aus dem geladenen Stand und seinem Journal, nie aus dem laufenden Log: In Live
-	# angenommene Kommandos zählen nicht für Regel 9 (Story spielstand/046, AC-2).
+	# Ohne offenen Journal-Eintrag ist log_ende der nächste freie Log-Index (GDD Spielstand, Formel `log_beginn`): Der
+	# Platz enthält jedes angenommene Kommando, auch die aus Live (Regel 9, AC-18; Story spielstand/051). Sonst wirkte
+	# ein Live-Kommando beim Laden ein zweites Mal aus dem Journal.
+	_laufende_sekunde_abschliessen()
 	var log_ende: int = 0
 	var offene: Array[int] = []
 	if _stand != null:
@@ -1625,10 +1627,13 @@ func _nachhol_sichern(zeit_s: int) -> void:
 				_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis)
 		for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
 			var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
-			if kommando.zeitstempel <= zeit_s:
+			if not _wiedergabe_offen and kommando.zeitstempel <= zeit_s \
+					and (_regeln_gewechselt or _lauf.wartendes_kommando(eintrag.log_index) == null):
 				log_ende = eintrag.log_index + 1
 			else:
 				offene.append(eintrag.generation)
+	if offene.is_empty() and _log != null:
+		log_ende = _log.naechster_index()
 	var version: int = _regeln.version() if _regeln != null else 0
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
 	_platz_wartet = true
@@ -1641,6 +1646,17 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	_fenster_abschnitt_anhaengen(abschnitte)
 	# Nur bei sichtbarem Tab in Scheiben: Ein versteckter Tab bekommt keine Bilder mehr, dort bleibt der Weg in einem Zug.
 	_laden_holen().platz_sichern(abschnitte, kopf, log_ende, _c_max_us if _tab_sichtbar else 0)
+
+
+# Live: Ein bestätigtes Kommando wirkt erst mit dem nächsten Bild. Vor einem Platz läuft die laufende Sekunde deshalb zu
+# Ende, sonst enthielte der Platz den Log-Eintrag, aber nicht seine Wirkung.
+func _laufende_sekunde_abschliessen() -> void:
+	if _lauf == null or _nachholen == null or _nachholen.laeuft() or _frist_sperrt() or _wiedergabe_offen:
+		return
+	if _zwischenstand != null:
+		_zwischenstand.rechnen_bis(_spielzeit.sekunden())
+	else:
+		_lauf.bis(_spielzeit.sekunden())
 
 
 # Der Abschnitt `fenster` des Platzes, Version 2 (Story 067): `kern` ist der Fensterzustand des Kerns (leer ohne
@@ -1754,9 +1770,27 @@ func _phasen_pruefen(stand: LadeStand) -> StringName:
 # Die Warteschlange des Standes; bei geänderten Regeldaten mit den neuen Phasen aufgebaut. Null heißt: Unter den
 # neuen Phasen ist ein Ereignis nicht planbar (Story 055 AC-B4); der Aufrufer bricht das Laden dann ab.
 func _schlange_fuer_laden(stand: LadeStand, gewechselt: bool) -> EreignisWarteschlange:
-	if not gewechselt or stand.schlange == null:
-		return stand.schlange
-	return RegelWechsel.schlange_neu(stand.schlange, _regeln.ereignisphasen())
+	if stand.schlange == null:
+		return null
+	var schlange: EreignisWarteschlange = _ohne_kommandos(stand.schlange)
+	return RegelWechsel.schlange_neu(schlange, _regeln.ereignisphasen()) if gewechselt else schlange
+
+
+# Wartende Kommandos stehen im Platz nur als Termin ohne Inhalt; die Wiedergabe des Journals reiht sie neu ein. Bliebe der
+# alte Termin, liefe er zusätzlich ins Leere und erhöhte den Fehlerzähler (Story spielstand/051).
+func _ohne_kommandos(schlange: EreignisWarteschlange) -> EreignisWarteschlange:
+	var phasen: PackedInt64Array = schlange.phasen()
+	if not phasen.has(EreignisSchluessel.PHASE_KOMMANDO):
+		return schlange
+	var ohne: EreignisWarteschlange = EreignisWarteschlange.new()
+	var eintraege: Array[Ereignis] = schlange.eintraege_kopieren()
+	for i: int in eintraege.size():
+		if phasen[i] != EreignisSchluessel.PHASE_KOMMANDO:
+			ohne.planen(eintraege[i], phasen[i], _fehler_port.zaehler())
+	var laufend: EreignisSchluessel = schlange.laufender_schluessel()
+	if laufend != null:
+		ohne.laufenden_setzen(laufend.hoch, laufend.tief)
+	return ohne
 
 
 # Startfehler "Schlange nicht planbar": Er steht in [method startfehler] und zählt als Meldung am FehlerPort

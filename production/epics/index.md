@@ -9,7 +9,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 |------|-------|--------|-----|---------|--------|
 | [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 73 stories (73 Complete) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (30 Complete) | Ready |
-| [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 50 stories (49 Complete, 1 Ready) | Ready |
+| [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 51 stories (49 Complete, 1 Ready, 1 In Progress) | Ready |
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 28 stories (28 Complete) | Ready |
 | [Liniennetz und Takt](liniennetz/EPIC.md) | Core | liniennetz | design/gdd/liniennetz-und-takt.md | 30 stories (30 Complete) | Ready |
 | [Fracht und Nachfrage](fracht/EPIC.md) | Core | fracht | design/gdd/fracht-und-nachfrage.md | 32 stories (32 Complete) | Ready |

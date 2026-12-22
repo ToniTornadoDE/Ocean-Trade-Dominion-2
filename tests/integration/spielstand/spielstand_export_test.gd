@@ -94,6 +94,23 @@ func test_export_nimmt_nur_die_hoechste_generation_je_log_index() -> void:
 	assert_bool(teile[1] == neu).is_true()
 
 
+# Story 051: 102 begann nach einem Schnitt in Generation 5 neu; 103 aus Generation 4 ist der alte Rest dahinter.
+func test_export_laesst_den_rest_hinter_einer_abgeschnittenen_stelle_weg() -> void:
+	# Arrange
+	_export.platz_merken(&"B", _platz(6, BASIS_B), LOG_ENDE_B)
+	var e102: PackedByteArray = _eintrag(102, 5)
+	_export.eintrag_merken(101, 4, _eintrag(101, 4))
+	_export.eintrag_merken(102, 5, e102)
+	_export.eintrag_merken(103, 4, _eintrag(103, 4))
+
+	# Act
+	var teile: Array[PackedByteArray] = _zerlegen(_export.exportieren())
+
+	# Assert
+	assert_int(teile.size()).is_equal(3)
+	assert_bool(teile[2] == e102).is_true()
+
+
 func test_export_laesst_eintraege_unter_log_ende_und_basis_weg() -> void:
 	# Arrange
 	_export.platz_merken(&"B", _platz(6, BASIS_B), LOG_ENDE_B)

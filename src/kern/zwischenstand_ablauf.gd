@@ -195,14 +195,18 @@ func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, jou
 		# Ein zur Laufzeit verworfenes Kommando meldet wie im Hauptverlauf weder Besuch noch Fenster (AC-B9).
 		var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
 				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF and not kommando.verworfen
-		if kommando.nutzdaten.has(NUTZ_MARKE):
+		var marke: bool = kommando.nutzdaten.has(NUTZ_MARKE)
+		# Eine Lücke im Log-Index gehört Kommandos der KI: Sie stehen nicht im Journal und entstehen beim Rechnen bis zum
+		# Eintrag neu (Story spielstand/051). Bleibt die Lücke danach, endet die Wiedergabe unten wie bisher.
+		if marke or eintrag.log_index > _verlauf.log.naechster_index():
 			# Wie live in [method rechnen_bis]: Liegt die Grenze eines offenen Fensters (auch eines aus dem Platz)
-			# vor der Marke, endet es dort (Form a, Log-Index -1) und nicht erst an der Marke.
+			# vor dem Eintrag, endet es dort (Form a, Log-Index -1) und nicht erst am Eintrag.
 			var grenze: int = fenster_grenze_s()
 			if grenze >= 0 and grenze <= kommando.zeitstempel:
 				_verlauf.lauf.bis(grenze)
 				fenster_beenden(grenze)
 			_verlauf.lauf.bis(kommando.zeitstempel)
+		if marke:
 			_zwischenstand_anlegen(kommando.zeitstempel, eintrag.log_index, int(kommando.nutzdaten[NUTZ_MARKE]))
 		if eingriff:
 			_besuch.eingriff_merken(kommando.zeitstempel)

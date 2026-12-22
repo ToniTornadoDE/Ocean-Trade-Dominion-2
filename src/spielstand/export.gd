@@ -211,8 +211,13 @@ func _gueltige_eintraege(log_ende: int, journal_basis: int) -> Array[Eintrag]:
 	var indizes: Array = je_index.keys()
 	indizes.sort()
 	var aus: Array[Eintrag] = []
+	var generation: int = journal_basis
 	for index: int in indizes:
 		var eintrag: Eintrag = je_index[index]
+		# Rest hinter einer abgeschnittenen Stelle, wie [method JournalLeser.auswaehlen].
+		if eintrag.generation < generation:
+			continue
+		generation = eintrag.generation
 		var gelesen: Journal.Eintrag = Journal.eintrag_lesen(eintrag.bytes)
 		if not gelesen.ok or gelesen.log_index != eintrag.log_index \
 				or gelesen.generation != eintrag.generation:

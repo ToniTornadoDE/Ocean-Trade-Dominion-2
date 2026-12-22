@@ -22,6 +22,7 @@
 
 - [x] **AC-1** (aus spielstand/033 AC-B2) Ein Platz mit gekürztem Log (`log_beginn` > 0) lädt: `Kern._stand_pruefen` verlangt `stand.log.size() == log_ende` und lehnt sonst mit `log_ende_unstimmig` ab. Außerdem schreibt nichts den Abschnitt `log` in den Platz; K1 für das Log ist erst damit prüfbar.
 - [x] **AC-2** (aus spielstand/033 AC-B3) `Kern._nachhol_sichern` nimmt `log_ende` nur aus dem geladenen Stand, nicht aus dem laufenden Log: In Live angenommene Kommandos zählen nicht für Regel 9.
+  *Berichtigt durch Story 051 (2026-12-22): Der Satz widerspricht GDD Regel 9 und AC-18. Ein Platz enthält auch die Kommandos aus Live, `log_ende` zählt sie mit.*
 - [x] **AC-3** (aus spielstand/033, K1 für das Log) Ein Platz-Abschnitt `log` mit Kommandos trägt die Kommandoart als Namen: Ein Test liest den gespeicherten Wertbaum und prüft Text; eine Nummer gilt nicht.
 - [x] **AC-4** (Koordinator 2026-12-14 nach Empfehlung, aus spielstand/034) GIVEN ein Ersetzen wartet auf einen offenen Journal-Eintrag, WHEN die Journal-Frist des Kerns abläuft (`JournalFrist.haengt_gemeldet`), THEN ruft der Kern `SpielstandErsetzen.frist_abgelaufen()` und das Ersetzen beginnt; belegt über den echten Kern statt über einen direkten Aufruf.
 - [x] **AC-5** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/032) GIVEN ein Platzauftrag scheitert, WHEN danach eine Journal- oder zuletzt_aktiv-Antwort mit ok eintrifft, THEN bleibt `t_platz_ok` unverändert und „nicht gesichert“ bleibt bestehen (Regressionstest zu `Laden.platz_beantwortet`).
@@ -49,7 +50,7 @@
 | AC | Test |
 |---|---|
 | AC-1 | `test_ac1_log_abschnitt_rundlauf_voll`, `test_ac1_gekuerztes_log_laedt_und_falsche_laenge_wird_abgelehnt`, `test_ac1_unlesbarer_logeintrag_lehnt_der_kern_ab` |
-| AC-2 | `test_ac2_live_kommandos_zaehlen_nicht_fuer_regel_9` |
+| AC-2 | `test_ac2_live_kommandos_im_platz_zaehlen_fuer_regel_9` (berichtigt, Story 051) |
 | AC-3 | `test_ac3_gespeicherter_wertbaum_traegt_die_kommandoart_als_text` |
 | AC-4 | `test_ac4_frist_ablauf_ueber_den_kern_startet_das_ersetzen` (echter Kern, Frist; belegt den Beginn über die Sperre des Journals) |
 | AC-5 | `test_ac5_fremde_antwort_ok_nach_gescheitertem_platz_meldet_keinen_platz_ok` (Laden), `test_ac5_kern_t_platz_ok_bleibt_nach_gescheitertem_platz` |

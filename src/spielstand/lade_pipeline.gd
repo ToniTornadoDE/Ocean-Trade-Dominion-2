@@ -63,7 +63,7 @@ const URSACHE_KEINE_DATENBANK: StringName = &"keine_datenbank"
 ## Ursache von L10 fürs Protokoll: das Beanspruchen scheiterte auch im zweiten Versuch.
 const URSACHE_BEANSPRUCHEN_GESCHEITERT: StringName = &"beanspruchen_gescheitert"
 
-enum _Schritt { RUHT, BEANSPRUCHEN, WIEDEROEFFNEN, PLAETZE_LESEN, KLEIN_LESEN, ENDE }
+enum _Schritt { RUHT, BEANSPRUCHEN, WIEDEROEFFNEN, PLAETZE_LESEN, KLEIN_LESEN, JOURNAL_LESEN, ENDE }
 
 
 ## Ein gelesener und geprüfter Platz.
@@ -124,6 +124,9 @@ class Ergebnis:
 	## Zwischenstand-Datensätze aus `plaetze` (ADR-0015): t_z auf den Block ([PackedByteArray]). Gelesen in derselben
 	## Lesetransaktion wie die Plätze; ein Datensatz mit falscher Datenprüfsumme fehlt.
 	var zwischenstaende: Dictionary = {}
+	## Alle Einträge des Stores `journal` in Schlüsselreihenfolge (Schritt 6), noch ohne Auswahl; nur bei GEWAEHLT. Die
+	## Auswahl nach Log-Ende und `journal_basis` trifft [method JournalLeser.auswaehlen] beim Bauen des [LadeStand].
+	var journal: Array[JournalWiedergabe.Eintrag] = []
 	## Versuchsmarke aus `klein` als `[t_z, eingriff_id, versuche]`; leer ohne gültige Marke.
 	var kontroll_versuch: Array[int] = []
 
@@ -152,6 +155,7 @@ var _offene_id: int = -1
 var _schritt: _Schritt = _Schritt.RUHT
 var _ergebnis: Ergebnis = Ergebnis.new()
 var _plaetze_antwort: AdapterFormat.LesenAntwort = null
+var _gewaehlt: GelesenerPlatz = null
 var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
 var _quellen: Dictionary = {}
 var _schritt5: bool = false
@@ -304,6 +308,15 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 				_ergebnis.kontroll_versuch = ZwischenstandSchreiber.marke_lesen(
 						klein.texte[ZwischenstandSchreiber.SCHLUESSEL_MARKE])
 			_platz_auswerten()
+		_Schritt.JOURNAL_LESEN:
+			# Ein unlesbares Journal ist kein leeres: Sonst fehlten bestätigte Kommandos ohne Meldung.
+			var journal: AdapterFormat.LesenAntwort = AdapterFormat.antwort_lesen(daten)
+			if journal == null:
+				_ende(Status.LESEN_GESCHEITERT)
+				return
+			_ergebnis.journal = JournalLeser.aus_antwort(journal)
+			_ergebnis.platz = _gewaehlt
+			_ende(Status.GEWAEHLT)
 
 
 func _beanspruchen_senden() -> void:
@@ -355,8 +368,11 @@ func _platz_auswerten() -> void:
 						if migration.status == AbschnittMigration.Status.BITTE_AKTUALISIEREN
 						else Status.MIGRATION_GESCHEITERT)
 				return
-		_ergebnis.platz = gewaehlt
-		_ende(Status.GEWAEHLT)
+		# Schritt 6: das Journal erst nach gelungener Migration; der Platz gilt mit der Antwort.
+		_gewaehlt = gewaehlt
+		_schritt = _Schritt.JOURNAL_LESEN
+		_auftrag_vergeben()
+		_adapter.lesen_alle(_offene_id, AdapterFormat.STORE_JOURNAL)
 	elif a_da or b_da:
 		_ende(Status.BESCHAEDIGT)
 	else:

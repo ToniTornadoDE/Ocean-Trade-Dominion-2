@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/spielstand.md
 > **Architecture Module**: `src/spielstand/` (Spielstand)
 > **Status**: Ready
-> **Stories**: 49 Stories (49 Complete), siehe Tabelle „Stories“ unten (Stand 2026-12-20; 049 nach ADR-0015 angelegt)
+> **Stories**: 51 Stories (49 Complete, 1 Ready, 1 In Progress), siehe Tabelle „Stories“ unten (Stand 2026-12-22)
 
 ## Overview
 
@@ -96,6 +96,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 048 | Kern wählt das Kodieren in Scheiben | Integration | Complete | ADR-0002 |
 | 049 | `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke | Integration | Complete | ADR-0015, ADR-0002 |
 | 050 | Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen | Integration | Ready | ADR-0002 §19 |
+| 051 | Journal beim Laden lesen und bestätigte Kommandos wiedergeben | Integration | In Progress | ADR-0002 §9 |
 
 ## Offene Punkte vor Stories
 

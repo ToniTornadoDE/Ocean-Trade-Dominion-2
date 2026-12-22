@@ -102,7 +102,8 @@ func _eingriff(zeit_s: int = 0) -> Kommando:
 	k.besitzer = KommandoDienst.BESITZER_SPIELER
 	k.zeitstempel = zeit_s
 	k.eingriff_id = 1
-	k.nutzdaten[KommandoDienst.NUTZ_EINGRIFF] = true
+	# Ganzzahl wie im Produkt: Der Wertbaum des Platzes kennt keinen Wahrheitswert.
+	k.nutzdaten[KommandoDienst.NUTZ_EINGRIFF] = 1
 	return k
 
 
