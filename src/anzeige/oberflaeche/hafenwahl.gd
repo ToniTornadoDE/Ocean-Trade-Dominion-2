@@ -9,7 +9,7 @@
 ## Textquelle. Die Hafenwahl sendet nie ein Kommando.
 ##
 ## Der Karten-Ruf ist injiziert: `func(form: StringName, folge: PackedInt64Array, hohl: PackedInt64Array) -> void`.
-## [method karten_ruf_zu] baut ihn für die heutige [Karte], deren `hafenwahl(haefen)` nur die Folge kennt.
+## [method karten_ruf_zu] baut ihn für die [Karte].
 class_name Hafenwahl
 extends RefCounted
 
@@ -58,13 +58,17 @@ func _init(karten_ruf: Callable, texte: Callable, brennpunkt_hafen: Callable) ->
 	_brennpunkt_hafen = brennpunkt_hafen
 
 
-## Standard-Ruf für [param karte]: reicht die Folge (Form „ein Hafen“: den gewählten Hafen, „nur zeigen“: die Häfen der
-## Region) an [method Karte.hafenwahl]. Form und Hohl-Liste gehen verloren, bis die Karte sie annimmt (karte/story-012).
+## Standard-Ruf für [param karte]: reicht Folge (Form „nur zeigen“: die Häfen der Region), Form und Hohl-Liste an
+## [method Karte.hafenwahl]. Das Ende geht als leere Folge mit Form [constant FORM_KEINE]; die Karte unterscheidet es so
+## von „Wählen ohne Startfolge und ohne hohle Häfen“.
 static func karten_ruf_zu(karte: Karte) -> Callable:
 	return func(form: StringName, folge: PackedInt64Array, hohl: PackedInt64Array) -> void:
 		if karte == null:
 			return
-		karte.hafenwahl(hohl if form == FORM_NUR_ZEIGEN else folge)
+		if form == FORM_KEINE:
+			karte.hafenwahl(PackedInt64Array(), FORM_KEINE)
+		else:
+			karte.hafenwahl(hohl if form == FORM_NUR_ZEIGEN else folge, form, hohl)
 
 
 ## Beginnt die Form „Wählen“ mit den wählbaren Häfen [param waehlbar], den nicht erschlossenen [param nicht_erschlossen]

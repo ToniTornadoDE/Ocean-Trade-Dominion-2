@@ -229,6 +229,8 @@ func test_ac23_naechste_region_kaufen_beendet_den_ruf() -> void:
 	assert_int(_kern.gesendet.size()).is_equal(1)
 	assert_bool(_blatt.hafenwahl().aktiv()).is_false()
 	assert_array(Array(_karte.hafenwahl_folgen()[-1])).is_empty()
+	# Karte: das Ende trägt die leere Form, sonst gleicht es „Wählen ohne Startfolge und ohne hohle Häfen“.
+	assert_str(String(_karte.hafenwahl_formen[-1][0])).is_equal(String(Hafenwahl.FORM_KEINE))
 
 
 # AC-33

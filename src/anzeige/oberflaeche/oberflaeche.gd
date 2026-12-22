@@ -417,14 +417,7 @@ func investieren_quellen_setzen(quellen: InvestierenBlatt.Quellen, texte: Callab
 	if quellen == null:
 		_investieren = null
 		return
-	var karte: Karte = _karte
-	var ruf: Callable = func(form: StringName, folge: PackedInt64Array, hohl: PackedInt64Array) -> void:
-		if karte == null:
-			return
-		if form == Hafenwahl.FORM_KEINE:
-			karte.hafenwahl(PackedInt64Array())
-		else:
-			karte.hafenwahl(hohl if form == Hafenwahl.FORM_NUR_ZEIGEN else folge, form, hohl)
+	var ruf: Callable = Hafenwahl.karten_ruf_zu(_karte)
 	var w: InvestierenBlatt.Wurzel = InvestierenBlatt.Wurzel.aus_oberflaeche(self)
 	w.ersetzen = ebene_ersetzen
 	_investieren = InvestierenBlatt.new(w, quellen, Hafenwahl.new(ruf, texte, brennpunkt_hafen),
@@ -723,7 +716,8 @@ func _auf_treffer(art: StringName, kennungen: PackedInt64Array, _bildpunkt: Vect
 			_oeffnen(Sheet.new(ERGEBNISKARTEN, kennungen))
 		TREFFER_BRENNPUNKT:
 			_oeffnen(Sheet.new(BRENNPUNKT, kennungen), BRENNPUNKT)
-			_karte.fokus([kennung])
+			# Karte: das Paar [kennung, ort] ist eindeutig; eine bloße Kennung löst die Karte nur per Heuristik auf.
+			_karte.fokus([[kennung, int(kennungen[1])]] if kennungen.size() > 1 else [kennung])
 		TREFFER_HAFEN:
 			_oeffnen(Sheet.new(HAFEN, kennungen), HAFEN)
 			_karte.hafenauswahl(kennung)
@@ -767,7 +761,7 @@ func _unterablauf_beenden(sheet: Sheet) -> void:
 			# Die Hafenwahl endet selbst und ruft die Karte mit leerer Folge.
 			_investieren.abbrechen()
 		else:
-			_karte.hafenwahl(PackedInt64Array())
+			_karte.hafenwahl(PackedInt64Array(), Hafenwahl.FORM_KEINE)
 	elif sheet.unterablauf == Sheet.UNTERABLAUF_BESTAETIGUNG and sheet.streifen != null:
 		sheet.streifen.abbrechen()
 	sheet.unterablauf = Sheet.UNTERABLAUF_KEINER

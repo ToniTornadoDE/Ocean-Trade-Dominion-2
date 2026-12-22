@@ -130,6 +130,16 @@ func test_treffer_folge_oeffnet_nach_regel_17_und_leer_schliesst_den_stapel() ->
 	assert_bool(_o.leiste().visible).is_true()
 
 
+# Karte meldet Brennpunkt-Treffer als [kennung, ort]; der Fokus bekommt das Paar, damit die Karte nicht raten muss.
+func test_brennpunkt_treffer_mit_ort_fokussiert_das_paar() -> void:
+	_karte.melden_mehrere(Oberflaeche.TREFFER_BRENNPUNKT,
+			PackedInt64Array([BRENNPUNKT_ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]))
+
+	var fokus: Array = _karte.rufe.filter(func(r: Array) -> bool: return r[0] == EoFakeKarte.RUF_FOKUS)
+	assert_array(fokus.back()).is_equal(
+			[EoFakeKarte.RUF_FOKUS, [[BRENNPUNKT_ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]]])
+
+
 # AC-21: kein Treffer, auch nicht die Kerbe, öffnet das Schiffs-Panel.
 func test_kein_treffer_oeffnet_das_schiffs_panel() -> void:
 	var geoeffnet: Array[StringName] = []
