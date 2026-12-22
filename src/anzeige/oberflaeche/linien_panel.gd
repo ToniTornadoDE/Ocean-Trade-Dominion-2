@@ -349,8 +349,8 @@ func aufloesen_streifen() -> Bestaetigungsstreifen:
 	var k: Kommando = Kommando.new()
 	k.besitzer = _besitzer
 	k.art = Liniennetz.ART_LINIE_AUFLOESEN
-	# 1 statt `true`: Das Journal kodiert kein `bool` und lehnte das Kommando sonst mit `nicht_gesichert` ab.
-	k.nutzdaten = {Liniennetz.NUTZ_LINIE: _d.linie_id, KommandoDienst.NUTZ_EINGRIFF: 1}
+	# Die Eingriffs-ID fordert der [KommandoWeg] beim Senden an.
+	k.nutzdaten = {Liniennetz.NUTZ_LINIE: _d.linie_id}
 	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
 	st.art = k.art
 	st.kommando = k

@@ -320,3 +320,22 @@ func test_ac27_nicht_gesichert_vergibt_keine_id_wirkt_nicht_und_wahl_bleibt() ->
 	assert_bool(_weg.feld_gesetzt(FELD_KURZ_LADEN)).is_false()
 	assert_int(_weg.wahl()).is_equal(FELD_KURZ_LADEN)
 	assert_str(_weg.knopf_text()).is_equal("Nicht gesichert. Versuch es noch einmal.")
+
+
+# --- Eingriffs-ID (GDD Nachweis Regel 1; ADR-0005 §4, §6) -----------------------------------------------------------
+
+func test_senden_fordert_eingriffs_id_genau_fuer_eingriffe_und_laesst_den_kandidaten_unveraendert() -> void:
+	var erwartet: Dictionary[StringName, bool] = {
+		&"takt_setzen": true, &"schiffszahl_setzen": true, &"grundsatz_setzen": true, &"linie_kaufen": true,
+		&"kai_kaufen": true, &"linie_aufloesen": true, &"schiff_kaufen": false, &"region_erschliessen": false,
+		&"kredit_aufnehmen": false, &"kredit_tilgen": false,
+	}
+	for art: StringName in erwartet:
+		var kandidat: Kommando = _kommando(art, {"wert": 1})
+		_weg.senden(kandidat, 0)
+		var gesendet: Kommando = _kern.gesendet.back()
+		# Ganzzahl 1, denn das Journal kodiert kein `bool`.
+		assert_that(gesendet.nutzdaten.get(KommandoDienst.NUTZ_EINGRIFF)).override_failure_message(String(art)) \
+				.is_equal(1 if erwartet[art] else null)
+		assert_int(gesendet.nutzdaten["wert"]).is_equal(1)
+		assert_dict(kandidat.nutzdaten).is_equal({"wert": 1})

@@ -30,6 +30,11 @@ extends RefCounted
 ## Darstellungszustand des Primärknopfs (eigener Zustand, nicht Godot-Fokus; Dual-Focus 4.6).
 enum Knopf { GESPERRT, FREI, DRUCK, SICHERN }
 
+## Kommandoarten, die ein Eingriff sind und eine Eingriffs-ID tragen (GDD Nachweis Regel 1, ADR-0005 §4). `schiff_kaufen` und
+## `region_erschliessen` tragen die ID 0.
+const ARTEN_EINGRIFF: Array[StringName] = [Liniennetz.ART_TAKT_SETZEN, SchiffeApi.ART_SCHIFFSZAHL_SETZEN,
+		EngpassApi.ART_GRUNDSATZ_SETZEN, Investitionen.ART_LINIE_KAUFEN, Investitionen.ART_KAI_KAUFEN,
+		Liniennetz.ART_LINIE_AUFLOESEN]
 ## Grund der eigenen Ablehnung eines zweiten Kommandos (gleich dem Grund des Kerns, ADR-0005 §4).
 const GRUND_WARTET: StringName = KommandoDienst.GRUND_WARTET
 ## Kein Feld gewählt.
@@ -220,7 +225,7 @@ func senden(kommando: Kommando, jetzt_ms: int) -> PruefErgebnis:
 	_sichern = false
 	_knopf_text = ""
 	_sperre_setzen(true)
-	var ergebnis: PruefErgebnis = _port.kommando_senden(kommando)
+	var ergebnis: PruefErgebnis = _port.kommando_senden(_mit_eingriff(kommando))
 	if ergebnis.offen:
 		geaendert.emit()
 		return ergebnis
@@ -424,6 +429,17 @@ func _katalog_ersetzen(neu_roh: Array) -> void:
 	_wahl = wahl_neu
 	if _unterwegs_wahl >= 0:
 		_unterwegs_wahl = KEINE_WAHL
+
+
+# Kopie von [param kommando] mit Anforderung einer Eingriffs-ID, wenn seine Art ein Eingriff ist ([constant ARTEN_EINGRIFF]).
+# Der Kandidat selbst bleibt unverändert: Snapshot- und Prognose-Vergleich lesen seine `nutzdaten`. Ganzzahl 1, denn das
+# Journal kodiert kein `bool` und lehnte das Kommando mit `nicht_gesichert` ab.
+func _mit_eingriff(kommando: Kommando) -> Kommando:
+	if kommando == null or not ARTEN_EINGRIFF.has(kommando.art):
+		return kommando
+	var kopie: Kommando = KommandoLog.kopiere_kommando(kommando)
+	kopie.nutzdaten[KommandoDienst.NUTZ_EINGRIFF] = 1
+	return kopie
 
 
 func _gleich(a: Kommando, b: Kommando) -> bool:

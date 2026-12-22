@@ -141,7 +141,8 @@ func test_neue_linie_mit_gehaltenen_tipps_bis_zum_kauf() -> void:
 	await _tippen_text(EoInvestierenBlattKnoten.T_KAUFEN)
 	assert_int(_kern.gesendet.size()).is_equal(1)
 	assert_dict(_kern.gesendet[0].nutzdaten).is_equal(
-			{Investitionen.NUTZ_HAEFEN: [HAMBURG, ROTTERDAM], Investitionen.NUTZ_STUFE: 1})
+			{Investitionen.NUTZ_HAEFEN: [HAMBURG, ROTTERDAM], Investitionen.NUTZ_STUFE: 1,
+			KommandoDienst.NUTZ_EINGRIFF: 1})
 
 
 func test_neue_linie_zurueck_im_takt_beendet_die_hafenwahl() -> void:

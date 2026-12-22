@@ -259,7 +259,8 @@ func test_neue_linie_kaufen_sendet_haefen_und_stufe_und_beendet_die_hafenwahl() 
 	assert_int(_kern.gesendet.size()).is_equal(1)
 	assert_str(String(_kern.gesendet[0].art)).is_equal(String(Investitionen.ART_LINIE_KAUFEN))
 	assert_dict(_kern.gesendet[0].nutzdaten).is_equal(
-			{Investitionen.NUTZ_HAEFEN: [ROTTERDAM, DAKAR], Investitionen.NUTZ_STUFE: 1})
+			{Investitionen.NUTZ_HAEFEN: [ROTTERDAM, DAKAR], Investitionen.NUTZ_STUFE: 1,
+			KommandoDienst.NUTZ_EINGRIFF: 1})
 	assert_bool(_blatt.nimmt_treffer()).is_false()
 	assert_object(k.knopf(EoInvestierenBlattKnoten.T_NEUE_LINIE)).is_not_null()
 

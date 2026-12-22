@@ -169,6 +169,7 @@ func test_host_neue_linie_nach_region_kauft_und_loest_wieder_auf() -> void:
 	assert_int(kauf.eingriff_id).is_not_equal(Kennungen.KEIN_EINGRIFF)
 	await _bis_eingabe_frei(o)
 	await _spielzeit_laufen(e.kern)
+	_nachweis_pruefen(e.kern, kauf)
 	var linie: int = 0
 	for ls: LiniennetzLesesicht.LinienSicht in (register.sicht(&"liniennetz") as LiniennetzLesesicht).linien():
 		if ls.besitzer == KommandoDienst.BESITZER_SPIELER and Array(ls.haefen).has(neu):
@@ -187,6 +188,8 @@ func test_host_neue_linie_nach_region_kauft_und_loest_wieder_auf() -> void:
 	assert_int(weg.eingriff_id).is_not_equal(Kennungen.KEIN_EINGRIFF)
 	await _bis_eingabe_frei(o)
 	assert_bool(o.stapel().leer()).is_true()
+	await _spielzeit_laufen(e.kern)
+	_nachweis_pruefen(e.kern, weg)
 
 
 func test_host_grundsaetze_blatt_liest_geltende_wahl_und_setzt_sie() -> void:
@@ -206,7 +209,59 @@ func test_host_grundsaetze_blatt_liest_geltende_wahl_und_setzt_sie() -> void:
 	var frei: int = gilt.find(false)
 	(o.inhalt_knoten().get_node("Feld%d" % frei) as Button).pressed.emit()
 	(o.inhalt_knoten().get_node("Setzen") as Button).pressed.emit()
-	assert_object(await _im_log(register, ab, EngpassApi.ART_GRUNDSATZ_SETZEN)).is_not_null()
+	var gesetzt: LogEintrag = await _im_log(register, ab, EngpassApi.ART_GRUNDSATZ_SETZEN)
+	assert_object(gesetzt).is_not_null()
 	await _bis_eingabe_frei(o)
 	await _spielzeit_laufen(e.kern)
 	assert_bool(b.feld_gilt_jetzt(frei)).is_true()
+	_nachweis_pruefen(e.kern, gesetzt)
+
+
+# Der Nachweis des echten Kerns führt zum Log-Eintrag [param le] genau den Eintrag mit dessen Eingriffs-ID.
+func _nachweis_pruefen(kern: Kern, le: LogEintrag) -> void:
+	assert_int(le.eingriff_id).override_failure_message(String(le.art)).is_not_equal(Kennungen.KEIN_EINGRIFF)
+	var nachweis: Nachweis = kern._nachweis as Nachweis
+	assert_object(nachweis).is_not_null()
+	var eintrag: NachweisEintrag = nachweis.eintrag_finden(le.eingriff_id)
+	assert_object(eintrag).override_failure_message(String(le.art)).is_not_null()
+	if eintrag != null:
+		assert_str(String(eintrag.kommando_art)).is_equal(String(le.art))
+
+
+# GDD Nachweis Regel 1: Takt, Schiffszahl und Kai über denselben Kommandoweg wie Brennpunkt-Sheet, Linien-Panel und Streifen.
+func test_host_massnahmen_und_kai_ergeben_nachweis_eintraege() -> void:
+	var host: Host = _hauptszene()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	await _gruenden(host)
+	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	var register: LesesichtRegister = e.kern.lesesicht_register()
+	var linie: LiniennetzLesesicht.LinienSicht = null
+	for ls: LiniennetzLesesicht.LinienSicht in (register.sicht(&"liniennetz") as LiniennetzLesesicht).linien():
+		if ls.besitzer == KommandoDienst.BESITZER_SPIELER:
+			linie = ls
+	var kommandos: Array[Kommando] = [
+		_spielerkommando(Liniennetz.ART_TAKT_SETZEN, {Liniennetz.NUTZ_LINIE: linie.quelle,
+				Liniennetz.NUTZ_STUFE: 1 if linie.takt_h != 12 else 2}),
+		_spielerkommando(SchiffeApi.ART_SCHIFFSZAHL_SETZEN, {SchiffeApi.NUTZ_LINIE: linie.quelle, SchiffeApi.NUTZ_SOLL: 0}),
+		o.investieren_blatt()._quellen.kai_kommando.call(linie.haefen[0]),
+	]
+	for k: Kommando in kommandos:
+		var ab: int = register.log_lesen(0, LOG_MAX).size()
+		var weg: KommandoWeg = KommandoWeg.new(o._kommandos, o._weg_werte_holen(), o._sperre, o._grund_satz)
+		var antwort: PruefErgebnis = weg.senden(k, 0)
+		assert_bool(antwort.angenommen or antwort.offen).override_failure_message("%s: %s" % [k.art, antwort.grund]).is_true()
+		var le: LogEintrag = await _im_log(register, ab, k.art)
+		assert_object(le).is_not_null()
+		await _bis_eingabe_frei(o)
+		await _spielzeit_laufen(e.kern)
+		if le != null:
+			_nachweis_pruefen(e.kern, le)
+		weg.loesen()
+
+
+func _spielerkommando(art: StringName, nutzdaten: Dictionary) -> Kommando:
+	var k: Kommando = Kommando.new()
+	k.besitzer = KommandoDienst.BESITZER_SPIELER
+	k.art = art
+	k.nutzdaten = nutzdaten
+	return k

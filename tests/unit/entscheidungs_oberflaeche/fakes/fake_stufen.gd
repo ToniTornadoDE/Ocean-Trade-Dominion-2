@@ -11,7 +11,18 @@ func kommando_angenommen(kommando: Kommando) -> void:
 	var letzte: Array = anforderungen[-1]
 	var rest: Array[Kommando] = []
 	for k: Kommando in letzte[1]:
-		if k != kommando:
+		if not _trifft(k, kommando):
 			rest.append(k)
 	if not rest.is_empty():
 		lauf_anfordern(letzte[0], rest, &"bestaetigt")
+
+
+# Wie [Prognose]: gleiche Art, und jeder Wert des Kandidaten steht im angenommenen Kommando (der Kern meldet eine Kopie mit
+# weiteren Schlüsseln).
+static func _trifft(kandidat: Kommando, angenommen: Kommando) -> bool:
+	if kandidat.art != angenommen.art:
+		return false
+	for schluessel: Variant in kandidat.nutzdaten:
+		if angenommen.nutzdaten.get(schluessel) != kandidat.nutzdaten[schluessel]:
+			return false
+	return true
