@@ -7,7 +7,8 @@
 ## [br]- Wartet auf Kai: Kette auf der ankommenden Route ab dem Kai-Bereich (`korridor_start` 31 dp), Bug zum Hafen,
 ##   `RUMPF_LUFT` 2 dp Petrol zwischen den Körpern; in jeder Stufe 3 Rümpfe, ab 4 plus Ziffer am Kettenende.
 ## [br]- Wartet auf Abfahrt: Reihe im Korridor der Platzwahl ([method PlatzwahlHafen.korridor_normale]), Mittelachse
-##   `korridor_achse` 9 dp neben der abgehenden Route, Bug vom Hafen weg; Stufe 1: 3 Rümpfe, ab 4 plus Ziffer; Stufe 2:
+##   `korridor_achse` 9 dp neben der abgehenden Route auf der Seite der Stundenmarken, gegenüber dem Bahnenband (Frage 8b),
+##   Bug vom Hafen weg; Stufe 1: 3 Rümpfe, ab 4 plus Ziffer; Stufe 2:
 ##   1 Rumpf plus Ziffer; Stufe 3: in der Sammelziffer.
 ## [br]- Unzugeteilt (nur eigene; unzugeteilte fremde zeichnet die Karte nicht): Reede-Feld im Sektor der Platzwahl,
 ##   waagerecht; Stufe 1: 3 Rümpfe untereinander, ab 4 plus Ziffer; Stufe 2: 1 Rumpf plus Ziffer; Stufe 3: Sammelziffer.

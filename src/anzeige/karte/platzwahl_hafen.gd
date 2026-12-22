@@ -128,13 +128,14 @@ class Ergebnis extends RefCounted:
 	var ring_einzeln: bool = false
 
 
-## Normale der Seite, auf der Korridor und Abfahrtsreihe neben der Route [param d] (Richtung ab dem Hafen) liegen: gegenüber
-## den Stundenmarken, die rechts in Hin-Richtung stehen ([method EbeneHafen.stundenmarken]). [param hin] `true`, wenn die
-## Route ab dem Hafen in Hin-Richtung läuft: dann links von [param d], sonst rechts (Story 018; eine Quelle für Platzwahl und
-## Zeichnung).
+## Normale der Seite, auf der Korridor und Abfahrtsreihe neben der Route [param d] (Richtung ab dem Hafen) liegen: auf der
+## Seite der Stundenmarken, die rechts in Hin-Richtung stehen ([method EbeneHafen.stundenmarken]), gegenüber dem Bahnenband
+## der eigenen Route, das [method Karte.versetzt] links in Hin-Richtung legt (Entscheidung des Nutzers 2026-12-22, Frage 8b
+## Variante A; GDD `korridor_l`). [param hin] `true`, wenn die Route ab dem Hafen in Hin-Richtung läuft: dann rechts von
+## [param d], sonst links (Story 018; eine Quelle für Platzwahl und Zeichnung).
 static func korridor_normale(d: Vector2, hin: bool) -> Vector2:
 	var n: Vector2 = d.normalized().orthogonal()
-	return n if hin else -n
+	return -n if hin else n
 
 
 ## Sektor der Richtung [param richtung] (0 rechts, im Uhrzeigersinn bei nach unten zeigendem Bild-y).
@@ -349,11 +350,13 @@ static func _korridor_frei(e: Eingabe, w: KarteWerte, r: Vector2, laenge: float,
 				return false
 	if marke.has_area() and _strecke_trifft_rect(a, b, marke.grow(halb)):
 		return false
-	for andere: Vector2 in e.eigene_routen:
+	for j: int in e.eigene_routen.size():
+		var andere: Vector2 = e.eigene_routen[j]
 		if andere == r:
 			continue
+		# Bahnenband der anderen eigenen Route: auf der Gegenseite ihres Korridors (Frage 8b).
 		var d2: Vector2 = andere.normalized()
-		var n2: Vector2 = Vector2(-d2.y, d2.x)
+		var n2: Vector2 = korridor_normale(d2, _hin(e, j))
 		var ba: Vector2 = e.ort + d2 * w.korridor_start - n2 * w.bahnenband * 0.5
 		var bb: Vector2 = ba + d2 * KORRIDOR_L
 		if _abstand_strecken(a, b, ba, bb) < halb + w.bahnenband * 0.5:

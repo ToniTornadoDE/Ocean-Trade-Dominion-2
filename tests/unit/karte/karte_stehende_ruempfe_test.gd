@@ -63,11 +63,12 @@ func test_abfahrtsreihe_und_reede_je_dichte_stufe() -> void:
 	var karte: Karte = _karte(schiffe)
 	assert_int(_ruempfe(karte).size()).is_equal(5)
 	assert_array(_ziffern(karte)).is_equal(["4"])
-	# Reihe neben der abgehenden Route (nach rechts, Hin), Achse 9 dp, den Stundenmarken (rechts in Hin) abgewandt: oben.
+	# Reihe neben der abgehenden Route (nach rechts, Hin), Achse 9 dp, auf der Seite der Stundenmarken (rechts in Hin), dem
+	# Bahnenband abgewandt: unten (Entscheidung 8b).
 	var kern: Vector2 = _kern(karte, 2)
 	for e: Zeichenliste.Eintrag in _ruempfe(karte):
 		if e.quelle - EbeneRumpf.EIGENE_OBEN < 10:
-			assert_float(e.punkte[0].y).is_equal_approx(kern.y - _w.korridor_achse, 0.01)
+			assert_float(e.punkte[0].y).is_equal_approx(kern.y + _w.korridor_achse, 0.01)
 			assert_float(e.punkte[0].x).is_greater(kern.x + _w.korridor_start)
 	_seams.stufe_erzwungen = 2
 	karte = _karte(schiffe)

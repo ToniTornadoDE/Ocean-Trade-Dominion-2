@@ -8,8 +8,8 @@
 ## Hafen und die V-Kerbe der Nachweislinie. Kerbe im Bild und Treffer-Mitte kommen aus derselben Funktion
 ## ([method kerbe_spitze]), damit Bild und Treffer nicht auseinanderlaufen.
 ##
-## Seite: Bahnen liegen links in Laufrichtung der Route ([method Karte.versetzt] mit positivem Abstand). Die Stundenmarken
-## (Ebene 5, noch nicht gebaut) gehören auf die rechte Seite, gegenüber dem Bahnenband (Prognose Visual/Audio).
+## Seite: Bahnen liegen links in Laufrichtung der Route ([method Karte.versetzt] mit positivem Abstand). Stundenmarken
+## (Ebene 5) und Abfahrtsreihe stehen rechts, gegenüber dem Bahnenband (Prognose Visual/Audio; Frage 8b).
 class_name EbeneBahnen
 extends RefCounted
 

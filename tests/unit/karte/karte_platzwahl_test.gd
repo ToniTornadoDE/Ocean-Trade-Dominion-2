@@ -142,7 +142,8 @@ func _korridor_hafen(fremde_y: float, vorher: int) -> PlatzwahlHafen.Eingabe:
 	e.eigene_routen.append(Vector2.RIGHT)
 	e.stufe_vorher = vorher
 	if not is_nan(fremde_y):
-		# Korridor: Mittelachse y = 409 von x 231 bis 301, halbe Breite 4.
+		# Korridor (Route nach rechts in Zurück-Richtung, Seite der Stundenmarken): Mittelachse y = 391 von x 231 bis 301,
+		# halbe Breite 4.
 		e.fremde_strecken.append(PackedVector2Array([Vector2(225, fremde_y), Vector2(310, fremde_y)]))
 	return e
 
@@ -150,12 +151,12 @@ func _korridor_hafen(fremde_y: float, vorher: int) -> PlatzwahlHafen.Eingabe:
 # AC-5: Korridor berührt eine fremde Route → Stufe 2. Ohne die Route, frei nur ohne Puffer → Stufe 2 bleibt; mit Puffer
 # frei → Stufe 1 beim nächsten Lauf.
 func test_ac5_dichte_stufe_mit_hysterese() -> void:
-	var korridor_y: float = ORT.y + _w.korridor_achse
+	var korridor_y: float = ORT.y - _w.korridor_achse
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, 0), _w).stufe).is_equal(2)
-	var knapp: float = korridor_y + _w.korridor_b * 0.5 + _w.dichte_puffer * 0.5
+	var knapp: float = korridor_y - _w.korridor_b * 0.5 - _w.dichte_puffer * 0.5
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(knapp, 0), _w).stufe).is_equal(1)
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(knapp, 2), _w).stufe).is_equal(2)
-	var weit: float = korridor_y + _w.korridor_b * 0.5 + _w.dichte_puffer + 2.0
+	var weit: float = korridor_y - _w.korridor_b * 0.5 - _w.dichte_puffer - 2.0
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(weit, 2), _w).stufe).is_equal(1)
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(NAN, 2), _w).stufe).is_equal(1)
 
@@ -163,7 +164,7 @@ func test_ac5_dichte_stufe_mit_hysterese() -> void:
 # AC-5: Die Engpass-Marke im Korridor gibt ebenfalls Stufe 2.
 func test_ac5_marke_im_korridor_gibt_stufe_2() -> void:
 	var e: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
-	var marke: Rect2 = Rect2(Vector2(260, 405), Vector2(8, 8))
+	var marke: Rect2 = Rect2(Vector2(260, 387), Vector2(8, 8))
 	assert_int(PlatzwahlHafen.dichte_stufe(e, _w, marke, true)).is_equal(2)
 
 
@@ -178,7 +179,7 @@ func test_ac5_ohne_platz_fuer_reihe_und_reede_stufe_3() -> void:
 
 # AC-5: Die Stufe entsteht nur im Lauf; mit gleicher Geometrie und der eigenen Stufe als Eingabe bleibt sie gleich.
 func test_ac5_stufe_bleibt_ohne_geaenderte_geometrie() -> void:
-	var korridor_y: float = ORT.y + _w.korridor_achse
+	var korridor_y: float = ORT.y - _w.korridor_achse
 	var erste: int = PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, 0), _w).stufe
 	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, erste), _w).stufe).is_equal(erste)
 
@@ -195,6 +196,57 @@ func test_ac16_bahnenband_haelt_die_sektoren() -> void:
 	assert_int(b.name_sektor).is_equal(a.name_sektor)
 	# Frachtpunkte wählen immer einen Sektor, nie den einer Route.
 	assert_bool(ROUTEN.has(a.fracht_sektor)).is_false()
+
+
+# Entscheidung 8b (Nutzer 2026-12-22, Variante A; GDD 0221679e): Der Korridor der Abfahrtsreihe liegt auf der Seite der
+# Stundenmarken und berührt das Bahnenband der eigenen Route nie, für beide Laufrichtungen und alle Routenwinkel. Die Seite
+# des Bands kommt aus der Zeichnung ([method Karte.versetzt] der Route in Hin-Richtung), die der Marken aus
+# [method EbeneHafen.stundenmarken], die Rümpfe aus [method EbeneStehend.reihe_mitte].
+func test_8b_korridor_beruehrt_das_eigene_bahnenband_nie() -> void:
+	for grad: float in [0.0, 17.0, 45.0, 90.0, 133.0, 180.0, 222.0, 270.0, 301.0, 345.0]:
+		var d: Vector2 = Vector2.from_angle(deg_to_rad(grad))
+		for hin: bool in [true, false]:
+			var weit: Vector2 = ORT + d * 200.0
+			var route: PackedVector2Array = PackedVector2Array([ORT, weit] if hin else [weit, ORT])
+			var n: Vector2 = PlatzwahlHafen.korridor_normale(d, hin)
+			# Bahnenband: innerste und äußerste Bahn liegen auf der Gegenseite des Korridors.
+			for platz: int in [0, 3]:
+				var bahn: PackedVector2Array = Karte.versetzt(route, EbeneBahnen.abstand(platz, _w))
+				assert_float((bahn[0] - route[0]).dot(n)).is_equal_approx(-EbeneBahnen.abstand(platz, _w), 0.01)
+			# Stundenmarken: auf der Seite des Korridors.
+			var marken: Array[Zeichenliste.Element] = EbeneHafen.stundenmarken(1, route, 8, Color.WHITE, _w)
+			assert_int(marken.size()).is_greater(0)
+			for m: Zeichenliste.Element in marken:
+				assert_float((m.punkte[1] - m.punkte[0]).dot(n)).is_greater(0.0)
+			# Rumpfkörper der Reihe (halbe Breite bis 4 dp): innen mindestens 5 dp neben der Routenmitte auf der Seite des
+			# Korridors, also nie im Band (das auf der Gegenseite ab der Routenkante beginnt).
+			var halb_max: float = _w.rumpf_mass(&"2").y * 0.5
+			for i: int in 3:
+				var innen: float = (EbeneStehend.reihe_mitte(ORT, d, hin, i, _w) - ORT).dot(n) - halb_max
+				assert_float(innen).is_equal_approx(_w.korridor_achse - halb_max, 0.01)
+				assert_float(innen).is_greater(0.0)
+
+
+# Entscheidung 8b: Die Dichte-Stufe springt nicht allein wegen einer eigenen Bahn auf 2. Eine Route in beiden Laufrichtungen
+# und zwei eigene Routen 45 Grad auseinander, deren Bänder vom jeweils anderen Korridor weg liegen: Stufe 1 mit und ohne
+# Bahnen. Liegt das Band der zweiten Route zwischen beiden (Hin ab dem Hafen), zählt es weiter (Stufe 2).
+func test_8b_eigene_bahn_hebt_die_stufe_nicht() -> void:
+	for hin: bool in [true, false]:
+		for bahnen: int in [0, 4]:
+			var e: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+			e.eigene_hin.append(hin)
+			e.bahnen = bahnen
+			assert_int(PlatzwahlHafen.rechnen(e, _w).stufe).is_equal(1)
+	for bahnen: int in [0, 4]:
+		var paar: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+		paar.eigene_routen.append(Vector2.from_angle(deg_to_rad(45.0)))
+		paar.eigene_hin.assign([true, false])
+		paar.bahnen = bahnen
+		assert_int(PlatzwahlHafen.rechnen(paar, _w).stufe).is_equal(1)
+	var zwischen: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+	zwischen.eigene_routen.append(Vector2.from_angle(deg_to_rad(45.0)))
+	zwischen.eigene_hin.assign([true, true])
+	assert_int(PlatzwahlHafen.rechnen(zwischen, _w).stufe).is_equal(2)
 
 
 # Ringstapel (Formel aus Story 003): Überlappen sie, zeigen beide Häfen einen Ring und die Ziffer.
