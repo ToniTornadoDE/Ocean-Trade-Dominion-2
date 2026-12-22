@@ -7,6 +7,8 @@
 ## Prozente 0 bis 100; `wochentage` genau 7 Texte ab Montag; `texte` mit allen Schlüsseln aus [constant SCHLUESSEL].
 ## Die Texte sind vorläufig, bis es eine Texttabelle gibt. Die Streifenbreite ist [constant ZeitrafferRegeln.STREIFEN_B]
 ## und steht nicht in dieser Datei; jede x-Lage im Streifen muss kleiner als sie sein.
+## Optional (Halbblatt, Story 014): das Unterobjekt `halbblatt` und die Texte aus [constant TEXTE_HALBBLATT]; fehlt
+## eines davon oder ist es ungültig, gilt sein Startwert.
 class_name ZeitrafferBildWerte
 extends RefCounted
 
@@ -21,6 +23,28 @@ const TEXT_AUFHOLEN: StringName = &"zr.aufholen_pille"
 ## Alle Pflichtschlüssel unter `texte`.
 const SCHLUESSEL: Array[StringName] = [StreifenGeometrie.SCHLUESSEL_MIN, StreifenGeometrie.SCHLUESSEL_H,
 		StreifenGeometrie.SCHLUESSEL_TAGE, StreifenGeometrie.SCHLUESSEL_T, TEXT_ZEIT, TEXT_NETZ_HOLT_AUF, TEXT_AUFHOLEN]
+## Textschlüssel des Halbblatt-Kopfs „Seit {zeit}“ (Story 014).
+const TEXT_SEIT: StringName = &"zr.seit"
+## Textschlüssel der Halbblatt-Unterzeile („{gesamt}“, „{n}“).
+const TEXT_UNTERZEILE: StringName = &"zr.unterzeile"
+## Textschlüssel der Überschrift NACHWEIS.
+const TEXT_NACHWEIS: StringName = &"zr.nachweis"
+## Textschlüssel der Überschrift VERLAUF.
+const TEXT_VERLAUF: StringName = &"zr.verlauf"
+## Textschlüssel der Zeile eines rechnenden Fensters.
+const TEXT_WIRD_GERECHNET: StringName = &"zr.wird_gerechnet"
+## Textschlüssel der Primärpille „Weiter“.
+const TEXT_WEITER: StringName = &"zr.weiter"
+## Halbblatt-Texte mit Startwerten (Story 014). Anders als [constant SCHLUESSEL] optional: fehlt einer, gilt der Startwert.
+const TEXTE_HALBBLATT: Dictionary = {
+	&"zr.seit": "Seit {zeit}",
+	&"zr.unterzeile": "{gesamt} · {n} Fenster",
+	&"zr.nachweis": "NACHWEIS",
+	&"zr.verlauf": "VERLAUF",
+	&"zr.wird_gerechnet": "Nachweis wird gerechnet",
+	&"zr.weiter": "Weiter",
+	&"zr.aeltere_nicht_gehalten": "Ältere Einträge nicht gehalten",
+}
 
 ## Streifen, Zunge, Pillen (Knochenweiß `#ECE4D4`).
 var knochenweiss: Color = Color.WHITE
@@ -96,6 +120,46 @@ var decke_pct: int = 0
 var pille_ein_ms: int = 0
 ## Einblenddauer der Aufholen-Decke in ms (0 bei reduzierter Bewegung).
 var decke_ein_ms: int = 0
+## Halbblatt (Story 014, Unterobjekt `halbblatt`, optional): Grund Petrol-Hoch `#184C58` (Art Bible Zeile 287).
+var hb_petrol_hoch: Color = Color("#184C58")
+## Halbblatt: Zweittext und Griff in Knochen-Zwei `#C8C0B0`.
+var hb_knochen_zwei: Color = Color("#C8C0B0")
+## Halbblatt: Breite des Griffs in dp.
+var hb_griff_b: int = 40
+## Halbblatt: Höhe des Griffs in dp.
+var hb_griff_h: int = 4
+## Halbblatt: Oberkante des Griffs ab Blattoberkante in dp.
+var hb_griff_y: int = 6
+## Halbblatt: Eckenradius oben in dp.
+var hb_radius: int = 12
+## Halbblatt: Rand seitlich und über dem Kopf in dp.
+var hb_rand: int = 16
+## Halbblatt: Höhe des Titels „Seit …“ in dp.
+var hb_titel_h: int = 44
+## Halbblatt: Höhe der Unterzeile in dp.
+var hb_unterzeile_h: int = 18
+## Halbblatt: Höhe einer Blocküberschrift (NACHWEIS, VERLAUF) in dp.
+var hb_ueberschrift_h: int = 28
+## Halbblatt: Höhe einer VERLAUF-Zeile und der Zeile „Nachweis wird gerechnet“ in dp.
+var hb_zeile_h: int = 48
+## Halbblatt: Breite der Zeitspalte („Mo 21:40“) in dp.
+var hb_zeitspalte_b: int = 64
+## Halbblatt: Abstand der Zeilen in der Liste in dp.
+var hb_abstand: int = 8
+## Halbblatt: Höhe der Knopfzeile ohne `safe_u` in dp.
+var hb_knopfzeile_h: int = 64
+## Halbblatt: Höhe der Primärpille „Weiter“ in dp.
+var hb_knopf_h: int = 44
+## Halbblatt: Schriftgröße des Titels in dp.
+var hb_groesse_titel: int = 18
+## Halbblatt: Schriftgröße von Unterzeile und Zeilentext in dp.
+var hb_groesse_text: int = 14
+## Halbblatt: Schriftgröße von Überschriften und Zeitspalte in dp.
+var hb_groesse_klein: int = 12
+## Halbblatt: Schriftgröße der Primärpille in dp.
+var hb_groesse_knopf: int = 16
+## Halbblatt: Schwelle der Zusatzhöhe beim Hochziehen in Prozent der Blatthöhe (Regel 14).
+var hb_zieh_schwelle_pct: int = 30
 ## Wochentage ab Montag (Weltzeit 0 ist Montag 00:00).
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
@@ -111,6 +175,10 @@ const _GANZ_POSITIV: Array[String] = ["gesamt_groesse", "lochung_d", "lochung_ab
 const _PROZENT: Array[String] = ["lauf_toenung_pct", "warte_toenung_pct", "decke_pct"]
 const _IM_STREIFEN: Array[String] = ["gesamt_x", "lochung_x", "strich_kurz", "strich_lang", "punkt_x_a", "punkt_x_b",
 		"klammer_x0", "klammer_x1", "marke_breite"]
+const _HB_FARBEN: Array[String] = ["petrol_hoch", "knochen_zwei"]
+const _HB_GANZ: Array[String] = ["griff_b", "griff_h", "griff_y", "radius", "rand", "titel_h", "unterzeile_h",
+		"ueberschrift_h", "zeile_h", "zeitspalte_b", "abstand", "knopfzeile_h", "knopf_h", "groesse_titel",
+		"groesse_text", "groesse_klein", "groesse_knopf", "zieh_schwelle_pct"]
 
 
 ## Liest die Werte-Datei unter [param pfad]; `null`, wenn sie fehlt oder ungültig ist.
@@ -160,6 +228,21 @@ static func aus_text(roh: String) -> ZeitrafferBildWerte:
 		if not (text is String) or (text as String).is_empty():
 			return null
 		w.texte[schluessel] = text
+	var hb: Variant = d.get("halbblatt")
+	if hb is Dictionary:
+		for feld: String in _HB_FARBEN:
+			var farbe: Variant = (hb as Dictionary).get(feld)
+			if farbe is String and Color.html_is_valid(farbe):
+				w.set("hb_" + feld, Color.html(farbe))
+		for feld: String in _HB_GANZ:
+			var zahl: Variant = (hb as Dictionary).get(feld)
+			if (zahl is float or zahl is int) and is_equal_approx(float(zahl), roundf(float(zahl))) \
+					and roundf(float(zahl)) > 0.0:
+				w.set("hb_" + feld, int(roundf(float(zahl))))
+	for schluessel: StringName in TEXTE_HALBBLATT:
+		var text_hb: Variant = (t as Dictionary).get(String(schluessel))
+		w.texte[schluessel] = text_hb if text_hb is String and not (text_hb as String).is_empty() \
+				else TEXTE_HALBBLATT[schluessel]
 	return w
 
 

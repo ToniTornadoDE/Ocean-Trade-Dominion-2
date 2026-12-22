@@ -37,6 +37,28 @@
 	"pille_ein_ms": 150,
 	"decke_ein_ms": 150,
 	"wochentage": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+	"halbblatt": {
+		"petrol_hoch": "#184C58",
+		"knochen_zwei": "#C8C0B0",
+		"griff_b": 40,
+		"griff_h": 4,
+		"griff_y": 6,
+		"radius": 12,
+		"rand": 16,
+		"titel_h": 44,
+		"unterzeile_h": 18,
+		"ueberschrift_h": 28,
+		"zeile_h": 48,
+		"zeitspalte_b": 64,
+		"abstand": 8,
+		"knopfzeile_h": 64,
+		"knopf_h": 44,
+		"groesse_titel": 18,
+		"groesse_text": 14,
+		"groesse_klein": 12,
+		"groesse_knopf": 16,
+		"zieh_schwelle_pct": 30
+	},
 	"texte": {
 		"zr.gesamt_kurz_min": "{n} min",
 		"zr.gesamt_kurz_h": "{n} h",
@@ -44,6 +66,13 @@
 		"zr.gesamt_kurz_t": "{n} T",
 		"zr.zeit": "{tag} {hh}:{mm}",
 		"zr.netz_holt_auf": "Netz holt auf …",
-		"zr.aufholen_pille": "Netz holt auf · {gerechnet} von {ziel}"
+		"zr.aufholen_pille": "Netz holt auf · {gerechnet} von {ziel}",
+		"zr.seit": "Seit {zeit}",
+		"zr.unterzeile": "{gesamt} · {n} Fenster",
+		"zr.nachweis": "NACHWEIS",
+		"zr.verlauf": "VERLAUF",
+		"zr.wird_gerechnet": "Nachweis wird gerechnet",
+		"zr.weiter": "Weiter",
+		"zr.aeltere_nicht_gehalten": "Ältere Einträge nicht gehalten"
 	}
 }

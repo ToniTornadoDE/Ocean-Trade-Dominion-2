@@ -1,7 +1,7 @@
 # Story 014: Rückkehr-Halbblatt: Inhalt und Größe
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
@@ -87,3 +87,12 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 
 - Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`, `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`; Auto-Versatz der Karte aus `production/epics/karte/EPIC.md`
 - Unlocks: `production/epics/zeitraffer/story-013-ende-und-einsetz-folge.md`, `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
+
+## Progress Notes (2026-12-22)
+
+- Umgesetzt: `src/anzeige/zeitraffer/rueckkehr_halbblatt.gd`/`.tscn` (`RueckkehrHalbblatt`, nur reine Daten), Unterobjekt `halbblatt` und sieben `zr.*`-Texte in `assets/data/darstellung/zeitraffer_bild.json`, toleranter Ladeweg in `zeitraffer_bild_werte.gd`; Test `tests/unit/zeitraffer/rueckkehr_halbblatt_test.gd` (8 Fälle, grün; Gegenprobe ohne Höhenkappung rot); Zeitraffer-Suiten 164 Fälle grün.
+- Belege in `production/qa/evidence/story-014-rueckkehr-halbblatt-inhalt-und-groesse/` (Godot, 390 × 844): `zr-rueckkehr.png` (AC-54-Satz: Kopf „Seit Mo 19:40“, „14 h · 2 Fenster“, F1 „Nachweis wird gerechnet“ über F2), `zr-rueckkehr-30.png` (30 Einträge, Blatt 380 hoch, Liste bis VERLAUF gescrollt, „Weiter“ fest unten).
+- AC-18 teilweise: Kopf, Unterzeile, Reihenfolge der Fenster und chronologischer VERLAUF erfüllt; der Spielstand bildet Nachweis AC-54 nach, nicht aus dem echten Nachweis.
+- AC-21 teilweise: höchstens 380 dp, Scrollen, fester Knopf, Schwelle 30 %, Signal `oberkante_geaendert`; offen die Geste, die Nachweisbahn über der Oberkante (Karte über das Signal) und das Öffnen des Logbuchs (Story 016).
+- Abweichungen vom Mockup: F1 über F2 nach AC (Mockup umgekehrt); Kartenzeile „Linie … · Takt …“ mit Chevron fehlt (`Ergebniskarte.Daten` kennt sie nicht); kein Rahmen um die Ergebniskarte; Standard-Scrollleiste; Titel nicht fett; keine Trennlinien; Karte als flache Fläche.
+- Eigene Entscheidungen: `ziehen_beendet(zusatz_h)` prüft die Schwelle und sendet `logbuch_neu_verlangt(true)`; Schwelle aus `halbblatt.zieh_schwelle_pct`; ohne Text-Formatierer der Platzhalter „{art} · {a}“; Fenster ohne Daten zeigt „wird gerechnet“; ungültige Einzelwerte in `halbblatt` fallen still auf Startwerte zurück (Abweichung von der null-Regel der übrigen Felder); Szene rendert über einen SubViewport mit `save_png`.

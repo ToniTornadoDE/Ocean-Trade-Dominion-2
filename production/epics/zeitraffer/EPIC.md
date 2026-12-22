@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 18 stories (11 Complete, 2 In Progress, 5 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 18 stories (11 Complete, 3 In Progress, 4 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -79,7 +79,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | In Progress (Streifen fertig; Karte, AC-35, Sign-off offen) | ADR-0007 |
 | 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | In Progress (Eingabe fertig; Karte, Halbblatt, Gerät offen) | ADR-0009, ADR-0007 |
 | 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | Ready | ADR-0007 |
-| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | Ready | ADR-0007, ADR-0005 |
+| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | In Progress (Halbblatt fertig; Geste, Karte, Logbuch offen) | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Ready | ADR-0007 |
 | 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Ready | ADR-0007 |
 | 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Ready | ADR-0007 |
