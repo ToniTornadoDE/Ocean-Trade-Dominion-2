@@ -69,6 +69,56 @@ func test_ac29_rand_der_freistellung_ist_weich_16_dp() -> void:
 	assert_float(_eintrag(karte, Zeichenliste.EBENE_MEER, 0, Zeichenliste.FORM_FLAECHE).abdeckung).is_equal(0.0)
 
 
+# Einstieg-GDD Visual, EI-UX-OQ-17: Schritt 1 zeigt Hamburg. Die Route neben dem Namen liegt im Rechteck des Hafens und
+# bleibt trotzdem abgedeckt; ihre Deckkraft steigt ab Kern und Name linear über den Ringabstand.
+func test_einstieg_rand_steigt_linear_ab_dem_element_bis_zum_ring() -> void:
+	var karte: Karte = _karte()
+	karte.einstieg({"art": Karte.EINSTIEG_HAFEN, "kennung": HAMBURG})
+	karte._process(BILD_S)
+
+	_pruefe_einstieg_rand(karte)
+	var im_rechteck: int = 0
+	var linie: Zeichenliste.Eintrag = _eintrag(karte, Zeichenliste.EBENE_EIGENE_ROUTEN, L_HR, Zeichenliste.FORM_LINIE)
+	for i: int in linie.punkte.size():
+		if karte.einstieg_rechteck().has_point(linie.punkte[i]) and linie.abdeckung_punkte[i] > 0.0:
+			im_rechteck += 1
+	assert_int(im_rechteck).is_greater(0)
+
+
+func test_wechsel_zwischen_fokus_und_einstieg_setzt_den_rand_der_art() -> void:
+	var karte: Karte = _karte()
+	for _i: int in 2:
+		karte.fokus([[HAMBURG, Karte.BRENNPUNKT_ORT_HAFEN]])
+		karte._process(BILD_S)
+		_pruefe_rand(karte, KarteFakes.werte().abdeckung_rand, KarteFakes.werte().abdeckung_deckkraft, false)
+		karte.einstieg({"art": Karte.EINSTIEG_HAFEN, "kennung": HAMBURG})
+		karte._process(BILD_S)
+		_pruefe_einstieg_rand(karte)
+
+
+func _pruefe_einstieg_rand(karte: Karte) -> void:
+	_pruefe_rand(karte, KarteFakes.werte().ring_abstand, KarteFakes.werte().einstieg_deckkraft, true)
+
+
+# Prüft die Route Hamburg–Rotterdam: Anteil je Punkt nach seinem Abstand zu den freien Einträgen von Hamburg.
+func _pruefe_rand(karte: Karte, breite: float, voll: float, linear: bool) -> void:
+	var freie: Array[Zeichenliste.Eintrag] = []
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene >= Zeichenliste.EBENE_FREMDE_LINIEN and e.ebene <= Zeichenliste.EBENE_ENGPASS and e.abdeckung == 0.0:
+			freie.append(e)
+	var linie: Zeichenliste.Eintrag = _eintrag(karte, Zeichenliste.EBENE_EIGENE_ROUTEN, L_HR, Zeichenliste.FORM_LINIE)
+	assert_int(linie.abdeckung_punkte.size()).is_equal(linie.punkte.size())
+	var zwischen: int = 0
+	var volle: int = 0
+	for i: int in linie.punkte.size():
+		var x: float = clampf(KarteAbdeckung.abstand_zu(linie.punkte[i], freie) / breite, 0.0, 1.0)
+		assert_float(linie.abdeckung_punkte[i]).is_equal_approx(voll * (x if linear else smoothstep(0.0, 1.0, x)), TOL)
+		zwischen += 1 if x > 0.0 and x < 1.0 else 0
+		volle += 1 if x >= 1.0 else 0
+	assert_int(zwischen).is_greater(0)
+	assert_int(volle).is_greater(0)
+
+
 func test_ohne_abdeckung_keine_anteile_je_punkt() -> void:
 	var karte: Karte = _karte()
 	var linie: Zeichenliste.Eintrag = _eintrag(karte, Zeichenliste.EBENE_FREMDE_LINIEN, L_FREMD, Zeichenliste.FORM_LINIE)

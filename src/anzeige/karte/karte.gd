@@ -208,6 +208,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_werte = werte
 	_hausfarbe_quelle = hausfarbe_quelle
 	_abdeckung.rand = werte.abdeckung_rand
+	_abdeckung.rand_einstieg = werte.ring_abstand
 	_ausschnitt = KarteAusschnitt.new()
 	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
 	_eingabe.tipp.connect(_tipp)

@@ -90,6 +90,9 @@ var dy: Wert = Wert.new()
 ## steigt mit seinem Abstand zum nächsten freigestellten Eintrag über diese Breite weich von 0 auf den vollen Wert. 0: harte
 ## Kante.
 var rand: float = 0.0
+## Rand im Zustand „Einstieg“ in dp (`ring_abstand`, Einstieg-GDD Visual): Die Deckkraft steigt linear vom gezeigten
+## Element bis zum Führungsring und ist ab dem Ring voll.
+var rand_einstieg: float = 0.0
 
 var _endet: bool = false
 
@@ -184,7 +187,7 @@ func frei(e: Zeichenliste.Eintrag, schiff_linie: Callable) -> bool:
 
 
 ## Trägt die Deckkraft in alle nicht freigestellten Einträge der Ebenen 3 bis 12 von [param liste] ein. Mit [member rand]
-## wird sie nahe der Freistellung weich: Abgedeckte Linien erhalten je Punkt einen Anteil
+## (im Einstieg [member rand_einstieg], linear) wird sie nahe der Freistellung weich: Abgedeckte Linien erhalten je Punkt einen Anteil
 ## ([member Zeichenliste.Eintrag.abdeckung_punkte], dazu verdichtet auf höchstens `rand / 2` dp Abstand), der an der
 ## Freistellung 0 ist und nach `rand` dp den vollen Wert erreicht. Punktförmige Einträge (Kern, Rumpf, Name, Marke) bleiben
 ## ganz frei oder ganz abgedeckt, damit die Freistellung der States-Tabelle gilt (etwa Hafenauswahl: Routen frei, ihre Rümpfe
@@ -204,16 +207,19 @@ func anwenden(liste: Zeichenliste, schiff_linie: Callable) -> void:
 		else:
 			e.abdeckung = d
 			bedeckte.append(e)
-	if rand <= 0.0 or freie.is_empty():
+	var einstieg: bool = art == ART_EINSTIEG
+	var breite: float = rand_einstieg if einstieg else rand
+	if breite <= 0.0 or freie.is_empty():
 		return
 	for e: Zeichenliste.Eintrag in bedeckte:
 		if e.form != Zeichenliste.FORM_LINIE or e.punkte.size() < 2:
 			continue
-		e.punkte = verdichten(e.punkte, rand * 0.5)
+		e.punkte = verdichten(e.punkte, breite * 0.5)
 		var anteile: PackedFloat32Array = PackedFloat32Array()
 		anteile.resize(e.punkte.size())
 		for i: int in e.punkte.size():
-			anteile[i] = d * weich(abstand_zu(e.punkte[i], freie), rand)
+			var a: float = abstand_zu(e.punkte[i], freie)
+			anteile[i] = d * (minf(a / breite, 1.0) if einstieg else weich(a, breite))
 		e.abdeckung_punkte = anteile
 
 
