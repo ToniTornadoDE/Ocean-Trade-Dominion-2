@@ -97,6 +97,9 @@ var _gezeichnet_signatur: int = 0
 # Bewegungstakt und Zähler der Zeichen-Anforderungen (Story 009).
 var _takt: KarteTakt = KarteTakt.new()
 var _anforderungen: int = 0
+# Zeichenaufrufe und Marken der Heckwellen im letzten `_draw` (Schiffe AC-62).
+var _wellen_aufrufe: int = 0
+var _wellen_marken: int = 0
 # Lief der Wechsel des Ausschnitts schon im Bild davor? Nur dann beendet ihn eine Pause (ein im selben Bild begonnener
 # Wechsel, etwa nach einem Tipp aus dem Leerlauf, bleibt).
 var _ausschnitt_lief: bool = false
@@ -406,8 +409,39 @@ func _draw() -> void:
 	if _bild == null or _bild.zeichenliste == null:
 		return
 	var schrift: Font = get_theme_default_font()
-	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+	_wellen_aufrufe = 0
+	_wellen_marken = 0
+	var wellen_fertig: bool = false
+	var eintraege: Array[Zeichenliste.Eintrag] = _bild.zeichenliste.eintraege()
+	for e: Zeichenliste.Eintrag in eintraege:
+		if KarteWellen.ist_welle(e.form):
+			# Alle Heckwellen des Bildes in einem Aufruf an der Stelle der ersten Marke (Schiffe AC-62): Sie liegen damit
+			# unter allen Rümpfen ihrer Ebene, nicht nur unter dem eigenen.
+			if not wellen_fertig:
+				wellen_fertig = true
+				_wellen_zeichnen(eintraege)
+			continue
 		_eintrag_zeichnen(e, schrift)
+
+
+# Ein Zeichenaufruf (Dreiecks-Array) für alle Marken der Heckwellen in [param eintraege].
+func _wellen_zeichnen(eintraege: Array[Zeichenliste.Eintrag]) -> void:
+	var g: KarteWellen = KarteWellen.bauen(eintraege, _werte.petrol)
+	_wellen_marken = g.marken
+	if g.leer():
+		return
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), g.indizes, g.punkte, g.farben)
+	_wellen_aufrufe += 1
+
+
+## Zahl der Zeichenaufrufe für Heckwellen im letzten `_draw` (Schiffe AC-62: höchstens 1); für Tests und Messungen.
+func wellen_aufrufe() -> int:
+	return _wellen_aufrufe
+
+
+## Zahl der Marken der Heckwellen im letzten `_draw`; für Tests und Messungen.
+func wellen_marken() -> int:
+	return _wellen_marken
 
 
 # Berührungen kommen als `InputEventScreenTouch`/`InputEventScreenDrag` an das `Control` unter dem Finger (ADR-0007 §7);

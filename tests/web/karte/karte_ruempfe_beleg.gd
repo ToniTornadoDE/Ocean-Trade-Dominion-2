@@ -7,6 +7,9 @@
 ##   fahrender fremder (AC-51). Bewegung an.
 ## [br]- `r18_heckwelle_reduziert`: dieselbe Szene bei reduzierter Bewegung (AC-52).
 ## [br]- `r18_heckwelle_zeitraffer`: dieselbe Szene im Lauf (`lauf(true)`, `t_lauf(0)`) (AC-52).
+## [br]- `r18_wellenvergleich`: dieselben Marken (feste Phase) links wie vor dem Umbau je Marke mit `draw_line`/`draw_circle`,
+##   rechts wie die Karte seit dem Umbau in einem Dreiecks-Array ([KarteWellen]), zweifach vergrößert auf Routenfarbe; Konsolenzeile
+##   `KARTE_BELEG_018 fall=r18_wellenvergleich` mit der Zahl der Marken (Schiffe AC-62, Optik unverändert).
 ## Mit dem Zusatz `_lupe<q>` (etwa `r18_zustaende_lupe8`) vergrößert die Szene das Bild dreifach um den Rumpf `q` (nur
 ## Ansicht: Control-Skalierung, die Zeichenliste bleibt gleich). Nach dem Bild meldet die Szene je Rumpf und Marke eine
 ## Konsolenzeile `KARTE_BELEG_018`. Nur Testgerüst.
@@ -33,6 +36,9 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 		lupe = int(fall.substr(stelle + 5))
 		basis = fall.substr(0, stelle)
 	var werte: KarteWerte = KarteFakes.werte()
+	if basis == "r18_wellenvergleich":
+		_wellenvergleich(wurzel, werte)
+		return
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	netz.linie_dazu(ROUTE, SPIELER, [1, 2, 3, 4])
 	netz.linie_dazu(KI_LINIE, KI, [5, 6])
@@ -138,3 +144,63 @@ static func _pruefen(karte: Karte) -> Array[String]:
 	if marken.is_empty():
 		aus.append("welle keine")
 	return aus
+
+
+# Gleiche Marken links einzeln (Zeichenweg vor dem Umbau), rechts als ein Dreiecks-Array (Karte seit dem Umbau).
+static func _wellenvergleich(wurzel: Control, werte: KarteWerte) -> void:
+	var ruempfe: Array[EbeneRumpf.Rumpf] = []
+	var richtungen: Array[Vector2] = [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 0.4)]
+	for i: int in 4:
+		var r: EbeneRumpf.Rumpf = EbeneRumpf.Rumpf.new()
+		r.quelle = i + 1
+		r.besitzer = SPIELER
+		r.faehrt = true
+		r.hafen = 1
+		r.ziel_hafen = 2 + i
+		r.t_start = -100
+		r.t_ankunft = 100
+		r.ueberfuehrung = i == 2
+		ruempfe.append(r)
+	var lagen: Dictionary = {1: Vector2(48, 48)}
+	for i: int in 4:
+		lagen[2 + i] = Vector2(48, 48) + richtungen[i].normalized() * 80.0
+	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(ruempfe, 0.0, SPIELER, werte,
+			func(_a: int, _b: int) -> PackedVector2Array: return PackedVector2Array(),
+			func(h: int) -> Variant: return lagen.get(h), true, 400)
+	var liste: Zeichenliste = Zeichenliste.bauen(erg.heckwellen, KarteTransform.new(), 1)
+	var grund: ColorRect = ColorRect.new()
+	grund.color = werte.petrol_tief
+	grund.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wurzel.add_child(grund)
+	for rechts: bool in [false, true]:
+		var feld: _Wellenfeld = _Wellenfeld.new()
+		feld.liste = liste
+		feld.werte = werte
+		feld.gebuendelt = rechts
+		feld.position = Vector2(195.0 if rechts else 0.0, 200.0)
+		feld.scale = Vector2.ONE * 2.0
+		feld.size = Vector2(96, 96)
+		wurzel.add_child(feld)
+	await wurzel.get_tree().create_timer(0.4).timeout
+	print("KARTE_BELEG_018 fall=r18_wellenvergleich marken=%d links=einzeln rechts=dreiecks_array" % liste.anzahl())
+
+
+# Zeichnet die Marken einer Zeichenliste einzeln (wie vor dem Umbau) oder gebündelt (wie die Karte seit dem Umbau).
+class _Wellenfeld extends Control:
+	var liste: Zeichenliste
+	var werte: KarteWerte
+	var gebuendelt: bool = false
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), werte.hausfarbe_rueckfall)
+		if gebuendelt:
+			var g: KarteWellen = KarteWellen.bauen(liste.eintraege(), werte.petrol)
+			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), g.indizes, g.punkte, g.farben)
+			return
+		for e: Zeichenliste.Eintrag in liste.eintraege():
+			if e.form == Zeichenliste.FORM_WELLE_STRICH and e.punkte[1] != Vector2.ZERO:
+				var mitte: Vector2 = e.punkte[0] + e.punkte[1]
+				var halb_w: Vector2 = e.punkte[1].normalized() * e.groesse * 0.5
+				draw_line(mitte - halb_w, mitte + halb_w, e.farbe, e.strich)
+			elif e.form == Zeichenliste.FORM_WELLE_PUNKT:
+				draw_circle(e.punkte[0] + e.punkte[1], e.groesse * 0.5, e.farbe)

@@ -95,6 +95,8 @@ Schiffe AC-62 nur als Chromium-Vorwert.
   ausschließt.
 - Vorwerte Chromium (`karte-leistung-2026-12-22-chromium.json`): Platzwahl-Lauf `KN_S1` Median 48,3 ms (vorher 202,7 ms;
   Platzwahl beschleunigt), Ruhe 9,99 / 0,0 FPS, Ziehen 12,7 FPS (Software-Rendering).
-- Befund: Die Heckwelle kostet je Rumpf einen Draw-Call (+150 bei 150 Rümpfen, erlaubt +1); Folgearbeit an Story 018.
+- Befund (erledigt 2026-12-22): Die Heckwelle kostete je Rumpf einen Draw-Call (+150 bei 150 Rümpfen, erlaubt +1). Seit
+  dem Umbau auf ein gemeinsames Dreiecks-Array (`KarteWellen`, Story 018) misst `kl_ac62` in Chromium 285 statt 284
+  Draw-Calls je Bild (+1). Bildzahlen und Verlust bleiben Gerätemessung.
 - Anleitung für den Gerätelauf in `karte-023-evidence.md`.
 

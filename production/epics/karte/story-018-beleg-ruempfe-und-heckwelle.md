@@ -85,6 +85,17 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Heckwelle in einem Draw-Call, Schiffe AC-62)**: Die Karte zeichnet alle Marken der Heckwellen eines
+Bildes mit einem Aufruf `RenderingServer.canvas_item_add_triangle_array` (neu `KarteWellen`,
+`src/anzeige/karte/karte_wellen.gd`; Karte `_wellen_zeichnen`, Lesen `wellen_aufrufe()`, `wellen_marken()`). Die Marken
+bleiben einzelne Einträge der Zeichenliste (Abdeckung, Treffer und Zählung je Rumpf unverändert). Bewusste Änderung der
+Z-Folge: Alle Wellen liegen jetzt unter allen eigenen fahrenden Rümpfen, nicht nur unter dem eigenen; vorher konnte die
+Welle von Schiff B über Rumpf A liegen. Test zuerst: `tests/unit/karte/karte_heckwelle_zeichnen_test.gd` (7; gegen den
+alten Zeichenweg rot mit 3·N Aufrufen). Chromium `kl_ac62`: 285 statt 284 Draw-Calls je Bild (+1; vorher 434, +150).
+Optik: Pixelvergleich `karte-018/sr-heckwelle-vergleich-einzeln-gebuendelt.png` (gleiche Marken, feste Phase, links
+einzeln, rechts gebündelt) 0 abweichende Pixel; Vorher/Nachher `karte-018/sr-heckwelle-lupe-*-vorher-einzeln.png` und
+`*-nachher-gebuendelt.png` (Phase läuft mit der Uhr, daher nicht pixelgleich). Karte-Suiten 253 Tests, Exit 0.
+
 **Nachtrag 2026-12-22 (Auftrag B)**: AC-50 im Karten-Anteil erfüllt. Neu `EbeneStehend`
 (`src/anzeige/karte/ebene_stehend.gd`): Kai, Kette, Abfahrtsreihe, Reede und Ziffern je Dichte-Stufe aus der Platzwahl;
 `EbeneRumpf.Rumpf` trägt `zustand`, `von`, `nach`, `hin_ab`, `EbeneRumpf.element` ist öffentlich;

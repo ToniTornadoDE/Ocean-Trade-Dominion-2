@@ -74,3 +74,17 @@ Befunde:
 - **Fremde Rümpfe gemustert** (Rückfall ohne Farbton, Schiffe Visual): kein Muster, nur Fremd 1.
 - **Sign-off `art-director`:** offen (Lean-Lauf); die Heckwellen-Form hat der art-director laut GDD nie geprüft.
 - **iPhone-Lauf** (150 Rümpfe, Ruhe der Heckwelle): Story 023.
+
+## Heckwelle in einem Draw-Call (Schiffe AC-62), Nachtrag 2026-12-22
+
+Die Karte bündelt alle Marken der Heckwellen eines Bildes in ein Dreiecks-Array (`KarteWellen`) und zeichnet es mit einem
+Aufruf. Optik unverändert:
+
+| Bild | Inhalt |
+|---|---|
+| `karte-018/sr-heckwelle-vergleich-einzeln-gebuendelt.png` | Route `fall=r18_wellenvergleich`: 12 Marken (vier Rümpfe, einer in Überführung) mit fester Phase (`sicht_ms` 400), links einzeln mit `draw_line`/`draw_circle` (Zeichenweg vor dem Umbau), rechts als ein Dreiecks-Array, je zweifach vergrößert auf Routenfarbe. Pixelvergleich der beiden Felder (192 × 192 px, Godot `Image`): 0 abweichende Pixel bei 312 Markenpixeln. |
+| `karte-018/sr-heckwelle-lupe-route-vorher-einzeln.png`, `karte-018/sr-heckwelle-lupe-route-nachher-gebuendelt.png` | `r18_heckwelle_lupe1` aus dem Bau vor und nach dem Umbau: drei Striche Petrol hinter dem Heck, ausblendend. Die Phase folgt der Uhr, daher stehen die Marken nicht an derselben Stelle. |
+| `karte-018/sr-heckwelle-lupe-ueberfuehrung-vorher-einzeln.png`, `karte-018/sr-heckwelle-lupe-ueberfuehrung-nachher-gebuendelt.png` | `r18_heckwelle_lupe3`: Punkte 2 dp Knochen-Zwei hinter der Überführung, vor und nach dem Umbau. |
+
+Draw-Calls je Bild (`kl_ac62`, `dauer=10`, `laeufe=1`, Chromium): nach dem Umbau 285 mit, 284 ohne Welle (+1); Gegenlauf mit
+dem Bau vor dem Umbau 434 / 284 (+150). Werte in `karte-leistung-2026-12-22-chromium.json`.

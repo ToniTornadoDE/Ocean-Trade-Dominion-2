@@ -36,14 +36,20 @@ oder ein Vorwert aus Desktop-Chromium (Playwright, headless, Software-Rendering)
 | AC-33 Ruhe mit 150 fahrenden Rümpfen | 9,99 FPS (10 s) | Formel `bildrate` 10 000 milli |
 | AC-33 Ruhe ohne fahrende Rümpfe | 0,0 FPS | |
 | AC-33 Ziehen in der Nahsicht | 12,7 FPS | Software-Rendering; am Gerät messen |
-| AC-62 Ruhe, 10 s, 1 Lauf | mit Welle 153 Bilder, ohne 246 | Draw-Calls je Bild 434 mit, 284 ohne |
-| AC-62 Prognose, 10 s, 1 Lauf | mit Welle 139 Bilder, ohne 224 | Draw-Calls je Bild 434 mit, 284 ohne |
+| AC-62 Ruhe, 10 s, 1 Lauf (nach dem Umbau der Heckwelle) | mit Welle 230 Bilder, ohne 258 | Draw-Calls je Bild 285 mit, 284 ohne (+1) |
+| AC-62 Prognose, 10 s, 1 Lauf (nach dem Umbau) | mit Welle 193 Bilder, ohne 216 | Draw-Calls je Bild 285 mit, 284 ohne (+1) |
+| AC-62 Ruhe, Gegenlauf vor dem Umbau (gleiche Sitzung) | mit Welle 140 Bilder, ohne 264 | 434 mit, 284 ohne (+150) |
+| AC-62 Prognose, Gegenlauf vor dem Umbau | mit Welle 135 Bilder, ohne 219 | 434 mit, 284 ohne (+150) |
+| AC-62 erster Vorwert vor dem Umbau | Ruhe 153/246, Prognose 139/224 | 434 mit, 284 ohne |
 
 Befunde:
 
-- **Draw-Calls der Heckwelle:** +150 Draw-Calls je Bild mit 150 Rümpfen (eine Welle je Rumpf), AC-62 erlaubt +1. Das hängt
-  nicht am Gerät: Die Heckwelle müsste in einem Aufruf gezeichnet werden (zum Beispiel eine Polylinie oder ein Mesh für alle
-  Wellen). Gehört zu Story 018 bzw. einer Folge-Story; nicht gebaut.
+- **Draw-Calls der Heckwelle (behoben 2026-12-22):** Vorher +150 Draw-Calls je Bild mit 150 Rümpfen, weil sich Welle und
+  Rumpf je Schiff in der Zeichenfolge abwechselten und das Batching brachen. Jetzt zeichnet die Karte alle Marken eines
+  Bildes mit einem Aufruf `RenderingServer.canvas_item_add_triangle_array` (`KarteWellen`, Story 018): +1 Draw-Call
+  (285 statt 284), AC-62 erlaubt +1. Unit-Test `tests/unit/karte/karte_heckwelle_zeichnen_test.gd` legt einen Aufruf bei
+  1, 10 und 150 Rümpfen fest. Die Bildzahlen mit Welle stiegen in Chromium von 140 auf 230 (Ruhe), bleiben aber ein
+  Software-Rendering-Vorwert; Bildschwellen und Verlust gelten erst am Gerät.
 - **Platzwahl-Lauf:** 48 ms in Chromium. Mit `platzwahl_bild_us` je Bild verteilt sich der Lauf auf mehrere Bilder; über
   150 ms Darstellungsverzug entscheidet laut Story der Nutzer über eine einfachere Platzwahl (Tuning Knobs).
 - Bildraten aus dem headless Chromium (Software-Rendering, rund 15 bis 25 FPS beim erzwungenen Zeichnen) sagen nichts über
