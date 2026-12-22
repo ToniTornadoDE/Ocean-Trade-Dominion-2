@@ -63,7 +63,8 @@ func test_darstellung_wahl_schreibt_nur_den_geraete_speicher_ohne_plattform_aufr
 	var p := FestePlattform.new(_lage(true))
 	var s := _sheet(_einstellungen(p))
 	s.segment_tippen(GeraeteEinstellungen.AN)
-	assert_str(p.geraet_lesen(GeraeteEinstellungen.SCHLUESSEL_BEWEGUNG)).is_equal("an")
+	var gespeichert: Variant = JSON.parse_string(p.geraet_lesen(GeraeteEinstellungen.SCHLUESSEL))
+	assert_str(String((gespeichert as Dictionary).get(GeraeteEinstellungen.FELD_BEWEGUNG, ""))).is_equal("an")
 	# Texteingabe und Ansage der Plattform bleiben unberührt. Dass kein Kommando an den Kern geht, ist strukturell:
 	# DarstellungSheet und GeraeteEinstellungen halten keinen KommandoPort.
 	assert_int(p.aufrufe().size()).is_equal(0)
@@ -140,7 +141,7 @@ func test_bewegung_system_folgt_der_plattform() -> void:
 
 func test_bewegung_ungueltiger_eintrag_gilt_system() -> void:
 	var p := FestePlattform.new(_lage(true))
-	p.geraet_schreiben(GeraeteEinstellungen.SCHLUESSEL_BEWEGUNG, "vielleicht")
+	p.geraet_schreiben(GeraeteEinstellungen.SCHLUESSEL, "{\"v\":1,\"bewegung_reduzieren\":\"vielleicht\"}")
 	assert_str(String(_einstellungen(p).bewegung_wahl())).is_equal("system")
 
 
@@ -199,7 +200,7 @@ func test_textgroesse_schreiben_scheitert_130_sofort_lesezeile_neuladen_danach_s
 
 func test_textgroesse_ungueltiger_eintrag_gilt_startwert() -> void:
 	var p := FestePlattform.new(_lage(false))
-	p.geraet_schreiben(GeraeteEinstellungen.SCHLUESSEL_TEXTGROESSE, "120")
+	p.geraet_schreiben(GeraeteEinstellungen.SCHLUESSEL, "{\"v\":1,\"textgroesse\":120}")
 	assert_int(_einstellungen(p).textgroesse_prozent()).is_equal(100)
 
 
@@ -208,3 +209,78 @@ func test_werte_aus_text_ungueltige_stufen_liefert_null() -> void:
 	assert_object(DarstellungSheet.Werte.aus_text(WERTE.replace("[100, 115", "[90, 115"))).is_null()
 	assert_object(DarstellungSheet.Werte.aus_text(WERTE.replace("200]", "250]"))).is_null()
 	assert_object(DarstellungSheet.Werte.aus_text("")).is_null()
+
+
+# --- Geräte-Speicher nur unter `otd.geraet.v1` (ADR-0009 §8, Control-Manifest Ausnahme) --------------------------
+
+## Plattform, die wie [WebPlattform] nur den einen Schlüssel des Geräte-Speichers annimmt und alle Zugriffe zählt.
+class StrengePlattform extends FestePlattform:
+	var fremde_schluessel: Array[String] = []
+
+	func geraet_lesen(schluessel: String) -> String:
+		if schluessel != WebPlattform.GERAET_SCHLUESSEL:
+			fremde_schluessel.append(schluessel)
+			return ""
+		return super(schluessel)
+
+	func geraet_schreiben(schluessel: String, wert: String) -> bool:
+		if schluessel != WebPlattform.GERAET_SCHLUESSEL:
+			fremde_schluessel.append(schluessel)
+			return false
+		return super(schluessel, wert)
+
+
+func test_geraete_speicher_nutzt_nur_den_schluessel_otd_geraet_v1() -> void:
+	# Arrange
+	var p := StrengePlattform.new(_lage(false))
+	var e := _einstellungen(p)
+
+	# Act
+	e.bewegung_waehlen(GeraeteEinstellungen.AN)
+	e.textgroesse_waehlen(150)
+	var neu := _einstellungen(p)
+
+	# Assert: kein anderer Schlüssel, beide Wahlen überleben das Neuladen, nichts gescheitert.
+	assert_array(p.fremde_schluessel).is_empty()
+	assert_bool(e.nur_bis_neuladen()).is_false()
+	assert_str(String(neu.bewegung_wahl())).is_equal("an")
+	assert_int(neu.textgroesse_prozent()).is_equal(150)
+
+
+func test_geraete_speicher_inhalt_ist_ein_objekt_mit_version() -> void:
+	# Arrange
+	var p := StrengePlattform.new(_lage(false))
+	var e := _einstellungen(p)
+
+	# Act
+	e.textgroesse_waehlen(130)
+
+	# Assert: `{"v":1,"bewegung_reduzieren":"system","textgroesse":130}`, unter 200 Byte.
+	var roh: String = p.geraet_lesen(WebPlattform.GERAET_SCHLUESSEL)
+	var d: Dictionary = JSON.parse_string(roh) as Dictionary
+	assert_int(int(d.get("v", 0))).is_equal(1)
+	assert_str(String(d.get("bewegung_reduzieren", ""))).is_equal("system")
+	assert_int(int(d.get("textgroesse", 0))).is_equal(130)
+	assert_int(roh.to_utf8_buffer().size()).is_less(200)
+
+
+func test_geraete_speicher_ohne_feld_textgroesse_schreibt_keine_textgroesse() -> void:
+	# Arrange: Systemgröße lesbar, das Feld „Textgröße“ gibt es nicht (ADR-0009 §8, §11).
+	var p := StrengePlattform.new(_lage(true))
+	var e := _einstellungen(p)
+
+	# Act
+	e.bewegung_waehlen(GeraeteEinstellungen.AUS)
+
+	# Assert
+	var d: Dictionary = JSON.parse_string(p.geraet_lesen(WebPlattform.GERAET_SCHLUESSEL)) as Dictionary
+	assert_bool(d.has("textgroesse")).is_false()
+	assert_str(String(d.get("bewegung_reduzieren", ""))).is_equal("aus")
+
+
+func test_geraete_speicher_ungueltiges_json_gilt_vorgaben() -> void:
+	var p := StrengePlattform.new(_lage(false))
+	p.geraet_schreiben(WebPlattform.GERAET_SCHLUESSEL, "kein json")
+	var e := _einstellungen(p)
+	assert_str(String(e.bewegung_wahl())).is_equal("system")
+	assert_int(e.textgroesse_prozent()).is_equal(100)

@@ -20,10 +20,16 @@ signal schrift_geaendert(faktor_pm: int)
 ## Die Lesezeile wechselt auf „Gilt nur bis zum Neuladen.“ (ein Schreiben ist gescheitert).
 signal speicherort_geaendert(nur_bis_neuladen: bool)
 
-## Schlüssel im Geräte-Speicher für „Bewegung reduzieren“.
-const SCHLUESSEL_BEWEGUNG: String = "otd.geraet.bewegung_reduzieren"
-## Schlüssel im Geräte-Speicher für die Textgröße (Prozent als ganze Zahl).
-const SCHLUESSEL_TEXTGROESSE: String = "otd.geraet.textgroesse"
+## Einziger Schlüssel im Geräte-Speicher (ADR-0009 §8, Ausnahme im Control-Manifest; Quelle [WebPlattform]).
+## Inhalt ist ein JSON-Objekt mit Version, als Ganzes ersetzt, z. B.
+## `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`.
+const SCHLUESSEL: String = WebPlattform.GERAET_SCHLUESSEL
+## Version des gespeicherten Objekts.
+const VERSION: int = 1
+## Feld für „Bewegung reduzieren“ (`system`, `an` oder `aus`).
+const FELD_BEWEGUNG: String = "bewegung_reduzieren"
+## Feld für die Textgröße (Prozent als ganze Zahl); steht nur da, wenn das Feld „Textgröße“ existiert (ADR-0009 §11).
+const FELD_TEXTGROESSE: String = "textgroesse"
 ## Wahl „System“ (Vorgabe): folgt `PlattformLage.reduzierte_bewegung_system`.
 const SYSTEM: StringName = &"system"
 ## Wahl „An“: Bewegung immer reduziert.
@@ -49,11 +55,13 @@ func _init(plattform: PlattformPort, stufen: PackedInt32Array) -> void:
 	assert(stufen_gueltig(stufen), "textgroesse_stufen ungültig")
 	_plattform = plattform
 	_stufen = stufen
-	var roh_b: StringName = StringName(_plattform.geraet_lesen(SCHLUESSEL_BEWEGUNG))
-	_bewegung = roh_b if WAHLEN.has(roh_b) else SYSTEM
-	var roh_t: String = _plattform.geraet_lesen(SCHLUESSEL_TEXTGROESSE)
-	if roh_t.is_valid_int() and _stufen.has(roh_t.to_int()):
-		_textgroesse = roh_t.to_int()
+	var gespeichert: Dictionary = _gespeichert_lesen()
+	var roh_b: Variant = gespeichert.get(FELD_BEWEGUNG)
+	if roh_b is String and WAHLEN.has(StringName(roh_b)):
+		_bewegung = StringName(roh_b)
+	var roh_t: Variant = gespeichert.get(FELD_TEXTGROESSE)
+	if roh_t is float and is_equal_approx(roh_t, roundf(roh_t)) and _stufen.has(int(roh_t)):
+		_textgroesse = int(roh_t)
 	_letzt_reduziert = bewegung_reduziert()
 	_letzt_faktor_pm = schrift_faktor_pm()
 	_plattform.lage_geaendert.connect(_lage_neu)
@@ -90,7 +98,7 @@ func bewegung_waehlen(wahl: StringName) -> bool:
 	if not WAHLEN.has(wahl):
 		return false
 	_bewegung = wahl
-	var gespeichert: bool = _plattform.geraet_schreiben(SCHLUESSEL_BEWEGUNG, String(wahl))
+	var gespeichert: bool = _speichern()
 	_nach_wahl(gespeichert)
 	return gespeichert
 
@@ -138,7 +146,7 @@ func textgroesse_waehlen(prozent: int) -> bool:
 	if not _stufen.has(prozent):
 		return false
 	_textgroesse = prozent
-	var gespeichert: bool = _plattform.geraet_schreiben(SCHLUESSEL_TEXTGROESSE, str(prozent))
+	var gespeichert: bool = _speichern()
 	_nach_wahl(gespeichert)
 	return gespeichert
 
@@ -147,6 +155,25 @@ func textgroesse_waehlen(prozent: int) -> bool:
 ## Neuladen.“ statt „Gilt nur auf diesem Gerät.“ (Regel 24, UR4).
 func nur_bis_neuladen() -> bool:
 	return _nur_bis_neuladen
+
+
+# Liest das Objekt unter [constant SCHLUESSEL]; leer, wenn es fehlt, kein Objekt ist oder eine andere Version trägt.
+func _gespeichert_lesen() -> Dictionary:
+	var roh: String = _plattform.geraet_lesen(SCHLUESSEL)
+	if roh.is_empty():
+		return {}
+	var d: Variant = JSON.parse_string(roh)
+	if not d is Dictionary or d.get("v") != float(VERSION):
+		return {}
+	return d
+
+
+# Ersetzt das Objekt unter [constant SCHLUESSEL] als Ganzes; `textgroesse` nur, wenn das Feld existiert und gewählt ist.
+func _speichern() -> bool:
+	var d: Dictionary = {"v": VERSION, FELD_BEWEGUNG: String(_bewegung)}
+	if textgroesse_feld_sichtbar() and _textgroesse != 0:
+		d[FELD_TEXTGROESSE] = _textgroesse
+	return _plattform.geraet_schreiben(SCHLUESSEL, JSON.stringify(d))
 
 
 func _nach_wahl(gespeichert: bool) -> void:
