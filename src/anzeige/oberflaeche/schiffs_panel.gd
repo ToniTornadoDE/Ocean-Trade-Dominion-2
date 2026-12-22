@@ -152,24 +152,21 @@ func aktualisieren(snapshot: Snapshot) -> void:
 	zeigen(_leser.call(snapshot) as Daten)
 
 
-## Baut Titel, Lesezeilen und „Zur Linie“ aus [param d] neu auf.
+## Zeigt Titel, Lesezeilen und „Zur Linie“ aus [param d]. Bestehende Knoten bleiben, damit ein Tipp über mehrere
+## Snapshots ankommt.
 func zeigen(d: Daten) -> void:
 	_d = d
-	for kind: Node in get_children():
-		remove_child(kind)
-		kind.queue_free()
+	var ab := KnotenAbgleich.new(self)
 	for paar: Array in zeilen(_texte, d):
-		_label(paar[0], paar[1])
+		_label(ab, paar[0], paar[1])
 	if d.linie_id != LINIE_KEINE:
-		var b: Button = Button.new()
-		b.name = "ZurLinie"
+		var linie: int = d.linie_id
+		var b: Button = ab.knopf("ZurLinie", func() -> void: zur_linie.emit(linie))
 		b.text = _texte.f("zur_linie")
 		b.custom_minimum_size = Vector2(_texte.knopf_h, _texte.knopf_h)
 		b.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
 		b.add_theme_color_override(&"font_color", _werte.schrift)
-		var linie: int = d.linie_id
-		b.pressed.connect(func() -> void: zur_linie.emit(linie))
-		add_child(b)
+	ab.fertig()
 
 
 ## Gezeigtes Schiff; null vor dem ersten Bild.
@@ -276,11 +273,9 @@ static func gruende_unerreichbar() -> Array[StringName]:
 	return [&"hafen_unbekannt", &"klasse_unbekannt", &"nicht_besitzer", &"soll_ungueltig"]
 
 
-func _label(knoten: String, text: String) -> void:
-	var l: Label = Label.new()
-	l.name = knoten
+func _label(ab: KnotenAbgleich, knoten: String, text: String) -> void:
+	var l: Label = ab.label(knoten)
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
 	l.add_theme_color_override(&"font_color", _werte.schrift)
-	add_child(l)

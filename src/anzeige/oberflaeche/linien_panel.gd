@@ -350,65 +350,63 @@ func _schritt(schritt: int) -> bool:
 	return true
 
 
+# Gleicht die Knoten mit dem Bild ab; bestehende Knöpfe bleiben, damit ein Tipp über mehrere Snapshots ankommt.
 func _neu_aufbauen() -> void:
 	if _d == null:
 		return
-	for kind: Node in get_children():
-		remove_child(kind)
-		kind.queue_free()
+	var ab := KnotenAbgleich.new(self)
 	var d: Daten = _d
-	_label(self, "Titel", _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage}), _werte.groesse_satz,
+	_label(ab, "Titel", _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage}), _werte.groesse_satz,
 			_werte.schrift)
-	_label(self, "TaktZeile", _texte.f("takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
+	_label(ab, "TaktZeile", _texte.f("takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
 			_werte.schrift)
 	for i: int in d.wartend.size():
 		var r: Richtung = d.wartend[i]
-		_label(self, "Wartend%d" % i, _texte.f("wartend", {"richtung": r.richtung, "teu": teu_runden(r.teu),
+		_label(ab, "Wartend%d" % i, _texte.f("wartend", {"richtung": r.richtung, "teu": teu_runden(r.teu),
 				"hafen": r.hafen}), _werte.groesse_satz, _werte.schrift)
-	_label(self, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
+	_label(ab, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
 	var eingabe: bool = _weg.nimmt_eingabe()
 	for i: int in d.schiffe.size():
 		var s: SchiffEintrag = d.schiffe[i]
-		var b: Button = _knopf(self, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe)
+		var b: Button = _knopf(ab, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe,
+				func() -> void: schiff_gewaehlt.emit(s.id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(func() -> void: schiff_gewaehlt.emit(s.id))
-	var auf: Button = _knopf(self, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe)
+	var auf: Button = _knopf(ab, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe,
+			func() -> void: aufloesen_gewaehlt.emit(d.linie_id))
 	auf.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	auf.pressed.connect(func() -> void: aufloesen_gewaehlt.emit(d.linie_id))
-	_feld(d)
-	var setz: Button = _knopf(self, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h),
-			_weg.knopf() != KommandoWeg.Knopf.FREI)
-	setz.pressed.connect(func() -> void: setzen(_uhr.call()))
+	_feld(ab, d)
+	_knopf(ab, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h), _weg.knopf() != KommandoWeg.Knopf.FREI,
+			func() -> void: setzen(_uhr.call()))
+	ab.fertig()
 
 
-func _feld(d: Daten) -> void:
-	var feld: VBoxContainer = VBoxContainer.new()
-	feld.name = "Feld"
-	add_child(feld)
-	var zeile: HBoxContainer = HBoxContainer.new()
-	zeile.name = "Zaehler"
+func _feld(oben: KnotenAbgleich, d: Daten) -> void:
+	var ab := KnotenAbgleich.new(oben.kasten("Feld", true))
+	var zeile: BoxContainer = ab.kasten("Zaehler", false)
 	zeile.add_theme_constant_override(&"separation", _werte.abstand)
-	feld.add_child(zeile)
+	var z := KnotenAbgleich.new(zeile)
 	var seite: Vector2 = Vector2(_texte.tipp_min, _texte.tipp_min)
-	_knopf(zeile, "Minus", _texte.f("minus"), seite, minus_gesperrt()).pressed.connect(minus)
+	_knopf(z, "Minus", _texte.f("minus"), seite, minus_gesperrt(), minus)
 	var anzeige: String = _texte.f("anzeige_eins" if d.aktuell == 1 else "anzeige", {"aktuell": d.aktuell})
 	if gewaehlt():
 		anzeige = _texte.f("anzeige_wahl", {"aktuell": d.aktuell, "ziel": ziel()})
 	elif d.bedarf != d.aktuell:
 		anzeige = _texte.f("bedarf", {"n": d.bedarf})
-	var a: Label = _label(zeile, "Anzeige", anzeige, _werte.groesse_satz, _werte.schrift)
+	var a: Label = _label(z, "Anzeige", anzeige, _werte.groesse_satz, _werte.schrift)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_knopf(zeile, "Plus", _texte.f("plus"), seite, plus_gesperrt()).pressed.connect(plus)
-	_knopf(zeile, "Bedarf", _texte.f("auf_bedarf"), Vector2(_texte.bedarf_breite, _texte.tipp_min),
-			auf_bedarf_gesperrt()).pressed.connect(auf_bedarf)
+	_knopf(z, "Plus", _texte.f("plus"), seite, plus_gesperrt(), plus)
+	_knopf(z, "Bedarf", _texte.f("auf_bedarf"), Vector2(_texte.bedarf_breite, _texte.tipp_min), auf_bedarf_gesperrt(),
+			auf_bedarf)
+	z.fertig()
 	var grund: String = grund_text()
 	if not grund.is_empty():
-		_label(feld, "Grund", grund, _werte.groesse_satz, _werte.schrift)
+		_label(ab, "Grund", grund, _werte.groesse_satz, _werte.schrift)
 	if gewaehlt() and not d.vorschau.is_empty():
-		_label(feld, "Vorschau", d.vorschau, _werte.groesse_klein, _werte.schrift_leise)
+		_label(ab, "Vorschau", d.vorschau, _werte.groesse_klein, _werte.schrift_leise)
 	if gewaehlt() and not _prognose_text.is_empty():
-		_label(feld, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
+		_label(ab, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
+	ab.fertig()
 
 
 func _knopf_beschriftung() -> String:
@@ -416,25 +414,21 @@ func _knopf_beschriftung() -> String:
 	return ersatz if not ersatz.is_empty() else _texte.f("setzen")
 
 
-func _knopf(eltern: Node, knoten: String, text: String, mindest: Vector2, gesperrt: bool) -> Button:
-	var b: Button = Button.new()
-	b.name = knoten
+func _knopf(ab: KnotenAbgleich, knoten: String, text: String, mindest: Vector2, gesperrt: bool,
+		ruf: Callable) -> Button:
+	var b: Button = ab.knopf(knoten, ruf)
 	b.text = text
 	b.custom_minimum_size = mindest
 	b.disabled = gesperrt
-	if gesperrt:
-		b.modulate.a = GESPERRT_ALPHA
+	b.modulate.a = GESPERRT_ALPHA if gesperrt else 1.0
 	b.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
-	eltern.add_child(b)
 	return b
 
 
-func _label(eltern: Node, knoten: String, text: String, groesse: int, farbe: Color) -> Label:
-	var l: Label = Label.new()
-	l.name = knoten
+func _label(ab: KnotenAbgleich, knoten: String, text: String, groesse: int, farbe: Color) -> Label:
+	var l: Label = ab.label(knoten)
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override(&"font_size", groesse)
 	l.add_theme_color_override(&"font_color", farbe)
-	eltern.add_child(l)
 	return l
