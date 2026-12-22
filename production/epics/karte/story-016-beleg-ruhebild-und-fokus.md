@@ -6,7 +6,7 @@
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22 (Land und Küste gezeichnet, Belege neu; `/story-done` NOT ASSESSED: Sign-off offen)
+> **Last Updated**: 2026-12-22 (Land und Küste gezeichnet, Belege neu; `/story-done` BLOCKED: Sign-off offen, AC-35 Bahnabstand)
 
 ## Context
 
@@ -34,7 +34,7 @@ Die erste Bildprüfung der Karte im Web-Build: Ruhebild mit Freihaltezone und R�
 - [x] **AC-28** `kn-ruhe.png` und `kn-ruhe-grau.png` **GIVEN** `KN_M` in Ruhe, **WHEN** aufgenommen, **THEN** liegt in der Übersicht kein Kartenelement in der Freihaltezone und kein Hafen in den 20-dp-Rändern seitlich oder im 24-dp-Rand unter der Safe Area; in Graustufen sind Route, fremde Linie, Prognose, Nachweis und Engpass-Marke unterscheidbar.
 - [x] **AC-29** `kn-fokus.png` **GIVEN** Fokus auf Rotterdam, **WHEN** aufgenommen, **THEN** sind Land und Küste nicht abgedeckt, der Rand der Freistellung ist weich (16 dp), und es gibt keine Kreiskante in der Landfläche.
 - [ ] **KI-Reederei AC-46** (Visual) **GIVEN** den Web-Build mit dem Zustand nach AC-15 (KI-Linien [5, 6] und [5, 7]) und einer Linie von Besitzer 1, **WHEN** die Karte bei 390 × 844 gezeigt wird, **THEN** hat der Mittelpixel jeder KI-Linie `#9C9888` und die KI-Linie ist 2 dp breit, die eigene Route 3 bis 5 dp (Karte und Netzdarstellung, Regel 8, Ebenen 3 und 4; Open Question 6); die KI-Rümpfe haben die gedämpfte Knochenweiß-Stufe; an KI-Linien gibt es kein Zinnober, kein Messing und keine Nachweis-Kerbe. Nachweis: `production/qa/evidence/ki-reederei-fremd1-[datum].png` mit Freigabe der Lead-Rolle.
-- [x] **Brennpunkte AC-35** (Visual) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt: Im Ruhebetrieb zeigt die Karte kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke. Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei. Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A. Bei reduzierter Bewegung erscheint nur das Schlussbild.
+- [ ] **Brennpunkte AC-35** (Visual) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt: Im Ruhebetrieb zeigt die Karte kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke. Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei. Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A. Bei reduzierter Bewegung erscheint nur das Schlussbild.
 
 ---
 
@@ -90,10 +90,11 @@ Die erste Bildprüfung der Karte im Web-Build: Ruhebild mit Freihaltezone und R�
 ## Completion Notes
 
 **Stand**: 2026-12-22 (zweiter Lauf)
-**Verdict**: NOT ASSESSED (bleibt In Progress). Alle Screenshots liegen vor; der Sign-off der Lead-Rolle (`art-director`)
-fehlt, und die Story ist Visual/Feel (BLOCKING). Die Blockade „Land und Küste“ ist gelöst.
-**ACs**: AC-28, AC-29 und Brennpunkte AC-35 im Chromium-Testbau erfüllt; KI-Reederei AC-46 erfüllt bis auf den Zustand
-aus einem echten KI-Lauf (AC-15) und die Lead-Freigabe.
+**Verdict**: BLOCKED (bleibt In Progress). Alle Screenshots liegen vor; der Sign-off der Lead-Rolle (`art-director`)
+fehlt (Visual/Feel, BLOCKING), und Brennpunkte AC-35 weicht im Bahnabstand ab. Die Blockade „Land und Küste“ ist gelöst.
+**ACs**: 2/4 — AC-28 und AC-29 im Chromium-Testbau erfüllt; Brennpunkte AC-35 bis auf den Bahnabstand erfüllt (Messing-Bahn
+4 dp statt 3 dp neben Route A); KI-Reederei AC-46 erfüllt bis auf den Zustand aus einem echten KI-Lauf (AC-15) und die
+Lead-Freigabe.
 - Neu (Commit dd3f6a76): Das Bauwerkzeug schreibt `assets/data/darstellung/kuesten.json` im selben atomaren Lauf (Option
   `--darstellung`, Standard: Ordner `darstellung` neben dem Ziel). `Darstellung.aus_text(roh, welt, hausfarben_roh,
   kuesten_roh)`, `Darstellung.kuesten()`, `Darstellung.kuesten_protokoll()`. Der Host liest die Datei
@@ -103,10 +104,10 @@ aus einem echten KI-Lauf (AC-15) und die Lead-Freigabe.
 - Belege neu: `kn-ruhe.png`, `kn-ruhe-grau.png`, `kn-fokus.png`, `ki-reederei-fremd1-2026-12-22.png`,
   `bm-karte-ruhe.png`, `bm-karte-fokus.png`, `bm-karte-fokus-wahl.png`; Beleg-Szene auf der echten Weltkarte (`KN_M`)
   mit Prognose, Engpass(3) und Wahl (Fälle `r16_ruhe`, `r16_fokus`, `r16_bm_ruhe`, `r16_bm_fokus`, `r16_bm_wahl`).
-- Abweichung: AC-35 nennt die Messing-Bahn 3 dp neben Route A; nach Nutzerentscheidung 8a (1f975600) gilt
-  `bahn_abstand` 4 dp. Text des Kriteriums beim GDD-Eigner nachziehen.
+- Abweichung: AC-35 nennt die Messing-Bahn 3 dp neben Route A; nach Nutzerentscheidung 8a (1f975600) liegt die erste Bahn
+  `bahn_abstand` 4 dp neben dem Routenrand. Kriterium oder Wert nachziehen (Nutzer/GDD-Eigner).
 - Offen: Sign-off `art-director`, iPhone-Lauf (nicht gemessen), KI-Zustand aus echtem Lauf (AC-15).
 - Befund: Die Platzwahl erhält die Land-Umrisse noch nicht (`PlatzwahlHafen.Eintrag.land` leer; Story 005/017).
 **Tests**: Karte (unit + integration) und Weltdaten-unit: 425 Tests, 1 fremder Fehlschlag
-(`karte_platzwahl_lauf_test` erwartet 8000 nach ebc9e32b, Test war zu dem Zeitpunkt von anderer Session in Arbeit);
+(`karte_platzwahl_lauf_test` erwartete 8000 nach ebc9e32b; inzwischen von anderer Session in 1483ef71 behoben);
 Weltdaten-Bau und -Bestand 22 Tests, Exit 0; Host-Durchreichen 2 Tests, Exit 0.

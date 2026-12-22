@@ -1,7 +1,7 @@
 # Evidence: karte/016 (Ruhebild, Graustufen, Fokus, KI-Linie, Brennpunkt-Bild)
 
 Stand 2026-12-22, zweiter Lauf mit Land und Küste (Ebene 2). Web-Testbau (Preset „Testbau“, Export aus dem Arbeitsstand
-nach Commit dd3f6a76), Chromium headless über das Playwright-Plugin, Viewport 390 × 844 (CSS-Pixel = dp), eigener
+vor Commit dd3f6a76, mit derselben Karte und `Darstellung`; die Beleg-Szene nutzt den Host nicht), Chromium headless über das Playwright-Plugin, Viewport 390 × 844 (CSS-Pixel = dp), eigener
 statischer Server auf eigenem Port, gezielt per PID beendet. Route `?szene=karte_zeichenliste&fall=r16_<fall>`
 (Beleg-Skript `tests/web/karte/karte_ruhebild_beleg.gd`).
 
@@ -20,9 +20,9 @@ und Breite an den Messpunkten der Konsolenzeile `KARTE_MESSPUNKTE` misst.
 | `kn-ruhe-grau.png` | AC-28 | Graustufen: Route (durchgezogen, 3 dp), fremde Linie (dünn, 2 dp, dunkler), Prognose (gestrichelt), Nachweis (hellste Linie mit Kerbe) und Engpass-Marke (Raute mit hellem Rand) sind über Helligkeit, Stärke und Form unterscheidbar. Land und Meer heben sich ab. |
 | `kn-fokus.png` | AC-29 | Fokus auf Rotterdam: Rotterdam frei, Abdeckung 70 % nur auf den Netz-Ebenen; Land und Küste unverändert (`land_abgedeckt=0`), weicher Rand 16 dp an den Linien, keine Kreiskante in der Landfläche (die Abdeckung ist keine Maske, sie mischt nur Einträge der Ebenen 3 bis 12). |
 | `ki-reederei-fremd1-2026-12-22.png` | KI AC-46 | Gleiches Bild wie `kn-ruhe.png`. Messung: Mittelpixel KI-Linie 20 und 21 `#9c9888`, Strich 2 dp (Zeichenliste); eigene Route `#40d0b0`, 3 dp; KI-Rumpf `#9c9888` (Fremd 1). An KI-Linien kein Zinnober, kein Messing, keine Nachweislinie. |
-| `bm-karte-ruhe.png` | Brennpunkte AC-35 | Lage aus AC-12 in Ruhe, ohne Prognose: kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke; kein Messing. |
+| `bm-karte-ruhe.png` | Brennpunkte AC-35 | Teil der Lage aus AC-12 mit den kartenwirksamen Befunden Engpass(3) und FB(1, A) (die übrigen Befunde zeichnet die Karte nicht), in Ruhe, ohne Prognose: kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke; kein Messing. |
 | `bm-karte-fokus.png` | Brennpunkte AC-35 | Fokus FB(1, A): Hafen 1 (Hamburg) und die ganze Route A frei; Petrol 70 % nur auf den Netz-Ebenen; Küste und Land unverändert; ohne Wahl kein Messing. |
-| `bm-karte-fokus-wahl.png` | Brennpunkte AC-35 | wie oben nach der Wahl Stufe +2 auf Route A: Messing-Strichelung 6 dp an, 4 dp aus (`bahn_strich`/`bahn_luecke`) auf eigener Bahn neben Route A. |
+| `bm-karte-fokus-wahl.png` | Brennpunkte AC-35 | wie oben nach der Wahl Stufe +2 auf Route A: Messing-Strichelung 6 dp an, 4 dp aus (`bahn_strich`/`bahn_luecke`) auf eigener Bahn neben Route A, 4 dp neben dem Rand der Route (`bahn_abstand`; Kriterium: 3 dp, siehe Offen). |
 
 Messausgabe (`kn-ruhe.png`, Auszug):
 
@@ -30,6 +30,7 @@ Messausgabe (`kn-ruhe.png`, Auszug):
 MESSUNG ebene=3 quelle=20 mitte=9c9888 soll=9c9888 breite_px=2.00 strich=2.0
 MESSUNG ebene=3 quelle=21 mitte=9c9888 soll=9c9888 breite_px=6.00 strich=2.0   (Messpunkt am Rumpf)
 MESSUNG ebene=4 quelle=10 mitte=40d0b0 soll=40d0b0 breite_px=5.00 strich=3.0   (Route und Prognose nebeneinander)
+MESSUNG ebene=4 quelle=10 mitte=ece4d4 soll=40d0b0 breite_px=3.00 strich=3.0   (Messpunkt auf dem eigenen Rumpf)
 MESSUNG ebene=6 quelle=5 mitte=d4a848 soll=d4a848 strich=1.5                   (Prognose-Strichelung, Messing)
 MESSUNG ebene=6 quelle=3600 mitte=ece4d4 soll=ece4d4 breite_px=6.00 strich=3.0  (Nachweislinie neben Route B)
 MESSUNG ebene=8 quelle=6 mitte=9c9888 soll=9c9888
@@ -37,9 +38,10 @@ MESSUNG ebene=8 quelle=6 mitte=9c9888 soll=9c9888
 
 ## Offen
 
-- **Bahnabstand:** Brennpunkte AC-35 nennt die Messing-Bahn „3 dp neben Route A“. Seit der Nutzerentscheidung 8a
-  (Commit 1f975600) liegen gestapelte Bahnen 4 dp auseinander (`bahn_abstand` 4). Das ist eine Abweichung vom Text des
-  Kriteriums; Klärung beim GDD-Eigner, nicht in dieser Story.
+- **Bahnabstand (Brennpunkte AC-35 nicht erfüllt):** Das Kriterium nennt die Messing-Bahn „3 dp neben Route A“. Seit der
+  Nutzerentscheidung 8a (Commit 1f975600) liegt die erste Bahn `bahn_abstand` = 4 dp neben dem Rand der Route
+  (`EbeneBahnen`: `eigene_strich / 2 + bahn_abstand · (platz + 1)`). Das Kriterium oder der Wert muss nachgezogen werden;
+  Entscheidung beim Nutzer bzw. GDD-Eigner, nicht in dieser Story.
 - **Zustand nach KI AC-15:** Die KI-Linien stehen in Fake-Lesesichten, nicht aus einem echten KI-Lauf.
 - **iPhone-Lauf** (GDD-Referenz): nicht gemessen; Beleg nur Chromium.
 - **Sign-off `art-director`** (Lead-Rolle): nicht eingeholt. Die Bilder liegen zur Freigabe bereit.
