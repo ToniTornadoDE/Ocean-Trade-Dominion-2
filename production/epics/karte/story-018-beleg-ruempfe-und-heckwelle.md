@@ -95,9 +95,10 @@ beide Laufrichtungen; Bahnen über `Karte.versetzt`, Marken über `EbeneHafen.st
 Karte-Suiten 276 Tests, Exit 0. Abstände zur Routenmitte (positiv = Bandseite): Bahnen +5,5 / +9,5 / +13,5 / +17,5 dp, Band
 außen +19; Reihe Achse −9 dp, Rumpfkörper −6 bis −12 (Küsten) und −5 bis −13 dp (Hochsee), ab 31 dp vom Kern. Belege:
 `karte-018-evidence.md`, Abschnitt Frage 8b.
-- **Offen (Nutzerentscheidung):** Reihe und Stundenmarken liegen jetzt auf derselben Seite. Eine Marke reicht bis −7,5 dp
-  (`eigene_strich`/2 + `stundenmarke_l`) und überdeckt sich mit einem Rumpf, wenn sie im Bereich der Reihe (31 bis rund 101 dp)
-  steht. Das GDD (`korridor_l`, Edge Case Bahnenband) regelt das nicht; nichts gebaut.
+- **Entschieden (Nutzer 2026-12-22, GDD 55a39666, Edge Case Bahnenband):** Reihe und Stundenmarken liegen auf derselben
+  Seite. Eine Marke reicht bis −7,5 dp (`eigene_strich`/2 + `stundenmarke_l`); steht sie im Bereich der Reihe (31 bis rund
+  101 dp), liegen die stehenden Rümpfe (Ebene 7) darüber und dürfen sie teilweise verdecken. Die Marken werden weiter
+  gezeichnet.
 
 **Nachtrag 2026-12-22 (Heckwelle in einem Draw-Call, Schiffe AC-62)**: Die Karte zeichnet alle Marken der Heckwellen eines
 Bildes mit einem Aufruf `RenderingServer.canvas_item_add_triangle_array` (neu `KarteWellen`,

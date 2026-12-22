@@ -109,6 +109,43 @@ func test_150_fahrende_eigene_ruempfe_alle_gezeichnet() -> void:
 	assert_int(n).is_equal(150)
 
 
+# Entscheidung des Nutzers 2026-12-22 (GDD 55a39666, Edge Case Bahnenband): Abfahrtsreihe und Stundenmarken liegen auf
+# derselben Seite; die stehenden Rümpfe liegen über den Marken und dürfen sie teilweise verdecken. Geprüft an der
+# tatsächlichen Folge der Zeichenaufrufe von `_draw` (Spion-Karte zeichnet nicht, sie zählt nur mit).
+func test_reihe_liegt_ueber_der_stundenmarke() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for q: int in range(1, 4):
+		_stehend(schiffe, q, SPIELER, 2, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, Linie.Richtung.HIN)
+	_seams.stufe_erzwungen = 1
+	var spion: SpionKarte = SpionKarte.new()
+	# Bedarf 12: 6 Stücke; die dritte Marke steht 42 dp hinter Hafen 2 unter dem innersten Rumpf der Reihe.
+	_karte(schiffe, 12, spion)
+	# Mindestens eine Stundenmarke liegt unter einem Rumpf der Reihe (Rechteck des Rumpfs, quer zur Route nach unten).
+	var paare: Array = []
+	for m: Zeichenliste.Eintrag in spion.bild().zeichenliste.eintraege():
+		if m.ebene != Zeichenliste.EBENE_HAFEN or m.form != Zeichenliste.FORM_LINIE or m.quelle != LINIE:
+			continue
+		for r: Zeichenliste.Eintrag in _ruempfe(spion):
+			var rumpf: Rect2 = Rect2(r.punkte[0] - Vector2(r.groesse, r.breite) * 0.5, Vector2(r.groesse, r.breite))
+			if rumpf.grow(m.strich * 0.5).has_point(m.punkte[1]):
+				paare.append([m, r])
+	assert_int(paare.size()).is_greater(0)
+	spion._draw()
+	for p: Array in paare:
+		var i_marke: int = spion.folge.find(p[0])
+		var i_rumpf: int = spion.folge.find(p[1])
+		assert_int(i_marke).is_greater_equal(0)
+		assert_int(i_rumpf).is_greater(i_marke)
+
+
+# Karte, deren `_draw` die Einträge in Zeichenfolge sammelt statt zu zeichnen.
+class SpionKarte extends Karte:
+	var folge: Array = []
+
+	func _eintrag_zeichnen(e: Zeichenliste.Eintrag, _schrift: Font) -> void:
+		folge.append(e)
+
+
 func _stehend(schiffe: KarteFakes.FakeSchiffe, q: int, besitzer: int, hafen: int, zustand: int,
 		richtung: Linie.Richtung) -> SchiffeLesesicht.SchiffSicht:
 	var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
@@ -123,12 +160,14 @@ func _stehend(schiffe: KarteFakes.FakeSchiffe, q: int, besitzer: int, hafen: int
 	return s
 
 
-func _karte(schiffe: KarteFakes.FakeSchiffe) -> Karte:
+func _karte(schiffe: KarteFakes.FakeSchiffe, bedarf: int = 2, karte: Karte = null) -> Karte:
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
-	netz.linie_dazu(LINIE, SPIELER, [1, 2, 3], 2, 2)
+	netz.linie_dazu(LINIE, SPIELER, [1, 2, 3], 2, bedarf)
 	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
 	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: schiffe}
-	var karte: Karte = auto_free(Karte.new())
+	if karte == null:
+		karte = Karte.new()
+	auto_free(karte)
 	karte.einrichten(port, Callable(), NachweisSchliesszeiten.new(400, 1000, 1600), func() -> bool: return true,
 			_seams, KarteHostPort.new(), _w)
 	karte.size = Vector2(390, 844)

@@ -22,7 +22,7 @@ und Breite an den Messpunkten der Konsolenzeile `KARTE_MESSPUNKTE` misst.
 | `ki-reederei-fremd1-2026-12-22.png` | KI AC-46 | Gleiches Bild wie `kn-ruhe.png`. Messung: Mittelpixel KI-Linie 20 und 21 `#9c9888`, Strich 2 dp (Zeichenliste); eigene Route `#40d0b0`, 3 dp; KI-Rumpf `#9c9888` (Fremd 1). An KI-Linien kein Zinnober, kein Messing, keine Nachweislinie. |
 | `bm-karte-ruhe.png` | Brennpunkte AC-35 | Teil der Lage aus AC-12 mit den kartenwirksamen Befunden Engpass(3) und FB(1, A) (die übrigen Befunde zeichnet die Karte nicht), in Ruhe, ohne Prognose: kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke; kein Messing. |
 | `bm-karte-fokus.png` | Brennpunkte AC-35 | Fokus FB(1, A): Hafen 1 (Hamburg) und die ganze Route A frei; Petrol 70 % nur auf den Netz-Ebenen; Küste und Land unverändert; ohne Wahl kein Messing. |
-| `bm-karte-fokus-wahl.png` | Brennpunkte AC-35 | wie oben nach der Wahl Stufe +2 auf Route A: Messing-Strichelung 6 dp an, 4 dp aus (`bahn_strich`/`bahn_luecke`) auf eigener Bahn neben Route A, 4 dp neben dem Rand der Route (`bahn_abstand`; Kriterium: 3 dp, siehe Offen). |
+| `bm-karte-fokus-wahl.png` | Brennpunkte AC-35 | wie oben nach der Wahl Stufe +2 auf Route A: Messing-Strichelung 6 dp an, 4 dp aus (`bahn_strich`/`bahn_luecke`) auf eigener Bahn neben Route A, 4 dp neben dem Rand der Route (`bahn_abstand`); Kriterium nach GDD 55a39666: 4 dp, erfüllt. |
 
 Messausgabe (`kn-ruhe.png`, Auszug):
 
@@ -38,10 +38,6 @@ MESSUNG ebene=8 quelle=6 mitte=9c9888 soll=9c9888
 
 ## Offen
 
-- **Bahnabstand (Brennpunkte AC-35 nicht erfüllt):** Das Kriterium nennt die Messing-Bahn „3 dp neben Route A“. Seit der
-  Nutzerentscheidung 8a (Commit 1f975600) liegt die erste Bahn `bahn_abstand` = 4 dp neben dem Rand der Route
-  (`EbeneBahnen`: `eigene_strich / 2 + bahn_abstand · (platz + 1)`). Das Kriterium oder der Wert muss nachgezogen werden;
-  Entscheidung beim Nutzer bzw. GDD-Eigner, nicht in dieser Story.
 - **Zustand nach KI AC-15:** Die KI-Linien stehen in Fake-Lesesichten, nicht aus einem echten KI-Lauf.
 - **iPhone-Lauf** (GDD-Referenz): nicht gemessen; Beleg nur Chromium.
 - **Sign-off `art-director`** (Lead-Rolle): nicht eingeholt. Die Bilder liegen zur Freigabe bereit.
