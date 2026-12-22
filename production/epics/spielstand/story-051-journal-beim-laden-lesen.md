@@ -30,6 +30,8 @@
 - [x] **AC-4** Das Journal wird nur bei gewähltem Platz und nach gelungener Migration gelesen. Ein leeres Journal ergibt keine Einträge; scheitert das Lesen, endet das Laden mit `LESEN_GESCHEITERT` und nicht mit einem leeren Journal.
 - [x] **AC-5** Am ersten beschädigten Eintrag endet die Auswahl. Ein beschädigter Eintrag vor `log_ende` oder unter `journal_basis` stört nicht. Der Rest hinter einer Schnittstelle kommt nach einem neuen Eintrag nicht zurück, auch nicht im Export.
 - [x] **AC-6** Die Marken `ersetzen_offen` und `import_geladen` sind keine Einträge; `zwischenstand_hier` kommt unverändert an. Einträge der alten Welt gelten nach einem abgebrochenen Ersetzen nicht, Einträge eines Imports gelten.
+- [x] **AC-7** Nach Neuladen, Verstecken und Zeigen sowie mehrfachem Verstecken im Nachholen gleicht der Zustand Abschnitt für Abschnitt der Prüfsumme des durchgehenden Laufs, mit KI-Kommandos zwischen zwei Käufen.
+- [x] **AC-8** Fehlt ein Spieler-Eintrag, endet die Wiedergabe dort. Er gilt nicht als Lücke der KI, solange die KI den Log-Index nicht zufällig genau füllt (siehe Offen).
 
 ---
 
@@ -37,7 +39,7 @@
 
 | AC | Test |
 |---|---|
-| AC-1 bis AC-3 | `tests/integration/host/host_journal_laden_test.gd` (7 Fälle, Hauptszene mit `FakeAdapter`) |
+| AC-1 bis AC-3, AC-7, AC-8 | `tests/integration/host/host_journal_laden_test.gd` (14 Fälle, Hauptszene mit `FakeAdapter`) |
 | AC-4 bis AC-6 | `tests/integration/spielstand/spielstand_journal_laden_test.gd` (13 Fälle), `spielstand_export_test.gd` (Rest hinter der Schnittstelle) |
 | Web | `production/qa/evidence/spielstand-051-journal-laden/evidence.md` |
 
@@ -59,6 +61,9 @@
 
 ## Offen
 
+- Der Fehlerzähler ist in AC-7 in beiden Läufen gleich, aber nicht 0: `Kern.ereignisse_je_sekunde_setzen` hat in `src/` keinen Aufrufer. Der Kern rechnet deshalb mit höchstens einem Ereignis je Sekunde statt 7 000 und verschiebt die übrigen. Mit 7 000 (Gegenprobe in einer Kopie) ist der Zähler in allen Läufen 0.
+- Ein Journal-Eintrag trägt keine Nummer unter den Spieler-Kommandos. Erzeugte die KI nach einem fehlenden Spieler-Eintrag genau so viele Kommandos mehr, wie Einträge fehlen, bliebe das unbemerkt.
+- Fällt der Kern während des Rückkehr-Laufs aus Live nach Nachholen, warten Kern und Zeitraffer aufeinander, bis jemand tippt. Der Test beendet den Lauf deshalb mit einem Tipp.
 - Kern AC-61 verlangt, dass die abgeschnittenen Einträge gelöscht werden. Der `SpeicherAdapter` hat dafür keine Operation (ADR-0002 Key Interfaces). Bis dahin hält die Generationsregel den Rest vom Laden und vom Export fern.
 - `SpeicherBruecke.journal_kuerzen` warnt bei jedem Aufruf des Kerns, obwohl das Journal selbst kürzt.
 - iPhone: nicht gemessen.

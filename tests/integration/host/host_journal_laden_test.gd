@@ -11,10 +11,14 @@ const VERZUG_MS: int = 1000
 const MAX_SCHRITTE: int = 60
 const LOG_MAX: int = 1_000_000
 const SPIELER: int = KommandoDienst.BESITZER_SPIELER
+const SEED_BYTES: PackedByteArray = [1, 2, 3, 4]
 ## Genug Spielzeit für mindestens ein KI-Kommando (siehe [method _ki_kommandos], im Test geprüft).
 const KI_VORLAUF_S: int = 3000
 ## Unter `live_rueckstand_max_s`: kein Rückfall nach Nachholen und damit kein Platz an dessen Ende.
 const KI_SCHRITT_S: int = 5
+## Gemeinsame Uhrstände aller Läufe: Ende der ersten Unterbrechung und Ende des Laufs.
+const UNTERBRECHUNG_ENDE_S: int = UHR_START_S + 3200
+const NACHLAUF_ENDE_S: int = UHR_START_S + 6500
 
 var _adapter: FakeAdapter = null
 var _uhr_s: int = UHR_START_S
@@ -41,6 +45,8 @@ func _hauptszene() -> Host:
 	var host: Host = load(HOST_SZENE).instantiate()
 	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
 		e.uhr_quelle = func() -> float: return _uhr_s
+		# Fester Welt-Seed: Zwei Gründungen ergeben dieselbe Welt.
+		e.zufall_quelle = func() -> PackedByteArray: return SEED_BYTES
 		e.scheiben_zeit = func() -> int:
 			_uhr_us += 1000
 			return _uhr_us
@@ -377,3 +383,129 @@ func test_platz_im_nachholen_nach_einer_ki_luecke_verliert_und_verdoppelt_nichts
 	# Das Log beginnt nach dem Laden bei log_beginn (GDD Regel 14); der zweite Kauf kam aus dem Journal dazu.
 	assert_int(_spieler_kaeufe(dritter)).is_equal(1)
 	assert_int(dritter.start_ergebnis().kern.fehler_wert()).is_equal(fehler)
+
+
+# Prüfsumme je Abschnitt des Verlaufs, damit ein Fehlschlag den Abschnitt nennt; dazu E.
+func _summen(host: Host) -> Dictionary:
+	var summen: Dictionary = {"fehler": host.start_ergebnis().kern.fehler_wert()}
+	for schreiber: AbschnittSchreiber in host.start_ergebnis().kern.abschnitte_schreiben():
+		var e: Pruefsumme.Ergebnis = Pruefsumme.ueber_abschnitte([schreiber] as Array[AbschnittSchreiber])
+		summen[String(schreiber.schluessel)] = e.als_text()
+	return summen
+
+
+# Versteckt den Tab, lässt die Uhr [param sekunden] laufen und zeigt ihn wieder.
+func _verstecken_und_zeigen(host: Host, sekunden: int) -> void:
+	_verstecken(host)
+	_uhr_s += sekunden
+	host.start_ergebnis().kern.sichtbarkeit_setzen(true)
+	await _uhr_weiter(host, 0)
+
+
+# Lädt neu bis ins Nachholen und versteckt dort, [param anzahl] Mal nacheinander; liefert den Host danach geladen.
+func _im_nachholen_verstecken(host: Host, anzahl: int) -> Host:
+	for _i: int in anzahl:
+		await _schliessen(host)
+		_uhr_s += 60
+		host = _hauptszene()
+		# Ohne Bild: Der Kern rechnet noch nicht und bleibt im Nachholen.
+		for _j: int in MAX_SCHRITTE:
+			if host.start_ergebnis().kern.zustand() == KernZustand.NACHHOLEN:
+				break
+			_adapter.vorruecken(VERZUG_MS)
+		assert_str(String(host.start_ergebnis().kern.zustand())).is_equal("nachholen")
+		_verstecken(host)
+	return await _neu(host)
+
+
+# Kauf, KI-Kommando, Kauf, danach weiter mit KI. [param zwischen] läuft zwischen KI-Kommando und zweitem Kauf,
+# [param danach] nach ihm; beide liefern den Host, mit dem es weitergeht. Die Uhr läuft in jedem Lauf gleich weit.
+func _kauf_ki_kauf(zwischen: Callable, danach: Callable) -> Dictionary:
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	_uhr_us = 0
+	var host: Host = await _gegruendet()
+	_hafen_waehlen(host)
+	_uhr_s += 5
+	await _kai_kaufen(host)
+	await _uhr_weiter(host, 1)
+	await _ki_vorlauf(host)
+	host = await zwischen.call(host)
+	await _uhr_weiter(host, UNTERBRECHUNG_ENDE_S - _uhr_s)
+	await _kai_kaufen(host)
+	await _uhr_weiter(host, 1)
+	host = await danach.call(host)
+	await _uhr_weiter(host, NACHLAUF_ENDE_S - _uhr_s)
+	var ergebnis: Dictionary = _summen(host)
+	ergebnis["kaeufe"] = _kais(host)
+	ergebnis["kasse"] = _kasse(host)
+	await _schliessen(host)
+	return ergebnis
+
+
+# AC-7: Nach jeder Unterbrechung gleicht der Zustand Abschnitt für Abschnitt dem durchgehenden Lauf.
+func test_pruefsumme_nach_unterbrechung_gleicht_dem_durchgehenden_lauf(fall: String, zwischen: Callable,
+		danach: Callable, _test_parameters := [
+		["neu laden nach dem zweiten Kauf", _weiter, _neu],
+		["neu laden zwischen KI-Kommando und Kauf", _neu, _neu],
+		["verstecken und zeigen nach dem Kauf", _weiter, _kurz_weg],
+		["verstecken und zeigen zwischen KI-Kommando und Kauf, dann neu laden", _kurz_weg, _neu],
+		["mehrfach im Nachholen verstecken", _weiter, _oft_im_nachholen],
+		]) -> void:
+	var durchgehend: Dictionary = await _kauf_ki_kauf(_weiter, _weiter)
+	var unterbrochen: Dictionary = await _kauf_ki_kauf(zwischen, danach)
+	assert_dict(unterbrochen).override_failure_message("%s:\n%s\n%s" % [fall, durchgehend, unterbrochen]) \
+			.is_equal(durchgehend)
+
+
+func _weiter(host: Host) -> Host:
+	return host
+
+
+# Lädt neu und beendet den Rückkehr-Lauf mit einem Tipp: Bis dahin rechnet der Kern nur bis `t_lauf` (GDD Regel 24).
+func _neu(host: Host) -> Host:
+	await _schliessen(host)
+	var geladen: Host = await _neu_laden()
+	geladen.start_ergebnis().zeitraffer._abnehmer.tipp()
+	return geladen
+
+
+func _kurz_weg(host: Host) -> Host:
+	await _verstecken_und_zeigen(host, 30)
+	await _verstecken_und_zeigen(host, 30)
+	return host
+
+
+func _oft_im_nachholen(host: Host) -> Host:
+	return await _im_nachholen_verstecken(host, 3)
+
+
+# Fehlt ein Spieler-Eintrag, füllt kein KI-Kommando seinen Log-Index: Die Wiedergabe endet dort. Der spätere Kauf wirkt
+# nicht an falscher Stelle, und die Kasse bleibt unberührt.
+func test_fehlender_spieler_eintrag_gilt_nicht_als_ki_luecke(mit_ki: bool, _test_parameters := [[false], [true]]) -> void:
+	var erster: Host = await _gegruendet()
+	_hafen_waehlen(erster)
+	var kais: int = _kais(erster)
+	var kasse: int = _kasse(erster)
+	var journal: Dictionary = _adapter._stores[AdapterFormat.STORE_JOURNAL]
+	var vorher: Array = journal.keys()
+	_uhr_s += 5
+	await _kai_kaufen(erster)
+	await _uhr_weiter(erster, 1)
+	var neue: Array = journal.keys().filter(func(k: String) -> bool: return not vorher.has(k))
+	assert_array(neue).has_size(1)
+	if mit_ki:
+		await _ki_vorlauf(erster)
+	await _kai_kaufen(erster)
+	await _uhr_weiter(erster, 1)
+	assert_int(_kais(erster)).is_equal(kais + 2)
+	await _schliessen(erster)
+	(_adapter._stores[AdapterFormat.STORE_JOURNAL] as Dictionary).erase(neue[0])
+
+	var zweiter: Host = await _neu_laden()
+	await _uhr_weiter(zweiter, 0)
+
+	assert_int(_kais(zweiter)).is_equal(kais)
+	assert_int(_kasse(zweiter)).is_equal(kasse)
+	assert_int(_spieler_kaeufe(zweiter)).is_equal(0)
