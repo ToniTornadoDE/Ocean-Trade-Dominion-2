@@ -62,6 +62,8 @@ class Ergebnis:
 	var angewendet: int = 0
 	## Grund des Stopps, siehe [constant JournalWiedergabe.KEIN_STOPP] und die Stopp-Konstanten.
 	var stopp: StringName = JournalWiedergabe.KEIN_STOPP
+	## Log-Index des Eintrags, an dem eine Lücke oder ein nicht planbares Kommando die Wiedergabe beendete; sonst -1.
+	var abbruch_index: int = -1
 	## Log-Index, ab dem gelöscht wurde; -1, wenn nichts gelöscht wurde.
 	var geloescht_ab: int = -1
 
@@ -149,9 +151,11 @@ static func anwenden(eintraege: Array[Eintrag], log_ende: int, journal_basis: in
 		var kommando: Kommando = kommando_lesen(eintrag.baum)
 		if not dienst.kommando_wiedergeben(kommando, eintrag.log_index):
 			ergebnis.stopp = STOPP_LUECKE
+			ergebnis.abbruch_index = eintrag.log_index
 			return ergebnis
 		if not lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), eintrag.log_index):
 			ergebnis.stopp = STOPP_NICHT_PLANBAR
+			ergebnis.abbruch_index = eintrag.log_index
 			return ergebnis
 		ergebnis.angewendet += 1
 	if stopp[0] >= 0:

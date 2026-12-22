@@ -96,9 +96,11 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 			meldungen[index] = [fenster_t_z, kommando.eingriff_id]
 		if not dienst.kommando_wiedergeben(kommando, index):
 			ergebnis.stopp = JournalWiedergabe.STOPP_LUECKE
+			ergebnis.abbruch_index = eintrag.log_index
 			return ergebnis
 		if not lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), index, true):
 			ergebnis.stopp = JournalWiedergabe.STOPP_NICHT_PLANBAR
+			ergebnis.abbruch_index = eintrag.log_index
 			return ergebnis
 		ergebnis.angewendet += 1
 	if stopp[0] >= 0:

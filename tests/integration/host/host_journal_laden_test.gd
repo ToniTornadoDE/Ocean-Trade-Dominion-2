@@ -518,3 +518,57 @@ func test_fehlender_spieler_eintrag_gilt_nicht_als_ki_luecke(mit_ki: bool, _test
 	assert_int(_kais(zweiter)).is_equal(kais)
 	assert_int(_kasse(zweiter)).is_equal(kasse)
 	assert_int(_spieler_kaeufe(zweiter)).is_equal(0)
+	assert_int(zweiter.start_ergebnis().kern.wiedergabe_abbruch()).is_greater_equal(1)
+
+
+# Story simulationskern/077: Eine Live-Scheibe endet am Budget, während ein KI-Zug der laufenden Sekunde noch offen ist, und
+# der Spieler greift vor dem nächsten Bild zum ersten Mal ein. Ein Probelauf derselben Welt nennt die Sekunde des Zugs.
+func test_erster_eingriff_bei_offenem_ki_zug_wirkt_nach_dem_neuladen() -> void:
+	# Arrange
+	var probe: Host = await _gegruendet()
+	await _ki_vorlauf(probe)
+	var zug_s: int = (_log(probe)[0] as LogEintrag).zeit
+	await _schliessen(probe)
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	_uhr_us = 0
+	var erster: Host = await _gegruendet()
+	_hafen_waehlen(erster)
+	var kern: Kern = erster.start_ergebnis().kern
+	while _uhr_s < zug_s - 1:
+		_uhr_s = mini(_uhr_s + KI_SCHRITT_S, zug_s - 1)
+		for _bilder: int in MAX_SCHRITTE:
+			kern.bild()
+			if not kern.arbeit_offen():
+				break
+	await _uhr_weiter(erster, 0)
+	assert_int(_log(erster).size()).is_equal(0)
+	# Ein früheres Ereignis derselben Sekunde hat die Spielzeit schon weitergestellt, dann endete die Scheibe.
+	_uhr_s = zug_s
+	kern._spielzeit.vorruecken_auf(zug_s)
+	var offen: Ereignis = kern._schlange.vorschau()
+	assert_int(offen.zeit).is_equal(zug_s)
+	assert_str(String(offen.art)).is_equal(String(KiReederei.EREIGNIS_ZUG))
+	assert_str(String(kern.zustand())).is_equal("live")
+	var kais: int = _kais(erster)
+	var kauf: Kommando = _kauf_kommando(erster)
+	kauf.nutzdaten[KommandoDienst.NUTZ_EINGRIFF] = 1
+
+	# Act
+	var antwort: PruefErgebnis = kern.zwischenstand_ablauf().senden(kauf, _uhr_s)
+	assert_bool(antwort.offen).override_failure_message(String(antwort.grund)).is_true()
+	await _uhr_weiter(erster, 1)
+	assert_int(_kais(erster)).is_equal(kais + 1)
+	var kasse: int = _kasse(erster)
+	var log_groesse: int = _log(erster).size()
+	assert_int(log_groesse).is_greater(1)
+	await _schliessen(erster)
+	var zweiter: Host = await _neu_laden()
+	await _uhr_weiter(zweiter, 0)
+
+	# Assert
+	assert_int(zweiter.start_ergebnis().kern.wiedergabe_abbruch()).is_equal(-1)
+	assert_int(_kais(zweiter)).is_equal(kais + 1)
+	assert_int(_kasse(zweiter)).is_equal(kasse)
+	assert_int(_log(zweiter).size()).is_equal(log_groesse)

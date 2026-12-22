@@ -14,7 +14,9 @@
 ## an, KI-Kommandos in Nachholen und Live; sonst [constant GRUND_NICHT_LIVE] vor jeder Vormerkung. Mit
 ## Uhr gilt in Live außerdem: Rückstand bis [code]rueckstand_max_s[/code] läuft erst die fälligen
 ## Ereignisse bis zur Uhr, größerer Rückstand wechselt nach Nachholen und lehnt ab. Ohne Maschine
-## (Standard) gilt keine Zustandsprüfung.
+## (Standard, auch im Fork) gilt keine Zustandsprüfung. Mit Uhr laufen in Live vor jedem Spielerkommando die offenen
+## Ereignisse der laufenden Sekunde, auch ohne Rückstand: Der Log-Index gilt ab der Vergabe, danach darf bis zur
+## Annahme kein KI-Kommando mehr entstehen.
 ## Journal (Story 027): Mit einem [JournalWeg] geht ein Spielerkommando nach der Vormerkung in das
 ## Journal; erst die Bestätigung nimmt es an (einreihen, Zähler, Log). Bis dahin lehnt der Dienst
 ## jedes weitere Kommando (auch der KI: sonst bekäme es denselben Log-Index) mit [constant GRUND_WARTET] ab, ohne etwas vorzumerken, und läuft
@@ -233,6 +235,9 @@ func _zustandsgrund(kommando: Kommando) -> StringName:
 
 # Spielerkommando in Live (GDD Edge Cases „Live, Spielzeit nicht Uhr“): bis zum Grenzwert laufen erst
 # die fälligen Ereignisse, darüber fällt der Kern nach Nachholen zurück; die Prüfung lehnt dann ab.
+# Auch ohne Rückstand läuft die laufende Sekunde zu Ende: Eine Scheibe kann mitten in ihr geendet haben, und ein offener
+# KI-Zug bekäme sonst nach der Vergabe denselben Log-Index wie dieses Kommando (Story 077). Ein Fork hat keine
+# Zustandsmaschine und rechnet hier nichts voraus.
 func _live_nachfuehren(kommando: Kommando) -> void:
 	if _zustand == null or _uhr == null or kommando.besitzer != BESITZER_SPIELER:
 		return
@@ -241,11 +246,10 @@ func _live_nachfuehren(kommando: Kommando) -> void:
 	var uhr_s: int = _uhr.jetzt_s()
 	if not Spielzeit.ist_gueltig(uhr_s):
 		return
-	var rueckstand: int = uhr_s - _spielzeit.sekunden()
-	if rueckstand > _rueckstand_max_s:
+	if uhr_s - _spielzeit.sekunden() > _rueckstand_max_s:
 		_zustand.rueckstand_ueberschritten()
-	elif rueckstand > 0:
-		_lauf.bis(uhr_s)
+	else:
+		_lauf.bis(maxi(uhr_s, _spielzeit.sekunden()))
 
 
 # Annahme (nach der Bestätigung oder ohne Journal): Einreihen zuerst, damit ein Scheitern nichts verbraucht.

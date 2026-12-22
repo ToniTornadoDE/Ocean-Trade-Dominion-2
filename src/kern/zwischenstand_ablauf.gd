@@ -40,6 +40,8 @@ var _eingriffe: Dictionary = {}
 var _ohne_alle: Dictionary = {}
 # Gesendetes Kommando, dessen Journal-Antwort noch aussteht; null sonst.
 var _wartend: Wartend = null
+# Log-Index, an dem die letzte Wiedergabe abbrach; -1 ohne Abbruch.
+var _wiedergabe_abbruch: int = -1
 
 
 # Was [method senden] bis zur späten Antwort des Journals merkt.
@@ -218,11 +220,12 @@ func grenze_fragen() -> int:
 ## wie in [method JournalWiedergabe.anwenden] ins Log und in die Warteschlange. Gibt die Zahl der
 ## angewendeten Einträge zurück; wie dort bricht eine Lücke oder ein nicht planbares Kommando ab. Ein
 ## beschädigter Eintrag beendet die Auswahl; [param loeschen_ab] erhält dann seinen Log-Index (wie in
-## [method JournalWiedergabe.anwenden]).
+## [method JournalWiedergabe.anwenden]). Den Abbruch nennt [method wiedergabe_abbruch].
 func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int,
 		loeschen_ab: Callable = Callable()) -> int:
 	var stopp: Array[int] = []
 	var angewendet: int = 0
+	_wiedergabe_abbruch = -1
 	for eintrag: JournalWiedergabe.Eintrag in JournalWiedergabe.auswaehlen(eintraege, log_ende, journal_basis, stopp):
 		var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
 		# Ein zur Laufzeit verworfenes Kommando meldet wie im Hauptverlauf weder Besuch noch Fenster (AC-B9).
@@ -245,13 +248,21 @@ func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, jou
 			_besuch.eingriff_merken(kommando.zeitstempel)
 			_fenster.eingriff_melden(kommando.zeitstempel)
 		if not _dienst.kommando_wiedergeben(kommando, eintrag.log_index):
+			_wiedergabe_abbruch = eintrag.log_index
 			return angewendet
 		if not _verlauf.lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), eintrag.log_index):
+			_wiedergabe_abbruch = eintrag.log_index
 			return angewendet
 		angewendet += 1
 	if stopp[0] >= 0 and loeschen_ab.is_valid():
 		loeschen_ab.call(stopp[0])
 	return angewendet
+
+
+## Log-Index des ersten Eintrags, den die letzte [method wiedergeben] wegen einer Lücke oder als nicht planbar nicht
+## anwenden konnte; er und alle dahinter fehlen. -1 ohne Abbruch.
+func wiedergabe_abbruch() -> int:
+	return _wiedergabe_abbruch
 
 
 ## Rechnet bis [param ziel_s]. Liegt die Grenze des Fensters davor, läuft der Hauptverlauf zuerst bis

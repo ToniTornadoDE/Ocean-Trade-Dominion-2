@@ -126,6 +126,7 @@ var _journal_frist_ms: int = -1
 # frist_bild_max_ms (Klasse B): höchstens so viele ms zählt ein Bild auf die Journal-Frist; -1 zählt voll.
 var _frist_bild_max_ms: int = -1
 var _journal_weg: JournalWeg
+var _wiedergabe_abbruch: int = -1
 # Die vom Kern selbst gebaute Frist; eine über journal_frist_anbinden gesetzte gehört dem Aufrufer.
 var _eigene_frist: JournalFrist
 var _gruendung: GruendungAblauf
@@ -2145,6 +2146,12 @@ func _fenster_t_z_offen() -> int:
 	return _fenster.t_z() if _fenster != null and _fenster.ist_offen() else -1
 
 
+## Log-Index des ersten Journal-Eintrags, den das letzte Laden wegen einer Lücke oder als nicht planbar nicht anwenden
+## konnte; er und alle dahinter fehlen im Spiel. -1 ohne Abbruch. Verwaltungsdatum, nicht in der Prüfsumme.
+func wiedergabe_abbruch() -> int:
+	return _wiedergabe_abbruch
+
+
 # Spielt nach dem Wechsel das Journal ein und beginnt das Nachholen bis zur Zielzeit.
 func _nachholen_beginnen() -> void:
 	_maschine_bauen()
@@ -2153,15 +2160,21 @@ func _nachholen_beginnen() -> void:
 	if _wiedergabe_offen and _stand != null:
 		_wiedergabe_offen = false
 		if _regeln_gewechselt:
-			RegelWechsel.journal_anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
-					_dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab, _fenster_t_z_offen())
+			_wiedergabe_abbruch = RegelWechsel.journal_anwenden(_stand.eintraege, _stand.log_ende,
+					_stand.kopf.journal_basis, _dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab,
+					_fenster_t_z_offen()).abbruch_index
 		elif _zwischenstand != null:
 			# Wertet die Marke `zwischenstand_hier` aus wie live (Story 067, B11-F); fragt die Grenze nicht.
 			_zwischenstand.wiedergeben(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
 					_stand.loeschen_ab)
+			_wiedergabe_abbruch = _zwischenstand.wiedergabe_abbruch()
 		else:
-			JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
-					_dienst, _lauf, _stand.loeschen_ab)
+			_wiedergabe_abbruch = JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende,
+					_stand.kopf.journal_basis, _dienst, _lauf, _stand.loeschen_ab).abbruch_index
+		if _wiedergabe_abbruch >= 0:
+			# Kein FehlerPort: E steht in der Prüfsumme.
+			push_warning("Kern: Journal-Wiedergabe endet an Log-Index %d; dieses und spätere Kommandos fehlen"
+					% _wiedergabe_abbruch)
 		_laden_nach_wiedergabe()
 	_nachholen_gestartet = true
 	_scheiben_geplant = -1
