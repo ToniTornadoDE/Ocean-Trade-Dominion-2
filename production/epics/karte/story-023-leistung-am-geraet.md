@@ -84,6 +84,12 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Nutzerentscheid 8c, `platzwahl_bild_us` 8000)**: Stellschraube auf 8000 gesetzt (Test zuerst:
+`karte_platzwahl_lauf_test.gd` erwartet 8000, rot gesehen, dann grün). Vorgaben-Datei und Lader haben keine eigene Grenze
+(nur > 0); ADR-0007 und der Rückfall 4000 bleiben. `kl_platzwahl` zählt die Bilder je Lauf bei 4000 und 8000. Chromium
+nicht gemessen (geteiltes Browserprofil belegt); Ersatz nativ headless, verrauscht: Median 18,5 Bilder bei 4000, 15,5 bei
+8000; Schätzung Chromium rund 9 bzw. 5 Bilder. Details in `karte-023-evidence.md`.
+
 **Nachtrag 2026-12-22 (Fix host/027 AC-3)**: Die Messszene rief `MessbauSteuerung.zeichnen_erzwingen` für den Fall `ac62`;
 der Scan von host/027 AC-3 erlaubt den Seam-Namen nur in `messbau_steuerung.gd` und `karte_seams.gd` (ADR-0003 §1) und
 wurde rot. Die Szene bietet `ac62` nicht mehr an (Fälle `platzwahl`, `ac33`); der AC-62-Wert unten stammt aus dem Bau von

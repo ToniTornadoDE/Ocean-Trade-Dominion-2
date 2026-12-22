@@ -173,5 +173,5 @@ func test_ac38_reduzierte_bewegung_steht_im_naechsten_bild_dort() -> void:
 
 func test_klasse_b_wert_kommt_aus_den_stellschrauben() -> void:
 	assert_int(Host.platzwahl_bild_us(FileAccess.get_file_as_string("res://assets/data/stellschrauben/stellschrauben.json"))) \
-			.is_equal(4000)
+			.is_equal(8000)
 	assert_int(Host.platzwahl_bild_us("{}")).is_equal(Karte.PLATZWAHL_BILD_US_RUECKFALL)

@@ -1,7 +1,8 @@
 ## Leistungsmessung der Karte im Web-Testbau (Story karte/023; KN AC-33, Schiffe AC-62, KN OQ-1). Echte [Karte] mit `KN_S1`
 ## und 150 eigenen fahrenden Rümpfen. Aufruf `?szene=karte_zeichenliste&fall=<fall>`, optional `&dauer=<s>` (Messdauer je
 ## Lauf, Vorgabe 60), `&laeufe=<n>` (Läufe je Bedingung, Vorgabe 5) und `&welle=0` (ohne Heckwelle, für `kn-akku.md`). Fälle:
-## [br]- `kl_platzwahl`: Dauer eines ganzen Platzwahl-Laufs über `KN_S1` (10 Läufe, OQ-1).
+## [br]- `kl_platzwahl`: Dauer eines ganzen Platzwahl-Laufs über `KN_S1` (10 Läufe, OQ-1) und Bilder je Lauf in Schritten
+##   bei `platzwahl_bild_us` 4000 und 8000 (je 6 Läufe aus dem Wechsel Nahsicht/Übersicht).
 ## [br]- `kl_ac33`: Bildrate der Karte (Zeichen-Anforderungen je Sekunde) im Leerlauf mit und ohne fahrende eigene Rümpfe und
 ##   beim Ziehen in der Nahsicht (je `dauer` s; das Ziehen schiebt je Bild ein `InputEventScreenDrag` ein).
 ## [br]- `kl_ac62`: erzwungenes Zeichnen (`KarteSeams.zeichnen_erzwingen`), je Bedingung (Ruhe; Prognose als belegte Scheibe
@@ -65,6 +66,29 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 			ergebnis["oq1"] = KarteLeistungMessung.oq1(laeufe_us)
 			ergebnis["laeufe_us"] = laeufe_us
 			ergebnis["haefen"] = KN.lagen_s1().size()
+			# Bilder je Lauf in Schritten bei `platzwahl_bild_us` 4000 (Platzhalter) und 8000 (Nutzerentscheid 8c).
+			var bilder: Dictionary = {}
+			for budget: int in [4000, 8000]:
+				karte.platzwahl_bild_us_setzen(budget)
+				var je: Array[int] = []
+				for k: int in 6:
+					var vorher: int = karte.platzwahl_laeufe()
+					if k % 2 == 0:
+						karte.nah()
+					else:
+						karte.welt()
+					var warten: int = 0
+					while karte.platzwahl_laeufe() == vorher and warten < 300:
+						await baum.process_frame
+						warten += 1
+					var n: int = 0
+					while karte.platzwahl_laeuft() and n < 1000:
+						await baum.process_frame
+						n += 1
+					je.append(n + 1)
+					await baum.create_timer(0.5).timeout
+				bilder[str(budget)] = je
+			ergebnis["bilder_je_lauf"] = bilder
 		"kl_ac33":
 			anzeige.text = "Karte-Leistung AC-33: Ruhe mit Rümpfen (%d s) ..." % dauer_s
 			var mit: float = await _karte_fps(karte, baum, dauer_s, Callable())

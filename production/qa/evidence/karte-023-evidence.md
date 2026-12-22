@@ -56,6 +56,19 @@ Befunde:
   das iPhone.
 - Upload an `/protokoll`: in Chromium „FEHLER“, weil der einfache Server keinen Versuchsprotokoll-Endpunkt hat.
 
+## `platzwahl_bild_us` 8000 (Nutzerentscheid 8c, 2026-12-22)
+
+`assets/data/stellschrauben/stellschrauben.json`: `platzwahl_bild_us` 4000 → 8000 (GDD ebc9e32b; ADR-0007 nennt 4000 weiter
+als Platzhalter und bleibt unverändert; der Rückfall `Karte.PLATZWAHL_BILD_US_RUECKFALL` bleibt 4000). Die Messszene
+`kl_platzwahl` zählt jetzt zusätzlich die Bilder je Lauf in Schritten bei 4000 und 8000 (je 6 Läufe aus dem Wechsel
+Nahsicht/Übersicht).
+
+- **Chromium: nicht gemessen.** Das geteilte Playwright-Browserprofil war über 40 min von einer anderen Session belegt.
+- Ersatz nativ headless (KN_S1, stark belasteter Rechner, Lauf-Median 128,5 ms statt 48,3 ms in Chromium, verrauscht):
+  Bilder je Lauf bei 4000: 23, 12, 24, 14, 25, 12 (Median 18,5); bei 8000: 16, 15, 22, 9, 20, 9 (Median 15,5).
+- Schätzung für Chromium aus dem Vorwert 48,3 ms (rund 1,9 ms je Hafen): etwa 9 Bilder je Lauf bei 4000, etwa 5 bei 8000.
+- Messbau: nicht gemessen (gleicher Grund; die Messbau-Szene `fall=platzwahl` misst nur die Laufdauer, keine Bilder).
+
 ## Messbau mit Produktionsdaten (getrennt, nicht vergleichbar), 2026-12-22
 
 Weg (c): Die Messszene `src/host/messbau/messbau_karte_szene.gd` (`MessbauStart` wählt sie über `?szene=karte`) startet den

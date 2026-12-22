@@ -18,7 +18,35 @@
   ],
   "median_us": 48300,
   "max_us": 49500,
-  "vor_der_beschleunigung_median_us": 202650
+  "vor_der_beschleunigung_median_us": 202650,
+  "bilder_je_lauf_nach_8c": {
+   "hinweis": "Nutzerentscheid 8c: platzwahl_bild_us 8000 (vorher Platzhalter 4000). Chromium-Lauf NICHT gemessen: das geteilte Playwright-Browserprofil war über 40 min von einer anderen Session belegt. Ersatzweise nativ headless (Godot 4.7.2, KN_S1, 25 Häfen) auf stark belastetem Rechner (mehrere parallele Testläufe): Platzwahl-Lauf Median 128,5 ms statt 48,3 ms in Chromium, also verrauscht und nicht mit dem Chromium-Vorwert vergleichbar.",
+   "umgebung": "headless nativ (Ersatz, kein Chromium)",
+   "bilder_je_lauf": {
+    "4000": [
+     23,
+     12,
+     24,
+     14,
+     25,
+     12
+    ],
+    "8000": [
+     16,
+     15,
+     22,
+     9,
+     20,
+     9
+    ]
+   },
+   "median_bilder": {
+    "4000": 18.5,
+    "8000": 15.5
+   },
+   "lauf_median_us": 128477.5,
+   "schaetzung_chromium": "Aus dem Chromium-Vorwert (48,3 ms je Lauf, 25 Häfen, rund 1,9 ms je Hafen; ein Schritt endet nach dem Hafen, der das Budget erreicht): bei 4000 µs etwa 3 Häfen je Bild, also rund 9 Bilder je Lauf; bei 8000 µs etwa 5 Häfen je Bild, also rund 5 Bilder. Schätzung, nicht gemessen."
+  }
  },
  "kl_ac33": {
   "dauer_s": 10,
