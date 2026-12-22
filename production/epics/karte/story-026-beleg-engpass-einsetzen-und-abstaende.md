@@ -1,12 +1,12 @@
 # Story 026: Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`, Nachtrag nach Abgleich der Übergaben)
+> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
 
 ## Context
 
@@ -70,7 +70,7 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-026-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-026-evidence.md`; AC-37 am Knoten offen, Sign-off offen)
 
 ---
 
@@ -78,3 +78,20 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 
 - Depends on: `production/epics/karte/story-025-beleg-engpass-marke.md`, `production/epics/karte/story-015-rueckkehr-einsetzen-und-nachweis-folge.md`, `production/epics/karte/story-014-lauf-im-zeitraffer.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 2/3: AC-36 und AC-38 im Karten-Anteil erfüllt (AC-38 Sign-off und
+Grenzwert-Messung offen); AC-37 teilweise.
+- AC-36: keine Marke im Lauf; nach `ende()` setzen alle Marken mit den Frachtpunkten nach der Rückfahrt ein, Deckkraft 0 → 1
+  und Größe 70 → 100 % (`marke_start`) ohne Überschwingen in `einsetzen_ms`; neuer Engpass im Besuch ohne Marke, endender
+  blendet in 200 ms aus, bei reduzierter Bewegung sofort.
+- AC-37: Platzwahl ergänzt (`PlatzwahlHafen.marke_r_min`, `marke_routen_luft`, `groesste_luecke`, `Ergebnis.marke_richtung`,
+  neue Werte `marke_luft` 4 und `marke_luft_platz` 6): Marke ≥ 4 dp zu Ring und Route, ≥ 12 dp zum Bildrand, am vollen Knoten
+  auf der Winkelhalbierenden der größten Routenlücke. Vorher lag sie 2 dp vom Ringstapel und am Knoten 2,4 dp von einer
+  Route. **Offen:** am 12-Linien-Knoten legen Name und Frachtpunkte ihren Rückfall über die Marke (−1,0 und −3,5 dp statt
+  6 dp); ihr Ausweichen nach Dichte-Stufen fehlt. `karte_platzwahl_test.gd` (AC-4 wenigste) prüft jetzt `marke_r_min`.
+- AC-38: Graustufen, Protanopie, Deuteranopie per Canvas-Filter; Marke, Rand und Einschnitt erkennbar.
