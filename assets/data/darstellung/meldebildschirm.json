@@ -19,14 +19,46 @@
    "titel": "Laden gescheitert",
    "grund": "Spieldaten beschädigt.",
    "satz": "Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update."
+  },
+  "L8": {
+   "titel": "Stimmt das Datum?",
+   "grund": "Uhr unplausibel.",
+   "satz": "Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück."
+  },
+  "L8_nein": {
+   "titel": "Geräteuhr prüfen",
+   "grund": "Uhr unplausibel.",
+   "satz": "Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht."
+  },
+  "L9": {
+   "titel": "Geräteuhr prüfen",
+   "grund": "Ungültige Geräteuhr.",
+   "satz": "Dein Gerät meldet ein Datum, mit dem Ocean Trade Dominion nicht rechnen kann. Stell die Uhr richtig und öffne Ocean Trade Dominion neu."
   }
  },
  "knoepfe": {
   "export": "Exportieren",
   "rohexport": "Rohexport",
   "neue_welt": "Neue Welt",
-  "neu_laden": "Neu laden"
+  "neu_laden": "Neu laden",
+  "nein": "Nein",
+  "ja": "Ja, stimmt"
  },
+ "datum": "{tag}. {monat} {jahr}, {uhrzeit}",
+ "monate": [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember"
+ ],
  "pfeil": "›",
  "sheet_grund": "#184C58",
  "schrift": "#ECE4D4",
@@ -38,6 +70,7 @@
  "radius": 12,
  "titel_h": 44,
  "grund_h": 24,
+ "datum_h": 24,
  "zeile_h": 19.5,
  "luft": 8,
  "eintrag_h": 48,
@@ -50,5 +83,6 @@
  "oben_frei": 200,
  "groesse_titel": 17,
  "groesse_feld": 15,
- "einfahrt_ms": 200
+ "einfahrt_ms": 200,
+ "ausfahrt_ms": 150
 }

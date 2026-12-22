@@ -111,3 +111,21 @@ func test_grund_mit_schriftzug_steht_hinter_dem_sheet_und_faengt_tipps() -> void
 
 	assert_int(_schirm.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	assert_object(_schirm.find_child("Schriftzug", true, false)).is_not_null()
+
+
+func test_l8_datumszeile_und_umrissknoepfe_nach_ux_tabelle() -> void:
+	await _aufbauen(EO_REF, SAFE_O, SAFE_U, &"L8", [&"nein", &"ja"])
+	_schirm.datum_setzen("10. Dezember 2026, 14:32")
+
+	assert_float((_schirm.find_child("Datum", true, false) as Control).get_global_rect().position.y
+			- _schirm.sheet().global_position.y).is_equal(68.0)
+	assert_vector(_bereich(&"ja")).is_equal(Vector2(746, 794))
+	assert_float(_schirm.knopf(&"nein").global_position.x).is_less(_schirm.knopf(&"ja").global_position.x)
+	assert_float((_schirm.knopf(&"ja").get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color.a).is_equal(0.0)
+
+
+func test_datum_text_schreibt_monat_aus_und_minuten_zweistellig() -> void:
+	var w: MeldebildschirmWerte = MeldebildschirmWerte.aus_text(JSON.stringify(_roh()))
+
+	assert_str(w.datum_text(int(Time.get_unix_time_from_datetime_string("2026-03-01T04:05:59")))).is_equal(
+			"1. März 2026, 04:05")

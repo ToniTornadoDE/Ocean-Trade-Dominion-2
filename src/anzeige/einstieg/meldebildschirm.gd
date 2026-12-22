@@ -1,5 +1,5 @@
-## Meldebildschirm nach „Laden gescheitert“, L4 bis L7 (einstieg/011; GDD Einstieg Regel 2; UX-Spec `einstieg.md`,
-## Wireframe 7, EI-UX-AC-23).
+## Meldebildschirm nach dem Laden: L4 bis L7, Uhr-Rückfrage L8 und L9, Sheets des Spielstands (einstieg/011; GDD Einstieg
+## Regel 2; UX-Spec `einstieg.md`, Wireframes 7 und 8, EI-UX-AC-23, -25).
 ##
 ## Sheet am unteren Rand über dem Ladebildschirm-Grund mit Schriftzug, ohne Griff: Nur die Knöpfe führen weg. Titel, Grund und
 ## Satz kommen je Code aus [MeldebildschirmWerte], die Knöpfe aus der [Verteilung]. Der Export liegt als Eintrag direkt auf
@@ -8,13 +8,28 @@
 class_name Meldebildschirm
 extends Control
 
-## Der Spieler tippte [param knopf]: `&"export"`, `&"rohexport"`, `&"neue_welt"` oder `&"neu_laden"`.
+## Der Spieler tippte [param knopf], etwa `&"export"`, `&"neue_welt"`, `&"nein"` oder `&"verstanden"`.
 signal knopf_getippt(knopf: StringName)
 
 ## Knöpfe, die als Eintrag über der Knopfzeile stehen.
 const EINTRAEGE: Array[StringName] = [&"export", &"rohexport"]
 ## Knöpfe der Knopfzeile von links nach rechts.
-const KNOPFZEILE: Array[StringName] = [&"neue_welt", &"neu_laden"]
+const KNOPFZEILE: Array[StringName] = [&"neue_welt", &"nein", &"neu_laden", &"ja", &"verstanden"]
+## Knöpfe mit Fläche. „Ja, stimmt“ bleibt Umriss, weil es nicht umkehrbar ist.
+const PRIMAER: Array[StringName] = [&"neu_laden", &"verstanden"]
+
+
+## Was der Bildschirm zeigt. Leere Zeilen für Grund und Datum entfallen samt ihrer Höhe.
+class Inhalt extends RefCounted:
+	var titel: String = ""
+	var grund: String = ""
+	var datum: String = ""
+	var satz: String = ""
+	var knoepfe: Array[StringName] = []
+	## Aufschriften für Knöpfe, die [MeldebildschirmWerte] nicht kennt.
+	var knopf_texte: Dictionary[StringName, String] = {}
+	## Farbe hinter dem Sheet statt des Ladebildschirms, für ein Sheet über der Karte; durchsichtig: Ladebildschirm.
+	var scrim: Color = Color.TRANSPARENT
 
 var _werte: MeldebildschirmWerte = null
 var _sheet: Panel = null
@@ -23,6 +38,10 @@ var _kopf: Control = null
 var _titel: Label = null
 var _grund: Label = null
 var _satz: Label = null
+var _datum: Label = null
+var _hintergrund: Ladebildschirm = null
+var _scrim: ColorRect = null
+var _knopf_texte: Dictionary[StringName, String] = {}
 var _knoepfe: Dictionary[StringName, Button] = {}
 var _safe_o: float = 0.0
 var _safe_u: float = 0.0
@@ -37,10 +56,15 @@ func einrichten(werte: MeldebildschirmWerte, lade_werte: LadebildschirmWerte) ->
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# Derselbe Bildschirm wie beim Laden; ohne Ladeergebnis bleibt er stehen.
-	var grund: Ladebildschirm = Ladebildschirm.new()
-	grund.name = "Ladebildschirm"
-	grund.einrichten(lade_werte)
-	add_child(grund)
+	_hintergrund = Ladebildschirm.new()
+	_hintergrund.name = "Ladebildschirm"
+	_hintergrund.einrichten(lade_werte)
+	add_child(_hintergrund)
+	_scrim = ColorRect.new()
+	_scrim.name = "Scrim"
+	_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_scrim)
 	_sheet = Panel.new()
 	_sheet.name = "Sheet"
 	var stil: StyleBoxFlat = StyleBoxFlat.new()
@@ -59,6 +83,7 @@ func einrichten(werte: MeldebildschirmWerte, lade_werte: LadebildschirmWerte) ->
 	_rolle.add_child(_kopf)
 	_titel = _label("Titel", werte.groesse_titel, true)
 	_grund = _label("GrundZeile", werte.groesse_feld, true)
+	_datum = _label("Datum", werte.groesse_titel, true)
 	_satz = _label("Satz", werte.groesse_feld, false)
 	_satz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_satz.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -70,11 +95,33 @@ func einrichten(werte: MeldebildschirmWerte, lade_werte: LadebildschirmWerte) ->
 ## Zeigt die Meldung [param code] mit genau den Knöpfen [param knoepfe] ([member Verteilung.Wahl.knoepfe]). Mit
 ## [param bewegt] fährt das Sheet von unten ein, sonst steht es sofort.
 func zeigen(code: StringName, knoepfe: Array[StringName], bewegt: bool) -> void:
-	_titel.text = _werte.text(code, "titel")
-	_grund.text = _werte.text(code, "grund")
-	_satz.text = _werte.text(code, "satz")
+	var inhalt: Inhalt = inhalt_zu(code)
+	inhalt.knoepfe = knoepfe
+	inhalt_zeigen(inhalt, bewegt)
+
+
+## Die Texte zu [param code] aus [MeldebildschirmWerte], ohne Datum und Knöpfe.
+func inhalt_zu(code: StringName) -> Inhalt:
+	var inhalt: Inhalt = Inhalt.new()
+	inhalt.titel = _werte.text(code, "titel")
+	inhalt.grund = _werte.text(code, "grund")
+	inhalt.satz = _werte.text(code, "satz")
+	return inhalt
+
+
+## Zeigt [param inhalt]; [param bewegt] wie bei [method zeigen].
+func inhalt_zeigen(inhalt: Inhalt, bewegt: bool) -> void:
+	_titel.text = inhalt.titel
+	_grund.text = inhalt.grund
+	_grund.visible = inhalt.grund != ""
+	_satz.text = inhalt.satz
+	_knopf_texte = inhalt.knopf_texte
+	_scrim.color = inhalt.scrim
+	_hintergrund.visible = inhalt.scrim.a <= 0.0
 	_sheet.accessibility_name = _titel.text
-	knoepfe_setzen(knoepfe)
+	_sheet.visible = true
+	datum_setzen(inhalt.datum)
+	knoepfe_setzen(inhalt.knoepfe)
 	_rolle.scroll_vertical = 0
 	if _fahrt != null:
 		_fahrt.kill()
@@ -84,6 +131,36 @@ func zeigen(code: StringName, knoepfe: Array[StringName], bewegt: bool) -> void:
 		_fahrt = create_tween()
 		_fahrt.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		_fahrt.tween_method(_versatz_setzen, _versatz, 0.0, _werte.einfahrt_ms / 1000.0)
+
+
+## Setzt nur die Datumszeile; leer blendet sie aus.
+func datum_setzen(text: String) -> void:
+	if _datum.text == text and _datum.visible == (text != ""):
+		return
+	_datum.text = text
+	_datum.visible = text != ""
+	_anordnen()
+
+
+## Zeigt nur den Ladebildschirm-Grund ohne Sheet.
+func nur_grund_zeigen() -> void:
+	if _fahrt != null:
+		_fahrt.kill()
+	_sheet.visible = false
+	_scrim.color = Color.TRANSPARENT
+	_hintergrund.visible = true
+
+
+## Fährt das Sheet nach unten aus und ruft danach [param fertig]. Die Knöpfe wirken dabei nicht mehr.
+func ausfahren(fertig: Callable) -> void:
+	for b: Button in _knoepfe.values():
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _fahrt != null:
+		_fahrt.kill()
+	_fahrt = create_tween()
+	_fahrt.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	_fahrt.tween_method(_versatz_setzen, _versatz, _sheet.size.y, _werte.ausfahrt_ms / 1000.0)
+	_fahrt.tween_callback(fertig)
 
 
 ## Setzt die Knöpfe neu, etwa wenn erst später feststeht, dass es etwas zu exportieren gibt.
@@ -134,11 +211,14 @@ func _anordnen() -> void:
 	var breite: float = size.x - 2.0 * _werte.rand
 	if breite <= 0.0:
 		return
-	var satz_oben: float = _werte.titel_h + _werte.grund_h
+	var datum_oben: float = _werte.titel_h + (_werte.grund_h if _grund.visible else 0.0)
+	var satz_oben: float = datum_oben + (_werte.datum_h if _datum.visible else 0.0)
 	_titel.position = Vector2.ZERO
 	_titel.size = Vector2(breite, _werte.titel_h)
 	_grund.position = Vector2(0.0, _werte.titel_h)
 	_grund.size = Vector2(breite, _werte.grund_h)
+	_datum.position = Vector2(0.0, datum_oben)
+	_datum.size = Vector2(breite, _werte.datum_h)
 	_satz.position = Vector2(0.0, satz_oben)
 	_satz.size = Vector2(breite, 0.0)
 	var kopf_h: float = satz_oben + _satz.get_line_count() * _werte.zeile_h
@@ -192,7 +272,7 @@ func _halbfett() -> FontVariation:
 func _grundknopf(name_: StringName, schrift: Color) -> Button:
 	var b: Button = Button.new()
 	b.name = String(name_)
-	b.text = _werte.knopf_text(name_)
+	b.text = _knopf_texte.get(name_, _werte.knopf_text(name_))
 	b.accessibility_name = b.text
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override(&"font_size", int(_werte.groesse_feld))
@@ -227,9 +307,9 @@ func _eintrag_stil(flaeche: Color, linie: Color) -> StyleBoxFlat:
 	return stil
 
 
-# „Neu laden“ ist der Primärknopf mit Fläche, jeder andere ein Umriss.
+# Knöpfe aus PRIMAER haben eine Fläche, jeder andere einen Umriss.
 func _knopf(name_: StringName) -> Button:
-	var primaer: bool = name_ == &"neu_laden"
+	var primaer: bool = PRIMAER.has(name_)
 	var b: Button = _grundknopf(name_, _werte.dunkel if primaer else _werte.schrift)
 	if primaer:
 		b.add_theme_font_override(&"font", _halbfett())

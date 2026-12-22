@@ -1,4 +1,6 @@
-# Meldungen nach dem Laden (einstieg/011), Teil 1: L4 bis L7
+# Meldungen nach dem Laden (einstieg/011)
+
+# Teil 1: L4 bis L7
 
 Datum: 2026-12-22. Web-Export „Spieler“ aus HEAD plus den Dateien dieser Story, Chromium über Playwright mit
 Touch-Ereignissen, Faktor 2. Safe Area 47/34 dp auf 390 × 844, sonst 20/0 dp. Die Plätze wurden vor dem Start direkt in
@@ -26,6 +28,28 @@ IndexedDB gelegt; für L7 trägt ein zweiter Export leere Regeldaten.
 
 Nicht geprüft: echtes iPhone, Teilen-Menü (Chromium lädt stattdessen herunter), „Abbrechen“ im Streifen im Browser
 (nur im Integrationstest).
+
+# Teil 2 und 3: Uhr-Rückfrage, „Speichern nicht möglich“, „Einträge fehlen“
+
+Gleicher Aufbau, neuer Web-Export aus HEAD `e566e334` plus den Dateien dieser Teile. Jeder Fall steht in 390 × 844 und mit
+dem Zusatz `-375x568` in 375 × 568. Die Browserkonsole blieb in allen Fällen ohne Fehler.
+
+| Fall | Auslöser | Bild |
+| ---- | ---- | ---- |
+| L8 | Welt gegründet, Geräteuhr mitten im Besuch um 200 Tage vor | `ei-uhr-l8.png` |
+| L8 nach „Nein“ | Tipp auf „Nein“ | `ei-uhr-nein.png` |
+| L9 | Geräteuhr 100 Jahre zurück | `ei-uhr-l9.png` |
+| L10 | `indexedDB.open` wirft | `ei-l10.png` |
+| Gründung gescheitert | Schreiben der Plätze scheitert mit `QuotaExceededError` | `ei-gruendung-gescheitert.png`, danach `ei-gruendung-gescheitert-danach.png` |
+| Einträge fehlen | Marke `ersetzen_offen` mit der Generation der Plätze in IndexedDB gelegt, dann neu geladen | `ei-eintraege-fehlen.png` |
+
+## Geprüft
+
+- L8 erscheint mitten im Besuch und nach dem Neuladen wieder; „Ja, stimmt“ führt in das Nachholen.
+- „Verstanden“ führt bei L10 zum Gründungsblatt, bei „Einträge fehlen“ zur Karte und nach gescheiterter Gründung zum
+  Ladebildschirm mit dem Band „Speichern nicht möglich“.
+
+Nicht geprüft: echtes iPhone; ein echter abgebrochener Import (die Marke wurde von Hand gelegt).
 
 ## Befund außerhalb der Story: Die App gilt im Web immer als Tab
 

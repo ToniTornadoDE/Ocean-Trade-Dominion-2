@@ -1,7 +1,9 @@
-## Verbindet den [Meldebildschirm] (L4 bis L7) mit Einstieg, Export und Neuladen (einstieg/011; GDD Einstieg Regel 2, GDD
-## Spielstand Regel 15; UX-Spec `einstieg.md`, EI-UX-AC-23, -24, -27).
+## Verbindet den [Meldebildschirm] mit Einstieg, Kern, Export und Neuladen (einstieg/011; GDD Einstieg Regel 2, GDD
+## Spielstand Regel 15 und Meldungen; UX-Spec `einstieg.md`, EI-UX-AC-23 bis -27; UX-Spec `spielstand.md`, SP4, SP-17).
 ##
-## Er liegt über Karte und Oberfläche und unter dem Gründungsblatt und steht nur, solange der Einstieg die Meldung zeigt.
+## Er liegt über Karte und Oberfläche und unter dem Gründungsblatt. Was steht, folgt je Bild aus dem Bildschirm des
+## Einstiegs, der Uhrprüfung des Kerns und dem Ladeergebnis ([enum Art]); die Uhr-Rückfrage deckt so auch mitten im Besuch
+## Karte und Sheets.
 ## „Neue Welt“ geht an den Einstieg: Gründungsblatt und Streifen laufen wie sonst, „Abbrechen“ führt hierher zurück.
 ##
 ## Den Export zeigt er in einem eigenen Sheet-Stapel mit denselben Klassen wie die Oberfläche, weil es sie bei beschädigten
@@ -13,6 +15,28 @@ extends Control
 ## Erste Auftrags-ID für das Lesen der Plätze bei L7; getrennt von Laden, Sichern und [SpeicherUmgebung].
 const ERSTE_AUFTRAG_ID: int = 2_000_000
 const _OK: StringName = &"ok"
+## Grund im [KernStatus] bei ungültiger Geräteuhr ([method Kern.zeit_pruefen]).
+const GRUND_UHR_UNGUELTIG: StringName = &"ungueltige_geraeteuhr"
+const _VERSTANDEN: StringName = &"verstanden"
+
+## Was gerade steht.
+enum Art {
+	KEINE,
+	## L4 bis L7.
+	MELDUNG,
+	## L8: „Stimmt das Datum?“.
+	UHR,
+	## L8 nach „Nein“.
+	UHR_NEIN,
+	## L9.
+	UHR_UNGUELTIG,
+	## L10 oder das Schreiben der neuen Welt scheiterte: „Speichern nicht möglich“.
+	OHNE_SPEICHER,
+	## Nach gescheiterter Gründung und „Verstanden“: Ladebildschirm mit Band, bis zum Neuladen.
+	NUR_GRUND,
+	## Nach dem Neuladen eines unvollständigen Imports, über der Karte.
+	EINTRAEGE_FEHLEN,
+}
 
 
 ## Geprüfte Werte aller Teile.
@@ -45,7 +69,19 @@ class Werte extends RefCounted:
 		return w
 
 
+## Lesesicht für das Band über der Meldung. Nach gescheiterter Gründung steht „Speichern nicht möglich“ (UX-Spec
+## `spielstand.md`, SP-17), auch wenn der Spielstand selbst noch einen Speicher meldet.
+class BandSicht extends SpielstandLesesicht:
+	## Die Gründung ist gescheitert, bis zum Neuladen sichert nichts mehr.
+	var gruendung_gescheitert: bool = false
+
+
+	func band() -> StringName:
+		return BAND_SPEICHERN_NICHT_MOEGLICH if gruendung_gescheitert else super.band()
+
+
 var _werte: Werte
+var _band_sicht: BandSicht
 var _plattform: PlattformPort
 var _ablauf: HostSpielstandAblauf
 var _merker: HostMerkAdapter
@@ -54,6 +90,11 @@ var _einstieg: Einstieg = null
 var _schirm: Meldebildschirm
 var _band: Hinweisband
 var _wahl: Verteilung.Wahl = null
+var _kern: Kern = null
+var _art: Art = Art.KEINE
+var _uhr_verneint: bool = false
+var _eintraege_fehlen: bool = false
+var _versatz_s: Callable
 # Export: Stapel und Zustand der Sheet-Klassen, dazu die Fläche mit dem Inhalt; leer, solange die Meldung steht.
 var _stapel: SheetStapel
 var _sheets: EoSpielstandSheets
@@ -66,7 +107,7 @@ var _lese_stores: Array[StringName] = []
 ## [param werte] sind gültig ([member Werte.fehler_pfad] leer), [param merker] hält die gelesenen Bytes, [param uhr] datiert
 ## den Dateinamen, [param neu_laden] lädt die Seite neu (ungültig: ohne Wirkung), [param band_sicht] sagt, welches Band steht.
 func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr: UhrPort, neu_laden: Callable,
-		band_sicht: SpielstandLesesicht) -> void:
+		band_sicht: BandSicht) -> void:
 	name = "Meldung"
 	_werte = werte
 	_plattform = plattform
@@ -76,7 +117,8 @@ func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	var eingaenge: HostEingaenge = HostEingaenge.new()
-	_ablauf = HostSpielstandAblauf.new(null, merker, uhr, func() -> int: return eingaenge.zeitzone_versatz_s())
+	_versatz_s = func() -> int: return eingaenge.zeitzone_versatz_s()
+	_ablauf = HostSpielstandAblauf.new(null, merker, uhr, _versatz_s)
 	_schirm = Meldebildschirm.new()
 	_schirm.name = "Meldebildschirm"
 	_schirm.einrichten(werte.meldung, werte.laden)
@@ -87,6 +129,7 @@ func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr:
 	_band = Hinweisband.new()
 	_band.name = "Hinweisband"
 	add_child(_band)
+	_band_sicht = band_sicht
 	if band_sicht != null:
 		_band.einrichten(band_sicht, werte.band)
 	_plattform.lage_geaendert.connect(_auf_lage)
@@ -95,16 +138,23 @@ func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr:
 	resized.connect(func() -> void: _auf_lage(_plattform.lage()))
 
 
-## Folgt [param einstieg]: Die Meldung steht genau dann, wenn er [constant Verteilung.Bildschirm.MELDUNG] zeigt.
-func einstieg_verbinden(einstieg: Einstieg) -> void:
+## Folgt [param einstieg] und der Uhrprüfung von [param kern].
+func verbinden(einstieg: Einstieg, kern: Kern) -> void:
 	_einstieg = einstieg
-	einstieg.bildschirm_gewaehlt.connect(func(wahl: Verteilung.Wahl) -> void: _auf_bildschirm(wahl.bildschirm))
-	einstieg.bildschirm_gewechselt.connect(_auf_bildschirm)
+	_kern = kern
+	einstieg.bildschirm_gewaehlt.connect(func(_w: Verteilung.Wahl) -> void: _bestimmen())
+	einstieg.bildschirm_gewechselt.connect(func(_b: Verteilung.Bildschirm) -> void: _bestimmen())
+
+
+## Merkt [param ergebnis] des Ladens: Fehlen Einträge des Imports, steht das Sheet dazu über der Karte.
+func ladeergebnis_melden(ergebnis: LadeErgebnis) -> void:
+	_eintraege_fehlen = ergebnis != null and ergebnis.eintraege_fehlen
 
 
 ## Zeigt die Meldung zu [param wahl]. Der Host ruft das bei beschädigten Regeldaten selbst, weil es dort keinen Einstieg gibt.
 func zeigen(wahl: Verteilung.Wahl) -> void:
 	_wahl = wahl
+	_art = Art.MELDUNG
 	visible = true
 	_auf_lage(_plattform.lage())
 	_schirm.zeigen(wahl.code, _knoepfe(), not _plattform.lage().reduzierte_bewegung_system)
@@ -128,6 +178,8 @@ func export_inhalt() -> EoSpielstandSheetKnoten:
 
 
 func _process(_delta: float) -> void:
+	if _einstieg != null:
+		_bestimmen()
 	# Ohne Welt bewirkt ein Tipp auf das Band nichts (EI-UX-AC-27).
 	if visible:
 		_band.aktualisieren(false)
@@ -139,12 +191,87 @@ func _unhandled_input(event: InputEvent) -> void:
 		_export_schliessen()
 
 
-func _auf_bildschirm(bildschirm: Verteilung.Bildschirm) -> void:
-	if bildschirm == Verteilung.Bildschirm.MELDUNG:
+# Was jetzt stehen muss. Der Einstieg geht vor; die Uhr zählt erst, wenn eine Welt geladen ist.
+func _art_jetzt() -> Art:
+	match _einstieg.bildschirm():
+		Verteilung.Bildschirm.MELDUNG:
+			return Art.MELDUNG
+		Verteilung.Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH:
+			return Art.OHNE_SPEICHER
+		Verteilung.Bildschirm.LADEBILDSCHIRM:
+			return Art.NUR_GRUND
+		Verteilung.Bildschirm.KARTE:
+			match _kern.kern_status().grund:
+				UhrPruefung.GRUND:
+					return Art.UHR_NEIN if _uhr_verneint else Art.UHR
+				GRUND_UHR_UNGUELTIG:
+					return Art.UHR_UNGUELTIG
+			return Art.EINTRAEGE_FEHLEN if _eintraege_fehlen else Art.KEINE
+	return Art.KEINE
+
+
+func _bestimmen() -> void:
+	var neu: Art = _art_jetzt()
+	if neu != Art.UHR and neu != Art.UHR_NEIN:
+		_uhr_verneint = false
+	if neu == _art:
+		if neu == Art.UHR:
+			_schirm.datum_setzen(_datum_text())
+		return
+	var alt: Art = _art
+	_art = neu
+	_export_schliessen()
+	var bewegt: bool = not _plattform.lage().reduzierte_bewegung_system
+	if neu == Art.KEINE:
+		if alt == Art.UHR and bewegt:
+			_schirm.ausfahren(func() -> void: visible = _art != Art.KEINE)
+		else:
+			visible = false
+		return
+	if neu == Art.MELDUNG:
 		zeigen(_einstieg.wahl())
+		return
+	visible = true
+	_auf_lage(_plattform.lage())
+	if neu == Art.NUR_GRUND:
+		if _band_sicht != null:
+			_band_sicht.gruendung_gescheitert = true
+		_schirm.nur_grund_zeigen()
 	else:
-		_export_schliessen()
-		visible = false
+		# Nach „Nein“ tauscht das Sheet nur den Inhalt.
+		_schirm.inhalt_zeigen(_inhalt_zu(neu), bewegt and neu != Art.UHR_NEIN)
+
+
+func _inhalt_zu(art: Art) -> Meldebildschirm.Inhalt:
+	var i: Meldebildschirm.Inhalt
+	match art:
+		Art.UHR:
+			i = _schirm.inhalt_zu(&"L8")
+			i.datum = _datum_text()
+			i.knoepfe = [&"nein", &"ja"]
+			return i
+		Art.UHR_NEIN:
+			return _schirm.inhalt_zu(&"L8_nein")
+		Art.UHR_UNGUELTIG:
+			return _schirm.inhalt_zu(&"L9")
+	i = Meldebildschirm.Inhalt.new()
+	i.knoepfe = [_VERSTANDEN]
+	var t: SpielstandMeldungenWerte = _werte.spielstand
+	if art == Art.OHNE_SPEICHER:
+		i.titel = t.sheet_titel
+		i.satz = t.sheet_text
+		i.knopf_texte = {_VERSTANDEN: t.sheet_knopf}
+	else:
+		i.titel = t.eintraege_fehlen_titel
+		i.satz = t.eintraege_fehlen_text
+		i.knopf_texte = {_VERSTANDEN: t.eintraege_fehlen_knopf}
+		i.scrim = t.scrim
+	return i
+
+
+# Liegt die Uhr nach der Spielzeit, ist die Zielzeit des Kerns die gelesene Uhr.
+func _datum_text() -> String:
+	return _werte.meldung.datum_text(_kern.zielzeit_s() + int(_versatz_s.call()))
 
 
 # Bei L7 steht der Export erst, wenn die Plätze gelesen sind und es welche gibt (GDD Spielstand, Meldungen: „Export überall,
@@ -166,6 +293,14 @@ func _auf_knopf(knopf: StringName) -> void:
 		&"neu_laden":
 			if _neu_laden.is_valid():
 				_neu_laden.call()
+		&"ja", &"nein":
+			if _kern.uhr_rueckfrage_beantworten(knopf == &"ja"):
+				_uhr_verneint = knopf == &"nein"
+			_bestimmen()
+		_VERSTANDEN:
+			_eintraege_fehlen = false
+			_einstieg.sheet_schliessen()
+			_bestimmen()
 
 
 func _auf_lage(lage: PlattformLage) -> void:
@@ -195,7 +330,7 @@ func _auf_gelesen(auftrag_id: int, ergebnis: StringName, _daten: PackedByteArray
 		_merker.lesen_alle(_lese_id, _lese_stores.pop_front())
 		return
 	_merker.fertig.disconnect(_auf_gelesen)
-	if _wahl != null and visible:
+	if _wahl != null and _art == Art.MELDUNG:
 		_schirm.knoepfe_setzen(_knoepfe())
 
 

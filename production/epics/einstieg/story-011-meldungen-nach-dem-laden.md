@@ -1,12 +1,12 @@
 # Story 011: Meldungen nach dem Laden
 
 > **Epic**: Einstieg
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1,5 Tage)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-22 (Teil 1, L4 bis L7)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -34,16 +34,16 @@ Scheitert das Laden, wählt der Einstieg seit Story 004 den richtigen Bildschirm
 
 **Teil 2: Uhr-Rückfrage L8 und L9**
 
-- [ ] **AC-6 Rückfrage.** L8 zeigt Datum und Uhrzeit des Geräts mit „Nein“ und „Ja, stimmt“; nach „Nein“ und bei L9 steht „Geräteuhr prüfen“ ohne Knopf (EI-UX-AC-25). Mitten im Besuch deckt die Rückfrage Karte und Sheets (EI-UX-AC-26).
+- [x] **AC-6 Rückfrage.** L8 zeigt Datum und Uhrzeit des Geräts mit „Nein“ und „Ja, stimmt“; nach „Nein“ und bei L9 steht „Geräteuhr prüfen“ ohne Knopf (EI-UX-AC-25). Mitten im Besuch deckt die Rückfrage Karte und Sheets (EI-UX-AC-26).
 
 **Teil 3: Sheets nach dem Laden**
 
-- [ ] **AC-7 Speichern nicht möglich.** L10 zeigt das Sheet nach UX SP4 mit „Verstanden“.
-- [ ] **AC-8 Einträge fehlen.** Nach einem Laden mit `eintraege_fehlen` steht das Sheet über der Karte.
+- [x] **AC-7 Speichern nicht möglich.** L10 zeigt das Sheet nach UX SP4 mit „Verstanden“.
+- [x] **AC-8 Einträge fehlen.** Nach einem Laden mit `eintraege_fehlen` steht das Sheet über der Karte.
 
 **Belege**
 
-- [ ] **AC-9 Bilder.** Retained Screenshots je Meldung in `production/qa/evidence/`, aus dem Web-Export im Browser.
+- [x] **AC-9 Bilder.** Retained Screenshots je Meldung in `production/qa/evidence/`, aus dem Web-Export im Browser.
 
 ---
 
@@ -74,9 +74,9 @@ Scheitert das Laden, wählt der Einstieg seit Story 004 den richtigen Bildschirm
 ## Test Evidence
 
 **Story Type**: UI
-**Required evidence**: Screenshots `production/qa/evidence/ei-meldung-*.png`, Protokoll `production/qa/evidence/einstieg-011-evidence.md`
+**Required evidence**: Screenshots `production/qa/evidence/ei-*.png`, Protokoll `production/qa/evidence/einstieg-011-evidence.md`
 
-**Status**: Teil 1 belegt (`einstieg-011-evidence.md`); Teile 2 und 3 offen
+**Status**: belegt (`einstieg-011-evidence.md`)
 
 ---
 
@@ -89,4 +89,14 @@ Scheitert das Laden, wählt der Einstieg seit Story 004 den richtigen Bildschirm
 
 ## Completion Notes
 
-*(folgt)*
+- Teil 1 (L4 bis L7) in `ecb2319d`, Teile 2 und 3 danach.
+- Was steht, bestimmt `HostMeldung` je Bild aus Einstieg, Uhrprüfung des Kerns und Ladeergebnis.
+- Nach gescheiterter Gründung meldet der Spielstand selbst weiter einen Speicher. Das Band „Speichern nicht möglich“ (SP-17) setzt deshalb `HostMeldung.BandSicht`.
+
+Offen, weil Vorgabe oder Wortlaut fehlt:
+
+- L12: keine Zeile und kein Wortlaut in GDD und UX; die Karte bleibt leer.
+- Symbol für „Ja, stimmt“: nirgends festgelegt, der Knopf steht ohne Symbol.
+- L10-Text nach gescheiterter Gründung: „Spiele weiter …“ passt nicht, weil dann keine Welt da ist.
+- L4 bei neuerer Formatversion: Der Knopf heißt „Exportieren“, es entsteht aber ein Rohexport.
+- L9 steht nur mit geladener Welt, nicht über dem Gründungsblatt.

@@ -1,5 +1,5 @@
-## Meldebildschirm nach „Laden gescheitert“, L4 bis L7, vom Ladeergebnis bis zum Knopf (einstieg/011; GDD Einstieg Regel 2;
-## GDD Spielstand Regeln 11 und 15; UX-Spec `einstieg.md`, EI-UX-AC-23, -24, -27). Echte Hauptszene mit Fake-Adapter und
+## Meldungen nach dem Laden, L4 bis L10 und „Einträge fehlen“, vom Ladeergebnis bis zum Knopf (einstieg/011; GDD Einstieg Regel 2;
+## GDD Spielstand Regeln 11 und 15; UX-Spec `einstieg.md`, EI-UX-AC-23 bis -27). Echte Hauptszene mit Fake-Adapter und
 ## Fake-Uhr; Tipps laufen über die Knöpfe der Sheets.
 extends GdUnitTestSuite
 
@@ -7,6 +7,7 @@ const HOST_SZENE: String = "res://src/host/host.tscn"
 const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
 const UHR_START_S: int = 1_700_000_000
 const SCHEIBEN_SCHRITT_US: int = 1000
+const TAG_S: int = 86_400
 const NAME: String = "Nordsee Linie"
 const BILD: Vector2i = Vector2i(390, 844)
 const SAFE_O: float = 47.0
@@ -15,6 +16,7 @@ const SAFE_U: float = 34.0
 var _fake: FakeAdapter
 var _feste: FestePlattform
 var _uhr_us: int = 0
+var _uhr_s: int = UHR_START_S
 var _neu_geladen: int = 0
 var _max_fps_vorher: int = 0
 
@@ -22,6 +24,7 @@ var _max_fps_vorher: int = 0
 func before_test() -> void:
 	_max_fps_vorher = Engine.max_fps
 	_neu_geladen = 0
+	_uhr_s = UHR_START_S
 	_fake = FakeAdapter.new()
 	_fake.ist_app = true
 	_feste = FestePlattform.new(PlattformLage.new({&"safe_o": SAFE_O, &"safe_u": SAFE_U,
@@ -37,7 +40,7 @@ func _starten(plaetze: Array[PackedByteArray], regeldaten_kaputt: bool = false) 
 		_fake.schreiben(5000 + i, AdapterFormat.STORE_PLAETZE, ["A", "B"][i].to_utf8_buffer(), plaetze[i], 0)
 	var host: Host = load(HOST_SZENE).instantiate()
 	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
-		e.uhr_quelle = func() -> float: return UHR_START_S
+		e.uhr_quelle = func() -> float: return _uhr_s
 		e.scheiben_zeit = func() -> int:
 			_uhr_us += SCHEIBEN_SCHRITT_US
 			return _uhr_us
@@ -313,3 +316,134 @@ func test_in_der_app_steht_kein_band_und_ohne_fehler_keine_meldung() -> void:
 	var leer: Host = await _starten([])
 
 	assert_bool(leer.start_ergebnis().meldung_schirm.visible).is_false()
+
+
+# Ein Host mit gegründeter, laufender Welt.
+func _mit_welt() -> Host:
+	var host: Host = await _starten([])
+	var e: Host.Ergebnis = host.start_ergebnis()
+	await _gruenden(e)
+	for _i: int in 300:
+		if e.einstieg.bildschirm() == Verteilung.Bildschirm.KARTE:
+			break
+		await get_tree().process_frame
+	assert_int(e.einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.KARTE)
+	return host
+
+
+func _gruenden(e: Host.Ergebnis) -> void:
+	e.gruendungsblatt.namensfeld().text = NAME
+	e.gruendungsblatt.namensfeld().text_changed.emit(NAME)
+	e.gruendungsblatt.gruenden_tippen()
+	await _bilder(3)
+
+
+func test_l8_mitten_im_besuch_zeigt_das_datum_der_uhr_und_ja_rechnet_nach() -> void:
+	var host: Host = await _mit_welt()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var m: HostMeldung = e.meldung_schirm
+	assert_bool(m.visible).is_false()
+	var fortschritt: Array[bool] = [e.einstieg.fortschritt.teil1_fertig(), e.einstieg.fortschritt.teil2_fertig()]
+	# 10. Dezember 2026, 14:32 am Gerät.
+	_uhr_s = int(Time.get_unix_time_from_datetime_string("2026-12-10T14:32:00")) - HostEingaenge.new().zeitzone_versatz_s()
+	await _bilder(3)
+
+	assert_bool(m.is_visible_in_tree()).is_true()
+	assert_str(_text(m, "Titel")).is_equal("Stimmt das Datum?")
+	assert_str(_text(m, "GrundZeile")).is_equal("Uhr unplausibel.")
+	assert_str(_text(m, "Datum")).is_equal("10. Dezember 2026, 14:32")
+	assert_array(m.schirm().knoepfe()).contains_exactly_in_any_order([&"nein", &"ja"])
+	m.schirm().knopf(&"ja").pressed.emit()
+	await _bilder(3)
+
+	assert_bool(e.kern.uhr_rueckfrage_offen()).is_false()
+	assert_bool(m.visible).is_false()
+	assert_array([e.einstieg.fortschritt.teil1_fertig(), e.einstieg.fortschritt.teil2_fertig()]).is_equal(fortschritt)
+
+
+func test_l8_nach_nein_steht_geraeteuhr_pruefen_ohne_knopf_und_der_kern_rechnet_nicht() -> void:
+	var host: Host = await _mit_welt()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var m: HostMeldung = e.meldung_schirm
+	_uhr_s += 200 * TAG_S
+	await _bilder(3)
+	var spielzeit: int = e.kern.spielzeit_s()
+
+	m.schirm().knopf(&"nein").pressed.emit()
+	await _bilder(5)
+
+	assert_str(_text(m, "Titel")).is_equal("Geräteuhr prüfen")
+	assert_str(_text(m, "GrundZeile")).is_equal("Uhr unplausibel.")
+	assert_array(m.schirm().knoepfe()).is_empty()
+	assert_int(e.kern.spielzeit_s()).is_equal(spielzeit)
+	assert_bool(m.is_visible_in_tree()).is_true()
+
+
+func test_l9_zeigt_nur_den_hinweis() -> void:
+	var host: Host = await _mit_welt()
+	var m: HostMeldung = host.start_ergebnis().meldung_schirm
+	_uhr_s = -5
+	await _bilder(3)
+
+	assert_str(_text(m, "Titel")).is_equal("Geräteuhr prüfen")
+	assert_str(_text(m, "GrundZeile")).is_equal("Ungültige Geräteuhr.")
+	assert_array(m.schirm().knoepfe()).is_empty()
+
+
+func test_l10_zeigt_das_sheet_und_verstanden_fuehrt_zum_gruendungsblatt() -> void:
+	_fake = FakeAdapter.ohne_datenbank()
+	_fake.ist_app = true
+	var host: Host = await _starten([])
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var m: HostMeldung = e.meldung_schirm
+
+	assert_str(e.einstieg.wahl().code).is_equal(&"L10")
+	assert_bool(m.is_visible_in_tree()).is_true()
+	assert_str(_text(m, "Titel")).is_equal("Speichern nicht möglich")
+	assert_array(m.schirm().knoepfe()).is_equal([&"verstanden"])
+	m.schirm().knopf(&"verstanden").pressed.emit()
+	await _bilder(2)
+
+	assert_bool(m.visible).is_false()
+	assert_int(e.einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.GRUENDUNGSBLATT)
+	assert_object(e.gruendungsblatt).is_not_null()
+
+
+func test_gescheiterte_gruendung_zeigt_das_sheet_und_danach_grund_mit_band() -> void:
+	var host: Host = await _starten([])
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var m: HostMeldung = e.meldung_schirm
+	e.einstieg.welt_angelegt(&"gescheitert")
+	await _bilder(2)
+
+	assert_str(_text(m, "Titel")).is_equal("Speichern nicht möglich")
+	m.schirm().knopf(&"verstanden").pressed.emit()
+	await _bilder(2)
+
+	assert_int(e.einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.LADEBILDSCHIRM)
+	assert_bool(m.is_visible_in_tree()).is_true()
+	assert_bool(m.schirm().sheet().visible).is_false()
+	assert_bool(m.band().is_visible_in_tree()).is_true()
+	assert_str(m.band().band_text()).is_equal("Speichern nicht möglich")
+
+
+func test_eintraege_fehlen_steht_nach_dem_neuladen_ueber_der_karte_und_verstanden_schliesst() -> void:
+	var erster: Host = await _mit_welt()
+	erster.get_parent().queue_free()
+	await _bilder(2)
+	# Die Marke eines abgebrochenen Ersetzens mit der Generation der Plätze (ADR-0002 §18).
+	var generation: PackedByteArray = _fake.wert_lesen(AdapterFormat.STORE_PLAETZE,
+			AdapterFormat.SCHLUESSEL_WAECHTER.to_utf8_buffer())
+	_fake.schreiben(9000, AdapterFormat.STORE_JOURNAL, AdapterFormat.SCHLUESSEL_ERSETZEN_OFFEN.to_utf8_buffer(), generation,
+			AdapterFormat.bytes_zu_int(generation, 0))
+	var host: Host = await _starten([])
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var m: HostMeldung = e.meldung_schirm
+
+	assert_str(e.einstieg.wahl().code).is_equal(&"L1")
+	assert_bool(m.is_visible_in_tree()).is_true()
+	assert_str(_text(m, "Titel")).is_equal("Einträge fehlen")
+	assert_bool((m.schirm().get_node("Ladebildschirm") as Control).visible).is_false()
+	m.schirm().knopf(&"verstanden").pressed.emit()
+	await _bilder(3)
+	assert_bool(m.visible).is_false()

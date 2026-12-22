@@ -1298,7 +1298,7 @@ func _meldung_ohne_kern(e: Ergebnis, eingaben: Eingaben) -> void:
 	e.uhr = HostUhr.new(eingaben.uhr_quelle)
 	e.neu_laden = _neu_laden_aus(eingaben, web)
 	e.speicher_umgebung = SpeicherUmgebung.new(e.merker, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
-	var sicht: SpielstandLesesicht = SpielstandLesesicht.new(e.speicher_umgebung, Spielstand.new(), KernStatus.new())
+	var sicht: HostMeldung.BandSicht = HostMeldung.BandSicht.new(e.speicher_umgebung, Spielstand.new(), KernStatus.new())
 	if not _meldung_anhaengen(e, eingaben, sicht):
 		return
 	# Erst zeigen: Das öffnet den Speicher und lädt im Web die Brücke. Vorher antwortet sie auf die Anzeigeart stets „Tab“.
@@ -1308,7 +1308,7 @@ func _meldung_ohne_kern(e: Ergebnis, eingaben: Eingaben) -> void:
 
 # Hängt den Meldebildschirm unsichtbar an, über Karte, Oberfläche und Zeitraffer und unter allem, was danach kommt. Falsch
 # bei ungültigen Werten; ein Start ohne Fehler scheitert dann.
-func _meldung_anhaengen(e: Ergebnis, eingaben: Eingaben, band_sicht: SpielstandLesesicht) -> bool:
+func _meldung_anhaengen(e: Ergebnis, eingaben: Eingaben, band_sicht: HostMeldung.BandSicht) -> bool:
 	var werte: HostMeldung.Werte = HostMeldung.Werte.aus_roh(eingaben.meldebildschirm_roh, eingaben.ladebildschirm_roh,
 			eingaben.oberflaeche_roh)
 	if werte.fehler_pfad != "":
@@ -1528,13 +1528,15 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	e.einstieg.ist_ios_quelle = eingaben.ist_ios_quelle
 	# Ohne Adapter (nur in Tests) gibt es weder Laden noch Export, also auch keine Meldung.
 	if e.merker != null:
-		var band_sicht: SpielstandLesesicht = null
+		var band_sicht: HostMeldung.BandSicht = null
 		if e.speicher_umgebung != null:
-			band_sicht = SpielstandLesesicht.new(e.speicher_umgebung, e.spielstand, e.kern.kern_status())
+			band_sicht = HostMeldung.BandSicht.new(e.speicher_umgebung, e.spielstand, e.kern.kern_status())
 		if not _meldung_anhaengen(e, eingaben, band_sicht):
 			bild.free()
 			return
-		e.meldung_schirm.einstieg_verbinden(e.einstieg)
+		e.meldung_schirm.verbinden(e.einstieg, e.kern)
+		if eingaben.speicher != null:
+			eingaben.speicher.geladen.connect(e.meldung_schirm.ladeergebnis_melden)
 	_anleitung_verdrahten(e, texte, anleitung_werte)
 	if eingaben.einstieg_quelle is EinstiegFortschritt:
 		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
