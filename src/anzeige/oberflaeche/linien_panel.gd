@@ -209,6 +209,26 @@ func schliessen() -> void:
 		_prognose.schliessen()
 
 
+## Gewählte, noch nicht bestätigte Prognose für [method Karte.prognose_wahl] als `[art, kennung, stufe_idx]` aus der
+## Prognose-Sicht [param sicht]: bei gewähltem Zielwert [constant Karte.WAHL_LINIE] mit der Linie des Kommandos und der
+## Stufe des Kandidaten. Ohne Prognose-Steuerung, ohne Wahl, ohne erreichte Stufe, beim Warten auf das Journal und nach
+## dem Schließen `[Karte.WAHL_KEINE, -1, 0]`.
+func prognose_wahl(sicht: PrognoseLesesicht) -> Array:
+	var keine: Array = [Karte.WAHL_KEINE, -1, 0]
+	if _prognose == null or _weg.wartet() or not gewaehlt():
+		return keine
+	var k: Kommando = _weg.gewaehltes_kommando()
+	if k == null:
+		return keine
+	var kandidat: PrognoseLesesicht.Kandidat = _prognose.kandidat_zu(sicht, k)
+	if kandidat == null or not kandidat.erreicht:
+		return keine
+	var linie: Variant = k.nutzdaten.get(SchiffeApi.NUTZ_LINIE)
+	if (linie is int or linie is float) and int(linie) > 0:
+		return [Karte.WAHL_LINIE, int(linie), kandidat.stufe_idx]
+	return keine
+
+
 ## Obere Grenze des Zählers (UX-Spec `panels.md`, Z2): aktuell + freie Schiffe, höchstens `flotte_max`.
 static func grenze(d: Daten) -> int:
 	return mini(d.aktuell + d.frei, d.flotte_max)

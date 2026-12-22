@@ -25,6 +25,8 @@ static func brennpunkte_lesen(snapshot: Snapshot) -> Array[bool]:
 
 ## Sicht, die [method prognose_lesen] liefert (Vorgabe `null`: keine Prognose).
 var prognose_sicht: PrognoseLesesicht = null
+## Identitäts-Sicht, die [method snapshot] unter [constant Karte.SICHT_IDENTITAET] ablegt (Vorgabe `null`: keine).
+var identitaet: IdentitaetLesesicht = null
 
 
 func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
@@ -36,6 +38,8 @@ func snapshot() -> Snapshot:
 	var s: FakeSnapshot = FakeSnapshot.new()
 	s.snapshot_id = aufrufe
 	s.brennpunkte_gesetzt = brennpunkte_gesetzt.duplicate()
+	if identitaet != null:
+		s.sicht_ablegen(Karte.SICHT_IDENTITAET, identitaet)
 	return s
 
 

@@ -13,6 +13,7 @@ const JE_BP: int = 3
 const STUFE: int = 2
 const MESSPUNKT_S: int = 60
 const LOHNT: StringName = &"lohnt_morgen"
+const HEIMATHAFEN: int = 5
 
 var _ls: EoFakeLs
 var _kern: EoFakeKern
@@ -21,10 +22,12 @@ var _prognose: EoFakePrognose
 var _o: Oberflaeche
 var _liste: BrennpunktListe
 var _angefragt: Array[Brennpunkt] = []
+var _grundsatz: bool = false
 
 
 func before_test() -> void:
 	_angefragt.clear()
+	_grundsatz = false
 	_kern = EoFakeKern.new()
 	_ls = EoFakeLs.new()
 	_ls.kern = _kern
@@ -60,6 +63,10 @@ func _kandidaten(bp: Brennpunkt) -> Array[Kommando]:
 	_angefragt.append(bp)
 	var k: Kommando = Kommando.new()
 	k.besitzer = SPIELER
+	if _grundsatz:
+		k.art = EngpassApi.ART_GRUNDSATZ_SETZEN
+		k.nutzdaten = {EngpassApi.NUTZ_FACH: &"am_kai", EngpassApi.NUTZ_WAHL: &"kurz"}
+		return [k]
 	k.art = &"schiffszahl_setzen"
 	k.nutzdaten = {"linie": bp.linie, "ziel": 2}
 	return [k]
@@ -131,3 +138,18 @@ func test_prognose_wahl_folgt_nachreifender_stufe_nur_bei_aenderung() -> void:
 	k.aktualisieren(_ls.snapshot())
 	assert_array(_wahl_rufe()).is_equal([[Karte.WAHL_LINIE, LINIE_ID, STUFE], [Karte.WAHL_LINIE, LINIE_ID, STUFE + 1]])
 
+
+func test_prognose_wahl_grundsatz_ruft_karte_mit_heimathafen_und_stufe() -> void:
+	_grundsatz = true
+	_ls.identitaet = IdentitaetLesesicht.new()
+	_ls.identitaet.heimathafen = HEIMATHAFEN
+	var k: EoBrennpunktSheetKnoten = _oeffnen_mit_stufe()
+	(k.find_child("Feld0", false, false) as Button).pressed.emit()
+	assert_array(_wahl_rufe()).is_equal([[Karte.WAHL_HAFEN, HEIMATHAFEN, STUFE]])
+
+
+func test_prognose_wahl_grundsatz_ohne_heimathafen_ruft_karte_nicht() -> void:
+	_grundsatz = true
+	var k: EoBrennpunktSheetKnoten = _oeffnen_mit_stufe()
+	(k.find_child("Feld0", false, false) as Button).pressed.emit()
+	assert_array(_wahl_rufe()).is_empty()

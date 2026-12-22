@@ -118,6 +118,8 @@ var _stapel: SheetStapel = null
 var _masse: OberflaecheMasse = null
 # Karten-Ruf der Ebene 1, den das Schließen des Stapels beendet (Regel 6); KEINE ohne.
 var _karten_ruf: StringName = KEINE
+# Zuletzt an die Karte gemeldete gewählte Prognose aus Linien-Panel oder Grundsätze-Blatt (Karte Story 021).
+var _panel_wahl: Array = [Karte.WAHL_KEINE, -1, 0]
 var _hervorgehoben: StringName = KEINE
 var _plattform: PlattformPort = null
 # Zuletzt an die Karte gemeldet: steht das Hinweisband?
@@ -303,6 +305,7 @@ func _process(_delta: float) -> void:
 	_kontor_zweig_aktualisieren(jetzt)
 	if _inhalt_knoten != null and _inhalt_knoten.has_method(&"aktualisieren") and not (_inhalt_knoten is KreditSheet):
 		_inhalt_knoten.call(&"aktualisieren", _snapshot)
+	_panel_wahl_abgleichen()
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -317,6 +320,33 @@ func _process(_delta: float) -> void:
 	if _hinweisband.steht() != _band_steht:
 		_band_steht = _hinweisband.steht()
 		_karte.hinweisband_steht(_band_steht)
+
+
+# Je Bild: gewählte Prognose von Linien-Panel oder Grundsätze-Blatt an die Karte (nur bei Änderung). Das Brennpunkt-Sheet
+# meldet über seinen Knoten selbst.
+func _panel_wahl_abgleichen() -> void:
+	var sicht: PrognoseLesesicht = null
+	if _lesesicht != null and _snapshot != null:
+		sicht = _lesesicht.prognose_lesen(_snapshot) as PrognoseLesesicht
+	if _inhalt_knoten is LinienPanel:
+		_panel_wahl_melden((_inhalt_knoten as LinienPanel).prognose_wahl(sicht))
+	elif _grundsaetze != null:
+		_panel_wahl_melden(_grundsaetze.prognose_wahl(sicht, _heimathafen_aus(_snapshot)))
+
+
+# Meldet [param wahl] `[art, kennung, stufe_idx]` an die Karte, wenn sie sich von der zuletzt gemeldeten unterscheidet.
+func _panel_wahl_melden(wahl: Array) -> void:
+	if wahl == _panel_wahl:
+		return
+	_panel_wahl = wahl
+	if _karte != null:
+		_karte.prognose_wahl(wahl[0], wahl[1], wahl[2])
+
+
+# Heimathafen des Spielers aus der Lesesicht der Reederei-Identität im Snapshot; 0 ohne Sicht.
+static func _heimathafen_aus(snap: Snapshot) -> int:
+	var id: IdentitaetLesesicht = snap.sicht(Karte.SICHT_IDENTITAET) as IdentitaetLesesicht if snap != null else null
+	return id.heimathafen if id != null else 0
 
 
 ## Setzt das Bild ([param bild] mit `b`, `h`, `safe_o`, `safe_u` in dp) und die Oberkante der Kartenfläche
@@ -937,8 +967,13 @@ func _kontor_eintrag(eintrag: StringName) -> void:
 	Kontor.an_oberflaeche(self, eintrag)
 
 
+# Prognose-Steuerung für Linien-Panel und Grundsätze-Blatt (ein Kandidat: die Wahl, Regel 14); null ohne Prognose-Port.
+func _panel_steuerung() -> PrognoseSteuerung:
+	return PrognoseSteuerung.new(_prognose, 1) if _prognose != null else null
+
+
 func _grundsaetze_oeffnen() -> void:
-	var blatt := GrundsaetzeBlatt.new(_kommandos, _weg_werte_holen(), _grundsaetze_werte, _sperre, null,
+	var blatt := GrundsaetzeBlatt.new(_kommandos, _weg_werte_holen(), _grundsaetze_werte, _sperre, _panel_steuerung(),
 			int(_regeln.get("kurz_teu", 0)), int(_regeln.get("kais_max", 0)), _grund_satz, _besitzer)
 	var huelle: Sheet = blatt.sheet_zu(_grundsaetze_zeile_h)
 	ebene_aufsetzen(huelle)
@@ -969,6 +1004,8 @@ func _inhalt_abgleichen() -> void:
 		_grundsaetze_fuer = null
 	if is_same(oben, _inhalt_fuer):
 		return
+	# Verlässt Linien-Panel oder Grundsätze-Blatt die Oberkante, endet ihre gewählte Prognose auf der Karte.
+	_panel_wahl_melden([Karte.WAHL_KEINE, -1, 0])
 	if _inhalt_knoten != null:
 		_sheet.remove_child(_inhalt_knoten)
 		_inhalt_knoten.queue_free()
@@ -1132,7 +1169,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 			return true
 		LINIE:
 			if _ek_werte != null and _linien_texte != null:
-				var lp := LinienPanel.new(_ek_werte, _linien_texte, kommando_weg(oben), null, _besitzer,
+				var lp := LinienPanel.new(_ek_werte, _linien_texte, kommando_weg(oben), _panel_steuerung(), _besitzer,
 						_gebunden(_linie_leser, kennung))
 				lp.schiff_gewaehlt.connect(func(id: int) -> void:
 					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
@@ -1240,9 +1277,7 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 		return ls.prognose_lesen(snap) as PrognoseLesesicht if ls != null else null
 	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
 	k.hafen_ansehen.connect(func(hafen: int) -> void: ebene_aufsetzen(Sheet.new(HAFEN, PackedInt64Array([hafen]))))
-	k.heimathafen_quelle_setzen(func(snap: Snapshot) -> int:
-		var id: IdentitaetLesesicht = snap.sicht(Karte.SICHT_IDENTITAET) as IdentitaetLesesicht if snap != null else null
-		return id.heimathafen if id != null else 0)
+	k.heimathafen_quelle_setzen(_heimathafen_aus)
 	if _karte != null:
 		k.prognose_wahl_geaendert.connect(_karte.prognose_wahl)
 	_sheet.add_child(k)

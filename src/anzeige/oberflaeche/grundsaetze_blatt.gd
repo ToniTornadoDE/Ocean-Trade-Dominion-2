@@ -170,6 +170,24 @@ func snapshot(snapshot_id: int, geltende: Dictionary) -> void:
 	geaendert.emit()
 
 
+## Gewählte, noch nicht bestätigte Prognose für [method Karte.prognose_wahl] als `[art, kennung, stufe_idx]` aus der
+## Prognose-Sicht [param sicht]: bei gewählter Grundsatz-Wahl [constant Karte.WAHL_HAFEN] mit [param heimathafen]
+## (Grundsatz-Bogen am Heimathafen, wie die Karte bestätigte Grundsätze zieht) und der Stufe des Kandidaten. Ohne
+## Prognose-Steuerung oder Heimathafen, ohne Wahl, ohne erreichte Stufe, beim Warten auf das Journal und im
+## geschlossenen Blatt `[Karte.WAHL_KEINE, -1, 0]`.
+func prognose_wahl(sicht: PrognoseLesesicht, heimathafen: int) -> Array:
+	var keine: Array = [Karte.WAHL_KEINE, -1, 0]
+	if not _offen or _prognose == null or heimathafen <= 0 or _weg.wartet() or _weg.wahl() < 0:
+		return keine
+	var k: Kommando = _weg.gewaehltes_kommando()
+	if k == null:
+		return keine
+	var kandidat: PrognoseLesesicht.Kandidat = _prognose.kandidat_zu(sicht, k)
+	if kandidat == null or not kandidat.erreicht:
+		return keine
+	return [Karte.WAHL_HAFEN, heimathafen, kandidat.stufe_idx]
+
+
 ## Das Blatt schließt; der Lauf der Prognose wird verworfen.
 func schliessen() -> void:
 	_offen = false
