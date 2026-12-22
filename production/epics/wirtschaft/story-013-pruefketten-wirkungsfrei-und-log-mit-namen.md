@@ -95,3 +95,7 @@ Die Story prüft am echten Kern, was die Einzelstories 011 und 012 nur am Konto 
 - Liniennetz-Teil von AC-B1: nur als Test (Kontrollverlauf lehnt `takt_setzen` ohne E ab); kein Code in `src/systeme/liniennetz/` nötig.
 - Kontrollverlauf-Test belegt die Ablehnung beim Senden im Fork (`kommando_pruefen` vor der Anwendung); eine scheiternde Anwendung im Fork tritt über den Kern nicht auf.
 - Offen (game-designer, V5): GDD-Kommandotabelle `design/gdd/wirtschaft-und-abrechnung.md` nennt `kein_konto` nach `betrag_ungueltig` bei `kredit_aufnehmen` und `kredit_tilgen`; der Code folgt dieser Reihenfolge schon.
+
+## Nachtrag 2026-12-22: zweiter Befehl derselben Sekunde
+
+Seit Story simulationskern/077 (c841c909) rechnet der Dienst die laufende Sekunde zu Ende, bevor er ein Spielerkommando prüft. Live wird ein zweites Tilgen oder Aufnehmen derselben Sekunde deshalb beim Senden mit seinem Grund abgelehnt, und E bleibt gleich (GDD Simulationskern Regel 13, AC-21): `test_zweites_tilgen_wird_live_nur_beim_spieler_abgelehnt`, `test_zweites_aufnehmen_wird_live_nur_beim_spieler_abgelehnt`. Die wiederholte Prüfung in Phase 255 mit E+1 für den Spieler und ohne E für die KI belegen die beiden Tests `test_anwenden_…_spieler_zaehlt_e_ki_nicht` jetzt in einem Fork, in dem zwei Annahmen möglich bleiben.

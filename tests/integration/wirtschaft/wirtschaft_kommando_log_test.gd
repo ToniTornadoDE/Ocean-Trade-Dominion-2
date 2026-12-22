@@ -233,35 +233,73 @@ func test_wiedergabe_aus_dem_journal_reproduziert_p() -> void:
 	assert_str(_summe(kopie)).is_equal(_summe(original))
 
 
-# Zwei angenommene Kommandos gegen denselben Zustand: die wiederholte Prüfung scheitert beim zweiten.
-# Spieler: E+1. KI: kein E.
+func _wirtschaft_von(fork: KernFork) -> Wirtschaft:
+	for system: Fachsystem in fork.systeme():
+		if system is Wirtschaft:
+			return system as Wirtschaft
+	return null
+
+
+# Sendet zweimal dasselbe Kommando in einer Sekunde am Hauptverlauf und rechnet sie zu Ende. Spieler: Das erste wirkt,
+# bevor der Dienst das zweite prüft (GDD Kern Regel 13, AC-21, Story simulationskern/077); das zweite wird mit [param grund]
+# abgelehnt. KI: Beide sind angenommen, das zweite scheitert in Phase 255. In beiden Fällen bleibt E gleich.
+func _zweimal_live(a: Aufbau, art: StringName, besitzer: int, betrag: int, grund: StringName) -> void:
+	var dienst: KommandoDienst = a.kern.kommando_dienst()
+	var e: int = a.kern.fehler_wert()
+	var sekunde: int = a.kern.spielzeit_s()
+	assert_bool(dienst.kommando_senden(_kommando(art, besitzer, betrag)).angenommen).is_true()
+	var zweites: PruefErgebnis = dienst.kommando_senden(_kommando(art, besitzer, betrag))
+	assert_bool(zweites.angenommen).is_equal(besitzer != SPIELER)
+	if besitzer == SPIELER:
+		assert_str(String(zweites.grund)).is_equal(String(grund))
+	a.kern._lauf.bis(a.kern.spielzeit_s())
+	assert_int(a.kern.spielzeit_s()).is_equal(sekunde)
+	assert_int(a.kern.fehler_wert()).is_equal(e)
+
+
+# Zwei angenommene Kommandos gegen denselben Zustand: die wiederholte Prüfung in Phase 255 scheitert beim zweiten.
+# Spieler: E+1. KI: kein E. Ein Fork rechnet beim Senden nichts voraus, dort sind auch beim Spieler zwei Annahmen möglich.
+func _zweimal_im_fork(a: Aufbau, art: StringName, besitzer: int, betrag: int) -> Wirtschaft:
+	var fork: KernFork = a.kern.fork(&"probe", KernFork.KEIN_ERSATZ)
+	assert_bool(fork.kommandos.kommando_senden(_kommando(art, besitzer, betrag)).angenommen).is_true()
+	assert_bool(fork.kommandos.kommando_senden(_kommando(art, besitzer, betrag)).angenommen).is_true()
+	var e: int = fork.fehler_wert()
+	fork.bis(fork.spielzeit_s())
+	assert_int(fork.fehler_wert()).is_equal(e + (1 if besitzer == SPIELER else 0))
+	return _wirtschaft_von(fork)
+
+
+func test_zweites_tilgen_wird_live_nur_beim_spieler_abgelehnt() -> void:
+	for besitzer: int in [SPIELER, KI]:
+		var a: Aufbau = _aufbau(0)
+		assert_bool(a.seams.schuld_setzen(a.wirtschaft.konto(besitzer), 1_000_000)).is_true()
+		_zweimal_live(a, Wirtschaft.KOMMANDO_KREDIT_TILGEN, besitzer, 1_000_000, &"keine_schuld")
+		assert_int(a.wirtschaft.konto(besitzer).schuld).is_equal(0)
+		assert_int(a.wirtschaft.fehlerzaehler()).is_equal(0)
+
+
 func test_anwenden_scheitert_spieler_zaehlt_e_ki_nicht() -> void:
 	for besitzer: int in [SPIELER, KI]:
 		var a: Aufbau = _aufbau(0)
 		assert_bool(a.seams.schuld_setzen(a.wirtschaft.konto(besitzer), 1_000_000)).is_true()
-		var dienst: KommandoDienst = a.kern.kommando_dienst()
-		var tilgen: StringName = Wirtschaft.KOMMANDO_KREDIT_TILGEN
-		assert_bool(dienst.kommando_senden(_kommando(tilgen, besitzer, 1_000_000)).angenommen).is_true()
-		assert_bool(dienst.kommando_senden(_kommando(tilgen, besitzer, 1_000_000)).angenommen).is_true()
-		var e: int = a.kern.fehler_wert()
-		a.kern._lauf.bis(a.kern.spielzeit_s())
-		assert_int(a.wirtschaft.konto(besitzer).schuld).is_equal(0)
-		assert_int(a.kern.fehler_wert()).is_equal(e + (1 if besitzer == SPIELER else 0))
-		assert_int(a.wirtschaft.fehlerzaehler()).is_equal(0)
+		var wirtschaft: Wirtschaft = _zweimal_im_fork(a, Wirtschaft.KOMMANDO_KREDIT_TILGEN, besitzer, 1_000_000)
+		assert_int(wirtschaft.konto(besitzer).schuld).is_equal(0)
+		assert_int(wirtschaft.fehlerzaehler()).is_equal(0)
+
+
+func test_zweites_aufnehmen_wird_live_nur_beim_spieler_abgelehnt() -> void:
+	for besitzer: int in [SPIELER, KI]:
+		var a: Aufbau = _aufbau(1)
+		_zweimal_live(a, Wirtschaft.KOMMANDO_KREDIT_AUFNEHMEN, besitzer, RAHMEN_EIN_SCHIFF, &"rahmen_ueberschritten")
+		assert_int(a.wirtschaft.konto(besitzer).schuld).is_equal(RAHMEN_EIN_SCHIFF)
 
 
 # AC-B1: `kredit_aufnehmen` scheitert bei der Anwendung (Rahmen), Spieler E+1, KI nichts.
 func test_anwenden_kredit_aufnehmen_scheitert_spieler_zaehlt_e_ki_nicht() -> void:
 	for besitzer: int in [SPIELER, KI]:
 		var a: Aufbau = _aufbau(1)
-		var dienst: KommandoDienst = a.kern.kommando_dienst()
-		var aufnehmen: StringName = Wirtschaft.KOMMANDO_KREDIT_AUFNEHMEN
-		assert_bool(dienst.kommando_senden(_kommando(aufnehmen, besitzer, RAHMEN_EIN_SCHIFF)).angenommen).is_true()
-		assert_bool(dienst.kommando_senden(_kommando(aufnehmen, besitzer, RAHMEN_EIN_SCHIFF)).angenommen).is_true()
-		var e: int = a.kern.fehler_wert()
-		a.kern._lauf.bis(a.kern.spielzeit_s())
-		assert_int(a.wirtschaft.konto(besitzer).schuld).is_equal(RAHMEN_EIN_SCHIFF)
-		assert_int(a.kern.fehler_wert()).is_equal(e + (1 if besitzer == SPIELER else 0))
+		var wirtschaft: Wirtschaft = _zweimal_im_fork(a, Wirtschaft.KOMMANDO_KREDIT_AUFNEHMEN, besitzer, RAHMEN_EIN_SCHIFF)
+		assert_int(wirtschaft.konto(besitzer).schuld).is_equal(RAHMEN_EIN_SCHIFF)
 
 
 # AC-B1: `kauf_buchen` zählt bei Ablehnung E nur für den Spieler.
