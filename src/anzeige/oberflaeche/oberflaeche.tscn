@@ -22,7 +22,7 @@ visible = false
 layout_mode = 1
 script = ExtResource("5_hinweisband")
 
-[node name="Leiste" type="HBoxContainer" parent="."]
+[node name="Leiste" type="Container" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -34,15 +34,12 @@ script = ExtResource("2_leiste")
 
 [node name="Brennpunkte" type="Button" parent="Leiste"]
 layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="Kontor" type="Button" parent="Leiste"]
 layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="Ausschnitt" type="Button" parent="Leiste"]
 layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="Sheet" type="PanelContainer" parent="."]
 visible = false

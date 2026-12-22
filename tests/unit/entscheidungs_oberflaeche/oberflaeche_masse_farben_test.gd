@@ -25,12 +25,19 @@ func test_oberflaeche_masse_farben_ohne_farben_liefert_null() -> void:
 
 
 func test_oberflaeche_masse_farben_ungueltige_farbe_liefert_null() -> void:
-	assert_object(Fx.masse({"farben": {"sheet_grund": "kein hex", "griff": "#C8C0B0"}})).is_null()
+	assert_object(_mit_farbe("sheet_grund", "kein hex")).is_null()
 
 
 func test_oberflaeche_masse_farben_durchsichtige_flaeche_liefert_null() -> void:
-	assert_object(Fx.masse({"farben": {"sheet_grund": "#184C5880", "griff": "#C8C0B0"}})).is_null()
+	assert_object(_mit_farbe("sheet_grund", "#184C5880")).is_null()
 
 
 func test_oberflaeche_masse_farben_griff_ohne_breite_liefert_null() -> void:
 	assert_object(Fx.masse({"griff_b": 0})).is_null()
+
+
+# Maße mit nur einer abweichenden Farbe; alle anderen Farben bleiben gültig.
+func _mit_farbe(name: String, hex: String) -> OberflaecheMasse:
+	var farben: Dictionary = (Fx.STARTWERTE["farben"] as Dictionary).duplicate()
+	farben[name] = hex
+	return Fx.masse({"farben": farben})

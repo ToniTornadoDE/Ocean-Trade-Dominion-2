@@ -35,7 +35,13 @@ const STARTWERTE: Dictionary = {
 	"griff_b": 36,
 	"griff_dicke": 5,
 	"sheet_radius": 12,
-	"farben": {"sheet_grund": "#184C58", "griff": "#C8C0B0"},
+	"pille_radius": 22,
+	"pille_kante": 2,
+	"pille_schrift": 13,
+	"leiste_kante": 1,
+	"farben": {"sheet_grund": "#184C58", "griff": "#C8C0B0", "leiste_grund": "#082C38", "leiste_kante": "#184C58",
+			"pille_voll": "#ECE4D4", "pille_voll_schrift": "#0C3440", "pille_umriss": "#C8C0B0",
+			"pille_umriss_schrift": "#ECE4D4", "pille_druck": "#C8C0B0"},
 }
 
 ## Karte `rand_oben` und `rand_oben_band` (Karte und Netzdarstellung; GDD `sheet_oben`, `kf_oben`): Fixture-Eingabe,

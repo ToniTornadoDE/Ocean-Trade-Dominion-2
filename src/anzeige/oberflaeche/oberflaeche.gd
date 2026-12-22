@@ -84,6 +84,9 @@ const NACH_SCHIFFSKAUF: StringName = &"nach_schiffskauf"
 const SPIELSTAND: StringName = &"spielstand"
 ## Keine Oberfläche offen (Zustand Ruhe).
 const KEINE: StringName = &""
+## Sheets des Spielstands mit eigenem Inhalt und eigenem unteren Rand (Story 032).
+const SPIELSTAND_SHEETS: Array[StringName] = [EoSpielstandSheets.EXPORT, EoSpielstandSheets.IMPORT, EoSpielstandSheets.TEXT,
+		EoSpielstandSheets.VERGLEICH, EoSpielstandSheets.NEUE_WELT]
 
 ## Ziel von „Hervorheben“: die Leiste.
 const HERVORHEBEN_LEISTE: StringName = &"leiste"
@@ -275,6 +278,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_karte.treffer.connect(_auf_treffer)
 	if masse != null:
 		_sheet_stil_setzen()
+		_leiste.masse_setzen(masse)
 		# Karte Story 003: die Karte braucht die Leistenhöhe (Wert bei System 17); sie ändert sich zur Laufzeit nicht.
 		_karte.leiste_h_setzen(_masse.leiste_h)
 	_leiste.texte_setzen(texte)
@@ -291,7 +295,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 
 # Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, beim Abrechnungsbogen in
 # Knochenweiß (Regel 4), Radius oben, Seitenrand
-# `rand_ui`, oben die Griffzone `griff_h` mit dem Griff `griff_b` × `griff_dicke` in `griff_farbe`.
+# `rand_ui`, unten `rand_unten` und die Safe Area (Formel `bedien_h`), oben die Griffzone `griff_h` mit dem Griff `griff_b` × `griff_dicke` in `griff_farbe`.
 func _sheet_stil_setzen() -> void:
 	var stil := StyleBoxFlat.new()
 	stil.bg_color = _bogen_werte.knochenweiss if _ist_bogen() else _masse.sheet_grund
@@ -300,6 +304,9 @@ func _sheet_stil_setzen() -> void:
 	stil.content_margin_left = _masse.rand_ui
 	stil.content_margin_right = _masse.rand_ui
 	stil.content_margin_top = _masse.griff_h
+	# Die Sheets des Spielstands halten ihren unteren Rand selbst, weil er über der Tastatur ohne Safe Area gilt.
+	stil.content_margin_bottom = 0.0 if _inhalt_fuer != null and _inhalt_fuer.art in SPIELSTAND_SHEETS \
+			else _masse.rand_unten + _zug.safe_u
 	_sheet.add_theme_stylebox_override(&"panel", stil)
 	if not _sheet.draw.is_connected(_griff_zeichnen):
 		_sheet.draw.connect(_griff_zeichnen)
@@ -413,7 +420,10 @@ static func _heimathafen_aus(snap: Snapshot) -> int:
 ## [param kf_oben]; meldet die Oberkante neu, wenn ein Sheet offen ist (Regel 20).
 func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 	_hinweisband.bild_setzen(bild)
-	_zug.safe_u = bild["safe_u"]
+	_leiste.safe_u_setzen(bild["safe_u"])
+	if not is_equal_approx(_zug.safe_u, bild["safe_u"]):
+		_zug.safe_u = bild["safe_u"]
+		_sheet_stil_setzen()
 	var oben: float = _stapel.bild_setzen(bild, kf_oben)
 	if not _stapel.leer():
 		_karte.sheet_oberkante(oben)
@@ -1196,10 +1206,10 @@ func _inhalt_abgleichen() -> void:
 	if _karte_zweig_inhalt(oben):
 		return
 	var ls: WirtschaftLesesicht = _wirtschaft()
+	if oben.art in SPIELSTAND_SHEETS:
+		_spielstand_inhalt(oben)
+		return
 	match oben.art:
-		EoSpielstandSheets.EXPORT, EoSpielstandSheets.IMPORT, EoSpielstandSheets.TEXT, EoSpielstandSheets.VERGLEICH, \
-				EoSpielstandSheets.NEUE_WELT:
-			_spielstand_inhalt(oben)
 		KONTOR:
 			if ls != null and _bogen_werte != null:
 				var k := Kontor.new()

@@ -16,6 +16,8 @@
 ## `kopf_min`, `karte_rest`, `sheet_min`, `einsatz_h`, `zieh_zu_max`, `zieh_zu_anteil` (Anteil, kleiner 1),
 ## `zug_ab` (Weg, ab dem ein Zug auf einem Knopf kein Tipp mehr ist),
 ## `eintrag_h` (Höhe eines Listeneintrags, UX `investieren.md`: 48),
+## `griff_b`, `griff_dicke`, `sheet_radius` (Griff und Ecken des Sheets), `pille_radius`, `pille_kante`, `pille_schrift`,
+## `leiste_kante` (Aussehen der Leiste), `farben` (HTML-Hex, deckend; Schlüssel siehe [constant _FARBEN]),
 ## `rueckfahrt_ms` (ganze Millisekunden der Rückfahrt unter der Schwelle `zieh_zu`, mindestens 0).
 class_name OberflaecheMasse
 extends RefCounted
@@ -25,9 +27,14 @@ const _POSITIVE_FELDER: Array[String] = [
 	"leiste_h", "pille_h", "pille_innenrand", "bedien_min", "rand_ui", "luecke", "daumen_anteil", "knopf_h",
 	"rand_unten", "griff_h", "titel_h", "kopf_min", "karte_rest", "sheet_min", "einsatz_h", "zieh_zu_max",
 	"zieh_zu_anteil", "zug_ab", "eintrag_h", "griff_b", "griff_dicke", "sheet_radius",
+	"pille_radius", "pille_kante", "pille_schrift", "leiste_kante",
 ]
 ## Pflichtfarben unter `farben` (HTML-Hex), Feldname der Klasse je Schlüssel.
-const _FARBEN: Dictionary = {"sheet_grund": "sheet_grund", "griff": "griff_farbe"}
+const _FARBEN: Dictionary = {
+	"sheet_grund": "sheet_grund", "griff": "griff_farbe", "leiste_grund": "leiste_grund",
+	"leiste_kante": "leiste_kante_farbe", "pille_voll": "pille_voll", "pille_voll_schrift": "pille_voll_schrift",
+	"pille_umriss": "pille_umriss", "pille_umriss_schrift": "pille_umriss_schrift", "pille_druck": "pille_druck",
+}
 
 ## Höhe der Leiste ohne Safe Area (GDD `leiste_gesamt`, Startwert 72).
 var leiste_h: float = 0.0
@@ -77,13 +84,35 @@ var sheet_radius: float = 0.0
 var sheet_grund: Color = Color.BLACK
 ## Farbe des Griffs (UX `brennpunkt.md` Sheet: Knochen-Zwei `#C8C0B0`; `farben.griff`).
 var griff_farbe: Color = Color.BLACK
+## Eckradius einer Pille der Leiste (UX `hauptbildschirm.md`: 22).
+var pille_radius: float = 0.0
+## Umriss einer Pille ohne Füllung (UX `hauptbildschirm.md`: 1,5 dp; [StyleBoxFlat] kennt nur ganze Werte, daher 2).
+var pille_kante: float = 0.0
+## Schriftgröße der Pillen (UX `hauptbildschirm.md`, Schriftrolle Pille: 13).
+var pille_schrift: float = 0.0
+## Dicke der Kante oben am Leistenband (UX `hauptbildschirm.md`: 1).
+var leiste_kante: float = 0.0
+## Grund des Leistenbands (Petrol-Tief; `farben.leiste_grund`).
+var leiste_grund: Color = Color.BLACK
+## Kante des Leistenbands (Petrol-Hoch; `farben.leiste_kante`).
+var leiste_kante_farbe: Color = Color.BLACK
+## Fläche der gefüllten Pille (Knochenweiß; `farben.pille_voll`).
+var pille_voll: Color = Color.BLACK
+## Schrift auf gefüllter und gedrückter Pille (Petrol; `farben.pille_voll_schrift`).
+var pille_voll_schrift: Color = Color.BLACK
+## Umriss der Pille ohne Füllung (Knochen-Zwei; `farben.pille_umriss`).
+var pille_umriss: Color = Color.BLACK
+## Schrift der Pille ohne Füllung (Knochenweiß; `farben.pille_umriss_schrift`).
+var pille_umriss_schrift: Color = Color.BLACK
+## Fläche jeder Pille, solange der Finger liegt (Knochen-Zwei; `farben.pille_druck`).
+var pille_druck: Color = Color.BLACK
 ## Dauer der Rückfahrt, wenn der Zug unter der Schwelle bleibt (GDD `zieh_zu`: 150 ms).
 var rueckfahrt_ms: int = 0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON, fehlendem oder falsch getyptem Feld, einem Wert nicht
 ## größer 0, einem Anteil nicht kleiner 1, `pille_h` über `leiste_h`, einer nicht ganzzahligen oder negativen `rueckfahrt_ms`
-## oder einer fehlenden oder ungültigen Farbe unter `farben` (`sheet_grund`, `griff`, je HTML-Hex, deckend).
+## oder einer fehlenden oder ungültigen Farbe unter `farben` (je HTML-Hex, deckend).
 static func aus_text(roh: String) -> OberflaecheMasse:
 	var daten: Variant = JSON.parse_string(roh)
 	if not (daten is Dictionary):
