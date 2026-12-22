@@ -1,4 +1,4 @@
-## Prüft Ladepipeline Schritt 4 (Spielstand-Story 015; ADR-0002 §8, §9; Spielstand AC-25):
+## Prüft Ladepipeline Schritt 4 (Spielstand-Storys 015 und 054; ADR-0002 §8, §9; Spielstand AC-25):
 ## Formatmigration vor allen Abschnitten, „Bitte aktualisieren“ bei neuerer Formatversion.
 extends GdUnitTestSuite
 
@@ -121,7 +121,7 @@ func _laden() -> LadePipeline.Ergebnis:
 
 func test_aelterer_kopf_wird_migriert_vor_den_abschnitten() -> void:
 	var alt: PackedByteArray = FormatAltFixture.alt_aus(_neu())
-	assert_int(alt.size()).is_equal(_neu().size() - 8)
+	assert_int(alt.size()).is_equal(_neu().size() - 16)
 	_ablegen("A", alt)
 
 	var e: LadePipeline.Ergebnis = _laden()
@@ -134,6 +134,29 @@ func test_aelterer_kopf_wird_migriert_vor_den_abschnitten() -> void:
 	assert_int(e.platz.formatversion).is_equal(PlatzFormat.FORMAT_VERSION)
 
 
+# Feste alte Blöcke der Formatversionen 0 und 1: Die fehlenden Felder sind 0, alles andere bleibt.
+func test_feste_alte_bloecke_werden_zum_heutigen_format() -> void:
+	for version: int in StFixture.ALT_PFADE.size():
+		var alt: PackedByteArray = FileAccess.get_file_as_bytes(StFixture.ALT_PFADE[version])
+		assert_int(alt.decode_s64(4)).is_equal(version)
+		var kopf: PlatzFormat.Kopf = StFixture.kopf()
+		kopf.gruendungszeit = 0
+		var uhr: FakeUhr = StFixture.uhr() if version == 1 else FakeUhr.new(-1)
+
+		var platz: LadePipeline.GelesenerPlatz = LadePipeline.platz_pruefen(&"A", alt)
+
+		assert_object(platz).is_not_null()
+		assert_int(platz.gruendungszeit).is_equal(0)
+		assert_array(platz.bytes).is_equal(PlatzFormat.bauen(kopf, StFixture.abschnitte(false), uhr).bytes)
+		assert_array(platz.roh_bytes).is_equal(alt)
+
+
+func test_heutiger_platz_behaelt_die_gruendungszeit() -> void:
+	_ablegen("A", _neu())
+
+	assert_int(_laden().platz.gruendungszeit).is_equal(StFixture.kopf().gruendungszeit)
+
+
 func test_migrierter_platz_traegt_sicherungszeit_0_und_sonst_gleiche_felder() -> void:
 	var neu: PackedByteArray = _neu()
 	_ablegen("A", FormatAltFixture.alt_aus(neu))
@@ -143,8 +166,10 @@ func test_migrierter_platz_traegt_sicherungszeit_0_und_sonst_gleiche_felder() ->
 	assert_int(e.platz.sicherungszeit).is_equal(0)
 	assert_int(e.platz.sicherungsnummer).is_equal(StFixture.kopf().sicherungsnummer)
 	assert_int(e.platz.spielzeit).is_equal(StFixture.kopf().spielzeit)
-	# Gleicher Block wie ein neu gebauter mit Sicherungszeit 0.
-	var ohne_zeit: PackedByteArray = PlatzFormat.bauen(StFixture.kopf(), _abschnitte(), FakeUhr.new(-1)).bytes
+	# Gleicher Block wie ein neu gebauter mit Sicherungszeit und Gründungszeit 0.
+	var kopf: PlatzFormat.Kopf = StFixture.kopf()
+	kopf.gruendungszeit = 0
+	var ohne_zeit: PackedByteArray = PlatzFormat.bauen(kopf, _abschnitte(), FakeUhr.new(-1)).bytes
 	assert_array(e.platz.bytes).is_equal(ohne_zeit)
 
 

@@ -47,10 +47,14 @@ var abschnitte: Dictionary = {}
 var lokal_vorhanden: bool = false
 ## Spielzeit des Importstands in Sekunden.
 var import_spielzeit: int = 0
+## Spielzeit der Gründung des Importstands; 0 heißt „unbekannt“, auch bei einem alten Export vor dem ersten Laden.
+var import_gruendungszeit: int = 0
 ## Sicherungszeit des Importstands; 0 heißt „unbekannt“.
 var import_sicherungszeit: int = 0
 ## Spielzeit des lokalen Stands; nur bei [member lokal_vorhanden].
 var lokal_spielzeit: int = 0
+## Spielzeit der Gründung des lokalen Stands; 0 heißt „unbekannt“.
+var lokal_gruendungszeit: int = 0
 ## Sicherungszeit des lokalen Stands; 0 heißt „unbekannt“.
 var lokal_sicherungszeit: int = 0
 ## Trägt der Importstand die frühere Sicherungszeit? Bei gleicher Zeit falsch.
@@ -111,11 +115,13 @@ static func pruefen(block_: PackedByteArray, lokal: SpielstandExport,
 	ergebnis.abschnitte = migration.abschnitte
 	ergebnis.grund = Grund.OK
 	ergebnis.import_spielzeit = platz_.spielzeit
+	ergebnis.import_gruendungszeit = platz_.gruendungszeit
 	ergebnis.import_sicherungszeit = platz_.sicherungszeit
 	var lokaler_platz: LadePipeline.GelesenerPlatz = lokal.gewaehlter_platz()
 	if lokaler_platz != null:
 		ergebnis.lokal_vorhanden = true
 		ergebnis.lokal_spielzeit = lokaler_platz.spielzeit
+		ergebnis.lokal_gruendungszeit = lokaler_platz.gruendungszeit
 		ergebnis.lokal_sicherungszeit = lokaler_platz.sicherungszeit
 		ergebnis.import_aelter = ergebnis.import_sicherungszeit < ergebnis.lokal_sicherungszeit
 		ergebnis.lokal_aelter = ergebnis.lokal_sicherungszeit < ergebnis.import_sicherungszeit

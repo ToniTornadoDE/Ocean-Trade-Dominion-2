@@ -90,6 +90,7 @@ func schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_
 	k.journal_basis = kopf.journal_basis
 	k.sicherungsnummer = 0
 	k.spielzeit = kopf.spielzeit_s
+	k.gruendungszeit = kopf.gruendungszeit_s
 	var auftrag: _Auftrag = _Auftrag.new()
 	auftrag.id = id
 	auftrag.t_z = t_z

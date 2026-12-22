@@ -223,6 +223,23 @@ func test_leerer_speicher_laedt_ohne_rueckfrage() -> void:
 	assert_bool(pruefung.ersetzen_erlaubt()).is_true()
 	assert_array(pruefung.block).is_equal(_fixture())
 	assert_int(pruefung.import_spielzeit).is_equal(1200)
+	assert_int(pruefung.import_gruendungszeit).is_equal(StFixture.kopf().gruendungszeit)
+	assert_int(pruefung.import_sicherungszeit).is_equal(StFixture.UHR_SEKUNDE)
+
+
+# Story 054: Der feste Export vor der Formatversion 2 bleibt lesbar; er scheitert erst am fehlenden Abschnitt `kern`
+# (Fixture ohne Kern), nicht am Format. Der Vergleich kennt seine Gründungszeit nicht.
+func test_alter_export_ist_lesbar_und_seine_gruendungszeit_unbekannt() -> void:
+	var fest: PackedByteArray = FileAccess.get_file_as_bytes(StFixture.EXPORT_V1_PFAD)
+	assert_int(_pruefen(fest).grund).is_equal(_pruefen(FileAccess.get_file_as_bytes(EXPORT_PFAD)).grund)
+	var quelle: SpielstandExport = SpielstandExport.new()
+	quelle.platz_merken(&"A", FormatAltFixture.alt_aus(_platz(7, StFixture.UHR_SEKUNDE), 1), 0)
+
+	var pruefung: ImportPruefung = _pruefen(quelle.exportieren())
+
+	assert_int(pruefung.grund).is_equal(ImportPruefung.Grund.OK)
+	assert_int(pruefung.import_spielzeit).is_equal(1200)
+	assert_int(pruefung.import_gruendungszeit).is_equal(0)
 	assert_int(pruefung.import_sicherungszeit).is_equal(StFixture.UHR_SEKUNDE)
 
 
@@ -235,6 +252,7 @@ func test_vergleich_zeigt_beide_staende_und_markiert_den_frueheren_als_aelter() 
 	# Assert
 	assert_bool(pruefung.lokal_vorhanden).is_true()
 	assert_int(pruefung.lokal_spielzeit).is_equal(1200)
+	assert_int(pruefung.lokal_gruendungszeit).is_equal(StFixture.kopf().gruendungszeit)
 	assert_int(pruefung.lokal_sicherungszeit).is_equal(StFixture.UHR_SEKUNDE + 1000)
 	assert_int(pruefung.import_sicherungszeit).is_equal(StFixture.UHR_SEKUNDE)
 	assert_bool(pruefung.import_aelter).is_true()

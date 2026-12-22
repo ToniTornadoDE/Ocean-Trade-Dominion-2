@@ -159,8 +159,8 @@ class VergleichsZeile:
 	extends RefCounted
 	## [constant STAND_DIESE_WELT] oder [constant STAND_IMPORT].
 	var stand: StringName = &""
-	## Spielzeit des Stands in Sekunden.
-	var spielzeit_s: int = 0
+	## Spielzeit als Dauer seit der Gründung in Sekunden; -1 heißt „unbekannt“.
+	var spielzeit_s: int = -1
 	## Sicherungszeit in Unix-Sekunden; 0 heißt „unbekannt“.
 	var sicherungszeit: int = 0
 	## Trägt dieser Stand die frühere Sicherungszeit? Bei gleicher Zeit trägt keiner „älter“.
@@ -217,12 +217,12 @@ func vergleichszeilen(pruefung: ImportPruefung) -> Array[VergleichsZeile]:
 	var beide_bekannt: bool = pruefung.lokal_sicherungszeit != 0 and pruefung.import_sicherungszeit != 0
 	var lokal: VergleichsZeile = VergleichsZeile.new()
 	lokal.stand = STAND_DIESE_WELT
-	lokal.spielzeit_s = pruefung.lokal_spielzeit
+	lokal.spielzeit_s = PlatzFormat.weltalter_s(pruefung.lokal_spielzeit, pruefung.lokal_gruendungszeit)
 	lokal.sicherungszeit = pruefung.lokal_sicherungszeit
 	lokal.aelter = pruefung.lokal_aelter and beide_bekannt
 	var import_: VergleichsZeile = VergleichsZeile.new()
 	import_.stand = STAND_IMPORT
-	import_.spielzeit_s = pruefung.import_spielzeit
+	import_.spielzeit_s = PlatzFormat.weltalter_s(pruefung.import_spielzeit, pruefung.import_gruendungszeit)
 	import_.sicherungszeit = pruefung.import_sicherungszeit
 	import_.aelter = pruefung.import_aelter and beide_bekannt
 	zeilen.append(lokal)

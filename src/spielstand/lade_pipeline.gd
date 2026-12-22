@@ -42,7 +42,7 @@ const SCHLUESSEL_ZULETZT_AKTIV: String = "zuletzt_aktiv"
 ## Text-Schlüssel der Zielzeit im Store `klein`.
 const SCHLUESSEL_ZIELZEIT: String = "zielzeit"
 
-# Kopffelder nach Index (PlatzFormat: Kennung, dann elf int64 Little Endian).
+# Kopffelder nach Index (PlatzFormat: Kennung, dann zwölf int64 Little Endian).
 const _F_FORMAT: int = 0
 const _F_SCHEMA: int = 1
 const _F_REGELDATEN: int = 2
@@ -51,8 +51,9 @@ const _F_JOURNAL_BASIS: int = 4
 const _F_NUMMER: int = 5
 const _F_SPIELZEIT: int = 6
 const _F_SICHERUNGSZEIT: int = 7
-const _F_LAENGE: int = 8
-const _F_PRUEFSUMME: int = 9
+const _F_GRUENDUNGSZEIT: int = 8
+const _F_LAENGE: int = 9
+const _F_PRUEFSUMME: int = 10
 
 ## Höchste Zahl gelesener Zwischenstand-Datensätze (ADR-0015, Regeldaten `zwischenstand_max`); gilt, bis der Aufrufer
 ## [method zwischenstand_max_setzen] ruft. Behalten werden die jüngsten (größtes `t_z`).
@@ -76,7 +77,7 @@ class GelesenerPlatz:
 	var bytes: PackedByteArray = PackedByteArray()
 	## Der Block genau so, wie er gelesen wurde (bei älterer Formatversion nicht migriert).
 	var roh_bytes: PackedByteArray = PackedByteArray()
-	## Formatversion des Blocks (1 bis PlatzFormat.FORMAT_VERSION).
+	## Formatversion von [member bytes], nach der Migration immer PlatzFormat.FORMAT_VERSION.
 	var formatversion: int = 0
 	## Schema-Version des Zustands.
 	var schema_version: int = 0
@@ -92,6 +93,8 @@ class GelesenerPlatz:
 	var spielzeit: int = 0
 	## Sicherungszeit in Unix-Sekunden; 0 heißt „unbekannt“ (auch nach der Formatmigration).
 	var sicherungszeit: int = 0
+	## Spielzeit der Gründung in Unix-Sekunden; 0 heißt „unbekannt“, auch bei einem älteren Platz ohne das Feld.
+	var gruendungszeit: int = 0
 
 
 ## Ergebnis der Schritte 1 bis 3.
@@ -202,7 +205,7 @@ func ergebnis() -> Ergebnis:
 	return _ergebnis
 
 
-## Prüft einen Platz: Kennung, Formatversion (1 bis [constant PlatzFormat.FORMAT_VERSION]),
+## Prüft einen Platz: Kennung, Formatversion ([constant PlatzFormat.FORMAT_VERSION]),
 ## Länge und Datenprüfsumme. Liefert null, wenn er nicht gilt. Ein Block älterer Formatversion
 ## wird zuerst migriert ([FormatMigration], Schritt 4). Ein Block mit neuerer Formatversion
 ## liefert null; [method _platz_auswerten] erkennt ihn vorher. Ein halb geschriebener Platz
@@ -216,7 +219,7 @@ static func platz_pruefen(name: StringName, gelesen: PackedByteArray) -> Gelesen
 	if bytes.slice(0, PlatzFormat.KENNUNG.size()) != PlatzFormat.KENNUNG:
 		return null
 	var formatversion: int = _feld(bytes, _F_FORMAT)
-	if formatversion < 1 or formatversion > PlatzFormat.FORMAT_VERSION:
+	if formatversion != PlatzFormat.FORMAT_VERSION:
 		return null
 	if _feld(bytes, _F_LAENGE) != bytes.size():
 		return null
@@ -234,6 +237,7 @@ static func platz_pruefen(name: StringName, gelesen: PackedByteArray) -> Gelesen
 	platz.sicherungsnummer = _feld(bytes, _F_NUMMER)
 	platz.spielzeit = _feld(bytes, _F_SPIELZEIT)
 	platz.sicherungszeit = _feld(bytes, _F_SICHERUNGSZEIT)
+	platz.gruendungszeit = _feld(bytes, _F_GRUENDUNGSZEIT)
 	return platz
 
 

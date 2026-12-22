@@ -53,6 +53,13 @@ func startzustand_verwerfen() -> void:
 	return
 
 
+## Hook: Rechnet die Spielzeit der Gründung aus dem gelesenen Zustand zurück (ADR-0002 §7, Nachtrag 2026-12-22); 0, wenn das
+## System sie nicht bestimmen kann (Standard). Wirkungsfrei. Der Kern ruft ihn einmal je Laden, wenn der Platz keine
+## Gründungszeit trägt, und nimmt den ersten Wert über 0. [param spielzeit_s] ist die Spielzeit des Platzes.
+func gruendungszeit_zurueckrechnen(_spielzeit_s: int) -> int:
+	return 0
+
+
 ## Hook: Abgeleitetes neu aufbauen, nach Laden, Gründung und Fork, in Systemordnung.
 func nach_laden_ableiten(_lesesichten: LesesichtRegister) -> void:
 	return

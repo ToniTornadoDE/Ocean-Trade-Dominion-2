@@ -1,21 +1,20 @@
-## Hilfsfunktion für Plätze älterer Formatversion (Spielstand-Story 015, AC-25).
-## Kein zweites Golden-File: der alte Kopf entsteht jedes Mal aus einem Block im aktuellen
-## Format, indem die Sicherungszeit (Feld 7) entfällt: zehn int64-Felder statt elf.
+## Hilfsfunktion für Plätze älterer Formatversion (Spielstand-Storys 015 und 054, AC-25).
+## Baut aus einem Block im aktuellen Format einen alten: Jede ältere Version hat ein Feld weniger vor der Länge
+## (Version 1 ohne Gründungszeit, Version 0 auch ohne Sicherungszeit). Feste alte Blöcke: [constant StFixture.ALT_PFADE].
 class_name FormatAltFixture
 extends RefCounted
 
 
-## Macht aus [param neu] (Format dieses Builds) einen Block der Formatversion
-## [constant FormatMigration.ALTE_VERSION]: ohne Sicherungszeit, Länge um 8 kleiner,
-## Datenprüfsumme für das alte Layout neu gerechnet.
-static func alt_aus(neu: PackedByteArray) -> PackedByteArray:
-	var versatz: int = 4 + 8 * 7
+## Macht aus [param neu] (Format dieses Builds) einen Block der Formatversion [param version] (0 oder 1) mit passender
+## Länge und Datenprüfsumme.
+static func alt_aus(neu: PackedByteArray, version: int = 0) -> PackedByteArray:
+	var versatz: int = 4 + 8 * (7 + version)
 	var alt: PackedByteArray = neu.slice(0, versatz)
-	alt.append_array(neu.slice(versatz + 8))
-	alt.encode_s64(4, FormatMigration.ALTE_VERSION)
-	alt.encode_s64(4 + 8 * 7, alt.size())
-	alt.encode_s64(4 + 8 * 8, 0)
-	alt.encode_s64(4 + 8 * 8, DatenPruefsumme.ueber_bytes(alt))
+	alt.append_array(neu.slice(PlatzFormat.OFFSET_LAENGE))
+	alt.encode_s64(4, version)
+	alt.encode_s64(versatz, alt.size())
+	alt.encode_s64(versatz + 8, 0)
+	alt.encode_s64(versatz + 8, DatenPruefsumme.ueber_bytes(alt))
 	return alt
 
 

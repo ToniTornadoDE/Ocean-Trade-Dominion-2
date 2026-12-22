@@ -10,6 +10,8 @@ extends RefCounted
 
 ## Spielzeit des Platzes in Sekunden.
 var spielzeit_s: int = 0
+## Spielzeit der Gründung in Unix-Sekunden (Spielstand Regel 4); 0 heißt „unbekannt“.
+var gruendungszeit_s: int = 0
 ## Version des Schemas der Abschnitte.
 var schema_version: int = 0
 ## Version der Regeldaten (Abdruck-Version, ADR-0004).

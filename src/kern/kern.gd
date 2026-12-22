@@ -101,6 +101,8 @@ var _sichten_angemeldet: Array[StringName] = []
 # Schlüssel der Systeme, deren geplante Ereignisse der Kern einreiht und fortschreibt (fracht/026 AC-B2).
 var _plan_schluessel: Array[StringName] = []
 var _nachhol_sicherung_s: int = 0
+# Spielzeit der Gründung für den Kopf jedes Platzes; 0 = unbekannt (Story spielstand/054).
+var _gruendungszeit_s: int = 0
 # Platzsicherung (Spielstand AC-17, AC-18): Wanduhr der letzten bestätigten Sicherung, wartender Auftrag,
 # Uhrstand des wartenden Auftrags, unbestätigtes Verstecken, einmaliger Versuch am ersten Ereignisrand.
 var _t_platz_ok_s: int = 0
@@ -1018,6 +1020,12 @@ func spielzeit_s() -> int:
 	return _spielzeit.sekunden()
 
 
+## Spielzeit der Gründung in Unix-Sekunden (Spielstand Regel 4); 0 heißt „unbekannt“. Sie zählt nicht zum Zustand der
+## Simulation und nicht zu ihrer Prüfsumme.
+func gruendungszeit_s() -> int:
+	return _gruendungszeit_s
+
+
 ## Zielzeit nach dem letzten Lesen der Uhr ([method zeit_pruefen], in Live je [method bild]): Maximum aus Spielzeit und Uhr; bei
 ## ungültiger Uhr die Spielzeit.
 func zielzeit_s() -> int:
@@ -1533,6 +1541,7 @@ func _zwischenstand_schreiben(t_z: int, fork: KernFork) -> void:
 		return
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = t_z
+	kopf.gruendungszeit_s = _gruendungszeit_s
 	kopf.regeldaten_version = _regeln.version() if _regeln != null else 0
 	_speicher.zwischenstand_schreiben_in_scheiben(t_z, fork.platz_abschnitte(), kopf, _c_max_us if _tab_sichtbar else 0)
 
@@ -1595,6 +1604,7 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	# ADR-0007 §3a Punkt 10: Die neue Welt beginnt mit leerem Ring und Folgenummer 0.
 	_zusammenfassungen.leeren()
 	_spielzeit.zuruecksetzen(start_s)
+	_gruendungszeit_s = start_s
 	_fehler_port.zuruecksetzen()
 	_stand = null
 	_stand_quelle = Callable()
@@ -1707,6 +1717,7 @@ func _nachhol_sichern(zeit_s: int) -> void:
 				log_ende = mini(log_ende, eintrag.log_index)
 	var version: int = _regeln.version() if _regeln != null else 0
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
+	kopf.gruendungszeit_s = _gruendungszeit_s
 	_platz_wartet = true
 	_platz_kandidat_s = _uhr.jetzt_s()
 	var log_beginn: int = _log_beginn_bestimmen(log_ende)
@@ -1819,6 +1830,7 @@ func _auf_laden_bereit() -> void:
 		stand.termine.call(_lauf)
 	# Schritt 8 bis 10.
 	_nach_laden_ableiten(gewechselt)
+	_gruendungszeit_uebernehmen(stand)
 	# Schritt 11: Wechsel nach Nachholen, danach wirkt das Journal.
 	_wiedergabe_offen = true
 	_uhr_lesen()
@@ -1827,6 +1839,18 @@ func _auf_laden_bereit() -> void:
 		if _woanders_sperren():
 			return
 		_nachholen_beginnen()
+
+
+# Die Gründungszeit des Kopfes. Fehlt sie (Platz einer Formatversion vor 2), rechnet sie ein Fachsystem einmal aus den
+# gelesenen Abschnitten zurück (ADR-0002 §7); 0 bleibt „unbekannt“. Die nächste Sicherung schreibt den Wert.
+func _gruendungszeit_uebernehmen(stand: LadeStand) -> void:
+	_gruendungszeit_s = stand.kopf.gruendungszeit_s
+	if _gruendungszeit_s != 0:
+		return
+	for system: Fachsystem in _geordnet:
+		_gruendungszeit_s = system.gruendungszeit_zurueckrechnen(_spielzeit.sekunden())
+		if _gruendungszeit_s != 0:
+			return
 
 
 # Ohne Phasentabelle bliebe die Warteschlange mit den alten Schlüsseln stehen (Story 054, AC-B20).

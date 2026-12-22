@@ -90,6 +90,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_einreihen.call()
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = _spielzeit.sekunden()
+	kopf.gruendungszeit_s = kopf.spielzeit_s
 	if _regeln != null:
 		kopf.regeldaten_version = _regeln.version()
 	return _platz_anlegen(_abschnitte_sammeln(), kopf)

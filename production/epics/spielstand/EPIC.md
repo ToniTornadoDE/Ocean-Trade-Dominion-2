@@ -99,6 +99,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 051 | Journal beim Laden lesen und bestätigte Kommandos wiedergeben | Integration | In Progress | ADR-0002 §9 |
 | 052 | Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt | Integration | In Progress | ADR-0015, ADR-0002 §10 |
 | 053 | Platzsicherung in Live und Kürzen des Journals | Integration | In Progress | ADR-0002 §10, ADR-0001 |
+| 054 | Gründungszeit im Platzkopf | Integration | In Progress | ADR-0002 §7, §9 |
 
 ## Offene Punkte vor Stories
 

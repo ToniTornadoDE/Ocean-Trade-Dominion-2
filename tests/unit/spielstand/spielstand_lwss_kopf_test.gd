@@ -14,7 +14,7 @@ func _kopf_feld(bytes: PackedByteArray, index: int) -> int:
 ## Liest die Schlüssel der Abschnitte der Reihe nach, ohne den Dekodierer zu nutzen.
 func _abschnitt_schluessel(bytes: PackedByteArray) -> Array[PackedByteArray]:
 	var ergebnis: Array[PackedByteArray] = []
-	var anzahl: int = _kopf_feld(bytes, 10)
+	var anzahl: int = _kopf_feld(bytes, 11)
 	var pos: int = PlatzFormat.KOPF_BYTES
 	for i: int in anzahl:
 		assert_int(bytes[pos]).is_equal(1)
@@ -44,8 +44,8 @@ func test_platz_beginnt_mit_lwss_und_hat_92_byte_kopf() -> void:
 	# Assert
 	assert_bool(e.ok).is_true()
 	assert_array(e.bytes.slice(0, 4)).is_equal([0x4C, 0x57, 0x53, 0x53])
-	assert_int(PlatzFormat.KOPF_BYTES).is_equal(92)
-	assert_int(4 + 11 * 8).is_equal(92)
+	assert_int(PlatzFormat.KOPF_BYTES).is_equal(100)
+	assert_int(4 + 12 * 8).is_equal(100)
 	assert_int(_kopf_feld(e.bytes, 0)).is_equal(kopf.formatversion)
 	assert_int(_kopf_feld(e.bytes, 1)).is_equal(kopf.schema_version)
 	assert_int(_kopf_feld(e.bytes, 2)).is_equal(kopf.regeldaten_version)
@@ -54,9 +54,11 @@ func test_platz_beginnt_mit_lwss_und_hat_92_byte_kopf() -> void:
 	assert_int(_kopf_feld(e.bytes, 5)).is_equal(kopf.sicherungsnummer)
 	assert_int(_kopf_feld(e.bytes, 6)).is_equal(kopf.spielzeit)
 	assert_int(_kopf_feld(e.bytes, 7)).is_equal(StFixture.UHR_SEKUNDE)
-	assert_int(_kopf_feld(e.bytes, 8)).is_equal(e.bytes.size())
-	assert_int(_kopf_feld(e.bytes, 9)).is_equal(DatenPruefsumme.fuer_platz(e.bytes))
-	assert_int(_kopf_feld(e.bytes, 10)).is_equal(1)
+	assert_int(kopf.gruendungszeit).is_greater(0)
+	assert_int(_kopf_feld(e.bytes, 8)).is_equal(kopf.gruendungszeit)
+	assert_int(_kopf_feld(e.bytes, 9)).is_equal(e.bytes.size())
+	assert_int(_kopf_feld(e.bytes, 10)).is_equal(DatenPruefsumme.fuer_platz(e.bytes))
+	assert_int(_kopf_feld(e.bytes, 11)).is_equal(1)
 
 
 func test_felder_sind_little_endian() -> void:
@@ -67,8 +69,8 @@ func test_felder_sind_little_endian() -> void:
 	var e: PlatzFormat.Ergebnis = PlatzFormat.bauen(kopf, {}, StFixture.uhr())
 	# Assert — Generation ist das vierte Feld, ab Byte 4 + 3 * 8.
 	assert_array(e.bytes.slice(28, 36)).is_equal([8, 7, 6, 5, 4, 3, 2, 1])
-	assert_int(e.bytes.size()).is_equal(92)
-	assert_int(_kopf_feld(e.bytes, 10)).is_equal(0)
+	assert_int(e.bytes.size()).is_equal(100)
+	assert_int(_kopf_feld(e.bytes, 11)).is_equal(0)
 
 
 func test_abschnitte_stehen_nach_utf8_bytes_z_a_ae() -> void:
@@ -78,7 +80,7 @@ func test_abschnitte_stehen_nach_utf8_bytes_z_a_ae() -> void:
 	var e: PlatzFormat.Ergebnis = PlatzFormat.bauen(StFixture.kopf(), abschnitte, StFixture.uhr())
 	# Assert
 	var schluessel: Array[PackedByteArray] = _abschnitt_schluessel(e.bytes)
-	assert_int(_kopf_feld(e.bytes, 10)).is_equal(3)
+	assert_int(_kopf_feld(e.bytes, 11)).is_equal(3)
 	assert_array(schluessel[0]).is_equal([0x5A])
 	assert_array(schluessel[1]).is_equal([0x61])
 	assert_array(schluessel[2]).is_equal([0xC3, 0xA4])
@@ -128,6 +130,12 @@ func test_sicherungszeit_ausserhalb_des_bereichs_wird_null() -> void:
 		assert_int(_kopf_feld(e.bytes, 7)).is_equal(fall[1])
 
 
+# Regel 4: Alter der Welt; -1 heißt „unbekannt“.
+func test_weltalter_ist_spielzeit_minus_gruendungszeit() -> void:
+	for fall: Array in [[1200, 200, 1000], [200, 200, 0], [1200, 0, -1], [1200, -5, -1], [1200, 1201, -1]]:
+		assert_int(PlatzFormat.weltalter_s(fall[0], fall[1])).is_equal(fall[2])
+
+
 # AC-02: ST gegen die goldene Datei
 
 func test_st_gleicht_platz_st_bin_byteweise() -> void:
@@ -152,10 +160,11 @@ func test_st_mit_umgekehrter_einfuegefolge_gleicht_platz_st_bin() -> void:
 
 
 func test_golden_kopf_steht_unabhaengig_fest() -> void:
-	# Arrange — Kopf von `ST` von Hand: Formatversion 1, Schema 2, Regeldaten 1, Generation 3,
-	# journal_basis 2, Sicherungsnummer 7, Spielzeit 1200, Sicherungszeit der Fake-Uhr, 5 Abschnitte.
+	# Arrange — Kopf von `ST` von Hand: Formatversion 2, Schema 2, Regeldaten 1, Generation 3,
+	# journal_basis 2, Sicherungsnummer 7, Spielzeit 1200, Sicherungszeit der Fake-Uhr, Gründungszeit 200, 5 Abschnitte.
+	# Prüfsumme aus tests/fixtures/spielstand/pruefsumme_ref.txt.
 	var golden: PackedByteArray = FileAccess.get_file_as_bytes(StFixture.GOLDEN_PFAD)
-	var erwartet: Array[int] = [1, 2, 1, 3, 2, 7, 1200, 1797163200, golden.size(), 329017219403967113, 5]
+	var erwartet: Array[int] = [2, 2, 1, 3, 2, 7, 1200, 1797163200, 200, golden.size(), 2102177481540403715, 5]
 	# Act / Assert
 	assert_array(golden.slice(0, 4)).is_equal([0x4C, 0x57, 0x53, 0x53])
 	for i: int in erwartet.size():

@@ -24,7 +24,9 @@ func _pruefung(grund: ImportPruefung.Grund, lokal: bool = false, import_zeit: in
 	p.import_sicherungszeit = import_zeit
 	p.lokal_sicherungszeit = lokal_zeit
 	p.import_spielzeit = 1000
+	p.import_gruendungszeit = 400
 	p.lokal_spielzeit = 2000
+	p.lokal_gruendungszeit = 500
 	p.import_aelter = import_zeit < lokal_zeit
 	p.lokal_aelter = lokal_zeit < import_zeit
 	return p
@@ -60,6 +62,15 @@ func test_das_import_sheet_bleibt_nach_einem_fehler_offen() -> void:
 
 
 # Vergleich
+func test_die_spielzeit_ist_die_dauer_seit_der_gruendung_oder_unbekannt() -> void:
+	var p: ImportPruefung = _pruefung(ImportPruefung.Grund.OK, true)
+	var zeilen: Array[SpielstandLesesicht.VergleichsZeile] = _sicht.vergleichszeilen(p)
+	assert_int(zeilen[0].spielzeit_s).is_equal(1500)
+	assert_int(zeilen[1].spielzeit_s).is_equal(600)
+	p.import_gruendungszeit = 0
+	assert_int(_sicht.vergleichszeilen(p)[1].spielzeit_s).is_equal(-1)
+
+
 func test_der_vergleich_steht_nur_bei_bestandener_pruefung_mit_lokalem_stand() -> void:
 	assert_bool(_sicht.vergleich_zeigen(_pruefung(ImportPruefung.Grund.OK, true))).is_true()
 	assert_bool(_sicht.vergleich_zeigen(_pruefung(ImportPruefung.Grund.OK, false))).is_false()
@@ -74,11 +85,11 @@ func test_der_vergleich_hat_zwei_zeilen_und_der_stand_mit_frueherer_sicherung_is
 
 	assert_int(zeilen.size()).is_equal(2)
 	assert_str(String(zeilen[0].stand)).is_equal("diese_welt")
-	assert_int(zeilen[0].spielzeit_s).is_equal(2000)
+	assert_int(zeilen[0].spielzeit_s).is_equal(1500)
 	assert_int(zeilen[0].sicherungszeit).is_equal(200)
 	assert_bool(zeilen[0].aelter).is_false()
 	assert_str(String(zeilen[1].stand)).is_equal("import")
-	assert_int(zeilen[1].spielzeit_s).is_equal(1000)
+	assert_int(zeilen[1].spielzeit_s).is_equal(600)
 	assert_bool(zeilen[1].aelter).is_true()
 
 

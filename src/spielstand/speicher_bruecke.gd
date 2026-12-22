@@ -238,6 +238,7 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	# Auf einer Kopie: Der übergebene Kopf bleibt unverändert.
 	var eigener_kopf: PlatzKopf = PlatzKopf.new()
 	eigener_kopf.spielzeit_s = kopf.spielzeit_s
+	eigener_kopf.gruendungszeit_s = kopf.gruendungszeit_s
 	eigener_kopf.schema_version = maxi(1, kopf.schema_version)
 	eigener_kopf.regeldaten_version = kopf.regeldaten_version
 	eigener_kopf.journal_basis = kopf.journal_basis

@@ -120,7 +120,7 @@ func wartet() -> bool:
 
 
 ## Zeigt „Exportieren“ für die Datei [param dateiname]; [param roh] bietet nur den Rohexport an. [param zeichen] ist die Länge des
-## Texts, [param sicherungszeit] (0 ist „unbekannt“) und [param spielzeit_s] beschreiben den Stand.
+## Texts, [param sicherungszeit] (0 ist „unbekannt“) und [param spielzeit_s] (Dauer seit der Gründung, -1 ist „unbekannt“) beschreiben den Stand.
 func export_zeigen(dateiname: String, roh: bool, zeichen: int, sicherungszeit: int, spielzeit_s: int) -> void:
 	var s: Stand = _neu(EXPORT)
 	s.dateiname = dateiname

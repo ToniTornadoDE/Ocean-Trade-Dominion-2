@@ -255,7 +255,7 @@ func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 
 ## Wandelt den gewählten, migrierten Platz in den [LadeStand] für die Schritte 7 bis 11 (Story 030).
 ## Nur Fachabschnitte gehen hinein, mit der Build-Version aus [member LadePipeline.Ergebnis.versionen];
-## `verwaltung` und die Eigenabschnitte bleiben beim Spielstand. Der Kopf trägt Spielzeit,
+## `verwaltung` und die Eigenabschnitte bleiben beim Spielstand. Der Kopf trägt Spielzeit, Gründungszeit,
 ## Regeldaten-Version und `journal_basis`. Der Abschnitt `log` füllt `log`, `log_beginn` und `log_ende`
 ## ([LogAbschnittLeser], Story 046); die Einträge des Journals (Schritt 6)
 ## wählt [method JournalLeser.auswaehlen]. Ohne Platz oder ohne Migration:
@@ -266,6 +266,7 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis,
 	if ergebnis.platz == null:
 		return stand
 	stand.kopf.spielzeit_s = ergebnis.platz.spielzeit
+	stand.kopf.gruendungszeit_s = ergebnis.platz.gruendungszeit
 	stand.kopf.schema_version = ergebnis.platz.schema_version
 	stand.kopf.regeldaten_version = ergebnis.platz.regeldaten_version
 	stand.kopf.journal_basis = ergebnis.platz.journal_basis

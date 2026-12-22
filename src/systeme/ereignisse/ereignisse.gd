@@ -73,6 +73,15 @@ func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) 
 	EreignisPlanung.anlegen(_zustand, quelle_w, jetzt)
 
 
+## Gründungszeit aus Welt-Seed und Weltplan ([method EreignisPlanung.gruendungszeit]), ohne den Zufall des Verlaufs zu
+## ändern; 0 ohne eindeutiges Ergebnis.
+func gruendungszeit_zurueckrechnen(spielzeit_s: int) -> int:
+	var art_id: int = _regeln.art_id(EREIGNIS_PLANEN) if _regeln != null else -1
+	if not _zufall_rein.is_valid() or art_id < 0:
+		return 0
+	return EreignisPlanung.gruendungszeit(_zustand, _regeln, spielzeit_s, art_id, _zufall_rein)
+
+
 ## Die Termine, die der Kern einreiht (Entscheidung TD 2026-12-14): die nächste Planung, je angekündigtem Ereignis sein
 ## `ereignis_beginn`, je aktivem sein `ereignis_ende`. Quelle ist W, `nummer` ist k des betroffenen Ereignisses.
 ## Gelaufene Einträge stehen nicht mehr darin; ohne Weltplan ist die Liste leer. Nach der Planung mit k = 2^29 − 1

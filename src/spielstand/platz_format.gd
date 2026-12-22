@@ -1,9 +1,9 @@
 ## Baut einen Platz im Binärformat `LWSS` aus Kopffeldern und Abschnitten
 ## (ADR-0002 §7, Spielstand Regeln 4 bis 6).
 ##
-## Aufbau: Kennung `LWSS` (4 Byte), dann elf int64-Felder in 8 Byte Little Endian
-## (Kopf 92 Byte): Formatversion, Schema-Version, Regeldaten-Version, Generation,
-## `journal_basis`, Sicherungsnummer, Spielzeit, Sicherungszeit, Länge (des ganzen
+## Aufbau: Kennung `LWSS` (4 Byte), dann zwölf int64-Felder in 8 Byte Little Endian
+## (Kopf 100 Byte): Formatversion, Schema-Version, Regeldaten-Version, Generation,
+## `journal_basis`, Sicherungsnummer, Spielzeit, Sicherungszeit, Gründungszeit, Länge (des ganzen
 ## Blocks), Datenprüfsumme, Anzahl der Abschnitte. Danach die Abschnitte aufsteigend
 ## nach Schlüssel in UTF-8-Byte-Reihenfolge, je: Schlüssel als Text-Wert, Version
 ## (int64), Länge des Inhalts (int64), Inhalt als Wertbaum.
@@ -17,23 +17,23 @@ extends RefCounted
 
 ## Kennung am Anfang jedes Platzes.
 const KENNUNG: PackedByteArray = [0x4C, 0x57, 0x53, 0x53]
-## Länge des Kopfes in Byte: 4 Byte Kennung und elf int64-Felder.
-const KOPF_BYTES: int = 92
+## Länge des Kopfes in Byte: 4 Byte Kennung und zwölf int64-Felder.
+const KOPF_BYTES: int = 100
 ## Anzahl der int64-Felder im Kopf.
-const KOPF_FELDER: int = 11
-## Formatversion, die dieser Build schreibt.
-const FORMAT_VERSION: int = 1
+const KOPF_FELDER: int = 12
+## Formatversion, die dieser Build schreibt: 2 seit der Gründungszeit im Kopf (Story spielstand/054).
+const FORMAT_VERSION: int = 2
 ## Größte gültige Sicherungszeit in Sekunden (2^33−1).
 const SICHERUNGSZEIT_MAX: int = 8589934591
 ## Typmarke Text im Wertbaum, für den Abschnittsschlüssel.
 const _TYP_TEXT: int = 1
 
 ## Byte-Versatz des Feldes Länge im Kopf.
-const OFFSET_LAENGE: int = 4 + 8 * 8
+const OFFSET_LAENGE: int = 4 + 8 * 9
 ## Byte-Versatz des Feldes Datenprüfsumme im Kopf.
-const OFFSET_PRUEFSUMME: int = 4 + 8 * 9
+const OFFSET_PRUEFSUMME: int = 4 + 8 * 10
 ## Byte-Versatz der Abschnittsanzahl im Kopf.
-const OFFSET_ANZAHL: int = 4 + 8 * 10
+const OFFSET_ANZAHL: int = 4 + 8 * 11
 
 
 ## Kopffelder, die der Aufrufer liefert. Sicherungszeit, Länge, Prüfsumme und
@@ -54,6 +54,8 @@ class Kopf:
 	var sicherungsnummer: int = 0
 	## Spielzeit des Platzes.
 	var spielzeit: int = 0
+	## Spielzeit der Gründung in Unix-Sekunden; 0 heißt „unbekannt“.
+	var gruendungszeit: int = 0
 
 
 ## Ein Abschnitt: Version und Inhalt als Wertbaum.
@@ -90,6 +92,14 @@ static func sicherungszeit_aus(sekunde: int) -> int:
 	if sekunde < 0 or sekunde > SICHERUNGSZEIT_MAX:
 		return 0
 	return sekunde
+
+
+## Alter der Welt in Sekunden: [param spielzeit] minus [param gruendungszeit] (Spielstand Regel 4). -1 heißt „unbekannt“:
+## Die Gründungszeit ist 0 oder passt nicht zur Spielzeit.
+static func weltalter_s(spielzeit: int, gruendungszeit: int) -> int:
+	if gruendungszeit <= 0 or gruendungszeit > spielzeit:
+		return -1
+	return spielzeit - gruendungszeit
 
 
 ## Baut den Platz. [param abschnitte] bildet den Schlüssel (String) auf einen
@@ -135,7 +145,7 @@ static func abschnitt_rahmen(schluessel: String, version: int, inhalt_laenge: in
 	return ziel
 
 
-## Der Kopf des Blocks (Kennung und elf int64-Felder), die Datenprüfsumme steht als 0.
+## Der Kopf des Blocks (Kennung und zwölf int64-Felder), die Datenprüfsumme steht als 0.
 static func kopf_bytes(kopf: Kopf, sicherungszeit: int, laenge: int, anzahl: int) -> PackedByteArray:
 	return _kopf_bytes(kopf, sicherungszeit, laenge, anzahl)
 
@@ -160,12 +170,12 @@ static func _haenge_abschnitt(ziel: PackedByteArray, schluessel: String, version
 	ziel.append_array(inhalt)
 
 
-## Baut den Kopf (Kennung und elf int64-Felder); die Datenprüfsumme steht als 0, [method bauen] setzt sie ein.
+## Baut den Kopf (Kennung und zwölf int64-Felder); die Datenprüfsumme steht als 0, [method bauen] setzt sie ein.
 static func _kopf_bytes(kopf: Kopf, sicherungszeit: int, laenge: int, anzahl: int) -> PackedByteArray:
 	var block: PackedByteArray = PackedByteArray()
 	block.append_array(KENNUNG)
 	for feld: int in [kopf.formatversion, kopf.schema_version, kopf.regeldaten_version,
 			kopf.generation, kopf.journal_basis, kopf.sicherungsnummer, kopf.spielzeit,
-			sicherungszeit, laenge, 0, anzahl]:
+			sicherungszeit, kopf.gruendungszeit, laenge, 0, anzahl]:
 		_haenge_int64(block, feld)
 	return block

@@ -87,6 +87,35 @@ static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: A
 	return termine
 
 
+## Spielzeit der Gründung, aus dem Weltplan zurückgerechnet (Story spielstand/054): Die erste Planung liegt auf der
+## Gründung, jede weitere um `abstand_s` später. Also ist die Gründung `naechste_planung` minus alle k bisherigen Abstände,
+## die [param zufall] (`(quelle, art, index) -> int`, wirkungsfrei) aus dem Welt-Seed wieder liefert. Ändert nichts.
+##
+## Eindeutig ist das Ergebnis nur, wenn es über 0 und nicht nach [param spielzeit] liegt und der Beginn jedes gespeicherten
+## Ereignisses auf seine Planung plus `vorlauf_s` fällt; sonst 0 („unbekannt“). Grenze: Haben sich die Regeln des Abstands
+## geändert und sind alle Ereignisse von davor schon aufgeräumt, fällt das nicht auf, und der Wert ist falsch.
+static func gruendungszeit(zustand: EreignisseZustand, regeln: EreignisRegeln, spielzeit: int, art_id: int,
+		zufall: Callable) -> int:
+	if zustand.quelle <= 0 or zustand.naechste_planung == KEINE_PLANUNG:
+		return 0
+	var zeit: int = zustand.naechste_planung
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	var geprueft: int = 0
+	for k: int in range(zustand.k - 1, -1, -1):
+		var w_t: int = zufall.call(zustand.quelle, art_id, EreignisFormeln.index(k, EreignisFormeln.ZIEHUNGEN - 1)) as int
+		zeit -= EreignisFormeln.abstand_s(w_t, regeln.ereignis_takt_s, regeln.streu_pm, fehler)
+		if zeit <= 0 or fehler.wert > 0:
+			return 0
+		var e: EreignisEintrag = zustand.eintrag(k)
+		if e != null:
+			if e.beginn != zeit + regeln.vorlauf_s:
+				return 0
+			geprueft += 1
+	if zeit <= 0 or zeit > spielzeit or geprueft != zustand.eintraege().size():
+		return 0
+	return zeit
+
+
 ## Entfernt alle beendeten Ereignisse mit `ende + nachlauf_s <= jetzt` aus dem Zustand (GDD Regel 8). Das Ende eines
 ## Beendeten ist `beginn + dauer`; bei Ablehnung durch Fracht ist die Dauer 0. Angekündigte und Aktive bleiben.
 static func aufraeumen(zustand: EreignisseZustand, nachlauf_s: int, jetzt: int) -> void:

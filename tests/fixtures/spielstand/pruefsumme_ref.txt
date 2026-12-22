@@ -1,9 +1,9 @@
 # Referenzwerte der Datenprüfsumme (GDD Spielstand, Formel daten_pruefsumme).
 # Erzeugt von einer unabhängigen Python-Referenz (Big-Int, kein Code aus src/), nicht von der Implementierung.
 # Spalten: Name, Bytes als Hex ("-" = leer), Wert als Dezimalzahl.
-# Der Wert von platz_st steht für die Bytes von platz_st.bin mit dem Prüfsummenfeld (Byte 76..83) als Nullen.
+# Der Wert von platz_st steht für die Bytes von platz_st.bin mit dem Prüfsummenfeld (Byte 84..91) als Nullen.
 leer - 3062535352545987396
 fuenf 01000000ff 882454672761064278
 vier 01000000 669000077258120446
 fuenf_null 0100000000 882454125152733783
-platz_st - 329017219403967113
+platz_st - 2102177481540403715

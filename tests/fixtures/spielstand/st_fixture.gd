@@ -10,6 +10,12 @@ extends RefCounted
 const UHR_SEKUNDE: int = 1797163200
 ## Pfad der goldenen Datei.
 const GOLDEN_PFAD: String = "res://tests/fixtures/spielstand/platz_st.bin"
+## `ST` als Platz der Formatversionen 0 (ohne Sicherungs- und Gründungszeit) und 1 (ohne Gründungszeit). `platz_st_v1.bin`
+## und `export_st_v1.lws` sind die goldenen Dateien vor der Formatversion 2, `platz_st_v0.bin` rechnete ein Python-Skript.
+const ALT_PFADE: Array[String] = ["res://tests/fixtures/spielstand/platz_st_v0.bin",
+		"res://tests/fixtures/spielstand/platz_st_v1.bin"]
+## Export von `ST` mit einem Platz der Formatversion 1.
+const EXPORT_V1_PFAD: String = "res://tests/fixtures/spielstand/export_st_v1.lws"
 
 
 ## Kopffelder von `ST`.
@@ -21,6 +27,7 @@ static func kopf() -> PlatzFormat.Kopf:
 	k.journal_basis = 2
 	k.sicherungsnummer = 7
 	k.spielzeit = 1200
+	k.gruendungszeit = 200
 	return k
 
 

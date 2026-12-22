@@ -86,7 +86,8 @@ func export_anbieten() -> void:
 	angebotener_block = stand.exportieren()
 	export_zeigen.emit(_dateiname(platz == null), platz == null,
 			SpielstandExport.text_aus_block(angebotener_block).length(),
-			platz.sicherungszeit if platz != null else 0, platz.spielzeit if platz != null else 0)
+			platz.sicherungszeit if platz != null else 0,
+			PlatzFormat.weltalter_s(platz.spielzeit, platz.gruendungszeit) if platz != null else -1)
 
 
 ## Dateiname des Exports von jetzt.

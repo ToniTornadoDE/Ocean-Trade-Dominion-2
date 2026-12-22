@@ -168,7 +168,7 @@ func _export_zeichnen() -> void:
 		_zeile(_werte.text(&"export_roh_grund"))
 	else:
 		_zeile(_werte.text(&"stand").format({"zeit": _zeit(_stand.sicherungszeit),
-				"dauer": _meldungen.spielzeit_text(_stand.spielzeit_s)}), true)
+				"dauer": _dauer(_stand.spielzeit_s)}), true)
 	_zeile(_stand.dateiname, true)
 	var als_datei: bool = _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_DATEI
 	_eintrag("Datei", _werte.text(&"export_roh" if _stand.roh else &"export_datei"),
@@ -246,7 +246,7 @@ func _vergleich_zeichnen() -> void:
 	var trenner: String = _meldungen.vergleich_text(&"trenner")
 	for v: SpielstandLesesicht.VergleichsZeile in SpielstandLesesicht.new(null, null, null).vergleichszeilen(_stand.pruefung):
 		var teile: PackedStringArray = [_meldungen.vergleich_text(v.stand),
-				_werte.text(&"spielzeit").format({"dauer": _meldungen.spielzeit_text(v.spielzeit_s)}),
+				_werte.text(&"spielzeit").format({"dauer": _dauer(v.spielzeit_s)}),
 				_werte.text(&"gesichert").format({"zeit": _zeit(v.sicherungszeit)})]
 		if v.aelter:
 			teile.append(_meldungen.vergleich_text(&"aelter"))
@@ -425,6 +425,11 @@ func _umriss_setzen(b: Button) -> void:
 
 func _zeit(unix_s: int) -> String:
 	return _werte.zeit(unix_s, _zeitzone_min) if unix_s != 0 else _meldungen.vergleich_text(&"unbekannt")
+
+
+# Dauer seit der Gründung; -1 ist „unbekannt“ (Spielstand Regel 4).
+func _dauer(spielzeit_s: int) -> String:
+	return _meldungen.spielzeit_text(spielzeit_s) if spielzeit_s >= 0 else _meldungen.vergleich_text(&"unbekannt")
 
 
 func _auf_szenen_text(text: String) -> void:

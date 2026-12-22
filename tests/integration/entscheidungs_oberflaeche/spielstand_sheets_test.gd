@@ -337,13 +337,26 @@ func _flaeche_pruefen(p: FestePlattform, kennung: int, art: StringName, knoten: 
 	assert_bool((f[&"rechteck"] as Rect2).has_area()).is_true()
 
 
+# Spielstand Regel 4: Der Vergleich nennt das Alter der Welt, ohne Gründungszeit „unbekannt“, nie die Tage seit 1970.
+func test_vergleich_nennt_das_alter_der_welt_oder_unbekannt() -> void:
+	_o.spielstand_vergleich_zeigen(_pruefung())
+	assert_str(_text()).contains("Spielzeit 9 Tage 0 h").contains("Spielzeit unbekannt").not_contains("20790")
+
+
+func test_export_ohne_gruendungszeit_nennt_unbekannt() -> void:
+	_o.spielstand_export_zeigen(DATEINAME, false, 10, 1_797_000_000, -1)
+	assert_str(_text()).contains("Spielzeit unbekannt")
+
+
 func _pruefung() -> ImportPruefung:
 	var p: ImportPruefung = ImportPruefung.new()
 	p.grund = ImportPruefung.Grund.OK
 	p.lokal_vorhanden = true
-	p.lokal_spielzeit = 9 * 86400
+	p.lokal_spielzeit = 20_800 * 86400
+	p.lokal_gruendungszeit = 20_791 * 86400
 	p.lokal_sicherungszeit = 1_797_000_000
-	p.import_spielzeit = 3 * 86400
+	p.import_spielzeit = 20_790 * 86400
+	p.import_gruendungszeit = 0
 	p.import_sicherungszeit = 1_796_000_000
 	p.import_aelter = true
 	return p

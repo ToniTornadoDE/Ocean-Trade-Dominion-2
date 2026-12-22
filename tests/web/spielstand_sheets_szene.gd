@@ -59,9 +59,11 @@ func _alle(p: FestePlattform) -> void:
 	var pr: ImportPruefung = ImportPruefung.new()
 	pr.grund = ImportPruefung.Grund.OK
 	pr.lokal_vorhanden = true
-	pr.lokal_spielzeit = 9 * 86400
+	pr.lokal_spielzeit = SICHERUNG
+	pr.lokal_gruendungszeit = SICHERUNG - 9 * 86400
 	pr.lokal_sicherungszeit = SICHERUNG
-	pr.import_spielzeit = 3 * 86400
+	pr.import_spielzeit = SICHERUNG - 5 * 86400
+	pr.import_gruendungszeit = SICHERUNG - 8 * 86400
 	pr.import_sicherungszeit = SICHERUNG - 5 * 86400
 	pr.import_aelter = true
 	_o.spielstand_vergleich_zeigen(pr)

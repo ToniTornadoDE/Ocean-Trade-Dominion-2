@@ -478,4 +478,5 @@ static func _kopf_kopieren(kopf: PlatzFormat.Kopf) -> PlatzFormat.Kopf:
 	k.journal_basis = kopf.journal_basis
 	k.sicherungsnummer = kopf.sicherungsnummer
 	k.spielzeit = kopf.spielzeit
+	k.gruendungszeit = kopf.gruendungszeit
 	return k

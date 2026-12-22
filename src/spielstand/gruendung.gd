@@ -97,6 +97,7 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 			_werte[schluessel] = (_abschnitte[schluessel] as PlatzFormat.Abschnitt).inhalt
 	_kopf = PlatzKopf.new()
 	_kopf.spielzeit_s = kopf.spielzeit_s
+	_kopf.gruendungszeit_s = kopf.gruendungszeit_s
 	_kopf.schema_version = kopf.schema_version
 	_kopf.regeldaten_version = kopf.regeldaten_version
 

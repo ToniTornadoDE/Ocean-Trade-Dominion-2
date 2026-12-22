@@ -132,6 +132,7 @@ func schreiben(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int = -1) -> i
 	k.journal_basis = kopf.journal_basis
 	k.sicherungsnummer = nummer
 	k.spielzeit = kopf.spielzeit_s
+	k.gruendungszeit = kopf.gruendungszeit_s
 	var gebaut: PlatzFormat.Ergebnis = PlatzFormat.bauen(k, abschnitte, _uhr)
 	if not gebaut.ok:
 		_gescheitert = true
@@ -176,6 +177,7 @@ func schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: in
 	k.journal_basis = kopf.journal_basis
 	k.sicherungsnummer = nummer
 	k.spielzeit = kopf.spielzeit_s
+	k.gruendungszeit = kopf.gruendungszeit_s
 	_kodierer = PlatzKodierer.new(k, abschnitte, _uhr, c_max_us)
 	_offene_id = id
 	_offener_platz = platz

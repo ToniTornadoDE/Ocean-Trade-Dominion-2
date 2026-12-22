@@ -91,7 +91,7 @@ func test_exportieren_zeigt_dateiname_und_zeichenzahl_des_gemerkten_stands() -> 
 	_ablauf.eintrag_gewaehlt(SpielstandLesesicht.EINTRAG_EXPORTIEREN)
 
 	assert_array(_gezeigt).is_equal([[&"export", "otd-2026-12-13.otd", false, _ablauf.export_text().length(),
-			StFixture.UHR_SEKUNDE, StFixture.kopf().spielzeit]])
+			StFixture.UHR_SEKUNDE, StFixture.kopf().spielzeit - StFixture.kopf().gruendungszeit]])
 	assert_array(_ablauf.export_block().slice(0, 4)).is_equal(SpielstandExport.KENNUNG)
 
 

@@ -20,6 +20,7 @@ extends Control
 const MELDUNGEN_PFAD: String = "res://assets/data/darstellung/spielstand_meldungen.json"
 const MELDUNGEN: Array[StringName] = [&"bitte_aktualisieren", &"datei_beschaedigt", &"schon_geladen",
 		&"woanders_geoeffnet", &"eintraege_fehlen", &"vergleich", &"vergleich_gleich", &"vergleich_unbekannt"]
+const GRUENDUNG_S: int = 1_790_000_000
 ## Beispielwerte des Vergleichs: lokal 3 Tage 4 h, Import 1 Tag 2 h (Sekunden).
 const LOKAL_SPIELZEIT_S: int = 3 * 86400 + 4 * 3600
 const IMPORT_SPIELZEIT_S: int = 86400 + 2 * 3600
@@ -110,8 +111,10 @@ func _pruefung_mit(grund: ImportPruefung.Grund, lokal: bool, import_zeit: int, l
 	var p: ImportPruefung = ImportPruefung.new()
 	p.grund = grund
 	p.lokal_vorhanden = lokal
-	p.import_spielzeit = IMPORT_SPIELZEIT_S
-	p.lokal_spielzeit = LOKAL_SPIELZEIT_S
+	p.import_gruendungszeit = GRUENDUNG_S
+	p.lokal_gruendungszeit = GRUENDUNG_S
+	p.import_spielzeit = GRUENDUNG_S + IMPORT_SPIELZEIT_S
+	p.lokal_spielzeit = GRUENDUNG_S + LOKAL_SPIELZEIT_S
 	p.import_sicherungszeit = import_zeit
 	p.lokal_sicherungszeit = lokal_zeit
 	p.import_aelter = lokal and import_zeit < lokal_zeit
