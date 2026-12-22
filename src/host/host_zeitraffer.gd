@@ -236,6 +236,17 @@ func bild() -> void:
 			streifen.aufholen_von(_abnehmer)
 
 
+## Bindet „Bewegung reduzieren“ an die Geräte-Einstellungen der EO ([param geraete], Story 012, GDD Regel 7): Wert beim
+## Aufruf und jede Änderung gehen an die Eingabe im Lauf, die ihn an Streifen und Zustandsmaschine weitergibt. Ohne Eingabe
+## oder ohne Einstellungen geschieht nichts.
+func geraete_anbinden(geraete: GeraeteEinstellungen) -> void:
+	if eingabe == null or geraete == null:
+		return
+	eingabe.bewegung_reduziert_setzen(geraete.bewegung_reduziert())
+	if not geraete.bewegung_geaendert.is_connected(eingabe.bewegung_reduziert_setzen):
+		geraete.bewegung_geaendert.connect(eingabe.bewegung_reduziert_setzen)
+
+
 ## Ersetzt das Ziel des Rufs „Lauf beginnt“ (Standard `Oberflaeche.lauf_beginnt`); Naht für Tests.
 func lauf_beginnt_ziel_setzen(ziel: Callable) -> void:
 	_lauf_beginnt = ziel

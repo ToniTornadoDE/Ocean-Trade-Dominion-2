@@ -375,6 +375,9 @@ func _ready() -> void:
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
+			# Die Geräte-Einstellungen entstehen erst in `einrichten`; danach bekommt der Zeitraffer „Bewegung reduzieren“.
+			if _start_ergebnis.zeitraffer_anschluss != null:
+				_start_ergebnis.zeitraffer_anschluss.geraete_anbinden(_start_ergebnis.oberflaeche.geraete)
 		var stand_quelle: Callable = _start_ergebnis.lader.stand_quelle() if _start_ergebnis.lader != null else Callable()
 		laden_beginnen(_start_ergebnis, stand_quelle)
 

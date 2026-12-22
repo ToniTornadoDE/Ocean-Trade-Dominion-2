@@ -117,3 +117,21 @@ func test_host_zeitraffer_bild_uebernimmt_eintrag_aus_dem_kern_ring() -> void:
 	assert_int(a._quelle.zeilen_anzahl()).is_equal(vorher + 1)
 	assert_int(a._quelle.zeile(a._quelle.zeilen_anzahl() - 1).art).is_equal(LogbuchUebernahme.ART_ABRECHNUNG)
 	host.queue_free()
+
+
+# „Bewegung reduzieren“ (Story 012, GDD Regel 7): Der Host gibt den Wert der Geräte-Einstellungen beim Start und bei jeder
+# Änderung an die Eingabe im Lauf weiter (und damit an Streifen und Zustandsmaschine).
+func test_host_zeitraffer_bewegung_reduziert_folgt_den_geraete_einstellungen() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var g: GeraeteEinstellungen = e.oberflaeche.geraete
+	assert_object(g).is_not_null()
+	var eingabe: LaufEingabe = e.zeitraffer_anschluss.eingabe
+	assert_bool(eingabe._reduziert).is_equal(g.bewegung_reduziert())
+	g.bewegung_geaendert.emit(true)
+	assert_bool(eingabe._reduziert).is_true()
+	assert_bool(e.zeitraffer_anschluss.zustand()._bewegung_reduziert).is_true()
+	g.bewegung_geaendert.emit(false)
+	assert_bool(eingabe._reduziert).is_false()
+	host.queue_free()
