@@ -80,6 +80,7 @@ static func bogen_pruefen(umriss: Dictionary, bogen: Array[Vector2i], paar: Vect
 		bogen_index: int = 0) -> Array[LandVerstoss]:
 	var verstoesse: Array[LandVerstoss] = []
 	var zug: PackedFloat64Array = Umriss.punktzug(umriss, segmente)
+	var kasten: PackedFloat64Array = Umriss.kaesten(zug)
 	var weg: PackedFloat64Array = Umriss.zerlegen(bogen, segmente)
 	var name_wert: Variant = umriss.get(Umriss.NAME)
 	var name: String = name_wert as String if typeof(name_wert) == TYPE_STRING else ""
@@ -102,9 +103,9 @@ static func bogen_pruefen(umriss: Dictionary, bogen: Array[Vector2i], paar: Vect
 			var ay: float = py + ta * dy
 			var bx: float = px + tb * dx
 			var by: float = py + tb * dy
-			if _kontakt(zug, ax, ay, bx, by):
+			if _kontakt(zug, kasten, ax, ay, bx, by):
 				art = ART_KANTE
-			elif _im_umriss(zug, ax, ay):
+			elif _im_umriss(zug, kasten, ax, ay):
 				art = ART_IM_UMRISS
 			if art != "":
 				break
@@ -161,45 +162,57 @@ static func _kreis_abziehen(intervalle: PackedFloat64Array, px: float, py: float
 	return neu
 
 
-## Wahr, wenn die Strecke a-b eine Kante des geschlossenen Punktzugs schneidet oder berührt.
-static func _kontakt(zug: PackedFloat64Array, ax: float, ay: float, bx: float, by: float) -> bool:
-	for j: int in range(zug.size() / 2 - 1):
-		var cx: float = zug[2 * j]
-		var cy: float = zug[2 * j + 1]
-		var ex: float = zug[2 * j + 2]
-		var ey: float = zug[2 * j + 3]
-		if cx == ex and cy == ey:
+## Wahr, wenn die Strecke a-b eine Kante des geschlossenen Punktzugs schneidet oder berührt. [param kasten] sind die
+## [method Umriss.kaesten] des Zugs; Blöcke, deren Kasten die Strecke nicht erreicht, fallen vorab weg.
+static func _kontakt(zug: PackedFloat64Array, kasten: PackedFloat64Array, ax: float, ay: float, bx: float,
+		by: float) -> bool:
+	var n: int = zug.size() / 2 - 1
+	for k: int in range(kasten.size() / 4):
+		if kasten[4 * k] > maxf(ax, bx) or kasten[4 * k + 2] < minf(ax, bx) or kasten[4 * k + 1] > maxf(ay, by) \
+				or kasten[4 * k + 3] < minf(ay, by):
 			continue
-		var o1: float = _kreuz(ax, ay, bx, by, cx, cy)
-		var o2: float = _kreuz(ax, ay, bx, by, ex, ey)
-		var o3: float = _kreuz(cx, cy, ex, ey, ax, ay)
-		var o4: float = _kreuz(cx, cy, ex, ey, bx, by)
-		if _vz(o1) * _vz(o2) < 0 and _vz(o3) * _vz(o4) < 0:
-			return true
-		if o1 == 0.0 and _im_kasten(ax, ay, bx, by, cx, cy):
-			return true
-		if o2 == 0.0 and _im_kasten(ax, ay, bx, by, ex, ey):
-			return true
-		if o3 == 0.0 and _im_kasten(cx, cy, ex, ey, ax, ay):
-			return true
-		if o4 == 0.0 and _im_kasten(cx, cy, ex, ey, bx, by):
-			return true
+		for j: int in range(k * Umriss.BLOCK, mini((k + 1) * Umriss.BLOCK, n)):
+			var cx: float = zug[2 * j]
+			var cy: float = zug[2 * j + 1]
+			var ex: float = zug[2 * j + 2]
+			var ey: float = zug[2 * j + 3]
+			if cx == ex and cy == ey:
+				continue
+			var o1: float = _kreuz(ax, ay, bx, by, cx, cy)
+			var o2: float = _kreuz(ax, ay, bx, by, ex, ey)
+			var o3: float = _kreuz(cx, cy, ex, ey, ax, ay)
+			var o4: float = _kreuz(cx, cy, ex, ey, bx, by)
+			if _vz(o1) * _vz(o2) < 0 and _vz(o3) * _vz(o4) < 0:
+				return true
+			if o1 == 0.0 and _im_kasten(ax, ay, bx, by, cx, cy):
+				return true
+			if o2 == 0.0 and _im_kasten(ax, ay, bx, by, ex, ey):
+				return true
+			if o3 == 0.0 and _im_kasten(cx, cy, ex, ey, ax, ay):
+				return true
+			if o4 == 0.0 and _im_kasten(cx, cy, ex, ey, bx, by):
+				return true
 	return false
 
 
 ## Punkt im Umriss (Strahlverfahren, gerade Zahl Kreuzungen = außen). Setzt voraus, dass der
-## Punkt auf keiner Kante liegt (vorher durch `_kontakt` ausgeschlossen).
-static func _im_umriss(zug: PackedFloat64Array, x: float, y: float) -> bool:
+## Punkt auf keiner Kante liegt (vorher durch `_kontakt` ausgeschlossen). Blöcke aus [param kasten] ganz über oder unter
+## dem Punkt kreuzen den Strahl nicht.
+static func _im_umriss(zug: PackedFloat64Array, kasten: PackedFloat64Array, x: float, y: float) -> bool:
 	var innen: bool = false
-	for j: int in range(zug.size() / 2 - 1):
-		var x1: float = zug[2 * j]
-		var y1: float = zug[2 * j + 1]
-		var x2: float = zug[2 * j + 2]
-		var y2: float = zug[2 * j + 3]
-		if (y1 > y) != (y2 > y):
-			var sx: float = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
-			if x < sx:
-				innen = not innen
+	var n: int = zug.size() / 2 - 1
+	for k: int in range(kasten.size() / 4):
+		if kasten[4 * k + 1] > y or kasten[4 * k + 3] < y:
+			continue
+		for j: int in range(k * Umriss.BLOCK, mini((k + 1) * Umriss.BLOCK, n)):
+			var x1: float = zug[2 * j]
+			var y1: float = zug[2 * j + 1]
+			var x2: float = zug[2 * j + 2]
+			var y2: float = zug[2 * j + 3]
+			if (y1 > y) != (y2 > y):
+				var sx: float = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+				if x < sx:
+					innen = not innen
 	return innen
 
 

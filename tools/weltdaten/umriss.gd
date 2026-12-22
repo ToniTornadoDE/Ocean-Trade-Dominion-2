@@ -16,6 +16,8 @@ extends RefCounted
 const NAME: String = "name"
 ## Schlüssel der Kurvenstücke.
 const STUECKE: String = "stuecke"
+## Strecken je Block der Vorauswahl nach Begrenzungskasten ([method kaesten]).
+const BLOCK: int = 64
 
 
 ## Zerlegt ein Kurvenstück [A, K, B] in genau `segmente` Strecken. Liefert die `segmente + 1`
@@ -72,6 +74,26 @@ static func punktzug(umriss: Dictionary, segmente: int) -> PackedFloat64Array:
 		for j: int in range(ab, teil.size()):
 			alle.append(teil[j])
 	return alle
+
+
+## Begrenzungskästen des Punktzugs [param zug], je [constant BLOCK] aufeinanderfolgende Strecken einer, flach als
+## [x_min, y_min, x_max, y_max, ...]. Nur Vorauswahl für die Schnittprüfungen: Zwei Strecken, deren Kästen getrennt
+## liegen, schneiden und berühren sich nicht.
+static func kaesten(zug: PackedFloat64Array) -> PackedFloat64Array:
+	var aus: PackedFloat64Array = PackedFloat64Array()
+	var n: int = zug.size() / 2 - 1
+	for start: int in range(0, n, BLOCK):
+		var x0: float = zug[2 * start]
+		var y0: float = zug[2 * start + 1]
+		var x1: float = x0
+		var y1: float = y0
+		for i: int in range(start + 1, mini(start + BLOCK, n) + 1):
+			x0 = minf(x0, zug[2 * i])
+			x1 = maxf(x1, zug[2 * i])
+			y0 = minf(y0, zug[2 * i + 1])
+			y1 = maxf(y1, zug[2 * i + 1])
+		aus.append_array(PackedFloat64Array([x0, y0, x1, y1]))
+	return aus
 
 
 ## Prüft einen Umriss: Aufbau, Verbindung der Stücke, Schließung, Selbstschnitt (auch Berührung
@@ -145,22 +167,37 @@ static func _ohne_ausdehnung(zug: PackedFloat64Array) -> bool:
 ## (-1, -1). Strecken der Länge 0 zählen nicht. Benachbarte Strecken teilen den Endpunkt und
 ## fallen nur auf, wenn sie auf sich zurücklaufen.
 static func _selbstschnitt(zug: PackedFloat64Array) -> Vector2i:
-	var strecken: Array[int] = []
 	var n: int = zug.size() / 2 - 1
+	var kasten: PackedFloat64Array = kaesten(zug)
+	var strecken: Array[int] = []
 	for i: int in n:
 		if zug[2 * i] != zug[2 * i + 2] or zug[2 * i + 1] != zug[2 * i + 3]:
 			strecken.append(i)
 	var m: int = strecken.size()
+	# Erste Position in `strecken` je Block; der Eintrag hinter dem letzten Block ist `m`.
+	var block_ab: Array[int] = []
 	for a: int in m:
-		for b: int in range(a + 1, m):
-			var i: int = strecken[a]
-			var j: int = strecken[b]
-			var benachbart: bool = b == a + 1 or (a == 0 and b == m - 1)
-			if benachbart:
-				if _rueckfaltung(zug, i, j, b == a + 1):
+		while block_ab.size() <= strecken[a] / BLOCK:
+			block_ab.append(a)
+	while block_ab.size() <= kasten.size() / 4:
+		block_ab.append(m)
+	for a: int in m:
+		var i: int = strecken[a]
+		var x0: float = minf(zug[2 * i], zug[2 * i + 2])
+		var x1: float = maxf(zug[2 * i], zug[2 * i + 2])
+		var y0: float = minf(zug[2 * i + 1], zug[2 * i + 3])
+		var y1: float = maxf(zug[2 * i + 1], zug[2 * i + 3])
+		for k: int in range(i / BLOCK, kasten.size() / 4):
+			if kasten[4 * k] > x1 or kasten[4 * k + 2] < x0 or kasten[4 * k + 1] > y1 or kasten[4 * k + 3] < y0:
+				continue
+			for b: int in range(maxi(a + 1, block_ab[k]), block_ab[k + 1]):
+				var j: int = strecken[b]
+				var benachbart: bool = b == a + 1 or (a == 0 and b == m - 1)
+				if benachbart:
+					if _rueckfaltung(zug, i, j, b == a + 1):
+						return Vector2i(i, j)
+				elif _beruehrt(zug, i, j):
 					return Vector2i(i, j)
-			elif _beruehrt(zug, i, j):
-				return Vector2i(i, j)
 	return Vector2i(-1, -1)
 
 
