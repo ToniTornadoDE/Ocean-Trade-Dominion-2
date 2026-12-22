@@ -53,6 +53,32 @@ class StubQuelle extends EigenabschnittQuelle:
 		pass
 
 
+## Der Importblock mit [param anzahl_eintraege] Journal-Einträgen (Story 050: Prüfen über den Host).
+static func block(anzahl_eintraege: int) -> PackedByteArray:
+	var kopf: PlatzFormat.Kopf = StFixture.kopf()
+	var platz: PackedByteArray = PlatzFormat.bauen(kopf, StFixture.abschnitte_mit_kern(),
+			FakeUhr.new(BLOCK_UHR_S)).bytes
+	var quelle: SpielstandExport = SpielstandExport.new()
+	quelle.platz_merken(&"A", platz, 0)
+	for i: int in anzahl_eintraege:
+		quelle.eintrag_merken(i, kopf.journal_basis,
+				Journal.eintrag_bauen(i, kopf.journal_basis, JournalFixture.kommando(i)))
+	return quelle.exportieren()
+
+
+## Die Fachabschnitte der Stub-Systeme, passend zu [method block].
+static func systeme() -> Array[AbschnittMigration.Fachabschnitt]:
+	return [StubSystem.new(&"alpha", 2), StubSystem.new(&"beta", 1)]
+
+
+## Die Stub-Quellen der Eigenabschnitte, passend zu [method block].
+static func quellen() -> Dictionary:
+	var q: Dictionary = {}
+	for k: StringName in [&"messung", &"logbuch", &"einstieg"]:
+		q[k] = StubQuelle.new(k)
+	return q
+
+
 ## Die Prüfung eines Blocks mit [param anzahl_eintraege] Journal-Einträgen.
 static func pruefung(anzahl_eintraege: int) -> ImportPruefung:
 	var lokal: SpielstandExport = SpielstandExport.new()
