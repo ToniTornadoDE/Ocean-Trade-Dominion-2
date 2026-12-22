@@ -26,6 +26,8 @@
   "ereignis.anlass.hafenstreik": "Hafenstreik",
   "ereignis.anlass.handelsabkommen": "Handelsabkommen",
   "ereignis.anlass.sturmsaison": "Sturmsaison",
-  "ereignis.anlass.zollstreit": "Zollstreit"
+  "ereignis.anlass.zollstreit": "Zollstreit",
+  "ereignis.richtung.schub": "Mehr Fracht",
+  "ereignis.richtung.flaute": "Weniger Fracht"
  }
 }

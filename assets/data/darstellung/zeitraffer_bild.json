@@ -109,6 +109,9 @@
 		"zr.lb_beendet": "Beendet: {ereignis}",
 		"zr.lb_ki_linie": "{reederei} eröffnet {hub} – {ziel}.",
 		"zr.lb_ki_region": "{reederei} erschließt {region}.",
+		"zr.lb_ereignis_ort": "{anlass} in {hafen}",
+		"zr.lb_ereignis_ohne": "Ereignis",
+		"zr.lb_reederei_ohne": "Andere Reederei",
 		"zr.lb_ruhig": "Ruhige Fahrt. Nichts Besonderes seit {zeit}.",
 		"zr.lb_unbekannt": "{art} · {a}"
 	}

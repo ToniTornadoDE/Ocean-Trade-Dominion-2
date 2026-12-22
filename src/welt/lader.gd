@@ -268,12 +268,14 @@ func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: Str
 			befund.verstoss_a = v
 			return
 		vorgaben.append(werte)
+	befund.ki_name = _ki_name(vorgaben_daten as Dictionary, "")
 	var aktiv: Array[Dictionary] = vorgaben.duplicate()
 	if stellschrauben_roh != "":
 		var aktiv_daten: Variant = _klasse_b_lesen(stellschrauben_roh, _STUFE_STELLSCHRAUBEN, _STELLSCHRAUBEN)
 		if aktiv_daten is Verstoss:
 			befund.protokoll.append(aktiv_daten as Verstoss)
 		else:
+			befund.ki_name = _ki_name(aktiv_daten as Dictionary, befund.ki_name)
 			for i: int in _GRUPPEN.size():
 				var werte: Dictionary = {}
 				var a: Verstoss = _gruppe_pruefen(aktiv_daten as Dictionary, _GRUPPEN[i], _STUFE_STELLSCHRAUBEN,
@@ -294,6 +296,12 @@ func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.nachweis_stellschrauben = NachweisStellschrauben.new(ns[&"ursache_min_pm"], ns[&"gew_wz_pm"],
 			ns[&"gew_wt_pm"], ns[&"nachweis_fenster_max"])
 	befund.messung_einstellungen = MessungEinstellungen.aus_werten(aktiv[_G_MESSUNG])
+
+
+# `ki_name` aus [param daten]; [param ersatz], wenn er fehlt, leer oder kein Text ist. Reine Anzeige, darum kein Verstoß.
+func _ki_name(daten: Dictionary, ersatz: String) -> String:
+	var roh: Variant = daten.get("ki_name")
+	return roh as String if roh is String and not (roh as String).is_empty() else ersatz
 
 
 # Liest den Text einer Klasse-B-Datei: das Objekt als Dictionary, sonst ein Verstoß der Art `format`.

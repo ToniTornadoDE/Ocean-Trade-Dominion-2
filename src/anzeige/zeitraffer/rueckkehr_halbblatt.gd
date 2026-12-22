@@ -283,6 +283,8 @@ func _eintrag_zeile(i: int, e: LogbuchListe.Eintrag, zeilen_text: Callable) -> C
 	var text_l: Label = _label(inhalt, farbe, _werte.hb_groesse_text)
 	text_l.name = &"Text"
 	text_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Ereignistexte brechen um und werden nicht gekürzt (GDD, Listenzeilen in Halbblatt und Logbuch).
+	text_l.custom_minimum_size.x = 1
+	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	zeile.add_child(text_l)
 	return zeile

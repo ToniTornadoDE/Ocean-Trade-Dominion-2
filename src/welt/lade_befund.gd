@@ -27,8 +27,12 @@ var identitaet_regeldaten: IdentitaetRegeldaten = null
 ## Geprüfte Regeldaten von Investitionen und Netzstile (Abschnitt `investitionen`, Story investitionen/002); `null` wie die
 ## übrigen. Der Host reicht sie an das System und `kais_max` an Engpass.
 var investitionen_regeldaten: InvestitionenRegeldaten = null
-## Geprüfte Regeldaten der KI-Reederei (Abschnitt `ki`, Story ki/003); `null` wie die übrigen. `ki_name` (Klasse B) gehört nicht dazu.
+## Geprüfte Regeldaten der KI-Reederei (Abschnitt `ki`, Story ki/003); `null` wie die übrigen. `ki_name` (Klasse B) steht in
+## [member ki_name].
 var ki_regeldaten: KiRegeldaten = null
+## Name der KI-Reederei (`ki_name`, Klasse B; KI-Reederei, UI Requirements): der aktiven Datei, sonst der Vorgaben. Nur
+## Anzeige; fehlt er, bleibt er leer und ist kein Verstoß (weiche Abhängigkeit, ADR-0014 Entscheidung 3).
+var ki_name: String = ""
 ## Geltende Klasse-B-Werte von Reederei-Identität (`name_max`): die der aktiven Datei, sonst die der Vorgaben. `null`
 ## wie [member brennpunkte_regeln].
 var identitaet_stellschrauben: IdentitaetStellschrauben = null

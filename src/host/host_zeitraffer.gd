@@ -128,6 +128,10 @@ var _texte: Callable = Callable()
 var _bausteine: ErgebniskarteDatenAusFenster.Bausteine = ErgebniskarteDatenAusFenster.Bausteine.new()
 
 
+# Namen für Zeilen und Ergebniskarten; `null` ohne [method namen_quellen_setzen] (dann steht der Ersatz der Blätter).
+var _namen: HostZeitrafferNamen = null
+
+
 ## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
 static func dateien_lesen() -> Dictionary:
 	var roh: Dictionary = {}
@@ -325,6 +329,15 @@ func fenster_quellen_setzen(fenster_max_s: int, texte: Callable,
 	_inhalt_schluessel = []
 
 
+## Setzt die Quellen der Namen in den Zeilen beider Blätter und auf den Ergebniskarten ([HostZeitrafferNamen]):
+## [param befund] (Weltdaten und `ki_name`), [param texte] (`func(StringName) -> String`) und [param grundsaetze_roh], den
+## Text von `grundsaetze_blatt.json`. Nach [method aus_roh] aufrufen; ohne Regeldaten fehlen nur die Weltnamen.
+func namen_quellen_setzen(befund: LadeBefund, texte: Callable, grundsaetze_roh: String) -> void:
+	_namen = HostZeitrafferNamen.new(befund.regeln.welt if befund != null and befund.regeln != null else null,
+			befund.ki_name if befund != null else "", texte, _bild_werte, GrundsaetzeBlatt.Werte.aus_text(grundsaetze_roh))
+	_inhalt_schluessel = []
+
+
 ## Abgelieferte TEU des Spielers gesamt laut Lesesicht [constant SICHT_FRACHT] im [param snapshot]; −1 ohne Snapshot oder
 ## ohne Sicht.
 static func abgeliefert_teu(snapshot: Snapshot) -> int:
@@ -458,7 +471,7 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		_lauf_beginnt.call()
 
 
-# Setzt Halbblatt und Logbuch neu, wenn sich Zeilen, Grenze, Kennzeichen oder Fenster geändert haben.
+# Setzt Halbblatt und Logbuch neu, wenn sich Zeilen, Grenze, Kennzeichen, Fenster oder Namen geändert haben.
 func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
 	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, grenze)
@@ -467,15 +480,18 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	# Ein Fenster wechselt von „wird gerechnet“ zu Karten, ohne dass sich die Zahl der Fenster ändert.
 	for f: NachweisLesesicht.FensterSicht in liste.nachweis_fenster:
 		schluessel.append_array([f.beginn_s, f.zustand, f.ergebnisse_da, f.zeilen.size()])
+	schluessel.append_array(HostZeitrafferNamen.stand(snapshot))
 	_liste_hat_eintraege[0] = not liste.verlauf.is_empty() or not liste.nachweis_fenster.is_empty()
 	if schluessel == _inhalt_schluessel:
 		return
 	_inhalt_schluessel = schluessel
 	var werte: ZeitrafferBildWerte = _bild_werte
-	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
+	var namen: Callable = _namen.zeilen_namen(snapshot) if _namen != null else Callable()
+	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z, namen)
+	_bausteine.namen = _namen.karten_namen(snapshot) if _namen != null else Callable()
 	_bausteine.linien_takt_s = linien_takt_leser(snapshot)
 	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
 			_texte, werte.zeit_text, _bausteine)
 	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text, abgeliefert_seit(snapshot, _teu_t0))
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
-	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s)
+	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s, namen)

@@ -753,8 +753,7 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	if e.befund != null and e.befund.liniennetz_regeldaten != null:
 		stufen = e.befund.liniennetz_regeldaten.takt_stufen_s()
 	var wahlen: Dictionary = {}
-	# Reihenfolge = Fach-Code (Engpass: am_kai 0, beim_laden 1, bei_stau 2).
-	for fach: StringName in [&"am_kai", &"beim_laden", &"bei_stau"]:
+	for fach: StringName in HostZeitrafferNamen.FAECHER:
 		wahlen[fach] = EngpassZustand.wahlen_des_fachs(fach)
 	echt.zieltabellen_setzen(stufen, wahlen)
 	# Nachweis Story 004: übrige Klasse-B-Werte; die Schwellen der Prognose liest eine Host-Methode je Aufruf (nie die Schließzeiten, ADR-0013).
@@ -1380,6 +1379,8 @@ func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	a.lesesicht_setzen(lesesicht_der_darstellung(e))
 	a.fenster_quellen_setzen(e.fenster_max_s, HostOberflaeche.schluessel_als_text,
 			HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh))
+	a.namen_quellen_setzen(e.befund, HostOberflaeche.schluessel_als_text,
+			String(eingaben.oberflaeche_roh.get(HostOberflaeche.PFAD_GRUNDSAETZE, "")))
 	a.anhaengen(self, e.kern, e.uhr, e.karte, e.oberflaeche.oberflaeche if e.oberflaeche != null else null,
 			quelle if quelle != null else LogbuchQuelle.new(), plattform(), e.befund, e.gruendung)
 	e.zeitraffer_anschluss = a

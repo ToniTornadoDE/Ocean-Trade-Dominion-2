@@ -6,6 +6,7 @@
 	"leer_schwelle_pm": "250",
 	"leer_min_schiffe": "2",
 	"name_max": "24",
+	"ki_name": "Südkreuz",
 	"horizont_s": "172800",
 	"messpunkte_s": ["3600", "14400", "43200", "86400", "172800"],
 	"messpunkte_lohnt": ["prognose.lohnt.sofort", "prognose.lohnt.bald", "prognose.lohnt.halber_tag", "prognose.lohnt.morgen", "prognose.lohnt.uebermorgen"],
