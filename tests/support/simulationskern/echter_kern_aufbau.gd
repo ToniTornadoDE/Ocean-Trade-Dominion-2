@@ -137,8 +137,13 @@ func summe() -> String:
 ## Der Stand, den ein Platz nach [method Kern.abschnitte_schreiben] hielte, als [LadeStand] (Schritt 6 bis 11 liest
 ## ihn): Abschnitte der Fachsysteme, Abschnitt `kern` mit Warteschlange, Besitz, Seed und Zufall. [param eintraege]
 ## sind die Journal-Einträge nach dem Platz.
+## `log_beginn` und `log_ende` sind die Grenzen der letzten echten Sicherung (Abschnitt `kern`, 0 vor jeder). Das Log
+## dazwischen entsteht wie in der echten Sicherung (`Kern._log_abschnitt`: [method KommandoLog.ab] als Wertbaum) und
+## wird wie beim Laden des Platzes gelesen ([method LogAbschnittLeser.uebernehmen]); die Grenzen aus `kern` gewinnen.
 func stand_sichern(eintraege: Array[JournalWiedergabe.Eintrag] = []) -> LadeStand:
 	var stand: LadeStand = LadeStand.new()
+	var log_ende: int = 0
+	var log_beginn: int = 0
 	for schreiber: AbschnittSchreiber in kern.abschnitte_schreiben(true):
 		if schreiber.schluessel == KernAbschnitt.SCHLUESSEL:
 			var ka: KernAbschnitt = KernAbschnitt.lesen(schreiber.werte().duplicate(true))
@@ -148,11 +153,14 @@ func stand_sichern(eintraege: Array[JournalWiedergabe.Eintrag] = []) -> LadeStan
 			stand.welt_seed = ka.welt_seed
 			stand.zufall = ka.zufall
 			if ka.log_ende >= 0:
-				stand.log_ende = ka.log_ende
-				stand.log_beginn = ka.log_beginn
+				log_ende = ka.log_ende
+				log_beginn = ka.log_beginn
 		else:
 			stand.abschnitte[String(schreiber.schluessel)] = LadeStand.Abschnitt.new(schreiber.version,
 					schreiber.werte().duplicate(true))
+	LogAbschnittLeser.uebernehmen(kern._log.ab(log_beginn, log_ende) if kern._log != null else [], stand)
+	stand.log_ende = log_ende
+	stand.log_beginn = log_beginn
 	stand.kopf.spielzeit_s = kern.spielzeit_s()
 	stand.kopf.regeldaten_version = befund.regeln.version()
 	stand.kopf.journal_basis = stand.log_ende
