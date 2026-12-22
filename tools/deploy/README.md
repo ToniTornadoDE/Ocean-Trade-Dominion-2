@@ -89,7 +89,7 @@ tools/deploy/deploy.sh online
 
 ## Einen vorgegebenen Bau ausliefern
 
-Liegt neben dem Bau-Ordner eine `summen.txt` (Format von `sha256sum`, Pfade `<ordnername>/<datei>`), vergleichen
+Liegt neben dem Bau-Ordner eine `summen.txt` (Format von `sha256sum`, Pfade `<ordnername>/<datei>` oder `./<datei>`), vergleichen
 `pruefen` und `hochladen` jede Datei und die Dateizahl damit und brechen bei einer Abweichung ab. Ohne `summen.txt`
 kommt nur ein Hinweis.
 
@@ -124,6 +124,36 @@ Linienkauf und Rückkehr nach 26 Stunden durch und legt vier Bilder ab. Dauer et
 nach. Unveränderte Dateien beantwortet der Server mit 304. Der ETag hängt an Änderungszeit und Größe, nach einem
 Wechsel lädt deshalb auch ein unverändertes `index.wasm` neu. Eine schon offene Seite behält den alten Bau bis zum
 nächsten Laden. Wer genau im Moment des Umschaltens lädt, kann alte und neue Dateien mischen; neu laden behebt das.
+
+## Home-Screen-App nach dem Update auf dem iPhone
+
+Gilt für den ersten Bau, der die App auch an `navigator.standalone` erkennt (ADR-0009 §6). Davor stand in der App
+fälschlich „Probe im Browser“.
+
+**Nichts löschen.** Das Symbol muss nicht weg, und die Welt liegt nur im Speicher dieser App: Safari-Tab und App haben
+getrennte Speicher (Spike 3). Ob iOS diesen Speicher mit dem Symbol löscht, ist nicht belegt. Bis dahin gilt: Symbol
+gelöscht heißt Welt verloren.
+
+1. Zur Vorsicht exportieren: „Kontor“, „Spielstand“, „Exportieren“, „Datei sichern / teilen“, dann „In Dateien sichern“.
+   In der Dateien-App nachsehen, dass die `.otd`-Datei da ist.
+2. Die App ganz schließen (App-Umschalter, nach oben wischen) und über dasselbe Symbol neu öffnen. Der neue Code kommt
+   vom Server, nicht aus dem Symbol.
+3. Fehlt „Probe im Browser“ und ist die Welt da, ist alles erledigt.
+
+Bleibt „Probe im Browser“ stehen, nichts entfernen, sondern melden. Vermutlich öffnet das Symbol dann nur ein
+Lesezeichen (beim Anlegen war „Als Web-App öffnen“ aus).
+
+**Symbol doch neu anlegen** (Lesezeichen, später neues Icon oder Manifest), nur in dieser Reihenfolge:
+
+1. Exportieren wie oben und die Datei prüfen.
+2. Das neue Symbol **zusätzlich** anlegen, das alte bleibt.
+3. Das neue öffnen. Fehlt die Welt dort, „Spielstand importieren“ wählen und die Datei nehmen.
+4. Prüfen, dass Reederei, Linien und Kasse stimmen, die App schließen und noch einmal öffnen.
+5. Erst dann das alte Symbol entfernen, danach das neue noch einmal öffnen. Die Datei behalten: Ob sich zwei Symbole
+   derselben Seite einen Speicher teilen, ist nicht belegt.
+
+Nicht am Gerät geprüft: ob iOS ohne Manifest `navigator.standalone` auf `true` setzt, was beim Entfernen des Symbols mit
+dem Speicher geschieht und ob ein bestehendes Symbol ein neues Icon übernimmt.
 
 ## Rückschalten
 
