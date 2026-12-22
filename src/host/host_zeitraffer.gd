@@ -360,6 +360,11 @@ func namen_quellen_setzen(befund: LadeBefund, texte: Callable, grundsaetze_roh: 
 	_inhalt_schluessel = []
 
 
+## Die Namensquelle aus [method namen_quellen_setzen], auch für die Ergebniskarten auf der Karte; `null` davor.
+func namen() -> HostZeitrafferNamen:
+	return _namen
+
+
 ## Abgelieferte TEU des Spielers gesamt laut Lesesicht [constant SICHT_FRACHT] im [param snapshot]; −1 ohne Snapshot oder
 ## ohne Sicht.
 static func abgeliefert_teu(snapshot: Snapshot) -> int:

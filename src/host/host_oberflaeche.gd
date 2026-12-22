@@ -67,9 +67,11 @@ var geraete: GeraeteEinstellungen = null
 ## ohne ihn liest die Oberfläche den Port des Kerns.
 var lesesicht: LesesichtPort = null
 ## Kontingente der Ergebniskarten auf den Treffer Kerbe ([method HostZeitraffer.bausteine_aus]); vor [method einrichten]
-## zu setzen. Null: der Grund „Grenze erreicht“ nennt 0. Einen Takt-Leser trägt dieser Weg nicht: die Kartenzeile nennt
-## den Takt nur bei `takt_setzen`.
+## zu setzen. Null: der Grund „Grenze erreicht“ nennt 0. Den Takt einer Linie liest die Quelle je Snapshot.
 var ergebnis_bausteine: ErgebniskarteDatenAusFenster.Bausteine = null
+## Namen auf denselben Karten wie im Rückkehr-Blatt ([method HostZeitrafferNamen.karten_namen]); vor [method einrichten] zu
+## setzen. Null: Linien und Häfen stehen mit ihrer Kennung.
+var ergebnis_namen: HostZeitrafferNamen = null
 ## Wahr, sobald [method einrichten] gelaufen ist.
 var eingerichtet: bool = false
 
@@ -232,7 +234,8 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	# Ergebniskarten auf den Treffer Kerbe (EO Story 028). `fenster_max_s` liegt beim Host-Lader, nicht hier: ohne Wert
 	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
-			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine))
+			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine,
+			ergebnis_namen))
 
 
 ## Quelle der Hausfarbe `func() -> String` (Hex) aus der Sicht `identitaet` im [param register]; ohne Sicht der Rückfall
@@ -259,11 +262,14 @@ static func grundsaetze_quelle(register: LesesichtRegister, besitzer: int) -> Ca
 ## [param port] ([method LesesichtPort.log_lesen]), nimmt seine Eingriffs-ID und sucht die Zeile mit dieser ID in den
 ## Fenstern der Nachweis-Lesesicht ([method LesesichtPort.nachweis_lesen]); die Karte baut
 ## [method ErgebniskarteDatenAusFenster.zeile_daten] mit [param satz], [param texte] (`func(StringName) -> String`) und
-## [param fenster_max_s] (≤ 0: kein Zusatz „Fenster 48 h“) und [param bausteine] (Namen, Takt, Kontingente; null: Ersatz).
+## [param fenster_max_s] (≤ 0: kein Zusatz „Fenster 48 h“) und [param bausteine] (Kontingente; null: keine).
+## Namen und Takt der Linien kommen je Aufruf aus dem Snapshot, die Namen über [param namen] (null: Ersatz mit Kennung).
 ## Positionen ohne Eingriff oder ohne bereite Zeile ergeben keine Karte; die Reihenfolge folgt den Positionen. Liest nur,
 ## ändert nichts.
 static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte: Callable, fenster_max_s: int,
-		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null) -> Callable:
+		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null, namen: HostZeitrafferNamen = null) -> Callable:
+	var b: ErgebniskarteDatenAusFenster.Bausteine = bausteine if bausteine != null \
+			else ErgebniskarteDatenAusFenster.Bausteine.new()
 	return func(snapshot: Snapshot, log_positionen: PackedInt64Array) -> Array[Ergebniskarte.Daten]:
 		var karten: Array[Ergebniskarte.Daten] = []
 		if port == null or satz == null:
@@ -271,6 +277,9 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 		var sicht: NachweisLesesicht = port.nachweis_lesen(snapshot) as NachweisLesesicht
 		if sicht == null:
 			return karten
+		b.linien_takt_s = HostZeitraffer.linien_takt_leser(snapshot)
+		if namen != null:
+			b.namen = namen.karten_namen(snapshot)
 		for position: int in log_positionen:
 			var gelesen: Array[LogEintrag] = port.log_lesen(position, 1)
 			if gelesen.is_empty() or gelesen[0].log_index != position:
@@ -288,7 +297,7 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 				for z: NachweisLesesicht.Zeile in f.zeilen:
 					if z.eingriff_id == eingriff:
 						karten.append(ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz, sicht.skala_geld,
-								fenster_max_s, texte, ruecknahme, bausteine))
+								fenster_max_s, texte, ruecknahme, b))
 		return karten
 
 

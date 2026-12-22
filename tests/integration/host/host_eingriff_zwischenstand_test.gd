@@ -344,3 +344,20 @@ func test_neuladen_aendert_weder_ergebnis_noch_welt() -> void:
 	for name: String in offen["summen"]:
 		assert_int(geladen["summen"][name] as int).override_failure_message("Abschnitt %s weicht ab" % name) \
 				.is_equal(offen["summen"][name] as int)
+
+
+# Karte Regel 15 (EO Story 028): Die Ergebniskarte zur Kerbe nennt die Linie nach ihren Häfen und trägt ihren Takt, wie im
+# Rückkehr-Blatt; nie die Kennung.
+func test_karte_zur_kerbe_nennt_die_linie_nach_ihren_haefen() -> void:
+	var host: Host = await _gegruendet()
+	var le: LogEintrag = await _schiffszahl_null(host)
+	_rechnen(host, ABWESEND_S)
+	_rechnen(host, 1)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	var quelle: Callable = o.get(&"_ergebniskarten_quelle") as Callable
+	var karten: Array = quelle.call(host.start_ergebnis().kern.lesesicht_port().snapshot(), PackedInt64Array([le.log_index]))
+	assert_array(karten).has_size(1)
+	var d: Ergebniskarte.Daten = karten[0] as Ergebniskarte.Daten
+	assert_str(d.satz).contains(HostZeitrafferNamen.TRENNER_HAEFEN)
+	assert_str(d.satz).not_contains(str(int(le.nutzdaten[SchiffeApi.NUTZ_LINIE])))
+	assert_str(d.bezug_text).contains(HostZeitrafferNamen.TRENNER_HAEFEN).contains("Takt")
