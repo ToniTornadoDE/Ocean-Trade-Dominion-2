@@ -192,7 +192,7 @@ func test_linien_panel_streifen_aufloesen_sendet_und_schliesst_den_stapel() -> v
 	var k: Kommando = _kern.gesendet[0]
 	assert_str(String(k.art)).is_equal(String(Liniennetz.ART_LINIE_AUFLOESEN))
 	assert_int(k.besitzer).is_equal(BESITZER)
-	assert_dict(k.nutzdaten).is_equal({Liniennetz.NUTZ_LINIE: LINIE_ID, KommandoDienst.NUTZ_EINGRIFF: true})
+	assert_dict(k.nutzdaten).is_equal({Liniennetz.NUTZ_LINIE: LINIE_ID, KommandoDienst.NUTZ_EINGRIFF: 1})
 	assert_bool(_o.stapel().leer()).is_true()
 
 
