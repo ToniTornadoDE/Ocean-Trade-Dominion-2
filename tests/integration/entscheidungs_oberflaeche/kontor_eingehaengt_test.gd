@@ -4,6 +4,7 @@
 ## gesetzten Feldern, Werte aus den Wertedateien.
 extends GdUnitTestSuite
 
+const Fx := preload("res://tests/unit/entscheidungs_oberflaeche/fixtures/eo_masse_fixture.gd")
 const SZENE: String = "res://src/anzeige/oberflaeche/oberflaeche.tscn"
 const EO_REF_BILD: Vector2i = Vector2i(390, 844)
 const T0_MS: int = 10000
@@ -50,7 +51,7 @@ func before_test() -> void:
 	bild.add_child(_o)
 	_o.set_process(false)
 	var texte: Callable = EoFakeLs.schluessel_als_text
-	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, texte, EoFakeLs.brennpunkte_lesen)
+	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, texte, EoFakeLs.brennpunkte_lesen, Fx.masse())
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
 	_o.nachweis_schliesszeiten_setzen(EoSchliesszeitenFixture.start())
 	_o.folge_quellen_setzen(Callable(), func(_s: Snapshot) -> bool: return _stichtag, Callable(), Callable())
@@ -194,6 +195,45 @@ func test_kontor_eingehaengt_bogen_der_folge_kredit_und_zurueck_behaelt_weiter()
 	assert_object(b.weiter_knopf()).is_not_null()
 	b.weiter_tippen()
 	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+
+
+func _ebenen_kopf() -> EoEbenenKopf:
+	return _o.get_node("Sheet/EbenenKopf") as EoEbenenKopf
+
+
+# Regel 5, R2: Auf Ebene 1 steht kein „‹ Zurück“, auf Ebene 2 steht es mit Titel in der Titelzeile und führt zurück.
+func test_kontor_eingehaengt_zurueck_steht_nur_auf_ebene_2_und_fuehrt_zum_kontor() -> void:
+	var masse: OberflaecheMasse = Fx.masse()
+	for e: Array in [[Kontor.EINTRAG_ABRECHNUNG, "Abrechnung"], [Kontor.EINTRAG_KREDIT, "Kredit"],
+			[Kontor.EINTRAG_GRUNDSAETZE, "Grundsätze der Reederei"], [Kontor.EINTRAG_DARSTELLUNG, "Darstellung"],
+			[Kontor.EINTRAG_SPIELSTAND, "Spielstand"]]:
+		var k: Kontor = _kontor()
+		assert_bool(_ebenen_kopf().visible).is_false()
+		k.tippen(e[0])
+		await get_tree().process_frame
+
+		assert_int(_o.stapel().tiefe()).is_equal(2)
+		assert_str(_ebenen_kopf().titel_text()).is_equal(e[1])
+		var knopf: Button = _ebenen_kopf().knopf()
+		assert_str(knopf.text).is_equal("‹ Zurück")
+		assert_bool(knopf.is_visible_in_tree() and knopf.size.x >= masse.bedien_min and knopf.size.y >= masse.bedien_min).is_true()
+		var sheet: Control = _o.get_node("Sheet")
+		var kopf: Rect2 = knopf.get_global_rect()
+		assert_float(kopf.position.y).is_greater_equal(sheet.global_position.y)
+		if _o.inhalt_knoten() != null:
+			assert_float(_o.inhalt_knoten().global_position.y).is_greater_equal(kopf.end.y)
+		knopf.pressed.emit()
+
+		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
+		assert_bool(_ebenen_kopf().visible).is_false()
+		_o.schliessen()
+
+
+# Der Titel steht einmal: Der Kopf übernimmt ihn, die eigene Titelzeile des Blatts weicht.
+func test_kontor_eingehaengt_titel_steht_auf_ebene_2_nur_einmal() -> void:
+	_kontor().tippen(Kontor.EINTRAG_KREDIT)
+
+	assert_bool((_o.inhalt_knoten().get_node("Titel") as Label).visible).is_false()
 
 
 func test_kontor_eingehaengt_texte_aus_datei() -> void:

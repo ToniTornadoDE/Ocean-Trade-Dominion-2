@@ -31,6 +31,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `rueckkehrkauf` | erste Handlung nach der Rückkehr, sofort neu laden oder Absturz |
 | | `rollen` | Kontor rollt so weit wie der Finger (375 × 568 und 390 × 844, Faktor 1, 2, 3) |
 | | `zeitzeile` | Zeitzeile oben bei 390 × 844 und 320 × 568, Nahsicht, Kontor; im Tab steht dafür das Band |
+| | `bogen` | Abrechnungsbogen nach der Rückkehr mit „Weiter“; „‹ Zurück“ auf Ebene 2 (390 × 844, 320 × 568) |
 | | `amkai` | Grundsatz „Am Kai“ auf alle drei Werte |
 | | `prognose` | Ergebniskarte mit Prognose („wie prognostiziert“) |
 | 2, allein | `bremse` | Rückkehr nach 48 h bei 6-fach gebremster CPU |

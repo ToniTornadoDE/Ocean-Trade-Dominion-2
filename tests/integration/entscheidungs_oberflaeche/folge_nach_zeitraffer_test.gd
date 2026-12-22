@@ -259,6 +259,20 @@ func test_systemgeste_in_der_liste_der_folge_beendet_die_folge() -> void:
 	assert_bool(_o.folge().laeuft()).is_false()
 
 
+# Regel 18: Öffnet der Spieler während des Wartens selbst eine Oberfläche, endet die Folge; der Bogen ersetzt sie nicht.
+func test_eigene_oberflaeche_beim_warten_auf_den_nachweis_beendet_die_folge() -> void:
+	_stichtag = true
+	_nachweis = FolgeNachZeitraffer.NachweisStand.BEREIT
+	_o.lauf_beginnt()
+	_z16.melden_ende()
+	_o.leiste().kontor_getippt.emit()
+	_nachweis = FolgeNachZeitraffer.NachweisStand.KEINER
+	_bild()
+
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
+	assert_bool(_o.folge().laeuft()).is_false()
+
+
 func _offene_brennpunkte(n: int) -> void:
 	var gesetzt: Array[bool] = []
 	for i: int in n:

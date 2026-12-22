@@ -77,6 +77,9 @@ var ergebnis_bausteine: ErgebniskarteDatenAusFenster.Bausteine = null
 ## Namen auf denselben Karten wie im Rückkehr-Blatt ([method HostZeitrafferNamen.karten_namen]); vor [method einrichten] zu
 ## setzen. Null: Linien und Häfen stehen mit ihrer Kennung.
 var ergebnis_namen: HostZeitrafferNamen = null
+## Besuchsgrenze des Zeitraffers ([method HostZeitraffer.besuchsgrenze]) für die Folge nach der Rückkehr und den Saldo im
+## Bogen; vor [method einrichten] zu setzen. Null: Die Folge kennt keinen Stichtag, der Saldo entfällt.
+var besuchsgrenze: Besuchsgrenze = null
 ## Wahr, sobald [method einrichten] gelaufen ist.
 var eingerichtet: bool = false
 
@@ -242,17 +245,19 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			_darstellung_werte.feld_h)
 	if _schiffs_texte != null:
 		oberflaeche.grund_quelle_voranstellen(schiffs_gruende_quelle(_schiffs_texte))
-	# `kasse_neu_ab` liegt bei 16 (Besuchsgrenze) und kommt noch nicht hierher: der Saldo im Bogen entfällt.
-	oberflaeche.kontor_quellen_setzen(wirtschaft, besitzer, hausfarbe, Callable(), _regeln)
+	var kasse_neu_ab: Callable = besuchsgrenze.kasse_neu_ab if besuchsgrenze != null else Callable()
+	oberflaeche.kontor_quellen_setzen(wirtschaft, besitzer, hausfarbe, kasse_neu_ab, _regeln)
 	oberflaeche.grundsaetze_quelle_setzen(grundsaetze_quelle(register, besitzer))
-	oberflaeche.folge_quellen_setzen(Callable(), Callable(), dispo, Callable())
+	var stichtag: Callable = stichtag_quelle(register, besuchsgrenze.neu_ab_s) if besuchsgrenze != null else Callable()
+	var nachweis: Callable = nachweis_stand_quelle(lesesicht if lesesicht != null else kern.lesesicht_port())
+	oberflaeche.folge_quellen_setzen(nachweis, stichtag, dispo, Callable())
 	if plattform != null:
 		oberflaeche.plattform_verbinden(plattform, texte)
 		geraete = GeraeteEinstellungen.new(plattform, _darstellung_werte.textgroesse_stufen)
 		karte.bewegung_reduziert_setzen(geraete.bewegung_reduziert())
 		geraete.bewegung_geaendert.connect(karte.bewegung_reduziert_setzen)
 		var g: GeraeteEinstellungen = geraete
-		oberflaeche.folge_quellen_setzen(Callable(), Callable(), dispo, func() -> bool: return g.bewegung_reduziert())
+		oberflaeche.folge_quellen_setzen(nachweis, stichtag, dispo, func() -> bool: return g.bewegung_reduziert())
 		oberflaeche.geraete_setzen(geraete)
 	if schliesszeiten != null:
 		oberflaeche.nachweis_schliesszeiten_setzen(schliesszeiten)
@@ -261,6 +266,35 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
 			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine,
 			ergebnis_namen))
+
+
+## Quelle „seit dem letzten Besuch lag ein Stichtag“ `func(snapshot: Snapshot) -> bool` für die Folge (Regel 18): Der
+## vorige Stichtag, gerechnet vom nächsten der Sicht `wirtschaft` im [param register], liegt nach
+## [param neu_ab] (`func() -> int`, Zeitraffer Regel 18a). Falsch ohne Sicht.
+static func stichtag_quelle(register: LesesichtRegister, neu_ab: Callable) -> Callable:
+	return func(_snapshot: Snapshot) -> bool:
+		var ls: WirtschaftLesesicht = register.sicht(&"wirtschaft") as WirtschaftLesesicht
+		return ls != null and ls.naechster_stichtag_s - WirtschaftFormeln.STICHTAG_ABSTAND_S > int(neu_ab.call())
+
+
+## Quelle des Nachweis-Zustands `func(snapshot: Snapshot) -> FolgeNachZeitraffer.NachweisStand` für die Folge (Regel 18).
+## Gesehen meldet sie nur für Fenster, die sie vorher Bereit fand: Gesehen gilt bis zum Ende des Besuchs, und ein vor dem
+## Halbblatt gezeigter Nachweis soll den Bogen nicht aufhalten.
+static func nachweis_stand_quelle(port: LesesichtPort) -> Callable:
+	var erwartet: Dictionary[int, bool] = {}
+	return func(snapshot: Snapshot) -> FolgeNachZeitraffer.NachweisStand:
+		var sicht: NachweisLesesicht = port.nachweis_lesen(snapshot) as NachweisLesesicht
+		var stand: FolgeNachZeitraffer.NachweisStand = FolgeNachZeitraffer.NachweisStand.KEINER
+		if sicht == null:
+			return stand
+		for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+			if f.zustand == NachweisZustand.Wert.BEREIT:
+				erwartet[f.beginn_s] = true
+				stand = FolgeNachZeitraffer.NachweisStand.BEREIT
+			elif f.zustand == NachweisZustand.Wert.GESEHEN and erwartet.has(f.beginn_s) \
+					and stand == FolgeNachZeitraffer.NachweisStand.KEINER:
+				stand = FolgeNachZeitraffer.NachweisStand.GESEHEN
+		return stand
 
 
 ## Quelle der Hausfarbe `func() -> String` (Hex) aus der Sicht `identitaet` im [param register]; ohne Sicht der Rückfall

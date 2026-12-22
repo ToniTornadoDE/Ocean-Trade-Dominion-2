@@ -134,6 +134,10 @@ signal einstieg_wiederholen_gewuenscht
 @onready var _hinweisband: Hinweisband = $Hinweisband
 @onready var _zeitzeile: EoZeitzeile = $Zeitzeile
 @onready var _sheet: Control = $Sheet
+# Blätter ohne eigene Titelzeile und der Schlüssel ihres Titels in [Abrechnungsbogen.Werte] (wie der Eintrag im Kontor).
+const _TITEL_OHNE_ZEILE: Dictionary[StringName, String] = {INVESTIEREN: "investieren", DARSTELLUNG: "darstellung",
+		SPIELSTAND: "spielstand"}
+
 @onready var _menue: MenueSpielstand = $Sheet/MenueSpielstand
 @onready var _spielstand_sperre: SpielstandSperre = $SpielstandSperre
 @onready var _querformat: QuerformatHinweis = $QuerformatEbene
@@ -193,6 +197,8 @@ var _regeln: Dictionary = {}
 var _geraete: GeraeteEinstellungen = null
 # Inhaltsknoten des obersten Sheets und das Sheet, für das er gebaut ist.
 var _inhalt_knoten: Control = null
+# Titelzeile mit „‹ Zurück“ auf Ebene 2 (Story 035).
+var _ebenen_kopf: EoEbenenKopf = null
 var _inhalt_fuer: Sheet = null
 var _kredit_snapshot: int = -1
 var _grundsaetze: GrundsaetzeBlatt = null
@@ -258,6 +264,10 @@ func _ready() -> void:
 	_leiste.ausschnitt_getippt.connect(_ausschnitt_rufen)
 	_hinweisband.menue_gewuenscht.connect(_auf_band_tipp)
 	_spielstand_sperre.aktion_getippt.connect(_auf_sperre_aktion)
+	_ebenen_kopf = EoEbenenKopf.new()
+	_ebenen_kopf.zurueck_getippt.connect(zurueck)
+	_ebenen_kopf.hoehe_geaendert.connect(_kopf_platz_geben, CONNECT_DEFERRED)
+	_sheet.add_child(_ebenen_kopf)
 	_menue.eintrag_gewaehlt.connect(func(e: StringName) -> void: spielstand_eintrag_gewaehlt.emit(e))
 	_menue.bestaetigung_gewuenscht.connect(func(e: StringName) -> void: spielstand_bestaetigung_gewuenscht.emit(e))
 
@@ -318,7 +328,7 @@ func _sheet_stil_setzen() -> void:
 	stil.corner_radius_top_right = int(_masse.sheet_radius)
 	stil.content_margin_left = _masse.rand_ui
 	stil.content_margin_right = _masse.rand_ui
-	stil.content_margin_top = _masse.griff_h
+	stil.content_margin_top = _masse.griff_h + _ebenen_kopf.hoehe()
 	# Die Sheets des Spielstands halten ihren unteren Rand selbst, weil er über der Tastatur ohne Safe Area gilt.
 	stil.content_margin_bottom = 0.0 if _inhalt_fuer != null and _inhalt_fuer.art in SPIELSTAND_SHEETS \
 			else _masse.rand_unten + _zug.safe_u
@@ -380,6 +390,7 @@ func _process(_delta: float) -> void:
 	if _inhalt_knoten != null and _inhalt_knoten.has_method(&"aktualisieren") and not (_inhalt_knoten is KreditSheet):
 		_inhalt_knoten.call(&"aktualisieren", _snapshot)
 	_panel_wahl_abgleichen()
+	_ebenen_kopf.aktualisieren()
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -1042,11 +1053,15 @@ func _melden(oberkante: float) -> void:
 	if _folge_sheet != null and (not offen or not is_same(_stapel.ebenen()[0], _folge_sheet)):
 		# Der Schritt der Folge hat Ebene 1 verlassen (Schließen, Treffer, Leiste): die Folge endet (Regel 18).
 		_folge_beenden()
+	elif offen and _folge.schritt() == FolgeNachZeitraffer.Schritt.NACHWEIS:
+		# Beim Warten auf den Nachweis öffnete der Spieler selbst eine Oberfläche: Der Bogen darf sie nicht ersetzen.
+		_folge_beenden()
 	_sheet.visible = offen
 	_menue.visible = offene_oberflaeche() == SPIELSTAND
 	_leiste.visible = _leiste_frei()
 	_karte.sheet_oberkante(oberkante)
 	_inhalt_abgleichen()
+	_ebenen_kopf_setzen()
 	_platz_setzen()
 	oberflaeche_gewechselt.emit(offene_oberflaeche(), offene_kennung())
 	_spielstand.stapel_geaendert()
@@ -1388,12 +1403,42 @@ func _platz_setzen() -> void:
 	rolle.scroll_deadzone = int(_masse.zug_ab)
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.mindest = _masse.kopf_min - _masse.titel_h
-	rolle.platz = grenzen.x - _masse.griff_h - unten
+	rolle.platz = grenzen.x - _masse.griff_h - _ebenen_kopf.hoehe() - unten
+
+
+# „‹ Zurück“ und Titel über dem Blatt der Ebene 2 (Regel 5). Die Sheets des Spielstands zeichnen ihren Kopf selbst.
+func _ebenen_kopf_setzen() -> void:
+	if _masse == null or _stapel.tiefe() < 2 or _stapel.oben().art in SPIELSTAND_SHEETS:
+		_ebenen_kopf.verbergen()
+	else:
+		var werte: SpielstandSheetsWerte = _spielstand_werte_holen()
+		var ersatz: String = ""
+		var schluessel: String = _TITEL_OHNE_ZEILE.get(_stapel.oben().art, "")
+		if _bogen_werte != null and schluessel != "":
+			ersatz = _bogen_werte.f(schluessel)
+		var farbe: Color = _bogen_werte.petrol if _ist_bogen() \
+				else (_bogen_werte.knochenweiss if _bogen_werte != null else _masse.griff_farbe)
+		_ebenen_kopf.zeigen(_inhalt_knoten, ersatz, werte.text(&"zurueck") if werte != null else "", farbe, _masse)
+	_kopf_platz_geben()
+
+
+# Rückt den Inhalt unter die Titelzeile; nur bei geänderter Höhe, weil ein langer Titel umbrechen kann.
+func _kopf_platz_geben() -> void:
+	var stil: StyleBox = _sheet.get_theme_stylebox(&"panel")
+	if _masse == null or is_equal_approx(stil.content_margin_top, _masse.griff_h + _ebenen_kopf.hoehe()):
+		return
+	_sheet_stil_setzen()
+	_platz_setzen()
+
+
+func _spielstand_werte_holen() -> SpielstandSheetsWerte:
+	if _spielstand_werte == null:
+		_spielstand_werte = SpielstandSheetsWerte.aus_text(FileAccess.get_file_as_string(SpielstandSheetsWerte.DATEI))
+	return _spielstand_werte
 
 
 func _spielstand_inhalt(oben: Sheet) -> void:
-	if _spielstand_werte == null:
-		_spielstand_werte = SpielstandSheetsWerte.aus_text(FileAccess.get_file_as_string(SpielstandSheetsWerte.DATEI))
+	_spielstand_werte_holen()
 	var stand: EoSpielstandSheets.Stand = _spielstand.stand(oben)
 	if stand == null or _spielstand_werte == null or _meldungen_werte == null:
 		return

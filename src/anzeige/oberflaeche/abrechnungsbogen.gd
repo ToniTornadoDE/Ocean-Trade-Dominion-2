@@ -350,6 +350,7 @@ func _aufbauen() -> void:
 	kennung.custom_minimum_size = Vector2(0.0, _werte.lesezeile_h / 3.0)
 	add_child(kennung)
 	_zeile(self, _werte.f("titel_bogen"))
+	get_child(-1).name = EoEbenenKopf.TITEL
 	# Kennung, Titel und „Weiter“ stehen fest; Zeilen, Verlauf und Einträge scrollen, wenn sie nicht ins Bild passen.
 	var rolle := RollBereich.new()
 	add_child(rolle)

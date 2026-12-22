@@ -100,6 +100,7 @@ var _eingabe_werte: LaufEingabeWerte = null
 var _regeln: ZeitrafferRegeln = null
 var _karte_werte: ErgebniskarteWerte = null
 var _zustand: ZeitrafferZustand = null
+var _grenze: Besuchsgrenze = null
 var _abnehmer: ZeitrafferAbnehmer = null
 var _lauf_uhr: LaufUhr = null
 var _quelle: LogbuchQuelle = null
@@ -243,7 +244,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	_lauf_uhr = LaufUhr.new(_regeln, Fehlerzaehler.new(), func() -> int: return Time.get_ticks_msec(),
 			func() -> int: return k.spielzeit_s())
 	_abnehmer = ZeitrafferAbnehmer.new(StromVerweis.new(kern), _zustand, _lauf_uhr, _regeln, Fehlerzaehler.new())
-	var grenze: Besuchsgrenze = Besuchsgrenze.new(quelle, _zustand)
+	_grenze = Besuchsgrenze.new(quelle, _zustand)
 	zeitraffer = Zeitraffer.new()
 	zeitraffer.name = &"Zeitraffer"
 	host.add_child(zeitraffer)
@@ -258,7 +259,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	logbuch.einrichten(_bild_werte, _karte_werte, bild)
 	logbuch.visible = false
 	var hat: Array[bool] = _liste_hat_eintraege
-	zeitraffer.einrichten(port, _zustand, _abnehmer, _lauf_uhr, grenze, streifen, halbblatt, karte, bild.y,
+	zeitraffer.einrichten(port, _zustand, _abnehmer, _lauf_uhr, _grenze, streifen, halbblatt, karte, bild.y,
 			Callable(), func() -> bool: return hat[0], Callable(), logbuch)
 	if oberflaeche != null:
 		oberflaeche.zeitraffer_verbinden(zeitraffer)
@@ -299,6 +300,12 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 				t0[0] = k.spielzeit_s())
 	takt = Takt.new(self)
 	host.add_child(takt)
+
+
+## Die Besuchsgrenze (Regel 18a) für die Entscheidungs-Oberfläche: `neu_ab_s` und `kasse_neu_ab`; `null` vor
+## [method anhaengen].
+func besuchsgrenze() -> Besuchsgrenze:
+	return _grenze
 
 
 ## Übernahme ins Logbuch für ein Bild: die Zusammenfassungen aus dem Ring, danach die Zeilen „Beendet“ abgelehnter
