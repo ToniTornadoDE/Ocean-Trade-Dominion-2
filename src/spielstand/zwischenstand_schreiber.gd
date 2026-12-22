@@ -158,6 +158,26 @@ func marke_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
 	return id
 
 
+## Schlüssel im Store `klein`, die der Kern über [method SpeicherPort.klein_schreiben] setzen darf (ADR-0002, Tabelle der
+## Stores; §9 Schritt 3 liest sie in [LadeErgebnis]). `generation` gehört dem Wächter, `kontroll_versuch` dieser Klasse.
+const KLEIN_SCHLUESSEL: Array[String] = ["zuletzt_aktiv", "zielzeit"]
+
+
+## Schreibt [param wert] als 8 Byte Big Endian unter [param schluessel] nach `klein` (ADR-0002 Key Interfaces
+## `klein_schreiben`), mit Wächterprüfung in einer Transaktion; ein zweiter Wert ersetzt den ersten. Liefert die
+## Auftrags-ID oder -1 bei fremdem Schlüssel oder gesperrtem Spielstand.
+func klein_wert_schreiben(schluessel: String, wert: int) -> int:
+	if not KLEIN_SCHLUESSEL.has(schluessel) or _gesperrt():
+		return -1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
+	_offene[id] = true
+	_adapter.schreiben(id, AdapterFormat.STORE_KLEIN, schluessel.to_utf8_buffer(), AdapterFormat.int_zu_bytes(wert),
+			_generation)
+	return id
+
+
 ## Liest die Marke aus 24 Byte; leer, wenn die Länge nicht stimmt.
 static func marke_lesen(wert: PackedByteArray) -> Array[int]:
 	var aus: Array[int] = []

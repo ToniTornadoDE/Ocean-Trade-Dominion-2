@@ -12,8 +12,8 @@
 ## Der Kern erkennt das am Rückgabewert.
 ##
 ## [method laden_starten] ruft den Lader, den der Host mit [method lader_setzen] anbindet ([HostLaden], einstieg/002);
-## ohne Lader meldet es nichts. Nicht Teil dieser Brücke (offen): [method klein_schreiben] (der kleine Store hat im
-## Spielstand noch keinen Schreiber).
+## ohne Lader meldet es nichts. [method klein_schreiben] schreibt `zuletzt_aktiv` und `zielzeit` über den
+## [ZwischenstandSchreiber] nach `klein`.
 class_name SpeicherBruecke
 extends SpeicherPort
 
@@ -198,9 +198,14 @@ func journal_kuerzen(_log_ende: int) -> int:
 	return _abgelehnt(&"journal_kuerzen")
 
 
-## Noch nicht verdrahtet (siehe Kopfkommentar); -1.
-func klein_schreiben(_schluessel: StringName, _wert: int) -> int:
-	return _abgelehnt(&"klein_schreiben")
+## Schreibt `zuletzt_aktiv` oder `zielzeit` nach `klein` (ADR-0002 Key Interfaces); -1 ohne Schreiber, bei fremdem
+## Schlüssel oder gesperrtem Spielstand.
+func klein_schreiben(schluessel: StringName, wert: int) -> int:
+	_zwischenstand_anbinden()
+	if _zwischenstand == null:
+		return _abgelehnt(&"klein_schreiben")
+	var id: int = _zwischenstand.klein_wert_schreiben(String(schluessel), wert)
+	return id if id >= 0 else _abgelehnt(&"klein_schreiben")
 
 
 ## true, solange eine Platztransaktion offen ist.
