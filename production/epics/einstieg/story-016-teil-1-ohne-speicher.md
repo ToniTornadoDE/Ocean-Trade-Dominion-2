@@ -1,12 +1,12 @@
 # Story 016: Teil 1 ohne Speicher
 
 > **Epic**: Einstieg
-> **Status**: Blocked
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S (halber Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt)
+> **Last Updated**: 2026-12-22 (angelegt; am selben Tag nach der Entscheidung des Nutzers auf Ready)
 
 ## Context
 
@@ -15,7 +15,7 @@
 **Requirement**: `TR-einstieg-005`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**Blockiert:** Die UX-Spec beginnt Teil 1 ohne Speicher, sobald der Kern Live und das Blatt abgeglitten ist. GDD Regel 4 verlangt die Bestätigung beider Plätze, und die Zustandstabelle führt aus „Ohne Speicher“ nur zu „Laden“. Der Nachzug im GDD (EI-UX-OQ-13) braucht die Entscheidung des Nutzers.
+Teil 1 läuft auch ohne Speicher (Entscheidung des Nutzers 2026-12-22, EI-UX-OQ-13). GDD Regel 4 und die Zustandstabelle sind nachgezogen: Er beginnt, sobald der Kern Live ist und das Blatt abgeglitten ist, und führt danach zurück nach „Ohne Speicher“.
 
 **ADR Governing Implementation**: ADR-0002 §17 (L10, kein Schreiben bis zum Neuladen); ADR-0007 §2 (Einstieg liest nur Lesesichten und hält nie `KommandoPort`), §7 (zentrale `EingabeSperre`)
 
@@ -33,7 +33,7 @@
 
 ## Implementation Notes
 
-- Erst nach der Entscheidung umsetzen. Gilt das GDD in der heutigen Fassung, entfällt die Story, und die UX-Spec ist zu ändern.
+- Eine Platzbestätigung gibt es hier nicht. Der Schreibfehler einer neuen Welt (GDD Regel 4, letzter Satz) ist ein anderer Fall und beginnt keinen Teil.
 
 ---
 
@@ -67,4 +67,4 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/einstieg/story-014-teil-1-im-host.md`; Nutzerentscheidung zu EI-UX-OQ-13
+- Depends on: `production/epics/einstieg/story-014-teil-1-im-host.md`

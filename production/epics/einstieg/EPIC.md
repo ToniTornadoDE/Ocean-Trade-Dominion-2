@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: In Progress
-> **Stories**: 21 angelegt (001 bis 011 Complete; 012 bis 015 und 017 bis 021 Ready; 016 Blocked; Stand 2026-12-22)
+> **Stories**: 21 angelegt (001 bis 011 Complete; 012 bis 021 Ready; Stand 2026-12-22)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -87,7 +87,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 013 | Textkarte der Führung | UI | Ready | ADR-0007, ADR-0009 |
 | 014 | Teil 1 nach der Gründung im Spiel | Integration | Ready | ADR-0007, ADR-0003 |
 | 015 | Teil 1 nach dem Laden und nach Unterbrechungen | Integration | Ready | ADR-0007 |
-| 016 | Teil 1 ohne Speicher | Integration | Blocked | ADR-0002, ADR-0007 |
+| 016 | Teil 1 ohne Speicher | Integration | Ready | ADR-0002, ADR-0007 |
 | 017 | Bewegung, Querformat und Textgröße der Führung | UI | Ready | ADR-0009, ADR-0007 |
 | 018 | Teil 2: Beginn und erster Schritt | Integration | Ready | ADR-0013, ADR-0007 |
 | 019 | Teil 2: Prognose-Schritt und Ende | Integration | Ready | ADR-0007 |
