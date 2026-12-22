@@ -267,6 +267,9 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 					frei = false
 					break
 			if frei and r < r_start + NAME_RUECKEN_MAX:
+				# Korridor und Bahnenband der eigenen Routen (Regel 10) wie die Routen: lieber rücken als wandern.
+				if _korridor_treffer(e, w, [_rect(e.ort, s, r, mass)], true) > 0:
+					frei = false
 				var g: Rect2 = _rect(e.ort, s, r, mass).grow(w.platz_luft + w.eigene_strich * 0.5)
 				for d: Vector2 in alle_routen:
 					if _strecke_trifft_rect(e.ort, e.ort + d.normalized() * 2000.0, g):
@@ -623,7 +626,7 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 			rand = true
 	if rand:
 		k += 1
-	k += _korridor_treffer(e, w, rects)
+	k += _korridor_treffer(e, w, rects, strahlen)
 	if k > grenze:
 		return k
 	if not geometrisch and strahlen:
@@ -696,7 +699,7 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 	var rect: Rect2 = _rect(e.ort, s, abstand, mass)
 	if not e.rand.grow(-w.platz_rand).encloses(rect):
 		k += 1
-	k += _korridor_treffer(e, w, [rect])
+	k += _korridor_treffer(e, w, [rect], true)
 	var mit_luft: Rect2 = rect.grow(w.platz_luft)
 	for h: Rect2 in e.hindernisse:
 		if mit_luft.intersects(h):
@@ -708,21 +711,46 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 	return k
 
 
-# Zahl der Korridore der Abfahrtsreihe (je eigene Route, Seite [method korridor_normale]), die eines der Rechtecke
-# [param rects] mit `platz_luft` berührt (GDD Regel 10: Der Korridor ist fest belegt, nicht nur im Sektor der Route; sonst
-# lief ein Name aus dem Nachbarsektor in die Rümpfe der Reihe). Breite `korridor_b` (Rumpfbreite), Länge `KORRIDOR_L` ab
-# `korridor_start`.
-static func _korridor_treffer(e: Eingabe, w: KarteWerte, rects: Array[Rect2]) -> int:
+# Zahl der eigenen Routen, deren Korridor der Abfahrtsreihe (Seite [method korridor_normale]) oder, mit [param mit_band]
+# (Name und Marke), Bahnenband (Gegenseite) eines der Rechtecke [param rects] mit `platz_luft` berührt (GDD Regel 10: Korridor und Band sind fest belegt, nicht nur im
+# Sektor der Route; sonst lief ein Name aus dem Nachbarsektor in die Rümpfe der Reihe oder auf die Bahnen). Korridor: Breite
+# `korridor_b`, Länge `KORRIDOR_L` ab `korridor_start`. Band: `bahnenband` breit ab dem Rand der Route, vom Ringstapel bis
+# zum Ende des Korridors.
+static func _korridor_treffer(e: Eingabe, w: KarteWerte, rects: Array[Rect2], mit_band: bool) -> int:
 	var k: int = 0
 	for i: int in e.eigene_routen.size():
 		var d: Vector2 = e.eigene_routen[i].normalized()
-		var a: Vector2 = e.ort + d * w.korridor_start + korridor_normale(d, _hin(e, i)) * w.korridor_achse
-		var b: Vector2 = a + d * KORRIDOR_L
+		var n: Vector2 = korridor_normale(d, _hin(e, i))
+		# Korridor: Mitte `korridor_achse` neben der Route, ab `korridor_start` über `KORRIDOR_L`.
+		var k_mitte: Vector2 = e.ort + d * (w.korridor_start + KORRIDOR_L * 0.5) + n * w.korridor_achse
+		var k_halb: Vector2 = Vector2(KORRIDOR_L * 0.5, w.korridor_b * 0.5) + Vector2.ONE * w.platz_luft
+		# Band: ab dem Rand der Route `bahnenband` breit, vom Ringstapel bis zum Ende des Korridors.
+		var b_von: float = KarteFormeln.R_STAPEL
+		var b_bis: float = w.korridor_start + KORRIDOR_L
+		var b_mitte: Vector2 = e.ort + d * (b_von + b_bis) * 0.5 - n * (w.eigene_strich * 0.5 + w.bahnenband * 0.5)
+		var b_halb: Vector2 = Vector2((b_bis - b_von) * 0.5, w.bahnenband * 0.5) + Vector2.ONE * w.platz_luft
 		for r: Rect2 in rects:
-			if _strecke_trifft_rect(a, b, r.grow(w.korridor_b * 0.5 + w.platz_luft)):
+			if _rect_trifft_gedreht(r, k_mitte, d, k_halb) or (mit_band and _rect_trifft_gedreht(r, b_mitte, d, b_halb)):
 				k += 1
 				break
 	return k
+
+
+# Trennende Achsen: Schneidet das achsparallele [param r] das gedrehte Rechteck mit Mitte [param m], Längsachse [param u]
+# (normiert) und halben Maßen [param halb] (längs, quer)?
+static func _rect_trifft_gedreht(r: Rect2, m: Vector2, u: Vector2, halb: Vector2) -> bool:
+	var v: Vector2 = u.orthogonal()
+	var rh: Vector2 = r.size * 0.5
+	var abst: Vector2 = r.get_center() - m
+	if absf(abst.x) >= rh.x + absf(u.x) * halb.x + absf(v.x) * halb.y:
+		return false
+	if absf(abst.y) >= rh.y + absf(u.y) * halb.x + absf(v.y) * halb.y:
+		return false
+	if absf(abst.dot(u)) >= halb.x + absf(u.x) * rh.x + absf(u.y) * rh.y:
+		return false
+	if absf(abst.dot(v)) >= halb.y + absf(v.x) * rh.x + absf(v.y) * rh.y:
+		return false
+	return true
 
 
 # Zahl der Routenstücke aus [member Eingabe.strecken], die [param rect] mit `platz_luft` plus halber Routenstärke berühren.

@@ -124,8 +124,10 @@ func test_ac4_rueckfall_wenigste_kollisionen() -> void:
 	assert_str(String(erg.marke_rueckfall)).is_equal("wenigste")
 	# Mindestens `marke_r_min` (4 dp zum Ringstapel, Engpass AC-37; Story 026).
 	assert_float(erg.marke_abstand).is_greater_equal(PlatzwahlHafen.marke_r_min(_w))
-	# Sektor 5: nur sein eigenes Hindernis; die Sektoren mit Strahl, Route oder zwei Hindernissen haben mehr.
-	assert_int(erg.marke_sektor).is_equal(5)
+	# Sektor 8: nur sein eigenes Hindernis; die Sektoren mit Strahl, Route oder zwei Hindernissen haben mehr, ebenso 5 und 6
+	# (Bahnenband und Korridor der Route in Sektor 4 reichen hinein) und 9 (Route in Sektor 10), seit Band und Korridor
+	# geometrisch zählen (GDD Regel 10; das AC-4-Beispiel rechnet nur Sektoren und nennt 5).
+	assert_int(erg.marke_sektor).is_equal(8)
 
 
 # AC-4: Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt (protokolliert).
@@ -293,6 +295,66 @@ func test_name_fracht_und_marke_schneiden_die_reihe_nie() -> void:
 							assert_bool(Geometry2D.intersect_polygons(rumpf, poly).is_empty()) \
 									.override_failure_message("Winkel %.0f hin=%s zweite=%s Route %d Platz %d trifft %s" % [
 										grad, hin, zweite, i, platz, r]).is_true()
+
+
+# GDD Regel 10: Das Bahnenband gilt immer als belegt, auf der Gegenseite des Korridors. Name und Marke schneiden es nie
+# (vom Ringstapel bis zum Ende des Korridors), für beide Laufrichtungen und mehrere Winkel (Befund aus dem 8b-Beleg nach dem
+# Korridor-Fix: „Rotterdam“ stand auf den Bahnen). Die Frachtpunkte sind ausgenommen (Durchgangshafen, Test unten).
+func test_name_und_marke_schneiden_das_bahnenband_nie() -> void:
+	for grad: float in [0.0, 30.0, 65.0, 100.0, 150.0, 200.0, 245.0, 290.0, 330.0]:
+		for hin: bool in [true, false]:
+			for zweite: bool in [false, true]:
+				var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+				e.kennung = 4
+				e.ort = ORT
+				e.rand = BILD
+				e.engpass = true
+				e.name_breite = 60.0
+				e.name_kurz_breite = 24.0
+				var d: Vector2 = Vector2.from_angle(deg_to_rad(grad))
+				e.eigene_routen.append(d)
+				e.eigene_hin.append(hin)
+				if zweite:
+					e.eigene_routen.append(d.rotated(deg_to_rad(140.0)))
+					e.eigene_hin.append(not hin)
+				var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+				var rects: Array[Rect2] = [PlatzwahlHafen.belegte_plaetze(erg, e, _w).back()]
+				rects.append(PlatzwahlHafen.marke_rechteck(erg, ORT, _w))
+				for i: int in e.eigene_routen.size():
+					var dr: Vector2 = e.eigene_routen[i].normalized()
+					var seite: Vector2 = -PlatzwahlHafen.korridor_normale(dr, e.eigene_hin[i])
+					var innen: float = _w.eigene_strich * 0.5
+					var a: Vector2 = ORT + dr * KarteFormeln.R_STAPEL
+					var b: Vector2 = ORT + dr * (_w.korridor_start + PlatzwahlHafen.KORRIDOR_L)
+					var band: PackedVector2Array = PackedVector2Array([a + seite * innen, b + seite * innen,
+							b + seite * (innen + _w.bahnenband), a + seite * (innen + _w.bahnenband)])
+					for r: Rect2 in rects:
+						var poly: PackedVector2Array = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y),
+								r.end, Vector2(r.position.x, r.end.y)])
+						assert_bool(Geometry2D.intersect_polygons(band, poly).is_empty()) \
+								.override_failure_message("Winkel %.0f hin=%s zweite=%s Route %d trifft %s" % [
+									grad, hin, zweite, i, r]).is_true()
+
+
+# Durchgangshafen (eine eigene Linie läuft durch, zwei Routen gegenüber) ohne Engpass: Korridor und Bahnenband zählen
+# geometrisch, lassen aber Platz für fünf Frachtpunkte samt Zahl (sonst fiele jeder Zwischenhafen auf einen Punkt).
+func test_durchgangshafen_behaelt_fuenf_frachtpunkte() -> void:
+	for grad: float in [0.0, 20.0, 45.0, 68.0, 90.0, 115.0, 150.0, 170.0]:
+		for hin: bool in [true, false]:
+			var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+			e.kennung = 4
+			e.ort = ORT
+			e.rand = BILD
+			e.name_breite = 60.0
+			e.name_kurz_breite = 24.0
+			var d: Vector2 = Vector2.from_angle(deg_to_rad(grad))
+			e.eigene_routen.append(d)
+			e.eigene_hin.append(hin)
+			e.eigene_routen.append(-d)
+			e.eigene_hin.append(not hin)
+			var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+			assert_str(String(erg.fracht_form)).override_failure_message("Winkel %.0f hin=%s: %s" % [
+					grad, hin, erg.fracht_form]).is_equal(String(PlatzwahlHafen.FRACHT_FUENF))
 
 
 # Ringstapel (Formel aus Story 003): Überlappen sie, zeigen beide Häfen einen Ring und die Ziffer.
