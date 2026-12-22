@@ -37,6 +37,9 @@ func _hauptszene() -> Host:
 	var host: Host = load(HOST_SZENE).instantiate()
 	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
 		e.uhr_quelle = func() -> float: return _wand_s
+		# Ohne eigene Uhr zählt echte Zeit: Ein Bild über `sichtbar_luecke_ms` gälte als Verstecken und Zeigen des Tabs,
+		# und der Kern bliebe bei stehender Wanduhr in Nachholen. Unter Last scheiterte der Test dadurch zeitweise.
+		e.sichtbar_uhr_ms = func() -> int: return 0
 		e.scheiben_zeit = func() -> int:
 			_uhr_us += 1000
 			return _uhr_us
