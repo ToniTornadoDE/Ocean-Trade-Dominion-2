@@ -127,6 +127,38 @@ func test_investieren_knoten_streifen_zeigt_abbrechen_und_kaufen_mit_knopf_h() -
 	assert_int(_kern.gesendet.size()).is_equal(0)
 
 
+func _streifen_oeffnen() -> EoInvestierenBlattKnoten:
+	var k: EoInvestierenBlattKnoten = _knoten(_masse)
+	k.knopf(EoInvestierenBlattKnoten.T_KAI_KAUFEN).pressed.emit()
+	_blatt.treffer(Hafenwahl.TREFFER_HAFEN, PackedInt64Array([DAKAR]))
+	assert_bool(_blatt.weiter()).is_true()
+	return k
+
+
+# Review 2026-12-22: „Kaufen“ zeigt den Zustand des Streifens; nach einer Ablehnung steht der Grund als erste Zeile (IV2).
+func test_investieren_knoten_kaufen_nach_ablehnung_gesperrt_mit_grund_als_erster_zeile() -> void:
+	var k: EoInvestierenBlattKnoten = _streifen_oeffnen()
+	_kern.antwort_senden = PruefErgebnis.new()
+	_kern.antwort_senden.grund = &"kasse_reicht_nicht"
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).disabled).is_true()
+	assert_str((k.get_child(0) as Label).text).is_equal("kasse_reicht_nicht")
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_ABBRECHEN).disabled).is_false()
+
+
+func test_investieren_knoten_kaufen_ausserhalb_von_live_gesperrt_und_wieder_frei() -> void:
+	var k: EoInvestierenBlattKnoten = _streifen_oeffnen()
+	var kaufen: Button = k.knopf(EoInvestierenBlattKnoten.T_KAUFEN)
+	_weg_zu(_blatt.sheet()).kern_zustand_setzen(KernZustand.NACHHOLEN)
+	assert_bool(kaufen.disabled).is_true()
+	assert_str(kaufen.text).is_equal(String(KommandoWeg.GRUND_NICHT_LIVE))
+	_weg_zu(_blatt.sheet()).kern_zustand_setzen(KernZustand.LIVE)
+	# Derselbe Knopf bleibt stehen, damit ein laufender Tipp ankommt.
+	assert_object(k.knopf(EoInvestierenBlattKnoten.T_KAUFEN)).is_same(kaufen)
+	assert_bool(kaufen.disabled).is_false()
+	assert_str(kaufen.text).is_equal(KAUFEN)
+
+
 func test_investieren_knoten_ohne_masse_keine_mindesthoehe() -> void:
 	var k: EoInvestierenBlattKnoten = _knoten(null)
 	assert_float(k.knopf(EoInvestierenBlattKnoten.T_NEUE_LINIE).custom_minimum_size.y).is_equal(0.0)

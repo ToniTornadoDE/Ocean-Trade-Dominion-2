@@ -98,6 +98,7 @@ func oeffnen(sheet: Sheet, weg: KommandoWeg) -> void:
 		if not _weg.angenommen.is_connected(_auf_angenommen):
 			_weg.angenommen.connect(_auf_angenommen)
 			_weg.abgelehnt.connect(_auf_abgelehnt)
+			_weg.geaendert.connect(geaendert.emit)
 	_sheet.streifen_oeffnen(self)
 	_hoehe_melden()
 	geaendert.emit()
@@ -127,15 +128,26 @@ func ausfuehren(jetzt_ms: int) -> PruefErgebnis:
 	return _weg.senden(kommando, jetzt_ms)
 
 
-## Zustand des Ausführen-Knopfs: Druck und „Wird gesichert“ vom Kommandoweg, gesperrt nach einer Ablehnung, sonst frei.
+## Zustand des Ausführen-Knopfs: Druck und „Wird gesichert“ vom Kommandoweg, gesperrt nach einer Ablehnung und, bei einem
+## Kernkommando, außerhalb von Live oder unter einer Eingabesperre (Regeln 11 und 12), sonst frei.
 func knopf() -> KommandoWeg.Knopf:
 	if _sheet == null:
 		return KommandoWeg.Knopf.GESPERRT
 	if _weg != null and _weg.wartet():
 		return _weg.knopf()
-	if not _grund.is_empty():
+	if not _grund.is_empty() or (kommando != null and _weg != null and not _weg.senden_frei()):
 		return KommandoWeg.Knopf.GESPERRT
 	return KommandoWeg.Knopf.FREI
+
+
+## Text des Ausführen-Knopfs: beim Warten „Wird gesichert“, bei einem Kernkommando außerhalb von Live „Netz holt auf“,
+## sonst [member ausfuehren_text]. Der Grund einer Ablehnung steht in [method grund], nicht am Knopf.
+func knopf_text() -> String:
+	if kommando != null and _weg != null and (_weg.wartet() or not _weg.kern_live()):
+		var ersatz: String = _weg.knopf_text()
+		if not ersatz.is_empty():
+			return ersatz
+	return ausfuehren_text
 
 
 ## Darstellung des Ausführen-Knopfs: Umriss ohne Zinnober bei Auflösen, Neue Welt und Ersetzen (Regel 7).
@@ -264,6 +276,7 @@ func _schliessen() -> void:
 	if _weg != null and _weg.angenommen.is_connected(_auf_angenommen):
 		_weg.angenommen.disconnect(_auf_angenommen)
 		_weg.abgelehnt.disconnect(_auf_abgelehnt)
+		_weg.geaendert.disconnect(geaendert.emit)
 	if _sheet != null and _sheet.streifen == self:
 		_sheet.streifen_schliessen()
 		_hoehe_melden()

@@ -410,3 +410,60 @@ func test_tr_oberflaeche_006_streifen_auf_und_zu_meldet_sheet_oben_an_die_karte(
 	assert_bool(absf(mit_streifen - vorher) > TOL).is_true()
 	assert_array(_oberkanten()).contains_exactly([mit_streifen, vorher])
 	assert_int(_stapel.tiefe()).is_equal(2)
+
+
+# Review 2026-12-22: „Ausführen“ folgt Kernzustand und Eingabesperre wie jeder Primärknopf (Regeln 11 und 12)
+
+
+func _streifen_offen(kommando: Kommando, sperre: EingabeSperre = null) -> Bestaetigungsstreifen:
+	_weg = KommandoWeg.new(_kern, KommandoWeg.Werte.aus_text(WERTE_JSON), sperre, _grund_text)
+	var sheet: Sheet = _huelle(&"investieren", 1)
+	_stapel.oeffnen(sheet)
+	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
+	st.kommando = kommando
+	st.ausfuehren_text = "Kaufen"
+	st.oeffnen(sheet, _weg)
+	return st
+
+
+func test_streifen_ausserhalb_von_live_gesperrt_mit_text_und_sendet_nicht() -> void:
+	var st: Bestaetigungsstreifen = _streifen_offen(_kommando(&"kai_kaufen"))
+	var gemeldet: Array[int] = [0]
+	st.geaendert.connect(func() -> void: gemeldet[0] += 1)
+	_weg.kern_zustand_setzen(KernZustand.NACHHOLEN)
+	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.GESPERRT)
+	assert_str(st.knopf_text()).is_equal(String(KommandoWeg.GRUND_NICHT_LIVE))
+	assert_int(gemeldet[0]).is_equal(1)
+	assert_object(st.ausfuehren(JETZT_MS)).is_null()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+	_weg.kern_zustand_setzen(KernZustand.LIVE)
+	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.FREI)
+	assert_str(st.knopf_text()).is_equal("Kaufen")
+
+
+func test_streifen_unter_eingabesperre_gesperrt_und_sendet_nicht() -> void:
+	var sperre: EingabeSperre = auto_free(EingabeSperre.new())
+	var st: Bestaetigungsstreifen = _streifen_offen(_kommando(&"kai_kaufen"), sperre)
+	sperre.setzen(EingabeSperre.Grund.JOURNAL, true)
+	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.GESPERRT)
+	assert_object(st.ausfuehren(JETZT_MS)).is_null()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+	sperre.setzen(EingabeSperre.Grund.JOURNAL, false)
+	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.FREI)
+
+
+func test_streifen_ohne_kernkommando_bleibt_ausserhalb_von_live_frei() -> void:
+	var st: Bestaetigungsstreifen = _streifen_offen(null)
+	_weg.kern_zustand_setzen(KernZustand.NACHHOLEN)
+	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.FREI)
+	assert_str(st.knopf_text()).is_equal("Kaufen")
+
+
+func test_streifen_text_wechselt_beim_warten_zu_wird_gesichert() -> void:
+	_kern.antwort_senden = PruefErgebnis.new()
+	_kern.antwort_senden.offen = true
+	var st: Bestaetigungsstreifen = _streifen_offen(_kommando(&"kai_kaufen"))
+	st.ausfuehren(JETZT_MS)
+	assert_str(st.knopf_text()).is_equal("Kaufen")
+	_weg.aktualisieren(JETZT_MS + 100)
+	assert_str(st.knopf_text()).is_equal("Wird gesichert")

@@ -367,9 +367,15 @@ func offene_kandidaten() -> Array[Kommando]:
 func knopf() -> Knopf:
 	if wartet():
 		return Knopf.SICHERN if _sichern else Knopf.DRUCK
-	if _wahl == KEINE_WAHL or not _live or (_sperre != null and _sperre.primaerknoepfe_gesperrt()):
+	if _wahl == KEINE_WAHL or not senden_frei():
 		return Knopf.GESPERRT
 	return Knopf.FREI
+
+
+## Wahr, wenn ein Kommando jetzt den Kern erreichen darf: nichts unterwegs, Kern Live, keine Eingabesperre (Regeln 11 und
+## 12). Gilt auch ohne Wahl, etwa für den Bestätigungsstreifen.
+func senden_frei() -> bool:
+	return not wartet() and _live and not (_sperre != null and _sperre.primaerknoepfe_gesperrt())
 
 
 ## Text am Primärknopf, der den Text des Fachsystems ersetzt: „Wird gesichert“, außerhalb von Live „Netz holt auf“, der

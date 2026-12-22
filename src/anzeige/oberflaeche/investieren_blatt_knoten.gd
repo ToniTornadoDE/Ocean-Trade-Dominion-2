@@ -20,6 +20,9 @@ var _texte: Callable
 var _masse: OberflaecheMasse
 ## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
 var _knoepfe: Dictionary[StringName, Button] = {}
+# Streifen, dessen Änderungen der Knoten hört, und die Zeile für den Grund einer Ablehnung.
+var _streifen: Bestaetigungsstreifen = null
+var _grund_zeile: Label = null
 
 
 ## [param zeit_ms] `func() -> int` für [method Bestaetigungsstreifen.ausfuehren]; [param texte] löst Schlüssel auf.
@@ -42,8 +45,11 @@ func zeichnen() -> void:
 		remove_child(kind)
 		kind.queue_free()
 	_knoepfe.clear()
+	_grund_zeile = null
 	var st: Bestaetigungsstreifen = _blatt.streifen()
+	_streifen_hoeren(st)
 	if st != null:
+		_grund_zeile = _label("")
 		for zeile: String in st.text_zeilen():
 			_label(zeile)
 		var reihe := HBoxContainer.new()
@@ -51,6 +57,7 @@ func zeichnen() -> void:
 		_knopf(T_ABBRECHEN, st.abbrechen_text, func() -> void: st.abbrechen(), reihe, _knopf_h())
 		_knopf(T_KAUFEN, st.ausfuehren_text, func() -> void:
 			st.ausfuehren(int(_zeit_ms.call()) if _zeit_ms.is_valid() else 0), reihe, _knopf_h())
+		_streifen_zustand()
 		return
 	if _blatt.nimmt_treffer():
 		var reihe := HBoxContainer.new()
@@ -69,6 +76,34 @@ func zeichnen() -> void:
 	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
 
 
+## Je Bild: gleicht den Kaufknopf mit der Eingabesperre ab, die sich ohne Signal des Streifens ändert.
+func aktualisieren(_snapshot: Snapshot) -> void:
+	_streifen_zustand()
+
+
+# Hört auf [param st] statt auf den bisherigen Streifen.
+func _streifen_hoeren(st: Bestaetigungsstreifen) -> void:
+	if _streifen == st:
+		return
+	if _streifen != null:
+		_streifen.geaendert.disconnect(_streifen_zustand)
+	_streifen = st
+	if _streifen != null:
+		_streifen.geaendert.connect(_streifen_zustand)
+
+
+# Überträgt Grund, Text und Sperre des Streifens auf die stehenden Knöpfe, ohne sie neu anzulegen.
+func _streifen_zustand() -> void:
+	if _streifen == null or not _knoepfe.has(T_KAUFEN):
+		return
+	_grund_zeile.text = _streifen.grund()
+	_grund_zeile.visible = not _streifen.grund().is_empty()
+	var kaufen: Button = _knoepfe[T_KAUFEN]
+	kaufen.disabled = _streifen.knopf() != KommandoWeg.Knopf.FREI
+	var text: String = _streifen.knopf_text()
+	kaufen.text = text if not text.is_empty() else _text(T_KAUFEN)
+
+
 ## Knopf zum Textschlüssel [param schluessel] der zuletzt gezeichneten Ansicht; `null`, wenn er dort nicht steht.
 func knopf(schluessel: StringName) -> Button:
 	return _knoepfe.get(schluessel)
@@ -78,11 +113,12 @@ func _text(schluessel: StringName) -> String:
 	return String(_texte.call(schluessel)) if _texte.is_valid() else String(schluessel)
 
 
-func _label(text: String) -> void:
+func _label(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(l)
+	return l
 
 
 func _knopf_h() -> float:
