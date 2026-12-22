@@ -38,6 +38,13 @@
 		"eo_inv_preis": "Preis {preis}",
 		"eo_inv_preis_kasse": "Preis {preis} · Kasse danach {danach}",
 		"eo_inv_kai_zahl": "Danach {n} Kais.",
-		"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar."
+		"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar.",
+		"eo_nw_vergleich_schwaecher": "schwächer als prognostiziert",
+		"eo_nw_vergleich_wie": "wie prognostiziert",
+		"eo_nw_vergleich_staerker": "stärker als prognostiziert",
+		"eo_nw_vergleich_anders": "anders als prognostiziert",
+		"eo_nw_vergleich_ohne": "ohne Prognose",
+		"eo_nw_nicht_ermittelt": "nicht ermittelt",
+		"eo_nw_zusammen": "zusammen:"
 	}
 }
