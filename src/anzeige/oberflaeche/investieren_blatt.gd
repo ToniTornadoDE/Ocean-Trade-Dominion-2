@@ -17,6 +17,8 @@ signal geaendert
 
 ## Antwort von `kauf_vorpruefen`, wenn der Kauf weiter darf.
 const VORPRUEFUNG_OK: StringName = InvestitionenLesesicht.GRUND_OK
+## Keine Taktstufe gewählt.
+const KEINE_STUFE: int = -1
 
 ## Anbindung an die Wurzel ([Oberflaeche]); jedes Feld ist ein Callable, damit Tests den [SheetStapel] direkt nutzen.
 class Wurzel:
@@ -68,6 +70,17 @@ class Quellen:
 	## `func() -> Dictionary`: Häfen der Listeneinträge aus der Lesesicht von Investitionen, mit `waehlbar`,
 	## `nicht_erschlossen`, `hohl` (PackedInt64Array), `region` (int, 0 = keine weitere), `haefen_min`, `haefen_max`.
 	var eintraege: Callable
+	## `func(haefen: PackedInt64Array, stufe: int) -> Kommando`: `linie_kaufen` mit dem gezeigten Preis.
+	var linie_kommando: Callable
+	## `func(haefen: PackedInt64Array) -> Array[Dictionary]`: je Taktstufe in der Reihenfolge ihres Index `h` (Stunden) und
+	## `bedarf` (Schiffe für diese Hafenfolge; -1 unbekannt).
+	var takt_stufen: Callable
+	## `func() -> int`: freie Schiffe des Spielers.
+	var freie_schiffe: Callable
+	## `func() -> int`: Kaufpreis einer Linie.
+	var linie_preis: Callable
+	## `func(hafen: int) -> String`: Name des Hafens.
+	var hafen_name: Callable
 
 
 var _wurzel: Wurzel
@@ -78,6 +91,10 @@ var _sheet: Sheet
 var _nach_kauf: Sheet = null
 var _streifen: Bestaetigungsstreifen = null
 var _satz: String = ""
+# Linie anlegen: steht der Takt-Schritt, die gewählte Stufe, und führt „Abbrechen“ im Streifen zu den Häfen?
+var _takt: bool = false
+var _stufe: int = KEINE_STUFE
+var _zu_haefen: bool = false
 
 
 ## [param prognose] ist die Prognose-Steuerung der Wurzel (Story 007); [param hafenwahl] die Hafenwahl dieses Blatts.
@@ -156,6 +173,9 @@ func oeffnen() -> void:
 func linie_anlegen(waehlbar: PackedInt64Array, nicht_erschlossen: PackedInt64Array, start: PackedInt64Array,
 		haefen_min: int, haefen_max: int) -> void:
 	_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
+	_takt = false
+	_stufe = KEINE_STUFE
+	_satz = ""
 	_hafenwahl.waehlen_beginnen(waehlbar, nicht_erschlossen, start, haefen_min, haefen_max)
 	geaendert.emit()
 
@@ -175,11 +195,72 @@ func kai_kaufen_tippen(waehlbar: PackedInt64Array, hohl: PackedInt64Array) -> vo
 	geaendert.emit()
 
 
-## „Weiter“ der Form „ein Hafen“: öffnet den Bestätigungsstreifen des Kaikaufs für den gewählten Hafen. Liefert true,
-## wenn der Streifen offen ist.
+## Wahr im Schritt „Takt“ von „Linie anlegen“. Die Hafenwahl bleibt dabei aktiv (Ziffern auf der Karte), nimmt aber keinen
+## Treffer an.
+func takt_aktiv() -> bool:
+	return _takt
+
+
+## Gewählte Taktstufe (Index); [constant KEINE_STUFE] ohne Wahl.
+func stufe() -> int:
+	return _stufe
+
+
+## Taktstufen für die gewählte Hafenfolge ([member Quellen.takt_stufen]); leer ohne Quelle.
+func takt_stufen() -> Array[Dictionary]:
+	var aus: Array[Dictionary] = []
+	if _quellen.takt_stufen.is_valid():
+		aus.assign(_quellen.takt_stufen.call(_hafenwahl.folge()))
+	return aus
+
+
+## Freie Schiffe des Spielers; 0 ohne Quelle.
+func freie_schiffe() -> int:
+	return int(_quellen.freie_schiffe.call()) if _quellen.freie_schiffe.is_valid() else 0
+
+
+## Kaufpreis einer Linie; 0 ohne Quelle.
+func linie_preis() -> int:
+	return int(_quellen.linie_preis.call()) if _quellen.linie_preis.is_valid() else 0
+
+
+## Name des Hafens [param hafen]; ohne Quelle seine Kennung.
+func hafen_name(hafen: int) -> String:
+	return String(_quellen.hafen_name.call(hafen)) if _quellen.hafen_name.is_valid() else str(hafen)
+
+
+## Tipp auf Taktstufe [param index]: wählt sie, ein zweiter Tipp hebt die Wahl auf. Sendet nie.
+func stufe_tippen(index: int) -> void:
+	if not _takt:
+		return
+	_stufe = KEINE_STUFE if index == _stufe else index
+	_satz = ""
+	geaendert.emit()
+
+
+## „‹ Häfen“ im Schritt „Takt“: zurück zur Hafenwahl; Häfen und Stufe bleiben gewählt.
+func zu_haefen() -> void:
+	_takt = false
+	_satz = ""
+	geaendert.emit()
+
+
+## Wahr, wenn „Weiter“ frei ist: im Takt mit gewählter Stufe, sonst nach [method Hafenwahl.weiter_frei].
+func weiter_frei() -> bool:
+	return _stufe != KEINE_STUFE if _takt else _hafenwahl.weiter_frei()
+
+
+## „Weiter“: Form „Wählen“ führt zum Takt und von dort zum Bestätigungsstreifen von `linie_kaufen`, Form „ein Hafen“ zum
+## Streifen des Kaikaufs für den gewählten Hafen. Liefert true, wenn der nächste Schritt steht.
 func weiter() -> bool:
-	if _hafenwahl.form() != Hafenwahl.FORM_EIN_HAFEN or not _hafenwahl.weiter_frei():
+	if not weiter_frei():
 		return false
+	if _takt:
+		return _kauf_oeffnen(_quellen.linie_kommando.call(_hafenwahl.folge(), _stufe))
+	if _hafenwahl.form() == Hafenwahl.FORM_WAEHLEN:
+		_takt = true
+		geaendert.emit()
+		return true
 	var hafen: int = _hafenwahl.gewaehlt()
 	_hafenwahl_beenden()
 	return _kauf_oeffnen(_quellen.kai_kommando.call(hafen))
@@ -212,9 +293,11 @@ func region_tippen(region: int) -> bool:
 func treffer(art: StringName, kennungen: PackedInt64Array) -> bool:
 	if _wurzel.eingabe_frei.is_valid() and not _wurzel.eingabe_frei.call():
 		return false
+	if _takt:
+		return false
 	var anders: bool = _hafenwahl.treffer(art, kennungen)
-	if anders:
-		geaendert.emit()
+	# Auch ohne neue Folge: der Satz („noch nicht erschlossen“, „2 bis 4 Häfen“) kann neu sein.
+	geaendert.emit()
 	return anders
 
 
@@ -265,10 +348,22 @@ func _kauf_oeffnen(kommando: Kommando) -> bool:
 		return false
 	st.kommando = kommando
 	_streifen = st
+	_zu_haefen = false
+	st.geaendert.connect(_auf_streifen_geaendert.bind(st))
 	st.beendet.connect(_auf_streifen_beendet.bind(st))
 	_wurzel.streifen_oeffnen.call(st)
 	geaendert.emit()
 	return true
+
+
+# Lehnt der Kern den Linienkauf ab, führt der linke Knopf zu den Häfen statt zurück zum Takt (`investieren.md`, Zustand 6).
+func _auf_streifen_geaendert(st: Bestaetigungsstreifen) -> void:
+	_zu_haefen = _takt and not st.grund().is_empty()
+
+
+## Wahr, wenn „Abbrechen“ im offenen Streifen zu den Häfen führt und „‹ Häfen“ heißt.
+func streifen_fuehrt_zu_haefen() -> bool:
+	return _zu_haefen
 
 
 func _auf_streifen_beendet(folge: Bestaetigungsstreifen.Folge, st: Bestaetigungsstreifen) -> void:
@@ -276,6 +371,12 @@ func _auf_streifen_beendet(folge: Bestaetigungsstreifen.Folge, st: Bestaetigungs
 		_streifen = null
 	if _hafenwahl.form() == Hafenwahl.FORM_NUR_ZEIGEN:
 		_hafenwahl.beenden()
+	elif _takt and folge == Bestaetigungsstreifen.Folge.STREIFEN_ZU:
+		_hafenwahl_beenden()
+	elif _takt:
+		# „Abbrechen“: der Schritt davor steht wieder, die Hafenwahl der Karte lief weiter.
+		_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
+		_takt = not _zu_haefen
 	if folge == Bestaetigungsstreifen.Folge.STREIFEN_ZU and st.kommando != null \
 			and st.kommando.art == InvestitionenKauf.ART_SCHIFF_KAUFEN:
 		_nach_schiffskauf_oeffnen(st.kommando)
@@ -296,6 +397,9 @@ func _nach_schiffskauf_oeffnen(kauf: Kommando) -> void:
 
 
 func _hafenwahl_beenden() -> void:
+	_takt = false
+	_stufe = KEINE_STUFE
+	_satz = ""
 	_hafenwahl.beenden()
 	if _sheet.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
 		_sheet.unterablauf = Sheet.UNTERABLAUF_KEINER

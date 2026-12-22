@@ -801,14 +801,14 @@ func _oeffnen(sheet: Sheet, karten_ruf: StringName = KEINE) -> void:
 func _unterablauf_beenden(sheet: Sheet) -> void:
 	if sheet == null or sheet.unterablauf == Sheet.UNTERABLAUF_KEINER:
 		return
-	if sheet.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
-		if _investieren != null and is_same(sheet, _investieren.sheet()) and _investieren.nimmt_treffer():
-			# Die Hafenwahl endet selbst und ruft die Karte mit leerer Folge.
-			_investieren.abbrechen()
-		else:
-			_karte.hafenwahl(PackedInt64Array(), Hafenwahl.FORM_KEINE)
-	elif sheet.unterablauf == Sheet.UNTERABLAUF_BESTAETIGUNG and sheet.streifen != null:
+	var hafenwahl: bool = sheet.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL
+	if sheet.unterablauf == Sheet.UNTERABLAUF_BESTAETIGUNG and sheet.streifen != null:
 		sheet.streifen.abbrechen()
+	if _investieren != null and is_same(sheet, _investieren.sheet()) and _investieren.nimmt_treffer():
+		# Die Hafenwahl endet selbst und ruft die Karte mit leerer Folge; beim Linienkauf läuft sie unter dem Streifen weiter.
+		_investieren.abbrechen()
+	elif hafenwahl:
+		_karte.hafenwahl(PackedInt64Array(), Hafenwahl.FORM_KEINE)
 	sheet.unterablauf = Sheet.UNTERABLAUF_KEINER
 
 

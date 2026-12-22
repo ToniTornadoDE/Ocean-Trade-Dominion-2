@@ -12,6 +12,12 @@ const ROTTERDAM: int = 2
 const DAKAR: int = 4
 const REGION: int = 7
 const KAUFEN: String = "Kaufen"
+const TEXTE: Dictionary = {
+	&"eo_inv_haefen_auffordern": "Tippe {min} bis {max} Häfen auf der Karte.", &"eo_inv_takt_stufe": "{h} h",
+	&"eo_inv_takt_schiffe": "{n} Schiffe", &"eo_inv_takt_schiffe_eins": "1 Schiff",
+	&"eo_inv_takt_frei": "Frei: {n} Schiffe", &"eo_inv_takt_frei_eins": "Frei: 1 Schiff",
+	&"eo_inv_takt_fehlt": " · fehlt {n}", &"eo_inv_preis_fest": "Preis {preis}, unabhängig von der Länge",
+}
 
 var _kern: EoFakeKern
 var _karte: EoFakeKarteHafenwahl
@@ -69,6 +75,17 @@ func _quellen() -> InvestierenBlatt.Quellen:
 		st.ausfuehren_text = KAUFEN
 		return st
 	q.grund_text = func(g: StringName) -> String: return String(g)
+	q.linie_kommando = func(haefen: PackedInt64Array, stufe: int) -> Kommando:
+		var k: Kommando = Kommando.new()
+		k.besitzer = SPIELER
+		k.art = Investitionen.ART_LINIE_KAUFEN
+		k.nutzdaten = {Investitionen.NUTZ_HAEFEN: Array(haefen), Investitionen.NUTZ_STUFE: stufe}
+		return k
+	q.takt_stufen = func(_haefen: PackedInt64Array) -> Array[Dictionary]:
+		return [{"h": 24, "bedarf": 1}, {"h": 12, "bedarf": 2}] as Array[Dictionary]
+	q.freie_schiffe = func() -> int: return 1
+	q.linie_preis = func() -> int: return 2000
+	q.hafen_name = func(h: int) -> String: return "H%d" % h
 	q.eintraege = func() -> Dictionary:
 		return {"waehlbar": PackedInt64Array([ROTTERDAM, DAKAR]), "nicht_erschlossen": PackedInt64Array(),
 			"hohl": PackedInt64Array([HAMBURG]), "region": _region, "haefen_min": 2, "haefen_max": 4}
@@ -77,7 +94,7 @@ func _quellen() -> InvestierenBlatt.Quellen:
 
 func _knoten(masse: OberflaecheMasse) -> EoInvestierenBlattKnoten:
 	return auto_free(EoInvestierenBlattKnoten.new(_blatt, func() -> int: return 0,
-		func(s: StringName) -> String: return String(s), masse))
+		func(s: StringName) -> String: return TEXTE.get(s, String(s)), masse))
 
 
 func test_investieren_knoten_liste_drei_eintraege_mit_eintrag_h() -> void:
@@ -157,6 +174,116 @@ func test_investieren_knoten_kaufen_ausserhalb_von_live_gesperrt_und_wieder_frei
 	assert_object(k.knopf(EoInvestierenBlattKnoten.T_KAUFEN)).is_same(kaufen)
 	assert_bool(kaufen.disabled).is_false()
 	assert_str(kaufen.text).is_equal(KAUFEN)
+
+
+# „Neue Linie“ (UX `investieren.md`, Linie anlegen, IV-8; Review 2026-12-22: ohne „Weiter“ und ohne `linie_kaufen`).
+
+
+func _zeilen(k: EoInvestierenBlattKnoten) -> PackedStringArray:
+	var aus: PackedStringArray = PackedStringArray()
+	for kind: Node in k.get_children():
+		if kind is Label and (kind as Label).visible:
+			aus.append((kind as Label).text)
+	return aus
+
+
+func _hafen(h: int) -> void:
+	_blatt.treffer(Hafenwahl.TREFFER_HAFEN, PackedInt64Array([h]))
+
+
+func _bis_takt() -> EoInvestierenBlattKnoten:
+	var k: EoInvestierenBlattKnoten = _knoten(_masse)
+	k.knopf(EoInvestierenBlattKnoten.T_NEUE_LINIE).pressed.emit()
+	_hafen(ROTTERDAM)
+	_hafen(DAKAR)
+	k.knopf(EoInvestierenBlattKnoten.T_WEITER_TAKT).pressed.emit()
+	return k
+
+
+func _bis_streifen() -> EoInvestierenBlattKnoten:
+	var k: EoInvestierenBlattKnoten = _bis_takt()
+	k.stufen_knopf(1).pressed.emit()
+	k.knopf(EoInvestierenBlattKnoten.T_WEITER).pressed.emit()
+	return k
+
+
+func test_neue_linie_kopf_fordert_auf_und_zeigt_dann_die_folge() -> void:
+	var k: EoInvestierenBlattKnoten = _knoten(_masse)
+	k.knopf(EoInvestierenBlattKnoten.T_NEUE_LINIE).pressed.emit()
+	assert_array(_zeilen(k)).contains(["Tippe 2 bis 4 Häfen auf der Karte."])
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER_TAKT).disabled).is_true()
+	_hafen(ROTTERDAM)
+	_hafen(DAKAR)
+	assert_array(_zeilen(k)).contains(["1 H2 · 2 H4", String(Hafenwahl.S_NOCHMAL_TIPPEN)])
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER_TAKT).disabled).is_false()
+
+
+func test_neue_linie_satz_nach_treffer_ohne_aenderung_der_folge() -> void:
+	var k: EoInvestierenBlattKnoten = _knoten(_masse)
+	_blatt.linie_anlegen(PackedInt64Array([ROTTERDAM]), PackedInt64Array([HAMBURG]), PackedInt64Array(), 2, 4)
+	_hafen(HAMBURG)
+	assert_array(_zeilen(k)).contains([String(Hafenwahl.S_NICHT_ERSCHLOSSEN)])
+
+
+func test_neue_linie_takt_zeigt_stufen_mit_bedarf_und_sperrt_weiter_ohne_wahl() -> void:
+	var k: EoInvestierenBlattKnoten = _bis_takt()
+	assert_str(k.stufen_knopf(0).text).is_equal("24 h\n1 Schiff")
+	assert_str(k.stufen_knopf(1).text).is_equal("12 h\n2 Schiffe")
+	assert_array(_zeilen(k)).contains(["1 H2 · 2 H4", "Preis 2000, unabhängig von der Länge", "Frei: 1 Schiff"])
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER).disabled).is_true()
+	k.stufen_knopf(1).pressed.emit()
+	assert_bool(k.stufen_knopf(1).button_pressed).is_true()
+	assert_array(_zeilen(k)).contains(["Frei: 1 Schiff · fehlt 1"])
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER).disabled).is_false()
+	# Zweiter Tipp hebt die Wahl auf.
+	k.stufen_knopf(1).pressed.emit()
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER).disabled).is_true()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+
+
+func test_neue_linie_takt_kartentreffer_aendert_die_folge_nicht_und_haefen_fuehrt_zurueck() -> void:
+	var k: EoInvestierenBlattKnoten = _bis_takt()
+	_hafen(ROTTERDAM)
+	assert_array(Array(_blatt.hafenwahl().folge())).is_equal([ROTTERDAM, DAKAR])
+	assert_bool(_blatt.nimmt_treffer()).is_true()
+	k.knopf(EoInvestierenBlattKnoten.T_HAEFEN).pressed.emit()
+	assert_array(_zeilen(k)).contains(["1 H2 · 2 H4"])
+	_hafen(ROTTERDAM)
+	assert_array(Array(_blatt.hafenwahl().folge())).is_equal([DAKAR])
+
+
+func test_neue_linie_kaufen_sendet_haefen_und_stufe_und_beendet_die_hafenwahl() -> void:
+	var k: EoInvestierenBlattKnoten = _bis_streifen()
+	assert_int(_kern.gesendet.size()).is_equal(0)
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+	assert_int(_kern.gesendet.size()).is_equal(1)
+	assert_str(String(_kern.gesendet[0].art)).is_equal(String(Investitionen.ART_LINIE_KAUFEN))
+	assert_dict(_kern.gesendet[0].nutzdaten).is_equal(
+			{Investitionen.NUTZ_HAEFEN: [ROTTERDAM, DAKAR], Investitionen.NUTZ_STUFE: 1})
+	assert_bool(_blatt.nimmt_treffer()).is_false()
+	assert_object(k.knopf(EoInvestierenBlattKnoten.T_NEUE_LINIE)).is_not_null()
+
+
+func test_neue_linie_abbrechen_im_streifen_zeigt_den_takt_mit_wahl() -> void:
+	var k: EoInvestierenBlattKnoten = _bis_streifen()
+	k.knopf(EoInvestierenBlattKnoten.T_ABBRECHEN).pressed.emit()
+	assert_bool(k.stufen_knopf(1).button_pressed).is_true()
+	assert_str(String(_blatt.sheet().unterablauf)).is_equal(String(Sheet.UNTERABLAUF_HAFENWAHL))
+
+
+func test_neue_linie_nach_ablehnung_fuehrt_der_linke_knopf_zu_den_haefen() -> void:
+	var k: EoInvestierenBlattKnoten = _bis_streifen()
+	_kern.antwort_senden = PruefErgebnis.new()
+	_kern.antwort_senden.grund = &"linie_doppelt"
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+	assert_str(_zeilen(k)[0]).is_equal("linie_doppelt")
+	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).disabled).is_true()
+	var links: Button = k.knopf(EoInvestierenBlattKnoten.T_ABBRECHEN)
+	assert_str(links.text).is_equal(String(EoInvestierenBlattKnoten.T_HAEFEN))
+	links.pressed.emit()
+	assert_bool(_blatt.takt_aktiv()).is_false()
+	assert_array(Array(_blatt.hafenwahl().folge())).is_equal([ROTTERDAM, DAKAR])
+	assert_object(k.knopf(EoInvestierenBlattKnoten.T_WEITER_TAKT)).is_not_null()
 
 
 func test_investieren_knoten_ohne_masse_keine_mindesthoehe() -> void:

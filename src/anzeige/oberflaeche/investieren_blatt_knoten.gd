@@ -1,7 +1,7 @@
 ## Zeichenknoten des Investieren-Blatts (EO Story 023 Teil F; Story 011; UX-Spec `design/ux/investieren.md`
 ## Wireframe „Investieren-Blatt“ und „Bestätigungsstreifen (Kauf)“). Einfacher Knoten nach dem Muster von
 ## [EoBrennpunktSheetKnoten]: zeichnet die Liste („Neue Linie“, „Kai kaufen“, „Nächste Region“), in der Hafenwahl
-## „Abbrechen“ und bei „ein Hafen“ „Weiter“, und bei offenem Streifen dessen Zeilen mit „Abbrechen“ und „Kaufen“.
+## „Abbrechen“ und „Weiter“, bei „Neue Linie“ dazu Kopf und Takt-Schritt, und bei offenem Streifen dessen Zeilen mit „Abbrechen“ und „Kaufen“.
 ## Der Knoten hält keinen Spielzustand; jede Wahl geht an das [InvestierenBlatt], gesendet wird nur über den Streifen.
 class_name EoInvestierenBlattKnoten
 extends VBoxContainer
@@ -13,6 +13,18 @@ const T_NAECHSTE_REGION: StringName = &"eo_inv_naechste_region"
 const T_WEITER: StringName = &"eo_inv_weiter"
 const T_ABBRECHEN: StringName = &"eo_inv_abbrechen"
 const T_KAUFEN: StringName = &"eo_inv_kaufen"
+const T_WEITER_TAKT: StringName = &"eo_inv_weiter_takt"
+const T_HAEFEN: StringName = &"eo_inv_zu_haefen"
+const T_HAEFEN_TITEL: StringName = &"eo_inv_haefen_titel"
+const T_HAEFEN_AUFFORDERN: StringName = &"eo_inv_haefen_auffordern"
+const T_TAKT_TITEL: StringName = &"eo_inv_takt_titel"
+const T_TAKT_STUFE: StringName = &"eo_inv_takt_stufe"
+const T_TAKT_SCHIFFE: StringName = &"eo_inv_takt_schiffe"
+const T_TAKT_SCHIFFE_EINS: StringName = &"eo_inv_takt_schiffe_eins"
+const T_TAKT_FREI: StringName = &"eo_inv_takt_frei"
+const T_TAKT_FREI_EINS: StringName = &"eo_inv_takt_frei_eins"
+const T_TAKT_FEHLT: StringName = &"eo_inv_takt_fehlt"
+const T_PREIS_FEST: StringName = &"eo_inv_preis_fest"
 
 var _blatt: InvestierenBlatt
 var _zeit_ms: Callable
@@ -20,6 +32,7 @@ var _texte: Callable
 var _masse: OberflaecheMasse
 ## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
 var _knoepfe: Dictionary[StringName, Button] = {}
+var _stufen: Array[Button] = []
 # Streifen, dessen Änderungen der Knoten hört, und die Zeile für den Grund einer Ablehnung.
 var _streifen: Bestaetigungsstreifen = null
 var _grund_zeile: Label = null
@@ -45,6 +58,7 @@ func zeichnen() -> void:
 		remove_child(kind)
 		kind.queue_free()
 	_knoepfe.clear()
+	_stufen.clear()
 	_grund_zeile = null
 	var st: Bestaetigungsstreifen = _blatt.streifen()
 	_streifen_hoeren(st)
@@ -59,7 +73,13 @@ func zeichnen() -> void:
 			st.ausfuehren(int(_zeit_ms.call()) if _zeit_ms.is_valid() else 0), reihe, _knopf_h())
 		_streifen_zustand()
 		return
+	if _blatt.takt_aktiv():
+		_takt_zeichnen()
+		return
 	if _blatt.nimmt_treffer():
+		if _blatt.hafenwahl().form() == Hafenwahl.FORM_WAEHLEN:
+			_haefen_zeichnen()
+			return
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
 		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())
@@ -102,6 +122,76 @@ func _streifen_zustand() -> void:
 	kaufen.disabled = _streifen.knopf() != KommandoWeg.Knopf.FREI
 	var text: String = _streifen.knopf_text()
 	kaufen.text = text if not text.is_empty() else _text(T_KAUFEN)
+	if _blatt.streifen_fuehrt_zu_haefen():
+		_knoepfe[T_ABBRECHEN].text = _text(T_HAEFEN)
+
+
+# Linie anlegen, Schritt „Häfen“: Aufforderung oder Folge mit „Nochmal tippen entfernt.“, Satz des letzten Treffers.
+func _haefen_zeichnen() -> void:
+	var hw: Hafenwahl = _blatt.hafenwahl()
+	_label(_text(T_HAEFEN_TITEL))
+	if hw.folge().is_empty():
+		var e: Dictionary = _blatt.eintraege()
+		_label(_text(T_HAEFEN_AUFFORDERN).format({"min": e.get("haefen_min", 0), "max": e.get("haefen_max", 0)}))
+	else:
+		_label(_folge_text())
+		_label(hw.kopf_hinweis())
+	if hw.satz() != "":
+		_label(hw.satz())
+	var reihe: HBoxContainer = _reihe()
+	_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())
+	_knopf(T_WEITER_TAKT, "", _blatt.weiter, reihe, _knopf_h()).disabled = not _blatt.weiter_frei()
+
+
+# Linie anlegen, Schritt „Takt“: Folge und Preis, je Stufe ein Knopf mit Schiffsbedarf, Zeile „Frei: … · fehlt …“.
+func _takt_zeichnen() -> void:
+	_label(_text(T_TAKT_TITEL))
+	_label(_folge_text())
+	_label(_text(T_PREIS_FEST).format({"preis": _blatt.linie_preis()}))
+	if _blatt.satz() != "":
+		_label(_blatt.satz())
+	var chips: HBoxContainer = _reihe()
+	var stufen: Array[Dictionary] = _blatt.takt_stufen()
+	for i: int in stufen.size():
+		var n: int = int(stufen[i]["bedarf"])
+		var b := Button.new()
+		b.toggle_mode = true
+		b.text = _text(T_TAKT_STUFE).format({"h": stufen[i]["h"]})
+		if n >= 0:
+			b.text += "\n" + _text(T_TAKT_SCHIFFE_EINS if n == 1 else T_TAKT_SCHIFFE).format({"n": n})
+		b.custom_minimum_size.y = _eintrag_h()
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.set_pressed_no_signal(i == _blatt.stufe())
+		b.pressed.connect(_blatt.stufe_tippen.bind(i))
+		chips.add_child(b)
+		_stufen.append(b)
+	var frei: int = _blatt.freie_schiffe()
+	var zeile: String = _text(T_TAKT_FREI_EINS if frei == 1 else T_TAKT_FREI).format({"n": frei})
+	if _blatt.stufe() >= 0 and _blatt.stufe() < stufen.size() and int(stufen[_blatt.stufe()]["bedarf"]) > frei:
+		zeile += _text(T_TAKT_FEHLT).format({"n": int(stufen[_blatt.stufe()]["bedarf"]) - frei})
+	_label(zeile)
+	var reihe: HBoxContainer = _reihe()
+	_knopf(T_HAEFEN, "", _blatt.zu_haefen, reihe, _knopf_h())
+	_knopf(T_WEITER, "", _blatt.weiter, reihe, _knopf_h()).disabled = not _blatt.weiter_frei()
+
+
+# Gewählte Häfen in Reihenfolge, etwa „1 Rotterdam · 2 Dakar“.
+func _folge_text() -> String:
+	var teile: PackedStringArray = PackedStringArray()
+	for h: int in _blatt.hafenwahl().folge():
+		teile.append("%d %s" % [teile.size() + 1, _blatt.hafen_name(h)])
+	return " · ".join(teile)
+
+
+func _reihe() -> HBoxContainer:
+	var reihe := HBoxContainer.new()
+	add_child(reihe)
+	return reihe
+
+
+## Knopf der Taktstufe [param index] im Schritt „Takt“; `null`, wenn er dort nicht steht.
+func stufen_knopf(index: int) -> Button:
+	return _stufen[index] if index >= 0 and index < _stufen.size() else null
 
 
 ## Knopf zum Textschlüssel [param schluessel] der zuletzt gezeichneten Ansicht; `null`, wenn er dort nicht steht.

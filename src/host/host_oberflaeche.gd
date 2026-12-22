@@ -46,6 +46,8 @@ const PFAD_PROGNOSE_ZEILE: String = PrognoseZeile.Werte.DATEI
 const PFAD_WELTNAMEN: String = "res://assets/data/darstellung/welt_namen.json"
 ## Texte des Nachweises für die Ergebniskarten auf den Treffer Kerbe ([NachweisSatz]; dieselbe Datei wie beim Zeitraffer).
 const PFAD_NACHWEIS_TEXTE: String = HostZeitraffer.PFAD_NACHWEIS_TEXTE
+## Sekunden je Stunde, für Taktstufen in Stunden.
+const SEKUNDEN_JE_STUNDE: int = 3600
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
@@ -602,7 +604,7 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return ls.besitzer_sicht(besitzer) if ls != null else null
 	q.streifen_zu = func(kommando: Kommando) -> Bestaetigungsstreifen:
 		return _kauf_streifen(kommando, welt, texte, investitionen.call(),
-				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer)
+				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer, lb.liniennetz_regeldaten)
 	q.schiffszahl_zu = func(kauf: Kommando) -> Dictionary:
 		return _schiffszahl_zaehler(kauf, register, besitzer)
 	var haefen_max: int = lb.liniennetz_regeldaten.haefen_je_linie_max() if lb.liniennetz_regeldaten != null \
@@ -612,16 +614,62 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return _investieren_eintraege(register, welt, besitzer, haefen_max, kais_max)
 	q.grund_text = func(grund: StringName) -> String:
 		return String(texte.call(grund)) if texte.is_valid() else String(grund)
+	var linie_preis: int = InvestitionenFormeln.kaufpreis_linie(lb.investitionen_regeldaten) \
+			if lb.investitionen_regeldaten != null else 0
+	q.linie_preis = func() -> int: return linie_preis
+	q.linie_kommando = func(haefen: PackedInt64Array, stufe: int) -> Kommando:
+		var k: Kommando = Kommando.new()
+		k.besitzer = besitzer
+		k.art = Investitionen.ART_LINIE_KAUFEN
+		k.nutzdaten = Investitionen.linie_nutzdaten(Array(haefen), stufe, linie_preis)
+		# Linienkäufe tragen immer eine Eingriffs-ID (ADR-0005 §4); der Sender fordert sie an. Ganzzahl, denn das Journal
+		# kodiert kein `bool` (Wertbaum) und lehnte das Kommando mit `nicht_gesichert` ab.
+		k.nutzdaten[KommandoDienst.NUTZ_EINGRIFF] = 1
+		return k
+	q.takt_stufen = func(haefen: PackedInt64Array) -> Array[Dictionary]:
+		return _takt_stufen(lb, haefen)
+	q.freie_schiffe = func() -> int:
+		return _freie_schiffe(register.sicht(&"schiffe") as SchiffeLesesicht, besitzer)
+	q.hafen_name = func(hafen: int) -> String: return _name(welt, texte, WeltLeser.ART_HAFEN, hafen)
 	return q
 
 
+# Taktstufen aus den Regeldaten von [param lb] in der Reihenfolge ihres Index: `h` (Stunden) und `bedarf` (Schiffe für die
+# Hafenfolge [param haefen] nach `schiffe_bedarf` von Liniennetz und Takt; -1 ohne Umlaufzeit).
+static func _takt_stufen(lb: LadeBefund, haefen: PackedInt64Array) -> Array[Dictionary]:
+	var aus: Array[Dictionary] = []
+	if lb.liniennetz_regeldaten == null:
+		return aus
+	var bedarf: Array[int] = []
+	if lb.schiffe_regeldaten != null and lb.regeln.welt != null:
+		var folge: Array[int] = []
+		folge.assign(Array(haefen))
+		bedarf = SchiffeBedarf.new(Taktstufen.new(lb.liniennetz_regeldaten),
+				SchiffeUmlaufQuelle.new(lb.regeln.welt, lb.schiffe_regeldaten)).bedarf_vorschau(folge)
+	for takt_s: int in lb.liniennetz_regeldaten.takt_stufen_s():
+		var i: int = aus.size()
+		@warning_ignore("integer_division")
+		aus.append({"h": takt_s / SEKUNDEN_JE_STUNDE, "bedarf": bedarf[i] if i < bedarf.size() else SchiffeBedarf.KEINE})
+	return aus
+
+
+# Zahl der unzugeteilten Schiffe des [param besitzer]; 0 ohne Sicht.
+static func _freie_schiffe(schiffe: SchiffeLesesicht, besitzer: int) -> int:
+	var frei: int = 0
+	if schiffe != null:
+		for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+			if s.besitzer == besitzer and s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
+				frei += 1
+	return frei
+
+
 # Bestätigungsstreifen zum Kauf [param kommando] (UX-Spec `investieren.md`, Komponente Bestätigungsstreifen): Titel,
-# Preis, bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. Trägt [param wirtschaft] ein Konto für
+# Preis, bei Linie Hafenfolge und Takt (aus [param netz]), bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. Trägt [param wirtschaft] ein Konto für
 # [param besitzer], steht statt „Preis …“ die Zeile „Preis … · Kasse danach …“ (`eo_inv_preis_kasse`, Platzhalter
 # `preis`, `kasse`, `danach`; Wireframe Streifen). `null` für fremde Kommandoarten.
 static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 		sicht: InvestitionenLesesicht.BesitzerSicht, wirtschaft: WirtschaftLesesicht = null,
-		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Bestaetigungsstreifen:
+		besitzer: int = KommandoDienst.BESITZER_SPIELER, netz: LiniennetzRegeldaten = null) -> Bestaetigungsstreifen:
 	var t: Callable = func(schluessel: StringName, werte: Dictionary = {}) -> String:
 		var roh: String = String(texte.call(schluessel)) if texte.is_valid() else String(schluessel)
 		return roh.format(werte)
@@ -644,6 +692,17 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 			z.append(preis_zeile.call(int(kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0))))
 			z.append(t.call(&"eo_inv_kai_zahl", {"n": kommando.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)}))
 			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
+		Investitionen.ART_LINIE_KAUFEN:
+			var namen: PackedStringArray = PackedStringArray()
+			for h: Variant in kommando.nutzdaten.get(Investitionen.NUTZ_HAEFEN, []):
+				namen.append(_name(welt, texte, WeltLeser.ART_HAFEN, int(h)))
+			z.append(t.call(&"eo_inv_linie_titel", {"haefen": " – ".join(namen)}))
+			z.append(preis_zeile.call(int(kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0))))
+			var stufe: int = int(kommando.nutzdaten.get(Investitionen.NUTZ_STUFE, -1))
+			var stufen: Array[int] = netz.takt_stufen_s() if netz != null else ([] as Array[int])
+			if stufe >= 0 and stufe < stufen.size():
+				@warning_ignore("integer_division")
+				z.append(t.call(&"eo_inv_linie_takt", {"h": stufen[stufe] / SEKUNDEN_JE_STUNDE}))
 		Investitionen.ART_REGION_ERSCHLIESSEN:
 			var region: int = kommando.nutzdaten.get(Investitionen.NUTZ_REGION, 0)
 			z.append(t.call(&"eo_inv_region_titel", {"region": _name(welt, texte, WeltLeser.ART_REGION, region)}))
@@ -683,10 +742,7 @@ static func _schiffszahl_zaehler(kauf: Kommando, register: LesesichtRegister, be
 			linie = erste
 	if linie == 0:
 		return {}
-	var frei: int = 0
-	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
-		if s.besitzer == besitzer and s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
-			frei += 1
+	var frei: int = _freie_schiffe(schiffe, besitzer)
 	var aktuell: int = schiffe.schiffe_zugeteilt(linie)
 	var l: int = linie
 	return {
