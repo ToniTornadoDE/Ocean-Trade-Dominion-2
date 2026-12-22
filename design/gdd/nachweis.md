@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Ort des Hinweises vor dem Bestätigen nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-12-22 (Folgeänderung aus ADR-Nachtrag a89f8866, ADR-0015: „Bausteine statt Satz“ in der Interaktionstabelle; keine neue Regel); zuvor 2026-12-06 (Ort des Hinweises vor dem Bestätigen nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -91,7 +91,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 | Brennpunkte und Maßnahmen | liest | Kommando und ID je Maßnahme | Kern, Brennpunkte |
 | Investitionen und Netzstile | liest | Investitionen mit ID (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`); den gezahlten Preis liest der Nachweis aus dem angenommenen Kommando (Regel 6) | Investitionen |
 | Prognose | liest | Ablage je Eingriffs-ID (`delta` und Basis je Messpunkt), Schwellen der Stufen | Prognose |
-| Karte und Netzdarstellung; Zeitraffer, Rückkehr, Logbuch | lesen | Lesesicht: Einträge, Zustände, Stufe, Satz, Betrag, Vergleich | Nachweis |
+| Karte und Netzdarstellung; Zeitraffer, Rückkehr, Logbuch | lesen | Lesesicht: Einträge, Zustände, Stufe, Bausteine des Satzes (den Satz baut die Darstellung), Betrag, Vergleich (Folgeänderung 2026-12-22 aus ADR-Nachtrag a89f8866, ADR-0015) | Nachweis |
 | Test-Messung | liest | Prognose-Stufe und Ergebnis-Stufe je Eingriff | Nachweis |
 
 `game-designer` und `systems-designer` nicht konsultiert (Lean-Modus); vor der Produktion manuell prüfen.
