@@ -72,8 +72,9 @@ Urteil. Aufruf `?szene=karte&fall=platzwahl|ac33|ac62`, optional `&dauer=<s>`, `
 | AC-62 (10 s, 1 Lauf) | mit 327 Bildern, ohne 323; Draw-Calls 40 / 40 | 0 fahrende Rümpfe, also keine Heckwelle: Bedingung (150 Rümpfe) mit Produktionsdaten nicht herstellbar |
 
 Bilder: `karte-023/messbau-karte-platzwahl.png`, `karte-023/messbau-karte-ac62.png`. Folgerung: Für AC-62 und das Ziehen
-von AC-33 bleibt im Messbau ein Spielstand mit vielen fahrenden Schiffen nötig (oder ein erlaubter Weg, ihn zu erzeugen);
-das berührt ADR-0003/ADR-0008 und ist nicht gebaut. Die KN_S1-Szene im Testbau bleibt der Chromium-Vorwert.
+von AC-33 bleibt im Messbau ein Spielstand mit vielen fahrenden Schiffen nötig. Ein eigener Seam dafür schiede nach
+ADR-0003 §1 aus (Messbau gibt nur Sonden und `zeichnen_erzwingen` frei, „keinen anderen Seam“); offen ist, ob die
+Messszene den echten Kern über seinen öffentlichen Kommandoweg treiben darf. Nicht gebaut. Die KN_S1-Szene im Testbau bleibt der Chromium-Vorwert.
 
 ## Anleitung für den Lauf am iPhone 18 Pro
 

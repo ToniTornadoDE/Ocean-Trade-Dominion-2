@@ -92,9 +92,10 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
   abgelieferter TEU gehört in die Rückkehr-Ansicht `RueckkehrHalbblatt` (`src/anzeige/zeitraffer/`, Zeitraffer-Session),
   nicht in die Karte und nicht in die Entscheidungs-Oberfläche. Dort fehlt: eine Zeile „abgeliefert {n} TEU“ und deren
   Datenquelle. Die Quelle gibt es: `FrachtLesesicht.abgeliefert_gesamt(besitzer)`; die Summe des Besuchs ist der Wert bei
-  der Rückkehr minus dem Wert bei `gesehen_bis_s` (Besuchsgrenze). An die Zeitraffer-Session gemeldet, nicht selbst gebaut.
+  der Rückkehr minus dem Wert bei `gesehen_bis_s` (Besuchsgrenze). An die Zeitraffer-Session zu melden (über den Koordinator), nicht selbst gebaut.
 - AC-64: **nicht gemessen.** Kein Gerätethema: Ein Spieltag sind 86 400 s Weltzeit, bei 10-facher Geschwindigkeit also
-  2,4 h Wanduhr, mit echtem Kern und Ereignisprotokoll. Eine Web-Route, die Karte, Kern und Ereignisprotokoll gemeinsam
+  2,4 h Wanduhr, mit echtem Kern und Ereignisprotokoll (ungeprüft: dass Weltzeit bei 1× Wanduhrzeit ist und dass es einen
+  10×-Modus gibt). Eine Web-Route, die Karte, Kern und Ereignisprotokoll gemeinsam
   über einen Tag laufen lässt, gibt es nicht (der Produktweg `einstieg_produkt` hat keinen Zeitfaktor). Möglicher Weg:
   Beleg-Szene mit echtem Kern (Fracht, Schiffe) und injizierter Zeit, Bildfolge plus Ereigniszeilen in der Konsole, als
   Abweichung von „webm“ vermerkt. Bis dahin belegen nur die Unit-Tests, dass die Karte bei Entstehung, Ablieferung und

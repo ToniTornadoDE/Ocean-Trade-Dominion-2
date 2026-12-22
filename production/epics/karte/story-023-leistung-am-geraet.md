@@ -90,7 +90,9 @@ nichts aus `tests/`. Neu `Karte.platzwahl_eingaben()` (nur Lesen, für OQ-1). Me
 `karte-leistung-messbau-2026-12-22-chromium.json` (nicht vergleichbar mit den Testbau-Vorwerten): Platzwahl Startwelt
 (12 Häfen) Median 11,5 ms; Ruhe 0 FPS und AC-62 ohne Heckwelle, weil die Startwelt keine fahrenden Rümpfe hat; Ziehen
 ungültig (Installations-Blatt über der Karte). AC-62 mit 150 Rümpfen ist im Messbau mit Produktionsdaten nicht
-herstellbar; ein Weg dafür berührt ADR-0003/ADR-0008 und ist nicht gebaut (gemeldet). Testbau-Szene `kl_*` bleibt
+herstellbar. Ein eigener Seam zum Erzeugen von Schiffen schiede nach ADR-0003 §1 aus (der Schalter `messbau` gibt nur die
+Sonden und `zeichnen_erzwingen` frei, „keinen anderen Seam“); offen ist, ob eine Messszene den echten Kern über seinen
+öffentlichen Kommandoweg treiben darf (Schiffe kaufen, Zeit vorlaufen). Nicht gebaut; Frage an den Koordinator. Testbau-Szene `kl_*` bleibt
 Chromium-Vorwert.
 
 **Stand**: 2026-12-22

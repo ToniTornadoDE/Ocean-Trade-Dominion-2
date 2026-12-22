@@ -42,6 +42,7 @@ Rand Knochenweiß), 1 Punkt und die Zahl 720; der Name steht gekürzt („Rot.�
 fall=r19_platzmangel hafen=1 gefuellt=1 umriss=0 zahl=720 farbe=c8c0b0 r=116.0 sektor=5 form=eins name_sektor=6 name_form=gekuerzt marke=1 marke_sektor=0 marke_rueckfall=wenigste
 ```
 
-Befund: Der Punkt steht 116 dp vom Kern (Bogen der Frachtpunkte passt am vollen Knoten bei 30 dp nicht zwischen die
-Routen, die Platzwahl geht nach außen). Er wirkt dadurch eher dem Nachbarhafen links unten zugehörig. Bewertung durch
-`art-director`/Design offen; keine Änderung an der Platzwahl in diesem Auftrag.
+Befund, AC-60 damit **nicht erfüllt**: Punkt und Zahl stehen 116 dp vom Kern, etwa 25 px vom Nachbarhafen links unten, und
+wirken diesem zugehörig. Headless gegengeprüft: ohne Engpass-Liste ebenso `eins`, Sektor 5, 116 dp. Ursache ist die Suche
+nach außen der Platzwahl (Story 026, Frachtbogen; Grenze `MARKE_SCHRITTE · marke_mass`, keine Obergrenze gegen den Abstand
+der Nachbarhäfen), nicht die Marke. Keine Änderung an der Platzwahl in diesem Auftrag.

@@ -40,7 +40,7 @@ Das Schwinden beginnt in der Karte etwa ein Bild vor dem ersten gemeldeten Bild 
 
 - AC-63: Summe abgelieferter TEU in der Rückkehr-Ansicht (Zeitraffer-Epic, System 16). Fehlt in `RueckkehrHalbblatt`:
   Zeile „abgeliefert {n} TEU“; Quelle `FrachtLesesicht.abgeliefert_gesamt(besitzer)` (Rückkehr minus Besuchsgrenze). Stand
-  2026-12-22: an die Zeitraffer-Session gemeldet.
+  2026-12-22: an die Zeitraffer-Session zu melden (über den Koordinator).
 - AC-64: **nicht gemessen** (Stand 2026-12-22). `fn-ruhe.webm` über einen Spieltag bei 10-facher Geschwindigkeit sind
   2,4 h Wanduhr mit echtem Kern und Ereignisprotokoll; dafür gibt es keine Web-Route. Kein Gerät nötig, aber eine
   Beleg-Szene mit echtem Kern und injizierter Zeit (Bildfolge statt webm, als Abweichung). Die Karte hat bei Entstehung, Ablieferung und Wandern keinen Akzent (nur Stufenwechsel und das

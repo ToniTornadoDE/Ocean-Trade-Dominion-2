@@ -35,7 +35,7 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 - [x] **Fracht AC-57** (Visual) **GIVEN** per Fixture gesetzte wartende Mengen ohne Umriss (alle mit Weg), **WHEN** der Screenshot `fn-punkte-stufen.png` entsteht, **THEN** zeigen die Häfen Punkte und Zahl nach der Tabelle. Gefüllte Punkte sind Kreise von 5 dp in Knochen-Zwei mit 2 dp Abstand auf dem Bogen, mindestens 3 dp vom äußersten Ring; die Zahl steht hinter dem fünften Punkt.
 - [x] **Fracht AC-58** (Visual) **GIVEN** per Fixture gesetzte Mengen mit und ohne Weg im eigenen Netz, **WHEN** der Screenshot `fn-umriss.png` entsteht, **THEN** gilt die Tabelle. Umriss-Punkte haben eine Kontur von 1,5 dp in Knochen-Zwei und innen Petrol; gefüllte Punkte stehen zuerst. Im Bild kommen weder Zinnober noch Messing noch Hausfarbe vor, und kein Punkt pulsiert oder glüht.
 - [x] **Fracht AC-59** (Visual) **GIVEN** Welt-Ladung, eigene und fremde Ladung an einem Hafen (je 120 TEU), **WHEN** der Screenshot `fn-besitz-gezaehlt.png` entsteht, **THEN** zeigt der Hafen 3 Punkte; kein Punkt trägt eine Besitzfarbe.
-- [x] **Fracht AC-60** (Visual) **GIVEN** einen Hafen mit 720 TEU, einer Engpass-Marke und Namen bei erzwungenem Platzmangel, **WHEN** der Screenshot `fn-platzmangel.png` entsteht, **THEN** zeigt der Hafen die Engpass-Marke, 1 Punkt und die Zahl 720; der Name weicht zuerst.
+- [ ] **Fracht AC-60** (Visual) **GIVEN** einen Hafen mit 720 TEU, einer Engpass-Marke und Namen bei erzwungenem Platzmangel, **WHEN** der Screenshot `fn-platzmangel.png` entsteht, **THEN** zeigt der Hafen die Engpass-Marke, 1 Punkt und die Zahl 720; der Name weicht zuerst.
 
 ---
 
@@ -74,7 +74,7 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-019-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-019-evidence.md`; alle vier Bilder belegt, Sign-off offen)
+**Status**: [~] Teilweise (`production/qa/evidence/karte-019-evidence.md`; AC-60 Platzierung offen, Sign-off offen)
 
 ---
 
@@ -89,12 +89,13 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 
 **Nachtrag 2026-12-22 (AC-60 mit Marke)**: `fn-platzmangel.png` neu aufgenommen: Rotterdam mit 720 TEU, zwölf fremden
 Linien und Engpass-Marke (Fake-Sicht `engpass`, Hafen auf der Engpassliste des Spielers). Konsole: Marke 1 (Sektor 0,
-Rückfall `wenigste`, 30 dp), Frachtpunkte `eins` mit 1 Punkt und „720“, Name `gekuerzt` („Rot.“): Der Name weicht zuerst.
-AC-60 im Wortlaut erfüllt; ACs 4/4. Befund (nicht behoben, Design-Frage an Story 026/Platzwahl): Weil am vollen Knoten
-jeder Sektor eine Route zählt und der Frachtbogen (Story 026) bei 30 dp zwischen die Routen nicht passt, geht der eine
-Punkt in 2-dp-Schritten nach außen bis 116 dp vom Kern; er steht damit näher an einem Nachbarhafen als an Rotterdam
-(Lupe `karte-019/fn-platzmangel-lupe.png`). Vor dem Frachtbogen stand er bei 30 dp. Sign-off `art-director` offen, er
-sollte diesen Abstand bewerten.
+Rückfall `wenigste`, 30 dp), Frachtpunkte `eins` mit 1 Punkt und „720“, Name `gekuerzt` („Rot.“). AC-60 bleibt offen
+(ACs 3/4): Punkt und Zahl stehen 116 dp vom Kern und etwa 25 px vom linken Nachbarhafen, im Bild gehören sie also eher zu
+diesem; „zeigt der Hafen 1 Punkt und die Zahl 720“ ist damit nicht belegt (Lupe `karte-019/fn-platzmangel-lupe.png`).
+Ursache geprüft (headless, derselbe Fall mit und ohne Engpass-Liste): beide Male `eins`, Sektor 5, `fracht_radius` 116 dp.
+Die Marke ist also nicht die Ursache, sondern die Suche nach außen der Platzwahl (Story 026, Frachtbogen): Sie geht bis
+`MARKE_SCHRITTE · marke_mass` und hat keine Obergrenze im Verhältnis zum Abstand der Nachbarhäfen. Vor dem Frachtbogen
+stand der Punkt bei 30 dp. Folgearbeit an Story 026; Sign-off `art-director` offen.
 
 **Nachtrag 2026-12-22 (Auftrag C, erneut geprüft)**: Die Punkte stehen jetzt auf dem Bogen, den die Platzwahl reserviert
 (`EbeneFracht.bauen(..., bogen_r)` mit `Ergebnis.fracht_radius`); die Frachtpunkte wählen vor dem Namen, der Name weicht
