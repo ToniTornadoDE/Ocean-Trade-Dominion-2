@@ -87,6 +87,11 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Auftrag C, erneut geprüft)**: Die Punkte stehen jetzt auf dem Bogen, den die Platzwahl reserviert
+(`EbeneFracht.bauen(..., bogen_r)` mit `Ergebnis.fracht_radius`); die Frachtpunkte wählen vor dem Namen, der Name weicht
+also zuerst. Die Karte zeichnet die Engpass-Marke seit Story 025/026. `fn-platzmangel.png` mit Marke ist nicht neu
+aufgenommen: AC-60 bleibt teilweise.
+
 **Stand**: 2026-12-22
 **Verdict**: BLOCKED (bleibt In Progress). ACs 3/4: AC-57, AC-58, AC-59 erfüllt; AC-60 teilweise (1 Punkt und Zahl 720 bei
 Platzmangel belegt; Engpass-Marke zeichnet die Karte noch nicht, Stories 025/026; Name weicht nicht sichtbar).

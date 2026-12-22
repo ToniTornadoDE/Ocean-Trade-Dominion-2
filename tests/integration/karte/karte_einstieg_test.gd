@@ -129,10 +129,11 @@ func test_ac40_welt_dann_einstieg_mit_rumpf_frachtpunkten_und_ohne_element() -> 
 	var r_hamburg: Rect2 = _einstieg(karte, Karte.EINSTIEG_FRACHTPUNKTE, HAMBURG)
 	var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[HAMBURG]
 	var w: KarteWerte = KarteFakes.werte()
-	var b: float = w.fracht_b if erg.fracht_form == PlatzwahlHafen.FRACHT_FUENF else w.fracht_klein_b
-	assert_vector(r_hamburg.size).is_equal(Vector2(b, w.zeile_h))
-	assert_vector(r_hamburg.get_center()).is_equal_approx(
-			t.nach_bild(Vector2(190, 100)) + PlatzwahlHafen.mitte(erg.fracht_sektor) * w.platz_abstand, Vector2.ONE * TOL)
+	# Platz der Platzwahl auf dem Bogen (Story 026: Bogen statt Rechteck).
+	var huelle: Rect2 = EbeneFracht.platz_huelle(t.nach_bild(Vector2(190, 100)), erg.fracht_sektor, erg.fracht_form,
+			erg.fracht_radius, w)
+	assert_vector(r_hamburg.size).is_equal_approx(huelle.size, Vector2.ONE * TOL)
+	assert_vector(r_hamburg.get_center()).is_equal_approx(huelle.get_center(), Vector2.ONE * TOL)
 
 	var r_rotterdam: Rect2 = _einstieg(karte, Karte.EINSTIEG_FRACHTPUNKTE, ROTTERDAM)
 	assert_bool(r_rotterdam.has_area()).is_true()

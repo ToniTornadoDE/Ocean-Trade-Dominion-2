@@ -8,7 +8,7 @@ dem Canvas.
 |---|---|---|
 | `eg-zeitraffer-ohne-marke.png` | Engpass AC-36 (1) | Drei Engpässe im Lauf (`lauf(true)`): keine Marke (Ebene 12 aus, `KarteLauf.EBENEN_AUS`). |
 | `eg-rueckkehr-einsetzen.png` | AC-36 (2) | `ende()` ohne reduzierte Bewegung, Bild 112 ms nach Beginn des Einsetzens angehalten (`_halt100`): alle drei Marken bei Anteil 0,56, Deckkraft 0,56, Diagonale 13,9 dp. |
-| `eg-platzwahl-knoten.png`, `karte-026/eg-platzwahl-knoten-lupe.png` | AC-37 (1) | Lissabon mit 12 Linien (jeder Sektor mit Route): Marke auf der Winkelhalbierenden der größten Routenlücke, 5,5 dp von der Route, 10 dp vom Ringstapel. **Name und Frachtpunkte überdecken die Marke** (−1,0 und −3,5 dp), siehe Befunde. |
+| `eg-platzwahl-knoten.png`, `karte-026/eg-platzwahl-knoten-lupe.png` | AC-37 (1) | Lissabon mit 12 Linien (jeder Sektor mit Route): Marke auf der Winkelhalbierenden der größten Routenlücke, 5,5 dp von der Route, 10 dp vom Ringstapel. Nachtrag 2026-12-22: Name umgebrochen („Liss-/abon“) 25,0 dp, Frachtpunkte auf einen Punkt verkleinert und auf 82 dp nach außen gerückt, 43,2 dp von der Marke (vorher −1,0 und −3,5 dp). |
 | `eg-platzwahl-bildrand.png`, `karte-026/eg-platzwahl-bildrand-lupe.png` | AC-37 (2) | Hafen am linken Weltrand: Marke 14,6 dp vom Rand der Kartenfläche, 4 dp vom Ring, 21,5 dp von der Route. |
 | `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png`, Lupen in `karte-026/` | AC-38 | Szene aus AC-35: Rhombus, Knochenweiß-Rand und Einschnitt bleiben in allen drei Filtern erkennbar (Zinnober wird bei Protanopie und Deuteranopie oliv, der helle Rand trennt ihn vom Grund). |
 
@@ -31,10 +31,10 @@ Die Marken setzen nach der Rückfahrt auf volle Breite ein (Phase 1, 150 ms plus
 Abstände (Kante zu Kante, aus der Zeichenliste):
 
 ```text
-fall=r26_knoten kern_rand=171.0
-fall=r26_knoten marke=3 sektor=0 route=5.5 ring=10.0 name=-1.0 punkte=-3.5 bildrand=135.2
-fall=r26_bildrand kern_rand=52.5
-fall=r26_bildrand marke=1 sektor=6 route=21.5 ring=4.0 name=48.9 punkte=- bildrand=14.6
+fall=r26_knoten kern_rand=171.0 kern=191,355 name_form=umbruch fracht_form=eins fracht_r=82.0
+fall=r26_knoten marke=3 sektor=0 route=5.5 ring=10.0 name=25.0 punkte=43.2 bildrand=135.2
+fall=r26_bildrand kern_rand=52.5 kern=72,308 name_form=voll fracht_form=fuenf fracht_r=30.0
+fall=r26_bildrand marke=1 sektor=6 route=21.5 ring=4.0 name=53.5 punkte=- bildrand=14.6
 fall=r25_drei marke=2 route=21.5 ring=4.0 name=37.1 / marke=3 route=14.8 ring=4.0 name=74.3 / marke=4 route=21.5 ring=4.0 name=52.2
 ```
 
@@ -44,9 +44,14 @@ Unit-Tests (`tests/unit/karte/karte_engpass_test.gd`): neuer Engpass im Besuch e
 
 ## Befunde und offen
 
-- **AC-37 am Knoten nicht erfüllt:** Name und Frachtpunkte halten 6 dp zur Marke nur, solange sie einen Sektor ohne
-  Kollision finden. Am 12-Linien-Knoten kollidiert jeder Sektor; ihr Rückfall (wenigste Kollisionen) legt sie über die
-  Marke. Nötig ist ein Ausweichen von Name und Frachtpunkten in ihren Dichte-Stufen (Karte Regel 10, Engpass „Platzwahl“).
+- **AC-37 am Knoten (Nachtrag 2026-12-22, Auftrag C):** erfüllt. `PlatzwahlHafen._platz_suchen` lässt Name
+  (voll, Umbruch, gekürzt) und Frachtpunkte (fünf, eins) Stufe für Stufe über die Sektoren wählen; ohne freien Sektor prüft
+  sie geometrisch (Routen als Strahlen ab dem Hafen) jede Form am Grundradius und rückt dann die kleinste Form in 2-dp-
+  Schritten nach außen. Die Marke mit `marke_luft_platz` ist harte Sperre, nie Rückfall. Der Platz der Frachtpunkte ist der
+  Bogen der gezeichneten Punkte (`EbeneFracht.platz`, 5 Plätze etwa 54° plus Zahl mit `fracht_zahl_stellen` 4); dieselbe
+  Funktion liefert das Element-Rechteck (`EbeneFracht.platz_huelle`, AC-40 unverändert mengenunabhängig). Tests:
+  `tests/unit/karte/karte_platzwahl_ausweichen_test.gd` (4). Befund: Am Knoten steht der einzelne Frachtpunkt 82 dp vom Kern;
+  ob das lesbar zugeordnet ist, entscheidet der Sign-off.
 - **Bildrand-Lage:** In der Übersicht hält die Einpassung der Welt den äußersten Hafen 52,5 dp vom Rand der Kartenfläche;
   20 dp entstehen dort nicht. Die 12-dp-Regel bei 20 dp belegt der Unit-Test.
 - **Eingeblendete Abstände:** Die Bilder zeigen die Abstände nicht im Bild; sie stehen in der Konsole oben.

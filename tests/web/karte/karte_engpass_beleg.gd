@@ -180,7 +180,8 @@ static func _pruefen(karte: Karte) -> Array[String]:
 		var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse.get(m.quelle)
 		var kern_rand: float = minf(minf(kern.x - flaeche.position.x, flaeche.end.x - kern.x),
 				minf(kern.y - flaeche.position.y, flaeche.end.y - kern.y))
-		aus.append("kern_rand=%.1f" % kern_rand)
+		aus.append("kern_rand=%.1f kern=%d,%d name_form=%s fracht_form=%s fracht_r=%.1f" % [kern_rand, kern.x, kern.y,
+				erg.name_form if erg else "", erg.fracht_form if erg else "", erg.fracht_radius if erg else 0.0])
 		aus.append("marke=%d farbe=%s deckkraft=%.2f diagonale=%.1f rand_strich=%.1f sektor=%d rueckfall=%s route=%.1f ring=%.1f name=%s punkte=%s bildrand=%.1f" % [
 				m.quelle, m.farbe.to_html(false), m.farbe.a, poly[1].distance_to(poly[5]), m.strich,
 				erg.marke_sektor if erg else -1, erg.marke_rueckfall if erg else "", route, ring,

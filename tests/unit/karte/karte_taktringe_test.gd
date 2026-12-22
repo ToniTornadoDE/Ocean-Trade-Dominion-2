@@ -89,6 +89,50 @@ func test_kn_m_referenz_volle_stapel_ohne_ziffer() -> void:
 	assert_dict(_ziffern(karte)).is_empty()
 
 
+# KN AC-32 (Logik-Teil): `KN_S1` mit 3 Engpässen auf 390 × 844: jede Marke steht, kein Name überdeckt eine Route, einen
+# Ring oder eine Marke; gekürzte Namen stehen im Protokoll der Platzwahl.
+func test_kn_s1_marken_stehen_und_namen_frei() -> void:
+	var port_sichten: Dictionary = {Karte.SICHT_ENGPASS: KN.engpass()}
+	var karte: Karte = _karte(KN.netz(KN.LINIEN_S1), KN.lagen_s1(), Vector2(390, 844), Callable(), port_sichten)
+	assert_array(Array(karte.marken())).is_equal([2, 9, 15])
+	var marken: Array[Rect2] = []
+	var routen: Array[PackedVector2Array] = []
+	var ringe: Array[Vector3] = []
+	var namen: Array[Zeichenliste.Eintrag] = []
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_ENGPASS:
+			marken.append(karte._eintrag_rechteck(e, karte.get_theme_default_font()))
+		elif e.ebene == Zeichenliste.EBENE_EIGENE_ROUTEN:
+			routen.append(e.punkte)
+		elif e.ebene == Zeichenliste.EBENE_HAFEN and e.form == Zeichenliste.FORM_RING:
+			ringe.append(Vector3(e.punkte[0].x, e.punkte[0].y, e.groesse * 0.5 + e.strich * 0.5))
+		elif e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.text.length() > 1:
+			namen.append(e)
+	assert_int(marken.size()).is_equal(3)
+	var fehler: Array[String] = []
+	for n: Zeichenliste.Eintrag in namen:
+		var r: Rect2 = Rect2(n.punkte[0] - Vector2(0, _w.zeile_h * 0.85), Vector2(_text_breite(karte, n.text), _w.zeile_h))
+		for m: Rect2 in marken:
+			if r.intersects(m):
+				fehler.append("%s über Marke" % n.text)
+		for ring: Vector3 in ringe:
+			if _rect_kreis(r, Vector2(ring.x, ring.y), ring.z):
+				fehler.append("%s über Ring" % n.text)
+		for route: PackedVector2Array in routen:
+			for i: int in range(1, route.size()):
+				if _rect_strecke(r, route[i - 1], route[i], _w.eigene_strich * 0.5):
+					fehler.append("%s über Route" % n.text)
+					break
+		# Namen benachbarter Häfen überdecken einander nicht (Zeilen desselben Namens ausgenommen).
+		for n2: Zeichenliste.Eintrag in namen:
+			if n2.quelle > n.quelle and r.intersects(Rect2(n2.punkte[0] - Vector2(0, _w.zeile_h * 0.85),
+					Vector2(_text_breite(karte, n2.text), _w.zeile_h))):
+				fehler.append("%s über %s" % [n.text, n2.text])
+	assert_array(fehler).is_empty()
+	for h: int in karte.platzwahl().gekuerzt:
+		assert_str(karte.platzwahl().ergebnisse[h].name_form).is_equal(PlatzwahlHafen.NAME_GEKUERZT)
+
+
 func _karte(netz: KarteFakes.FakeLinien, lagen: Dictionary, groesse: Vector2, lage: Callable,
 		dazu: Dictionary = {}) -> Karte:
 	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()

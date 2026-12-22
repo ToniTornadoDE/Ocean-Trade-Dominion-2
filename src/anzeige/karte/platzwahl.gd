@@ -23,8 +23,11 @@ static func reihenfolge(haefen: Array[PlatzwahlHafen.Eingabe]) -> Array[Platzwah
 static func lauf(haefen: Array[PlatzwahlHafen.Eingabe], w: KarteWerte) -> Platzwahl:
 	var p: Platzwahl = Platzwahl.new()
 	var folge: Array[PlatzwahlHafen.Eingabe] = reihenfolge(haefen)
+	var belegt: Array[Rect2] = []
 	for e: PlatzwahlHafen.Eingabe in folge:
+		e.belegt_vorher = belegt.duplicate()
 		var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, w)
+		belegt.append_array(PlatzwahlHafen.belegte_plaetze(erg, e, w))
 		p.ergebnisse[e.kennung] = erg
 		if erg.name_form == PlatzwahlHafen.NAME_GEKUERZT:
 			p.gekuerzt.append(e.kennung)

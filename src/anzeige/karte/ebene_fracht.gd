@@ -47,7 +47,7 @@ static func zahl(wartend: int, teu_je_punkt: int) -> int:
 ## [param sektor] mit der Form [param form] (`PlatzwahlHafen.FRACHT_FUENF` oder `FRACHT_EINS`). [param reihe] 0 ist der
 ## innere Bogen, 1 der nächste (Linienfilter: `rueck`). Unter `teu_je_punkt` keine Elemente.
 static func bauen(hafen: int, kern: Vector2, sektor: int, form: StringName, wartend: int, ohne_weg: int, reihe: int,
-		werte: KarteWerte) -> Array[Zeichenliste.Element]:
+		werte: KarteWerte, bogen_r: float = -1.0) -> Array[Zeichenliste.Element]:
 	var aus: Array[Zeichenliste.Element] = []
 	var teu: int = int(werte.teu_je_punkt)
 	var n: int = punkte(wartend, teu)
@@ -58,7 +58,7 @@ static func bauen(hafen: int, kern: Vector2, sektor: int, form: StringName, wart
 		n = 1
 		z = _rund_div(wartend, TEU_SCHRITT) * TEU_SCHRITT
 	var u: int = umriss(n, wartend, ohne_weg, teu)
-	var r: float = radius(werte) + float(reihe) * (werte.fracht_d + werte.fracht_abstand)
+	var r: float = (bogen_r if bogen_r > 0.0 else radius(werte)) + float(reihe) * (werte.fracht_d + werte.fracht_abstand)
 	var schritt: float = (werte.fracht_d + werte.fracht_abstand) / r
 	var mitte: float = deg_to_rad(30.0 * sektor + 15.0)
 	var plaetze: int = PUNKTE_MAX if form != PlatzwahlHafen.FRACHT_EINS else 1
@@ -93,6 +93,35 @@ static func bauen(hafen: int, kern: Vector2, sektor: int, form: StringName, wart
 		text.punkte = PackedVector2Array([Vector2(m.x - breite * 0.5, m.y + werte.zeile_h * 0.35)])
 		aus.append(text)
 	return aus
+
+
+## Platz der Frachtpunkte, den die Platzwahl reserviert (Story 005/026: Bogen statt Rechteck): je Punktplatz ein Quadrat
+## `fracht_d` auf dem Bogen mit Radius [param bogen_r] um die Winkelhalbierende von [param sektor] (5 Plätze in der Form
+## `fuenf`, 1 in `eins`; bei 5 Plätzen etwa 54° zwischen erstem und letztem Punkt), dazu das Rechteck der Zahl mit
+## `fracht_zahl_stellen` Stellen hinter dem letzten Platz. Dieselbe Lage wie [method bauen]; gilt auch bei 0 Punkten.
+static func platz(kern: Vector2, sektor: int, form: StringName, bogen_r: float, werte: KarteWerte) -> Array[Rect2]:
+	var aus: Array[Rect2] = []
+	var schritt: float = (werte.fracht_d + werte.fracht_abstand) / bogen_r
+	var mitte: float = deg_to_rad(30.0 * sektor + 15.0)
+	var plaetze: int = PUNKTE_MAX if form != PlatzwahlHafen.FRACHT_EINS else 1
+	var start: float = mitte - schritt * float(plaetze - 1) * 0.5
+	var d: Vector2 = Vector2.ONE * werte.fracht_d
+	for i: int in plaetze:
+		aus.append(Rect2(kern + Vector2.from_angle(start + schritt * float(i)) * bogen_r - d * 0.5, d))
+	var winkel: float = start + schritt * float(plaetze)
+	var breite: float = werte.fracht_zahl_stellen * werte.zeile_h * 0.6
+	var m: Vector2 = kern + Vector2.from_angle(winkel) * bogen_r + Vector2.from_angle(winkel + PI * 0.5) * breite * 0.5
+	aus.append(Rect2(m - Vector2(breite, werte.zeile_h) * 0.5, Vector2(breite, werte.zeile_h)))
+	return aus
+
+
+## Hülle von [method platz] (Element-Rechteck der Frachtpunkte für System 19).
+static func platz_huelle(kern: Vector2, sektor: int, form: StringName, bogen_r: float, werte: KarteWerte) -> Rect2:
+	var rs: Array[Rect2] = platz(kern, sektor, form, bogen_r, werte)
+	var h: Rect2 = rs[0]
+	for r: Rect2 in rs:
+		h = h.merge(r)
+	return h
 
 
 ## Radius des inneren Bogens: `max(R_STAPEL + fracht_ring_luft + fracht_d / 2, platz_abstand)`.

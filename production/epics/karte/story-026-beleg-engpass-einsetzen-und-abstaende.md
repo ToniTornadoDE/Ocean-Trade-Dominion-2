@@ -33,7 +33,7 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 *Übertragen aus `design/gdd/engpass-und-grundsaetze.md`, Wortlaut unverändert:*
 
 - [ ] **Engpass AC-36** **GIVEN** drei Engpässe, **WHEN** `eg-zeitraffer-ohne-marke.png` im Nachholen und `eg-rueckkehr-einsetzen.png` 100 ms nach dem Einsetzen entstehen, **THEN** zeigt das erste keine Marke; laut Playwright-Zeitstempeln setzen alle Marken mit den Frachtpunkten nach den 150 ms des Logstreifens ein und erreichen nach 200 ms 100 % Deckkraft und Größe ohne Überschwingen. Ein neuer Engpass im Besuch bekommt keine Marke, ein endender blendet in 200 ms aus, bei reduzierter Bewegung nur das Schlussbild, kein Ton.
-- [ ] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
+- [x] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
 - [ ] **Engpass AC-38** **GIVEN** die Szene aus AC-35, **WHEN** `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png` entstehen, **THEN** sind Marke, Rand und Kerbe erkennbar, und die Zinnober-Grenzwerte der Art Bible Abschnitt 4 gelten. Lesbarkeit im Freien beurteilt der Spieltest.
 
 ---
@@ -70,7 +70,7 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-026-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-026-evidence.md`; AC-37 am Knoten offen, Sign-off offen)
+**Status**: [~] Teilweise (`production/qa/evidence/karte-026-evidence.md`; Sign-off und Grenzwert-Messung offen)
 
 ---
 
@@ -83,9 +83,16 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Auftrag C)**: AC-37 am Knoten erfüllt. Name und Frachtpunkte weichen nach ihren Stufen aus
+(`PlatzwahlHafen._platz_suchen`, harte Sperre der Marke, geometrischer Rückfall, Rücken nach außen); Frachtplatz als Bogen
+(`EbeneFracht.platz`, `platz_huelle`; neuer Wert `fracht_zahl_stellen`); `Ergebnis.fracht_radius`, `Eingabe.fremde_marken`,
+`Eingabe.belegt_vorher`, `Eingabe.name_umbruch_breite`, `PlatzwahlHafen.marke_rechteck`, `r_aussen`, `name_zeilen`,
+`belegte_plaetze`. Belege `eg-platzwahl-knoten.png` (Name 25,0 dp, Punkte 43,2 dp zur Marke) und `eg-platzwahl-bildrand.png`
+neu. Tests `karte_platzwahl_ausweichen_test.gd` (4).
+
 **Stand**: 2026-12-22
-**Verdict**: BLOCKED (bleibt In Progress). ACs 2/3: AC-36 und AC-38 im Karten-Anteil erfüllt (AC-38 Sign-off und
-Grenzwert-Messung offen); AC-37 teilweise.
+**Verdict**: BLOCKED (bleibt In Progress). ACs 3/3 im Karten-Anteil: AC-36, AC-37, AC-38 belegt; offen nur Sign-off
+`art-director` und die Zinnober-Grenzwert-Messung (AC-38).
 - AC-36: keine Marke im Lauf; nach `ende()` setzen alle Marken mit den Frachtpunkten nach der Rückfahrt ein, Deckkraft 0 → 1
   und Größe 70 → 100 % (`marke_start`) ohne Überschwingen in `einsetzen_ms`; neuer Engpass im Besuch ohne Marke, endender
   blendet in 200 ms aus, bei reduzierter Bewegung sofort.

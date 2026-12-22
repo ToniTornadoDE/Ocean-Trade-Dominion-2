@@ -32,7 +32,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 
 - [x] **AC-30** `kn-nah.png` **GIVEN** Nahsicht Europa, **WHEN** aufgenommen, **THEN** sind Zeichen und Schrift gleich groß wie in `kn-ruhe.png`.
 - [x] **AC-31** `kn-klein.png` **GIVEN** `KN_M` auf 320 × 568, **WHEN** aufgenommen, **THEN** zeigen Hamburg und Rotterdam je einen Ring und die Ziffer.
-- [ ] **AC-32** `kn-stufe1.png` **GIVEN** `KN_S1` mit 3 Engpässen, **WHEN** aufgenommen, **THEN** steht jede Marke, kein Name überdeckt eine Route, einen Ring oder eine Marke, und gekürzte Namen sind im Protokoll aufgelistet.
+- [x] **AC-32** `kn-stufe1.png` **GIVEN** `KN_S1` mit 3 Engpässen, **WHEN** aufgenommen, **THEN** steht jede Marke, kein Name überdeckt eine Route, einen Ring oder eine Marke, und gekürzte Namen sind im Protokoll aufgelistet.
 - [ ] **KI-Reederei AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
 
 ---
@@ -70,7 +70,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-017-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-017-evidence.md`; AC-32, KI AC-47 offen)
+**Status**: [~] Teilweise (`production/qa/evidence/karte-017-evidence.md`; KI AC-47 und Sign-off offen)
 
 ---
 
@@ -95,7 +95,11 @@ Routenstücke) und Viererstapel benachbarter Wendehäfen als Hindernis. Fixtures
 `tests/unit/karte/karte_taktringe_test.gd` (6). Beleg `kn-klein.png`, `karte-017/kn-ringe.png`. AC-32: Test vorbereitet,
 rot bis zum Ausweichen der Platzwahl (Auftrag C).
 
-**Verdict**: BLOCKED (bleibt In Progress). ACs 2/4: AC-30, AC-31 erfüllt; AC-32 und KI-Reederei AC-47 offen.
+**Nachtrag 2026-12-22 (Auftrag C)**: AC-32 erfüllt. `kn-stufe1.png` mit Protokoll der gekürzten Namen (7 von 25);
+Headless-Test grün (Name gegen Route, Ring, Marke und andere Namen). Platzwahl weicht nach Stufen aus (Story 026), Namen
+werden in ihrer Form gezeichnet, früher gerechnete Häfen belegen ihre Plätze. Belege in `karte-017-evidence.md`.
+
+**Verdict**: BLOCKED (bleibt In Progress). ACs 3/4: AC-30, AC-31, AC-32 erfüllt; KI-Reederei AC-47 offen (EO-Beleg).
 - AC-30: `kn-nah.png` (Route `?szene=karte_zeichenliste&fall=r17_nah`, Fall in `tests/web/karte/karte_ruhebild_beleg.gd`);
   Strich und Größe je Ebene und Form in Übersicht und Nahsicht gleich (Konsolenzeile `KARTE_MASSE`).
 - KI AC-47, Karten-Hälfte: 0 Elemente mit Rolle `button` in der Karte (Playwright); Treffer „fremde Linie“ aus Story 008.

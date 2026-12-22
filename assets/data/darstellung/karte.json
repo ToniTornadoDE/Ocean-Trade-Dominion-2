@@ -92,5 +92,6 @@
  "kern_ring_luft": 2,
  "stundenmarke_l": 6,
  "stundenmarke_strich": 1.5,
- "stundenmarke_min": 8
+ "stundenmarke_min": 8,
+ "fracht_zahl_stellen": 4
 }

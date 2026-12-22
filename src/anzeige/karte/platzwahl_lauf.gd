@@ -12,6 +12,8 @@ var _folge: Array[PlatzwahlHafen.Eingabe] = []
 var _index: int = 0
 var _ergebnis: Platzwahl = Platzwahl.new()
 var _schritte: int = 0
+# Plätze (Name, Frachtpunkte) der schon gerechneten Häfen; jeder folgende Hafen weicht ihnen aus (Story 017 AC-32).
+var _belegt: Array[Rect2] = []
 
 
 ## Beginnt einen Lauf über [param haefen]; gerechnet wird erst mit [method schritt].
@@ -31,7 +33,9 @@ func schritt(w: KarteWerte, budget_us: int, messgeraet: Callable) -> void:
 	while _index < _folge.size():
 		var vorher: int = messgeraet.call() as int
 		var e: PlatzwahlHafen.Eingabe = _folge[_index]
+		e.belegt_vorher = _belegt.duplicate()
 		var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, w)
+		_belegt.append_array(PlatzwahlHafen.belegte_plaetze(erg, e, w))
 		_ergebnis.ergebnisse[e.kennung] = erg
 		if erg.name_form == PlatzwahlHafen.NAME_GEKUERZT:
 			_ergebnis.gekuerzt.append(e.kennung)

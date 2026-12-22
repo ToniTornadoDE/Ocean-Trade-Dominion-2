@@ -19,7 +19,7 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
 		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
 		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
-		"stundenmarke_min"]
+		"stundenmarke_min", "fracht_zahl_stellen"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober"]
@@ -200,6 +200,9 @@ var kern_ring_luft: float = 0.0
 var stundenmarke_l: float = 0.0
 var stundenmarke_strich: float = 0.0
 var stundenmarke_min: float = 0.0
+## Stellen der Zahl hinter den Frachtpunkten, mit denen die Platzwahl den Bogen reserviert (Story 005/026: Bogen statt
+## Rechteck; 4 Stellen reichen bis 9 990 TEU).
+var fracht_zahl_stellen: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

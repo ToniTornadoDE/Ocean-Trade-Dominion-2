@@ -1457,8 +1457,9 @@ func element_rechteck(art: StringName, kennung: int) -> Rect2:
 					continue
 				if e.ebene == Zeichenliste.EBENE_HAFEN and e.form == Zeichenliste.FORM_KREIS:
 					r = Rect2(e.punkte[0] - Vector2.ONE * KarteFormeln.R_STAPEL, Vector2.ONE * 2.0 * KarteFormeln.R_STAPEL)
-				elif e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.form == Zeichenliste.FORM_TEXT and _weltdaten != null \
-						and e.text == _weltdaten.hafen_name(kennung):
+				elif e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.form == Zeichenliste.FORM_TEXT \
+						and not e.text.is_valid_int():
+					# Name in jeder Form (auch umgebrochen über zwei Zeilen); die Stundenziffer ist eine Zahl.
 					r = _eintrag_rechteck(e, schrift)
 			EINSTIEG_LINIE:
 				if e.quelle == kennung and e.form == Zeichenliste.FORM_LINIE and (e.ebene == Zeichenliste.EBENE_EIGENE_ROUTEN
@@ -1481,9 +1482,9 @@ func element_rechteck(art: StringName, kennung: int) -> Rect2:
 			and _platzwahl.ergebnisse.has(kennung):
 		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[kennung]
 		if art == EINSTIEG_FRACHTPUNKTE and erg.fracht_sektor >= 0:
-			var b: float = _werte.fracht_b if erg.fracht_form == PlatzwahlHafen.FRACHT_FUENF else _werte.fracht_klein_b
-			var mass: Vector2 = Vector2(b, _werte.zeile_h)
-			return Rect2(kern as Vector2 + PlatzwahlHafen.mitte(erg.fracht_sektor) * _werte.platz_abstand - mass * 0.5, mass)
+			# Platz der Platzwahl auf dem Bogen (Story 026), unabhängig von der wartenden Menge (AC-40).
+			return EbeneFracht.platz_huelle(kern as Vector2, erg.fracht_sektor, erg.fracht_form,
+					erg.fracht_radius if erg.fracht_radius > 0.0 else EbeneFracht.radius(_werte), _werte)
 		if art == EINSTIEG_MARKE and erg.marke_sektor >= 0:
 			var m: Vector2 = Vector2.ONE * _werte.marke_mass
 			return Rect2(kern as Vector2 + erg.marke_richtung * erg.marke_abstand - m * 0.5, m)
@@ -1813,9 +1814,9 @@ func _frachtpunkte(b: KarteBild) -> Array[Zeichenliste.Element]:
 		var kern: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2)
 		if filter > 0 and _abdeckung.frei_fracht.has(h):
 			aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
-					fracht.linie_wartend(filter, Linie.Richtung.HIN, h), 0, 0, _werte))
+					fracht.linie_wartend(filter, Linie.Richtung.HIN, h), 0, 0, _werte, erg.fracht_radius))
 			aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
-					fracht.linie_wartend(filter, Linie.Richtung.ZURUECK, h), 0, 1, _werte))
+					fracht.linie_wartend(filter, Linie.Richtung.ZURUECK, h), 0, 1, _werte, erg.fracht_radius))
 			continue
 		var ohne_weg: int = 0
 		var je_ziel: Dictionary[int, int] = fracht.wartend_je_ziel(h)
@@ -1824,7 +1825,7 @@ func _frachtpunkte(b: KarteBild) -> Array[Zeichenliste.Element]:
 				ohne_weg += je_ziel[ziel]
 		var wartend: int = fracht.wartend_gesamt(h)
 		var neu: Array[Zeichenliste.Element] = EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form, wartend,
-				ohne_weg, 0, _werte)
+				ohne_weg, 0, _werte, erg.fracht_radius)
 		aus.append_array(neu)
 		aus.append_array(_schwindende(b, h, wartend, kern, erg))
 	return aus
@@ -1852,7 +1853,7 @@ func _schwindende(b: KarteBild, h: int, wartend: int, kern: Vector2, erg: Platzw
 		_schwinden.erase(h)
 		return aus
 	var alt: Array[Zeichenliste.Element] = EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
-			int(_schwinden[h][0]), 0, 0, _werte)
+			int(_schwinden[h][0]), 0, 0, _werte, erg.fracht_radius)
 	var kreise_neu: int = EbeneFracht.punkte(wartend, teu) if erg.fracht_form != PlatzwahlHafen.FRACHT_EINS else 1
 	var i: int = 0
 	for el: Zeichenliste.Element in alt:
@@ -2034,19 +2035,24 @@ func _namen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		var text: String = _weltdaten.hafen_name(h)
 		if versatz == null or text.is_empty():
 			continue
-		var breite: float = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x if schrift != null \
-				else float(text.length() * groesse) * 0.6
+		# Form der Platzwahl (voll, umbruch, gekürzt; Story 026): je Zeile ein Text, zusammen mittig am Platz.
+		var zeilen: PackedStringArray = PlatzwahlHafen.name_zeilen(text, _platzwahl.ergebnisse[h].name_form)
 		var mitte: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2) + (versatz as Vector2)
-		var el: Zeichenliste.Element = Zeichenliste.Element.new()
-		el.ebene = Zeichenliste.EBENE_BESCHRIFTUNG
-		el.quelle = h
-		el.form = Zeichenliste.FORM_TEXT
-		el.bildraum = true
-		el.punkte = PackedVector2Array([mitte + Vector2(-breite * 0.5, _werte.zeile_h * 0.35)])
-		el.groesse = _werte.zeile_h
-		el.farbe = _werte.knochen_2
-		el.text = text
-		aus.append(el)
+		for i: int in zeilen.size():
+			var zeile: String = zeilen[i]
+			var breite: float = schrift.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x if schrift != null \
+					else float(zeile.length() * groesse) * 0.6
+			var dy: float = (float(i) - float(zeilen.size() - 1) * 0.5) * _werte.zeile_h
+			var el: Zeichenliste.Element = Zeichenliste.Element.new()
+			el.ebene = Zeichenliste.EBENE_BESCHRIFTUNG
+			el.quelle = h
+			el.form = Zeichenliste.FORM_TEXT
+			el.bildraum = true
+			el.punkte = PackedVector2Array([mitte + Vector2(-breite * 0.5, dy + _werte.zeile_h * 0.35)])
+			el.groesse = _werte.zeile_h
+			el.farbe = _werte.knochen_2
+			el.text = zeile
+			aus.append(el)
 	return aus
 
 
@@ -2113,7 +2119,11 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		var text: String = w.hafen_name(h)
 		if schrift != null and not text.is_empty():
 			e.name_breite = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
-			e.name_kurz_breite = schrift.get_string_size(text.substr(0, 3) + ".", HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+			e.name_kurz_breite = schrift.get_string_size(PlatzwahlHafen.name_zeilen(text, PlatzwahlHafen.NAME_GEKUERZT)[0],
+					HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+			for zeile: String in PlatzwahlHafen.name_zeilen(text, PlatzwahlHafen.NAME_UMBRUCH):
+				e.name_umbruch_breite = maxf(e.name_umbruch_breite,
+						schrift.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x)
 		for j: int in kerne.size():
 			if j != i:
 				e.hindernisse.append(kerne[j])
@@ -2137,6 +2147,15 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 					else:
 						e.fremde_routen.append(richtung)
 		aus.append(e)
+	# Marken der Engpass-Häfen vorab (hängen nur von der eigenen Eingabe ab): harte Sperre für Namen und Frachtpunkte der
+	# anderen Häfen (Story 017, AC-32).
+	for e: PlatzwahlHafen.Eingabe in aus:
+		if not e.engpass:
+			continue
+		var m: Rect2 = PlatzwahlHafen.marke_rechteck(PlatzwahlHafen.rechnen(e, _werte), e.ort, _werte)
+		for andere: PlatzwahlHafen.Eingabe in aus:
+			if andere != e and m.has_area():
+				andere.fremde_marken.append(m)
 	return aus
 
 

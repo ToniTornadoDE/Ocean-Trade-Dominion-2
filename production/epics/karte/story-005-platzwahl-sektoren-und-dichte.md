@@ -99,6 +99,11 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 - ADVISORY: Noch nicht in die Karte verdrahtet (Auslöser, Schritte und Eingabe aus dem Snapshot: Story 006; Lagen aus Weltdaten fehlen wie in Story 004).
 **Reviewed by**: lean (Gates übersprungen)
 
+**Nachtrag 2026-12-22 (Befund, Auftrag C zu Story 026)**: Der Frachtpunkt-Platz ist kein Rechteck mehr, sondern der Bogen
+der gezeichneten Punkte (`EbeneFracht.platz`, 5 Plätze etwa 54°, dazu die Zahl). Kandidaten stehen außerhalb des
+Viererstapels (`PlatzwahlHafen.r_aussen`). Ohne freien Sektor gilt ein geometrischer Rückfall (Routen als Strahlen) mit
+Rücken nach außen. AC-4, AC-5 und AC-16 bleiben grün (`karte_platzwahl_test.gd`); Status unverändert Done with Notes.
+
 ## Calls beyond the design
 - Name im Sektor der Frachtpunkte steht außen hinter ihnen (Art Bible: Kern, Ringe, Frachtpunkte, dann Name); sonst nähmen die zuerst wählenden Frachtpunkte dem Namen in AC-4 den Sektor 2 · kept 2026-12-22
 - Rückfall der Marke: nach außen in Schritten von `marke_mass`, höchstens 6; „nächstgrößerer Sektor“ = Mitte der nächstgrößeren routenfreien Folge, bei gleicher Länge die mit dem kleineren Anfang · kept 2026-12-22

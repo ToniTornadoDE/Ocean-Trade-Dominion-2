@@ -70,6 +70,14 @@ class Eingabe extends RefCounted:
 	## mit `platz_luft` plus halber Routenstärke berührt, hat je Stück eine Kollision. Die Routen ab dem Hafen zählt das
 	## Sektormodell.
 	var strecken: Array[PackedVector2Array] = []
+	## Engpass-Marken anderer Häfen (Rechtecke in Bild-dp, Story 017 AC-32): harte Sperre für Name und Frachtpunkte mit
+	## `marke_luft_platz`. Die Marke dieses Hafens hängt nicht davon ab (sie wählt zuerst und nur aus der eigenen Lage).
+	var fremde_marken: Array[Rect2] = []
+	## Plätze von Name und Frachtpunkten der Häfen, die der Lauf vorher gerechnet hat (Bild-dp; setzt der Lauf, Story 017
+	## AC-32): weich wie Hindernisse, damit Namen benachbarter Häfen einander nicht überdecken.
+	var belegt_vorher: Array[Rect2] = []
+	## Breite der breiteren Zeile des umgebrochenen Namens ([method name_zeilen]); ≤ 0: halbe `name_breite`.
+	var name_umbruch_breite: float = 0.0
 	## Dichte-Stufe des letzten Laufs; 0 ohne Lauf (Hysterese).
 	var stufe_vorher: int = 0
 	## Mindestens eine eigene Linie wendet hier (Formel `ringe_ueberlappen`).
@@ -88,6 +96,8 @@ class Ergebnis extends RefCounted:
 	## größten Lücke zwischen den Routen (Story 026). `ZERO` ohne Engpass.
 	var marke_richtung: Vector2 = Vector2.ZERO
 	var fracht_sektor: int = -1
+	## Radius des Bogens der Frachtpunkte in dp (`EbeneFracht.radius`, größer nach dem Ausweichen nach außen; Story 026).
+	var fracht_radius: float = 0.0
 	## `fuenf` (5 Punkte plus Zahl) oder `eins` (1 Punkt plus Zahl, Platzmangel).
 	var fracht_form: StringName = FRACHT_FUENF
 	var name_sektor: int = -1
@@ -186,42 +196,66 @@ static func rechnen(e: Eingabe, w: KarteWerte) -> Ergebnis:
 		# Name und Frachtpunkte halten `marke_luft_platz` statt `platz_luft` zur Marke (AC-37).
 		gewaehlt.append(marke_rect.grow(maxf(0.0, w.marke_luft_platz - w.platz_luft)))
 
-	# Frachtpunkte wählen immer, auch bei 0 Punkten, mit der Ausdehnung von 5 Punkten plus Zahl.
-	var fracht_mass: Vector2 = Vector2(w.fracht_b, w.zeile_h)
-	var s_f: int = _beste(_ohne_vorzug(e, w, routen, fest, gewaehlt, fracht_mass))
-	if _ohne_vorzug(e, w, routen, fest, gewaehlt, fracht_mass).call(s_f) >= KOLLISION:
-		fracht_mass = Vector2(w.fracht_klein_b, w.zeile_h)
-		erg.fracht_form = FRACHT_EINS
-		s_f = _beste(_ohne_vorzug(e, w, routen, fest, gewaehlt, fracht_mass))
-	erg.fracht_sektor = s_f
-	var fracht_rect: Rect2 = _rect(e.ort, s_f, w.platz_abstand, fracht_mass)
-	gewaehlt.append(fracht_rect)
+	# Frachtpunkte wählen immer, auch bei 0 Punkten, mit dem Platz von 5 Punkten plus Zahl auf dem Bogen um den Hafen
+	# ([method EbeneFracht.platz], Story 026: Bogen statt Rechteck). Name und Frachtpunkte weichen nach ihren Stufen aus
+	# (Engpass Visual „Platzwahl“): Form für Form über die Sektoren, danach in der kleinsten Form nach außen; die Marke ist
+	# dabei eine harte Sperre, nie ein Rückfallplatz (AC-37).
+	var hart: Array[Rect2] = []
+	if e.engpass:
+		hart.append(marke_rect.grow(w.marke_luft_platz))
+	for m: Rect2 in e.fremde_marken:
+		hart.append(m.grow(w.marke_luft_platz))
+	var r0_f: float = EbeneFracht.radius(w)
+	var wahl_f: Array = _platz_suchen(e, w, routen, fest, gewaehlt, hart, [FRACHT_FUENF, FRACHT_EINS],
+			func(form: StringName, s: int, r: float) -> Array[Rect2]: return EbeneFracht.platz(e.ort, s, form, r, w),
+			func(_form: StringName, _s: int) -> float: return r0_f,
+			func(_s: int) -> int: return 0)
+	erg.fracht_form = wahl_f[0] as StringName
+	erg.fracht_sektor = int(wahl_f[1])
+	erg.fracht_radius = float(wahl_f[2])
+	var fracht_rects: Array[Rect2] = EbeneFracht.platz(e.ort, erg.fracht_sektor, erg.fracht_form, erg.fracht_radius, w)
+	gewaehlt.append_array(fracht_rects)
 
-	# Name: wandern (Sektorwahl), umbrechen, zuletzt kürzen. Im Sektor der Frachtpunkte steht er außen hinter ihnen
-	# (Art Bible: Kern, Ringe, Frachtpunkte, dann der Name mit 4 dp Abstand).
+	# Name: wandern (Sektorwahl), umbrechen, zuletzt kürzen. Er steht außerhalb des Viererstapels und hinter dem Platz der
+	# Frachtpunkte (Art Bible: Kern, Ringe, Frachtpunkte, dann der Name mit 4 dp Abstand).
 	var vorzug_name: Array[int] = _vorzug_name(e, w)
-	var name_r: Callable = func(s: int, mass: Vector2) -> float:
-		if s != s_f:
-			return w.platz_abstand
-		var r: float = w.platz_abstand
-		while _rect(e.ort, s, r, mass).grow(w.platz_luft).intersects(fracht_rect) and r < w.platz_abstand + 200.0:
+	var massen: Dictionary[StringName, Vector2] = {NAME_VOLL: Vector2(e.name_breite, w.zeile_h),
+			NAME_UMBRUCH: Vector2(e.name_umbruch_breite if e.name_umbruch_breite > 0.0 else ceilf(e.name_breite * 0.5),
+					2.0 * w.zeile_h),
+			NAME_GEKUERZT: Vector2(e.name_kurz_breite, w.zeile_h)}
+	var alle_routen: PackedVector2Array = e.eigene_routen.duplicate()
+	alle_routen.append_array(e.fremde_routen)
+	# Abstand im Sektor: außerhalb des Stapels, hinter dem Frachtbogen und so weit außen, dass der Name `platz_luft` zu
+	# den Routen ab dem Hafen hält, wenn das innerhalb von `NAME_RUECKEN_MAX` dp geht (zwei Routen 60° auseinander lassen
+	# erst weiter außen Platz für einen breiten Namen).
+	var name_r: Callable = func(form: StringName, s: int) -> float:
+		var mass: Vector2 = massen[form]
+		var r: float = r_aussen(s, mass, w)
+		var r_start: float = r
+		while r < w.platz_abstand + 200.0:
+			var frei: bool = true
+			for f: Rect2 in fracht_rects:
+				if _rect(e.ort, s, r, mass).grow(w.platz_luft).intersects(f):
+					frei = false
+					break
+			if frei and r < r_start + NAME_RUECKEN_MAX:
+				var g: Rect2 = _rect(e.ort, s, r, mass).grow(w.platz_luft + w.eigene_strich * 0.5)
+				for d: Vector2 in alle_routen:
+					if _strecke_trifft_rect(e.ort, e.ort + d.normalized() * 2000.0, g):
+						frei = false
+						break
+			if frei:
+				break
 			r += 2.0
 		return r
-	var formen: Array[Array] = [[NAME_VOLL, Vector2(e.name_breite, w.zeile_h)],
-			[NAME_UMBRUCH, Vector2(ceilf(e.name_breite * 0.5), 2.0 * w.zeile_h)],
-			[NAME_GEKUERZT, Vector2(e.name_kurz_breite, w.zeile_h)]]
-	var name_mass: Vector2 = Vector2.ZERO
-	for form: Array in formen:
-		name_mass = form[1] as Vector2
-		var k_name: Callable = func(s: int) -> float:
-			return platz_kosten(_kollisionen(e, w, routen, fest, gewaehlt, s, name_r.call(s, name_mass), name_mass), \
-					_schritte_zu(s, vorzug_name), s)
-		erg.name_sektor = _beste(k_name)
-		erg.name_form = form[0] as StringName
-		if k_name.call(erg.name_sektor) < KOLLISION:
-			break
-	erg.name_abstand = name_r.call(erg.name_sektor, name_mass)
-	gewaehlt.append(_rect(e.ort, erg.name_sektor, erg.name_abstand, name_mass))
+	var wahl_n: Array = _platz_suchen(e, w, routen, fest, gewaehlt, hart, [NAME_VOLL, NAME_UMBRUCH, NAME_GEKUERZT],
+			func(form: StringName, s: int, r: float) -> Array[Rect2]: return [_rect(e.ort, s, r, massen[form])],
+			name_r,
+			func(s: int) -> int: return _schritte_zu(s, vorzug_name), true)
+	erg.name_form = wahl_n[0] as StringName
+	erg.name_sektor = int(wahl_n[1])
+	erg.name_abstand = float(wahl_n[2])
+	gewaehlt.append(_rect(e.ort, erg.name_sektor, erg.name_abstand, massen[erg.name_form]))
 
 	# Reede-Feld mit 1 Rumpf plus Ziffer, nie im Sektor der Marke.
 	var reede_mass: Vector2 = Vector2(RUMPF_L_MAX + w.zeile_h, w.zeile_h)
@@ -406,6 +440,196 @@ static func _marke_rueckfall(e: Eingabe, w: KarteWerte, routen: Array[int], fest
 	erg.marke_sektor = beste
 	erg.marke_abstand = w.platz_abstand
 	erg.marke_rueckfall = RUECKFALL_WENIGSTE
+
+
+## Rechteck der Engpass-Marke aus [param erg] am Hafenkern [param ort] in Bild-dp; leer ohne Marke.
+static func marke_rechteck(erg: Ergebnis, ort: Vector2, w: KarteWerte) -> Rect2:
+	if erg.marke_sektor < 0:
+		return Rect2()
+	var m: Vector2 = Vector2(w.marke_mass, w.marke_mass)
+	return Rect2(ort + erg.marke_richtung * erg.marke_abstand - m * 0.5, m)
+
+
+## Größtes Rücken des Namens nach außen in seinem Sektor, um `platz_luft` zu den Routen zu halten (dp, Story 026).
+const NAME_RUECKEN_MAX: float = 24.0
+
+
+## Plätze, die [param erg] am Hafen [param e] belegt (Name in seiner Form und der Bogen der Frachtpunkte), für die
+## folgenden Häfen eines Laufs (`Eingabe.belegt_vorher`).
+static func belegte_plaetze(erg: Ergebnis, e: Eingabe, w: KarteWerte) -> Array[Rect2]:
+	var aus: Array[Rect2] = []
+	if erg.fracht_sektor >= 0:
+		aus.append_array(EbeneFracht.platz(e.ort, erg.fracht_sektor, erg.fracht_form, erg.fracht_radius, w))
+	if erg.name_sektor >= 0:
+		var mass: Vector2 = Vector2(e.name_breite, w.zeile_h)
+		if erg.name_form == NAME_UMBRUCH:
+			mass = Vector2(e.name_umbruch_breite if e.name_umbruch_breite > 0.0 else ceilf(e.name_breite * 0.5),
+					2.0 * w.zeile_h)
+		elif erg.name_form == NAME_GEKUERZT:
+			mass = Vector2(e.name_kurz_breite, w.zeile_h)
+		aus.append(_rect(e.ort, erg.name_sektor, erg.name_abstand, mass))
+	return aus
+
+
+## Zeilen des Namens [param text] in der Form [param form] (Story 026): `voll` eine Zeile; `umbruch` zwei Zeilen, getrennt
+## am Leerzeichen nächst der Mitte, ohne Leerzeichen in der Mitte des Worts mit Trennstrich; `gekuerzt` die ersten 3
+## Zeichen und ein Punkt. Platzwahl (Maß) und Zeichnung der Namen nutzen diese Funktion.
+static func name_zeilen(text: String, form: StringName) -> PackedStringArray:
+	if form == NAME_GEKUERZT:
+		return PackedStringArray([text.substr(0, 3) + "."])
+	if form != NAME_UMBRUCH or text.length() < 4:
+		return PackedStringArray([text])
+	var mitte: int = text.length() / 2
+	var bester: int = -1
+	for i: int in text.length():
+		if text[i] == " " and (bester < 0 or absi(i - mitte) < absi(bester - mitte)):
+			bester = i
+	if bester > 0:
+		return PackedStringArray([text.substr(0, bester), text.substr(bester + 1)])
+	return PackedStringArray([text.substr(0, mitte) + "-", text.substr(mitte)])
+
+
+## Kleinster Abstand der Mitte eines Rechtecks der Größe [param mass] auf der Winkelhalbierenden von Sektor [param s], bei
+## dem es `platz_luft` außerhalb des Viererstapels (`R_STAPEL`) bleibt; mindestens `platz_abstand` (Story 017/026).
+static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
+	var m: Vector2 = mitte(s)
+	return maxf(w.platz_abstand, KarteFormeln.R_STAPEL + w.platz_luft + absf(m.x) * mass.x * 0.5 + absf(m.y) * mass.y * 0.5)
+
+
+# Ausweichen nach Stufen (Story 026, AC-37): [param formen] in ihrer Folge; je Form der beste Sektor nach `platz_kosten`
+# im Abstand `basis_r.call(form, s)` ([param strahlen]: zusätzlich jede Route ab dem Hafen, die der Kandidat mit
+# `platz_luft` berührt; nur der Name). Hat kein Sektor null Kollisionen, gilt die Geometrie (Routen als Strahlen ab dem
+# Hafen, weil die Sektorzählung am vollen Knoten und beim Rücken nie sinkt): jede Form am Grundradius, dann die letzte Form
+# in 2-dp-Schritten nach außen bis `MARKE_SCHRITTE · marke_mass`. Ohne freien Platz gewinnt der Kandidat mit den wenigsten
+# Kollisionen. Ein Kandidat, der [param hart] (Marken mit `marke_luft_platz`) berührt, wird nie gewählt, solange es einen
+# anderen gibt. Liefert `[form, sektor, abstand]`.
+static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
+		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
+		strahlen: bool = false) -> Array:
+	for form: StringName in formen:
+		var wahl: int = -1
+		var wert: float = INF
+		for s: int in SEKTOREN:
+			var r: float = basis_r.call(form, s)
+			var rects: Array[Rect2] = kandidat.call(form, s, r)
+			if _trifft(rects, hart):
+				continue
+			var k: float = platz_kosten(_kollisionen_rects(e, w, routen, fest, gewaehlt, rects, s, strahlen),
+					vorzug.call(s), s)
+			if k < wert:
+				wert = k
+				wahl = s
+		if wahl >= 0 and wert < KOLLISION:
+			return [form, wahl, basis_r.call(form, wahl)]
+	# Kein Sektor frei (am vollen Knoten zählt jeder Sektor eine Route): geometrisch prüfen, zuerst jede Form am Grundradius,
+	# dann die kleinste Form in 2-dp-Schritten nach außen.
+	var folge: Array[int] = []
+	for s: int in SEKTOREN:
+		folge.append(s)
+	folge.sort_custom(func(a: int, b: int) -> bool:
+		var va: int = vorzug.call(a)
+		var vb: int = vorzug.call(b)
+		return va < vb or (va == vb and a < b))
+	var letzte: StringName = formen[formen.size() - 1]
+	var stufen: Array[Array] = []
+	for form: StringName in formen:
+		stufen.append([form, 0])
+	for k: int in range(1, int(MARKE_SCHRITTE * w.marke_mass / 2.0) + 1):
+		stufen.append([letzte, k])
+	var geo_bester: Array = []
+	var geo_wert: float = INF
+	for stufe: Array in stufen:
+		var form: StringName = stufe[0]
+		for s: int in folge:
+			var r: float = basis_r.call(form, s) + 2.0 * float(stufe[1])
+			var rects: Array[Rect2] = kandidat.call(form, s, r)
+			if _trifft(rects, hart):
+				continue
+			var n: int = _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, -1)
+			if n == 0:
+				return [form, s, r]
+			var v: float = KOLLISION * n + 10.0 * vorzug.call(s) + 0.01 * r
+			if v < geo_wert:
+				geo_wert = v
+				geo_bester = [form, s, r]
+	if not geo_bester.is_empty():
+		return geo_bester
+	# Jeder Kandidat berührt die Marke: dann der beste Sektor der letzten Form ohne Sperre (kommt praktisch nicht vor).
+	var s_n: int = _beste(func(s: int) -> float: return platz_kosten(_kollisionen_rects(e, w, routen, fest, gewaehlt,
+			kandidat.call(letzte, s, basis_r.call(letzte, s)), s), vorzug.call(s), s))
+	return [letzte, s_n, basis_r.call(letzte, s_n)]
+
+
+static func _trifft(rects: Array[Rect2], hart: Array[Rect2]) -> bool:
+	for r: Rect2 in rects:
+		for h: Rect2 in hart:
+			if r.intersects(h):
+				return true
+	return false
+
+
+# Kollisionen eines Kandidaten aus mehreren Rechtecken (Frachtbogen, Name). [param s] ≥ 0: Routen, Bahnenband und
+# Korridor zählen wie im Sektormodell des GDD für den Sektor [param s] des Kandidaten; −1: als Strahlen ab dem Hafen (eigene im Bereich des Korridors
+# so breit wie Korridor oder Bahnenband). Rand, Hindernisse, gewählte Elemente und fremde Routenstücke zählen je Element
+# einmal.
+static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
+		rects: Array[Rect2], s: int, strahlen: bool = false) -> int:
+	var geometrisch: bool = s < 0
+	var k: int = 0 if geometrisch else routen[s] + fest[s]
+	var innen: Rect2 = e.rand.grow(-w.platz_rand)
+	var rand: bool = false
+	for r: Rect2 in rects:
+		if not innen.encloses(r):
+			rand = true
+	if rand:
+		k += 1
+	for liste: Array[Rect2] in [e.hindernisse, gewaehlt, e.belegt_vorher]:
+		for h: Rect2 in liste:
+			for r: Rect2 in rects:
+				if r.grow(w.platz_luft).intersects(h):
+					k += 1
+					break
+	for strecke: PackedVector2Array in e.strecken:
+		var hit: bool = false
+		for r: Rect2 in rects:
+			var g: Rect2 = r.grow(w.platz_luft + w.eigene_strich * 0.5)
+			for i: int in range(1, strecke.size()):
+				if _strecke_trifft_rect(strecke[i - 1], strecke[i], g):
+					hit = true
+					break
+			if hit:
+				break
+		if hit:
+			k += 1
+	if not geometrisch and strahlen:
+		# Der Name hält auch im Sektormodell `platz_luft` zu jeder Route ab dem Hafen (Art Bible: Name 4 dp zu jeder Route).
+		# Für den Frachtbogen gilt das nicht: 54° füllen eine Lücke von 60° zwischen zwei Routen fast ganz.
+		var routen_alle: PackedVector2Array = e.eigene_routen.duplicate()
+		routen_alle.append_array(e.fremde_routen)
+		for d: Vector2 in routen_alle:
+			var u: Vector2 = d.normalized()
+			for r: Rect2 in rects:
+				if _strecke_trifft_rect(e.ort, e.ort + u * 2000.0, r.grow(w.platz_luft + w.eigene_strich * 0.5)):
+					k += 1
+					break
+	if geometrisch:
+		var nah: float = w.korridor_start + KORRIDOR_L
+		var breit: float = maxf(w.korridor_achse + w.korridor_b * 0.5, w.bahnenband) + w.eigene_strich * 0.5
+		for d: Vector2 in e.eigene_routen:
+			var u: Vector2 = d.normalized()
+			for r: Rect2 in rects:
+				var g: Rect2 = r.grow(w.platz_luft)
+				if _strecke_trifft_rect(e.ort, e.ort + u * nah, g.grow(breit)) \
+						or _strecke_trifft_rect(e.ort + u * nah, e.ort + u * 2000.0, g.grow(w.eigene_strich * 0.5)):
+					k += 1
+					break
+		for d: Vector2 in e.fremde_routen:
+			var u: Vector2 = d.normalized()
+			for r: Rect2 in rects:
+				if _strecke_trifft_rect(e.ort, e.ort + u * 2000.0, r.grow(w.platz_luft + w.fremd_strich * 0.5)):
+					k += 1
+					break
+	return k
 
 
 static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],

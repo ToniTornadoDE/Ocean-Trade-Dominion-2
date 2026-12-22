@@ -48,11 +48,32 @@ und den überlappenden Nachbarn. Stundenmarken: Strich von der Routenmitte bis 6
 Befund (gehört zu AC-32 und Story 026/005): Der Name Lissabon berührt den eigenen Ringstapel; Kandidaten der Platzwahl stehen
 mit ihrer Mitte `platz_abstand` 30 dp vom Kern, breite Namen reichen dann in den Stapel.
 
+## AC-32 (Nachtrag 2026-12-22, Auftrag C)
+
+`kn-stufe1.png`: `KN_S1` (`tests/fixtures/karte/kn_s1.gd`, 25 Häfen, 12 eigene Linien), Engpässe Rotterdam, Marseille,
+Port Said, Safe Area 47/34, Viewport 390 × 844, Route `?szene=karte_zeichenliste&fall=kn_stufe1`. Alle drei Marken stehen;
+kein Name über Route, Ring, Marke oder einem anderen Namen. Protokoll (Konsole `KARTE_BELEG_KN`):
+
+```text
+marken=[2, 9, 15] massstab=0.79
+gekuerzt=["2 Rotterdam", "3 Antwerpen", "9 Marseille", "13 Istanbul", "19 Colombo", "21 Hongkong", "24 Yokohama"]
+```
+
+Headless: `tests/unit/karte/karte_taktringe_test.gd` `test_kn_s1_marken_stehen_und_namen_frei` (Name gegen Route, Ring,
+Marke und andere Namen; gekürzte Namen im Protokoll `Platzwahl.gekuerzt`). Rot vor Auftrag C (9 Treffer), rot ohne die
+belegten Plätze früherer Häfen (Namen über Namen), grün mit beidem.
+
+Was dafür geändert ist (Platzwahl, siehe `karte-026-evidence.md`): Kandidaten bleiben außerhalb des Viererstapels
+(`PlatzwahlHafen.r_aussen`); der Name hält 4 dp zu jeder Route ab dem Hafen und rückt dafür im Sektor bis 24 dp nach außen;
+die Namen werden in ihrer Form gezeichnet (voll, Umbruch in zwei Zeilen, gekürzt „Hon.“), vorher zeichnete die Karte immer
+den vollen Namen; Marken anderer Häfen sind harte Sperre; Name und Frachtbogen der schon gerechneten Häfen meidet jeder
+folgende Hafen.
+
+Befund für den Sign-off: Bei hoher Dichte stehen manche Namen weit vom Kern (Hamburg, New York); die Zuordnung ist im Bild
+nicht immer eindeutig. Sieben von 25 Namen sind gekürzt.
+
 ## Offen
 
-- **AC-32 (`kn-stufe1.png`):** Fixture `KN_S1` liegt vor (`tests/fixtures/karte/kn_s1.gd`, 25 Häfen, 12 eigene Linien, Engpässe
-  Rotterdam, Marseille, Port Said). Der Headless-Test „kein Name über Route, Ring oder Marke“ ist rot (Namen über fremden
-  Routenstücken und Stapeln, Rückfall ohne freien Sektor); Behebung mit dem Ausweichen der Platzwahl (Story 026 AC-37).
 - **KI-Reederei AC-47:** Die Infokarte der fremden Linie gibt es in der EO (`Oberflaeche.INFOKARTE_FREMDE_LINIE`), aber keine
   Web-Beleg-Route, die Karte, EO und eine KI-Linie zusammen zeigt (Zustand „Südkreuz“, Santos – Dakar). Bild
   `ki-reederei-infokarte-[datum].png` offen; gehört zur EO-Session oder einem Produktweg mit KI-Linie.
