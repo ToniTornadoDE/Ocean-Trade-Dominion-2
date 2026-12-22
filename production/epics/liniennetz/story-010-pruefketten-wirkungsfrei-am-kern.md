@@ -98,7 +98,8 @@ Die Stories 006, 008 und 009 testen die Ketten einzeln. Diese Story prüft sie a
 - AC-1: `test_ac1_kommando_pruefen_aendert_nichts`, `test_ac1_abgelehntes_senden_aendert_nichts`, `test_alle_gruende_der_ketten_haben_einen_fall` (Gründe aus `GRUENDE` der Ketten als Daten). Verglichen werden Prüfsumme über alle Abschnitte samt `kern` (mit E), E, Log-Länge, Eingriffs-Zähler, Journal-Aufrufe.
 - AC-2: `test_ac2_takt_setzen_wirkt_erst_in_phase_255`, `test_ac2_linie_aufloesen_wirkt_in_phase_255`.
 - AC-3: `test_ac3_ki_kommando_gleiche_kette_ohne_journal`.
-- AC-4: `test_ac4_zweites_kommando_des_spielers_zaehlt_e`, `test_ac4_zweites_kommando_der_ki_zaehlt_kein_e`, `test_ac4_zweimal_aufloesen_je_art_belegt`.
+- AC-4: `test_ac4_zweites_kommando_des_spielers_zaehlt_e`, `test_ac4_zweimal_aufloesen_je_art_belegt` (beide in einem Fork), `test_ac4_zweites_kommando_der_ki_zaehlt_kein_e`, `test_ac4_zweites_kommando_des_spielers_wird_live_abgelehnt`, `test_ac4_zweites_aufloesen_wird_live_abgelehnt`.
+  - Hinweis 2026-12-22: Seit Story simulationskern/077 (c841c909) rechnet der Dienst die laufende Sekunde zu Ende, bevor er ein Spielerkommando prüft. Live wirkt das erste Kommando daher schon, und das zweite derselben Sekunde wird beim Senden mit seinem Grund abgelehnt (GDD Simulationskern Regel 13, AC-21). E bleibt dabei gleich. Zwei angenommene Kommandos gegen denselben Zustand gibt es weiter in Forks und bei der KI; dort zählt die wiederholte Prüfung in Phase 255 wie im Kriterium beschrieben.
 - Namen statt Nummern: `test_kommandos_tragen_namen_nicht_nummern`.
 
 **Entscheidungen**:

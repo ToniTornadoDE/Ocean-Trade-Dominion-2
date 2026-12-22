@@ -198,15 +198,40 @@ func test_ac3_ki_kommando_gleiche_kette_ohne_journal() -> void:
 	assert_int(_haus.zustand().linie(L_KI).takt_stufe).is_equal(1)
 
 
-# AC-4: zwei angenommene Kommandos gegen denselben Zustand; die wiederholte Prüfung lehnt das zweite ab.
+func _liniennetz_von(fork: KernFork) -> Liniennetz:
+	for system: Fachsystem in fork.systeme():
+		if system is Liniennetz:
+			return system as Liniennetz
+	return null
+
+
+# GDD Kern Regel 13, AC-21: Live wirkt das erste Kommando, bevor der Dienst das zweite derselben Sekunde prüft
+# (Story simulationskern/077). Das zweite wird deshalb schon beim Senden mit seinem Grund abgelehnt.
+func test_ac4_zweites_kommando_des_spielers_wird_live_abgelehnt() -> void:
+	var s: StringName = Liniennetz.ART_TAKT_SETZEN
+	var sekunde: int = _kern.spielzeit_s()
+	var e: int = _kern.fehler_wert()
+	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1)).angenommen).is_true()
+	var zweites: PruefErgebnis = _kern.kommando_dienst().kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1))
+	assert_bool(zweites.angenommen).is_false()
+	assert_str(String(zweites.grund)).is_equal("takt_unveraendert")
+	_kern._lauf.bis(_kern.spielzeit_s())
+	assert_int(_kern.spielzeit_s()).is_equal(sekunde)
+	assert_int(_haus.zustand().linie(L_SPIELER).takt_stufe).is_equal(1)
+	assert_int(_kern.fehler_wert()).is_equal(e)
+
+
+# AC-4: zwei angenommene Kommandos gegen denselben Zustand; die wiederholte Prüfung in Phase 255 lehnt das zweite ab.
+# Ein Fork rechnet beim Senden nichts voraus, dort sind zwei solche Annahmen möglich.
 func test_ac4_zweites_kommando_des_spielers_zaehlt_e() -> void:
 	var s: StringName = Liniennetz.ART_TAKT_SETZEN
-	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1)).angenommen).is_true()
-	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1)).angenommen).is_true()
-	var e: int = _kern.fehler_wert()
-	_kern._lauf.bis(_kern.spielzeit_s())
-	assert_int(_haus.zustand().linie(L_SPIELER).takt_stufe).is_equal(1)
-	assert_int(_kern.fehler_wert()).is_equal(e + 1)
+	var fork: KernFork = _kern.fork(&"probe", KernFork.KEIN_ERSATZ)
+	assert_bool(fork.kommandos.kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1)).angenommen).is_true()
+	assert_bool(fork.kommandos.kommando_senden(_kommando(s, SPIELER, L_SPIELER, 1)).angenommen).is_true()
+	var e: int = fork.fehler_wert()
+	fork.bis(fork.spielzeit_s())
+	assert_int(_liniennetz_von(fork).zustand().linie(L_SPIELER).takt_stufe).is_equal(1)
+	assert_int(fork.fehler_wert()).is_equal(e + 1)
 
 
 func test_ac4_zweites_kommando_der_ki_zaehlt_kein_e() -> void:
@@ -219,14 +244,29 @@ func test_ac4_zweites_kommando_der_ki_zaehlt_kein_e() -> void:
 	assert_int(_kern.fehler_wert()).is_equal(e)
 
 
-func test_ac4_zweimal_aufloesen_je_art_belegt() -> void:
+func test_ac4_zweites_aufloesen_wird_live_abgelehnt() -> void:
 	var a: StringName = Liniennetz.ART_LINIE_AUFLOESEN
-	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(a, SPIELER, L_SPIELER)).angenommen).is_true()
-	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(a, SPIELER, L_SPIELER)).angenommen).is_true()
 	var e: int = _kern.fehler_wert()
+	assert_bool(_kern.kommando_dienst().kommando_senden(_kommando(a, SPIELER, L_SPIELER)).angenommen).is_true()
+	var zweites: PruefErgebnis = _kern.kommando_dienst().kommando_senden(_kommando(a, SPIELER, L_SPIELER))
+	assert_bool(zweites.angenommen).is_false()
+	assert_str(String(zweites.grund)).is_equal("linie_aufgeloest")
 	_kern._lauf.bis(_kern.spielzeit_s())
 	assert_int(_haus.zustand().linie(L_SPIELER).status).is_equal(Linie.Status.AUFGELOEST)
-	assert_int(_kern.fehler_wert()).is_equal(e + 1)
+	assert_int(_kern.fehler_wert()).is_equal(e)
+	assert_array(_schiffe.aufgeloest).is_equal([L_SPIELER])
+	assert_array(_fracht.aufgeloest).is_equal([L_SPIELER])
+
+
+func test_ac4_zweimal_aufloesen_je_art_belegt() -> void:
+	var a: StringName = Liniennetz.ART_LINIE_AUFLOESEN
+	var fork: KernFork = _kern.fork(&"probe", KernFork.KEIN_ERSATZ)
+	assert_bool(fork.kommandos.kommando_senden(_kommando(a, SPIELER, L_SPIELER)).angenommen).is_true()
+	assert_bool(fork.kommandos.kommando_senden(_kommando(a, SPIELER, L_SPIELER)).angenommen).is_true()
+	var e: int = fork.fehler_wert()
+	fork.bis(fork.spielzeit_s())
+	assert_int(_liniennetz_von(fork).zustand().linie(L_SPIELER).status).is_equal(Linie.Status.AUFGELOEST)
+	assert_int(fork.fehler_wert()).is_equal(e + 1)
 	# Die Wirkung meldet je genau einmal, Schiffe zuerst (Story 012, AC-B1); das zweite Kommando
 	# scheitert an der wiederholten Prüfkette und meldet nichts.
 	assert_array(_schiffe.aufgeloest).is_equal([L_SPIELER])
