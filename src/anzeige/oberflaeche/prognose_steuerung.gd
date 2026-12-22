@@ -96,7 +96,8 @@ func snapshot(offene: Array[Kommando]) -> void:
 func bestaetigt(kommando: Kommando) -> void:
 	var rest: Array[Kommando] = []
 	for k: Kommando in _liste:
-		if k != kommando:
+		# Nach Inhalt: Der Sender baut sein Kommando neu, es ist nicht dasselbe Objekt wie der Kandidat.
+		if kommando == null or k.art != kommando.art or k.nutzdaten != kommando.nutzdaten:
 			rest.append(k)
 	_liste = rest
 	_lauf_aktiv = not rest.is_empty()

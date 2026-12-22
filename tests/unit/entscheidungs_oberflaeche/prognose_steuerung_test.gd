@@ -106,6 +106,15 @@ func test_tr005_bestaetigen_ergibt_genau_einen_neuen_lauf() -> void:
 	assert_array(_anlaesse()).is_equal([PrognoseSteuerung.ANLASS_OEFFNEN, &"bestaetigt"])
 
 
+# Das Linien-Panel baut das bestätigte Kommando neu; es ist nie dasselbe Objekt wie der Kandidat (Review 2026-12-22).
+func test_tr005_bestaetigen_mit_gleichem_inhalt_in_neuem_objekt_entfernt_den_kandidaten() -> void:
+	_st.oeffnen(PrognoseSteuerung.QUELLE_BRENNPUNKT, _bm_r())
+	_st.bestaetigt(_bm_r()[0])
+	var laeufe: int = _stufen.anforderungen.size()
+	_st.snapshot(_bm_r().slice(1))
+	assert_int(_stufen.anforderungen.size()).is_equal(laeufe)
+
+
 func test_tr005_wahl_liefert_genau_die_gewaehlte_aenderung() -> void:
 	var takt: Kommando = _bm_r()[0]
 	_st.oeffnen(&"linie", [] as Array[Kommando])
