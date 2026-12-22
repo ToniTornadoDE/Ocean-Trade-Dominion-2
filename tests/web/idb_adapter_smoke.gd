@@ -6,6 +6,8 @@
 ## - `ergebnisse`: woanders_geoeffnet und gescheitert gehen durch, Scheitern ohne Daten.
 ## - `wiederoeffnen`: zweites oeffnen nach LWBruecke.schliessen() (§17) ergibt &"ok", Daten noch da.
 ## - `keine_datenbank`: scheiterndes Öffnen ergibt &"gescheitert", danach scheitert ein Schreiben.
+## - `import_marke`: Die Marke `import_geladen` (Spielstand-Story 050 AC-6, ADR-0002 §19) entsteht mit `journal_ersetzen`,
+##   Beanspruchen liest und löscht sie. Dieselbe Auftragsfolge läuft gegen den [FakeAdapter]; jede Antwort muss gleich sein.
 ## - `antworten`: jeder Auftrag erhält genau eine fertig-Meldung.
 ## Erreichbar im Preset `testbau` über `?szene=idb_adapter`; Konsolenzeilen `IDB_ADAPTER_SMOKE: ...`.
 extends Control
@@ -14,7 +16,7 @@ extends Control
 const ZAHL_2_62_PLUS_1: int = 4611686018427387905
 ## Namen der Prüfungen in Reihenfolge der Konsolenausgabe.
 const PRUEFUNGEN: Array[String] = ["oeffnen", "beanspruchen", "int64", "ergebnisse", "wiederoeffnen",
-		"keine_datenbank", "antworten"]
+		"keine_datenbank", "import_marke", "antworten"]
 ## Wartegrenze je Auftrag in Sekunden.
 const WARTE_SEKUNDEN: float = 15.0
 
@@ -94,12 +96,94 @@ func _lauf() -> void:
 		befund_kd = _befund(k2, "gescheitert", PackedByteArray())
 	_melde("keine_datenbank", befund_kd, "open wirft; danach schreiben")
 
+	await _import_marke_pruefen()
+
 	for i: int in 30:
 		await get_tree().process_frame
 	_melde("antworten", befund_antworten(_anzahl, _auftrag), "%d Aufträge" % _auftrag)
 	if gelesen == null:
 		_zeige("Hinweis: Antwort von lesen_alle nicht lesbar")
 	_ende()
+
+
+# Treibt dieselbe Auftragsfolge gegen eine frische IndexedDB und einen frischen [FakeAdapter] (Story 050 AC-6). Verglichen werden
+# Ergebnis und Antwortbytes jedes Schritts mit dem Sollwert und zwischen beiden Adaptern; nach jedem Schritt auch das Journal.
+func _import_marke_pruefen() -> void:
+	JavaScriptBridge.eval("LWBruecke.schliessen();window.IA={fertig:false};" +
+			"var r=indexedDB.deleteDatabase('otd_spielstand');r.onsuccess=function(){IA.fertig=true;};", true)
+	await _warte_js("IA.fertig")
+	var fake: FakeAdapter = FakeAdapter.new()
+	var fake_antwort: Array = []
+	fake.fertig.connect(func(_id: int, ergebnis: StringName, daten: PackedByteArray) -> void:
+			fake_antwort.assign([String(ergebnis), daten]))
+	var schluessel: Array[PackedByteArray] = [AdapterFormat.journal_schluessel(1, 1)]
+	var werte: Array[PackedByteArray] = [PackedByteArray([1, 2, 3])]
+	# Je Schritt: Name, Aufruf, Ergebnis, Antwort als Zahlen, Marken im Journal danach (import_geladen, ersetzen_offen; -1 fehlt).
+	var schritte: Array[Array] = [
+		["oeffnen", func(a: SpeicherAdapter, id: int) -> void: a.oeffnen(id), "ok", [], [-1, -1]],
+		["beanspruchen ohne Marke", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, false), "ok", [1], [-1, -1]],
+		["ersetzen mit alter Generation 0", func(a: SpeicherAdapter, id: int) -> void:
+				a.journal_ersetzen(id, schluessel, werte, 0), "woanders_geoeffnet", [], [-1, -1]],
+		["ersetzen mit Generation 1", func(a: SpeicherAdapter, id: int) -> void:
+				a.journal_ersetzen(id, schluessel, werte, 1), "ok", [], [1, -1]],
+		["beanspruchen mit import_geladen", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, false), "ok",
+				[2, -1, 1], [-1, -1]],
+		["beanspruchen danach", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, false), "ok", [3], [-1, -1]],
+		["beanspruchen setzt ersetzen_offen", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, true), "ok", [4],
+				[-1, 4]],
+		["ersetzen loescht ersetzen_offen", func(a: SpeicherAdapter, id: int) -> void:
+				a.journal_ersetzen(id, schluessel, werte, 4), "ok", [], [4, -1]],
+		["beanspruchen(true) mit import_geladen", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, true), "ok",
+				[5, -1, 4], [-1, 5]],
+		["beanspruchen mit ersetzen_offen", func(a: SpeicherAdapter, id: int) -> void: a.beanspruchen(id, false), "ok", [6, 5],
+				[-1, -1]],
+	]
+	var befund: String = ""
+	for i: int in schritte.size():
+		var schritt: Array = schritte[i]
+		var aufruf: Callable = schritt[1]
+		var soll: PackedByteArray = PackedByteArray()
+		for zahl: int in schritt[3]:
+			soll.append_array(AdapterFormat.int_zu_bytes(zahl))
+		var echt: Array = await _auftrag_warten(func(id: int) -> void: aufruf.call(_adapter, id))
+		var journal: Array = await _auftrag_warten(func(id: int) -> void: _adapter.lesen_alle(id, AdapterFormat.STORE_JOURNAL))
+		fake_antwort.clear()
+		aufruf.call(fake, 2 * i + 1)
+		fake.vorruecken(1000)
+		var fake_echt: Array = fake_antwort.duplicate()
+		fake_antwort.clear()
+		fake.lesen_alle(2 * i + 2, AdapterFormat.STORE_JOURNAL)
+		fake.vorruecken(1000)
+		var fehler: String = _befund(echt, schritt[2] as String, soll)
+		if fehler == "" and fake_echt != echt:
+			fehler = "Fake antwortet %s statt %s" % [fake_echt, echt]
+		if fehler == "" and _marken(journal[1] as PackedByteArray) != schritt[4]:
+			fehler = "Marken %s statt %s" % [_marken(journal[1] as PackedByteArray), schritt[4]]
+		if fehler == "" and fake_antwort != journal:
+			fehler = "Journal des Fake weicht ab"
+		print("IDB_ADAPTER_SMOKE: SCHRITT %d %s - %s | %s %s, Marken %s" % [i + 1, schritt[0], "ok" if fehler == "" else fehler,
+				echt[0], _zahlen(echt[1] as PackedByteArray), _marken(journal[1] as PackedByteArray)])
+		if befund == "" and fehler != "":
+			befund = "%s: %s" % [schritt[0], fehler]
+	_melde("import_marke", befund, "%d Schritte, IndexedDB und Fake gleich" % schritte.size())
+
+
+# Marken eines Journals als [import_geladen, ersetzen_offen]; -1, wenn eine fehlt.
+func _marken(antwort_bytes: PackedByteArray) -> Array:
+	var antwort: AdapterFormat.LesenAntwort = AdapterFormat.antwort_lesen(antwort_bytes)
+	var aus: Array = []
+	for name_: String in [AdapterFormat.SCHLUESSEL_IMPORT_GELADEN, AdapterFormat.SCHLUESSEL_ERSETZEN_OFFEN]:
+		var wert: PackedByteArray = antwort.texte.get(name_, PackedByteArray()) if antwort != null else PackedByteArray()
+		aus.append(AdapterFormat.bytes_zu_int(wert) if wert.size() == 8 else -1)
+	return aus
+
+
+# Antwortbytes als Liste der int64-Werte.
+func _zahlen(bytes: PackedByteArray) -> Array:
+	var aus: Array = []
+	for start: int in range(0, bytes.size() - 7, 8):
+		aus.append(AdapterFormat.bytes_zu_int(bytes, start))
+	return aus
 
 
 ## "" wenn jede Auftrags-ID 1..[param auftraege] genau eine Meldung hat, sonst der Befund.
