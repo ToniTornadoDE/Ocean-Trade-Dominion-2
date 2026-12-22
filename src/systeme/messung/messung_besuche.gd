@@ -59,13 +59,32 @@ func besuch_aus_eingaben() -> bool:
 ## Hängt einen Besuchssatz an (Regel 3). Der erste Satz einer Messung setzt `start_utc_s`, `start_offset_min` und
 ## `person` (Regel 4). Build-Liste und Grenzen nach Regeln 9 und 10. Ein Offset `null` gilt als 0 (Edge Case „Host liefert keinen Offset“). Im Zustand Aus false.
 func besuch_beginnen(wand_utc_s: int, offset_min: Variant, build_kennung: String, hub_pm: int, regionen: int) -> bool:
-	var offset: int = offset_min as int if offset_min is int else 0
 	return _quelle.aendern(func(s: MessungStand) -> void:
-		if not s.start_gesetzt():
-			s.start_utc_s = wand_utc_s
-			s.start_offset_min = offset
-			s.person = (_person_quelle.call() as int) & 0xFFFFFFFF
-		var g: MessungGrenzen = _quelle.grenzen()
-		var build: int = s.build_index(build_kennung, g.builds_max)
-		s.besuch_aufnehmen(MessungStand.BesuchsSatz.new(wand_utc_s, offset, build, clampi(hub_pm, 0, _U16_MAX),
-				clampi(regionen, 0, _U8_MAX)), g))
+		_besuch_anhaengen(s, wand_utc_s, offset_min, build_kennung, hub_pm, regionen))
+
+
+## Hängt einen Satz mit den aktuellen Eingaben des Hosts an [param s] an, ohne die Quelle zu ändern: der Besuchssatz der
+## neuen Welt im Wert des Gründungsplatzes (ADR-0002 §15, Nachtrag 2026-12-22).
+func besuch_in_stand(s: MessungStand) -> void:
+	var e: Eingaben = _eingaben.call() as Eingaben
+	_besuch_anhaengen(s, e.wand_utc_s, e.offset_min, e.build_kennung, e.hub_pm, e.regionen)
+
+
+## Merkt ein gemeldetes Öffnen als gesehen, ohne einen Satz zu schreiben (Übergang der neuen Welt nach Live, Regel 3:
+## höchstens ein Satz je Weltstart).
+func oeffnen_merken(status: KernStatus) -> void:
+	if status.oeffnen_seit != KEIN_OEFFNEN:
+		_gesehen = status.oeffnen_seit
+
+
+func _besuch_anhaengen(s: MessungStand, wand_utc_s: int, offset_min: Variant, build_kennung: String, hub_pm: int,
+		regionen: int) -> void:
+	var offset: int = offset_min as int if offset_min is int else 0
+	if not s.start_gesetzt():
+		s.start_utc_s = wand_utc_s
+		s.start_offset_min = offset
+		s.person = (_person_quelle.call() as int) & 0xFFFFFFFF
+	var g: MessungGrenzen = _quelle.grenzen()
+	var build: int = s.build_index(build_kennung, g.builds_max)
+	s.besuch_aufnehmen(MessungStand.BesuchsSatz.new(wand_utc_s, offset, build, clampi(hub_pm, 0, _U16_MAX),
+			clampi(regionen, 0, _U8_MAX)), g)

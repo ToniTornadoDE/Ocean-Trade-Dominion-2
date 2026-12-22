@@ -40,21 +40,64 @@ func _besuche() -> int:
 
 # --- AC-27 -------------------------------------------------------------------------------------------------------
 
-func test_ac27_neue_welt_ergibt_beim_live_genau_einen_satz_mit_start() -> void:
-	# Arrange: leerer Speicher, neue Welt bestätigt (die Gründung lud den Wert schon)
-	_quelle.laden(_quelle.neue_welt_wert())
-	_host.welt_angelegt()
-	_bild(&"nachholen")
-	assert_int(_besuche()).is_equal(0)
+func test_ac27_neue_welt_traegt_den_satz_schon_im_gruendungswert_und_live_fuegt_keinen_an() -> void:
+	# Arrange: leerer Speicher; die Gründung zieht den Wert und lädt ihn (ADR-0002 §15, Nachtrag 2026-12-22)
+	var wert: PackedByteArray = _quelle.neue_welt_wert() as PackedByteArray
 
 	# Act
+	_quelle.laden(wert)
+	_host.welt_angelegt()
+
+	# Assert: der Satz steht schon im Wert des Gründungsplatzes, mit Start
+	var im_wert: MessungStand = MessungStand.dekodieren(wert)
+	assert_int(im_wert.besuche_anzahl()).is_equal(1)
+	assert_int(im_wert.besuch(0).wand_utc_s).is_equal(T)
+	assert_int(im_wert.start_utc_s).is_equal(T)
+	_bild(&"nachholen")
 	_bild(&"live")
 	_bild(&"live")
+	assert_int(_besuche()).is_equal(1)
+
+
+func test_ac27_neue_welt_mit_oeffnen_beim_uebergang_nach_live_bleibt_bei_einem_satz() -> void:
+	# Arrange
+	_quelle.laden(_quelle.neue_welt_wert())
+	_host.welt_angelegt()
+
+	# Act: der Kern meldet beim Übergang der neuen Welt ein Öffnen
+	_bild(&"nachholen", T)
+	_bild(&"live", T)
+	_bild(&"live", T)
 
 	# Assert
 	assert_int(_besuche()).is_equal(1)
-	assert_bool(_quelle.stand().start_gesetzt()).is_true()
-	assert_int(_quelle.stand().start_utc_s).is_equal(T)
+
+
+func test_nach_der_gruendung_zaehlt_ein_spaeteres_oeffnen_wieder() -> void:
+	# Arrange
+	_quelle.laden(_quelle.neue_welt_wert())
+	_host.welt_angelegt()
+	_bild(&"live")
+
+	# Act: ein neues Öffnen später in derselben Sitzung
+	_bild(&"live", T + 7_200)
+
+	# Assert
+	assert_int(_besuche()).is_equal(2)
+
+
+func test_weltwechsel_position_zaehlt_die_besuche_vor_dem_satz_der_neuen_welt() -> void:
+	# Arrange: ein Besuch der alten Welt
+	_bild(&"live", T - 86_400)
+	assert_int(_besuche()).is_equal(1)
+
+	# Act
+	var s: MessungStand = MessungStand.dekodieren(_quelle.neue_welt_wert() as PackedByteArray)
+
+	# Assert
+	assert_int(s.besuche_anzahl()).is_equal(2)
+	assert_int(s.weltwechsel[0].position_besuche).is_equal(1)
+	assert_int(_besuche()).is_equal(1)
 
 
 func test_ac27_import_ohne_oeffnen_ergibt_genau_einen_satz() -> void:

@@ -89,9 +89,9 @@ func test_ac26_besuchssatz_steht_nach_dem_neuladen_ohne_sichern_beim_verstecken_
 	assert_str(String(e2.kern.zustand())).is_equal("live")
 	await _bilder(SICHTBAR_S)
 	var n: int = e2.messung.quelle().stand().besuche_anzahl()
-	# Der Gründungsbesuch steht nur dann im Platz, wenn Sitzung 1 nach der Gründung noch sichert; hier schließt sie ohne
-	# Verstecken, der Gründungsplatz B entsteht vor `welt_angelegt` (ADR-0002 §15). Geprüft wird der Satz von Sitzung 2.
-	assert_int(n).is_greater_equal(1)
+	# Der Gründungsbesuch steht schon im Gründungsplatz (ADR-0002 §15, Nachtrag 2026-12-22), auch ohne weiteres Sichern.
+	assert_int(n).is_equal(2)
+	assert_int(e2.messung.quelle().stand().besuch(0).wand_utc_s).is_equal(UHR_START_S)
 	assert_int(e2.messung.quelle().stand().besuch(n - 1).wand_utc_s).is_equal(UHR_START_S + EIN_TAG_S)
 	await _schliessen(zweiter)
 	_uhr_s += SICHTBAR_S

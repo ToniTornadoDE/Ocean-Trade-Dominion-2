@@ -18,6 +18,7 @@ var _quelle: MessungQuelle = null
 var _besuche: MessungBesuche = null
 var _eingriffe: MessungEingriffe = null
 var _ausstehend: bool = false
+var _gruendung: bool = false
 ## Kern und Nachweis für [method host_bild]; `null` im Baustein-Test.
 var _kern: Kern = null
 var _nachweis: Nachweis = null
@@ -91,6 +92,13 @@ func _init(quelle: MessungQuelle, eingaben: Callable, person: Callable, build_ke
 		log_lesen: Callable) -> void:
 	_quelle = quelle
 	_besuche = MessungBesuche.new(quelle, eingaben, person)
+	# Der Besuchssatz der neuen Welt steht schon im Wert des Gründungsplatzes (ADR-0002 §15, Nachtrag 2026-12-22).
+	# Schwache Referenz: Die Quelle hält die Lambda, die Besuche halten die Quelle; ein starker Griff wäre ein Kreis.
+	var besuche: WeakRef = weakref(_besuche)
+	quelle.neue_welt_besuch_setzen(func(s: MessungStand) -> void:
+		var b: MessungBesuche = besuche.get_ref() as MessungBesuche
+		if b != null:
+			b.besuch_in_stand(s))
 	_eingriffe = MessungEingriffe.new(quelle, build_kennung, vollstaendig, log_lesen)
 
 
@@ -99,9 +107,11 @@ func quelle() -> MessungQuelle:
 	return _quelle
 
 
-## Eine neue Welt ist bestätigt; der Satz folgt beim nächsten Bild im Zustand Live.
+## Eine neue Welt ist bestätigt. Ihr Besuchssatz steht schon im Wert des Gründungsplatzes ([method MessungQuelle.neue_welt_wert],
+## ADR-0002 §15, Nachtrag 2026-12-22); ein Öffnen, das der Kern bis zum ersten Bild in Live meldet, zählt nicht (Regel 3).
 func welt_angelegt() -> void:
-	_ausstehend = true
+	_ausstehend = false
+	_gruendung = true
 
 
 ## Ein Import ist geladen; der Satz folgt mit dem Öffnen des Kerns oder beim nächsten Bild im Zustand Live.
@@ -113,7 +123,11 @@ func import_geladen() -> void:
 ## darf `null` sein, wenn kein Nachweis angemeldet ist).
 func bild(status: KernStatus, sicht: NachweisLesesicht) -> void:
 	if status != null:
-		if _besuche.status_pruefen(status):
+		if _gruendung:
+			_besuche.oeffnen_merken(status)
+			if status.zustand == ZUSTAND_LIVE:
+				_gruendung = false
+		elif _besuche.status_pruefen(status):
 			_ausstehend = false
 		elif _ausstehend and status.zustand == ZUSTAND_LIVE:
 			_ausstehend = false

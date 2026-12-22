@@ -17,6 +17,7 @@ var _grenzen: MessungGrenzen = null
 var _aktiv: bool = true
 var _roh: PackedByteArray = PackedByteArray()
 var _wanduhr: Callable = Callable()
+var _neue_welt_besuch: Callable = Callable()
 
 
 ## Neue Quelle mit leerer Messung; [param grenzen] und [param aktiv] (`messung_aktiv`) kommen aus der Klasse B.
@@ -65,7 +66,15 @@ func neue_welt_wert() -> Variant:
 	else:
 		s.weltwechsel_verworfen += 1
 	s.letzte_id = 0
+	if _neue_welt_besuch.is_valid():
+		_neue_welt_besuch.call(s)
 	return s.kodieren()
+
+
+## Setzt den Besuchssatz der neuen Welt (`func(s: MessungStand) -> void`, ADR-0002 §15, Nachtrag 2026-12-22): Er hängt in
+## [method neue_welt_wert] nach dem Weltwechsel einen Satz an die Kopie; die Werte liefert der Host. Ohne Callable kein Satz.
+func neue_welt_besuch_setzen(besuch: Callable) -> void:
+	_neue_welt_besuch = besuch
 
 
 ## Setzt die Wanduhr des Hosts (`func() -> int`, UTC-Sekunden) für den Weltwechsel.
