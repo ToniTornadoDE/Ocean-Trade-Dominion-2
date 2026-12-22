@@ -202,7 +202,8 @@
     // Generation + 1 in klein sowie die Wächterkopien in journal und plaetze, löscht die Marke und
     // schreibt sie bei ersetzenMarke mit der neuen Generation. Lesen und Schreiben stehen im
     // onsuccess der Leseanfragen, ohne Rundweg nach GDScript. Antwort erst bei oncomplete:
-    // Daten = neue Generation (8 Byte BE), danach der Wert der gelesenen Marke (8 Byte) oder nichts.
+    // Daten = neue Generation (8 Byte BE), danach der Wert der gelesenen Marke (8 Byte) oder nichts. Besteht die Marke
+    // import_geladen (§19), liest und löscht der Auftrag sie mit: 24 Byte (Generation, ersetzen_offen oder −1, import_geladen).
     beanspruchen: function (auftragId, ersetzenMarke) {
       let t;
       try { t = tx(STORES, "readwrite"); }
@@ -220,21 +221,30 @@
       g.onsuccess = function () {
         const m = journal.get("ersetzen_offen");
         m.onsuccess = function () {
-          const roh = g.result;
-          if (roh !== undefined && !(roh instanceof ArrayBuffer && roh.byteLength === 8)) { t.abort(); return; }
-          if (m.result !== undefined && !(m.result instanceof ArrayBuffer && m.result.byteLength === 8)) { t.abort(); return; }
-          const alt = roh === undefined ? 0n : new DataView(roh).getBigInt64(0, false);
-          if (alt < 0n || alt >= INT64_MAX) { t.abort(); return; }
-          const neu = alt + 1n;
-          klein.put(int64Puffer(neu), "generation");
-          journal.put(int64Puffer(neu), "waechter");
-          plaetze.put(int64Puffer(neu), "waechter");
-          journal.delete("ersetzen_offen");
-          if (ersetzenMarke) journal.put(int64Puffer(neu), "ersetzen_offen");
-          const bytes = new Uint8Array(m.result === undefined ? 8 : 16);
-          bytes.set(new Uint8Array(int64Puffer(neu)), 0);
-          if (m.result !== undefined) bytes.set(new Uint8Array(m.result), 8);
-          antwort = nachBase64(bytes);
+          const im = journal.get("import_geladen");
+          im.onsuccess = function () {
+            const roh = g.result;
+            if (roh !== undefined && !(roh instanceof ArrayBuffer && roh.byteLength === 8)) { t.abort(); return; }
+            if (m.result !== undefined && !(m.result instanceof ArrayBuffer && m.result.byteLength === 8)) { t.abort(); return; }
+            if (im.result !== undefined && !(im.result instanceof ArrayBuffer && im.result.byteLength === 8)) { t.abort(); return; }
+            const alt = roh === undefined ? 0n : new DataView(roh).getBigInt64(0, false);
+            if (alt < 0n || alt >= INT64_MAX) { t.abort(); return; }
+            const neu = alt + 1n;
+            klein.put(int64Puffer(neu), "generation");
+            journal.put(int64Puffer(neu), "waechter");
+            plaetze.put(int64Puffer(neu), "waechter");
+            journal.delete("ersetzen_offen");
+            if (ersetzenMarke) journal.put(int64Puffer(neu), "ersetzen_offen");
+            journal.delete("import_geladen");
+            // §19: 24 Byte mit import_geladen (ersetzen_offen −1, wenn sie fehlt), sonst 8 oder 16 Byte wie bisher.
+            const laenge = im.result !== undefined ? 24 : (m.result === undefined ? 8 : 16);
+            const bytes = new Uint8Array(laenge);
+            bytes.set(new Uint8Array(int64Puffer(neu)), 0);
+            if (m.result !== undefined) bytes.set(new Uint8Array(m.result), 8);
+            else if (laenge === 24) bytes.set(new Uint8Array(int64Puffer(-1n)), 8);
+            if (im.result !== undefined) bytes.set(new Uint8Array(im.result), 16);
+            antwort = nachBase64(bytes);
+          };
         };
       };
     },
@@ -301,6 +311,8 @@
         os.delete(IDBKeyRange.bound(new ArrayBuffer(0), new Uint8Array(JOURNAL_SCHLUESSEL_LAENGE).fill(255).buffer));
         os.delete("ersetzen_offen");
         for (const p of paare) os.put(alsPuffer(p[1]), alsPuffer(p[0]));
+        // §19: Marke des geladenen Imports mit der Generation des Ersetzens, in derselben Transaktion.
+        os.put(alsPuffer(ausBase64(generationBase64)), "import_geladen");
       });
     },
     // Liest alle Einträge eines Stores in einer Nur-Lese-Transaktion und antwortet bei oncomplete

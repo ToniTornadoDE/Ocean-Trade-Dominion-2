@@ -223,6 +223,7 @@ func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 		LadePipeline.Status.GEWAEHLT:
 			le.code = &"L1"
 			le.eintraege_fehlen = ergebnis.eintraege_fehlen()
+			le.import_geladen = ergebnis.import_geladen()
 			le.zuletzt_aktiv = ergebnis.zuletzt_aktiv
 			le.zielzeit = ergebnis.zielzeit
 		LadePipeline.Status.LEER:

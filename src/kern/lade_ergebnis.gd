@@ -15,6 +15,8 @@ var grund: StringName = &""
 var ursache: StringName = &""
 ## Nur bei L1: Marke ersetzen_offen bestand und der gewählte Platz trägt ihre Generation (§18).
 var eintraege_fehlen: bool = false
+## Nur bei L1: Marke import_geladen bestand und der gewählte Platz trägt ihre Generation (ADR-0002 §19).
+var import_geladen: bool = false
 ## Aus klein; -1, wenn nicht vorhanden (Kern Regel 17; §9 Schritt 3).
 var zuletzt_aktiv: int = -1
 ## Bestätigte Zielzeit eines endenden Fensters aus klein; -1, wenn keine

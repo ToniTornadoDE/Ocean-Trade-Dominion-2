@@ -103,6 +103,8 @@ class Ergebnis:
 	var generation: int = 0
 	## Wert der gelesenen Marke `ersetzen_offen` (Generation); -1, wenn keine da war (§18).
 	var marke_generation: int = -1
+	## Wert der gelesenen Marke `import_geladen` (Generation); -1, wenn keine da war (§19).
+	var import_generation: int = -1
 	## Der gewählte Platz; nur bei GEWAEHLT gesetzt.
 	var platz: LadePipeline.GelesenerPlatz = null
 	## Ergebniswert des Adapters bei Scheitern, sonst &"".
@@ -133,6 +135,14 @@ class Ergebnis:
 	func eintraege_fehlen() -> bool:
 		return status == LadePipeline.Status.GEWAEHLT and platz != null \
 				and marke_generation >= 0 and platz.generation == marke_generation
+
+
+	## Ist ein Import geladen (ADR-0002 §19)? Wahr nur, wenn ein Platz gewählt wurde, die Marke `import_geladen`
+	## bestand und der gewählte Platz ihre Generation trägt. Der Spielstand setzt damit
+	## [member LadeErgebnis.import_geladen] (nur bei L1).
+	func import_geladen() -> bool:
+		return status == LadePipeline.Status.GEWAEHLT and platz != null \
+				and import_generation >= 0 and platz.generation == import_generation
 
 
 var _adapter: SpeicherAdapter
@@ -270,6 +280,8 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 			_ergebnis.generation = AdapterFormat.bytes_zu_int(daten, 0)
 			if daten.size() >= 16:
 				_ergebnis.marke_generation = AdapterFormat.bytes_zu_int(daten, 8)
+			if daten.size() >= 24:
+				_ergebnis.import_generation = AdapterFormat.bytes_zu_int(daten, 16)
 			_schritt = _Schritt.PLAETZE_LESEN
 			_auftrag_vergeben()
 			_adapter.lesen_alle(_offene_id, AdapterFormat.STORE_PLAETZE)

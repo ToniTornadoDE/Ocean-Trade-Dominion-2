@@ -305,7 +305,8 @@ func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByte
 
 
 ## Ersetzt das Journal in einer Transaktion durch die Paare aus [param schluessel] und
-## [param werte] und löscht die Marke ersetzen_offen (Story 019). Wächter wie bei [method schreiben].
+## [param werte], löscht die Marke ersetzen_offen (Story 019) und schreibt die Marke import_geladen mit [param generation]
+## (§19, Story 050). Wächter wie bei [method schreiben].
 func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray],
 		werte: Array[PackedByteArray], generation: int) -> void:
 	var tx: Transaktion = _neue_transaktion(auftrag_id, ART_JOURNAL_ERSETZEN,
@@ -493,6 +494,8 @@ func _anwenden(tx: Transaktion, halb: bool) -> StringName:
 			_entfernen(tx.store, _text(AdapterFormat.SCHLUESSEL_ERSETZEN_OFFEN))
 			for i: int in tx.schluessel_liste.size():
 				_ablegen(tx.store, tx.schluessel_liste[i], tx.werte_liste[i])
+			# §19: die Marke des geladenen Imports in derselben Transaktion, Wert = Generation des Ersetzens.
+			_ablegen(tx.store, _text(AdapterFormat.SCHLUESSEL_IMPORT_GELADEN), AdapterFormat.int_zu_bytes(tx.generation))
 			tx.eintrag.geschrieben = true
 			return OK
 		ART_LESEN_ALLE:
@@ -505,10 +508,18 @@ func _beanspruchen_anwenden(tx: Transaktion) -> void:
 			wert_lesen(AdapterFormat.STORE_KLEIN, _text(AdapterFormat.SCHLUESSEL_GENERATION))) + 1
 	var neu_bytes: PackedByteArray = AdapterFormat.int_zu_bytes(neu)
 	var marke_schluessel: PackedByteArray = _text(AdapterFormat.SCHLUESSEL_ERSETZEN_OFFEN)
+	var import_schluessel: PackedByteArray = _text(AdapterFormat.SCHLUESSEL_IMPORT_GELADEN)
 	var daten: PackedByteArray = neu_bytes.duplicate()
-	if hat_schluessel(AdapterFormat.STORE_JOURNAL, marke_schluessel):
+	var offen_da: bool = hat_schluessel(AdapterFormat.STORE_JOURNAL, marke_schluessel)
+	var import_da: bool = hat_schluessel(AdapterFormat.STORE_JOURNAL, import_schluessel)
+	if offen_da:
 		daten.append_array(wert_lesen(AdapterFormat.STORE_JOURNAL, marke_schluessel))
 		_entfernen(AdapterFormat.STORE_JOURNAL, marke_schluessel)
+	elif import_da:
+		daten.append_array(AdapterFormat.int_zu_bytes(-1))
+	if import_da:
+		daten.append_array(wert_lesen(AdapterFormat.STORE_JOURNAL, import_schluessel))
+		_entfernen(AdapterFormat.STORE_JOURNAL, import_schluessel)
 	_ablegen(AdapterFormat.STORE_KLEIN, _text(AdapterFormat.SCHLUESSEL_GENERATION), neu_bytes)
 	_ablegen(AdapterFormat.STORE_JOURNAL, _text(AdapterFormat.SCHLUESSEL_WAECHTER), neu_bytes)
 	_ablegen(AdapterFormat.STORE_PLAETZE, _text(AdapterFormat.SCHLUESSEL_WAECHTER), neu_bytes)

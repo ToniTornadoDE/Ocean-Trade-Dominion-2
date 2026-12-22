@@ -19,6 +19,10 @@ const STORE_PLAETZE: StringName = &"plaetze"
 const SCHLUESSEL_WAECHTER: String = "waechter"
 ## Text-Schlüssel der Marke eines offenen Ersetzens (§18) in `journal`.
 const SCHLUESSEL_ERSETZEN_OFFEN: String = "ersetzen_offen"
+## Text-Schlüssel der Marke eines geladenen Imports (§19) in `journal`: die Generation des Ersetzens, 8 Byte Big Endian.
+## Antwort von `SpeicherAdapter.beanspruchen`: 8 Byte Generation; 16 Byte mit `ersetzen_offen`; 24 Byte mit
+## `ersetzen_offen` (−1, wenn sie fehlt) und `import_geladen`.
+const SCHLUESSEL_IMPORT_GELADEN: String = "import_geladen"
 ## Text-Schlüssel des Generationseintrags in `klein`.
 const SCHLUESSEL_GENERATION: String = "generation"
 

@@ -35,7 +35,8 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 ## Beansprucht die nächste Generation über alle drei Stores, liest und löscht die Marke
 ## ersetzen_offen. [param ersetzen_marke] true: schreibt die Marke mit der neuen
 ## Generation (§18). [code]daten[/code]: neue Generation (8 Byte BE), danach der Wert der
-## gelesenen Marke (8 Byte BE) oder nichts.
+## gelesenen Marke (8 Byte BE) oder nichts. Besteht die Marke import_geladen (§19), liest und löscht der
+## Auftrag auch sie: dann 24 Byte (Generation, ersetzen_offen oder −1, import_geladen).
 @abstract func beanspruchen(auftrag_id: int, ersetzen_marke: bool) -> void
 
 
@@ -61,7 +62,8 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 ## (Story 019, Spielstand Regel 17) Ersetzt in einer einzigen Transaktion auf dem Store
 ## `journal` alle Einträge durch die Paare aus [param schluessel] und [param werte] (gleiche
 ## Länge, Schlüssel nach [method AdapterFormat.journal_schluessel]) und löscht die Marke
-## ersetzen_offen. Text-Schlüssel außer der Marke bleiben. Scheitert sie, rollt alles zurück
+## ersetzen_offen. Sie schreibt die Marke import_geladen mit [param generation] (§19, Story 050).
+## Andere Text-Schlüssel bleiben. Scheitert sie, rollt alles zurück
 ## (alte Einträge und Marke bleiben). Wächterprüfung wie bei [method schreiben]; Ergebnis nur
 ## über [signal fertig], ohne Daten.
 @abstract func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray],
