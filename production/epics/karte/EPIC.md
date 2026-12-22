@@ -82,7 +82,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | In Progress | ADR-0007 |
 | 018 | [Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle](story-018-beleg-ruempfe-und-heckwelle.md) | Visual/Feel | In Progress | ADR-0007 |
 | 019 | [Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel](story-019-beleg-frachtpunkte-stufen.md) | Visual/Feel | In Progress | ADR-0007, ADR-0005 |
-| 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | Ready | ADR-0007, ADR-0009 |
+| 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
 | 021 | [Beleg Bahnen: Prognose-Strichelung und Nachweislinie](story-021-beleg-bahnen-prognose-und-nachweis.md) | Visual/Feel | Done with Notes | ADR-0007 |
 | 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | In Progress | ADR-0007 |
 | 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008, ADR-0003 |

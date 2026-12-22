@@ -139,6 +139,10 @@ var _kerben_bild: Array[KarteTreffer.Kerbe] = []
 var _marken: Dictionary[int, bool] = {}
 var _marken_neu: bool = true
 var _marken_aus: Dictionary[int, int] = {}
+# Schwinden der Frachtpunkte (Fracht AC-62; Story 020): letzter gezeichneter Stand je Hafen (TEU) und laufendes Schwinden
+# je Hafen als `[TEU vorher, Start in ms]`. Nur, wenn ein eigenes Schiff am Kai lädt; sonst Stufenwechsel ohne Übergang.
+var _fracht_stand: Dictionary[int, int] = {}
+var _schwinden: Dictionary[int, Array] = {}
 var _wechsel_start_ms: int = -1
 # Ausschnitt (Story 010): zuletzt angetippte Referenzlage dieses Besuchs (`null`: keine), Lage zu Beginn eines Wechsels,
 # Grundlage des letzten Bildes ohne Auto-Versatz, Kartenfläche und Maßstab des letzten Bildes (Bildmaß-Änderung), Versatz
@@ -355,7 +359,7 @@ func _bildrate_milli() -> int:
 
 func _uebergang_laeuft() -> bool:
 	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft() \
-			or _lauf_zustand.laeuft() or _folgen.laeuft() or not _marken_aus.is_empty()
+			or _lauf_zustand.laeuft() or _folgen.laeuft() or not _marken_aus.is_empty() or not _schwinden.is_empty()
 
 
 func _uebergaenge_beenden() -> void:
@@ -967,6 +971,9 @@ func ende() -> void:
 	_folgen_lief = false
 	# Rückkehr-Einsetzen: die Engpass-Marken dieses Besuchs stehen ab jetzt fest (Engpass Visual/Audio, Story 026).
 	_marken_neu = true
+	# Frachtpunkte setzen mit dem Endstand ein, ohne Schwinden über den Lauf hinweg (Fracht AC-63).
+	_fracht_stand.clear()
+	_schwinden.clear()
 	queue_redraw()
 
 
@@ -1717,9 +1724,59 @@ func _frachtpunkte(b: KarteBild) -> Array[Zeichenliste.Element]:
 		for ziel: int in je_ziel:
 			if not fracht.weg_besteht(_weltdaten.spieler, h, ziel):
 				ohne_weg += je_ziel[ziel]
-		aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form, fracht.wartend_gesamt(h), ohne_weg,
-				0, _werte))
+		var wartend: int = fracht.wartend_gesamt(h)
+		var neu: Array[Zeichenliste.Element] = EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form, wartend,
+				ohne_weg, 0, _werte)
+		aus.append_array(neu)
+		aus.append_array(_schwindende(b, h, wartend, kern, erg))
 	return aus
+
+
+# Schwinden (Fracht AC-62; Story 020): Sinkt die Punktzahl eines Hafens, während ein eigenes Schiff dort am Kai liegt, blenden
+# die wegfallenden Punkte in `schwinden_ms` aus (Deckkraft 1 → 0, ohne Restbewegung). Ein fremdes Schiff, steigende Ladung
+# und reduzierte Bewegung wechseln die Stufe ohne Übergang.
+func _schwindende(b: KarteBild, h: int, wartend: int, kern: Vector2, erg: PlatzwahlHafen.Ergebnis) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var teu: int = int(_werte.teu_je_punkt)
+	var zeit: int = _jetzt_ms()
+	if _fracht_stand.has(h) and _fracht_stand[h] != wartend:
+		var vorher: int = _fracht_stand[h]
+		if EbeneFracht.punkte(wartend, teu) < EbeneFracht.punkte(vorher, teu) and not b.bewegung_reduziert \
+				and _eigenes_schiff_am_kai(b.snapshot, h):
+			_schwinden[h] = [vorher, zeit]
+		else:
+			_schwinden.erase(h)
+	_fracht_stand[h] = wartend
+	if not _schwinden.has(h):
+		return aus
+	var t: float = float(zeit - int(_schwinden[h][1])) / maxf(1.0, _werte.schwinden_ms)
+	if t >= 1.0 or b.bewegung_reduziert:
+		_schwinden.erase(h)
+		return aus
+	var alt: Array[Zeichenliste.Element] = EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
+			int(_schwinden[h][0]), 0, 0, _werte)
+	var kreise_neu: int = EbeneFracht.punkte(wartend, teu) if erg.fracht_form != PlatzwahlHafen.FRACHT_EINS else 1
+	var i: int = 0
+	for el: Zeichenliste.Element in alt:
+		if el.form != Zeichenliste.FORM_KREIS:
+			continue
+		if i >= kreise_neu:
+			el.umriss = false
+			el.farbe = Color(el.farbe, el.farbe.a * (1.0 - t))
+			aus.append(el)
+		i += 1
+	return aus
+
+
+# Wahr, wenn ein Schiff des Spielers am Hafen [param h] am Kai liegt (lädt; Lesesicht Schiffe).
+func _eigenes_schiff_am_kai(snapshot: Snapshot, h: int) -> bool:
+	var schiffe: SchiffeLesesicht = _sicht(snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
+	if schiffe == null or _weltdaten == null:
+		return false
+	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+		if s.besitzer == _weltdaten.spieler and s.hafen == h and s.zustand == SchiffeLesesicht.ZUSTAND_AM_KAI:
+			return true
+	return false
 
 
 # Kennzeichnung der Hafenwahl in Ebene 11 (Bild-dp, Quelle = Hafen): hohl (Petrol-Füllung mit Ring in Knochen-Zwei), in

@@ -1,12 +1,12 @@
 # Story 020: Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
 
 ## Context
 
@@ -32,8 +32,8 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 
 *Übertragen aus `design/gdd/fracht-und-nachfrage.md`, Wortlaut unverändert:*
 
-- [ ] **Fracht AC-61** (Visual) **GIVEN** Netz `WP` mit wartender Ladung nach AC-41 und Linie L gewählt, **WHEN** der Screenshot `fn-linienfilter.png` entsteht, **THEN** zeigen die Häfen von L nur die Punkte, deren Wegplan L nennt, getrennt nach `hin` und `rueck`; alle übrigen Häfen sind abgedeckt wie beim Brennpunkt. Im Ruhebetrieb (`fn-linienfilter-aus.png`) zeigt die Karte keine Nachfrage je Linie.
-- [ ] **Fracht AC-62** (Visual) **GIVEN** einen Hafen mit 600 TEU, von denen ein eigenes Schiff 240 lädt, **WHEN** die Bildfolge `fn-schwinden-000ms.png`, `fn-schwinden-100ms.png`, `fn-schwinden-200ms.png` (ab Ladebeginn) entsteht, **THEN** zeigt 000 ms 5 Punkte, 100 ms einen Zwischenstand, 200 ms 3 Punkte ohne Restbewegung. Lädt ein fremdes Schiff, wechselt die Stufe ohne Übergang. Eine neue Ladung, die eine Stufe überschreitet, lässt den Punkt ohne Übergang erscheinen.
+- [x] **Fracht AC-61** (Visual) **GIVEN** Netz `WP` mit wartender Ladung nach AC-41 und Linie L gewählt, **WHEN** der Screenshot `fn-linienfilter.png` entsteht, **THEN** zeigen die Häfen von L nur die Punkte, deren Wegplan L nennt, getrennt nach `hin` und `rueck`; alle übrigen Häfen sind abgedeckt wie beim Brennpunkt. Im Ruhebetrieb (`fn-linienfilter-aus.png`) zeigt die Karte keine Nachfrage je Linie.
+- [x] **Fracht AC-62** (Visual) **GIVEN** einen Hafen mit 600 TEU, von denen ein eigenes Schiff 240 lädt, **WHEN** die Bildfolge `fn-schwinden-000ms.png`, `fn-schwinden-100ms.png`, `fn-schwinden-200ms.png` (ab Ladebeginn) entsteht, **THEN** zeigt 000 ms 5 Punkte, 100 ms einen Zwischenstand, 200 ms 3 Punkte ohne Restbewegung. Lädt ein fremdes Schiff, wechselt die Stufe ohne Übergang. Eine neue Ladung, die eine Stufe überschreitet, lässt den Punkt ohne Übergang erscheinen.
 - [ ] **Fracht AC-63** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`fn-reduziert.png`) und im Zeitraffer (`fn-zeitraffer.png`, `fn-zeitraffer-rueckkehr.png`) aufgenommen wird, **THEN** wechselt bei reduzierter Bewegung die Stufe ohne Übergang; im Zeitraffer sind keine Frachtpunkte zu sehen, und in der Rückkehr-Ansicht stehen sie mit dem Endstand und die Summe abgelieferter TEU.
 - [ ] **Fracht AC-64** (Visual) **GIVEN** einen Verlauf von 1 Spieltag bei 10-facher Geschwindigkeit, **WHEN** eine Bildschirmaufnahme `fn-ruhe.webm` mit Ereignisprotokoll entsteht, **THEN** gibt es bei Entstehung, Ablieferung und Wandern keinen Akzent, kein Symbol und keine Bewegung außer Stufenwechseln und dem 200-ms-Schwinden.
 
@@ -73,7 +73,7 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 **Story Type**: Visual/Feel
 **Required evidence**: die Aufnahmen oben + Sign-off in `production/qa/evidence/karte-020-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-020-evidence.md`; AC-63 Summe und AC-64 Aufnahme offen, Sign-off offen)
 
 ---
 
@@ -82,3 +82,17 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 - Depends on: `production/epics/karte/story-019-beleg-frachtpunkte-stufen.md`, `production/epics/karte/story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md`, `production/epics/karte/story-014-lauf-im-zeitraffer.md`
 - Depends on (anderes Epic): Rückkehr-Ansicht im Epic Zeitraffer, Rückkehr, Logbuch (für AC-63, letzter Teil)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 2/4: AC-61 und AC-62 erfüllt; AC-63 im Karten-Anteil (Summe der Rückkehr-Ansicht
+gehört dem Zeitraffer-Epic); AC-64 offen (Aufnahme über einen Spieltag mit echtem Kern).
+- Schwinden in `src/anzeige/karte/karte.gd` (`_schwindende`, `_eigenes_schiff_am_kai`): sinkt die Punktzahl, während ein
+  eigenes Schiff am Kai liegt, blenden die wegfallenden Punkte in `schwinden_ms` (200) aus; fremdes Schiff, steigende Ladung
+  und reduzierte Bewegung ohne Übergang; nach `ende()` der Endstand ohne Schwinden. `ebene_fracht.gd` unverändert.
+- Linienfilter (aus Story 016) nur belegt.
+- Tests: `tests/unit/karte/karte_fracht_schwinden_test.gd` (5). Belege `fn-*.png`, Lupen in `production/qa/evidence/karte-020/`.
+- Abweichung: Ladebeginn = eigenes Schiff `AM_KAI` am Hafen (die Lesesicht Schiffe kennt kein Ladeereignis).

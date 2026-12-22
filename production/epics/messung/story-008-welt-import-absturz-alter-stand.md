@@ -1,12 +1,12 @@
 # Story 008: Neue Welt, Import, Absturz und alter Stand
 
 > **Epic**: Test-Messung
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Teil Quelle, Commit 14a1b237)
+> **Last Updated**: 2026-12-22 (Integrationstest AC-18, AC-19)
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 *From GDD `design/gdd/test-messung.md`, scoped to this story:*
 
-- [ ] **AC-18** (Edge Case neue Welt) GIVEN eine Messung mit 20 Besuchs- und 30 Eingriffssätzen, darunter E5, WHEN der Spieler eine neue Welt bestätigt und dort ein Eingriff mit ID 5 ein Fenster abschließt, THEN sind alle 50 Sätze erhalten, im Kopf steht ein Weltwechsel mit den Positionen 20 und 30, der Start ist unverändert, beim Übergang der neuen Welt nach Live kommt genau ein Besuchssatz dazu (Position 20), und der neue E5 wird übernommen.
-- [ ] **AC-19** (Regel 13, Import) GIVEN Gerät A mit Messung M_A und Gerät B mit Messung M_B, WHEN A exportiert und B den Block importiert und ersetzt, THEN ist `messung` auf B bytegleich M_A.
-- [ ] **AC-20** (Edge Case Absturz) GIVEN ein Fenster wird Bereit und die Messung übernimmt, WHEN der Tab vor dem nächsten bestätigten Platz abstürzt und neu lädt, THEN steht nach dem erneuten Bereit jeder Eingriff dieses Fensters genau einmal in der Liste.
-- [ ] **AC-21** (Edge Case alter Stand) GIVEN ein Platz ohne Abschnitt `messung` mit 3 gehaltenen Fenstern in den Zuständen Bereit, Gesehen und Im Logbuch, und `zuletzt_aktiv` liegt mindestens `besuch_pause_s` zurück, WHEN ein Build mit Test-Messung lädt, THEN enthält die Messung die Eingriffe aller 3 Fenster in Log-Reihenfolge und genau einen Besuchssatz.
+- [x] **AC-18** (Edge Case neue Welt) GIVEN eine Messung mit 20 Besuchs- und 30 Eingriffssätzen, darunter E5, WHEN der Spieler eine neue Welt bestätigt und dort ein Eingriff mit ID 5 ein Fenster abschließt, THEN sind alle 50 Sätze erhalten, im Kopf steht ein Weltwechsel mit den Positionen 20 und 30, der Start ist unverändert, beim Übergang der neuen Welt nach Live kommt genau ein Besuchssatz dazu (Position 20), und der neue E5 wird übernommen.
+- [x] **AC-19** (Regel 13, Import) GIVEN Gerät A mit Messung M_A und Gerät B mit Messung M_B, WHEN A exportiert und B den Block importiert und ersetzt, THEN ist `messung` auf B bytegleich M_A.
+- [x] **AC-20** (Edge Case Absturz) GIVEN ein Fenster wird Bereit und die Messung übernimmt, WHEN der Tab vor dem nächsten bestätigten Platz abstürzt und neu lädt, THEN steht nach dem erneuten Bereit jeder Eingriff dieses Fensters genau einmal in der Liste.
+- [x] **AC-21** (Edge Case alter Stand) GIVEN ein Platz ohne Abschnitt `messung` mit 3 gehaltenen Fenstern in den Zuständen Bereit, Gesehen und Im Logbuch, und `zuletzt_aktiv` liegt mindestens `besuch_pause_s` zurück, WHEN ein Build mit Test-Messung lädt, THEN enthält die Messung die Eingriffe aller 3 Fenster in Log-Reihenfolge und genau einen Besuchssatz.
 
 ---
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Integration: `tests/integration/messung/messung_welt_und_import_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/messung/messung_welt_und_import_test.gd` (2 Fälle, grün); dazu `tests/unit/messung/messung_weltwechsel_test.gd` (6 Fälle)
 
 ---
 
@@ -85,4 +85,8 @@
 ## Completion Notes (2026-12-22)
 
 - Teil Quelle umgesetzt: `neue_welt_wert` hängt einen Weltwechsel an (Wanduhr über `wanduhr_setzen`), setzt `letzte_id` 0, Zustand Aus bytegleich. Tests `tests/unit/messung/messung_weltwechsel_test.gd` 6 Fälle grün (AC-18 Teil Quelle, AC-20, AC-21 über die Lesesicht).
-- Offen: AC-19 als Rundlauf Export, Import, Ersetzen; AC-18 Live-Satz an Position 20 mit der Host-Verdrahtung; Integrationsdatei `tests/integration/messung/messung_welt_und_import_test.gd`.
+- Integrationstest `tests/integration/messung/messung_welt_und_import_test.gd` (2 Fälle, grün):
+  - AC-18: `HostMessung.fuer_host` am echten Kern, Quelle mit 20 Besuchen und 30 Eingriffen; nach `laden(neue_welt_wert())` und `welt_angelegt` steht beim Live genau ein Satz an Position 20, Weltwechsel (Wanduhr, 20, 30), Start unverändert, `letzte_id` 0. Die Übernahme des neuen E5 belegt der Unit-Test.
+  - AC-19: Platz A mit M_A über `SpielstandExport` exportiert; Host-Szene auf Gerät B lädt M_B, Import geprüft mit Modulen und Messungsquelle, `SpielstandErsetzen`, zweiter Start über demselben `FakeAdapter`: `messung` bytegleich M_A (gelesen vor dem ersten Bild).
+- Gegenproben rot: `MessungQuelle.laden` verwirft den Wert (AC-18 rot); Host meldet die Messungsquelle nicht beim Lader an (AC-19 rot). Beide Mutationen zurückgenommen.
+- Kein Produktionscode geändert; die Tests belegen 14a1b237 und dfae7100. Das Neuladen nach dem Import verdrahtet der Host weiter nicht (`neu_laden_angefordert`); der Test startet die Szene selbst neu.
