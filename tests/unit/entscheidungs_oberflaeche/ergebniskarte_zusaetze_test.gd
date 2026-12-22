@@ -148,3 +148,22 @@ func test_spion_zaehlt_einen_audio_knoten_mit_autoplay() -> void:
 	# Assert
 	assert_int(spion.wiedergaben).is_equal(1)
 	assert_int(spion.spieler).is_equal(1)
+
+
+# Nachweis Regel 14 und Visual (nachweis.md:402): „Einmalig gezahlt: {Geld}“ steht direkt unter dem Betrag im Stil der
+# Betrag-Zeile; die Karte wird um diese Zeile höher (Höhenrechnung des Sheets). Leer: keine Zeile, keine Lücke.
+func test_einmalig_gezahlt_steht_unter_dem_betrag_und_zaehlt_in_der_hoehe() -> void:
+	var ohne: Ergebniskarte = _karte(Eintraege.e1_ac6())
+	var mit_daten: Ergebniskarte.Daten = Eintraege.e1_ac6()
+	mit_daten.einmalig_text = "Einmalig gezahlt: 1 200 000,00 Geld"
+	var mit: Ergebniskarte = _karte(mit_daten)
+	await get_tree().process_frame
+	assert_object(ohne.find_child("Einmalig", true, false)).is_null()
+	var zeile: Label = mit.find_child("Einmalig", true, false) as Label
+	assert_object(zeile).is_not_null()
+	assert_str(zeile.text).is_equal("Einmalig gezahlt: 1 200 000,00 Geld")
+	var betrag: Label = mit.find_child("Betrag", true, false) as Label
+	assert_int(zeile.get_index()).is_equal(betrag.get_index() + 1)
+	assert_object(zeile.get_theme_color(&"font_color")).is_equal(betrag.get_theme_color(&"font_color"))
+	assert_int(zeile.get_theme_font_size(&"font_size")).is_equal(betrag.get_theme_font_size(&"font_size"))
+	assert_float(mit.get_combined_minimum_size().y).is_greater(ohne.get_combined_minimum_size().y)

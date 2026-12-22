@@ -53,6 +53,8 @@ class Daten extends RefCounted:
 	var zusaetze: Array[String] = []
 	## Betragszeile, etwa „+6 300,00 Geld in 8 h“.
 	var betrag_text: String = ""
+	## Zeile „Einmalig gezahlt: {Geld}“ direkt unter dem Betrag bei Linien- und Kaikauf (Nachweis Regel 14); leer: keine Zeile.
+	var einmalig_text: String = ""
 	## Wort der Zeile „zusammen“ (nur Rest).
 	var zusammen_text: String = ""
 	## Stufen-Index der Gesamtwirkung (nur Rest).
@@ -99,6 +101,8 @@ func _init(werte: ErgebniskarteWerte, daten: Daten) -> void:
 	if daten.art == Art.NICHT_ERMITTELT:
 		return
 	spalte.add_child(_text(&"Betrag", daten.betrag_text, werte.schrift_leise, werte.groesse_klein))
+	if not daten.einmalig_text.is_empty():
+		spalte.add_child(_text(&"Einmalig", daten.einmalig_text, werte.schrift_leise, werte.groesse_klein))
 	if daten.art == Art.REST:
 		var zusammen: HBoxContainer = _zeile(&"Zusammen")
 		var wort: Label = _text(&"ZusammenWort", daten.zusammen_text, werte.schrift_leise, werte.groesse_klein)

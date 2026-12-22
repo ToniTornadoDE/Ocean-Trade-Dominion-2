@@ -98,6 +98,7 @@ static func zeile_daten(zeile: NachweisLesesicht.Zeile, fenster: NachweisLesesic
 	d.stufe = zeile.se
 	d.stufe_text = satz.stufe_wort(zeile.se)
 	d.betrag_text = satz.betrag_zeile(zeile.betrag, skala_geld, fenster.laenge_s) if skala_geld > 0 else ""
+	d.einmalig_text = _einmalig(zeile, satz, skala_geld)
 	if zeile.art == NachweisLesesicht.ART_REST:
 		d.art = Ergebniskarte.Art.REST
 		d.satz = _rest_satz(zeile, satz, ruecknahme_im_fenster)
@@ -127,6 +128,17 @@ static func _rest_satz(zeile: NachweisLesesicht.Zeile, satz: NachweisSatz, rueck
 	if not zeile.satz.is_empty():
 		return zeile.satz
 	return satz.rest_satz(NachweisErklaerwert.URSACHE_KEINE, 0)
+
+
+## „Einmalig gezahlt: {Geld}“ bei Linien- und Kaikauf (Nachweis Regel 14): Vorlage und Format aus
+## [method NachweisSatz.einmalig_gezahlt], Preis aus [member NachweisLesesicht.Zeile.gezahlt]. Leer ohne Kauf oder Skala.
+static func _einmalig(zeile: NachweisLesesicht.Zeile, satz: NachweisSatz, skala_geld: int) -> String:
+	if not zeile.einmalig_gezahlt or skala_geld <= 0:
+		return ""
+	var kauf: NachweisEintrag = NachweisEintrag.new()
+	kauf.kommando_art = zeile.art
+	kauf.betrag = zeile.gezahlt
+	return satz.einmalig_gezahlt(kauf, skala_geld)
 
 
 static func _text(texte: Callable, schluessel: StringName) -> String:

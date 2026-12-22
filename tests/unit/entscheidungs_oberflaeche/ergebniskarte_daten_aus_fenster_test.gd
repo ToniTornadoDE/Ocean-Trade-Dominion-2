@@ -310,3 +310,30 @@ func test_kopf_ohne_zeitquelle_oder_fenster_leer() -> void:
 	var zeilen: Array[NachweisLesesicht.Zeile] = [_zeile_e1()]
 	assert_str(ErgebniskarteDatenAusFenster.kopf(_fenster(zeilen), _satz, Callable(), _texte)).is_empty()
 	assert_str(ErgebniskarteDatenAusFenster.kopf(null, _satz, _zeit, _texte)).is_empty()
+
+
+# --- Einmalig gezahlt (Nachweis Regel 14) -----------------------------------------------------------------------------
+
+func test_linienkauf_traegt_einmalig_gezahlt_ohne_vorzeichen() -> void:
+	var z: NachweisLesesicht.Zeile = _zeile_eingriff(7, 1, 250_000, 9, "Linie Süd gekauft.")
+	z.art = NachweisSatz.ART_LINIE_KAUFEN
+	z.einmalig_gezahlt = true
+	z.gezahlt = 120_000_000
+	var zeilen: Array[NachweisLesesicht.Zeile] = [z]
+	var d: Ergebniskarte.Daten = ErgebniskarteDatenAusFenster.daten(_fenster(zeilen), _satz, SKALA, MAX_S, _texte)[0]
+	var erwartet: String = _satz.einmalig_gezahlt(_eintrag_kauf(NachweisSatz.ART_LINIE_KAUFEN, 120_000_000), SKALA)
+	assert_str(erwartet).is_not_empty()
+	assert_str(d.einmalig_text).is_equal(erwartet)
+
+
+func test_ohne_kauf_kein_einmalig_gezahlt() -> void:
+	var zeilen: Array[NachweisLesesicht.Zeile] = [_zeile_e1()]
+	var d: Ergebniskarte.Daten = ErgebniskarteDatenAusFenster.daten(_fenster(zeilen), _satz, SKALA, MAX_S, _texte)[0]
+	assert_str(d.einmalig_text).is_empty()
+
+
+static func _eintrag_kauf(art: StringName, betrag: int) -> NachweisEintrag:
+	var e: NachweisEintrag = NachweisEintrag.new()
+	e.kommando_art = art
+	e.betrag = betrag
+	return e
