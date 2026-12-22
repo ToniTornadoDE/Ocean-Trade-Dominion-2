@@ -38,6 +38,15 @@ var _datensatz_schreiber: Callable = Callable()
 var _eingriffe: Dictionary = {}
 # Aufträge des Verlaufs ohne alle Eingriffe (ID 0), die auf den zweiten Platz des Fensters warten.
 var _ohne_alle: Dictionary = {}
+# Gesendetes Kommando, dessen Journal-Antwort noch aussteht; null sonst.
+var _wartend: Wartend = null
+
+
+# Was [method senden] bis zur späten Antwort des Journals merkt.
+class Wartend extends RefCounted:
+	var spieler: bool = false
+	var eingriff: bool = false
+	var uhr_s: int = 0
 
 
 ## [param verlauf] und [param dienst] gehören dem Hauptverlauf (oder dem geladenen Platz bei der
@@ -56,6 +65,8 @@ func _init(verlauf: KernFork.Verlauf, dienst: KommandoDienst, verwaltung: Kontro
 	_max_s = fenster_max_s
 	# Schritt 5 meldet der Lauf, sobald das Kommando gewirkt hat (mit der echten Wirkung, Story 052).
 	_verlauf.lauf.kommando_haken_setzen(_angenommen_melden)
+	_dienst.vor_annahme_setzen(_vor_annahme)
+	_dienst.kommando_entschieden.connect(_auf_entschieden)
 
 
 ## Bindet die [JournalFrist] (Story 028, AC-77): Solange ein Schreiben auf seine Bestätigung wartet oder der
@@ -89,31 +100,53 @@ func letzte_grenze_s() -> int:
 
 
 ## Sendet ein Spielerkommando durch die Schritte 1 bis 6. [param uhr_s] ist die Uhr für `zuletzt_aktiv`.
-## Ein abgelehntes Kommando verändert nichts: Die Annahme wird vorab geprüft, und erst danach entsteht
-## der Zwischenstand. Bei offener Antwort des Journals (kein Ergebnis) bleibt der Zwischenstand bestehen.
+## Der erste Eingriff eines Besuchs trägt die Marke schon im Journal; der Zwischenstand entsteht erst unmittelbar vor der
+## Annahme ([method _vor_annahme]). Bei offener Antwort des Journals steht der Kern so lange still, also ist es derselbe
+## Stand; Schritte 4 bis 6 folgen dann mit der Bestätigung. Eine Ablehnung oder ein gescheitertes Sichern ändert nichts.
 func senden(kommando: Kommando, uhr_s: int) -> PruefErgebnis:
-	var vorab: PruefErgebnis = _dienst.kommando_pruefen(kommando)
-	if not vorab.angenommen:
-		return vorab
 	var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
 			and bool(kommando.nutzdaten.get(KommandoDienst.NUTZ_EINGRIFF, false))
 	var sendung: Kommando = KommandoLog.kopiere_kommando(kommando)
 	if eingriff and not _besuch.hat_eingriff():
-		var t: int = _verlauf.spielzeit.sekunden()
-		_verlauf.lauf.bis(t)
-		_zwischenstand_anlegen(t, _verlauf.log.naechster_index(), _max_s)
 		sendung.nutzdaten[NUTZ_MARKE] = _max_s
 	var ergebnis: PruefErgebnis = _dienst.kommando_senden(sendung)
-	if not ergebnis.angenommen:
-		return ergebnis
+	if ergebnis.offen:
+		_wartend = Wartend.new()
+		_wartend.spieler = kommando.besitzer == KommandoDienst.BESITZER_SPIELER
+		_wartend.eingriff = eingriff
+		_wartend.uhr_s = uhr_s
+	elif ergebnis.angenommen:
+		_nach_annahme(kommando.besitzer == KommandoDienst.BESITZER_SPIELER, eingriff, uhr_s)
+	return ergebnis
+
+
+# Schritte 1 bis 3, gerufen vom Dienst unmittelbar vor der Annahme: Trägt das Kommando die Marke, entsteht der
+# Zwischenstand vor seiner Wirkung, zur Spielzeit des Kommandos.
+func _vor_annahme(kommando: Kommando, log_index: int) -> void:
+	if not kommando.nutzdaten.has(NUTZ_MARKE):
+		return
+	var t: int = _verlauf.spielzeit.sekunden()
+	_verlauf.lauf.bis(t)
+	_zwischenstand_anlegen(t, log_index, int(kommando.nutzdaten[NUTZ_MARKE]))
+
+
+# Schritte 4 bis 6 nach der Annahme: Das Kommando wirkt, Besuch und Fenster erfahren den Eingriff.
+func _nach_annahme(spieler: bool, eingriff: bool, uhr_s: int) -> void:
 	var zeit: int = _verlauf.spielzeit.sekunden()
 	_verlauf.lauf.bis(zeit)
-	if kommando.besitzer == KommandoDienst.BESITZER_SPIELER:
+	if spieler:
 		_besuch.kommando_angenommen(uhr_s, eingriff, zeit)
 		if eingriff:
 			_fenster.eingriff_melden(zeit)
 	grenze_fragen()
-	return ergebnis
+
+
+# Späte Antwort des Journals auf das Kommando aus [method senden].
+func _auf_entschieden(ergebnis: PruefErgebnis) -> void:
+	var wartend: Wartend = _wartend
+	_wartend = null
+	if wartend != null and ergebnis.angenommen:
+		_nach_annahme(wartend.spieler, wartend.eingriff, wartend.uhr_s)
 
 
 ## Bindet die Prognose (Prognose Story 011): [param quelle] (`func() -> PrognosePort`) liefert den Port des Kerns zum

@@ -7,7 +7,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 73 stories (73 Complete) | Ready |
+| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 74 stories (73 Complete, 1 In Progress) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (30 Complete) | Ready |
 | [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 51 stories (49 Complete, 1 Ready, 1 In Progress) | Ready |
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 28 stories (28 Complete) | Ready |

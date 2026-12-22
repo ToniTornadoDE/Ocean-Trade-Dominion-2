@@ -4,6 +4,9 @@
 ## ([method Kern.kommando_dienst]). Wer den Dienst beim Start festhält, sendet danach an einen verwaisten Dienst,
 ## dessen Journal-Antwort nie kommt. Dieser Verweis holt den Dienst je Aufruf und reicht dessen Signal
 ## `kommando_entschieden` weiter (EO-Story 023, Einhängen).
+##
+## Gesendet wird über den [ZwischenstandAblauf] des Kerns, damit ein Eingriff aus der Oberfläche Zwischenstand, Marke und
+## Fenster bekommt (Kern Regel 17, Story simulationskern/074); ohne Ablauf (ohne Klasse-B-Werte) direkt an den Dienst.
 class_name HostKommandoVerweis
 extends KommandoPort
 
@@ -11,12 +14,15 @@ extends KommandoPort
 signal kommando_entschieden(ergebnis: PruefErgebnis)
 
 var _dienst_holen: Callable
+var _ablauf_holen: Callable
 var _verbunden: KommandoDienst = null
 
 
-## [param dienst_holen] liefert den aktuellen Dienst (`func() -> KommandoDienst`), etwa `kern.kommando_dienst`.
-func _init(dienst_holen: Callable) -> void:
+## [param dienst_holen] liefert den aktuellen Dienst (`func() -> KommandoDienst`), etwa `kern.kommando_dienst`;
+## [param ablauf_holen] den aktuellen Ablauf (`func() -> ZwischenstandAblauf`), etwa `kern.zwischenstand_ablauf`.
+func _init(dienst_holen: Callable, ablauf_holen: Callable = Callable()) -> void:
 	_dienst_holen = dienst_holen
+	_ablauf_holen = ablauf_holen
 
 
 ## Prüft am aktuellen Dienst; ohne Dienst ein Ergebnis mit Grund `kein_dienst`.
@@ -28,7 +34,10 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 ## Sendet an den aktuellen Dienst; ohne Dienst ein Ergebnis mit Grund `kein_dienst`.
 func kommando_senden(kommando: Kommando) -> PruefErgebnis:
 	var d: KommandoDienst = _dienst()
-	return d.kommando_senden(kommando) if d != null else _ohne_dienst()
+	if d == null:
+		return _ohne_dienst()
+	var ablauf: ZwischenstandAblauf = _ablauf_holen.call() as ZwischenstandAblauf if _ablauf_holen.is_valid() else null
+	return ablauf.senden(kommando, d.uhr_s()) if ablauf != null else d.kommando_senden(kommando)
 
 
 func _dienst() -> KommandoDienst:

@@ -1,0 +1,225 @@
+## Kern Regel 17 über den echten Host (Story simulationskern/074): Ein Eingriff aus der Oberfläche legt Zwischenstand und
+## Fenster an, auch wenn das Journal erst später bestätigt. Gekauft wird mit den Knöpfen des Investieren-Blatts; der
+## Fake-Speicher antwortet erst nach `VERZUG_MS`.
+extends GdUnitTestSuite
+
+const HOST_SZENE: String = "res://src/host/host.tscn"
+const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
+const UHR_START_S: int = 1_700_000_000
+const VERZUG_MS: int = 1000
+const MAX_SCHRITTE: int = 60
+const MAX_SCHEIBEN: int = 20_000
+const LOG_MAX: int = 1_000_000
+const SEED_BYTES: PackedByteArray = [1, 2, 3, 4]
+
+var _adapter: FakeAdapter = null
+var _uhr_s: int = UHR_START_S
+var _uhr_us: int = 0
+var _max_fps_vorher: int = 0
+
+
+func before_test() -> void:
+	_max_fps_vorher = Engine.max_fps
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	_uhr_us = 0
+
+
+func after_test() -> void:
+	Engine.max_fps = _max_fps_vorher
+
+
+func _hauptszene() -> Host:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
+		e.uhr_quelle = func() -> float: return _uhr_s
+		# Fester Welt-Seed: Zwei Gründungen ergeben dieselbe Welt.
+		e.zufall_quelle = func() -> PackedByteArray: return SEED_BYTES
+		e.scheiben_zeit = func() -> int:
+			_uhr_us += 1000
+			return _uhr_us
+		e.scheibe_uhr = e.scheiben_zeit
+		# Fester Stand: Fristen und Lücken-Erkennung hängen nicht an der Last des Rechners.
+		e.sichtbar_uhr_ms = func() -> int: return 0
+		e.tag_quelle = func(_name: StringName) -> bool: return false
+		e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
+		e.fehler_senke = func(_art: StringName) -> void: pass
+		e.max_fps_schnittstelle = HostTakt.MaxFps.new()
+		e.adapter_fabrik = func() -> SpeicherAdapter: return _adapter
+		(e.einstieg_quelle as EinstiegFortschritt).teil1_setzen(true)
+	add_child(host)
+	return auto_free(host)
+
+
+func _bild() -> void:
+	_adapter.vorruecken(VERZUG_MS)
+	await get_tree().process_frame
+
+
+func _bis_live(host: Host) -> void:
+	for _i: int in MAX_SCHRITTE:
+		if host.start_ergebnis().kern.zustand() == KernZustand.LIVE:
+			break
+		await _bild()
+	assert_str(String(host.start_ergebnis().kern.zustand())).is_equal("live")
+
+
+func _gegruendet() -> Host:
+	var host: Host = _hauptszene()
+	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
+	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	await get_tree().process_frame
+	await _bis_live(host)
+	for _i: int in 4:
+		await _bild()
+	return host
+
+
+func _schliessen(host: Host) -> void:
+	remove_child(host)
+	host.free()
+	await get_tree().process_frame
+
+
+func _neu_laden() -> Host:
+	var host: Host = _hauptszene()
+	await _bis_live(host)
+	assert_str(String(host.start_ergebnis().kern.lade_grund())).is_empty()
+	return host
+
+
+# Kontor, Investieren, „Kai kaufen“, Hafen, „Weiter“, „Kaufen“: ein Eingriff über den Weg des Spielers. Die Antwort des
+# Journals steht danach noch aus.
+func _kai_kaufen_tippen(host: Host) -> void:
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	o._kontor_oeffnen()
+	o._kontor_eintrag(Kontor.EINTRAG_INVESTIEREN)
+	var k: EoInvestierenBlattKnoten = o.inhalt_knoten() as EoInvestierenBlattKnoten
+	k.knopf(EoInvestierenBlattKnoten.T_KAI_KAUFEN).pressed.emit()
+	var hafen: int = (o.investieren_blatt().eintraege()["waehlbar"] as PackedInt64Array)[0]
+	o._auf_treffer(Karte.TREFFER_HAFEN, PackedInt64Array([hafen]), Vector2.ZERO)
+	k.knopf(EoInvestierenBlattKnoten.T_WEITER).pressed.emit()
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+
+
+func _nachweis(host: Host) -> Nachweis:
+	return host.start_ergebnis().kern.get(&"_nachweis") as Nachweis
+
+
+func _kauf(host: Host) -> LogEintrag:
+	for le: LogEintrag in host.start_ergebnis().kern.lesesicht_register().log_lesen(0, LOG_MAX):
+		if le.art == Investitionen.ART_KAI_KAUFEN and le.besitzer == KommandoDienst.BESITZER_SPIELER:
+			return le
+	return null
+
+
+func _bis_kauf(host: Host) -> void:
+	for _i: int in MAX_SCHRITTE:
+		if _kauf(host) != null:
+			return
+		await _bild()
+
+
+# Rückt die Uhr vor und rechnet ohne Bilder, bis der Kern sie erreicht hat.
+func _rechnen(host: Host, sekunden: int) -> void:
+	_uhr_s += sekunden
+	var kern: Kern = host.start_ergebnis().kern
+	for _i: int in MAX_SCHEIBEN:
+		_adapter.vorruecken(VERZUG_MS)
+		kern.bild()
+		if kern.zustand() == KernZustand.LIVE and kern.spielzeit_s() == _uhr_s and not kern.arbeit_offen():
+			break
+	assert_int(kern.spielzeit_s()).is_equal(_uhr_s)
+
+
+# Zwischenstand, Fenster und Nachweis kennen den Eingriff zur selben Spielzeit.
+func _fenster_pruefen(host: Host, t_z: int, eingriff: int) -> void:
+	var kern: Kern = host.start_ergebnis().kern
+	assert_array(kern.kontroll_verwaltung().zwischenstand_zeiten()).is_equal([t_z])
+	assert_bool(kern.fenster().ist_offen()).is_true()
+	assert_int(kern.fenster().t_z()).is_equal(t_z)
+	var eintrag: NachweisEintrag = _nachweis(host).eintrag_finden(eingriff)
+	assert_object(eintrag).is_not_null()
+	if eintrag != null:
+		assert_int(eintrag.t_z).is_equal(t_z)
+
+
+func _ergebnis_pruefen(host: Host, t_z: int, eingriff: int) -> int:
+	_rechnen(host, host.start_ergebnis().fenster_max_s)
+	_rechnen(host, 1)
+	var eintrag: NachweisEintrag = _nachweis(host).eintrag_finden(eingriff)
+	assert_object(eintrag).is_not_null()
+	if eintrag == null:
+		return -1
+	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+	assert_bool(eintrag.fertig).is_true()
+	assert_str(String(eintrag.grund)).is_empty()
+	return eintrag.ergebnis
+
+
+# Der Eingriff aus der Oberfläche trägt nach der späten Bestätigung Zwischenstand, `t_z` und Marke; am Fensterende steht
+# ein ermitteltes Ergebnis. [param rueckstand_s]: So weit liegt die Uhr beim Tippen vor der Spielzeit.
+func test_eingriff_aus_der_oberflaeche_ergibt_ein_ergebnis(rueckstand_s: int, _test_parameters := [[0], [3]]) -> void:
+	var host: Host = await _gegruendet()
+	_uhr_s += rueckstand_s
+	_kai_kaufen_tippen(host)
+	assert_object(_kauf(host)).override_failure_message("Journal antwortete sofort").is_null()
+
+	await _bis_kauf(host)
+	await _bild()
+
+	var kauf: LogEintrag = _kauf(host)
+	assert_int(kauf.eingriff_id).is_not_equal(Kennungen.KEIN_EINGRIFF)
+	assert_int(kauf.zeit).is_equal(_uhr_s)
+	assert_int(int(kauf.nutzdaten.get(ZwischenstandAblauf.NUTZ_MARKE, -1))).is_equal(host.start_ergebnis().fenster_max_s)
+	_fenster_pruefen(host, kauf.zeit, kauf.eingriff_id)
+	_ergebnis_pruefen(host, kauf.zeit, kauf.eingriff_id)
+
+
+# Nach dem Neuladen ohne neuen Platz entsteht der Zwischenstand aus der Marke neu, und das Ergebnis ist dasselbe.
+func test_nach_dem_neuladen_gilt_dasselbe_ergebnis() -> void:
+	var erster: Host = await _gegruendet()
+	_kai_kaufen_tippen(erster)
+	await _bis_kauf(erster)
+	var kauf: LogEintrag = _kauf(erster)
+	var t_z: int = kauf.zeit
+	var eingriff: int = kauf.eingriff_id
+	await _schliessen(erster)
+
+	var zweiter: Host = await _neu_laden()
+	# Das Journal-Kommando wirkt als Letztes seiner Sekunde, also sobald die Uhr weiterrückt.
+	_rechnen(zweiter, 1)
+	_fenster_pruefen(zweiter, t_z, eingriff)
+	var geladen: int = _ergebnis_pruefen(zweiter, t_z, eingriff)
+	await _schliessen(zweiter)
+
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	var durchgehend: Host = await _gegruendet()
+	_kai_kaufen_tippen(durchgehend)
+	await _bis_kauf(durchgehend)
+	assert_int(geladen).is_equal(_ergebnis_pruefen(durchgehend, t_z, eingriff))
+
+
+# Scheitert das Sichern, ändert der Eingriff nichts: kein Zwischenstand, kein Fenster.
+func test_gescheitertes_sichern_hinterlaesst_kein_fenster() -> void:
+	var host: Host = await _gegruendet()
+	var kern: Kern = host.start_ergebnis().kern
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.ONERROR, VERZUG_MS)
+	var entschieden: Array[PruefErgebnis] = []
+	kern.kommando_dienst().kommando_entschieden.connect(func(e: PruefErgebnis) -> void: entschieden.append(e))
+	_kai_kaufen_tippen(host)
+	for _i: int in MAX_SCHRITTE:
+		if not entschieden.is_empty():
+			break
+		await _bild()
+
+	assert_array(entschieden).has_size(1)
+	assert_str(String(entschieden[0].grund)).is_equal(String(KommandoDienst.GRUND_NICHT_GESICHERT))
+	assert_object(_kauf(host)).is_null()
+	assert_array(kern.kontroll_verwaltung().zwischenstand_zeiten()).is_empty()
+	assert_bool(kern.fenster().ist_offen()).is_false()
+	assert_bool(kern.besuch().hat_eingriff()).is_false()

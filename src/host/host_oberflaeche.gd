@@ -295,7 +295,7 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 ## Ein Kommando-Port je Kern, der stets dessen aktuellen Dienst nimmt ([HostKommandoVerweis]).
 func _kommandos_zu(kern: Kern) -> HostKommandoVerweis:
 	if _kommandos == null:
-		_kommandos = HostKommandoVerweis.new(kern.kommando_dienst)
+		_kommandos = HostKommandoVerweis.new(kern.kommando_dienst, kern.zwischenstand_ablauf)
 	return _kommandos
 
 

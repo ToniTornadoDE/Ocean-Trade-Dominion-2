@@ -74,6 +74,8 @@ var _rueckstand_max_s: int
 var _journal_weg: JournalWeg
 # Vorgemerktes Kommando, das auf die Bestätigung des Journals wartet; null ohne offenen Eintrag.
 var _ausstehend: Vormerkung = null
+# `func(kommando: Kommando, log_index: int) -> void`, gerufen unmittelbar vor der Annahme.
+var _vor_annahme: Callable = Callable()
 # Kommandoart -> Fachsystem; nur nachgeschlagen, nie durchlaufen.
 var _besitzer_kommando: Dictionary = {}
 
@@ -101,6 +103,18 @@ func _init(systeme: Array[Fachsystem], lauf: EreignisLauf, spielzeit: Spielzeit,
 		for art: StringName in system.kommandoarten():
 			if not _besitzer_kommando.has(art):
 				_besitzer_kommando[art] = system
+
+
+## Hängt [param haken] (`func(kommando: Kommando, log_index: int) -> void`) vor die Annahme: Er läuft genau einmal je
+## angenommenem Kommando, nach der Bestätigung des Journals und bevor es eingereiht wird. Der [ZwischenstandAblauf] legt
+## darin den Zwischenstand an. Bei einer Ablehnung oder einem gescheiterten Sichern läuft er nicht.
+func vor_annahme_setzen(haken: Callable) -> void:
+	_vor_annahme = haken
+
+
+## Die Uhr des Dienstes in Sekunden; ohne Uhr die Spielzeit.
+func uhr_s() -> int:
+	return _uhr.jetzt_s() if _uhr != null else _spielzeit.sekunden()
 
 
 ## Prüft [param kommando] ohne jede Wirkung (Reihenfolge siehe Klassenkopf). Abgelehnt:
@@ -237,6 +251,8 @@ func _live_nachfuehren(kommando: Kommando) -> void:
 # Annahme (nach der Bestätigung oder ohne Journal): Einreihen zuerst, damit ein Scheitern nichts verbraucht.
 func _annehmen(vormerkung: Vormerkung, ergebnis: PruefErgebnis) -> PruefErgebnis:
 	var kopie: Kommando = vormerkung.kopie
+	if _vor_annahme.is_valid():
+		_vor_annahme.call(kopie, vormerkung.log_index)
 	if not _lauf.kommando_einreihen(kopie, vormerkung.log_index):
 		ergebnis.angenommen = false
 		ergebnis.grund = GRUND_NICHT_PLANBAR
