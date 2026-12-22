@@ -1,12 +1,12 @@
 # Story 022: Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
 
 ## Context
 
@@ -74,7 +74,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 **Story Type**: UI
 **Required evidence**: ein Retained Screenshot je Fall in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-022-evidence.md`; EO- und Rückkehr-Anteile offen)
 
 ---
 
@@ -83,3 +83,20 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 - Depends on: `production/epics/karte/story-021-beleg-bahnen-prognose-und-nachweis.md`, `production/epics/karte/story-008-treffer.md`
 - Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche: `production/epics/entscheidung/story-028-sheet-ergebniskarten-auf-kerbe.md`, `story-029-ergebniskarte-inhalt-und-pille.md`), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Story 008 (Ziel Kerbe, KN AC-45)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress, wie in der Story vorgesehen: schließt erst mit den Gegenstücken). ACs 0/4 voll,
+alle vier im Karten-Anteil belegt.
+- Kerben-Lieferant: Die Karte setzt in `einrichten` die Vorgabe der Kerben-Quelle auf die Kerben, die sie selbst aus der
+  Nachweis-Sicht zeichnet (`Karte.kerben()`, Bild-dp; Kennung = Log-Position aus dem Kommando-Log). `kerben_quelle_setzen`
+  ersetzt sie, ein ungültiges Callable stellt sie wieder her. Code mit Story 021 committet (gemeinsame Datei).
+- AC-65: knochenweißer Bogen mit Kerbe um den Heimathafen, Kaikauf ohne Bahn (`nw-grundsatz-bogen.png`); offen
+  Kaikauf-Karte (EO).
+- AC-70: Strichelung gegen Linie mit Kerbe in Graustufen (`nw-graustufen.png`); offen Liste mit fünf Karten (EO).
+- AC-71: Schlussbild mit Kerbe 3 019 ms nach `ende()` (`nw-drei-sekunden.png`); offen Rückkehr-Ansicht (System 16).
+- AC-72: 21 dp → Kerbe über dem Rumpf, 23 dp → Linie (`nw-kerbe-treffer.png`, Unit-Test in `karte_bahnen_test.gd`);
+  offen Sheet (EO Story 028).

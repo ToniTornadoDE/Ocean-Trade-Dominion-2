@@ -1,0 +1,32 @@
+# Evidence: karte/022 (Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe)
+
+Stand 2026-12-22. Aufbau wie `karte-021-evidence.md` (Route `?szene=karte_zeichenliste&fall=r22_<fall>`, Beleg-Skript
+`tests/web/karte/karte_bahnen_beleg.gd`). Belegt ist nur der Karten-Anteil; Liste, Ergebniskarte und Sheet gehören der EO,
+die Rückkehr-Ansicht dem Zeitraffer-Epic.
+
+| Bild | Kriterium | Inhalt |
+|---|---|---|
+| `nw-grundsatz-bogen.png`, `karte-022/nw-grundsatz-bogen-lupe-hamburg.png` | Nachweis AC-65 (Karte) | Gesehener Nachweis `grundsatz_setzen`: knochenweißer Bogen 3 dp um den Heimathafen Hamburg mit einer V-Kerbe in der Bogenmitte, nach außen (Kennung = Log-Position 3). Der gleichzeitige `kai_kaufen` hat keine Bahn. Offen: Kaikauf-Karte „Einmalig gezahlt: …“ (EO). |
+| `nw-graustufen.png`, `karte-022/nw-graustufen-lupe-hamburg.png` | AC-70 (Karte) | Graustufen: auf A Messing-Strichelung +2 (gestrichelt), auf B die Nachweislinie durchgezogen mit V-Kerbe; Unterscheidung über gestrichelt gegen durchgezogen mit Kerbe. Offen: die fünf Karten der Liste (EO). |
+| `nw-drei-sekunden.png` | AC-71 (Karte) | Bereites Fenster, `ende()` ohne reduzierte Bewegung, Bild 3 019 ms danach: Folge beendet (`phase=0`), Schlussbild mit Nachweislinie und Kerbe. Offen: Eintrag des Fensters in der Rückkehr-Ansicht (System 16) und der echte Zeitraffer davor. |
+| `nw-kerbe-treffer.png`, `karte-022/nw-kerbe-treffer-lupe.png` | AC-72 (Karte) | Kerbe in der Mitte von A, eigener Rumpf darunter. Tipps entlang der Bahn: 21 dp → `kerbe [0]` (gewinnt über Rumpf und Linie), 23 dp → `eigene_linie [10]`. Die beiden kleinen Marken zeigen die Tipp-Orte. Offen: Sheet mit Ergebniskarte (EO Story 028). |
+
+Konsole (`KARTE_BELEG_021`, Auszug):
+
+```text
+fall=r22_bogen bahn=3600 striche=1 strich=3.0 farbe=ece4d4 laengen=[50.0]
+fall=r22_bogen kerbe mitte=(90.69477, 161.9937) kennung=3
+fall=r22_grau bahn=5 striche=23 strich=3.0 farbe=d4a848 laengen=[6.0]
+fall=r22_grau bahn=3600 striche=1 strich=3.0 farbe=ece4d4 laengen=[229.0]
+fall=r22_drei ende_bis_bild_ms=3019 phase=0
+fall=r22_treffer tipp_dp=21 art=kerbe kennungen=[0]
+fall=r22_treffer tipp_dp=23 art=eigene_linie kennungen=[10]
+```
+
+Unit-Test: `tests/unit/karte/karte_bahnen_test.gd` (`test_ac72_kerbe_trifft_bei_21_dp_nicht_bei_23`).
+
+## Offen
+
+- EO: Liste und Ergebniskarten (AC-65 Kaikauf-Text, AC-70 fünf Karten), Sheet auf Treffer Kerbe (AC-72, EO Story 028).
+- Zeitraffer: Rückkehr-Ansicht mit dem Eintrag des Fensters (AC-71).
+- Sign-off: nicht verlangt (UI), Bilder retained.
