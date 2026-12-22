@@ -77,6 +77,15 @@ func oberkante() -> float:
 	return _ebenen.back().oberkante(_masse, _bild, _kf_oben)
 
 
+## Größte Höhe des obersten Sheets (`x`) und seines Teils unter `daumen_oben` (`y`) in dp über `safe_u`; ohne Sheet 0.
+func grenzen() -> Vector2:
+	if _ebenen.is_empty():
+		return Vector2.ZERO
+	var unten: float = float(_bild["h"]) - float(_bild["safe_u"])
+	var daumen_oben: float = _ebenen.back().daumen_oben(_masse, _bild)
+	return Vector2(unten - _masse.sheet_oben_min(_kf_oben, daumen_oben), unten - daumen_oben)
+
+
 ## Das oberste Sheet; `null` bei leerem Stapel.
 func oben() -> Sheet:
 	return null if _ebenen.is_empty() else _ebenen.back()

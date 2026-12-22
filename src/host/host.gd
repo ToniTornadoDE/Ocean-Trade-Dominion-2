@@ -1468,6 +1468,7 @@ func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWe
 		var ios: bool = e.einstieg.ist_ios()
 		var a: Anleitung = ANLEITUNG_SZENE.instantiate() as Anleitung
 		a.einrichten(texte, werte, ios)
+		a.plattform_verbinden(plattform())
 		a.probieren_getippt.connect(e.einstieg.anleitung_verlassen)
 		add_child(a)
 		e.anleitung = a

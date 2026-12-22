@@ -1,0 +1,419 @@
+## Jedes Blatt passt ins Bild und scrollt, wenn sein Inhalt höher ist (GDD Formeln `sheet_oben`, `daumen_oben`, `bedien_h`
+## und „Aufbau jeder Oberfläche“; UX `kontor.md` KO-1, `panels.md` PN-3, PN-4). Griff, Titelzeile, Felder und Knopfzeile
+## stehen fest, jeder andere Teil ist durch Scrollen erreichbar. Echte Szene `oberflaeche.tscn` mit den Wertedateien des
+## Spiels und den längsten Inhalten, die ein Blatt zeigen kann.
+extends GdUnitTestSuite
+
+const Fx := preload("res://tests/unit/entscheidungs_oberflaeche/fixtures/eo_masse_fixture.gd")
+const SZENE: String = "res://src/anzeige/oberflaeche/oberflaeche.tscn"
+const MELDUNGEN: String = "res://assets/data/darstellung/spielstand_meldungen.json"
+const BESITZER: int = 0
+const ID: int = 7
+const TOLERANZ: float = 0.5
+const REGELN: Dictionary = {"zins_bp": 100, "zinsdeckel_pm": 150, "tilgung_pm": 300, "kurz_teu": 60, "kais_max": 4}
+const LANG: String = "Nordatlantik Rundlauf"
+
+## Bilder: 568 dp hoch ohne Safe Area (iPhone SE im Browser), die Referenz mit 47/34, dazu SE und das schmalste Bild.
+const BILDER: Array[Dictionary] = [
+	{"b": 375.0, "h": 568.0, "safe_o": 0.0, "safe_u": 0.0}, {"b": 320.0, "h": 568.0, "safe_o": 0.0, "safe_u": 0.0},
+	{"b": 375.0, "h": 667.0, "safe_o": 20.0, "safe_u": 0.0}, {"b": 390.0, "h": 844.0, "safe_o": 47.0, "safe_u": 34.0}]
+
+
+## Lesesicht des Spielstands mit festem Status „gesichert“; der Dienst dahinter fehlt im Test.
+class FesteSicht extends SpielstandLesesicht:
+	func _status() -> SpeicherStatus.Wert:
+		return SpeicherStatus.Wert.GESICHERT
+
+
+var _bild: SubViewport
+var _plattform: FestePlattform
+var _karte: EoFakeKarte
+var _wls: WirtschaftLesesicht
+var _o: Oberflaeche
+var _schiffe: int = 8
+var _touch_vorher: bool = false
+
+
+func before_test() -> void:
+	_schiffe = 8
+	_plattform = FestePlattform.new()
+	_wls = WirtschaftLesesicht.new()
+	_wls.besitzer = BESITZER
+	_wls.kassen = {BESITZER: -5_000}
+	_wls.schuld_je_besitzer = {BESITZER: 1_000_000}
+	_wls.rahmen_je_besitzer = {BESITZER: 4_000_000}
+	_bild = auto_free(SubViewport.new())
+	add_child(_bild)
+	# Ein [ScrollContainer] folgt dem Finger nur mit Touch-Bildschirm; headless meldet Godot ihn über diese Nachbildung.
+	_touch_vorher = Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+
+
+func after_test() -> void:
+	Input.emulate_touch_from_mouse = _touch_vorher
+
+
+# --- Jedes Blatt auf jedem Bild ------------------------------------------------------------------------------------
+
+func test_jedes_blatt_bleibt_im_bild_und_jeder_knopf_ist_erreichbar() -> void:
+	for bild: Dictionary in BILDER:
+		_aufbauen(bild)
+		for name_: String in _wege():
+			_o.schliessen()
+			(_wege()[name_] as Callable).call()
+			await _layout()
+			var wo: String = "%s bei %d × %d" % [name_, bild["b"], bild["h"]]
+			assert_object(_o.inhalt_knoten() if name_ != "Menü" else _o.menue_spielstand()) \
+					.override_failure_message(wo + ": kein Inhalt").is_not_null()
+			await _pruefen(wo, bild)
+		_o.free()
+
+
+# --- Kontor (KO-1) -------------------------------------------------------------------------------------------------
+
+func test_kontor_liste_beginnt_bei_daumen_oben_und_scrollt_bis_spielstand() -> void:
+	for bild: Dictionary in [BILDER[0], BILDER[3]]:
+		_aufbauen(bild)
+		_o.leiste().kontor_getippt.emit()
+		await _layout()
+		var rolle: ScrollContainer = _rolle()
+		var daumen: float = Fx.masse().daumen_oben(bild["h"], bild["safe_o"], bild["safe_u"], 0.0, 0.0)
+		assert_float(rolle.get_global_rect().position.y).is_equal_approx(daumen, 1.0)
+		assert_float(rolle.get_global_rect().end.y).is_equal_approx(bild["h"] - bild["safe_u"] - 16.0, TOLERANZ)
+
+		var letzter: Button = (_o.inhalt_knoten() as Kontor).knopf(Kontor.EINTRAG_SPIELSTAND)
+		assert_bool(rolle.get_global_rect().encloses(letzter.get_global_rect())).is_false()
+		await _wischen(rolle, -2000.0)
+		assert_float(letzter.get_global_rect().end.y).is_equal_approx(rolle.get_global_rect().end.y, 1.0)
+		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
+
+		await _tippen(letzter)
+		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.SPIELSTAND)
+		_o.free()
+
+
+# Ein Wischer über einem Eintrag scrollt und löst ihn nicht aus.
+func test_wischen_auf_einem_eintrag_oeffnet_ihn_nicht() -> void:
+	_aufbauen(BILDER[0])
+	_o.leiste().kontor_getippt.emit()
+	await _layout()
+	await _wischen(_rolle(), -100.0)
+	assert_int(_rolle().scroll_vertical).is_greater(0)
+	assert_int(_o.stapel().tiefe()).is_equal(1)
+
+
+# Nach dem Scrollen schließt der Griff das Blatt wie zuvor.
+func test_gescrolltes_kontor_schliesst_am_griff() -> void:
+	_aufbauen(BILDER[0])
+	_o.leiste().kontor_getippt.emit()
+	await _layout()
+	_rolle().scroll_vertical = 1000
+	await _layout()
+	var y: float = _o.sheet().get_global_rect().position.y + 6.0
+	_finger(Vector2(180, y), true)
+	_ziehen(Vector2(180, y), Vector2(180, y + 120.0))
+	_finger(Vector2(180, y + 120.0), false)
+	assert_bool(_o.stapel().leer()).is_true()
+
+
+# Das Bild wird bei offenem Blatt niedriger (Browserleiste): Das Blatt rechnet neu und bleibt im Bild.
+func test_offenes_blatt_folgt_einem_niedrigeren_bild() -> void:
+	_aufbauen(BILDER[3])
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+	_bild.size = Vector2i(320, 568)
+	_plattform.lage_setzen(PlattformLage.new())
+	await _layout()
+	await _pruefen("Linie nach Drehung", BILDER[1])
+
+
+# Kurzer Inhalt behält seine Höhe: keine leere Fläche, nichts zu scrollen.
+func test_kurzes_blatt_scrollt_nicht() -> void:
+	_schiffe = 1
+	_aufbauen(BILDER[3])
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+	assert_bool(_rolle().get_v_scroll_bar().visible).is_false()
+
+
+# Im Host trägt jedes Bild einen neuen Snapshot: Die Scrollstelle der Lesezeilen bleibt.
+func test_scrollstelle_bleibt_ueber_neue_snapshots() -> void:
+	_aufbauen(BILDER[0])
+	_karte.melden(Oberflaeche.TREFFER_HAFEN, ID)
+	await _layout()
+	_rolle().scroll_vertical = 100
+	for _i: int in 5:
+		_o._process(0.0)
+		await get_tree().process_frame
+		assert_int(_rolle().scroll_vertical).is_equal(100)
+
+
+# --- Prüfung -------------------------------------------------------------------------------------------------------
+
+# Oberkante unter der Safe Area; Titel sichtbar; jeder Knopf außerhalb des Scrollbereichs ganz im Bild, jeder darin nach
+# dem Scrollen auch.
+func _pruefen(wo: String, bild: Dictionary) -> void:
+	var sheet: Rect2 = _o.sheet().get_global_rect()
+	var unten: float = bild["h"] - bild["safe_u"]
+	assert_float(sheet.position.y).override_failure_message("%s: Oberkante %.0f" % [wo, sheet.position.y]) \
+			.is_greater_equal(bild["safe_o"])
+	assert_float(sheet.end.y).override_failure_message(wo + ": Unterkante").is_equal_approx(bild["h"], TOLERANZ)
+	assert_float(sheet.size.x).override_failure_message("%s: Breite %.0f" % [wo, sheet.size.x]) \
+			.is_equal_approx(bild["b"], TOLERANZ)
+	for k: Node in _o.sheet().find_children("*", "Button", true, false):
+		var b: Button = k as Button
+		if not b.is_visible_in_tree():
+			continue
+		var fenster := Rect2(0.0, sheet.position.y, bild["b"], unten - sheet.position.y)
+		var eltern: Node = b.get_parent()
+		while eltern != _o.sheet():
+			if eltern is ScrollContainer:
+				(eltern as ScrollContainer).ensure_control_visible(b)
+				await get_tree().process_frame
+				fenster = fenster.intersection((eltern as ScrollContainer).get_global_rect())
+			eltern = eltern.get_parent()
+		assert_bool(fenster.grow(1.0).encloses(b.get_global_rect())).override_failure_message(
+				"%s: „%s“ %s nicht in %s" % [wo, b.text, b.get_global_rect(), fenster]).is_true()
+
+
+func _rolle() -> ScrollContainer:
+	return _o.inhalt_knoten().find_children("*", "ScrollContainer", true, false)[0]
+
+
+# --- Eingaben ------------------------------------------------------------------------------------------------------
+
+func _finger(ort: Vector2, gedrueckt: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.position = ort
+	t.pressed = gedrueckt
+	_bild.push_input(t, true)
+	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if gedrueckt else 0
+	m.pressed = gedrueckt
+	m.position = ort
+	m.global_position = ort
+	_bild.push_input(m, true)
+
+
+func _ziehen(von: Vector2, nach: Vector2) -> void:
+	var z := InputEventScreenDrag.new()
+	z.position = nach
+	z.relative = nach - von
+	_bild.push_input(z, true)
+	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT
+	m.position = nach
+	m.global_position = nach
+	m.relative = nach - von
+	_bild.push_input(m, true)
+
+
+# Wischt von der Mitte von [param rolle] um [param weg] dp in Schritten.
+func _wischen(rolle: ScrollContainer, weg: float) -> void:
+	var ort: Vector2 = rolle.get_global_rect().get_center()
+	_finger(ort, true)
+	for i: int in 10:
+		var nach: Vector2 = ort + Vector2(0.0, weg / 10.0)
+		_ziehen(ort, nach)
+		ort = nach
+		await get_tree().process_frame
+	_finger(ort, false)
+	await _layout()
+
+
+func _tippen(b: Button) -> void:
+	var ort: Vector2 = b.get_global_rect().get_center()
+	_finger(ort, true)
+	await get_tree().process_frame
+	_finger(ort, false)
+	await _layout()
+
+
+func _layout() -> void:
+	for _i: int in 4:
+		await get_tree().process_frame
+
+
+# --- Aufbau --------------------------------------------------------------------------------------------------------
+
+# Name des Blatts und wie es sich öffnet.
+func _wege() -> Dictionary[String, Callable]:
+	var kontor: Callable = func(eintrag: StringName) -> void:
+		_o.leiste().kontor_getippt.emit()
+		(_o.inhalt_knoten() as Kontor).tippen(eintrag)
+	return {
+		"Kontor": func() -> void: _o.leiste().kontor_getippt.emit(),
+		"Abrechnung": kontor.bind(Kontor.EINTRAG_ABRECHNUNG),
+		"Grundsätze": kontor.bind(Kontor.EINTRAG_GRUNDSAETZE),
+		"Kredit": kontor.bind(Kontor.EINTRAG_KREDIT),
+		"Tilgen": kontor.bind(Kontor.EINTRAG_TILGEN),
+		"Darstellung": kontor.bind(Kontor.EINTRAG_DARSTELLUNG),
+		"Menü": kontor.bind(Kontor.EINTRAG_SPIELSTAND),
+		"Brennpunkte": func() -> void: _o.leiste().brennpunkte_getippt.emit(),
+		"Brennpunkt": func() -> void: _o.brennpunkt_sheet_oeffnen(ID),
+		"Linie": func() -> void: _karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID),
+		"Linie auflösen": func() -> void:
+			_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+			(_o.inhalt_knoten() as LinienPanel).aufloesen_gewaehlt.emit(ID),
+		"Schiff": func() -> void:
+			_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+			(_o.inhalt_knoten() as LinienPanel).schiff_gewaehlt.emit(ID),
+		"Hafen": func() -> void: _karte.melden(Oberflaeche.TREFFER_HAFEN, ID),
+		"Fremde Linie": func() -> void: _karte.melden(Oberflaeche.TREFFER_FREMDE_LINIE, ID),
+		"Ergebniskarten": func() -> void: _karte.melden(Oberflaeche.TREFFER_KERBE, ID),
+		"Export": func() -> void: _o.spielstand_export_zeigen("otd-2026-12-22.otd", false, 1336, 0, 273_600),
+		"Import": func() -> void: _o.spielstand_import_zeigen(&"datei_beschaedigt"),
+		"Vergleich": func() -> void: _o.spielstand_vergleich_zeigen(_pruefung()),
+		"Neue Welt": func() -> void: _o.spielstand_neue_welt_streifen_zeigen("Reederei Nordlicht", "Petrol", "Hamburg"),
+	}
+
+
+func _aufbauen(bild: Dictionary) -> void:
+	_bild.size = Vector2i(int(bild["b"]), int(bild["h"]))
+	_o = load(SZENE).instantiate() as Oberflaeche
+	_bild.add_child(_o)
+	_o.set_process(false)
+	_karte = auto_free(EoFakeKarte.new())
+	var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(FakeAdapter.new(), AuftragsZaehler.new())
+	umgebung.pruefen()
+	_o.einrichten(EoFakeLs.new(), EoFakeKernJournal.new(), EoFakePrognose.new(), _karte, HostOberflaeche.schluessel_als_text,
+			EoFakeLs.brennpunkte_lesen, OberflaecheMasse.aus_text(_lesen(HostOberflaeche.PFAD_MASSE)),
+			FesteSicht.new(umgebung, null, KernStatus.new()), null, SpielstandMeldungenWerte.aus_text(_lesen(MELDUNGEN)))
+	_o.zeit_quelle_setzen(func() -> int: return 0)
+	var darstellung: DarstellungSheet.Werte = DarstellungSheet.Werte.aus_text(_lesen(HostOberflaeche.PFAD_DARSTELLUNG))
+	_o.kontor_werte_setzen(Abrechnungsbogen.Werte.aus_text(_lesen(HostOberflaeche.PFAD_BOGEN)),
+			GrundsaetzeBlatt.Werte.aus_text(_lesen(HostOberflaeche.PFAD_GRUNDSAETZE)),
+			KreditSheet.Werte.aus_text(_lesen(HostOberflaeche.PFAD_KREDIT)),
+			KreditSheet.Gruende.aus_text(_lesen(HostOberflaeche.PFAD_GRUENDE)), darstellung, darstellung.feld_h)
+	_o.kontor_quellen_setzen(func(_s: Snapshot) -> WirtschaftLesesicht: return _wls, BESITZER,
+			func() -> String: return "", Callable(), REGELN)
+	_o.geraete_setzen(GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen))
+	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
+	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),
+			LinienPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_LINIEN_PANEL)), SchiffsPanel.Texte.aus_text(schiffs_roh),
+			HafenPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_HAFEN_PANEL)),
+			InfokarteFremdeLinie.Texte.aus_text(schiffs_roh),
+			PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)))
+	_o.karte_zweig_quellen_setzen(_brennpunkte, _linie, _schiff, _hafen,
+			func(_s: Snapshot, _id: int) -> InfokarteFremdeLinie.Daten: return InfokarteFremdeLinie.Daten.new())
+	_o.brennpunkt_quellen_setzen(func(_bp: Brennpunkt) -> Array[Kommando]: return _kandidaten(), 3)
+	_o.ergebniskarten_quelle_setzen(func(_s: Snapshot, _p: PackedInt64Array) -> Array: return _ergebniskarten())
+	_plattform.lage_setzen(PlattformLage.new({&"safe_o": bild["safe_o"], &"safe_u": bild["safe_u"]}))
+	_o.plattform_verbinden(_plattform, HostOberflaeche.schluessel_als_text)
+
+
+func _lesen(pfad: String) -> String:
+	return FileAccess.get_file_as_string(pfad)
+
+
+func _brennpunkte(_s: Snapshot) -> BrennpunktListe:
+	var l := BrennpunktListe.new()
+	for i: int in 5:
+		l.eintraege.append(Brennpunkt.neu(Brennpunkt.Art.ENGPASS, ID + i, 0, 1000 - i, [] as Array[StringName]))
+	l.gesamt = 9
+	return l
+
+
+func _kandidaten() -> Array[Kommando]:
+	var r: Array[Kommando] = []
+	for i: int in 3:
+		var k := Kommando.new()
+		k.art = EngpassApi.ART_GRUNDSATZ_SETZEN
+		k.nutzdaten = {EngpassApi.NUTZ_WAHL: &"kurz_laden"}
+		r.append(k)
+	return r
+
+
+func _linie(_s: Snapshot, kennung: int) -> LinienPanel.Daten:
+	var d := LinienPanel.Daten.new()
+	d.linie_id = kennung
+	d.linie = LANG
+	d.lage = "hinkt nach"
+	d.aktuell = 8
+	d.frei = 2
+	d.bedarf = 9
+	d.flotte_max = 12
+	for i: int in 2:
+		var r := LinienPanel.Richtung.new()
+		r.richtung = "Richtung Rotterdam"
+		r.hafen = "Hamburg"
+		r.teu = 1200
+		d.wartend.append(r)
+	for i: int in _schiffe:
+		var s := LinienPanel.SchiffEintrag.new()
+		s.id = i + 1
+		s.text = "Feeder · fährt nach Rotterdam, Ankunft in 3 h"
+		d.schiffe.append(s)
+	return d
+
+
+func _schiff(_s: Snapshot, kennung: int) -> SchiffsPanel.Daten:
+	var d := SchiffsPanel.Daten.new()
+	d.schiff_id = kennung
+	d.klasse = "Feeder"
+	d.zustand = SchiffsPanel.Zustand.AUSSCHEIDEND
+	d.linie_id = ID
+	d.linie = LANG
+	d.reede_hafen = "Rotterdam"
+	d.ziel_hafen = "Hamburg"
+	d.t_ankunft_s = 3600
+	d.ladung_teu = 400
+	d.kapazitaet_teu = 900
+	return d
+
+
+func _hafen(_s: Snapshot, _kennung: int) -> HafenPanel.Daten:
+	var d := HafenPanel.Daten.new()
+	d.hafen = "Rotterdam"
+	d.gruende = [HafenPanel.Grund.KAI]
+	d.kais = 2
+	d.belegt = 2
+	d.eigene_linie = true
+	d.kai_last_pm = 1200
+	d.kais_noetig = 3
+	d.stau = true
+	d.jetzt = 90_000
+	d.stau_dauer_s = 21_600
+	d.wartend_b = 300
+	d.grenze_b = 400
+	d.wartend_gesamt = 3000
+	d.wartend_eigen = 1000
+	d.wartend_welt = 1000
+	d.wartend_fremd = 1000
+	for i: int in 6:
+		var w := HafenPanel.WarteSchiff.new()
+		w.klasse = "Feeder"
+		w.linie = LANG
+		d.warteschlange.append(w)
+		var z := HafenPanel.Ziel.new()
+		z.name = "Hamburg"
+		z.teu = 100 * (i + 1)
+		z.linie = LANG
+		d.ziele.append(z)
+		var l := HafenPanel.LinienEintrag.new()
+		l.id = i + 1
+		l.linie = LANG
+		d.linien.append(l)
+	return d
+
+
+func _ergebniskarten() -> Array:
+	var karten: Array = []
+	for _i: int in 6:
+		karten.append(Ergebniskarte.Daten.new())
+	return karten
+
+
+func _pruefung() -> ImportPruefung:
+	var p: ImportPruefung = ImportPruefung.new()
+	p.grund = ImportPruefung.Grund.OK
+	p.lokal_vorhanden = true
+	p.lokal_spielzeit = 9 * 86400
+	p.lokal_sicherungszeit = 1_797_000_000
+	p.import_spielzeit = 3 * 86400
+	p.import_sicherungszeit = 1_796_000_000
+	p.import_aelter = true
+	return p

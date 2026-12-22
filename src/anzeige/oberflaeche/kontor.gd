@@ -175,14 +175,18 @@ func _aufbauen() -> void:
 		l.add_theme_color_override(&"font_color", _werte.knochenweiss)
 		_band.add_child(l)
 		add_child(_band)
+	# Kein Eintrag steht über `daumen_oben`: Die Liste scrollt, Titel und Lesezeilen stehen fest (KO-1).
+	var rolle := RollBereich.new()
+	add_child(rolle)
 	for e: StringName in _inhalt.eintraege:
 		var b := Button.new()
 		b.text = _werte.f(String(e))
 		if _inhalt.unterzeilen.has(e):
 			b.text += "\n" + _inhalt.unterzeilen[e]
 		b.custom_minimum_size = Vector2(0.0, _werte.eintrag_h)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(tippen.bind(e))
-		add_child(b)
+		rolle.inhalt().add_child(b)
 		_knoepfe[e] = b
 
 

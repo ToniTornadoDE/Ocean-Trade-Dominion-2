@@ -41,12 +41,14 @@ func aktualisieren(snapshot: Snapshot) -> void:
 	if _werte == null or not _leser.is_valid():
 		return
 	var daten: Array = _leser.call(snapshot)
+	var rolle := RollBereich.new(_werte.abstand)
+	add_child(rolle)
 	for i: int in daten.size():
 		var karte: Ergebniskarte = Ergebniskarte.new(_werte, daten[i] as Ergebniskarte.Daten)
 		karte.name = StringName("Ergebniskarte%d" % i)
 		if karte.ist_antippbar():
 			karte.gui_input.connect(_auf_eingabe.bind(i))
-		add_child(karte)
+		rolle.inhalt().add_child(karte)
 		_karten.append(karte)
 
 

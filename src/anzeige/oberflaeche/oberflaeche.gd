@@ -425,6 +425,7 @@ func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 		_zug.safe_u = bild["safe_u"]
 		_sheet_stil_setzen()
 	var oben: float = _stapel.bild_setzen(bild, kf_oben)
+	_platz_setzen()
 	if not _stapel.leer():
 		_karte.sheet_oberkante(oben)
 
@@ -949,6 +950,7 @@ func _melden(oberkante: float) -> void:
 	_leiste.visible = not offen and not _im_lauf
 	_karte.sheet_oberkante(oberkante)
 	_inhalt_abgleichen()
+	_platz_setzen()
 	oberflaeche_gewechselt.emit(offene_oberflaeche(), offene_kennung())
 	_spielstand.stapel_geaendert()
 
@@ -1256,6 +1258,19 @@ func _inhalt_abgleichen() -> void:
 				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse)
 				_sheet.add_child(ik)
 				_inhalt_knoten = ik
+
+
+# Gibt dem scrollenden Teil des offenen Blatts seine Höhe: Das Blatt reicht höchstens bis zur unteren Grenze von
+# `sheet_oben`, die Einträge des Kontors nie über `daumen_oben` (Regel 1).
+func _platz_setzen() -> void:
+	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
+	if rolle == null or _zug.masse == null:
+		return
+	var grenzen: Vector2 = _stapel.grenzen()
+	var unten: float = _masse.rand_unten
+	rolle.scroll_deadzone = int(_masse.zug_ab)
+	rolle.deckel = grenzen.y - unten if offene_oberflaeche() == KONTOR else INF
+	rolle.platz = grenzen.x - _masse.griff_h - unten
 
 
 func _spielstand_inhalt(oben: Sheet) -> void:

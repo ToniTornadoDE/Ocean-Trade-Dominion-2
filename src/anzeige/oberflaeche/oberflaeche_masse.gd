@@ -246,9 +246,15 @@ func inhalt_h(kopf_h_wert: float, unten_h_wert: float) -> float:
 ## (GDD `sheet_oben`). Ist die untere Grenze größer als die obere, gilt die untere. [param kf_oben] ist die
 ## Oberkante der Kartenfläche (Karte; mit stehendem Hinweisband tiefer, Regel 21, W3).
 func sheet_oben(h: float, safe_u: float, inhalt_h_wert: float, kf_oben: float, daumen_oben_wert: float) -> float:
-	var lo: float = minf(kf_oben + karte_rest, daumen_oben_wert - griff_h - kopf_min)
+	var lo: float = sheet_oben_min(kf_oben, daumen_oben_wert)
 	var hi: float = h - safe_u - sheet_min
 	return maxf(lo, minf(h - safe_u - inhalt_h_wert, hi))
+
+
+## Höchste erlaubte Oberkante eines Sheets: `min(kf_oben + karte_rest, daumen_oben − griff_h − kopf_min)` (GDD
+## `sheet_oben`, untere Grenze). Was darüber hinausragt, scrollt.
+func sheet_oben_min(kf_oben: float, daumen_oben_wert: float) -> float:
+	return minf(kf_oben + karte_rest, daumen_oben_wert - griff_h - kopf_min)
 
 
 ## Sichtbare Höhe der Lesezeilen zwischen der festen Titelzeile und `daumen_oben`:

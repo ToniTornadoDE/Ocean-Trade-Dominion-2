@@ -12,7 +12,7 @@ func _panel(d: HafenPanel.Daten) -> HafenPanel:
 
 
 func _text(p: HafenPanel, pfad: String) -> String:
-	var l: Label = p.get_node_or_null(pfad) as Label
+	var l: Label = p.get_node_or_null(pfad if pfad == "Titel" else "Rolle/Inhalt/" + pfad) as Label
 	return l.text if l != null else "<fehlt: %s>" % pfad
 
 
@@ -37,13 +37,13 @@ func test_hafen_panel_ac41_wartendes_schiff_ohne_klasse_oder_linie_ohne_trennpun
 	d.warteschlange[0].vorgehend = false
 	d.warteschlange[1].linie = ""
 	var p: HafenPanel = _panel(d)
-	assert_object(p.get_node_or_null("Schiff0")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/Schiff0")).is_null()
 	assert_str(_text(p, "Schiff1")).is_equal("Feeder")
 
 
 func test_hafen_panel_ac41_kais_noetig_gleich_kais_ruhig_zeile_entfaellt() -> void:
 	var p: HafenPanel = _panel(Lagen.ac25())
-	assert_object(p.get_node_or_null("RuhigZeile")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/RuhigZeile")).is_null()
 
 
 func test_hafen_panel_ac41_1067_promille_zeigt_107_prozent_und_zwei_kais() -> void:
@@ -76,9 +76,9 @@ func test_hafen_panel_ac41_ohne_eigene_linie_und_ohne_stau_entfallen_zeilen() ->
 	d.bremse_greift = false
 	d.wartend_b = 240
 	var p: HafenPanel = _panel(d)
-	assert_object(p.get_node_or_null("LastZeile")).is_null()
-	assert_object(p.get_node_or_null("StauZeile")).is_null()
-	assert_object(p.get_node_or_null("WartenZeile")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/LastZeile")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/StauZeile")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/WartenZeile")).is_null()
 	assert_str(_text(p, "Titel")).is_equal("Hafen 3")
 	assert_str(_text(p, "UmsteigerZeile")).is_equal("Eigene Umsteiger hier: 240 von 600 TEU")
 
@@ -88,7 +88,7 @@ func test_hafen_panel_ac41_ohne_eigene_linie_und_ohne_stau_entfallen_zeilen() ->
 func test_hafen_panel_ac65_kopf_zeigt_410_und_teile_120_240_50() -> void:
 	var p: HafenPanel = _panel(Lagen.ac65())
 	assert_str(_text(p, "Gesamt")).is_equal("Wartend 410 TEU")
-	assert_object(p.get_node_or_null("Balken")).is_not_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/Balken")).is_not_null()
 	assert_str(_text(p, "Teile/Eigen")).is_equal("eigen 120")
 	assert_str(_text(p, "Teile/Welt")).is_equal("Welt 240")
 	assert_str(_text(p, "Teile/Fremd")).is_equal("fremd 50")
@@ -100,7 +100,7 @@ func test_hafen_panel_ac65_ziele_absteigend_vier_zeilen_und_rest() -> void:
 	assert_str(_text(p, "Ziel1/Text")).is_equal("Hafen 4: 100 TEU · kein Weg")
 	assert_str(_text(p, "Ziel2/Text")).is_equal("Hafen 6: 70 TEU · über L3")
 	assert_str(_text(p, "Ziel3/Text")).is_equal("Hafen 8: 70 TEU · über L1")
-	assert_object(p.get_node_or_null("Ziel4")).is_null()
+	assert_object(p.get_node_or_null("Rolle/Inhalt/Ziel4")).is_null()
 	assert_str(_text(p, "ZielRest")).is_equal("2 weitere Ziele: 60 TEU")
 
 
@@ -113,8 +113,8 @@ func test_hafen_panel_ac65_rest_einzahl_bei_einem_weiteren_ziel() -> void:
 
 func test_hafen_panel_ac65_zeichen_gefuellt_mit_weg_umriss_ohne_weg() -> void:
 	var p: HafenPanel = _panel(Lagen.ac65())
-	assert_bool(p.get_node("Ziel0/Zeichen").gefuellt()).is_true()
-	assert_bool(p.get_node("Ziel1/Zeichen").gefuellt()).is_false()
+	assert_bool(p.get_node("Rolle/Inhalt/Ziel0/Zeichen").gefuellt()).is_true()
+	assert_bool(p.get_node("Rolle/Inhalt/Ziel1/Zeichen").gefuellt()).is_false()
 
 
 func test_hafen_panel_ac65_rundung_auf_10_halbe_auf() -> void:

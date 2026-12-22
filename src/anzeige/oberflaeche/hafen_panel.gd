@@ -175,6 +175,8 @@ var _texte: Texte
 var _leser: Callable
 var _snapshot_id: int = -1
 var _liste: ScrollContainer = null
+# Abgleich der Lesezeilen zwischen Titel und „Linien je Hafen“; sie scrollen für sich (PN-3).
+var _ab: KnotenAbgleich = null
 
 
 ## [param werte]: Farben und Größen; [param texte]: Wortlaute; [param leser]: `Callable(Snapshot) -> Daten`.
@@ -194,19 +196,17 @@ func aktualisieren(snapshot: Snapshot) -> void:
 	zeigen(_leser.call(snapshot) as Daten)
 
 
-## Baut Titel und Lesezeilen aus [param d] neu auf. Die Linien-Liste bleibt stehen und wird abgeglichen: Ein Tipp dauert
-## mehrere Bilder, sein Knopf darf dazwischen nicht wechseln.
+## Zeigt Titel, Lesezeilen und Linien-Liste aus [param d]. Bestehende Knoten bleiben: Ein Tipp dauert mehrere Bilder, und
+## neue Lesezeilen würden die Scrollstelle verschieben.
 func zeigen(d: Daten) -> void:
-	for kind: Node in get_children():
-		if kind == _liste:
-			continue
-		remove_child(kind)
-		kind.queue_free()
-	_zeile("Titel", _titel(d), _werte.groesse_satz, _werte.schrift)
+	var aussen := KnotenAbgleich.new(self)
+	_label(aussen, "Titel", _titel(d), _werte.groesse_satz, _werte.schrift)
+	_ab = KnotenAbgleich.new(aussen.rolle(_werte.spalt).inhalt())
 	_kai(d)
 	_fracht(d)
 	_zeile("Fuss", _texte.f("fuss", {"teu": teu_runden(d.abgeliefert_heute)}), _werte.groesse_klein,
 			_werte.schrift_leise)
+	_ab.fertig()
 	_linien(d)
 
 
@@ -277,21 +277,18 @@ func _kai(d: Daten) -> void:
 
 func _fracht(d: Daten) -> void:
 	_lese("Gesamt", _texte.f("gesamt", {"teu": teu_runden(d.wartend_gesamt)}))
-	var balken: _Balken = _Balken.new(_werte, [d.wartend_eigen, d.wartend_welt, d.wartend_fremd])
-	balken.name = "Balken"
-	add_child(balken)
-	var teile: HBoxContainer = HBoxContainer.new()
-	teile.name = "Teile"
-	teile.add_theme_constant_override(&"separation", _werte.rand)
-	add_child(teile)
+	var balken: _Balken = _ab.eigener("Balken", func() -> Node: return _Balken.new(_werte)) as _Balken
+	balken.zeigen([d.wartend_eigen, d.wartend_welt, d.wartend_fremd])
+	var reihe: BoxContainer = _ab.kasten("Teile", false)
+	reihe.add_theme_constant_override(&"separation", _werte.rand)
+	var teile := KnotenAbgleich.new(reihe)
 	for paar: Array in [["Eigen", "teil_eigen", d.wartend_eigen], ["Welt", "teil_welt", d.wartend_welt],
 			["Fremd", "teil_fremd", d.wartend_fremd]]:
 		# In der HBox hat ein Label mit Autowrap keine Mindestbreite und bräche Zeichen für Zeichen um: jedes Teil
 		# bekommt einen gleichen Anteil der Breite.
-		var teil: Label = _label(paar[0], _texte.f(paar[1], {"teu": teu_runden(paar[2])}), _werte.groesse_klein,
+		var teil: Label = _label(teile, paar[0], _texte.f(paar[1], {"teu": teu_runden(paar[2])}), _werte.groesse_klein,
 				_werte.schrift_leise)
 		teil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		teile.add_child(teil)
 	var geordnet: Array[Ziel] = ziele_ordnen(d.ziele)
 	for i: int in mini(geordnet.size(), ZIELE_MAX):
 		_ziel_zeile(i, geordnet[i])
@@ -304,19 +301,16 @@ func _fracht(d: Daten) -> void:
 
 
 func _ziel_zeile(i: int, z: Ziel) -> void:
-	var zeile: HBoxContainer = HBoxContainer.new()
-	zeile.name = "Ziel%d" % i
+	var zeile: BoxContainer = _ab.kasten("Ziel%d" % i, false)
 	zeile.add_theme_constant_override(&"separation", _werte.abstand)
-	add_child(zeile)
-	var zeichen: _Zeichen = _Zeichen.new(_werte, not z.linie.is_empty())
-	zeichen.name = "Zeichen"
-	zeile.add_child(zeichen)
+	var ab := KnotenAbgleich.new(zeile)
+	var zeichen: _Zeichen = ab.eigener("Zeichen", func() -> Node: return _Zeichen.new(_werte)) as _Zeichen
+	zeichen.zeigen(not z.linie.is_empty())
 	var weg: String = _texte.f("kein_weg") if z.linie.is_empty() else _texte.f("ueber", {"linie": z.linie})
-	var text: Label = _label("Text", _texte.f("ziel", {"ziel": z.name, "teu": teu_runden(z.teu), "weg": weg}),
+	var text: Label = _label(ab, "Text", _texte.f("ziel", {"ziel": z.name, "teu": teu_runden(z.teu), "weg": weg}),
 			_werte.groesse_satz, _werte.schrift)
 	# Wie bei den Teilen: ohne Füllen hätte das Label neben dem Zeichen keine Breite.
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	zeile.add_child(text)
 
 
 # „Linien je Hafen“ als letztes Kind; ohne eigene Linie entfällt die Liste.
@@ -361,12 +355,11 @@ func _lese(knoten: String, text: String) -> void:
 
 
 func _zeile(knoten: String, text: String, groesse: int, farbe: Color) -> void:
-	add_child(_label(knoten, text, groesse, farbe))
+	_label(_ab, knoten, text, groesse, farbe)
 
 
-func _label(knoten: String, text: String, groesse: int, farbe: Color) -> Label:
-	var l: Label = Label.new()
-	l.name = knoten
+func _label(ab: KnotenAbgleich, knoten: String, text: String, groesse: int, farbe: Color) -> Label:
+	var l: Label = ab.label(knoten)
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override(&"font_size", groesse)
@@ -377,13 +370,18 @@ func _label(knoten: String, text: String, groesse: int, farbe: Color) -> Label:
 ## Balken in drei Stufen: eigen gefüllt in Schrift, Welt in leiser Schrift, fremd als Umriss.
 class _Balken extends Control:
 	var _w: ErgebniskarteWerte
-	var _teile: Array
+	var _teile: Array = []
 
-	func _init(w: ErgebniskarteWerte, teile: Array) -> void:
+	func _init(w: ErgebniskarteWerte) -> void:
 		_w = w
-		_teile = teile
 		custom_minimum_size = Vector2(0, w.pille_klein_hoehe)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	## Zeigt die Mengen [param teile] in der Reihenfolge eigen, Welt, fremd.
+	func zeigen(teile: Array) -> void:
+		if teile != _teile:
+			_teile = teile
+			queue_redraw()
 
 	func _draw() -> void:
 		var summe: int = 0
@@ -409,13 +407,19 @@ class _Balken extends Control:
 ## Zeichen eines Ziels wie auf der Karte: gefüllter Punkt mit Weg, Umriss-Punkt ohne Weg.
 class _Zeichen extends Control:
 	var _w: ErgebniskarteWerte
-	var _gefuellt: bool
+	var _gefuellt: bool = false
 
-	func _init(w: ErgebniskarteWerte, gefuellt: bool) -> void:
+	func _init(w: ErgebniskarteWerte) -> void:
 		_w = w
-		_gefuellt = gefuellt
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		custom_minimum_size = Vector2(w.groesse_satz, w.groesse_satz)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	## Zeichnet den Punkt gefüllt bei [param gefuellt_neu], sonst als Umriss.
+	func zeigen(gefuellt_neu: bool) -> void:
+		if gefuellt_neu != _gefuellt:
+			_gefuellt = gefuellt_neu
+			queue_redraw()
 
 	## Gefüllt oder Umriss, für Tests.
 	func gefuellt() -> bool:

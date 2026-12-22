@@ -125,7 +125,7 @@ func art() -> Art:
 
 ## Wahr, wenn die Karte auf einen Tipp reagiert (nur mit Kerbe; GDD UI Requirements, Liste Punkt 4).
 func ist_antippbar() -> bool:
-	return mouse_filter == Control.MOUSE_FILTER_STOP
+	return mouse_filter != Control.MOUSE_FILTER_IGNORE
 
 
 ## Form einer Pille zur Stufe [param stufe]: nur das Vorzeichen zählt.

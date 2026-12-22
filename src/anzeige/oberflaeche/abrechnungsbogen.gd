@@ -344,26 +344,31 @@ func _aufbauen() -> void:
 	kennung.color = _kopf_farbe
 	kennung.custom_minimum_size = Vector2(0.0, _werte.lesezeile_h / 3.0)
 	add_child(kennung)
-	_zeile(_werte.f("titel_bogen"))
+	_zeile(self, _werte.f("titel_bogen"))
+	# Kennung, Titel und „Weiter“ stehen fest; Zeilen, Verlauf und Einträge scrollen, wenn sie nicht ins Bild passen.
+	var rolle := RollBereich.new()
+	add_child(rolle)
+	var spalte: VBoxContainer = rolle.inhalt()
 	if _inhalt.dispo:
-		_zeile(_inhalt.dispo_satz)
-	_zeile(_inhalt.kasse)
+		_zeile(spalte, _inhalt.dispo_satz)
+	_zeile(spalte, _inhalt.kasse)
 	if not _inhalt.saldo.is_empty():
-		_zeile(_inhalt.saldo)
-	_zeile(_inhalt.stichtag)
+		_zeile(spalte, _inhalt.saldo)
+	_zeile(spalte, _inhalt.stichtag)
 	for p: String in _inhalt.posten:
-		_zeile(p)
+		_zeile(spalte, p)
 	_verlauf = Verlauf.new()
 	_verlauf.setzen(_inhalt.verlauf, _werte.petrol, _werte.balken_b, _werte.balken_luecke, _werte.verlauf_h)
-	add_child(_verlauf)
+	spalte.add_child(_verlauf)
 	for e: StringName in _inhalt.eintraege:
 		var b := Button.new()
 		b.text = _werte.f(String(e))
 		if _inhalt.unterzeilen.has(e):
 			b.text += "\n" + _inhalt.unterzeilen[e]
 		b.custom_minimum_size = Vector2(0.0, _werte.eintrag_h)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(tippen.bind(e))
-		add_child(b)
+		spalte.add_child(b)
 		_knoepfe[e] = b
 	if _in_folge:
 		_weiter_knopf = Button.new()
@@ -372,8 +377,9 @@ func _aufbauen() -> void:
 		add_child(_weiter_knopf)
 
 
-func _zeile(text: String) -> void:
+func _zeile(spalte: VBoxContainer, text: String) -> void:
 	var l := Label.new()
 	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override(&"font_color", _werte.petrol)
-	add_child(l)
+	spalte.add_child(l)

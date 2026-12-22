@@ -120,8 +120,8 @@ func test_linien_panel_ac54_schiff_der_liste_meldet_schiffs_id() -> void:
 	var p: LinienPanel = _panel()
 	var ids: Array[int] = []
 	p.schiff_gewaehlt.connect(func(id: int) -> void: ids.append(id))
-	assert_str(_text(p, "SchiffeKopf")).is_equal("Schiffe dieser Linie")
-	(p.get_node("Schiff1") as Button).pressed.emit()
+	assert_str(_text(p, "Rolle/Inhalt/SchiffeKopf")).is_equal("Schiffe dieser Linie")
+	(p.get_node("Rolle/Inhalt/Schiff1") as Button).pressed.emit()
 	assert_array(ids).contains_exactly([21])
 
 
@@ -129,8 +129,8 @@ func test_linien_panel_ac54_linie_aufloesen_ist_letzter_listeneintrag_und_meldet
 	var p: LinienPanel = _panel()
 	var linien: Array[int] = []
 	p.aufloesen_gewaehlt.connect(func(id: int) -> void: linien.append(id))
-	assert_int(p.get_node("Aufloesen").get_index()).is_equal(p.get_node("Schiff1").get_index() + 1)
-	(p.get_node("Aufloesen") as Button).pressed.emit()
+	assert_int(p.get_node("Rolle/Inhalt/Aufloesen").get_index()).is_equal(p.get_node("Rolle/Inhalt/Schiff1").get_index() + 1)
+	(p.get_node("Rolle/Inhalt/Aufloesen") as Button).pressed.emit()
 	assert_array(linien).contains_exactly([LINIE_NORD])
 	assert_array(_kern.gesendet).is_empty()
 
@@ -257,8 +257,8 @@ func test_linien_panel_ac58_nach_bestaetigung_neue_zahl_erst_mit_neuem_snapshot(
 
 func test_linien_panel_ac67_nennt_wartende_teu_je_richtung() -> void:
 	var p: LinienPanel = _panel()
-	assert_str(_text(p, "Wartend0")).is_equal("hin: 70 TEU an Hafen 2")
-	assert_str(_text(p, "Wartend1")).is_equal("rueck: 20 TEU an Hafen 2")
+	assert_str(_text(p, "Rolle/Inhalt/Wartend0")).is_equal("hin: 70 TEU an Hafen 2")
+	assert_str(_text(p, "Rolle/Inhalt/Wartend1")).is_equal("rueck: 20 TEU an Hafen 2")
 
 
 func test_linien_panel_wertedatei_ist_vollstaendig() -> void:
@@ -277,6 +277,6 @@ func test_linien_panel_titel_ohne_lage_steht_ohne_trenner() -> void:
 
 func test_linien_panel_ist_ohne_messwert_wird_gemessen() -> void:
 	var d: LinienPanel.Daten = _daten()
-	assert_str((_panel(d).get_node("TaktZeile") as Label).text).is_equal("Soll 6 h, Ist 12 h")
+	assert_str((_panel(d).get_node("Rolle/Inhalt/TaktZeile") as Label).text).is_equal("Soll 6 h, Ist 12 h")
 	d.takt_ist_h = LinienPanel.OHNE_MESSWERT
-	assert_str((_panel(d).get_node("TaktZeile") as Label).text).is_equal("Soll 6 h, Ist wird gemessen")
+	assert_str((_panel(d).get_node("Rolle/Inhalt/TaktZeile") as Label).text).is_equal("Soll 6 h, Ist wird gemessen")

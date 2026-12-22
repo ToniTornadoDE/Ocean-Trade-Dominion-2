@@ -56,6 +56,27 @@ func kasten(knoten: String, senkrecht: bool) -> BoxContainer:
 	return k
 
 
+## Der [RollBereich] an der nächsten Stelle mit [param abstand] zwischen seinen Zeilen; neu, wenn er fehlt. Seinen Inhalt
+## ([method RollBereich.inhalt]) gleicht ein eigener Abgleich ab.
+func rolle(abstand: int) -> RollBereich:
+	var r: RollBereich = _vorhanden("Rolle") as RollBereich
+	if r == null:
+		r = RollBereich.new(abstand)
+		_anlegen(r, "Rolle")
+	_einreihen(r)
+	return r
+
+
+## Der Knoten mit dem Namen [param knoten] an der nächsten Stelle; fehlt er, baut ihn [param bauen] (`func() -> Node`).
+func eigener(knoten: String, bauen: Callable) -> Node:
+	var k: Node = _vorhanden(knoten)
+	if k == null:
+		k = bauen.call()
+		_anlegen(k, knoten)
+	_einreihen(k)
+	return k
+
+
 ## Entfernt alle Kinder, die seit dem Anlegen dieses Abgleichs nicht geholt wurden.
 func fertig() -> void:
 	while _eltern.get_child_count() > _platz:

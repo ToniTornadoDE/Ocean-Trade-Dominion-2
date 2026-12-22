@@ -184,7 +184,7 @@ func test_host_neue_linie_nach_region_kauft_und_loest_wieder_auf() -> void:
 	# Act 3: dieselbe Linie über ihr Panel auflösen.
 	o.schliessen()
 	o._auf_treffer(Karte.TREFFER_EIGENE_LINIE, PackedInt64Array([linie]), Vector2.ZERO)
-	(o.inhalt_knoten().get_node("Aufloesen") as Button).pressed.emit()
+	(o.inhalt_knoten().get_node("Rolle/Inhalt/Aufloesen") as Button).pressed.emit()
 	(o.inhalt_knoten().get_node("Streifen/Ausfuehren") as Button).pressed.emit()
 	var weg: LogEintrag = await _im_log(register, ab, Liniennetz.ART_LINIE_AUFLOESEN)
 	assert_object(weg).is_not_null()

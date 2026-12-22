@@ -409,40 +409,45 @@ func _neu_aufbauen() -> void:
 	var d: Daten = _d
 	var titel: String = d.linie if d.lage.is_empty() else _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage})
 	_label(ab, "Titel", titel, _werte.groesse_satz, _werte.schrift)
-	_label(ab, "TaktZeile", _texte.f("takt_ohne_ist" if d.takt_ist_h < 0 else "takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
+	# Titel, Zähler-Feld und Knopfzeile stehen fest; Lesezeilen und Liste scrollen dazwischen (PN-4).
+	var rolle := KnotenAbgleich.new(ab.rolle(_werte.spalt).inhalt())
+	_label(rolle, "TaktZeile", _texte.f("takt_ohne_ist" if d.takt_ist_h < 0 else "takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
 			_werte.schrift)
 	for i: int in d.wartend.size():
 		var r: Richtung = d.wartend[i]
-		_label(ab, "Wartend%d" % i, _texte.f("wartend", {"richtung": r.richtung, "teu": teu_runden(r.teu),
+		_label(rolle, "Wartend%d" % i, _texte.f("wartend", {"richtung": r.richtung, "teu": teu_runden(r.teu),
 				"hafen": r.hafen}), _werte.groesse_satz, _werte.schrift)
 	if _streifen != null:
-		_streifen_zeichnen(ab)
+		_streifen_zeichnen(rolle, ab)
+		rolle.fertig()
 		ab.fertig()
 		return
-	_label(ab, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
+	_label(rolle, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
 	var eingabe: bool = _weg.nimmt_eingabe()
 	for i: int in d.schiffe.size():
 		var s: SchiffEintrag = d.schiffe[i]
-		var b: Button = _knopf(ab, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe,
+		var b: Button = _knopf(rolle, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe,
 				func() -> void: schiff_gewaehlt.emit(s.id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var auf: Button = _knopf(ab, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe,
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var auf: Button = _knopf(rolle, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe,
 			func() -> void: aufloesen_gewaehlt.emit(d.linie_id))
 	auf.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	rolle.fertig()
 	_feld(ab, d)
 	_knopf(ab, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h), _weg.knopf() != KommandoWeg.Knopf.FREI,
 			func() -> void: setzen(_uhr.call()))
 	ab.fertig()
 
 
-# Titel, nach einer Ablehnung der Grund, Text und Knopfzeile des offenen Streifens.
-func _streifen_zeichnen(ab: KnotenAbgleich) -> void:
+# Titel, nach einer Ablehnung der Grund und Text des offenen Streifens in [param rolle], seine Knopfzeile fest in [param ab].
+func _streifen_zeichnen(rolle: KnotenAbgleich, ab: KnotenAbgleich) -> void:
 	var zeilen: PackedStringArray = _streifen.text_zeilen()
-	_label(ab, "StreifenTitel", zeilen[0], _werte.groesse_satz, _werte.schrift)
+	_label(rolle, "StreifenTitel", zeilen[0], _werte.groesse_satz, _werte.schrift)
 	if not _streifen.grund().is_empty():
-		_label(ab, "StreifenGrund", _streifen.grund(), _werte.groesse_satz, _werte.schrift)
+		_label(rolle, "StreifenGrund", _streifen.grund(), _werte.groesse_satz, _werte.schrift)
 	for i: int in range(1, zeilen.size()):
-		_label(ab, "StreifenZeile%d" % (i - 1), zeilen[i], _werte.groesse_satz, _werte.schrift)
+		_label(rolle, "StreifenZeile%d" % (i - 1), zeilen[i], _werte.groesse_satz, _werte.schrift)
 	var reihe: BoxContainer = ab.kasten("Streifen", false)
 	reihe.add_theme_constant_override(&"separation", _werte.abstand)
 	var z := KnotenAbgleich.new(reihe)

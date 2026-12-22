@@ -18,6 +18,7 @@ var _sicherheit: Label = null
 var _schritte: Array[Label] = []
 var _haltbarkeit: Label = null
 var _knopf: Button = null
+var _stil: StyleBoxFlat = null
 
 
 ## Baut das Sheet aus [param texte] und [param werte]; [param ios] wählt die iOS-Schritte, sonst die allgemeinen. Einmal rufen.
@@ -45,6 +46,7 @@ func einrichten(texte: EinstiegTexte, werte: AnleitungWerte, ios: bool) -> void:
 	stil.content_margin_right = _werte.rand
 	stil.content_margin_top = _werte.rand
 	stil.content_margin_bottom = _werte.rand
+	_stil = stil
 	sheet.add_theme_stylebox_override(&"panel", stil)
 	add_child(sheet)
 	var spalte: VBoxContainer = VBoxContainer.new()
@@ -81,6 +83,17 @@ func einrichten(texte: EinstiegTexte, werte: AnleitungWerte, ios: bool) -> void:
 	_knopf.add_theme_stylebox_override(&"pressed", _umriss(true))
 	_knopf.pressed.connect(func() -> void: probieren_getippt.emit())
 	spalte.add_child(_knopf)
+
+
+## Hält den Knopf über der Safe Area unten von [param plattform] und folgt ihren Änderungen; der Grund reicht weiter bis
+## zum Bildrand. Nach [method einrichten] rufen.
+func plattform_verbinden(plattform: PlattformPort) -> void:
+	plattform.lage_geaendert.connect(_auf_lage)
+	_auf_lage(plattform.lage())
+
+
+func _auf_lage(lage: PlattformLage) -> void:
+	_stil.content_margin_bottom = _werte.rand + lage.safe_u
 
 
 ## Titel des Sheets.
