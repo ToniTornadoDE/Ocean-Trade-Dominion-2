@@ -1,7 +1,9 @@
 ## Zentraler Knoten für den Vorrang der Eingabesperren der Entscheidungs-Oberfläche (EO Story 001; ADR-0007 §7;
 ## GDD Entscheidungs-Oberfläche, States and Transitions).
 ##
-## Vorrang von oben nach unten: Querformat > Einstieg > Warten auf das Journal > Lauf des Zeitraffers. Querformat, ein
+## Vorrang von oben nach unten: Querformat > Sperre des Spielstands > Einstieg > Warten auf das Journal > Lauf des
+## Zeitraffers. Die Sperre des Spielstands („Woanders geöffnet“, „Sichern hängt“) deckt die Karte selbst ab
+## ([SpielstandSperre]) und lässt nur das Sheet „Exportieren“ darüber bedienbar, auch im Lauf. Querformat, ein
 ## stehender Einstieg-Schritt und der Lauf schließen jede Eingabe an die EO aus; dann setzt die Sperre an jedem angemeldeten
 ## Bereich `mouse_behavior_recursive` und `focus_behavior_recursive` auf DISABLED, sodass die ganze Teilhierarchie weder Tipps
 ## noch Fokus annimmt. Das Warten auf das Journal sperrt nur die Primärknöpfe (Regel 11); deren Bereiche meldet die Story
@@ -10,7 +12,7 @@ class_name EingabeSperre
 extends Node
 
 ## Grund der wirksamen Sperre; die Reihenfolge der Werte ist der Vorrang (größer gewinnt).
-enum Grund { KEINE, LAUF, JOURNAL, EINSTIEG, QUERFORMAT }
+enum Grund { KEINE, LAUF, JOURNAL, EINSTIEG, SPIELSTAND, QUERFORMAT }
 
 ## Die wirksame Sperre hat gewechselt.
 signal sperre_gewechselt(grund: Grund)

@@ -294,6 +294,8 @@ class Ergebnis extends RefCounted:
 	var import: HostImport = null
 	## Ablauf von Export, Import und „Neue Welt“ (EO Story 021); `null` ohne Import-Weg.
 	var spielstand_ablauf: HostSpielstandAblauf = null
+	## Lädt die Seite neu; ungültig, wo es keine gibt (Desktop ohne Eingabe).
+	var neu_laden: Callable = Callable()
 	## Verbindung des Ablaufs mit Oberfläche und Gründungsblatt; `null` ohne Oberfläche.
 	var spielstand_anschluss: HostSpielstandAnschluss = null
 	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
@@ -404,6 +406,8 @@ func _ready() -> void:
 			if _start_ergebnis.spielstand_ablauf != null and _start_ergebnis.einstieg != null:
 				_start_ergebnis.spielstand_anschluss = HostSpielstandAnschluss.new(_start_ergebnis.spielstand_ablauf,
 						_start_ergebnis.oberflaeche.oberflaeche, _start_ergebnis.einstieg, gruendung_bestaetigen, plattform())
+				_start_ergebnis.spielstand_anschluss.sperre_verbinden(_start_ergebnis.neu_laden,
+						_start_ergebnis.zeitraffer_anschluss)
 			# Die Geräte-Einstellungen entstehen erst in `einrichten`; danach bekommt der Zeitraffer „Bewegung reduzieren“.
 			if _start_ergebnis.zeitraffer_anschluss != null:
 				_start_ergebnis.zeitraffer_anschluss.geraete_anbinden(_start_ergebnis.oberflaeche.geraete)
@@ -1257,6 +1261,7 @@ func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	var neu_laden: Callable = eingaben.neu_laden
 	if not neu_laden.is_valid() and web:
 		neu_laden = func() -> void: JavaScriptBridge.eval("location.reload()", true)
+	e.neu_laden = neu_laden
 	var lader: HostLaden = e.lader
 	e.import = HostImport.new(e.spielstand, e.merker, lader.fachabschnitte, lader.quellen, neu_laden, e.merker.lokaler_stand)
 	var eingaenge: HostEingaenge = HostEingaenge.new()

@@ -313,3 +313,39 @@ func test_spaete_datei_nach_dem_schliessen_oeffnet_nichts() -> void:
 	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
 
 	assert_that(_o(host).offene_oberflaeche()).is_not_equal(EoSpielstandSheets.VERGLEICH)
+
+
+# Der Zeitraffer liegt im Baum über der Oberfläche: Unter der Sperre bleiben Pille, Halbblatt und Logbuch verdeckt und still.
+func _zeitraffer_verdeckt(host: Host) -> bool:
+	var z: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	return not (z.streifen.visible or z.halbblatt.visible or z.logbuch.visible or z.takt.can_process() or z.eingabe.can_process())
+
+
+# AC-40: Ein anderes Fenster hat die Generation übernommen; das nächste Schreiben scheitert.
+func test_woanders_geoeffnet_zeigt_die_sperre_statt_des_laufs_und_laedt_neu() -> void:
+	var host: Host = await _aufbauen()
+	host.start_ergebnis().zeitraffer_anschluss.zustand().zustand_geaendert.emit(
+			ZeitrafferZustand.Zustand.RUHE, ZeitrafferZustand.Zustand.LAUF)
+	host.start_ergebnis().spielstand._ergebnis_vermerken(&"woanders_geoeffnet")
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var sperre: SpielstandSperre = _o(host).sperre_ueber_der_karte()
+	assert_bool(sperre.is_visible_in_tree()).is_true()
+	assert_bool(_zeitraffer_verdeckt(host)).is_true()
+	sperre.knopf(&"neu_laden").pressed.emit()
+	assert_int(_neu_geladen).is_equal(1)
+	sperre.knopf(&"exportieren").pressed.emit()
+	await get_tree().process_frame
+	assert_str(_knopf(host, "Datei").text).not_contains("Rohexport")
+	assert_bool(sperre.is_visible_in_tree()).is_true()
+
+
+func test_sichern_haengt_im_kern_zeigt_die_sperre() -> void:
+	var host: Host = await _aufbauen()
+	assert_bool(host.start_ergebnis().kern.zustandsmaschine().sichern_haengt()).is_true()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	assert_bool(_o(host).sperre_ueber_der_karte().is_visible_in_tree()).is_true()
+	assert_bool(_zeitraffer_verdeckt(host)).is_true()

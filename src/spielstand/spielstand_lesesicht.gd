@@ -93,9 +93,9 @@ func tipp_wirkt(welt_da: bool) -> bool:
 
 
 ## Kennung der Sperre über der Karte oder [constant SPERRE_KEINE]. „Woanders geöffnet“ (Story 039, Status Gesperrt)
-## hat Vorrang vor „Sichern hängt“ (Story 038, Kern-Grund).
+## hat Vorrang vor „Sichern hängt“ (Story 038, Kern-Grund). Den Grund „Woanders geöffnet“ kann auch nur der Kern kennen.
 func sperre() -> StringName:
-	if _status() == SpeicherStatus.Wert.GESPERRT:
+	if _status() == SpeicherStatus.Wert.GESPERRT or _kern_status.grund == SPERRE_WOANDERS_GEOEFFNET:
 		return SPERRE_WOANDERS_GEOEFFNET
 	if _kern_status.grund == SPERRE_SICHERN_HAENGT:
 		return SPERRE_SICHERN_HAENGT

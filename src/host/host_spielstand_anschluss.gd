@@ -21,6 +21,8 @@ var _einstieg: Einstieg
 var _blatt: Gruendungsblatt = null
 var _abdeckung: CanvasItem = null
 var _zustand: GruendungsblattZustand = null
+# Teile des Zeitraffers, die die Sperre verdeckt, mit ihrer Sichtbarkeit davor.
+var _verdeckt: Dictionary[CanvasItem, bool] = {}
 
 
 ## Verbindet [param oberflaeche] und [param einstieg] mit [param ablauf]. [param gruenden] ist
@@ -50,6 +52,29 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_oberflaeche.spielstand_export_text_getippt.connect(_export_nicht_moeglich)
 	_oberflaeche.spielstand_inhalt = tippflaeche_inhalt
 	plattform.tippflaeche_ergebnis.connect(_auf_tippflaeche)
+
+
+## Verbindet die Sperre über der Karte (GDD Spielstand AC-40): „Neu laden“ ruft [param neu_laden]; solange die Sperre steht,
+## ruht [param zeitraffer]. Er liegt im Baum über der Oberfläche, und sein Lauf endet nicht mehr, weil der Kern pausiert:
+## Pille („Netz holt auf …“), Halbblatt und Logbuch blieben sonst auf der Sperre stehen.
+func sperre_verbinden(neu_laden: Callable, zeitraffer: HostZeitraffer) -> void:
+	if neu_laden.is_valid():
+		_oberflaeche.spielstand_neu_laden_getippt.connect(neu_laden)
+	if zeitraffer != null:
+		_oberflaeche.spielstand_sperre_gewechselt.connect(_zeitraffer_verdecken.bind(zeitraffer))
+
+
+func _zeitraffer_verdecken(steht: bool, z: HostZeitraffer) -> void:
+	for knoten: Node in [z.takt, z.eingabe]:
+		knoten.process_mode = Node.PROCESS_MODE_DISABLED if steht else Node.PROCESS_MODE_INHERIT
+	if steht:
+		for teil: CanvasItem in [z.streifen, z.halbblatt, z.logbuch]:
+			_verdeckt[teil] = teil.visible
+			teil.visible = false
+	else:
+		for teil: CanvasItem in _verdeckt:
+			teil.visible = _verdeckt[teil]
+		_verdeckt.clear()
 
 
 ## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.

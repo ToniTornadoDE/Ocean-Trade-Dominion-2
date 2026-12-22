@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/oberflaeche.gd" id="1_oberflaeche"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/leiste.gd" id="2_leiste"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/querformat_hinweis.gd" id="4_querformat"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/hinweisband.gd" id="5_hinweisband"]
 [ext_resource type="Script" path="res://src/anzeige/oberflaeche/menue_spielstand.gd" id="6_menue"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/spielstand_sperre.gd" id="7_spielstandsperre"]
 
 [node name="Oberflaeche" type="Control"]
 layout_mode = 3
@@ -40,6 +41,16 @@ layout_mode = 2
 
 [node name="Ausschnitt" type="Button" parent="Leiste"]
 layout_mode = 2
+
+[node name="SpielstandSperre" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_spielstandsperre")
 
 [node name="Sheet" type="PanelContainer" parent="."]
 visible = false

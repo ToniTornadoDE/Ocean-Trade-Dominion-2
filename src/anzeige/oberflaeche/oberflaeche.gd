@@ -84,6 +84,8 @@ const NACH_SCHIFFSKAUF: StringName = &"nach_schiffskauf"
 const SPIELSTAND: StringName = &"spielstand"
 ## Keine Oberfläche offen (Zustand Ruhe).
 const KEINE: StringName = &""
+## Aktion „Neu laden“ der Sperre über der Karte ([constant SpielstandLesesicht.SPERRE_AKTIONEN]).
+const AKTION_NEU_LADEN: StringName = &"neu_laden"
 ## Sheets des Spielstands mit eigenem Inhalt und eigenem unteren Rand (Story 032).
 const SPIELSTAND_SHEETS: Array[StringName] = [EoSpielstandSheets.EXPORT, EoSpielstandSheets.IMPORT, EoSpielstandSheets.TEXT,
 		EoSpielstandSheets.VERGLEICH, EoSpielstandSheets.NEUE_WELT]
@@ -121,6 +123,10 @@ signal spielstand_neue_welt_bestaetigt()
 signal spielstand_neue_welt_abgebrochen()
 ## „Diese Welt zuerst exportieren“ getippt.
 signal spielstand_zuerst_exportieren_getippt()
+## „Neu laden“ in der Sperre über der Karte getippt ([SpielstandSperre]); der Host lädt die Seite neu.
+signal spielstand_neu_laden_getippt()
+## Die Sperre über der Karte („Woanders geöffnet“, „Sichern hängt“) steht jetzt ([param steht]) oder ist weg.
+signal spielstand_sperre_gewechselt(steht: bool)
 ## Kontor-Eintrag „Einstieg wiederholen“ wurde getippt (Einstieg Regel 13); der Host leitet an 19 weiter.
 signal einstieg_wiederholen_gewuenscht
 
@@ -128,6 +134,7 @@ signal einstieg_wiederholen_gewuenscht
 @onready var _hinweisband: Hinweisband = $Hinweisband
 @onready var _sheet: Control = $Sheet
 @onready var _menue: MenueSpielstand = $Sheet/MenueSpielstand
+@onready var _spielstand_sperre: SpielstandSperre = $SpielstandSperre
 @onready var _querformat: QuerformatHinweis = $QuerformatEbene
 @onready var _sperre: EingabeSperre = $EingabeSperre
 
@@ -220,6 +227,8 @@ var _bp_getippt: Brennpunkt = null
 var _investieren: InvestierenBlatt = null
 # Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets; Abstand der Ortszeit zu UTC in Minuten.
 var _spielstand: EoSpielstandSheets = null
+var _spielstand_sicht: SpielstandLesesicht = null
+var _spielstand_gesperrt: bool = false
 var _meldungen_werte: SpielstandMeldungenWerte = null
 var _spielstand_werte: SpielstandSheetsWerte = null
 var _zeitzone_min: int = int(Time.get_time_zone_from_system()["bias"])
@@ -245,6 +254,7 @@ func _ready() -> void:
 	_leiste.kontor_getippt.connect(_kontor_oeffnen)
 	_leiste.ausschnitt_getippt.connect(_ausschnitt_rufen)
 	_hinweisband.menue_gewuenscht.connect(_auf_band_tipp)
+	_spielstand_sperre.aktion_getippt.connect(_auf_sperre_aktion)
 	_menue.eintrag_gewaehlt.connect(func(e: StringName) -> void: spielstand_eintrag_gewaehlt.emit(e))
 	_menue.bestaetigung_gewuenscht.connect(func(e: StringName) -> void: spielstand_bestaetigung_gewuenscht.emit(e))
 
@@ -291,6 +301,8 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_meldungen_werte = meldungen_werte
 	if spielstand != null and meldungen_werte != null:
 		_menue.einrichten(spielstand, meldungen_werte)
+		_spielstand_sicht = spielstand
+		_spielstand_sperre.einrichten(meldungen_werte)
 
 
 # Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, beim Abrechnungsbogen in
@@ -354,6 +366,7 @@ func _process(_delta: float) -> void:
 	_snapshot = _lesesicht.snapshot()
 	var status: KernStatus = _lesesicht.kern_status()
 	_kern_zustand = status.zustand
+	_spielstand_sperre_abgleichen()
 	var jetzt: int = _zeit_ms.call()
 	for weg: KommandoWeg in _wege.values():
 		# Erst der Snapshot (außerhalb von Live zurückgestellt), dann der Zustand: so prüft die Rückkehr zu Live genau einmal.
@@ -378,6 +391,34 @@ func _process(_delta: float) -> void:
 	if _hinweisband.steht() != _band_steht:
 		_band_steht = _hinweisband.steht()
 		_karte.hinweisband_steht(_band_steht)
+
+
+# Je Bild: Sperre über der Karte nach der Lesesicht. Mit ihr verfallen Wahlen und Stapel, auch ein wartendes Kommando:
+# Bei „Sichern hängt“ bleibt genau dessen Antwort aus.
+func _spielstand_sperre_abgleichen() -> void:
+	if _spielstand_sicht == null:
+		return
+	_spielstand_sperre.zeigen(_spielstand_sicht.sperre(), _spielstand_sicht.sperre_aktionen())
+	if _spielstand_sperre.visible == _spielstand_gesperrt:
+		return
+	_spielstand_gesperrt = _spielstand_sperre.visible
+	if _spielstand_gesperrt:
+		neuer_besuch()
+	_sperre.setzen(EingabeSperre.Grund.SPIELSTAND, _spielstand_gesperrt)
+	_leiste.visible = _leiste_frei()
+	spielstand_sperre_gewechselt.emit(_spielstand_gesperrt)
+
+
+func _auf_sperre_aktion(aktion: StringName) -> void:
+	if aktion == AKTION_NEU_LADEN:
+		spielstand_neu_laden_getippt.emit()
+	else:
+		spielstand_eintrag_gewaehlt.emit(aktion)
+
+
+# Steht die Leiste? Nicht unter einem Sheet, im Lauf und unter der Sperre des Spielstands.
+func _leiste_frei() -> bool:
+	return (_stapel == null or _stapel.leer()) and not _im_lauf and not _spielstand_gesperrt
 
 
 # Je Bild: gewählte Prognose von Linien-Panel oder Grundsätze-Blatt an die Karte (nur bei Änderung). Das Brennpunkt-Sheet
@@ -421,6 +462,7 @@ static func _heimathafen_aus(snap: Snapshot) -> int:
 func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 	_hinweisband.bild_setzen(bild)
 	_leiste.safe_u_setzen(bild["safe_u"])
+	_spielstand_sperre.safe_u_setzen(bild["safe_u"])
 	if not is_equal_approx(_zug.safe_u, bild["safe_u"]):
 		_zug.safe_u = bild["safe_u"]
 		_sheet_stil_setzen()
@@ -666,7 +708,7 @@ func lauf_beginnt() -> void:
 func ende_der_rueckkehr() -> void:
 	_im_lauf = false
 	_sperre.setzen(EingabeSperre.Grund.LAUF, false)
-	_leiste.visible = _stapel == null or _stapel.leer()
+	_leiste.visible = _leiste_frei()
 	if _lesesicht != null and _snapshot == null:
 		_snapshot = _lesesicht.snapshot()
 	_folge_oeffnen(_folge.ende_der_rueckkehr(_nachweis(), _stichtag(), _offene()))
@@ -823,6 +865,11 @@ func snapshot() -> Snapshot:
 	return _snapshot
 
 
+## Die Sperre über der Karte („Woanders geöffnet“, „Sichern hängt“).
+func sperre_ueber_der_karte() -> SpielstandSperre:
+	return _spielstand_sperre
+
+
 ## Die Leiste.
 func leiste() -> Leiste:
 	return _leiste
@@ -915,6 +962,9 @@ func _ausschnitt_rufen(nah: bool) -> void:
 # Sheet ohne eigenen Ruf (Hinweisband, fremde Linie) lässt den bisherigen stehen: Die Karte bleibt abgedeckt, bis der
 # Stapel schließt (Regeln 6 und 17, AC-21).
 func _oeffnen(sheet: Sheet, karten_ruf: StringName = KEINE) -> void:
+	# Unter der Sperre des Spielstands öffnet sich nur „Exportieren“ (UX-Spec `spielstand.md`, Zustand Gesperrt).
+	if _spielstand_gesperrt and sheet.art != EoSpielstandSheets.EXPORT:
+		return
 	for s: Sheet in _stapel.ebenen():
 		_unterablauf_beenden(s)
 	if karten_ruf != KEINE:
@@ -947,7 +997,7 @@ func _melden(oberkante: float) -> void:
 		_folge_beenden()
 	_sheet.visible = offen
 	_menue.visible = offene_oberflaeche() == SPIELSTAND
-	_leiste.visible = not offen and not _im_lauf
+	_leiste.visible = _leiste_frei()
 	_karte.sheet_oberkante(oberkante)
 	_inhalt_abgleichen()
 	_platz_setzen()
@@ -1000,7 +1050,7 @@ func _grund_fallback(grund: StringName) -> String:
 
 # Öffnet den Schritt [param art] der Folge als Ebene 1; [constant KEINE] öffnet nichts.
 func _folge_oeffnen(art: StringName) -> void:
-	if art == KEINE or _stapel == null:
+	if art == KEINE or _stapel == null or _spielstand_gesperrt:
 		return
 	var sheet: Sheet = Sheet.new(art)
 	if art == ABRECHNUNGSBOGEN:
