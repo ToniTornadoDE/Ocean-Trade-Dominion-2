@@ -24,8 +24,8 @@ Grenzen des Vorlaufs:
 - Desktop-Chromium zoomt bei emulierten Touch-Ereignissen ohnehin nicht und kennt kein Pull-to-Refresh und kein
   Zurück-Wischen; der Vorlauf belegt nur, dass die Karte dabei nichts meldet und nichts neu lädt.
 - Pinch und Doppeltipp lagen unter der Kartenfläche (Leiste). In der Kartenfläche meldet die Karte nach jedem Loslassen
-  eines einzelnen Fingers einen Tipp (Story 008); ein Doppeltipp auf die Karte gibt also zwei `treffer`. Ob AC-35
-  „meldet nichts“ das ausschließt, ist offen (Frage an Design).
+  eines einzelnen Fingers einen Tipp (Story 008). Stand dieses Vorlaufs: ein Doppeltipp gab zwei `treffer`; seit 8d meldet
+  er nur den ersten (siehe Wiederholung unten).
 - **Befund für das Web-Plattform-Epic:** Die Shell `web/shell.html` setzt nur `touch-action: none` auf `body`. ADR-0009 §3
   verlangt `touch-action: none; overscroll-behavior: none` auf `html`, `body` und `#canvas` und `preventDefault()` für
   `gesturestart`, `gesturechange`, `dblclick` und mehrfingriges `touchmove`. Gemessen: `html` und `#canvas` `touch-action:
@@ -43,8 +43,13 @@ damit erledigt. Vorlauf mit einem danach exportierten Testbau wiederholt (Playwr
 | `dblclick` und `gesturestart` am Canvas | beide `defaultPrevented` |
 | Pinch, Doppeltipp (unten), Ziehen von oben, Wischen vom linken Rand | `visualViewport.scale` 1, kein Neuladen, 0 Meldungen der Karte |
 
-Bild: `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Vorläufige Design-Vorgabe: Ein Doppeltipp auf die Karte darf zwei
-`treffer` melden, solange der Browser nicht zoomt. Am iPhone: **nicht gemessen** (Gerätelauf unten weiter offen).
+Bild: `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Am iPhone: **nicht gemessen** (Gerätelauf unten weiter offen).
+
+**Doppeltipp (Nutzerentscheid 8d, 2026-12-22):** Die frühere vorläufige Vorgabe „zwei `treffer` erlaubt“ ist ersetzt. Ein
+Doppeltipp meldet höchstens einen Treffer, den des ersten Tipps (Regel 14, AC-35): Ein zweiter Tipp innerhalb von
+`doppeltipp_ms` 300 ms und unter `tipp_weg` 12 dp wird verworfen. Belegt headless in
+`tests/unit/karte/karte_gesten_test.gd`; am iPhone beim Gerätelauf mitprüfen (Doppeltipp auf einen Hafen: genau eine
+Zeile `KARTE_MELDUNG treffer`).
 
 ## Anleitung für den Lauf am iPhone
 

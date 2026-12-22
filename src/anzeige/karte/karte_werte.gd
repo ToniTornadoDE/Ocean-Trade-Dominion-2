@@ -11,7 +11,7 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"welle_strich_b", "welle_punkt_d", "teu_je_punkt", "fracht_d", "fracht_abstand", "fracht_ring_luft",
 		"fracht_kontur", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "doppeltipp_ms", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
 		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
@@ -26,6 +26,9 @@ const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knoc
 ## Zulässiger Bereich von `bahnenband` in dp (Karte und Netzdarstellung, Tuning Knobs: 18 bis 24).
 const BAHNENBAND_MIN: float = 18.0
 const BAHNENBAND_MAX: float = 24.0
+## Bereich von `doppeltipp_ms` in ms (Tuning Knobs; Nutzerentscheid 8d, 2026-12-22).
+const DOPPELTIPP_MS_MIN: float = 200.0
+const DOPPELTIPP_MS_MAX: float = 500.0
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -109,6 +112,9 @@ var korridor_b: float = 0.0
 var tipp_weg: float = 0.0
 ## Ein Tipp dauert weniger als `tipp_dauer` ms (Regel 14, 500).
 var tipp_dauer: float = 0.0
+## Ein zweiter Tipp innerhalb von `doppeltipp_ms` ms nach dem gezählten und weniger als `tipp_weg` von ihm entfernt wird
+## verworfen; der erste zählt sofort (Regel 14, AC-35; Nutzerentscheid 8d: 300, Bereich 200 bis 500).
+var doppeltipp_ms: float = 0.0
 ## Durchmesser des Hafenkerns in dp (Art Bible „Hafenkern“, etwa 10 dp).
 var hafen_d: float = 0.0
 ## Knochen-Zwei `#C8C0B0`: Hafenkern und Beschriftung (Art Bible).
@@ -242,6 +248,8 @@ static func aus_text(roh: String) -> KarteWerte:
 		return null
 	# `bahnenband` 18 bis 24 dp: darunter hat die vierte Bahn keinen Platz (Tuning Knobs; Nutzerentscheidung 8a, 2026-12-22).
 	if w.bahnenband < BAHNENBAND_MIN or w.bahnenband > BAHNENBAND_MAX:
+		return null
+	if w.doppeltipp_ms < DOPPELTIPP_MS_MIN or w.doppeltipp_ms > DOPPELTIPP_MS_MAX:
 		return null
 	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
 	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):

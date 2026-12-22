@@ -175,8 +175,38 @@ func test_langdruck_und_doppeltipp_ohne_wirkung() -> void:
 	_geste(Vector2.ZERO, 80)
 	_ms += 60
 	_geste(Vector2.ZERO, 80)
-	assert_int(_tipps.size()).is_equal(2)
+	# Regel 14 (Nutzerentscheid 8d): Der erste Tipp zählt, der zweite des Doppeltipps wird verworfen.
+	assert_int(_tipps.size()).is_equal(1)
 	assert_bool(_ausschnitt.nah).is_false()
+
+
+# Zwei Tipps an [param zweiter] (relativ zu START), deren Loslassen [param abstand_ms] auseinanderliegt.
+func _zwei_tipps(abstand_ms: int, zweiter: Vector2 = Vector2.ZERO) -> void:
+	_touch(FINGER, START, true)
+	_ms += 50
+	_touch(FINGER, START, false)
+	_ms += abstand_ms - 50
+	_touch(FINGER, START + zweiter, true)
+	_ms += 50
+	_touch(FINGER, START + zweiter, false)
+
+
+# Regel 14, AC-35 (8d): Zweiter Tipp 250 ms nach dem ersten an derselben Stelle wird verworfen; es zählt der erste.
+func test_ac35_doppeltipp_in_250_ms_meldet_nur_den_ersten() -> void:
+	_zwei_tipps(250)
+	assert_array(_tipps).is_equal([START])
+
+
+# Regel 14 (8d): Nach `doppeltipp_ms` 300 zählt der zweite Tipp wieder.
+func test_zwei_tipps_im_abstand_350_ms_zaehlen_beide() -> void:
+	_zwei_tipps(350)
+	assert_int(_tipps.size()).is_equal(2)
+
+
+# Regel 14 (8d): Liegt der zweite Tipp `tipp_weg` 12 dp oder weiter weg, zählt er auch innerhalb von 300 ms.
+func test_zwei_tipps_in_250_ms_ueber_12_dp_auseinander_zaehlen_beide() -> void:
+	_zwei_tipps(250, Vector2(13, 0))
+	assert_array(_tipps).is_equal([START, START + Vector2(13, 0)])
 
 
 # ADR-0007 §7: nachgebildete Maus (`DEVICE_ID_EMULATION`) wird verworfen; ein abgebrochener Finger tippt nicht.

@@ -144,6 +144,20 @@ func test_werte_bahnen_nach_entscheidung_8a_und_bahnenband_18_bis_24() -> void:
 		assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_not_null()
 
 
+# Nutzerentscheid 8d (2026-12-22, GDD 9e7199bd): `doppeltipp_ms` 300, Pflichtfeld im Bereich 200 bis 500.
+func test_werte_doppeltipp_ms_300_und_nur_200_bis_500() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
+	assert_float(KarteWerte.aus_text(JSON.stringify(d)).doppeltipp_ms).is_equal(300.0)
+	for falsch: float in [199.0, 501.0]:
+		d["doppeltipp_ms"] = falsch
+		assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_null()
+	for gut: float in [200.0, 500.0]:
+		d["doppeltipp_ms"] = gut
+		assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_not_null()
+	d.erase("doppeltipp_ms")
+	assert_object(KarteWerte.aus_text(JSON.stringify(d))).is_null()
+
+
 func test_werte_ohne_rand_seite_sind_ungueltig() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
 	d.erase("rand_seite")

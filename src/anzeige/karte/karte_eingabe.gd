@@ -8,7 +8,7 @@
 ## (`rand_seite`, `rand_oben` bzw. `rand_oben_band` plus Safe Area, unten die Freihaltezone) wird die ganze Geste
 ## verworfen. Tipp: Weg unter `tipp_weg` und Dauer unter `tipp_dauer`. Ziehen nur in der Nahsicht ab `tipp_weg`:
 ## Versatz = Startversatz + Fingerweg, geklemmt mit `nah_versatz`, im selben Ereignis (kein Bild Verzug) und ohne Nachlauf.
-## Pinch, Doppeltipp und Langdruck haben keine eigene Wirkung. Die Zeit kommt aus einer injizierten Quelle.
+## Pinch, Doppeltipp und Langdruck haben keine eigene Wirkung; vom Doppeltipp zählt nur der erste Tipp (`doppeltipp_ms`). Die Zeit kommt aus einer injizierten Quelle.
 class_name KarteEingabe
 extends RefCounted
 
@@ -23,6 +23,9 @@ var _ausschnitt: KarteAusschnitt = null
 var _flaeche_quelle: Callable = Callable()
 var _nah_massstab_quelle: Callable = Callable()
 var _zeit_quelle: Callable = Callable()
+# Zeit (ms) und Lage des zuletzt gezählten Tipps; −1 vor dem ersten (Doppeltipp, Regel 14).
+var _letzter_tipp_ms: int = -1
+var _letzter_tipp: Vector2 = Vector2.ZERO
 
 var _aktiv: bool = false
 var _index: int = 0
@@ -97,6 +100,14 @@ func _touch(t: InputEventScreenTouch) -> bool:
 		_zieht = false
 		return true
 	if _weg_max < _werte.tipp_weg and dauer < int(_werte.tipp_dauer):
+		var jetzt: int = _jetzt()
+		# Doppeltipp (Regel 14, AC-35): Der erste Tipp zählt sofort; ein zweiter innerhalb von `doppeltipp_ms` und unter
+		# `tipp_weg` vom gezählten entfernt wird verworfen.
+		if _letzter_tipp_ms >= 0 and jetzt - _letzter_tipp_ms < int(_werte.doppeltipp_ms) \
+				and _start.distance_to(_letzter_tipp) < _werte.tipp_weg:
+			return true
+		_letzter_tipp_ms = jetzt
+		_letzter_tipp = _start
 		_ausschnitt.ans_ende()
 		tipp.emit(_start)
 	return true

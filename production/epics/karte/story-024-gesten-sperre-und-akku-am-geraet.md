@@ -82,9 +82,16 @@ Die Sperren von Browser-Zoom, Doppeltipp-Zoom, Pull-to-Refresh und Zurück-Wisch
 (Nachweis-Session) in `web/shell.html`; der Befund unten ist damit erledigt. Chromium-Vorlauf `kn_gesten` mit dem neuen
 Testbau wiederholt: `html`, `body`, `#canvas` mit `touch-action: none` und `overscroll-behavior: none`; `dblclick` und
 `gesturestart` am Canvas `defaultPrevented`; Pinch, Doppeltipp, Ziehen von oben, Wischen vom linken Rand: Zoom 1, kein
-Neuladen, 0 Meldungen der Karte. Bild `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Vorläufige Design-Vorgabe zur
-offenen Frage: Ein Doppeltipp darf zwei `treffer` melden, solange der Browser nicht zoomt. Am iPhone: **nicht gemessen**;
+Neuladen, 0 Meldungen der Karte. Bild `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Am iPhone: **nicht gemessen**;
 AC-35 und AC-36 bleiben offen.
+
+**Nachtrag 2026-12-22 (Nutzerentscheid 8d „Erster zählt“, GDD 9e7199bd)**: Die vorläufige Vorgabe „zwei `treffer`
+erlaubt“ ist ersetzt. Regel 14: Der erste Tipp zählt sofort; ein zweiter innerhalb von `doppeltipp_ms` (300 ms) und unter
+`tipp_weg` (12 dp) vom gezählten wird verworfen. Umgesetzt in `KarteEingabe` (Zeit nur aus der eingespeisten Quelle),
+neues Pflichtfeld `doppeltipp_ms` 300 in `karte.json`/`KarteWerte` mit Bereich 200 bis 500. Tests zuerst (rot gesehen):
+`karte_gesten_test.gd` (250 ms gleiche Stelle → 1 Treffer, 350 ms → 2, 250 ms bei 13 dp → 2; Doppeltipp-Test von 2 auf 1),
+`karte_formeln_test.gd` (Wert 300, Grenzen 199/501 ungültig, 200/500 gültig, fehlendes Feld ungültig). Host- und
+Karte-Suiten 689 Tests, Exit 0.
 
 **Stand**: 2026-12-22
 **Verdict**: BLOCKED (bleibt In Progress, Gerätelauf am iPhone offen). ACs 0/2.
