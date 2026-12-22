@@ -266,6 +266,65 @@ func test_ende_nach_aufholen_erst_bei_live() -> void:
 	assert_int(_karte.enden).is_equal(1)
 
 
+# Regel 10, AC-12: Der Kern fiel im Lauf von Live nach Nachholen. Vor dem Ziel läuft der Lauf weiter, am Ziel folgt
+# Aufholen ohne „Ende“, bei Live dann Einsetzen.
+func test_rueckfall_im_lauf_fuehrt_am_ziel_nach_aufholen() -> void:
+	_aufbau()
+	_oeffnen(ABW_LAUF_S)
+	_kern.spielzeit_s = T_S
+	_kern.zustand_setzen(&"nachholen")
+	_ms[0] += BILD_MS
+	_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.LAUF)
+	for i: int in BILDER_MAX:
+		if _zustand.zustand() != Z.LAUF:
+			break
+		assert_int(_lauf_uhr.t_lauf()).is_less(T_S)
+		_ms[0] += BILD_MS
+		_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.AUFHOLEN)
+	assert_int(_lauf_uhr.t_lauf()).is_equal(T_S)
+	assert_bool(_abnehmer.angemeldet()).is_false()
+	assert_int(_karte.enden).is_equal(0)
+	_kern.zustand_setzen(&"live")
+	_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.EINSETZEN)
+	assert_int(_karte.enden).is_equal(1)
+
+
+# Regel 5: Ist der Kern beim ersten Nachholen noch nicht am Ziel, wartet der Läufer beliebig lange; kein Aufholen.
+func test_erstes_nachholen_vor_dem_ziel_wartet_ohne_aufholen() -> void:
+	_aufbau(&"nachholen")
+	_oeffnen(ABW_LAUF_S)
+	_kern.spielzeit_s = T_S - 1
+	for i: int in BILDER_MAX:
+		_ms[0] += BILD_MS
+		_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.LAUF)
+	assert_bool(_lauf_uhr.wartet()).is_true()
+	assert_bool(_abnehmer.angemeldet()).is_true()
+	_kern.spielzeit_s = T_S
+	_kern.zustand_setzen(&"live")
+	_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.EINSETZEN)
+
+
+# Tab am Ziel versteckt: Pausiert ist kein Rückfall, der Lauf bleibt stehen.
+func test_pausiert_am_ziel_kein_aufholen() -> void:
+	_aufbau()
+	_oeffnen(ABW_LAUF_S)
+	_kern.spielzeit_s = T_S
+	_kern.zustand_setzen(&"nachholen")
+	while _lauf_uhr.t_lauf() < T_S - ABW_LAUF_S / 100:
+		_ms[0] += BILD_MS
+		_schritt()
+	_kern.zustand_setzen(&"pausiert")
+	for i: int in 100:
+		_ms[0] += BILD_MS
+		_schritt()
+	assert_int(_zustand.zustand()).is_equal(Z.LAUF)
+
+
 # Regel 7/10: Tipp im Lauf bei Live führt nach Einsetzen; auch dann genau ein „Ende“.
 func test_ende_nach_tipp_im_lauf() -> void:
 	_aufbau()

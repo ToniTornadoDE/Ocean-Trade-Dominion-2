@@ -106,3 +106,4 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 - ZeitrafferAbnehmer.bild() ruft ZeitrafferZustand.bild(); An- und Abmelden hängen am Signal zustand_geaendert · kept 2026-12-21
 - Filter Wert 3 = 1 als statische Funktion nur_zeichen() für Story 011; eigene Konstante WERTE_JE_EINTRAG = 6 · kept 2026-12-21
 - Im Host läuft Kern.bild() vor dem _process der Darstellung; im Bild des Öffnens rechnet der Kern eine Scheibe ohne Abnehmer. Die Lösung im Host ist offen (Story 006/013) · kept 2026-12-21
+- 2026-12-22: Der Lauf geht auch ohne Tipp nach Aufholen, wenn der Kern am Ziel in Nachholen steht (GDD Regel 10, AC-12 in der Fassung vom 2026-12-22). Umsetzung und Tests in Story 013.

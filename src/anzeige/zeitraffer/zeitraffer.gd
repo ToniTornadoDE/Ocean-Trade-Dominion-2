@@ -9,6 +9,8 @@
 ##   aus. Jeder Eintritt in EINSETZEN (Ende, Tipp bei Live, Aufholen mit Live, Öffnen bei Live ohne Lauf) ruft genau
 ##   einmal `karte.ende()`. Kam der Eintritt aus Lauf oder Warten, fährt der Streifen hinaus
 ##   ([method Logstreifen.hinausfahren], `streifen_aus_ms`), sonst ist er sofort aus.
+## [br]- Steht der Kern am Ziel in Nachholen (im Lauf von Live zurückgefallen), löst der Knoten
+##   [constant ZeitrafferZustand.E_ZIEL_VOR_LIVE] aus: Aufholen wie nach einem Tipp, der Abnehmer meldet sich ab.
 ## [br]- Danach wartet der Knoten auf das Karten-Signal `einsetz_folge_beendet`; erst dann erscheint das Halbblatt. Ein
 ##   Tipp auf die Karte während der Folge (Signal `tipp_im_lauf`) zeigt das Schlussbild (Sache der Karte), das Halbblatt
 ##   folgt direkt. Ohne Einträge erscheint kein Halbblatt: Die Rückkehr-Ansicht gilt als erschienen
@@ -149,8 +151,8 @@ func bild_schritt(snapshot: Snapshot) -> void:
 		_karte.call(&"t_lauf", _lauf_uhr.t_lauf())
 	if not neu.is_empty() and not _zeichen_ids.is_empty():
 		_streifen.zeichen_anhaengen(StreifenZeichenQuelle.teilen(neu, _zeichen_ids))
-	if _zustand.zustand() == _Z.LAUF and _kern_live() and _lauf_uhr.t_lauf() >= _zustand.zielzeit_s:
-		_zustand.ereignis(ZeitrafferZustand.E_ENDE)
+	if _zustand.zustand() == _Z.LAUF and _lauf_uhr.t_lauf() >= _zustand.zielzeit_s:
+		_ziel_erreicht()
 	_streifen.hinaus_fortschreiben()
 
 
@@ -330,8 +332,15 @@ func _eintraege_da() -> bool:
 	return not _hat_eintraege.is_valid() or bool(_hat_eintraege.call())
 
 
-func _kern_live() -> bool:
-	return _lesesicht.kern_status().zustand == ZeitrafferZustand.KERN_LIVE
+# Regel 10: `t_lauf` steht am Ziel. In Nachholen rechnet der Kern ab hier nicht weiter, weil `t_lauf` seine Rechengrenze
+# ist und nicht mehr wächst; nur das Abmelden (Aufholen) gibt ihn frei. Vor dem Ziel wartet der Läufer dagegen auf den
+# Kern (Regel 5): `t_lauf` ist an dessen Spielzeit gekappt und kommt nicht hierher. Pausiert ändert nichts.
+func _ziel_erreicht() -> void:
+	match _lesesicht.kern_status().zustand:
+		ZeitrafferZustand.KERN_LIVE:
+			_zustand.ereignis(ZeitrafferZustand.E_ENDE)
+		ZeitrafferZustand.KERN_NACHHOLEN:
+			_zustand.ereignis(ZeitrafferZustand.E_ZIEL_VOR_LIVE)
 
 
 func _jetzt_ms() -> int:

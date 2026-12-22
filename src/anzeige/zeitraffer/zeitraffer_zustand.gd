@@ -42,6 +42,8 @@ enum Zustand {
 const KEIN_OEFFNEN: int = -1
 ## Kern-Zustand Live ([member KernStatus.zustand]).
 const KERN_LIVE: StringName = &"live"
+## Kern-Zustand Nachholen ([member KernStatus.zustand]).
+const KERN_NACHHOLEN: StringName = &"nachholen"
 ## Kern-Zustand Laden ([member KernStatus.zustand]).
 const KERN_LADEN: StringName = &"laden"
 ## Kern-Zustand Pausiert ([member KernStatus.zustand]): Tab versteckt (ADR-0003 §6, Zeitraffer-Story 006).
@@ -57,6 +59,8 @@ const E_TIPP_VOR_LIVE: StringName = &"tipp_vor_live"
 const E_TIPP_LIVE: StringName = &"tipp_live"
 ## Ereignis: `t_lauf` hat die Zielzeit erreicht und der Kern ist Live (Story 013).
 const E_ENDE: StringName = &"ende"
+## Ereignis: `t_lauf` hat die Zielzeit erreicht, der Kern steht aber in Nachholen (Regel 10, AC-12).
+const E_ZIEL_VOR_LIVE: StringName = &"ziel_vor_live"
 ## Ereignis: der Kern meldet Live, während Aufholen läuft.
 const E_LIVE: StringName = &"live"
 ## Ereignis: die Einsetz-Folge der Karte endet (Story 013).
@@ -79,6 +83,7 @@ const UEBERGAENGE: Dictionary = {
 		E_TIPP_VOR_LIVE: Zustand.AUFHOLEN,
 		E_TIPP_LIVE: Zustand.EINSETZEN,
 		E_ENDE: Zustand.EINSETZEN,
+		E_ZIEL_VOR_LIVE: Zustand.AUFHOLEN,
 	},
 	Zustand.WARTEN: {
 		E_SCHEIBE_FERTIG: Zustand.LAUF,
