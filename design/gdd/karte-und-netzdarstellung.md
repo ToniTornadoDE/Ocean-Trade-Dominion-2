@@ -223,7 +223,7 @@ Hysterese: Eine niedrigere Stufe gilt erst, wenn ihr Platz auch mit `dichte_puff
 |----------|------|-------|--------|-------------|
 | rumpf_l_max | float | 22 | constant | Längster Rumpf (Hochseefrachter, Art Bible); wächst mit neuen Klassen |
 | rumpf_luft | float | 2 | constant | Abstand zwischen Rümpfen (Schiffe und Reisen) |
-| korridor_l | float | 70 | calculated | Länge des Korridors der Abfahrtsreihe ab dem Kai-Bereich (31 dp), Mittelachse 9 dp neben der Route |
+| korridor_l | float | 70 | calculated | Länge des Korridors der Abfahrtsreihe ab dem Kai-Bereich (31 dp), Mittelachse 9 dp neben der Route auf der Seite der Stundenmarken, gegenüber dem Bahnenband der eigenen Route (Entscheidung des Nutzers 2026-12-22, Variante A; vorher lagen Reihe und Band auf derselben Seite und überlappten) |
 | dichte_puffer | float | 2 bis 12 | data file | Zusatzabstand für den Abstieg, Startwert 6 |
 
 **Output Range:** 1, 2 oder 3. Die Stufe wird nur in der Platzwahl bestimmt (Regel 11), nie bei einer Ankunft.
@@ -324,7 +324,7 @@ The stauchung_x formula is defined as:
 
 **Platz**
 
-- **If an einer Route Bahnen gestapelt sind** (Prognose: bis zu 3 bestätigte und 1 gewählte, je 4 dp weiter außen): Die Platzwahl reserviert immer das volle Bahnenband von `bahnenband` 18 dp (4 × 4 dp plus 1,5 dp halbe Höchststärke, aufgerundet) (Entscheidung des Nutzers 2026-12-22: Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp, damit gestapelte Bahnen nicht verschmelzen) auf der Seite gegenüber den Stundenmarken, auch ohne Prognose (Entscheidung des Nutzers). So springt keine Marke und kein Name, wenn eine Bahn dazukommt.
+- **If an einer Route Bahnen gestapelt sind** (Prognose: bis zu 3 bestätigte und 1 gewählte, je 4 dp weiter außen): Die Platzwahl reserviert immer das volle Bahnenband von `bahnenband` 18 dp (4 × 4 dp plus 1,5 dp halbe Höchststärke, aufgerundet) (Entscheidung des Nutzers 2026-12-22: Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp, damit gestapelte Bahnen nicht verschmelzen) auf der Seite gegenüber den Stundenmarken, auch ohne Prognose (Entscheidung des Nutzers). Die Abfahrtsreihe liegt auf der Seite der Stundenmarken und berührt das eigene Bahnenband nie (Entscheidung des Nutzers 2026-12-22). So springt keine Marke und kein Name, wenn eine Bahn dazukommt.
 - **If die Engpass-Marke keinen Sektor mit `platz_kosten` < 1000 findet**: Es gilt der Rückfall aus Engpass und Grundsätze (Platzwahl): Die Marke rückt auf der Winkelhalbierenden des größten routenfreien Sektors nach außen, bis die Abstände gelten, mit 12 dp zum Bildrand; reicht das nicht, nimmt sie den nächstgrößeren Sektor. Scheitert das an allen Sektoren, steht sie im Sektor mit den wenigsten Kollisionen und entfällt nie (Entscheidung geht vor Orientierung, Art Bible). Der Name weicht nach der Folge der Art Bible aus.
 - **If der Name auch nach Wandern und Umbrechen keinen Platz findet**: Er wird gekürzt; den vollen Namen nennt das Hafen-Panel (System 17). Der Ereignis-Winkel bleibt stehen (Ereignisse).
 - **If die Nahsicht aktiv ist**: Als Bildrand für die 12-dp-Regel zählt der Rand der Welt, nicht der Bildschirm. Beim Ziehen dürfen Namen aus dem Bild laufen; die Platzwahl läuft nicht neu.
