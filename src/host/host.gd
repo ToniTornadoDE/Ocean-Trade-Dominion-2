@@ -238,6 +238,9 @@ class Ergebnis extends RefCounted:
 	var spielstand: Spielstand = null
 	## Speicher-Adapter des Spielstands: [IdbAdapter] im Web-Build, sonst [FakeAdapter].
 	var adapter: SpeicherAdapter = null
+	## Umschlag um [member adapter], über den der Spielstand liest und schreibt; er merkt den Stand für Export und
+	## Vergleich (spielstand/050). `null` ohne Adapter.
+	var merker: HostMerkAdapter = null
 	## Klasse-B-Regeln von Brennpunkte und Maßnahmen (dieselbe Instanz wie in `befund`); `null`, wenn
 	## kein Text der Klasse B vorlag. Die Fachsysteme erhalten sie per Konstruktor, sobald der Kern sie
 	## durchreicht.
@@ -285,6 +288,10 @@ class Ergebnis extends RefCounted:
 	var messung: HostMessung = null
 	## Import-Weg des Starts (spielstand/050); `null` ohne Lader.
 	var import: HostImport = null
+	## Ablauf von Export, Import und „Neue Welt“ (EO Story 021); `null` ohne Import-Weg.
+	var spielstand_ablauf: HostSpielstandAblauf = null
+	## Verbindung des Ablaufs mit Oberfläche und Gründungsblatt; `null` ohne Oberfläche.
+	var spielstand_anschluss: HostSpielstandAnschluss = null
 	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
 	var karte: Karte = null
 	## Anschluss der Entscheidungs-Oberfläche (EO Story 023); `null` ohne [member Eingaben.systeme_starten].
@@ -389,6 +396,9 @@ func _ready() -> void:
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
+			if _start_ergebnis.spielstand_ablauf != null and _start_ergebnis.einstieg != null:
+				_start_ergebnis.spielstand_anschluss = HostSpielstandAnschluss.new(_start_ergebnis.spielstand_ablauf,
+						_start_ergebnis.oberflaeche.oberflaeche, _start_ergebnis.einstieg, gruendung_bestaetigen)
 			# Die Geräte-Einstellungen entstehen erst in `einrichten`; danach bekommt der Zeitraffer „Bewegung reduzieren“.
 			if _start_ergebnis.zeitraffer_anschluss != null:
 				_start_ergebnis.zeitraffer_anschluss.geraete_anbinden(_start_ergebnis.oberflaeche.geraete)
@@ -610,8 +620,10 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.adapter = eingaben.adapter_fabrik.call()
 	else:
 		e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
+	if e.adapter != null:
+		e.merker = HostMerkAdapter.new(e.adapter)
 	if eingaben.gruendung != null:
-		eingaben.gruendung.binden(e.adapter, e.uhr)
+		eingaben.gruendung.binden(e.merker, e.uhr)
 		e.gruendung = eingaben.gruendung
 	_messung_bauen(e, eingaben)
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
@@ -834,7 +846,7 @@ func laden_beginnen(e: Ergebnis, stand_quelle: Callable) -> bool:
 ## Kern erhielt (ADR-0003 §2, Uhrweg I1). Aufruf nach dem Laden, wenn Generation und Sicherungsnummern bekannt sind.
 func platz_schreiber_bauen(e: Ergebnis, platz_frist_ms: int, generation: int, nummer_a: int,
 		nummer_b: int) -> PlatzSchreiber:
-	return e.spielstand.platz_schreiber_bauen(e.adapter, e.uhr, platz_frist_ms, generation, nummer_a, nummer_b)
+	return e.spielstand.platz_schreiber_bauen(e.merker, e.uhr, platz_frist_ms, generation, nummer_a, nummer_b)
 
 
 ## Reicht jede Meldung des Entwicklerprotokolls an [param senke] (`func(v: Verstoss) -> void`).
@@ -893,7 +905,7 @@ func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int
 	if _kern == null or _gruendung_vorgemerkt != null or _gruendung_offen:
 		return false
 	# Ersetzt die neue Welt eine bestehende oder war das Laden gescheitert, beansprucht erst die Bestätigung im Streifen „Neue Welt“
-	# (GDD Reederei-Identität Regel 7). Den Streifen baut eine spätere Story; bis dahin gibt es in diesen Fällen keine Gründung.
+	# (GDD Reederei-Identität Regel 7), siehe [HostSpielstandAblauf].
 	if _start_ergebnis != null and _start_ergebnis.einstieg != null and not _start_ergebnis.einstieg.gruenden_erlaubt():
 		push_warning("Host: Gründung ohne Bestätigung im Streifen \"Neue Welt\" abgelehnt.")
 		return false
@@ -1154,7 +1166,7 @@ func _lader_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 		quellen[eingaben.messung_quelle.schluessel()] = eingaben.messung_quelle
 	if eingaben.prognose_quelle != null:
 		quellen[eingaben.prognose_quelle.schluessel()] = eingaben.prognose_quelle
-	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen,
+	e.lader = HostLaden.new(e.spielstand, e.merker, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen,
 			e.uhr, eingaben.platz_frist_ms)
 
 
@@ -1205,13 +1217,16 @@ func _messung_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
 ## Baut den Import-Weg (spielstand/050, ADR-0002 §19): Prüfen mit den Fachabschnitten und Quellen des Laders, Ersetzen
 ## über den Adapter des Starts, danach die Neulade-Callable der Eingaben (Web ohne eigene: `location.reload()`).
 func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
-	if e.lader == null or e.adapter == null or e.spielstand == null:
+	if e.lader == null or e.merker == null or e.spielstand == null:
 		return
 	var neu_laden: Callable = eingaben.neu_laden
 	if not neu_laden.is_valid() and web:
 		neu_laden = func() -> void: JavaScriptBridge.eval("location.reload()", true)
 	var lader: HostLaden = e.lader
-	e.import = HostImport.new(e.spielstand, e.adapter, lader.fachabschnitte, lader.quellen, neu_laden)
+	e.import = HostImport.new(e.spielstand, e.merker, lader.fachabschnitte, lader.quellen, neu_laden, e.merker.lokaler_stand)
+	var eingaenge: HostEingaenge = HostEingaenge.new()
+	e.spielstand_ablauf = HostSpielstandAblauf.new(e.import, e.merker, e.uhr,
+			func() -> int: return eingaenge.zeitzone_versatz_s())
 
 
 ## Prüft einen Importblock mit den Systemen und Quellen des laufenden Spiels (spielstand/050, Regel 16); schreibt nichts.
@@ -1406,7 +1421,7 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	e.einstieg.assert_bei_fehler = false
 	# Tab oder App kommt aus der Anzeigeart des Spielstands (GDD Regel 18); bis zur Antwort wartet der Einstieg.
 	if e.adapter != null and e.spielstand != null:
-		var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(e.adapter, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
+		var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(e.merker, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
 		e.speicher_umgebung = umgebung
 		e.einstieg.ist_app_quelle = func() -> bool: return umgebung.ist_app
 		e.einstieg.anzeigeart_bekannt_quelle = func() -> bool: return umgebung.anzeigeart_bekannt
@@ -1494,8 +1509,13 @@ func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
 	var blatt: Gruendungsblatt = GRUENDUNGSBLATT_SZENE.instantiate() as Gruendungsblatt
 	blatt.bewegung_reduziert = _plattform != null and _plattform.lage().reduzierte_bewegung_system
 	blatt.einrichten(zustand, texte, port)
-	blatt.gruenden_getippt.connect(func(p: GruendungsblattZustand.Parameter) -> void:
-		gruendung_bestaetigen(p.name, p.hausfarbe, p.heimathafen))
+	# Ersetzt die neue Welt eine bestehende oder war das Laden gescheitert, fragt zuerst der Streifen (GDD Regel 7).
+	if e.spielstand_anschluss != null and e.einstieg.gruendungsfall() != GruendungsblattZustand.Fall.LEER:
+		e.spielstand_anschluss.blatt_setzen(blatt, abdeckung, zustand)
+		blatt.gruenden_getippt.connect(e.spielstand_anschluss.gruenden_getippt)
+	else:
+		blatt.gruenden_getippt.connect(func(p: GruendungsblattZustand.Parameter) -> void:
+			gruendung_bestaetigen(p.name, p.hausfarbe, p.heimathafen))
 	# Abbrechen ruft nie einen Dienst: der Einstieg stellt den Zustand davor wieder her (identitaet/011).
 	blatt.abbrechen_getippt.connect(e.einstieg.gruendung_abbrechen)
 	blatt.abgeglitten.connect(e.einstieg.gruendung_blatt_abgeglitten)

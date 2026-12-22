@@ -215,7 +215,9 @@ func test_ac_b1_platzschreiber_erhaelt_dieselbe_host_uhr() -> void:
 	var schreiber: PlatzSchreiber = host.platz_schreiber_bauen(e, 1000, 1, SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG)
 	assert_object(schreiber).is_not_null()
 	assert_bool(_spielstand.uhr_beim_platzbau == e.uhr).is_true()
-	assert_bool(_spielstand.adapter_beim_platzbau == e.adapter).is_true()
+	# Der Merker sitzt vor dem Adapter und merkt den Stand für Export und Import.
+	assert_bool(_spielstand.adapter_beim_platzbau == e.merker).is_true()
+	assert_bool(e.merker.innen() == e.adapter).is_true()
 
 
 ## AC-B2: Klasse-B-Befunde und Entwicklerprotokoll des Laders erreichen die Host-Ergebnisse.
