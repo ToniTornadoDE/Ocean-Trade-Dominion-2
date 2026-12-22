@@ -113,3 +113,15 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 - ADR-Abweichung (ADVISORY): Der Hook `Fachsystem.fork_verdrahten` (aus 036) ist ein achter Hook; ADR-0005 nennt "genau sieben". Nachtrag "Freigabe offen" in `docs/architecture/adr-0005-fachsystem-modulvertrag.md` geschrieben.
 - ADVISORY: `kontrollverlauf.gd` `rechnen` gibt bei `halt.t_s < t_z` still false zurück; der Planer (037/038) muss das als Fehler behandeln. Offen, nicht in dieser Story.
 - ADVISORY: Das Ergebnis "Haupt minus Kontrolle" wird nur im Test gebildet; der Kern bildet keine Differenz (gehört dem Nachweis, ADR-0006).
+
+## Nachtrag 2026-12-22: mehrere Befehle einer Sekunde
+
+**Befund** (Prüfung zu Story 077 und liniennetz/010): Der Kontrollverlauf prüfte ein geloggtes Spielerkommando mit `KernFork.bis_vor_kommandos(t)` vor Phase 255 seiner Sekunde. Er sah deshalb weder die Wirkung eines früheren Spielerkommandos noch die eines KI-Kommandos derselben Sekunde. Hing die Gültigkeit davon ab, lehnte er ein Kommando ab, das im Hauptverlauf gilt, und der Vergleichswert wurde falsch. Mit dem Dienst vor c841c909 wich er ebenso ab.
+
+**Grund für die alte Fassung** (Completion Notes oben): KI-Kommandos kommen in ihrer Sekunde zuerst, und die Halt-Sekunde muss fertig rechnen, obwohl `KernFork.bis` am Halt nichts mehr tut. Beides gilt weiter.
+
+**Behebung:** `KernFork.bis_mit_kommandos(t)` ersetzt `bis_vor_kommandos` und rechnet die Sekunde samt eingereihten Kommandos zu Ende, auch in der Halt-Sekunde. Danach prüft der Fork das nächste Kommando wie der Hauptverlauf (GDD Regeln 13 und 17, AC-21). Keine neue Regel.
+
+**Belege:** `tests/integration/simulationskern/simulationskern_befehle_einer_sekunde_test.gd`: live, Neuladen und Kontrollverlauf mit gleicher Prüfsumme, Halt in und nach der Sekunde, KI-Kommando in der Sekunde, weggelassener erster oder zweiter Eingriff, Halt vor dem zweiten Eingriff (Form b). Mit dem alten Code sind sechs der 14 Fälle rot.
+
+**Regression** (2026-12-22, Stand 21e77f12 plus Behebung, headless): 5953 von 5953 Fällen grün, darunter Integration und Unit von simulationskern, nachweis, prognose, spielstand, host und liniennetz. `test_ac51_nachholen_48h_echter_kern_unter_budget_mit_tempo_ueber_eins` einzeln, je dreimal: mit Behebung 0,61 bis 1,25 s, ohne 0,58 bis 1,23 s (Grenze 2 s). Desktop-Hinweis, keine Gerätemessung.

@@ -5,7 +5,8 @@
 ## (Ersatz-Seed [constant KernFork.KEIN_ERSATZ]). KI-Kommandos entstehen im Fork neu, weil die
 ## KI-Systeme des Forks auf dessen Port verdrahtet sind; aus dem Log des Hauptverlaufs kommen nur
 ## Spielerkommandos. In jeder Sekunde laufen zuerst die KI-Kommandos, dann die Spielerkommandos in
-## Log-Reihenfolge. Der Fork zählt eigene Log-Indizes. Ein Spielerkommando, das im Fork ungültig ist,
+## Log-Reihenfolge; jedes sieht die Wirkung der vorigen (AC-21). Der Fork zählt eigene Log-Indizes.
+## Ein Spielerkommando, das im Fork ungültig ist,
 ## wird abgelehnt: E bleibt gleich, die Wirkung fließt in das Ergebnis ein.
 ##
 ## Die IDs neuer Stammobjekte eines Spielerkommandos übernimmt er aus dessen Nutzdaten (Regel 16): Der
@@ -58,7 +59,9 @@ func rechnen(halt: HaltMarke) -> bool:
 		var kommando: Kommando = _naechstes_spielerkommando(halt)
 		if kommando == null:
 			break
-		_fork.bis_vor_kommandos(kommando.zeitstempel)
+		# Zuerst die Sekunde zu Ende, wie live in [method KommandoDienst.kommando_senden]: KI-Kommandos und frühere
+		# Spielerkommandos derselben Sekunde wirken, bevor der Fork dieses prüft.
+		_fork.bis_mit_kommandos(kommando.zeitstempel)
 		_kennungen_uebernehmen(kommando)
 		var ergebnis: PruefErgebnis = _fork.kommandos.kommando_senden(kommando)
 		if ergebnis.angenommen:
