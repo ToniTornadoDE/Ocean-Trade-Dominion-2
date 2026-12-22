@@ -320,6 +320,10 @@
 		"stil_min_haefen": "4",
 		"stil_min_linien": "4"
 	},
+	"kern": {
+		"abdruck": "6322aca3c146f469d0d09c98a96ccc2650658a0fda49452b02ef1fca0374703c",
+		"ereignisse_je_sekunde_max": "7000"
+	},
 	"ki": {
 		"abdruck": "83b23b6d78206f751a74dc07ee5743b6db399edf7e6459301f2b8e22fb36fa5c",
 		"ki_heimathaefen": [
@@ -349,7 +353,7 @@
 			"21600"
 		]
 	},
-	"regeldaten_version": "13",
+	"regeldaten_version": "14",
 	"schiffe": {
 		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
 		"anteil_schiffe_pm": "700",

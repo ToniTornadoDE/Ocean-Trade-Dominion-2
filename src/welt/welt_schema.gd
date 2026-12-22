@@ -74,6 +74,14 @@ const BRENNPUNKTE_STELLSCHRAUBEN: Dictionary = {
 	&"leer_schwelle_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 100, MAX: 400},
 	&"leer_min_schiffe": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 2, MAX: 4},
 }
+## Abschnitt des Simulationskerns im Bündel der Regeldaten (Klasse A, ADR-0004 Abschnitt 1).
+const KERN_ABSCHNITT: StringName = &"kern"
+## Höchstzahl der Ereignisse je Spielsekunde im Abschnitt [constant KERN_ABSCHNITT].
+const KERN_EREIGNISSE_JE_SEKUNDE_MAX: StringName = &"ereignisse_je_sekunde_max"
+## Werte des Abschnitts [constant KERN_ABSCHNITT] (GDD simulationskern, Tuning Knobs: gerechnet höchstens 68 400).
+const KERN_WERTE: Dictionary = {
+	KERN_EREIGNISSE_JE_SEKUNDE_MAX: {ART: ART_ZAHL, EINHEIT: "Ereignisse je Spielsekunde", SKALA: 1, MIN: 1, MAX: 68_400},
+}
 ## Schlüssel der Stellschrauben der Klasse B von Reederei-Identität (GDD Formel `name_live`, „Grenzen geprüft“):
 ## `name_max` in Unicode-Codepunkten, 16 bis 32, Start 24. Eigene Gruppe der Klasse B mit eigenem Rückfall (Lader), in beiden Dateien.
 const IDENTITAET_STELLSCHRAUBEN: Dictionary = {

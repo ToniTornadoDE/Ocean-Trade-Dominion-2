@@ -18,7 +18,7 @@ const DISTANZ_KUERZESTE: int = 65
 ## Längste Distanz im MVP (GDD Wertebereiche, Band 65 bis 855 sm, Karte vom Nutzer freigegeben 2026-12-14).
 const DISTANZ_LAENGSTE: int = 855
 ## Version der Regeldaten nach ki/003 (Abschnitt `ki`).
-const REGELDATEN_VERSION: String = "13"
+const REGELDATEN_VERSION: String = "14"
 ## Wertebereich einer Distanz in sm (GDD Tuning Knobs); `WerkzeugLauf.DISTANZ_MAX` ist derselbe Wert.
 const DISTANZ_GRENZE_MAX: int = 1000
 
@@ -105,7 +105,7 @@ func test_abdruck_und_version_sind_in_abdruecke_json_eingetragen() -> void:
 	var regel: Dictionary = JSON.parse_string(_lesen(ORDNER.path_join("regeldaten.json"))) as Dictionary
 	var ab: Dictionary = JSON.parse_string(_lesen(ORDNER.path_join("abdruecke.json"))) as Dictionary
 	var versionen: Array = ab["versionen"] as Array
-	assert_int(versionen.size()).is_equal(13)
+	assert_int(versionen.size()).is_equal(14)
 	var eintrag: Dictionary = versionen[versionen.size() - 1] as Dictionary
 	assert_str(str(eintrag["regeldaten_version"])).is_equal(str(regel["regeldaten_version"]))
 	assert_str(str((eintrag["abdruecke"] as Dictionary)["welt"])) \

@@ -118,3 +118,38 @@ func test_erster_fehler_folgt_der_festen_reihenfolge() -> void:
 	(b["schiffe"] as Dictionary).erase("abdruck")
 	(b["schiffe"] as Dictionary)["abdruck"] = Abdruck.rechnen(b["schiffe"] as Dictionary)
 	_pruefe_verstoss(_laden(b, "wirtschaft"), "schiffe", "grund_s")
+
+
+# Abschnitt `kern` (GDD simulationskern, Tuning Knobs): `ereignisse_je_sekunde_max`, Klasse A.
+func test_kern_echte_daten_tragen_ereignisse_je_sekunde_max() -> void:
+	assert_int(_laden(_buendel()).regeln.ereignisse_je_sekunde_max()).is_equal(7000)
+
+
+func test_kern_wert_ausserhalb_ist_verstoss_klasse_a() -> void:
+	for wert: String in ["0", "-1", "68401"]:
+		var b: Dictionary = _buendel()
+		(b["kern"] as Dictionary)["ereignisse_je_sekunde_max"] = wert
+		var befund: LadeBefund = _laden(b, "kern")
+		_pruefe_verstoss(befund, "kern", "ereignisse_je_sekunde_max")
+		assert_str(String(befund.verstoss_a.art)).is_equal("bereich")
+
+
+func test_kern_grenzen_sind_gueltig() -> void:
+	for wert: String in ["1", "68400"]:
+		var b: Dictionary = _buendel()
+		(b["kern"] as Dictionary)["ereignisse_je_sekunde_max"] = wert
+		assert_int(_laden(b, "kern").regeln.ereignisse_je_sekunde_max()).is_equal(wert.to_int())
+
+
+func test_kern_wert_fehlt_oder_ist_keine_ganzzahl() -> void:
+	var ohne: Dictionary = _buendel()
+	(ohne["kern"] as Dictionary).erase("ereignisse_je_sekunde_max")
+	(ohne["kern"] as Dictionary)["anderer_wert"] = "1"
+	var befund: LadeBefund = _laden(ohne, "kern")
+	_pruefe_verstoss(befund, "kern", "ereignisse_je_sekunde_max")
+	assert_str(String(befund.verstoss_a.art)).is_equal("feld_fehlt")
+	var krumm: Dictionary = _buendel()
+	(krumm["kern"] as Dictionary)["ereignisse_je_sekunde_max"] = "7000.5"
+	befund = _laden(krumm, "kern")
+	_pruefe_verstoss(befund, "kern", "ereignisse_je_sekunde_max")
+	assert_str(String(befund.verstoss_a.art)).is_equal("nicht_ganzzahlig")

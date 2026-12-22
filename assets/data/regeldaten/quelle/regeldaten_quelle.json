@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "13",
+ "regeldaten_version": "14",
  "welt": {
   "regionen": [
    {
@@ -730,5 +730,8 @@
   "ki_ruhe_s": "86400",
   "ki_heimathaefen": [{"besitzer": "2", "hafen": "5"}],
   "ki_heimathafen_ersatz": "1"
+ },
+ "kern": {
+  "ereignisse_je_sekunde_max": "7000"
  }
 }

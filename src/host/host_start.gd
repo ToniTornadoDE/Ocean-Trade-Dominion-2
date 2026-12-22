@@ -17,6 +17,8 @@ const FEHLER_STARTWEG: StringName = &"startweg"
 const FEHLER_BRENNPUNKTE: StringName = &"brennpunkte"
 ## Fehlerart: Ein System meldet eine Kommandoart an, die in der Tabelle `kommandoarten` der Regeldaten fehlt (ADR-0005 §4).
 const FEHLER_KOMMANDOART: StringName = &"kommandoart_ohne_nummer"
+## Fehlerart: Den Regeldaten fehlt der Abschnitt `kern` mit `ereignisse_je_sekunde_max` (GDD simulationskern, Klasse A).
+const FEHLER_KERN_REGELDATEN: StringName = &"kern_regeldaten"
 
 
 ## Startet den Kern von [param e] mit [param systeme] und übergibt [param welt] über den Startweg.
@@ -34,6 +36,11 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 		if not fehlend.is_empty():
 			e.fehler_grund = "Kommandoart ohne Nummer in den Regeldaten: %s" % ", ".join(PackedStringArray(fehlend))
 			_fehler_setzen(e, FEHLER_KOMMANDOART, fehler_senke)
+			return false
+		# Ohne den Wert ließe der Kern nur ein Ereignis je Spielsekunde laufen, schöbe die übrigen auf und zählte Fehler.
+		if e.kern.ereignisse_je_sekunde_max() < 1:
+			e.fehler_grund = "Regeldaten ohne kern.%s" % WeltSchema.KERN_EREIGNISSE_JE_SEKUNDE_MAX
+			_fehler_setzen(e, FEHLER_KERN_REGELDATEN, fehler_senke)
 			return false
 	for system: Fachsystem in systeme:
 		e.kern.modul_registrieren(system)

@@ -85,6 +85,10 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.verstoss_a = _stufe_2(b, befund.protokoll, horizont as int)
 	if befund.verstoss_a != null:
 		return befund
+	var kern_werte: Dictionary = {}
+	befund.verstoss_a = _kern(b, kern_werte)
+	if befund.verstoss_a != null:
+		return befund
 	var fach: Dictionary = {}
 	befund.verstoss_a = _fachsysteme(b, fach)
 	if befund.verstoss_a != null:
@@ -116,11 +120,27 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.investitionen_regeldaten = fach.get(InvestitionenRegeldaten.ABSCHNITT)
 	befund.ki_regeldaten = fach.get(KiRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen,
-			ereignisart_ids, kommandoart_nummern)
+			ereignisart_ids, kommandoart_nummern, kern_werte.get(WeltSchema.KERN_EREIGNISSE_JE_SEKUNDE_MAX, 0))
 	if hausfarben_roh != "" and befund.identitaet_regeldaten != null:
 		var hausfarben: HausfarbenLeser = HausfarbenLeser.aus_text(hausfarben_roh, befund.protokoll)
 		hausfarben.abgleichen(befund.identitaet_regeldaten.hausfarben, befund.protokoll)
 	return befund
+
+
+# Stufe 2 des Abschnitts `kern`: füllt `werte` mit Name -> Ganzzahl oder liefert den ersten Verstoß. Fehlt der ganze
+# Abschnitt, bleibt `werte` leer; den Start lehnt dann [HostStart] ab (wie bei den Fachsystemen `Kern.starten`).
+func _kern(b: Dictionary, werte: Dictionary) -> Verstoss:
+	var abschnitt: Dictionary = _abschnitt(b, WeltSchema.KERN_ABSCHNITT)
+	if abschnitt.is_empty():
+		return null
+	for name: StringName in WeltSchema.KERN_WERTE:
+		if not abschnitt.has(String(name)):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, WeltSchema.KERN_ABSCHNITT, name)
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(abschnitt[String(name)])
+		if not z.ok:
+			return Verstoss.neu(_STUFE_INHALT, _grammatik_art(z), WeltSchema.KERN_ABSCHNITT, name)
+		werte[name] = z.wert
+	return _stellschrauben_bereiche_pruefen(werte, WeltSchema.KERN_WERTE, _STUFE_INHALT, WeltSchema.KERN_ABSCHNITT)
 
 
 # Stufe 2 der Fachsystem-Abschnitte in fester Reihenfolge: schiffe, engpass, fracht, liniennetz, wirtschaft

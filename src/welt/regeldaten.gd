@@ -15,6 +15,7 @@ var _welt: WeltLeser = null
 var _ereignisphasen: Dictionary = {}
 var _ereignisart_ids: Dictionary = {}
 var _kommandoart_nummern: Dictionary = {}
+var _ereignisse_je_sekunde_max: int = 0
 
 
 ## Baut die Regeldaten aus Version, Weltleser und Phasen je Ereignisart ([param p_ereignisphasen]: Art als
@@ -22,8 +23,10 @@ var _kommandoart_nummern: Dictionary = {}
 ## außerhalb von 0 bis 254 wird nicht übernommen; 255 gehört den Kommandos. [param p_ereignisart_ids] (Art auf ID 0 bis
 ## 65 534) und [param p_kommandoart_nummern] (Kommandoart auf Nummer 0 bis 65 535) sind die Tabellen des Ereignisstroms
 ## (ADR-0005 §4 und §5, ADR-0007 §3); Einträge mit anderem Schlüsseltyp oder außerhalb des Bereichs fallen weg.
+## [param p_ereignisse_je_sekunde_max] stammt aus dem Abschnitt `kern`; 0 heißt, die Daten tragen ihn nicht.
 func _init(p_version: int = 0, p_welt: WeltLeser = null, p_ereignisphasen: Dictionary = {},
-		p_ereignisart_ids: Dictionary = {}, p_kommandoart_nummern: Dictionary = {}) -> void:
+		p_ereignisart_ids: Dictionary = {}, p_kommandoart_nummern: Dictionary = {},
+		p_ereignisse_je_sekunde_max: int = 0) -> void:
 	_version = p_version
 	_welt = p_welt
 	for art: Variant in p_ereignisphasen:
@@ -32,6 +35,7 @@ func _init(p_version: int = 0, p_welt: WeltLeser = null, p_ereignisphasen: Dicti
 			_ereignisphasen[art] = phase
 	_ereignisart_ids = _tabelle(p_ereignisart_ids, WeltSchema.EREIGNISART_ID_MAX)
 	_kommandoart_nummern = _tabelle(p_kommandoart_nummern, WeltSchema.KOMMANDOART_NUMMER_MAX)
+	_ereignisse_je_sekunde_max = maxi(0, p_ereignisse_je_sekunde_max)
 
 
 ## Phase je Ereignisart (Art als Name auf Phase 0 bis 254) als frische Kopie; leer, wenn die Daten keine tragen.
@@ -47,6 +51,12 @@ func ereignisart_ids() -> Dictionary:
 ## Kommandoart (Name) auf Nummer als frische Kopie; leer, wenn die Daten keine Liste `kommandoarten` tragen.
 func kommandoart_nummern() -> Dictionary:
 	return _kommandoart_nummern.duplicate()
+
+
+## Höchstzahl der Ereignisse je Spielsekunde (Abschnitt `kern`, GDD simulationskern Tuning Knobs); 0, wenn die Daten
+## den Abschnitt nicht tragen.
+func ereignisse_je_sekunde_max() -> int:
+	return _ereignisse_je_sekunde_max
 
 
 ## `regeldaten_version` des Bündels.

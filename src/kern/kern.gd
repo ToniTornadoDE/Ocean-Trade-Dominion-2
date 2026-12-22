@@ -226,6 +226,8 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 	_generation = Generation.new(speicher)
 	_generation.woanders_gemeldet.connect(_auf_woanders)
 	_regeln = regeln
+	if regeln != null:
+		_ereignisse_je_sekunde_max = regeln.ereignisse_je_sekunde_max()
 	_hausfarben = hausfarben
 	_einstellungen = einstellungen
 	_einstellungen.einfrieren()
@@ -1048,10 +1050,17 @@ func nachhol_sicherung_setzen(sekunden: int) -> void:
 	_sicherung_binden()
 
 
-## Setzt [code]ereignisse_je_sekunde_max[/code] (Klasse A) für den [EreignisLauf]. VORLÄUFIG, bis die
-## Regeldaten den Wert tragen; wirkt auf Läufe, die danach entstehen.
+## Setzt [code]ereignisse_je_sekunde_max[/code] (Klasse A) für den [EreignisLauf] von Hand; wirkt auf Läufe,
+## die danach entstehen. Nur für Tests, deren Regeldaten den Abschnitt `kern` nicht tragen: Im Produkt nimmt der Kern den
+## Wert im Konstruktor aus den [Regeldaten] ([method Regeldaten.ereignisse_je_sekunde_max]).
 func ereignisse_je_sekunde_setzen(anzahl: int) -> void:
 	_ereignisse_je_sekunde_max = maxi(0, anzahl)
+
+
+## Geltendes [code]ereignisse_je_sekunde_max[/code]; 0, wenn weder Regeldaten noch Setter einen Wert gaben. [HostStart]
+## lehnt den Start dann ab; ohne ihn ließe der [EreignisLauf] nur ein Ereignis je Spielsekunde laufen.
+func ereignisse_je_sekunde_max() -> int:
+	return _ereignisse_je_sekunde_max
 
 
 ## Beginnt das Laden (Schritt 1 bis 6 liegen beim Spielstand). [param stand_quelle]
