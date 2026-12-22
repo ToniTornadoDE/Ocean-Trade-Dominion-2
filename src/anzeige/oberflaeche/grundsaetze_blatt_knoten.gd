@@ -5,7 +5,7 @@
 ## springt, und „Grundsatz setzen“. Der Knoten hält außer Prognose-Text und Zeit der Wahl keinen Zustand; bestehende
 ## Knöpfe bleiben über neue Snapshots stehen ([KnotenAbgleich]).
 ##
-## Knotennamen: `Titel`, `Kopf0` …, `Reiter` mit `Reiter0` …, `Feld0` …, `Platz0` …, `Setzen`.
+## Knotennamen: `Titel`, `Rolle` mit `Kopf0` …, `Reiter` mit `Reiter0` …, `Feld0` …, `Platz0` …, `Setzen`.
 class_name EoGrundsaetzeBlattKnoten
 extends VBoxContainer
 
@@ -50,8 +50,11 @@ func zeichnen() -> void:
 	var ab := KnotenAbgleich.new(self)
 	_label(ab, "Titel", _blatt.titel())
 	var kopf: PackedStringArray = _blatt.kopf_zeilen()
+	# Titel, Reiter, Felder und Knopf stehen fest; wird der Kopf zu hoch, scrollen seine Lesezeilen (GDD `sheet_oben`).
+	var rolle := KnotenAbgleich.new(ab.rolle(int(_masse.luecke)).inhalt())
 	for i: int in kopf.size():
-		_label(ab, "Kopf%d" % i, kopf[i])
+		_label(rolle, "Kopf%d" % i, kopf[i])
+	rolle.fertig()
 	var eingabe: bool = _blatt.weg().nimmt_eingabe()
 	var reihe: BoxContainer = ab.kasten("Reiter", false)
 	reihe.add_theme_constant_override(&"separation", int(_masse.luecke))

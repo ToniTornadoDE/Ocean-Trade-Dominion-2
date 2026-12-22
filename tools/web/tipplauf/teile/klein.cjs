@@ -10,7 +10,7 @@ module.exports = {
       const oben = { abrechnung: 155, logbuch: 94, investieren: 35 }; const unten = { darstellung: 163, spielstand: 43 }; const mittig = { grundsaetze: 174, kredit: 114 };
       await g.tipp(mitte, g.u(36), 1200);
       if (!(e in oben)) await g.zieh(mitte, g.u(40), -400);
-      if (e in mittig) await g.zieh(mitte, g.u(150), 57, 700); // die Liste rollt doppelt so weit wie der Finger
+      if (e in mittig) await g.zieh(mitte, g.u(150), 109, 700);
       await g.bild(`kontor-${e}`); await g.tipp(mitte, g.u(oben[e] || unten[e] || mittig[e]), 1500);
     };
     const wege = { Abrechnung: () => kontor('abrechnung'), Logbuch: () => kontor('logbuch'), Investieren: () => kontor('investieren'),

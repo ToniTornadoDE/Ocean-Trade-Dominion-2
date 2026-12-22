@@ -20,6 +20,10 @@ const BILDER: Array[Dictionary] = [
 	{"b": 375.0, "h": 568.0, "safe_o": 0.0, "safe_u": 0.0}, {"b": 320.0, "h": 568.0, "safe_o": 0.0, "safe_u": 0.0},
 	{"b": 375.0, "h": 667.0, "safe_o": 20.0, "safe_u": 0.0}, {"b": 390.0, "h": 844.0, "safe_o": 47.0, "safe_u": 34.0}]
 
+## Knappste Bilder: 568 dp hoch mit Statusleiste.
+const BILDER_KNAPP: Array[Dictionary] = [
+	{"b": 375.0, "h": 568.0, "safe_o": 20.0, "safe_u": 0.0}, {"b": 320.0, "h": 568.0, "safe_o": 20.0, "safe_u": 0.0}]
+
 
 ## Lesesicht des Spielstands mit festem Status „gesichert“; der Dienst dahinter fehlt im Test.
 class FesteSicht extends SpielstandLesesicht:
@@ -71,6 +75,52 @@ func test_jedes_blatt_bleibt_im_bild_und_jeder_knopf_ist_erreichbar() -> void:
 					.override_failure_message(wo + ": kein Inhalt").is_not_null()
 			await _pruefen(wo, bild)
 		_o.free()
+
+
+# --- Blätter, die nach einer Aktion wachsen ------------------------------------------------------------------------
+
+# Auf 568 dp Höhe mit Safe Area oben (App auf dem iPhone SE der ersten Generation) bleibt jedes Blatt nach der Aktion
+# darunter; Griff, Titel, Felder und Knopfzeile stehen, nur Lesezeilen scrollen (GDD `sheet_oben`).
+func test_blatt_bleibt_nach_einer_aktion_unter_der_safe_area() -> void:
+	for bild: Dictionary in BILDER_KNAPP:
+		_aufbauen(bild)
+		var aktionen: Dictionary[String, Callable] = _aktionen()
+		for name_: String in aktionen:
+			_o.schliessen()
+			(_wege()[name_] as Callable).call()
+			await _layout()
+			await _pruefen("%s vor der Aktion bei %d × %d" % [name_, bild["b"], bild["h"]], bild)
+			(aktionen[name_] as Callable).call()
+			await _layout()
+			await _pruefen("%s nach der Aktion bei %d × %d" % [name_, bild["b"], bild["h"]], bild)
+		_o.free()
+
+
+# Die neue Lesezeile „Gilt ab der nächsten Zuweisung.“ ist da und ganz lesbar: dem Kopf bleibt mindestens eine Zeile
+# (GDD `kopf_min`).
+func test_grundsaetze_zeigt_gilt_ab_nach_dem_setzen_im_scrollenden_kopf() -> void:
+	_aufbauen(BILDER_KNAPP[0])
+	(_wege()["Grundsätze"] as Callable).call()
+	(_aktionen()["Grundsätze"] as Callable).call()
+	await _layout()
+	var zeilen: Array[Node] = _rolle().find_children("Kopf*", "Label", true, false)
+	assert_array(zeilen.map(func(l: Label) -> String: return l.text)).contains(["Gilt ab der nächsten Zuweisung."])
+	var gilt_ab: Label = zeilen.filter(func(l: Label) -> bool: return l.text.begins_with("Gilt ab"))[0]
+	_rolle().ensure_control_visible(gilt_ab)
+	await _layout()
+	assert_bool(_rolle().get_global_rect().grow(1.0).encloses(gilt_ab.get_global_rect())).is_true()
+
+
+# Die Liste rollt genau so weit wie der Finger.
+func test_liste_folgt_dem_finger_eins_zu_eins() -> void:
+	_aufbauen(BILDER[0])
+	_o.leiste().kontor_getippt.emit()
+	await _layout()
+	var ort: Vector2 = _rolle().get_global_rect().get_center()
+	_finger(ort, true)
+	for i: int in 6:
+		_ziehen(ort - Vector2(0.0, 10.0 * i), ort - Vector2(0.0, 10.0 * (i + 1)))
+	assert_int(_rolle().scroll_vertical).is_equal(60)
 
 
 # --- Kontor (KO-1) -------------------------------------------------------------------------------------------------
@@ -328,7 +378,32 @@ func _wege() -> Dictionary[String, Callable]:
 	}
 
 
+# Aktion je Blatt, nach der es mehr Inhalt zeigt als beim Öffnen.
+func _aktionen() -> Dictionary[String, Callable]:
+	var druecken: Callable = func(knoten: String) -> void:
+		(_o.inhalt_knoten().find_child(knoten, true, false) as Button).pressed.emit()
+	return {
+		"Grundsätze": func() -> void:
+			druecken.call("Feld1")
+			druecken.call("Setzen"),
+		"Kredit": func() -> void:
+			(_o.inhalt_knoten() as KreditSheet).stufe_tippen(0)
+			druecken.call("Primaer"),
+		"Brennpunkt": func() -> void:
+			druecken.call("Feld0")
+			druecken.call("Bestaetigen"),
+		"Export": func() -> void: _o.spielstand_export_melden(&"fehlgeschlagen"),
+		"Import": func() -> void: _o.spielstand_import_zeigen(&"datei_beschaedigt"),
+		# Bei 200 % passen die sechs Stufen auf 320 dp nicht nebeneinander (offen, eigener Befund).
+		"Darstellung": func() -> void: (_o.inhalt_knoten() as DarstellungSheet).stufe_tippen(
+				200 if _o.sheet().size.x >= 375.0 else 150),
+		"Linie": func() -> void: (_o.inhalt_knoten() as LinienPanel).aufloesen_gewaehlt.emit(ID),
+	}
+
+
 func _aufbauen(bild: Dictionary) -> void:
+	# Je Bild ein eigenes Gerät, sonst gilt die gewählte Textgröße weiter.
+	_plattform = FestePlattform.new()
 	_bild.size = Vector2i(int(bild["b"]), int(bild["h"]))
 	_o = load(SZENE).instantiate() as Oberflaeche
 	_bild.add_child(_o)

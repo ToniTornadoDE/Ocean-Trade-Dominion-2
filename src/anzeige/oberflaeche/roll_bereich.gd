@@ -19,6 +19,13 @@ var deckel: float = INF:
 		deckel = wert
 		_anpassen()
 
+## Höhe in dp, die der Bereich auch ohne Platz behält (Lesezeilen im Kopf, GDD `kopf_min`); das Blatt wächst dann über
+## [member platz] hinaus.
+var mindest: float = 0.0:
+	set(wert):
+		mindest = wert
+		_anpassen()
+
 var _inhalt: VBoxContainer
 var _spalte: Control = null
 
@@ -72,6 +79,6 @@ func _anpassen() -> void:
 	if _spalte == null or _inhalt == null:
 		return
 	var fest: float = _spalte.get_combined_minimum_size().y - get_combined_minimum_size().y
-	var hoehe: float = maxf(minf(_inhalt.get_combined_minimum_size().y, minf(deckel, platz - fest)), 0.0)
+	var hoehe: float = minf(_inhalt.get_combined_minimum_size().y, maxf(minf(deckel, platz - fest), mindest))
 	if not is_equal_approx(custom_minimum_size.y, hoehe):
 		custom_minimum_size.y = hoehe

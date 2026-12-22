@@ -1368,6 +1368,7 @@ func _platz_setzen() -> void:
 	var unten: float = _masse.rand_unten
 	rolle.scroll_deadzone = int(_masse.zug_ab)
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
+	rolle.mindest = _masse.kopf_min - _masse.titel_h
 	rolle.platz = grenzen.x - _masse.griff_h - unten
 
 
