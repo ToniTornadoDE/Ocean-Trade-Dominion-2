@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011) und die Werte, die Kern.klasse_b_uebernehmen verlangt (host/027). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. Werte vorlaeufig, aus der Test-Fixture tests/fixtures/simulationskern/kern_regeln.json uebernommen, nicht am Referenzgeraet gemessen.",
+	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011) und die Werte, die Kern.klasse_b_uebernehmen verlangt (host/027). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. puffer_max und ereignisse_pro_tag sind die Platzhalter der GDD Simulationskern (Formel ereignis_puffer); ohne sie baut der Kern keinen Ereignisstrom und der Zeitraffer kann sich nicht anmelden. Werte vorlaeufig, aus der Test-Fixture tests/fixtures/simulationskern/kern_regeln.json uebernommen, nicht am Referenzgeraet gemessen.",
 	"klasse_b": {
 		"messschwelle_us": "10000",
 		"c_max_us": "2000",
@@ -20,6 +20,8 @@
 		"kodier_anteil": "25",
 		"zwischenstand_max": "2",
 		"kontroll_versuche_max": "3",
-		"zusammenfassungen_max": "256"
+		"zusammenfassungen_max": "256",
+		"puffer_max": "65536",
+		"ereignisse_pro_tag": "26000"
 	}
 }

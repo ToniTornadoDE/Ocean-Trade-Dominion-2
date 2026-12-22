@@ -240,3 +240,15 @@ func test_host_zeitraffer_logbuch_beendet_fuer_abgelehntes_ereignis() -> void:
 	assert_int(z.a).is_equal(LogbuchUebernahme.PHASE_BEENDET)
 	assert_int(z.b).is_equal(11 << 32)
 	host.queue_free()
+
+
+# Produktionsdaten: Die Klasse B des Kerns trägt `puffer_max` und `ereignisse_pro_tag`, sonst baut der Kern keinen
+# Ereignisstrom, die Anmeldung des Zeitraffers scheitert, und der Lauf hängt (Befund im Web-Testbau 2026-12-22).
+func test_host_produktions_klasse_b_baut_den_ereignisstrom() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	assert_object(e.kern.ereignisstrom()).is_not_null()
+	assert_bool(e.kern.ereignisstrom().abonnieren(2_000_000)).is_true()
+	e.kern.ereignisstrom().abmelden()
+	host.queue_free()
