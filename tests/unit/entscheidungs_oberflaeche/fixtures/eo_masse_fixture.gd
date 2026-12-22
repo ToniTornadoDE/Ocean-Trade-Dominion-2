@@ -29,6 +29,7 @@ const STARTWERTE: Dictionary = {
 	"einsatz_h": 160,
 	"zieh_zu_max": 96,
 	"zieh_zu_anteil": 0.3,
+	"zug_ab": 8,
 	"eintrag_h": 48,
 	"rueckfahrt_ms": 150,
 	"griff_b": 36,

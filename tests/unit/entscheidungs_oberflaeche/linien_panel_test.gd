@@ -9,7 +9,8 @@ const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 
 ## Kopie von `assets/data/darstellung/linien_panel.json`.
 const PANEL: Dictionary = {
 	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
-	"texte": {"titel_lage": "{linie} · {lage}", "takt": "Soll {soll} h, Ist {ist} h",
+	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt", "lage_unterbesetzt": "unterbesetzt",
+		"lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe", "takt": "Soll {soll} h, Ist {ist} h",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
 		"aufloesen": "Linie auflösen", "aufloesen_titel": "{linie} auflösen?", "aufloesen_titel_ohne": "Linie auflösen?",
 		"aufloesen_schiffe": "{n} Schiffe sind danach unzugeteilt.",
@@ -257,3 +258,10 @@ func test_linien_panel_wertedatei_ist_vollstaendig() -> void:
 	var kaputt: Dictionary = PANEL.duplicate(true)
 	kaputt["texte"].erase("setzen")
 	assert_object(LinienPanel.Texte.aus_dict(kaputt)).is_null()
+
+
+func test_linien_panel_titel_ohne_lage_steht_ohne_trenner() -> void:
+	var d: LinienPanel.Daten = _daten()
+	d.lage = ""
+	var p: LinienPanel = _panel(d)
+	assert_str((p.get_node("Titel") as Label).text).is_equal("Linie Nord")

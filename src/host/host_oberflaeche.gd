@@ -195,7 +195,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
 	oberflaeche.karte_zweig_quellen_setzen(liste,
-			linien_leser(register, _befund, texte, _schiffs_texte, besitzer),
+			linien_leser(register, _befund, texte, _schiffs_texte, besitzer, _linien_texte),
 			schiff_leser(register, _befund, texte),
 			hafen_leser(register, _befund, texte, besitzer),
 			fremde_linie_leser(register, _befund, texte))
@@ -373,10 +373,12 @@ static func brennpunkt_liste_quelle(register: LesesichtRegister, befund: Object,
 ## Linie, wie [method SchiffsPanel.ablehnung_text] sie meint) aus `schiffe`; wartende TEU je Richtung und Hafen aus
 ## `fracht`; `flotte_max` aus den Regeldaten von Schiffe und Reisen. Mit [param schiffs_texte] kommen die Sätze zu
 ## `zu_wenig_schiffe` und `flotte_max` und die Richtungswörter dazu; [param texte] (`func(schluessel) -> String`)
-## löst Hafennamen auf. Name, Lage als Wortlaut und Vorschau gibt keine Sicht her: sie bleiben leer. Ungültig ohne
-## Register oder Befund.
+## löst Hafennamen auf. Linien haben keinen eigenen Namen und heißen nach ihren Häfen ([method _linien_name]); die Lage
+## kommt als Wort aus [param linien_texte], ohne sie bleibt sie leer. Die Vorschau gibt keine Sicht her: sie bleibt leer.
+## Ungültig ohne Register oder Befund.
 static func linien_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
-		schiffs_texte: SchiffsPanel.Texte = null, besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
+		schiffs_texte: SchiffsPanel.Texte = null, besitzer: int = KommandoDienst.BESITZER_SPIELER,
+		linien_texte: LinienPanel.Texte = null) -> Callable:
 	if register == null or not (befund is LadeBefund):
 		return Callable()
 	var lb: LadeBefund = befund as LadeBefund
@@ -395,6 +397,9 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
 		var ls: LiniennetzLesesicht.LinienSicht = netz.linie(linie) if netz != null else null
 		if ls != null:
+			d.linie = _linien_name(ls, welt, texte)
+			if linien_texte != null and ls.lage >= 0 and ls.lage < BrennpunkteQuellenRegister.LAGEN.size():
+				d.lage = linien_texte.f("lage_" + BrennpunkteQuellenRegister.LAGEN[ls.lage])
 			d.takt_soll_h = maxi(ls.takt_h, 0)
 			var ist: int = ls.ist_abstand_h_hin if ls.ist_abstand_h_hin != LiniennetzLesesicht.KEINE \
 					else ls.ist_abstand_h_zurueck
@@ -432,8 +437,9 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 
 
 ## Leser des Schiffs-Panels `func(snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten` aus der Sicht `schiffe`
-## (Zustand, Linie, Reede- und Zielhafen, Restzeit bis zur Ankunft, Ladung, Richtung, Überführung). Klassenname,
-## Kapazität und Linienname gibt keine Sicht her: sie bleiben leer bzw. 0. Ungültig ohne Register oder Befund.
+## (Zustand, Linie, Reede- und Zielhafen, Restzeit bis zur Ankunft, Ladung, Richtung, Überführung). Die
+## Linie heißt nach ihren Häfen ([method _linien_name]). Klassenname und Kapazität gibt keine Sicht her: sie bleiben leer
+## bzw. 0. Ungültig ohne Register oder Befund.
 static func schiff_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable()) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
 		return Callable()
@@ -445,7 +451,22 @@ static func schiff_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			var leer: SchiffsPanel.Daten = SchiffsPanel.Daten.new()
 			leer.schiff_id = schiff
 			return leer
-		return _schiff_daten(s, schiffe, welt, texte)
+		var d: SchiffsPanel.Daten = _schiff_daten(s, schiffe, welt, texte)
+		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+		if netz != null and d.linie_id != SchiffsPanel.LINIE_KEINE:
+			d.linie = _linien_name(netz.linie(d.linie_id), welt, texte)
+		return d
+
+
+## Name einer Linie aus ihren Häfen in der Reihenfolge der Fahrt („Hamburg – Rotterdam“), wie auf den Ergebniskarten;
+## leer ohne [param linie].
+static func _linien_name(linie: LiniennetzLesesicht.LinienSicht, welt: WeltLeser, texte: Callable) -> String:
+	if linie == null:
+		return ""
+	var namen: PackedStringArray = PackedStringArray()
+	for h: int in linie.haefen:
+		namen.append(_name(welt, texte, WeltLeser.ART_HAFEN, h))
+	return HostZeitrafferNamen.TRENNER_HAEFEN.join(namen)
 
 
 ## Panel-Werte eines Schiffs aus [param s]; die Restzeit ist `t_ankunft − gueltig_ab_s` der Sicht [param schiffe].

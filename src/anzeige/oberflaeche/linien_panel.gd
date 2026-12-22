@@ -90,7 +90,8 @@ class Texte extends RefCounted:
 	## Pfad der Wertedatei.
 	const DATEI: String = "res://assets/data/darstellung/linien_panel.json"
 	## Pflichtschlüssel unter `texte`.
-	const SCHLUESSEL: Array[String] = ["titel_lage", "takt", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
+	const SCHLUESSEL: Array[String] = ["titel_lage", "lage_im_takt", "lage_hinkt", "lage_unterbesetzt",
+			"lage_wird_gemessen", "lage_ohne_schiffe", "takt", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
 			"aufloesen_titel_ohne", "aufloesen_schiffe", "aufloesen_schiffe_eins", "aufloesen_reise",
 			"aufloesen_reise_eins", "aufloesen_abbrechen", "aufloesen_ausfuehren", "minus", "plus",
 			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "setzen"]
@@ -395,8 +396,8 @@ func _neu_aufbauen() -> void:
 		return
 	var ab := KnotenAbgleich.new(self)
 	var d: Daten = _d
-	_label(ab, "Titel", _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage}), _werte.groesse_satz,
-			_werte.schrift)
+	var titel: String = d.linie if d.lage.is_empty() else _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage})
+	_label(ab, "Titel", titel, _werte.groesse_satz, _werte.schrift)
 	_label(ab, "TaktZeile", _texte.f("takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
 			_werte.schrift)
 	for i: int in d.wartend.size():

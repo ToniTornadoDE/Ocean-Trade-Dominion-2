@@ -100,3 +100,12 @@ Der Stapel hat höchstens zwei Ebenen und rückt nach. Jede Änderung meldet `sh
 - Trefferfläche Griff ganze Breite × (griff_h + titel_h); „‹ Zurück“ bedien_min × titel_h · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Platzhalter-Hüllen für AC-8 (Einträge 48 dp, Felder 60 dp) nur im Test · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - `offene_oberflaeche()` liefert die oberste Ebene · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+
+## Nachtrag 2026-12-22: Ziehen am Griff
+- Der Griff war nur gezeichnet, AC-7 nur als Formel geprüft. Jetzt zieht `src/anzeige/oberflaeche/sheet_zug.gd`: Das Sheet folgt dem Finger 1:1, schließt ab `zieh_zu` und fährt darunter in 150 ms ease-out zurück (bei reduzierter Bewegung sofort). Im Abrechnungsbogen der Folge wirkt der Griff wie „Weiter“, weil er über `schliessen()` geht.
+- Nicht unter einer Sperre, nicht solange ein Kommando wartet, nicht unter einer Fläche, die über der Oberfläche liegt (Logbuch).
+- Eigene Entscheidungen: Beginnt der Zug auf einem Knopf im Kopf, übernimmt er erst ab `zug_ab` (8 dp, `oberflaeche.json`); darunter bleibt es ein Tipp. Die Schwelle rechnet mit der gezeichneten Oberkante des Sheets.
+- Offen: Das Schließen über der Schwelle geschieht ohne die 150 ms nach unten (`brennpunkt.md`), wie bei den anderen Wegen auch. Bildversatz am Gerät nicht gemessen.
+- Tests: `tests/integration/entscheidungs_oberflaeche/sheet_griff_test.gd` (11 Tests; vor dem Einhängen 9 davon rot).
+- Web-Lauf, Export „Spieler“, Chromium 390 × 844 mit Touch-Ereignissen: Linien-Panel 80 dp gezogen bleibt offen, 100 dp schließt; im Menü Spielstand löst ein Zug über „Exportieren“ den Knopf nicht aus, ein Tipp schon; ein Zug im Logbuch über dem Kontor bewegt nichts. Bilder: `production/qa/evidence/eo-griff-*.png`.
+- Befund, nicht behoben: Öffnet das Hinweisband das Menü Spielstand über einem Hafen-Panel, endet die Hafenauswahl der Karte nicht; die Karte bleibt auch nach dem Schließen abgedunkelt (`_oeffnen` überschreibt `_karten_ruf`, ohne den alten Ruf zu beenden).

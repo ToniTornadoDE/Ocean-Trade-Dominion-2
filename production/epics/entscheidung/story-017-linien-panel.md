@@ -97,3 +97,9 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 - Nachgezogen: „Linie auflösen“ öffnet den Bestätigungsstreifen im Panel und sendet `linie_aufloesen` mit Eingriffs-ID. Die Anforderung ist die Ganzzahl 1: Der Wertbaum des Journals kodiert kein `bool`.
 - Offen: Zeichen „⊘“ am Umriss-Knopf, Nachweis-Zeile und Nachweis-Warnung N18 im Streifen (`panels.md`); die Quelle fehlt wie in Story 011.
 - Offen: `linien_panel.gd` und `oberflaeche.gd` lesen Zeit und Dateien selbst (`Time`, `FileAccess`), statt sie vom Host zu erhalten.
+
+## Nachtrag 2026-12-22: Titel zeigte nur „·“
+- Ursache: Der Host-Leser ließ Name und Lage leer. Linien haben in der Simulation keinen Namen; sie heißen jetzt nach ihren Häfen wie auf den Ergebniskarten („Hamburg – Rotterdam · wird gemessen“). Die fünf Lage-Wörter stehen in `linien_panel.json`. Ohne Lage entfällt der Trenner. Auch das Schiffs-Panel nennt die Linie so.
+- Die UX-Spec zeigt „Linie Nord“ als Beispiel; eigene Liniennamen gibt es in keinem GDD.
+- Offen: Ohne Messwert zeigt die Takt-Zeile „Ist 0 h“ statt „wird gemessen“ (Liniennetz AC-70).
+- Bild: `production/qa/evidence/eo-griff-titel.png`.

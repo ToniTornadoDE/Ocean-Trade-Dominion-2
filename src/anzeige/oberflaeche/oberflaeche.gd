@@ -29,6 +29,8 @@
 class_name Oberflaeche
 extends Control
 
+const SheetZug := preload("res://src/anzeige/oberflaeche/sheet_zug.gd")
+
 ## Treffer-Art der Karte: Kerbe des Nachweises (Karte Regel 15).
 const TREFFER_KERBE: StringName = &"kerbe"
 ## Treffer-Art der Karte: Brennpunkt.
@@ -138,6 +140,8 @@ var _brennpunkte_quelle: Callable = Callable()
 var _snapshot: Snapshot = null
 var _stapel: SheetStapel = null
 var _masse: OberflaecheMasse = null
+# Ziehen am Griff (Regel 6); entsteht in [method _ready].
+var _zug: SheetZug = null
 # Karten-Ruf der Ebene 1, den das Schließen des Stapels beendet (Regel 6); KEINE ohne.
 var _karten_ruf: StringName = KEINE
 # Zuletzt an die Karte gemeldete gewählte Prognose aus Linien-Panel oder Grundsätze-Blatt (Karte Story 021).
@@ -219,6 +223,11 @@ var _zeitzone_min: int = int(Time.get_time_zone_from_system()["bias"])
 
 
 func _ready() -> void:
+	_zug = SheetZug.new(self, _sheet, _zug_frei,
+			func() -> bool: return _bewegung_reduziert.is_valid() and _bewegung_reduziert.call())
+	add_child(_zug)
+	_zug.versatz_geaendert.connect(_tastatur_ausgleichen)
+	_zug.zugezogen.connect(schliessen)
 	# Die Karte wertet Tipps nur in ihrer Fläche aus (MOUSE_FILTER_STOP): die volle Wurzel lässt Eingaben durch, nur die
 	# sichtbaren Flächen (Leiste, Sheet, Band) fangen sie. Der Querformat-Hinweis deckt bewusst ab und bleibt STOP.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -254,6 +263,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_weg_werte = weg_werte
 	_masse = masse if masse != null else OberflaecheMasse.new()
 	var groesse: Vector2 = get_viewport_rect().size
+	_zug.masse = masse
 	_stapel = SheetStapel.new(_masse, {"b": groesse.x, "h": groesse.y, "safe_o": 0.0, "safe_u": 0.0}, 0.0)
 	_spielstand_aufbauen()
 	_lesesicht = lesesicht
@@ -402,6 +412,7 @@ static func _heimathafen_aus(snap: Snapshot) -> int:
 ## [param kf_oben]; meldet die Oberkante neu, wenn ein Sheet offen ist (Regel 20).
 func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 	_hinweisband.bild_setzen(bild)
+	_zug.safe_u = bild["safe_u"]
 	var oben: float = _stapel.bild_setzen(bild, kf_oben)
 	if not _stapel.leer():
 		_karte.sheet_oberkante(oben)
@@ -1138,6 +1149,7 @@ func _inhalt_abgleichen() -> void:
 		_grundsaetze_fuer = null
 	if is_same(oben, _inhalt_fuer):
 		return
+	_zug.abbrechen()
 	# Verlässt Linien-Panel oder Grundsätze-Blatt die Oberkante, endet ihre gewählte Prognose auf der Karte.
 	_panel_wahl_melden([Karte.WAHL_KEINE, -1, 0])
 	if _inhalt_knoten != null:
@@ -1232,13 +1244,14 @@ func _spielstand_inhalt(oben: Sheet) -> void:
 	_inhalt_knoten = k
 
 
-# Regel 13: „Text einfügen“ steht mit der Unterkante auf der Tastatur; jedes andere Sheet am unteren Rand.
+# Regel 13: „Text einfügen“ steht mit der Unterkante auf der Tastatur; jedes andere Sheet am unteren Rand. Ein Zug am
+# Griff verschiebt das Sheet dazu nach unten (Regel 6).
 func _tastatur_ausgleichen() -> void:
 	var hoehe: float = 0.0
 	if _plattform != null and offene_oberflaeche() == EoSpielstandSheets.TEXT:
 		hoehe = _plattform.lage().tastatur_hoehe
-	_sheet.offset_bottom = -hoehe
-	_sheet.offset_top = -hoehe
+	_sheet.offset_bottom = _zug.versatz() - hoehe
+	_sheet.offset_top = _zug.versatz() - hoehe
 
 
 # Je neuem Snapshot: Kredit/Tilgen bekommt die neue Lage (Story 013), das Grundsätze-Blatt prüft neu.
@@ -1545,3 +1558,13 @@ func _brennpunkt_zu(kennung: int, s: Snapshot, ort: int = BRENNPUNKT_ORT_OFFEN) 
 			if bp.hafen == 0 and bp.linie == kennung:
 				return bp
 	return null
+
+
+## Versatz des Sheets nach unten in dp, solange der Spieler am Griff zieht oder es zurückfährt; sonst 0.
+func sheet_versatz() -> float:
+	return _zug.versatz()
+
+
+# Nimmt der Griff gerade einen Zug an? Nicht unter einer Sperre und nicht, solange ein Kommando wartet (Regel 11).
+func _zug_frei() -> bool:
+	return _stapel != null and not _stapel.leer() and not _sperre.alles_gesperrt() and eingabe_frei()

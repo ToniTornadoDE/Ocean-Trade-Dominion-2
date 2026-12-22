@@ -14,6 +14,7 @@
 ## Pille, UX `hauptbildschirm.md`), `bedien_min` (Mindestmaß eines Bedienelements, Regel 1), `rand_ui`, `luecke`,
 ## `daumen_anteil` (Anteil, kleiner 1), `knopf_h`, `rand_unten`, `griff_h`, `titel_h` (Titelzeile des Kopfs),
 ## `kopf_min`, `karte_rest`, `sheet_min`, `einsatz_h`, `zieh_zu_max`, `zieh_zu_anteil` (Anteil, kleiner 1),
+## `zug_ab` (Weg, ab dem ein Zug auf einem Knopf kein Tipp mehr ist),
 ## `eintrag_h` (Höhe eines Listeneintrags, UX `investieren.md`: 48),
 ## `rueckfahrt_ms` (ganze Millisekunden der Rückfahrt unter der Schwelle `zieh_zu`, mindestens 0).
 class_name OberflaecheMasse
@@ -23,7 +24,7 @@ extends RefCounted
 const _POSITIVE_FELDER: Array[String] = [
 	"leiste_h", "pille_h", "pille_innenrand", "bedien_min", "rand_ui", "luecke", "daumen_anteil", "knopf_h",
 	"rand_unten", "griff_h", "titel_h", "kopf_min", "karte_rest", "sheet_min", "einsatz_h", "zieh_zu_max",
-	"zieh_zu_anteil", "eintrag_h", "griff_b", "griff_dicke", "sheet_radius",
+	"zieh_zu_anteil", "zug_ab", "eintrag_h", "griff_b", "griff_dicke", "sheet_radius",
 ]
 ## Pflichtfarben unter `farben` (HTML-Hex), Feldname der Klasse je Schlüssel.
 const _FARBEN: Dictionary = {"sheet_grund": "sheet_grund", "griff": "griff_farbe"}
@@ -62,6 +63,8 @@ var einsatz_h: float = 0.0
 var zieh_zu_max: float = 0.0
 ## Anteil der Sheet-Höhe als Zugweg zum Schließen (GDD `zieh_zu`, Startwert 0,3).
 var zieh_zu_anteil: float = 0.0
+## Weg in dp, ab dem ein auf einem Knopf begonnener Zug am Sheet-Kopf kein Tipp mehr ist (Startwert 8).
+var zug_ab: float = 0.0
 ## Höhe eines Listeneintrags im Sheet, etwa „Neue Linie“ im Investieren-Blatt (UX `investieren.md`: Einträge 48 dp).
 var eintrag_h: float = 0.0
 ## Breite des Griffs in der Griffzone (UX `brennpunkt.md` Sheet: Griff 36 × 5 dp).

@@ -2,6 +2,11 @@
 	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
 	"texte": {
 		"titel_lage": "{linie} · {lage}",
+		"lage_im_takt": "im Takt",
+		"lage_hinkt": "hinkt",
+		"lage_unterbesetzt": "unterbesetzt",
+		"lage_wird_gemessen": "wird gemessen",
+		"lage_ohne_schiffe": "ohne Schiffe",
 		"takt": "Soll {soll} h, Ist {ist} h",
 		"wartend": "{richtung}: {teu} TEU an {hafen}",
 		"schiffe_kopf": "Schiffe dieser Linie",

@@ -192,6 +192,28 @@ func test_host_oberflaeche_leser_linie_takt_schiffe_und_freie() -> void:
 	assert_int(d.flotte_max).is_greater(0)
 
 
+# Linien tragen keinen Namen in den Lesesichten; sie heißen nach ihren Häfen wie auf den Ergebniskarten.
+func test_host_oberflaeche_leser_linie_heisst_nach_ihren_haefen_und_nennt_ihre_lage() -> void:
+	var texte: LinienPanel.Texte = LinienPanel.Texte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_LINIEN_PANEL))
+	var leser: Callable = HostOberflaeche.linien_leser(_register, _befund, _texte, null, SPIELER, texte)
+	var sicht: LiniennetzLesesicht.LinienSicht = (_register.sichten[&"liniennetz"] as LiniennetzLesesicht)._linien[LINIE]
+	var worte: Dictionary[int, String] = {LageUrteil.Lage.IM_TAKT: "im Takt", LageUrteil.Lage.HINKT: "hinkt",
+			LageUrteil.Lage.UNTERBESETZT: "unterbesetzt", LageUrteil.Lage.WIRD_GEMESSEN: "wird gemessen",
+			LageUrteil.Lage.OHNE_SCHIFFE: "ohne Schiffe", LiniennetzLesesicht.KEINE: ""}
+	for lage: int in worte:
+		sicht.lage = lage
+		var d: LinienPanel.Daten = leser.call(null, LINIE)
+		assert_str(d.linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
+		assert_str(d.lage).is_equal(worte[lage])
+
+
+func test_host_oberflaeche_leser_schiff_nennt_seine_linie() -> void:
+	var leser: Callable = HostOberflaeche.schiff_leser(_register, _befund, _texte)
+	assert_str(leser.call(null, 101).linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
+	assert_str(leser.call(null, 103).linie).is_empty()
+
+
 func test_host_oberflaeche_leser_linie_wartende_teu_je_richtung() -> void:
 	var d: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte).call(null, LINIE)
 	assert_int(d.wartend.size()).is_equal(1)
