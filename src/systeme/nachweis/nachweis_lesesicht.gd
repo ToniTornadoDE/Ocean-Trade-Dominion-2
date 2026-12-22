@@ -115,6 +115,13 @@ class Zeile extends RefCounted:
 	var gezahlt: int = 0
 	## Eingriffs-ID des früheren Eingriffs, den dieser zurücknimmt; [constant Kennungen.KEIN_EINGRIFF] sonst.
 	var ruecknahme_von: int = 0
+	## Bausteine der Ergebniskarte (ADR-0015 Nachtrag 2026-12-22), nur bei ermittelter Zeile, sonst die Grundwerte: Umlauf der
+	## Linie in Sekunden ([constant NachweisEintrag.KEIN_UMLAUF] ohne), Merker „noch kein Schiff zugeteilt“ und der Wert des
+	## dominanten Erklärwerts für das Warum ([member ergebnis_v_da] falsch: kein Warum). Den Satz baut die Darstellung.
+	var umlauf_s: int = NachweisEintrag.KEIN_UMLAUF
+	var ohne_schiff: bool = false
+	var ergebnis_v: int = 0
+	var ergebnis_v_da: bool = false
 
 
 ## Baut die Sicht aus dem Stand von [param quelle]; ändert nichts.
@@ -168,6 +175,10 @@ static func _zeile(quelle: Nachweis, f: NachweisFenster, e: NachweisEintrag, all
 		z.abstand_da = e.hat_prognose
 		z.abstand = e.abstand if e.hat_prognose else 0
 		z.fuer_trefferquote = e.fuer_trefferquote and e.hat_prognose
+		z.umlauf_s = e.umlauf_s
+		z.ohne_schiff = e.ohne_schiff
+		z.ergebnis_v = e.ergebnis_v if e.ergebnis_v_gueltig else 0
+		z.ergebnis_v_da = e.ergebnis_v_gueltig
 	if not echt:
 		return z
 	var linie_ziel: bool = e.kommando_art in [NachweisSatz.ART_TAKT, NachweisSatz.ART_SCHIFFSZAHL, NachweisSatz.ART_LINIE_KAUFEN,

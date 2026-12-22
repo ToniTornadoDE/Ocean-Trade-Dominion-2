@@ -95,6 +95,7 @@ Keine.
 | 029 | Determinismus und Architektur-Scan des Nachweises | Logic | Complete | ADR-0008, ADR-0005 |
 | 030 | Host bindet Fertig-Quelle und Prognose-Ablage des Nachweises | Integration | Complete | ADR-0005, ADR-0006 |
 | 031 | Host bindet den FehlerPort des Nachweises | Integration | Complete | ADR-0005, ADR-0003 |
+| 032 | Bausteine der Ergebniskarte (Umlauf, ohne Schiff, Warum-Wert, Fensterdaten v2) | Logic | In Progress | ADR-0015 |
 
 Die UI-Kriterien des GDD (AC-61 bis AC-72, dazu AC-74 zur Schließ-Folge und AC-69 zum Audio-Spion an der Liste) und TR-nachweis-013 gehören den Presentation-Epics Karte und Netzdarstellung sowie Zeitraffer, Rückkehr, Logbuch; für beide gibt es noch kein Epic, und das GDD verlangt vorher `/ux-design` für Rückkehr-Ansicht und Logbuch (UX-Flag). Besitz seit 2026-12-21: AC-63, AC-63b, AC-64, AC-67, AC-68 und AC-69 (Optik der Ergebniskarten) gehören dem Epic Entscheidungs-Oberfläche (`production/epics/entscheidung/story-029-ergebniskarte-inhalt-und-pille.md`, `story-030-ergebniskarte-zusaetze-und-ruhe.md`); AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 sowie TR-nachweis-013 dem Epic Karte und Netzdarstellung; AC-66 dem Epic Zeitraffer, Rückkehr, Logbuch. Die Kern-Kriterien, die das GDD nur nennt (Kern AC-17, 29, 35 bis 39, 63, 70, 72), prüft das Epic Simulationskern.
 

@@ -73,6 +73,27 @@ static func nicht_ermittelt(eintrag: NachweisEintrag, grund: StringName) -> void
 	eintrag.beitraege = []
 	eintrag.hat_prognose = false
 	eintrag.fuer_trefferquote = false
+	eintrag.ergebnis_v = 0
+	eintrag.ergebnis_v_gueltig = false
+
+
+## Messwertart je dominantem Erklärwert (Index = `ursache`; 0 hat keine).
+const _ART_JE_URSACHE: Array[StringName] = [
+	&"", NachweisErgebnis.ART_TEU, NachweisErgebnis.ART_WARTEZEIT_KAI_S, NachweisErgebnis.ART_FRACHT_WARTEND_TEU,
+]
+
+
+## Schreibt `ergebnis_v` des dominanten Erklärwerts fest (ADR-0015 Nachtrag 2026-12-22): bei `ursache` 1 bis 3 der Wert der
+## Messwertart aus [param je_art] mit gesetztem Gültigkeitsbit, sonst 0 und ungültig (dann entfällt das Warum).
+static func ergebnis_v_setzen(eintrag: NachweisEintrag, je_art: Dictionary) -> void:
+	var art: StringName = _ART_JE_URSACHE[eintrag.ursache] if eintrag.ursache > 0 and eintrag.ursache < _ART_JE_URSACHE.size() \
+			else &""
+	if art == &"" or not je_art.has(art):
+		eintrag.ergebnis_v = 0
+		eintrag.ergebnis_v_gueltig = false
+		return
+	eintrag.ergebnis_v = je_art[art] as int
+	eintrag.ergebnis_v_gueltig = true
 
 
 ## Rechnet „zusammen“ und Rest für das Fenster und legt sie in [member NachweisFenster.zusammen] und [member NachweisFenster.rest] ab.
@@ -118,6 +139,7 @@ static func rest_rechnen(fenster: NachweisFenster, einzelne: Array[Dictionary], 
 	rest.se = NachweisStufe.stufe_idx(rest.ergebnis, basis, pm[0], pm[1], pm[2])
 	rest.beitraege = beitraege(fenster.zwischen, haupt, ohne, rest_je_art, teu_gueltig, eingaben, stell, fehler)
 	rest.ursache = NachweisErklaerwert.ursache(rest.beitraege, rest.ergebnis, rest.se, stell.ursache_min_pm())
+	ergebnis_v_setzen(rest, rest_je_art)
 	rest.fertig = true
 
 

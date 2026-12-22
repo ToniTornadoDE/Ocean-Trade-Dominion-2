@@ -17,8 +17,11 @@ const SCHLUESSEL_FENSTER: StringName = &"fenster"
 const SCHLUESSEL_EINTRAEGE: StringName = &"eintraege"
 const SCHLUESSEL_T_Z_AKTUELL: StringName = &"t_z_aktuell"
 ## Version des Nachweis-Teils der Fensterdaten. 1: Fenster als Texte (siehe [method NachweisFenster.zu_wertbaum]), Einträge als
-## Texte (siehe [method NachweisEintrag.zu_text]).
-const FENSTERDATEN_VERSION: int = 1
+## Texte (siehe [method NachweisEintrag.zu_text]). 2: Einträge zusätzlich mit `umlauf_s`, `ergebnis_v` und zwei Bits
+## (ADR-0015 Nachtrag 2026-12-22).
+const FENSTERDATEN_VERSION: int = 2
+## Älteste Version der Fensterdaten, die [method zuruecksetzen] noch liest (Migration, ADR-0015 Nachtrag 2026-12-22).
+const FENSTERDATEN_VERSION_MIN: int = 1
 ## Fehlerart beim FehlerPort, wenn ein Teil der Fensterdaten beim Laden nicht lesbar ist (er entfällt, der Rest bleibt).
 const ART_FENSTERDATEN_UNLESBAR: StringName = &"nachweis_fensterdaten_unlesbar"
 ## Rückgabe von [method naechste_grenze_s], wenn kein Fenster offen ist.
@@ -425,6 +428,9 @@ func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtReg
 			ziel = f
 			break
 	if ziel != null:
+		for eintrag: NachweisEintrag in _eintraege:
+			if eintrag.t_z == ziel.t_z:
+				_linie_lesen(eintrag, sichten, true)
 		ziel.sichern(_messen(sichten, t_ende))
 		ziel.zustand_anheben(NachweisZustand.Wert.WARTET)
 		_freigabe_pruefen(ziel)
@@ -487,6 +493,7 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	eintrag.betrag = wirkung.betrag if wirkung != null else 0
 	eintrag.alter_wert = wirkung.alter_wert if wirkung != null else 0
 	_erloes_lesen(eintrag, sichten, zeit)
+	_linie_lesen(eintrag, sichten, false)
 	eintrag.t_i = zeit
 	eintrag.log_index = log_index
 	eintrag.t_z = _t_z_aktuell
@@ -643,7 +650,8 @@ func kontrollgrund(t_z: int, ohne_eingriff: int) -> StringName:
 
 ## Setzt die Fensterdaten nach dem Laden oder leert sie nach der Gründung ([param fensterdaten] = null). Ein Wert, der
 ## kein Wertbaum im Format von [method fensterdaten_lesen] ist, leert ebenfalls; unbrauchbare Paare in `auftraege` entfallen.
-## Fenster und Einträge kommen aus `fenster` und `eintraege` (Version 1); ein nicht lesbarer Teil entfällt und wird über den
+## Fenster und Einträge kommen aus `fenster` und `eintraege` (Version 2; Version 1 ohne die Bausteine der Ergebniskarte wird
+## migriert, ADR-0015 Nachtrag 2026-12-22); ein nicht lesbarer Teil entfällt und wird über den
 ## [FehlerPort] gemeldet ([constant ART_FENSTERDATEN_UNLESBAR]). Ohne Version gilt das alte Format. Die Kontingentpläne werden
 ## aus den Einträgen neu gebaut.
 func zuruecksetzen(fensterdaten: Variant) -> void:
@@ -664,13 +672,15 @@ func zuruecksetzen(fensterdaten: Variant) -> void:
 	_fensterdaten[SCHLUESSEL_AUFTRAEGE] = auftraege
 	if not roh.has(SCHLUESSEL_VERSION):
 		return
-	if typeof(roh[SCHLUESSEL_VERSION]) != TYPE_INT or (roh[SCHLUESSEL_VERSION] as int) != FENSTERDATEN_VERSION:
+	if typeof(roh[SCHLUESSEL_VERSION]) != TYPE_INT or (roh[SCHLUESSEL_VERSION] as int) < FENSTERDATEN_VERSION_MIN \
+			or (roh[SCHLUESSEL_VERSION] as int) > FENSTERDATEN_VERSION:
 		_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
 		return
+	var version: int = roh[SCHLUESSEL_VERSION] as int
 	var fenster_liste: Variant = roh.get(SCHLUESSEL_FENSTER, [])
 	if fenster_liste is Array:
 		for eintrag: Variant in (fenster_liste as Array):
-			var f: NachweisFenster = NachweisFenster.aus_wertbaum(eintrag)
+			var f: NachweisFenster = NachweisFenster.aus_wertbaum(eintrag, version)
 			if f == null or fenster_zu(f.t_z) != null or not _fenster_bekannt(f):
 				_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
 				continue
@@ -680,7 +690,7 @@ func zuruecksetzen(fensterdaten: Variant) -> void:
 	var eintrag_liste: Variant = roh.get(SCHLUESSEL_EINTRAEGE, [])
 	if eintrag_liste is Array:
 		for text: Variant in (eintrag_liste as Array):
-			var e: NachweisEintrag = NachweisEintrag.aus_text(text as String) if text is String else null
+			var e: NachweisEintrag = NachweisEintrag.aus_text(text as String, version) if text is String else null
 			if e == null or eintrag_finden(e.eingriff_id) != null or not _kommandoart_bekannt(e.kommando_art):
 				_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
 				continue
@@ -795,6 +805,30 @@ func _eintrag_rechnen(fenster: NachweisFenster, eintrag: NachweisEintrag, wert: 
 	var teu_gueltig: bool = fenster.zwischen.teu_gueltig and fenster.haupt.teu_gueltig and wert.teu_gueltig
 	eintrag.beitraege = NachweisFertigstellen.beitraege(fenster.zwischen, fenster.haupt, wert, erg, teu_gueltig, eingaben, _stellschrauben, _fehler)
 	eintrag.ursache = NachweisErklaerwert.ursache(eintrag.beitraege, be, eintrag.se, _stellschrauben.ursache_min_pm())
+	NachweisFertigstellen.ergebnis_v_setzen(eintrag, erg)
+
+
+## Wert von `Linie.Status.AKTIV` in [member LiniennetzLesesicht.LinienSicht.status]. Der Nachweis liest das Liniennetz nur über
+## seine Lesesicht (Architektur-Scan); ein Test hält den Wert gleich.
+const LINIE_AKTIV: int = 0
+## Wert von `LageUrteil.Lage.OHNE_SCHIFFE` in [member LiniennetzLesesicht.LinienSicht.lage]; ein Test hält den Wert gleich.
+const LAGE_OHNE_SCHIFFE: int = 4
+
+
+# ADR-0015 Nachtrag 2026-12-22: liest den Umlauf der Linie `ziel` (nur Takt, Schiffszahl, Linienkauf) aus der Liniennetz-Lesesicht,
+# solange die Linie besteht; am Fensterende ([param am_ende]) dazu den Merker „ohne Schiff“ des Linienkaufs. Fehlt die Linie
+# (oder ist sie aufgelöst), bleibt der Umlauf der Annahme und der Merker falsch. Ein unbekannter Umlauf der Sicht ist kein Umlauf.
+func _linie_lesen(eintrag: NachweisEintrag, sichten: LesesichtRegister, am_ende: bool) -> void:
+	if not eintrag.kommando_art in [ART_TAKT_SETZEN, ART_SCHIFFSZAHL_SETZEN, ART_LINIE_KAUFEN]:
+		return
+	var netz: LiniennetzLesesicht = sichten.sicht(NachweisMessung.SCHLUESSEL_LINIENNETZ) as LiniennetzLesesicht \
+			if sichten != null else null
+	var ls: LiniennetzLesesicht.LinienSicht = netz.linie(eintrag.ziel) if netz != null and netz.hat(eintrag.ziel) else null
+	if am_ende and eintrag.kommando_art == ART_LINIE_KAUFEN:
+		eintrag.ohne_schiff = ls != null and ls.status == LINIE_AKTIV and ls.lage == LAGE_OHNE_SCHIFFE
+	if ls == null or ls.status != LINIE_AKTIV:
+		return
+	eintrag.umlauf_s = ls.umlauf_s if ls.umlauf_s > 0 else NachweisEintrag.KEIN_UMLAUF
 
 
 # Setzt das Fenster auf Verworfen und entfernt es mit seinen Einträgen, Plänen und offenen Paaren der Fensterdaten.

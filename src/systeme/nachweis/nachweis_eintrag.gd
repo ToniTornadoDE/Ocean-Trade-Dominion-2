@@ -82,10 +82,25 @@ var beitraege: Array[int] = []
 ## Zahl der Eingriffe mit Kontrollverlauf im Fenster (Plätze), gesetzt beim Fertigstellen des Fensters (Story 015, GDD AC-41):
 ## Bei k = 1 gibt es keinen Rest, und die Wirkung eines Eingriffs ohne Platz bleibt unbenannt. 0, solange nicht gesetzt.
 var k: int = 0
+## Umlauf der Linie `ziel` in Sekunden (ADR-0015 Nachtrag 2026-12-22): beim Annehmen gelesen und am Fensterende des
+## Hauptverlaufs erneuert, solange die Linie dort besteht; nur bei `takt_setzen`, `schiffszahl_setzen` und `linie_kaufen`.
+## [constant KEIN_UMLAUF] sonst; dann entfällt der Zusatz „kürzer als ein Umlauf“.
+var umlauf_s: int = KEIN_UMLAUF
+## Nur bei `linie_kaufen`: Die gekaufte Linie besteht am Fensterende und hat kein Schiff (Lage „ohne Schiffe“).
+var ohne_schiff: bool = false
+## `ergebnis_v` der Messwertart des dominanten Erklärwerts ([member ursache]), beim Fertigstellen festgeschrieben; gilt nur,
+## wenn [member ergebnis_v_gueltig] wahr ist (sonst entfällt das Warum).
+var ergebnis_v: int = 0
+## Wahr, wenn [member ergebnis_v] gilt: `ursache` ≠ 0 und der Eintrag ist ermittelt.
+var ergebnis_v_gueltig: bool = false
 
 
-## Zahl der Felder vor den Beiträgen in [method zu_text].
-const TEXT_FELDER: int = 20
+## Kein Umlauf (Grundsatz, Kaikauf, Auflösen, Rest, „zusammen“, Einträge der Fensterdaten-Version 1).
+const KEIN_UMLAUF: int = -1
+## Zahl der Felder vor den Beiträgen in [method zu_text] (Fensterdaten-Version 2).
+const TEXT_FELDER: int = 22
+## Zahl der Felder vor den Beiträgen in Texten der Fensterdaten-Version 1 (ohne `umlauf_s` und `ergebnis_v`).
+const TEXT_FELDER_V1: int = 20
 ## Bit der Wahrheitswerte in [method zu_text]: [member platz], [member erl_ti_gueltig], [member fertig], [member hat_prognose],
 ## [member fuer_trefferquote].
 const BIT_PLATZ: int = 1
@@ -93,6 +108,9 @@ const BIT_ERL_TI_GUELTIG: int = 2
 const BIT_FERTIG: int = 4
 const BIT_HAT_PROGNOSE: int = 8
 const BIT_TREFFERQUOTE: int = 16
+## Bits der Version 2: [member ohne_schiff] und [member ergebnis_v_gueltig].
+const BIT_OHNE_SCHIFF: int = 32
+const BIT_ERGEBNIS_V_GUELTIG: int = 64
 
 
 ## Der Eintrag als ein Text aus Ganzzahlen und zwei Namen, getrennt durch Kommas (Story 022): Der Wertbaum des Spielstands kennt
@@ -105,20 +123,27 @@ func zu_text() -> String:
 	bits |= BIT_FERTIG if fertig else 0
 	bits |= BIT_HAT_PROGNOSE if hat_prognose else 0
 	bits |= BIT_TREFFERQUOTE if fuer_trefferquote else 0
+	bits |= BIT_OHNE_SCHIFF if ohne_schiff else 0
+	bits |= BIT_ERGEBNIS_V_GUELTIG if ergebnis_v_gueltig else 0
 	var teile: PackedStringArray = [
 		str(eingriff_id), String(kommando_art), str(ziel), str(alter_wert), str(neuer_wert), str(betrag), str(t_i),
 		str(log_index), str(t_z), str(bits), String(grund), str(erl_ti), str(sp), str(se), str(ergebnis), str(basis),
-		str(vergleich), str(abstand), str(ursache), str(k),
+		str(vergleich), str(abstand), str(ursache), str(k), str(umlauf_s), str(ergebnis_v),
 	]
 	for beitrag: int in beitraege:
 		teile.append(str(beitrag))
 	return ",".join(teile)
 
 
-## Liest einen Text aus [method zu_text]; null bei jeder Abweichung (falsche Zahl der Felder, keine Ganzzahl).
-static func aus_text(text: String) -> NachweisEintrag:
+## Liest einen Text aus [method zu_text] der Fensterdaten-Version [param version] (1 oder 2); null bei jeder Abweichung
+## (unbekannte Version, falsche Zahl der Felder, keine Ganzzahl). Version 1 (ADR-0015 Nachtrag 2026-12-22, Migration) hat
+## 20 feste Felder und liest sich mit [constant KEIN_UMLAUF], ohne Merker „ohne Schiff“ und mit ungültigem `ergebnis_v`.
+static func aus_text(text: String, version: int = 2) -> NachweisEintrag:
+	if version != 1 and version != 2:
+		return null
+	var felder: int = TEXT_FELDER if version == 2 else TEXT_FELDER_V1
 	var teile: PackedStringArray = text.split(",")
-	if teile.size() < TEXT_FELDER:
+	if teile.size() < felder:
 		return null
 	for index: int in teile.size():
 		if index != 1 and index != 10 and not teile[index].is_valid_int():
@@ -151,6 +176,11 @@ static func aus_text(text: String) -> NachweisEintrag:
 	e.abstand = teile[17].to_int()
 	e.ursache = teile[18].to_int()
 	e.k = teile[19].to_int()
-	for index: int in range(TEXT_FELDER, teile.size()):
+	if version == 2:
+		e.ohne_schiff = bits & BIT_OHNE_SCHIFF != 0
+		e.ergebnis_v_gueltig = bits & BIT_ERGEBNIS_V_GUELTIG != 0
+		e.umlauf_s = teile[20].to_int()
+		e.ergebnis_v = teile[21].to_int()
+	for index: int in range(felder, teile.size()):
 		e.beitraege.append(teile[index].to_int())
 	return e

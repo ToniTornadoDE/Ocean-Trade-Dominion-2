@@ -204,7 +204,7 @@ func zu_wertbaum() -> Array:
 
 
 ## Liest einen Wertbaum aus [method zu_wertbaum]; null bei jeder Abweichung in Form oder Zahlen.
-static func aus_wertbaum(roh: Variant) -> NachweisFenster:
+static func aus_wertbaum(roh: Variant, version: int = 2) -> NachweisFenster:
 	if not roh is Array or (roh as Array).size() != 6:
 		return null
 	var liste: Array = roh as Array
@@ -264,11 +264,11 @@ static func aus_wertbaum(roh: Variant) -> NachweisFenster:
 			return null
 		f.kontrollwerte[stuecke[0].to_int()] = wert
 	if not (liste[4] as String).is_empty():
-		f.rest = NachweisEintrag.aus_text(liste[4] as String)
+		f.rest = NachweisEintrag.aus_text(liste[4] as String, version)
 		if f.rest == null:
 			return null
 	if not (liste[5] as String).is_empty():
-		f.zusammen = NachweisEintrag.aus_text(liste[5] as String)
+		f.zusammen = NachweisEintrag.aus_text(liste[5] as String, version)
 		if f.zusammen == null:
 			return null
 	return f
