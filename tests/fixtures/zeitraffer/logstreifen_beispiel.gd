@@ -1,9 +1,11 @@
 ## Beispieldaten des Logstreifens nach ZR AC-16 (Zeitraffer-Story 011): 14 h, 8 Ankünfte, ein Ereignis, ein Stichtag.
-## Weltzeit 0 ist Montag 00:00. Abfahrt Mo 23:40, damit 50 % des Laufs auf „Di 06:40“ (Mockup 1) fallen.
+## Weltzeit zählt ab der UTC-Epoche, einem Donnerstag; Tag 4 ist Montag, der 5. Januar 1970. Abfahrt Mo 23:40, damit 50 % des Laufs auf „Di 06:40“ (Mockup 1) fallen.
 extends RefCounted
 
+## Montag 00:00 in s Weltzeit.
+const MONTAG_S: int = 4 * 86400
 ## Abfahrt Mo 23:40 in s Weltzeit.
-const T0: int = 85200
+const T0: int = MONTAG_S + 85200
 ## Abwesenheit 14 h in s.
 const ABW_S: int = 50400
 ## Läufer bei 50 % des Laufs (Di 06:40).
@@ -11,7 +13,7 @@ const T_HALB: int = T0 + ABW_S / 2
 ## Läufer im Zustand Warten (Di 05:40).
 const T_WARTEN: int = T0 + 21600
 ## Gerechnete Zeit der Aufholen-Pille (Di 03:00).
-const GERECHNET_S: int = 97200
+const GERECHNET_S: int = MONTAG_S + 97200
 ## Zielzeit (Di 13:40).
 const ZIEL_S: int = T0 + ABW_S
 ## Bildhöhe der Referenz.
@@ -24,7 +26,7 @@ const ANKUNFT_NACH_S: Array[int] = [3240, 5760, 9000, 12240, 16200, 20160, 28800
 const EREIGNIS_VON_S: int = 7200
 const EREIGNIS_BIS_S: int = 23400
 ## Stichtag Di 06:00.
-const STICHTAG: int = 108000
+const STICHTAG: int = MONTAG_S + 108000
 
 
 ## Ankunftszeiten in s Weltzeit.

@@ -8,7 +8,7 @@ const PFAD_REGELN: String = "res://assets/data/darstellung/zeitraffer_regeln.jso
 ## Bildmaß der Referenz (390 × 844 dp).
 const BILD: Vector2i = Vector2i(390, 844)
 ## Montag 19:40 Weltzeit (`neu_ab_s`).
-const KOPF_T_S: int = 19 * 3600 + 40 * 60
+const KOPF_T_S: int = 4 * 86400 + 19 * 3600 + 40 * 60
 ## 14 h Abwesenheit.
 const ABW_S: int = 14 * 3600
 ## Abstand der Beispiel-Einträge in s.

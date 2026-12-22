@@ -16,6 +16,8 @@ extends RefCounted
 
 ## Pfad der Werte-Datei.
 const PFAD: String = "res://assets/data/darstellung/zeitraffer_bild.json"
+## Stelle des Wochentags der UTC-Epoche (Donnerstag) in einer Woche ab Montag.
+const EPOCHE_WOCHENTAG: int = 3
 ## Textschlüssel der Uhrzeit des Läufers und der Pille („{tag} {hh}:{mm}“).
 const TEXT_ZEIT: StringName = &"zr.zeit"
 ## Textschlüssel der Warte-Pille.
@@ -235,7 +237,7 @@ var zg_tempo: int = 500
 var zg_fenster_ms: int = 100
 ## Dauer des Zurückfederns in ms (Game Feel „Halbblatt ziehen“).
 var zg_feder_ms: int = 200
-## Wochentage ab Montag (Weltzeit 0 ist Montag 00:00).
+## Wochentage ab Montag; den Tag dazu nennt [method wochentag].
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
 var texte: Dictionary = {}
@@ -348,14 +350,19 @@ func text(schluessel: StringName) -> String:
 	return texte.get(schluessel, "")
 
 
-## Wochentag und Uhrzeit der Weltzeit [param t_s] (s), z. B. „Di 06:40“. Weltzeit 0 ist Montag 00:00.
+## Kürzel des Wochentags zum Tag [param tag] seit der UTC-Epoche; Tag 0 (1. Januar 1970) war ein Donnerstag.
+func wochentag(tag: int) -> String:
+	return wochentage[posmod(tag + EPOCHE_WOCHENTAG, wochentage.size())]
+
+
+## Wochentag und Uhrzeit der Weltzeit [param t_s] (s), z. B. „Di 06:40“. Weltzeit zählt ab der UTC-Epoche.
 func zeit_text(t_s: int) -> String:
 	var f: Fehlerzaehler = Fehlerzaehler.new()
 	var tag: int = Festkomma.ab_div(t_s, StreifenGeometrie.TAG_S, f)
 	var rest: int = t_s - tag * StreifenGeometrie.TAG_S
 	var hh: int = rest / StreifenGeometrie.STUNDE_S
 	var mm: int = (rest - hh * StreifenGeometrie.STUNDE_S) / StreifenGeometrie.MINUTE_S
-	return text(TEXT_ZEIT).replace("{tag}", wochentage[posmod(tag, 7)]).replace("{hh}", "%02d" % hh) \
+	return text(TEXT_ZEIT).replace("{tag}", wochentag(tag)).replace("{hh}", "%02d" % hh) \
 			.replace("{mm}", "%02d" % mm)
 
 

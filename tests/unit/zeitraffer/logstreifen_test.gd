@@ -61,7 +61,15 @@ func test_zeit_text_wochentag_und_uhrzeit() -> void:
 	var w: ZeitrafferBildWerte = _werte()
 	assert_str(w.zeit_text(B.T0)).is_equal("Mo 23:40")
 	assert_str(w.zeit_text(B.T_HALB)).is_equal("Di 06:40")
-	assert_str(w.zeit_text(7 * 86400 + 60)).is_equal("Mo 00:01")
+	assert_str(w.zeit_text(B.MONTAG_S + 7 * 86400 + 60)).is_equal("Mo 00:01")
+
+
+# Simulationskern: Spielzeit zählt ab der UTC-Epoche. Der 1. Januar 1970 war ein Donnerstag, der 8. November 2026 ein Sonntag.
+func test_zeit_text_nennt_den_wochentag_des_kalenders() -> void:
+	var w: ZeitrafferBildWerte = _werte()
+	assert_str(w.zeit_text(0)).is_equal("Do 00:00")
+	assert_str(w.zeit_text(-1)).is_equal("Mi 23:59")
+	assert_str(w.zeit_text(1_794_096_000)).is_equal("So 00:00")
 
 
 func test_lauf_halb_streifen_56_gesamtzeit_und_etikett() -> void:

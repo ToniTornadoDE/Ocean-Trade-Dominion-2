@@ -199,7 +199,7 @@ static func tag_text(werte: ZeitrafferBildWerte, t_s: int, jetzt_s: int) -> Stri
 		return werte.text(TEXT_HEUTE)
 	if tag == heute - 1:
 		return werte.text(TEXT_GESTERN)
-	return werte.text(TEXT_TAG).replace("{tag}", werte.wochentage[posmod(tag, 7)].to_upper())
+	return werte.text(TEXT_TAG).replace("{tag}", werte.wochentag(tag).to_upper())
 
 
 ## Ordnet die Einträge für [param filter] (Regel 16): Ergebnis je Eintrag ein Dictionary `{t: int, art: StringName,

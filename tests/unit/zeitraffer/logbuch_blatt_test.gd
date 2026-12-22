@@ -140,7 +140,7 @@ func test_ac23_alle_tageskoepfe_chronologisch_und_fenster_am_beginn() -> void:
 			"Zeile5", "Tag3", "Zeile6", "Fenster0", "Zeile7", "Tag4", "Zeile8", "Zeile9"])
 	assert_str((lb.find_child("Tag3", true, false) as Label).text).is_equal("GESTERN")
 	assert_str((lb.find_child("Tag4", true, false) as Label).text).is_equal("HEUTE")
-	assert_str((lb.find_child("Tag0", true, false) as Label).text).is_equal("MO")
+	assert_str((lb.find_child("Tag0", true, false) as Label).text).is_equal("DO")
 	assert_str(((lb.find_child("Zeile9", true, false) as Node).find_child("Zeit", true, false) as Label).text) \
 			.is_equal("18:00")
 
@@ -175,7 +175,7 @@ func test_neu_ohne_eintraege_zeigt_ruhezeile() -> void:
 	var lb: LogbuchBlatt = _blatt()
 	lb.inhalt_setzen(_fuenf_tage(), [], 5 * TAG, 5 * TAG + STUNDE)
 	lb.oeffnen(LogbuchBlatt.Filter.NEU)
-	assert_str((lb.find_child("Ruhe", true, false) as Label).text).is_equal("Ruhige Fahrt. Nichts Besonderes seit Sa 00:00.")
+	assert_str((lb.find_child("Ruhe", true, false) as Label).text).is_equal("Ruhige Fahrt. Nichts Besonderes seit Di 00:00.")
 
 
 func test_ac24_eintragsarten_aus_der_uebernahme() -> void:

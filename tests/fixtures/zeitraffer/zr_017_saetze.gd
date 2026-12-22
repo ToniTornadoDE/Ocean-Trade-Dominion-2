@@ -11,7 +11,7 @@ const TAGE: int = 7
 ## Weltzeit „jetzt“ für HEUTE/GESTERN.
 const JETZT_S: int = TAGE * TAG + 8 * STUNDE
 ## Montag 19:40 Weltzeit (`neu_ab_s` der Rückkehr).
-const KOPF_T_S: int = 19 * 3600 + 40 * 60
+const KOPF_T_S: int = 4 * 86400 + 19 * 3600 + 40 * 60
 ## 14 h Abwesenheit.
 const ABW_S: int = 14 * 3600
 ## Abstand der Rückkehr-Einträge in s.

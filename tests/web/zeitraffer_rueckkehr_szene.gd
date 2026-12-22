@@ -11,7 +11,7 @@ const PFAD_REGELN: String = "res://assets/data/darstellung/zeitraffer_regeln.jso
 const PFAD_NACHWEIS_TEXTE: String = "res://assets/data/darstellung/nachweis_texte.json"
 const PFAD_OBERFLAECHE_TEXTE: String = "res://assets/data/darstellung/oberflaeche_texte.json"
 ## Montag 19:40 Weltzeit (`neu_ab_s`).
-const KOPF_T_S: int = 19 * 3600 + 40 * 60
+const KOPF_T_S: int = 4 * 86400 + 19 * 3600 + 40 * 60
 ## 14 h Abwesenheit.
 const ABW_S: int = 14 * 3600
 ## Beispieltexte der Logbuch-Zeilen je Art (Platzhalter, bis die Fachsysteme ihre Texte liefern).
