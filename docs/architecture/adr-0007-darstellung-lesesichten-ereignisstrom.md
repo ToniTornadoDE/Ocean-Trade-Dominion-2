@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-22 — Nachtrag in §3 „Besitzer je Zeichenart“: Wert 3 = 1 gilt nur für Ankunftspunkt und Stichtags-Marke; Ereignis-Beginn und -Ende werden auch mit Besitzer 0 zur Klammer, die Klammer eines beim Laden schon aktiven Ereignisses kommt aus der Lesesicht von Ereignisse (klein). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22 („1-7: Ja“).
+
 2026-12-21 — Nachtrag §3a „Logbuch-Zusammenfassungen des Kerns“: Ring `LogbuchZusammenfassungen` im Hauptverlauf (nicht im Fork), Inhalt, Format mit Saldo bei `stichtag`, drei Lesemethoden an `LesesichtPort` (Key Interfaces), Obergrenze `zusammenfassungen_max` 256, nicht Zustand und nicht Prüfsumme, Übernahme vor jedem Sichern (Implementation Guidelines). Folge-Änderungen ADR-0005 §7 (Hook `logbuch_werte`) und ADR-0001 Entscheidung 4. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
 
 2026-12-20 — Nachtrag ADR-0015 (Lücke 3, Option 3c): Quittung `nachweis_folge_begonnen(t_z)` der Karte an den Host als einzige, abgeschlossene Ausnahme vom Grundsatz „Die Darstellung schreibt nie“ (§2, Key Interfaces). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
@@ -154,6 +156,8 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
   | alle übrigen Ereignisarten | `quelle` des Stammobjekts, das die Warteschlange als Quelle führt | dessen Besitzer | 0 | 0 |
 
   Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Weil jedes Konto einen eigenen Stichtag hat, stehen je Stichtag ein Eintrag je Konto im Strom (Spieler und jede KI). Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1 als Stichtags-Marke bzw. Ankunftspunkt (ZR Regel 6, „eigene“). Die Kommandoart-Nummern legt ADR-0005 Abschnitt 4 fest (Tabelle „Kommandoart-Nummern“, fest seit Accepted); im Strom steht 65 536 + Nummer, also `linie_kaufen` als 65 576 und `region_erschliessen` als 65 579.
+
+  > **Nachtrag 2026-12-22, freigegeben vom Nutzer (Besitzer je Zeichenart).** Der Satz „Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1“ gilt nur für die Zeichenarten, die ZR Regel 6 an „eigene“ bindet: Ankunftspunkt (`ankunft`) und Stichtags-Marke (`stichtag`). Ereignisse gehören der Welt und tragen Wert 3 = 0 (Tabelle oben); mit einer Prüfung auf Wert 3 = 1 entstünde nie eine Ereignis-Klammer. Der Zeitraffer prüft den Besitzer deshalb je Zeichenart: `ereignis_beginn` und `ereignis_ende` werden mit jedem Besitzer, also auch mit Besitzer 0, zur Klammer (ZR Regel 6, „je während der Abwesenheit aktivem Ereignis“). Ein Ereignis, das beim geladenen Stand schon aktiv ist, hat keinen `ereignis_beginn` im Strom; seine Klammer beginnt am Lauf-Beginn und kommt aus der Lesesicht von Ereignisse (klein) zum Snapshot des geladenen Stands (Ereignisse Regel 13, ZR Dependencies). Ein `ereignis_ende` im Strom schließt sie über dieselbe Kennung (W, k). Belegung der 6 Werte und Inhalt des Stroms bleiben unverändert.
 
 ### 3a. Logbuch-Zusammenfassungen des Kerns (Nachtrag 2026-12-21)
 
@@ -315,6 +319,7 @@ func nachweis_folge_begonnen(t_z: int) -> void
 - Ein Platzwahl-Schritt **muss** vorher mit `bildkosten_anmelden` angemeldet werden.
 - Eingabecode **darf nie** `event.device == 0` oder Touch-Index 0 annehmen.
 - Der Zeitraffer **muss** Ereignisse im Pull-Verfahren entnehmen und `t_lauf` in jedem Bild melden, solange er angemeldet ist.
+- Der Zeitraffer **muss** den Besitzer je Zeichenart prüfen: nur Ankunftspunkt und Stichtags-Marke verlangen Wert 3 = 1, Ereignis-Klammern nie (§3, Nachtrag 2026-12-22).
 - Der Zeitraffer **muss** Logbuch-Zeilen nur aus `zusammenfassungen_lesen` bilden, nie aus dem Strom; Ausnahme bleibt „Beendet“ ohne `ereignis_ende` aus der Lesesicht von Ereignisse (klein) (§3a, Nachtrag 2026-12-21).
 - Der Zeitraffer **muss** vor jeder Abgabe des Abschnitts `logbuch` alle offenen Zusammenfassungen übernehmen (§3a Punkt 9).
 - Der Kern **darf nie** den Ring `LogbuchZusammenfassungen` in die Prüfsumme oder in den Platz schreiben (§3a Punkt 8).

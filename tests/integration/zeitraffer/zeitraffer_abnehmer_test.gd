@@ -297,13 +297,3 @@ func test_eintraege_hinter_t_lauf_warten_im_rest_puffer() -> void:
 	_abnehmer.tipp()
 	assert_int(_abnehmer.rest_eintraege()).is_equal(0)
 	assert_int(strom.abmeldungen).is_equal(1)
-
-
-# Implementation Notes: Nur Einträge mit Wert 3 = 1 werden Zeichen.
-func test_nur_zeichen_behaelt_nur_besitzer_eins() -> void:
-	# Arrange
-	var eintraege: PackedInt64Array = PackedInt64Array([5, 1, 0, 0, 0, 0, 6, 2, 9, 1, 3, 4, 7, 3, 0, 2, 0, 0])
-	# Act
-	var zeichen: PackedInt64Array = ZeitrafferAbnehmer.nur_zeichen(eintraege)
-	# Assert
-	assert_array(zeichen).is_equal(PackedInt64Array([6, 2, 9, 1, 3, 4]))

@@ -91,7 +91,7 @@ func test_ohne_lauf_meldet_f6_null() -> void:
 	assert_int(_regeln().zeitraffer_us(600, false, Fehlerzaehler.new())).is_equal(0)
 
 
-# Story 005: `strom_max_n` (VORLÄUFIG) kommt aus der Regeldatei und wird gegen seinen Bereich geprüft.
+# Story 005, GDD F6: `strom_max_n` kommt aus der Regeldatei und wird gegen seinen Bereich geprüft.
 func test_strom_max_n_laedt_den_startwert() -> void:
 	assert_int(_regeln().strom_max_n).is_equal(512)
 

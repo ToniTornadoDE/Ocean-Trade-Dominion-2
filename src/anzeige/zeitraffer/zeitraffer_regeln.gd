@@ -1,7 +1,7 @@
 ## Regeldaten des Zeitraffers (Klasse B) mit Ladeprüfung, Laufdauer F1 und `zeitraffer_us` F6
 ## (GDD `zeitraffer-rueckkehr-logbuch.md`, Formulas F1, F4, F6, F7, F8; Zeitraffer-Story 001).
 ##
-## Liest `assets/data/darstellung/zeitraffer_regeln.json` (dazu `strom_max_n`, Zeitraffer-Story 005, VORLÄUFIG).
+## Liest `assets/data/darstellung/zeitraffer_regeln.json` (dazu `strom_max_n`, Zeitraffer-Story 005; GDD F6 seit 2026-12-22).
 ## Jeder Wert muss ganzzahlig und im Bereich der GDD
 ## liegen, dazu `lauf_min_ms` ≤ `lauf_max_ms`, `lauf_voll_s` > 0 und `lauf_min_s` > `besuch_pause_s`.
 ## `besuch_pause_s` gehört dem Kern und wird beim Laden übergeben; die Darstellung liest fremde
@@ -48,11 +48,11 @@ var logbuch_zeilen_max: int = 0
 var blatt_hoehe_max: int = 0
 ## Wartezeit in ms bis zum Hinweis „Netz holt auf …“ (F2).
 var warte_hinweis_ms: int = 0
-## VORLÄUFIG (EPIC Zeitraffer: `max_n` offen; Zeitraffer-Story 005): Höchstzahl der Einträge, die der Abnehmer je Bild
+## GDD F6 (`strom_max_n`, vom Nutzer freigegeben am 2026-12-22; Zeitraffer-Story 005): Höchstzahl der Einträge, die der Abnehmer je Bild
 ## mit [method EreignisstromPort.entnehmen] holt. Startwert 512: Bei rund 2,6 Tagen Abwesenheit (F5, ab da bremst
 ## der Kern selbst) und `ereignisse_pro_tag` 26 000 (Simulationskern, Platzhalter) fallen 224 640 · 26 000 / 86 400
 ## ≈ 67 600 Einträge auf `lauf_ms` = 5 000 ms, also ≈ 446 je Bild bei 33 ms (30 fps) und ≈ 225 bei 16,7 ms.
-## Bereich 64 bis 4 096 (4 096 · 48 B = 192 KiB Kopie je Bild); die GDD nennt noch keinen.
+## Bereich 64 bis 4 096 wie GDD F6 (4 096 · 48 B = 192 KiB Kopie je Bild).
 var strom_max_n: int = 0
 
 

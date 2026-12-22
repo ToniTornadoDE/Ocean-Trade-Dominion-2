@@ -12,7 +12,7 @@
 ## Lauf-Uhr, [method EreignisstromPort.t_lauf_melden], [method EreignisstromPort.entnehmen] mit
 ## [member ZeitrafferRegeln.strom_max_n]. Es gibt kein Signal je Ereignis: Die Einträge bis zum gezeigten `t_lauf` gehen
 ## als ein [PackedInt64Array] je Bild zurück. Gemeldet wird der ungekappte Wert von F2 ([method LaufUhr.t_ungekappt]),
-## sonst stünde der Kern im Halt für immer (siehe dort). Weil der Kern bis zu einer Scheibe über die Grenze rechnet,
+## sonst stünde der Kern im Halt für immer (GDD Regel 3, neue Fassung 2026-12-22). Weil der Kern bis zu einer Scheibe über die Grenze rechnet,
 ## können entnommene Einträge hinter dem gezeigten `t_lauf` liegen; sie warten im eigenen Rest-Puffer.
 ##
 ## Die Pille im Zustand Aufholen zeigt „Netz holt auf · {gerechnete Zeit} von {Zielzeit}“. [KernStatus] trägt beide
@@ -25,7 +25,8 @@ extends RefCounted
 const WERTE_JE_EINTRAG: int = 6
 ## Index des Werts „Besitzer“ in einem Eintrag des Stroms.
 const WERT_BESITZER: int = 3
-## Besitzer, dessen Einträge auf dem Streifen Zeichen werden (ADR-0007 §3: nur Wert 3 = 1).
+## Besitzer, dessen Ankünfte und Stichtage auf dem Streifen Zeichen werden (ADR-0007 §3, Nachtrag 2026-12-22: Wert 3 = 1
+## nur für diese beiden Zeichenarten; Ereignis-Klammern mit jedem Besitzer, siehe [StreifenZeichenQuelle]).
 const BESITZER_ZEICHEN: int = 1
 
 var _strom: EreignisstromPort
@@ -54,8 +55,8 @@ func _init(strom: EreignisstromPort, zustand: ZeitrafferZustand, uhr: LaufUhr, r
 
 
 ## Je Bild mit dem [param snapshot], den der besitzende Knoten in diesem Bild gelesen hat. Gibt die neu fälligen
-## Einträge bis zum gezeigten `t_lauf` zurück (6 Werte je Eintrag, Laufreihenfolge, ungefiltert; siehe
-## [method nur_zeichen]); außerhalb von Lauf und Warten ein leeres Feld.
+## Einträge bis zum gezeigten `t_lauf` zurück (6 Werte je Eintrag, Laufreihenfolge, ungefiltert; den Besitzer prüft
+## [method StreifenZeichenQuelle.teilen] je Zeichenart); außerhalb von Lauf und Warten ein leeres Feld.
 func bild(snapshot: Snapshot) -> PackedInt64Array:
 	if snapshot == null:
 		push_error("ZeitrafferAbnehmer.bild: kein Snapshot")
@@ -99,16 +100,6 @@ func pille_gerechnet_s() -> int:
 ## Zielzeit der Pille in Spielsekunden ([member ZeitrafferZustand.zielzeit_s] des letzten Öffnens).
 func pille_zielzeit_s() -> int:
 	return _zustand.zielzeit_s
-
-
-## Nur die Einträge aus [param eintraege], die Zeichen werden (Wert 3 = 1, ADR-0007 §3); für den Streifen (Story 011).
-static func nur_zeichen(eintraege: PackedInt64Array) -> PackedInt64Array:
-	var ergebnis: PackedInt64Array = PackedInt64Array()
-	var w: int = WERTE_JE_EINTRAG
-	for i: int in range(0, eintraege.size() - w + 1, w):
-		if eintraege[i + WERT_BESITZER] == BESITZER_ZEICHEN:
-			ergebnis.append_array(eintraege.slice(i, i + w))
-	return ergebnis
 
 
 # Lauf beginnt (aus Ruhe, nicht aus Warten): anmelden und Lauf-Uhr starten. Lauf oder Warten endet: abmelden.
