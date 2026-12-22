@@ -11,7 +11,7 @@
 ## jeder Zugriff liefert Kopien. Der Bau liest nur: kein Schreiben, kein Fehlerzähler, kein Zufallsindex. Sie zeigt
 ## keine Planungszeit, also auch nie die Marke [constant EreignisPlanung.KEINE_PLANUNG] (Auflage ereignisse/010).
 ## Eine Sicht aus dem [LesesichtRegister] trägt `snapshot_id` −1 und gilt nur bis zum Ende des Aufrufs; der Aufrufer
-## legt sie nicht ab. Die Anmeldung beim Register steht aus (ADR-0005 §3, §8).
+## legt sie nicht ab. Das Register baut sie über den Hook [method Ereignisse.lesesicht] (ADR-0005 §3, §8).
 class_name EreignisseLesesicht
 extends Lesesicht
 

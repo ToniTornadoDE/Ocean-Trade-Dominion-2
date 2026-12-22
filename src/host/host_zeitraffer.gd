@@ -28,6 +28,9 @@ const SZENE_STREIFEN: PackedScene = preload("res://src/anzeige/zeitraffer/logstr
 const SZENE_HALBBLATT: PackedScene = preload("res://src/anzeige/zeitraffer/rueckkehr_halbblatt.tscn")
 const SZENE_LOGBUCH: PackedScene = preload("res://src/anzeige/zeitraffer/logbuch_blatt.tscn")
 const _Z := ZeitrafferZustand.Zustand
+## Schlüssel der Lesesicht von Ereignisse (klein), die der Zeitraffer beim Lauf-Beginn liest (ADR-0007 §3, Nachtrag
+## 2026-12-22); [method Host.sichten_der_darstellung] meldet ihn an.
+const SICHT_EREIGNISSE: StringName = &"ereignisse"
 
 
 ## Ruft je Bild [method HostZeitraffer.bild]. Standardpriorität 0: läuft nach dem Host ([constant Host.HOST_PRIORITAET]),
@@ -267,6 +270,14 @@ func fenster_quellen_setzen(fenster_max_s: int, texte: Callable) -> void:
 ## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
 ## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
 ## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). Ohne [param satz] beide leer.
+## Ereignisse der Lesesicht [constant SICHT_EREIGNISSE] im [param snapshot]; leer ohne Snapshot oder ohne Sicht.
+static func aktive_ereignisse(snapshot: Snapshot) -> Array[EreignisseLesesicht.EreignisSicht]:
+	var sicht: EreignisseLesesicht = snapshot.sicht(SICHT_EREIGNISSE) as EreignisseLesesicht if snapshot != null else null
+	if sicht == null:
+		return [] as Array[EreignisseLesesicht.EreignisSicht]
+	return sicht.ereignisse()
+
+
 static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], satz: NachweisSatz, skala_geld: int,
 		fenster_max_s: int, texte: Callable, zeit_text: Callable = Callable()) -> Dictionary:
 	var hb: Array = []
@@ -350,9 +361,11 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 	_abw_s = maxi(0, _uhr.jetzt_s() - t0) if _uhr != null else 0
 	if neu == _Z.LAUF:
 		# Der Lauf beginnt leer; die Zeichen (Ankünfte, Ereignisse, Stichtage) hängt Zeitraffer.bild_schritt je Bild
-		# aus dem Ereignisstrom an (Zeitraffer.zeichen_ids_setzen in anhaengen).
+		# aus dem Ereignisstrom an (Zeitraffer.zeichen_ids_setzen in anhaengen). Nur die Klammern der beim Laden schon
+		# aktiven Ereignisse kommen aus der Lesesicht, weil ihr Beginn nicht im Strom steht (ADR-0007 §3, Nachtrag 2026-12-22).
 		streifen.lauf_setzen(t0, _abw_s, PackedInt64Array(), PackedInt64Array(), PackedInt64Array(),
 				PackedInt64Array())
+		streifen.zeichen_anhaengen(StreifenZeichenQuelle.offene_klammern(aktive_ereignisse(_snapshot), t0))
 	_inhalt_schluessel = []
 	if _lauf_beginnt.is_valid():
 		_lauf_beginnt.call()

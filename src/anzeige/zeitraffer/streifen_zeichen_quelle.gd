@@ -6,7 +6,8 @@
 ## - Ankunftspunkte: Art `ankunft`, nur Besitzer 1 (eigene Schiffe).
 ## - Stichtags-Marken: Art `stichtag`, nur Besitzer 1.
 ## - Ereignis-Klammern: Arten `ereignis_beginn` und `ereignis_ende` jedes Besitzers (Ereignisse gehören der Welt,
-##   Besitzer 0); Wert 4 ist die Planungsnummer k (Ereignisse (klein), Regel 14) und paart Beginn und Ende.
+##   Besitzer 0; ADR-0007 §3, Nachtrag 2026-12-22: Besitzer je Zeichenart); Wert 4 ist die Planungsnummer k
+##   (Ereignisse (klein), Regel 14) und paart Beginn und Ende.
 ## Die IDs der Arten kommen aus der Tabelle der Regeldaten ([method Regeldaten.ereignisart_ids]); hier steht keine
 ## Nummer. Fehlt eine Art in der Tabelle, entsteht für sie kein Zeichen. Kommandos (Art ab 65 536) werden keine Zeichen.
 class_name StreifenZeichenQuelle
@@ -75,6 +76,20 @@ static func teilen(eintraege: PackedInt64Array, ereignisart_ids: Dictionary) -> 
 		elif art == id_ende:
 			teil.enden.append(t)
 			teil.ende_kennungen.append(eintraege[i + WERT_KENNUNG])
+	return teil
+
+
+## Klammern der Ereignisse, die beim geladenen Stand [param t0] schon aktiv sind (ADR-0007 §3, Nachtrag 2026-12-22):
+## Ihr `ereignis_beginn` liegt vor dem Lauf und steht nicht im Strom. Jedes Ereignis aus [param ereignisse] (Lesesicht
+## von Ereignisse (klein) zum Snapshot des geladenen Stands) im Zustand [constant EreignisEintrag.AKTIV] gibt einen
+## Beginn bei [param t0] mit seiner Planungsnummer k; ein späteres `ereignis_ende` im Strom schließt die Klammer über
+## dieselbe k ([method Logstreifen.zeichen_anhaengen]). Angekündigte Ereignisse kommen mit ihrem Beginn aus dem Strom.
+static func offene_klammern(ereignisse: Array[EreignisseLesesicht.EreignisSicht], t0: int) -> Teil:
+	var teil: Teil = Teil.new()
+	for e: EreignisseLesesicht.EreignisSicht in ereignisse:
+		if e.zustand == EreignisEintrag.AKTIV:
+			teil.beginne.append(t0)
+			teil.beginn_kennungen.append(e.kennung)
 	return teil
 
 

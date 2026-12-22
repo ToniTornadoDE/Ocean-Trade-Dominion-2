@@ -92,3 +92,27 @@ func test_neuer_lauf_beginnt_leer() -> void:
 	e.ende_kennungen = PackedInt64Array([K1])
 	_s.zeichen_anhaengen(e)
 	assert_int(_rolle(&"klammer").size()).is_equal(1)
+
+
+# ADR-0007 §3, Nachtrag 2026-12-22: Ein Ereignis, das vor der Abwesenheit beginnt und erst danach endet, steht nicht im
+# Strom; die offene Klammer aus der Lesesicht reicht von t0 bis zum Lauf-Ende. Kommt doch ein Ende, schließt es dieselbe
+# Klammer, statt eine zweite zu öffnen.
+func test_beim_laden_aktives_ereignis_gibt_klammer_ueber_den_ganzen_lauf() -> void:
+	var e: EreignisseLesesicht.EreignisSicht = EreignisseLesesicht.EreignisSicht.new()
+	e.kennung = K1
+	e.zustand = EreignisEintrag.AKTIV
+	e.beginn = B.T0 - 3600
+	e.ende = B.T0 + B.ABW_S + 3600
+	var ereignisse: Array[EreignisseLesesicht.EreignisSicht] = [e]
+	_s.zeichen_anhaengen(StreifenZeichenQuelle.offene_klammern(ereignisse, B.T0))
+	_s.stand_setzen(B.T0 + B.ABW_S, false, false)
+	var klammern: Array[Dictionary] = _rolle(&"klammer")
+	assert_int(klammern.size()).is_equal(1)
+	assert_float((klammern[0].rect as Rect2).position.y).is_equal(
+			float(StreifenGeometrie.y_von(B.T0, B.T0, B.ABW_S, B.HOEHE, Fehlerzaehler.new())))
+	var ende: StreifenZeichenQuelle.Teil = _teil()
+	ende.enden = PackedInt64Array([B.T0 + 7200])
+	ende.ende_kennungen = PackedInt64Array([K1])
+	_s.zeichen_anhaengen(ende)
+	assert_int(_rolle(&"klammer").size()).is_equal(1)
+	assert_int(_rolle(&"klammer_fuss").size()).is_equal(2)

@@ -1,7 +1,7 @@
 ## Prüft die Lesesicht `ereignisse` und die Einträge im Ereignisstrom (Ereignisse Story 009; GDD AC-20, AC-21 und die
 ## Lesesicht-Teile von AC-15 und AC-16; Regeln 13 und 14). Die Lesesicht läuft ohne Kern; ein Test läuft über den
-## echten Kern und dessen Ereignisstrom. Die Anmeldung beim `LesesichtRegister` ist offen (ADR-0005 §3, §8): die
-## Sicht kommt hier über [method Ereignisse.lesesicht].
+## echten Kern und dessen Ereignisstrom. Die meisten Fälle bauen die Sicht über [method Ereignisse.lesesicht_aufbauen];
+## ein Fall liest sie über das `LesesichtRegister` (Hook [method Ereignisse.lesesicht], ADR-0005 §3, §8).
 extends GdUnitTestSuite
 
 const EV_R0_PFAD: String = "res://tests/fixtures/ereignisse/ev_r0.json"
@@ -317,3 +317,15 @@ func test_ac21_strom_fuehrt_planen_beginn_und_ende_als_teilfolge() -> void:
 		assert_int(lage[i]).is_less(lage[i + 1])
 	assert_int(a.haus.fehlerzaehler()).is_equal(0)
 	assert_int(a.kern.ereignisstrom().unbekannte()).is_equal(0)
+
+
+# ADR-0007 §3, Nachtrag 2026-12-22: Das Register liefert die Lesesicht `ereignisse` zur Laufzeit des Verlaufs; der
+# Zeitraffer liest daraus die beim Laden schon aktiven Ereignisse.
+func test_register_liefert_die_lesesicht_zur_laufzeit() -> void:
+	var haus: Ereignisse = _haus_nach_ac10(_regeln())
+	var systeme: Array[Fachsystem] = [haus]
+	var register: LesesichtRegister = LesesichtRegister.new(Spielzeit.new(S + 72000), systeme)
+	var sicht: EreignisseLesesicht = register.sicht(Ereignisse.SCHLUESSEL) as EreignisseLesesicht
+	assert_object(sicht).is_not_null()
+	assert_int(sicht.ereignisse().size()).is_equal(haus.lesesicht_aufbauen(S + 72000).ereignisse().size())
+	assert_int(sicht.gueltig_ab_s).is_equal(S + 72000)

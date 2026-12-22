@@ -67,3 +67,32 @@ func test_unvollstaendiger_eintrag_wird_ignoriert() -> void:
 	var strom: PackedInt64Array = _eintrag(T, &"ankunft", SPIELER)
 	strom.append_array(PackedInt64Array([T + 1, 0, 0]))
 	assert_array(Array(StreifenZeichenQuelle.teilen(strom, _ids()).ankuenfte)).is_equal([T])
+
+
+func _ereignis(k: int, zustand: int, beginn: int, ende: int) -> EreignisseLesesicht.EreignisSicht:
+	var e: EreignisseLesesicht.EreignisSicht = EreignisseLesesicht.EreignisSicht.new()
+	e.kennung = k
+	e.zustand = zustand
+	e.beginn = beginn
+	e.ende = ende
+	return e
+
+
+# ADR-0007 §3, Nachtrag 2026-12-22: Ein beim Laden schon aktives Ereignis hat keinen Beginn im Strom; seine Klammer
+# beginnt bei t0 und trägt die Planungsnummer k, damit ein späteres Ende sie schließt.
+func test_offene_klammern_nur_fuer_beim_laden_aktive_ereignisse() -> void:
+	var ereignisse: Array[EreignisseLesesicht.EreignisSicht] = [
+		_ereignis(K, EreignisEintrag.AKTIV, T - 3600, T + 86400),
+		_ereignis(K + 1, EreignisEintrag.ANGEKUENDIGT, T + 600, T + 7200),
+		_ereignis(K + 2, EreignisEintrag.BEENDET, T - 9000, T - 1800),
+		_ereignis(K + 3, EreignisEintrag.AKTIV, T - 60, T + 60),
+	]
+	var teil: StreifenZeichenQuelle.Teil = StreifenZeichenQuelle.offene_klammern(ereignisse, T)
+	assert_array(Array(teil.beginne)).is_equal([T, T])
+	assert_array(Array(teil.beginn_kennungen)).is_equal([K, K + 3])
+	assert_bool(teil.enden.is_empty() and teil.ankuenfte.is_empty() and teil.stichtage.is_empty()).is_true()
+
+
+func test_offene_klammern_ohne_ereignisse_leer() -> void:
+	var leer: Array[EreignisseLesesicht.EreignisSicht] = []
+	assert_bool(StreifenZeichenQuelle.offene_klammern(leer, T).leer()).is_true()

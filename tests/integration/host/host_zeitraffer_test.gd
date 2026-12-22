@@ -187,3 +187,32 @@ func test_host_zeitraffer_ungueltige_nachweis_texte_sind_startfehler() -> void:
 		e.zeitraffer_roh[HostZeitraffer.PFAD_NACHWEIS_TEXTE] = "")
 	assert_str(String(host.start_ergebnis().fehler)).is_equal(String(Host.FEHLER_ZEITRAFFER))
 	host.queue_free()
+
+
+# ADR-0007 §3, Nachtrag 2026-12-22: Die Darstellung meldet die Lesesicht `ereignisse` an.
+func test_host_sichten_der_darstellung_enthalten_ereignisse() -> void:
+	assert_bool(Host.sichten_der_darstellung().has(Ereignisse.SCHLUESSEL)).is_true()
+
+
+# ADR-0007 §3, Nachtrag 2026-12-22: Ein beim geladenen Stand aktives Ereignis bekommt beim Eintritt in LAUF eine Klammer
+# ab t0, obwohl sein Beginn nicht im Strom steht.
+func test_host_zeitraffer_klammer_fuer_beim_laden_aktives_ereignis() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	var t0: int = 1_699_900_000
+	var e: EreignisseLesesicht.EreignisSicht = EreignisseLesesicht.EreignisSicht.new()
+	e.kennung = 7
+	e.zustand = EreignisEintrag.AKTIV
+	e.beginn = t0 - 3600
+	e.ende = t0 + 500_000
+	var sicht: EreignisseLesesicht = EreignisseLesesicht.new()
+	sicht._ereignisse = [e] as Array[EreignisseLesesicht.EreignisSicht]
+	var snapshot: Snapshot = Snapshot.new()
+	snapshot.spielzeit_s = t0
+	snapshot.sicht_ablegen(Ereignisse.SCHLUESSEL, sicht)
+	a._snapshot = snapshot
+	a.lauf_beginnt_ziel_setzen(func() -> void: pass)
+	a.zustand().zustand_geaendert.emit(_Z.RUHE, _Z.LAUF)
+	a.streifen.stand_setzen(t0 + 1000, false, false)
+	assert_int(LogstreifenZeichen.mit_rolle(a.streifen.zeichen(), &"klammer").size()).is_equal(1)
+	host.queue_free()

@@ -226,9 +226,15 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 
 
 ## Die Lesesicht `ereignisse` zur Zeit [param jetzt] (Story 009, GDD Regel 13). Wirkungsfrei; auch ein Fork liest sie
-## über seine Kopie. Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
+## über seine Kopie.
 func lesesicht_aufbauen(jetzt: int) -> EreignisseLesesicht:
 	return EreignisseLesesicht.aufbauen(_zustand, _regeln, jetzt)
+
+
+## Hook für das [LesesichtRegister] (ADR-0005 §3): die Lesesicht zur Laufzeit des Verlaufs. Der Zeitraffer liest daraus
+## die beim Laden schon aktiven Ereignisse (ADR-0007 §3, Nachtrag 2026-12-22).
+func lesesicht(register: LesesichtRegister) -> Lesesicht:
+	return lesesicht_aufbauen(register.laufzeit_s())
 
 
 ## Eigener Fehlerzähler F.
