@@ -400,13 +400,13 @@ Abgeleitet aus dem Formel-Vorschlag von `systems-designer`. Alle Stellschrauben 
 
 | Fall | Karte | Sheet |
 | ---- | ---- | ---- |
-| Plus | Messing `#D4A848`, Strich 6 dp an, 4 dp aus, stumpfe Enden; Stärke 2, 3 oder 4 dp für klein, mittel, groß | Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben das zitierte Muster 24 × 4 dp |
+| Plus | Messing `#D4A848`, Strich 6 dp an, 4 dp aus, stumpfe Enden; Stärke 1,5, 2 oder 3 dp für klein, mittel, groß (Entscheidung des Nutzers 2026-12-22: Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp, damit gestapelte Bahnen nicht verschmelzen) | Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben das zitierte Muster 24 × 4 dp |
 | Minus | Messing, Strich-Punkt 6/2/2/2 dp (Periode 12 dp), gleiche Stärken (Entscheidung des Nutzers, 2026-11-14) | wie Plus, mit dem Strich-Punkt-Muster |
 | Kaum Wirkung | kein Strich | nur das Wort; der Platz für das Muster bleibt leer |
 | Reift (Messpunkte 1 bis 24 h) | kein Unterschied | „ · vorläufig“ in Knochen-Zwei `#C8C0B0` am Ende der Prognose-Zeile, keine eigene Zeile; es entfällt am Horizont ohne Übergang. Das Kandidaten-Feld ist immer zweizeilig: oben der Name, darunter die Prognose-Zeile (UX-Spec `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07) |
 | Wird gerechnet, keine Prognose | kein Strich | Wort in Knochen-Zwei, ohne Spinner |
 | `grundsatz_setzen` | offener Messing-Bogen um den Hafen, 4 dp außerhalb des äußersten Taktrings, mindestens 2 × längster Rumpf lang, im routenfreien Sektor gegenüber der Engpass-Marke. Aus dem Grundsätze-Blatt sitzt er am Heimathafen (Entscheidung des Nutzers, 2026-11-14) | wie oben |
-| Mehrere Bahnen an einer Route | alle auf der Seite gegenüber den Stundenmarken: die erste 3 dp neben der Route, jede weitere 3 dp weiter außen. Bestätigte Bahnen liegen innen (die älteste zuerst), die gewählte außen; höchstens 3 bestätigte und 1 gewählte | – |
+| Mehrere Bahnen an einer Route | alle auf der Seite gegenüber den Stundenmarken: die erste 4 dp neben der Route, jede weitere 4 dp weiter außen. Bestätigte Bahnen liegen innen (die älteste zuerst), die gewählte außen; höchstens 3 bestätigte und 1 gewählte | – |
 | Nach dem Bestätigen | Die Strichelung bleibt bis zum Nachweis stehen und zeigt die Stufe an `strich_m` (Regel 14). Erreicht die Spielzeit seit der Annahme den nächsten Messpunkt, springen Stärke und Muster ohne Übergang, auch beim Wechsel von Minus zu Plus. Nach dem Ende des Nachweis-Fensters ändert sie sich nicht mehr | – |
 | Ohne Strich | Solange das Nachweis-Fenster läuft, steht in der ersten Stunde nach der Annahme kein Strich (Regel 14). War die Stufe an `strich_m` „kaum Wirkung“, wurde kein Messpunkt erreicht oder endete der Abschluss unvollständig, bleibt nichts stehen. Eine schon stehende Strichelung verschwindet beim Abbruch ohne Übergang. Der Nachweis erscheint später ohne Vorstrich (Entscheidungen des Nutzers, 2026-11-14) | – |
 
@@ -530,8 +530,8 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 - **AC-43** (UI) **GIVEN** die Messpunkte 3 600 / 14 400 / 43 200 / 86 400 / 172 800 als `lohnt_ab`, **WHEN** die Zeile gebaut wird, **THEN** lauten die Wortformen „lohnt sofort“ / „lohnt bald“ / „lohnt ab einem halben Tag“ / „lohnt ab morgen“ / „lohnt ab übermorgen“. Die Zustände Reift, Rechnet und Fork-Ablehnung zeigen „vorläufig“, „wird gerechnet“ (ohne Spinner) und „keine Prognose“. Alle Wörter kommen als Sprachschlüssel aus den Daten, und der Screenreader liest die Zeile vor, während das Muster als Dekoration gilt.
 - **AC-44** (Visual, vorläufig bis zu Karte und Netzdarstellung, Sign-off `art-director`) **GIVEN** auf einer Route die bestätigten Prognosen +1, +2 und −2 an `strich_m` und die gewählte Prognose +3, dazu an einem anderen Hafen ein `grundsatz_setzen` aus dem Grundsätze-Blatt, **WHEN** die Karte gezeichnet wird, **THEN** gilt alles Folgende:
   - Plus erscheint als Messing `#D4A848` mit 6/4 dp, Minus mit Strich-Punkt 6/2/2/2 dp.
-  - Die Stärken sind 2 / 3 / 4 dp.
-  - Die Bahnen liegen im Abstand von 3 dp auf der Seite gegenüber den Stundenmarken, die drei bestätigten innen, die gewählte außen.
+  - Die Stärken sind 1,5 / 2 / 3 dp.
+  - Die Bahnen liegen im Abstand von 4 dp auf der Seite gegenüber den Stundenmarken, die drei bestätigten innen, die gewählte außen.
   - Der Grundsatz-Bogen sitzt am Heimathafen.
   - Es gibt kein Zinnober, keine Pfeile und keinen Strich bei „kaum Wirkung“.
   - In Graustufen sind Plus und Minus am Rhythmus unterscheidbar.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Karte: Abstand der Prognose-Bahnen</title>
+<style>
+body{margin:0;background:#0E3640;color:#ECE4D4;font:15px/1.4 system-ui,sans-serif;padding:16px}
+h1{font-size:18px;margin:0 0 4px} p{margin:0 0 12px;color:#C8C0B0}
+.reihe{display:flex;gap:16px;flex-wrap:wrap}
+.karte{background:#0B3540;border:1px solid #184C58;border-radius:12px;padding:10px;width:300px}
+.karte h2{font-size:15px;margin:0 0 2px}.karte small{color:#C8C0B0;display:block;margin-bottom:6px}
+</style></head><body>
+<h1>Frage 8a: Abstand der Prognose-Bahnen</h1>
+<p>Lupe 4-fach. Eigene Route (türkis, 3 dp), daneben drei gestapelte Bahnen: Plus mittel (3 dp), Minus groß (4 dp), Plus klein (2 dp).</p>
+<div class="reihe" id="r"></div>
+<script>
+const V=[
+ {t:"A: wie jetzt",s:"Abstand 3 dp, Stärken 2/3/4 dp, Band 14 dp. Bahnen überlappen und verschmelzen.",ab:3,st:[3,4,2]},
+ {t:"B: Abstand 5 dp",s:"Stärken bleiben 2/3/4 dp, Band wächst auf 22 dp. Jede Bahn einzeln lesbar.",ab:5,st:[3,4,2]},
+ {t:"C: Abstand 4 dp, dünner",s:"Stärken 1,5/2/3 dp, Band 18 dp. Kompakter, Stärke-Unterschied kleiner.",ab:4,st:[2,3,1.5]},
+];
+const K=4, plus="6 4", minus="6 2 2 2";
+const r=document.getElementById('r');
+for(const v of V){
+ const d=document.createElement('div');d.className='karte';
+ let svg=`<svg width="280" height="300" viewBox="0 0 280 300">`;
+ const x0=60; // Route vertikal
+ svg+=`<circle cx="${x0}" cy="20" r="${5*K/2}" fill="#C8C0B0"/>`;
+ svg+=`<line x1="${x0}" y1="20" x2="${x0}" y2="300" stroke="#40D0B0" stroke-width="${3*K}"/>`;
+ const muster=[plus,minus,plus];
+ v.st.forEach((s,i)=>{const x=x0+(1.5+v.ab*(i+1))*K;
+  const da=muster[i].split(' ').map(n=>n*K).join(' ');
+  svg+=`<line x1="${x}" y1="40" x2="${x}" y2="300" stroke="#D4A848" stroke-width="${s*K}" stroke-dasharray="${da}"/>`;});
+ const band=x0+(1.5)*K, bb=(4*v.ab+2)*K;
+ svg+=`<rect x="${band}" y="290" width="${bb}" height="6" fill="#ECE4D4" opacity=".5"/>`;
+ svg+=`<text x="${band}" y="284" fill="#C8C0B0" font-size="12">Band ${4*v.ab+2} dp</text></svg>`;
+ d.innerHTML=`<h2>${v.t}</h2><small>${v.s}</small>`+svg; r.appendChild(d);
+}
+</script></body></html>

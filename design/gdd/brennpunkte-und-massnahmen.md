@@ -360,7 +360,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 
 | Ort | Form |
 | ---- | ---- |
-| Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus (bei Minus Strich-Punkt 6/2/2/2; Prognose, Visual/Audio), eigene Bahn 3 dp neben der Ziel-Route, Stärke 2, 3 oder 4 dp je Stufe, mindestens 2 × längster Rumpf lang |
+| Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus (bei Minus Strich-Punkt 6/2/2/2; Prognose, Visual/Audio), eigene Bahn 4 dp neben der Ziel-Route, Stärke 1,5, 2 oder 3 dp je Stufe (Entscheidung des Nutzers 2026-12-22: Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp, damit gestapelte Bahnen nicht verschmelzen), mindestens 2 × längster Rumpf lang |
 | Karte, `grundsatz_setzen` | offener Messing-Bogen um den Brennpunkt-Hafen nach Prognose; gezeichnet von Karte und Netzdarstellung (2026-11-16) |
 | Sheet | Jedes Maßnahmen-Feld ist zweizeilig: oben der Name, darunter die Prognose-Zeile. Sie zeigt die Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), links davon ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente. „vorläufig“ steht als „ · vorläufig“ am Ende der Prognose-Zeile, nicht als eigene Zeile (UX-Spec `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07) |
 | Gewählt | Umriss 3 dp in Knochenweiß statt 1,5 dp in Knochen-Zwei; keine Füllung, kein Farbwechsel (UX-Spec `brennpunkt.md`, K4, Entscheidung des Nutzers 2026-12-07) |

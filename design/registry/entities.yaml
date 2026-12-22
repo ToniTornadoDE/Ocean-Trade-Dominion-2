@@ -1603,10 +1603,10 @@ constants:
     referenced_by:
       - design/gdd/karte-und-netzdarstellung.md
       - design/gdd/engpass-und-grundsaetze.md
-    value: 14
-    unit: dp reserviertes Band für vier Prognose- und Nachweis-Bahnen je Route (data file, 14 bis 20)
+    value: 18  # was: 14 before 2026-12-22
+    unit: dp reserviertes Band für vier Prognose- und Nachweis-Bahnen je Route (data file, 18 bis 24)
     added: 2026-11-16
-    revised: ""
+    revised: 2026-12-22
   - name: welle_fps
     status: active
     source: design/gdd/karte-und-netzdarstellung.md
