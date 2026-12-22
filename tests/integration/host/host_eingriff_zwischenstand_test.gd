@@ -258,3 +258,66 @@ func test_gescheitertes_sichern_hinterlaesst_kein_fenster() -> void:
 	assert_array(kern.kontroll_verwaltung().zwischenstand_zeiten()).is_empty()
 	assert_bool(kern.fenster().ist_offen()).is_false()
 	assert_bool(kern.besuch().hat_eingriff()).is_false()
+
+
+# Setzt die Schiffszahl der ersten Spielerlinie auf 0 und wartet auf die Annahme; liefert den Log-Eintrag.
+func _schiffszahl_null(host: Host) -> LogEintrag:
+	var kern: Kern = host.start_ergebnis().kern
+	var netz: LiniennetzLesesicht = kern.lesesicht_register().sicht(&"liniennetz") as LiniennetzLesesicht
+	var k: Kommando = Kommando.new()
+	k.besitzer = KommandoDienst.BESITZER_SPIELER
+	k.art = SchiffeApi.ART_SCHIFFSZAHL_SETZEN
+	k.nutzdaten = {SchiffeApi.NUTZ_SOLL: 0, KommandoDienst.NUTZ_EINGRIFF: 1}
+	for l: LiniennetzLesesicht.LinienSicht in netz.linien():
+		if l.besitzer == KommandoDienst.BESITZER_SPIELER:
+			k.nutzdaten[SchiffeApi.NUTZ_LINIE] = l.quelle
+			break
+	kern.zwischenstand_ablauf().senden(k, _uhr_s)
+	for _i: int in MAX_SCHRITTE:
+		for le: LogEintrag in kern.lesesicht_register().log_lesen(0, LOG_MAX):
+			if le.art == k.art:
+				return le
+		await _bild()
+	return null
+
+
+# Ergebnis des Eingriffs, Stand der Kasse und Prüfsummen aller Systeme zwei Tage nach dem Kommando.
+func _zwei_tage_spaeter(verstecken: bool) -> Dictionary:
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_uhr_s = UHR_START_S
+	var host: Host = await _gegruendet()
+	var le: LogEintrag = await _schiffszahl_null(host)
+	assert_object(le).is_not_null()
+	if verstecken:
+		host.start_ergebnis().kern.sichtbarkeit_setzen(false)
+		for _j: int in MAX_SCHRITTE:
+			_adapter.vorruecken(VERZUG_MS)
+		await _schliessen(host)
+		_uhr_s += ABWESEND_S
+		host = _hauptszene()
+		await _bild()
+		_rechnen(host, 1)
+	else:
+		_rechnen(host, ABWESEND_S)
+		_rechnen(host, 1)
+	var e: NachweisEintrag = _nachweis(host).eintrag_finden(le.eingriff_id)
+	assert_bool(e != null and e.fertig and e.grund == &"").is_true()
+	var stand: Dictionary = {"ergebnis": e.ergebnis, "teu": e.ergebnis_v, "ursache": e.ursache}
+	var summen: Dictionary = {}
+	for schreiber: AbschnittSchreiber in host.start_ergebnis().kern.abschnitte_schreiben(true):
+		summen[String(schreiber.schluessel)] = hash(schreiber.werte())
+	await _schliessen(host)
+	return {"stand": stand, "summen": summen}
+
+
+# Story simulationskern/075: Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit seinen eigenen Systemen. Ergebnis
+# und Welt gleichen dem Lauf ohne Verstecken und Neuladen.
+func test_neuladen_aendert_weder_ergebnis_noch_welt() -> void:
+	var offen: Dictionary = await _zwei_tage_spaeter(false)
+	var geladen: Dictionary = await _zwei_tage_spaeter(true)
+	assert_int(offen["stand"]["ergebnis"] as int).is_less(0)
+	assert_dict(geladen["stand"]).is_equal(offen["stand"])
+	for name: String in offen["summen"]:
+		assert_int(geladen["summen"][name] as int).override_failure_message("Abschnitt %s weicht ab" % name) \
+				.is_equal(offen["summen"][name] as int)

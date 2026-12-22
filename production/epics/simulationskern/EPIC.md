@@ -130,6 +130,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 072 | [Ein Kontrollversuch zählt erst mit bestätigter Marke](story-072-versuch-bestaetigt-zaehlen.md) | Logic | Complete | ADR-0015, ADR-0006, ADR-0001 |
 | 073 | [`Snapshot.sicht` für die Darstellung](story-073-snapshot-sicht.md) | Integration | Complete | ADR-0007, ADR-0005 |
 | 074 | [Zwischenstand und Fenster für Eingriffe aus der Oberfläche](story-074-zwischenstand-bei-spaeter-journal-antwort.md) | Integration | In Progress | ADR-0001, ADR-0006 |
+| 075 | [Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit eigenen Systemen](story-075-kontrollverlauf-eigene-systeme.md) | Integration | In Progress | ADR-0015, ADR-0005, ADR-0001 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 

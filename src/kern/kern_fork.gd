@@ -165,7 +165,7 @@ func _apis_verdrahten(verlauf: Verlauf) -> void:
 		return
 	var angebot: Dictionary = {}
 	for schluessel: Variant in verlauf.angebot:
-		angebot[schluessel] = _kopie_des_angebots(verlauf, verlauf.angebot[schluessel] as RefCounted)
+		angebot[schluessel] = _kopie_des_angebots(verlauf.systeme, _systeme, verlauf.angebot[schluessel] as RefCounted)
 	_angebot = angebot
 	for i: int in _systeme.size():
 		var register: ApiRegister = ApiRegister.new(_systeme[i].schluessel(), angebot)
@@ -174,12 +174,13 @@ func _apis_verdrahten(verlauf: Verlauf) -> void:
 			_fehler_port.melden(FEHLER_VERDRAHTUNG_FEHLT, i)
 
 
-# Die API der Kopie, wenn [param objekt] die API eines Systems des Hauptverlaufs ist; sonst [param objekt] selbst.
-func _kopie_des_angebots(verlauf: Verlauf, objekt: RefCounted) -> RefCounted:
-	for i: int in verlauf.systeme.size():
-		var original: Fachsystem = verlauf.systeme[i]
+# Die API der Kopie aus [param kopien], wenn [param objekt] die API des Systems an derselben Stelle in [param originale]
+# ist; sonst [param objekt] selbst.
+static func _kopie_des_angebots(originale: Array[Fachsystem], kopien: Array[Fachsystem], objekt: RefCounted) -> RefCounted:
+	for i: int in originale.size():
+		var original: Fachsystem = originale[i]
 		if original.has_method(&"api") and original.call(&"api") == objekt:
-			var kopie: Variant = _systeme[i].call(&"api")
+			var kopie: Variant = kopien[i].call(&"api")
 			return kopie as RefCounted if kopie != null else objekt
 	return objekt
 
@@ -214,7 +215,11 @@ static func aus_stand(stand: LadeStand, vorlage: Verlauf) -> KernFork:
 	teile.zufall = stand.zufall
 	teile.welt_seed = stand.welt_seed if stand.welt_seed >= 0 else vorlage.welt_seed
 	teile.lauf = vorlage.lauf
-	teile.angebot = vorlage.angebot
+	# Das Angebot muss die APIs der gelesenen Systeme tragen, nicht die der Vorlage: [method erzeugen] ersetzt nur APIs, die
+	# zu `teile.systeme` gehören. Sonst läse und änderte der Fork die Systeme des Hauptverlaufs (Story 075).
+	for schluessel: Variant in vorlage.angebot:
+		teile.angebot[schluessel] = _kopie_des_angebots(vorlage.systeme, teile.systeme,
+				vorlage.angebot[schluessel] as RefCounted)
 	# [method erzeugen] kopiert Lauf, Systeme und Fehlerzähler; der Fork teilt nichts mit dem Hauptverlauf. Die Kommandos
 	# des Laufs stammen nicht aus der Vorlage, sondern gehören zu den Schlüsseln der gespeicherten Warteschlange.
 	var fork: KernFork = erzeugen(&"zwischenstand", KEIN_ERSATZ, teile)
