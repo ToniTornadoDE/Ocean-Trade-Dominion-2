@@ -96,8 +96,9 @@ Every agent not named above is `inherit`. The `model:` line in the agent's own
 file is what runs.
 
 A pin gets that model's context window, whatever the session runs. On the
-Anthropic API `sonnet` currently resolves to Sonnet 5.5 and `haiku` to Haiku
-5.5, both with a 1M window (Claude Code 2.1.304, 2026-10-21), so neither pin is
+Anthropic API `sonnet` currently resolves to Sonnet 5.6 (Claude Code 2.1.354,
+2026-12-22) and `haiku` to Haiku 5.5 (Claude Code 2.1.304, 2026-10-21), both
+with a 1M window, so neither pin is
 smaller than a 1M session there; behind an LLM gateway a pin can resolve to an
 older model with a smaller window. A subagent starts from
 the brief it is given, not the parent's conversation, so this only matters when
