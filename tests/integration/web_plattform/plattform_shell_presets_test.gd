@@ -103,10 +103,18 @@ func test_plattform_skript_misst_die_systemschrift() -> void:
 	assert_bool(skript.contains("finally")).is_true()
 
 
-func test_plattform_skript_enthaelt_keine_browser_teile_anderer_stories() -> void:
+# ADR-0009 §3 (karte/story-024): Zoom- und Browsergesten sind gesperrt, jeder Listener mit `passive: false`.
+func test_plattform_skript_sperrt_die_browsergesten_aus_adr_0009_3() -> void:
+	# Arrange
 	var skript: String = _plattform_skript()
-	for verboten: String in ["gesturestart"]:
-		assert_bool(skript.contains(verboten)).override_failure_message("Gehört nicht in Story 002: " + verboten).is_false()
+
+	# Assert
+	for geste: String in ["gesturestart", "gesturechange", "dblclick"]:
+		var zeile: String = "document.addEventListener('%s', sperren, { passive: false });" % geste
+		assert_bool(skript.contains(zeile)).override_failure_message("Gesten-Sperre fehlt: " + geste).is_true()
+	assert_bool(skript.contains("function sperren(e) { e.preventDefault(); }")).is_true()
+	assert_bool(skript.contains("document.addEventListener('touchmove', function (e) {\n"
+			+ "\t\tif (e.touches && e.touches.length > 1) { e.preventDefault(); }\n\t}, { passive: false });")).is_true()
 
 
 func test_plattform_skript_traegt_die_texteingabe_aus_adr_0009_9() -> void:
