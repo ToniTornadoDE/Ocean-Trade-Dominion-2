@@ -206,6 +206,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	var t0: Array[int] = _t0_s
 	var ids: Dictionary = befund.regeln.ereignisart_ids() if befund != null and befund.regeln != null else {}
 	var nummern: Dictionary = befund.regeln.kommandoart_nummern() if befund != null and befund.regeln != null else {}
+	zeitraffer.zeichen_ids_setzen(ids)
 	uebernahme = LogbuchUebernahme.new(quelle, LogbuchHaltung.new(quelle, _regeln), port, ids, nummern,
 			func() -> int: return k.spielzeit_s(), func() -> int: return t0[0])
 	quelle.geladen.connect(func() -> void: t0[0] = k.spielzeit_s())
@@ -253,7 +254,8 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 	var t0: int = _snapshot.spielzeit_s if _snapshot != null else _kern.spielzeit_s()
 	_abw_s = maxi(0, _uhr.jetzt_s() - t0) if _uhr != null else 0
 	if neu == _Z.LAUF:
-		# Zeichen-Zeiten (Ankünfte, Ereignisse, Stichtage) liefert noch keine Quelle: Streifen ohne Zeichen.
+		# Der Lauf beginnt leer; die Zeichen (Ankünfte, Ereignisse, Stichtage) hängt Zeitraffer.bild_schritt je Bild
+		# aus dem Ereignisstrom an (Zeitraffer.zeichen_ids_setzen in anhaengen).
 		streifen.lauf_setzen(t0, _abw_s, PackedInt64Array(), PackedInt64Array(), PackedInt64Array(),
 				PackedInt64Array())
 	_inhalt_schluessel = []

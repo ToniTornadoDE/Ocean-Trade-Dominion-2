@@ -22,6 +22,8 @@ var _tweens: Dictionary = {}
 var _uhr: Callable = Callable()
 # Uhrstand in ms beim Beginn des Hinausfahrens; −1, solange der Streifen nicht hinausfährt.
 var _hinaus_ab_ms: int = -1
+# Planungsnummer k je Klammer, gleich lang wie die Klammer-Felder in [member _zeichen]; paart Beginn und Ende.
+var _klammer_kennungen: PackedInt64Array = PackedInt64Array()
 
 
 func _init() -> void:
@@ -41,7 +43,7 @@ func einrichten(werte: ZeitrafferBildWerte, punkt_abstand_dp: int) -> void:
 
 ## Beginnt einen Lauf ab [param t0] über [param abw_s] s mit den Zeichen-Zeiten (s Weltzeit): [param ankuenfte]
 ## aufsteigend, Ereignisse als [param beginne] und [param enden] (offen: `t0 + abw_s`), [param stichtage].
-## Zustand Lauf, Läufer auf `t0`.
+## Zustand Lauf, Läufer auf `t0`. Weitere Zeichen kommen je Bild mit [method zeichen_anhaengen] dazu.
 func lauf_setzen(t0: int, abw_s: int, ankuenfte: PackedInt64Array, beginne: PackedInt64Array,
 		enden: PackedInt64Array, stichtage: PackedInt64Array) -> void:
 	_hinaus_beenden()
@@ -52,10 +54,48 @@ func lauf_setzen(t0: int, abw_s: int, ankuenfte: PackedInt64Array, beginne: Pack
 	_zeichen.klammer_beginne = beginne
 	_zeichen.klammer_enden = enden
 	_zeichen.stichtage = stichtage
+	_klammer_kennungen = PackedInt64Array()
+	_klammer_kennungen.resize(beginne.size())
+	_klammer_kennungen.fill(-1)
 	_zeichen.hinweis = false
 	_zeichen.bild = LogstreifenZeichen.Bild.LAUF
 	_blenden(LogstreifenZeichen.KANAL_PILLE, 0.0, 0)
 	_blenden(LogstreifenZeichen.KANAL_DECKE, 0.0, 0)
+	queue_redraw()
+
+
+## Hängt die Zeichen-Zeiten aus [param teil] an den laufenden Lauf an (Regel 6: Zeichen kommen je Bild aus dem
+## Ereignisstrom). Läufer, Bildzustand und Blenden bleiben, wie sie sind; die Zeichen erscheinen ohne Einblenden, sobald
+## der Läufer sie erreicht (Game Feel „Zeichen erreicht“). Ein Ereignis-Beginn öffnet eine Klammer bis `t0 + abw_s`;
+## das Ende mit derselben Planungsnummer schließt sie. Ein Ende ohne Beginn in diesem Lauf (das Ereignis begann vor
+## `t0`) gibt eine Klammer ab `t0`. Welche Klammern Spuren bekommen, rechnet [method StreifenGeometrie.klammer_spuren].
+func zeichen_anhaengen(teil: StreifenZeichenQuelle.Teil) -> void:
+	if teil == null or teil.leer():
+		return
+	var ankuenfte: PackedInt64Array = _zeichen.ankuenfte
+	ankuenfte.append_array(teil.ankuenfte)
+	_zeichen.ankuenfte = ankuenfte
+	var stichtage: PackedInt64Array = _zeichen.stichtage
+	stichtage.append_array(teil.stichtage)
+	_zeichen.stichtage = stichtage
+	var beginne: PackedInt64Array = _zeichen.klammer_beginne
+	var enden: PackedInt64Array = _zeichen.klammer_enden
+	var offen_bis: int = _zeichen.t0 + _zeichen.abw_s
+	for i: int in teil.beginne.size():
+		beginne.append(teil.beginne[i])
+		enden.append(offen_bis)
+		_klammer_kennungen.append(teil.beginn_kennungen[i])
+	for i: int in teil.enden.size():
+		var t: int = clampi(teil.enden[i], _zeichen.t0, offen_bis)
+		var j: int = _klammer_kennungen.find(teil.ende_kennungen[i])
+		if j >= 0:
+			enden[j] = maxi(t, beginne[j])
+		else:
+			beginne.append(_zeichen.t0)
+			enden.append(t)
+			_klammer_kennungen.append(teil.ende_kennungen[i])
+	_zeichen.klammer_beginne = beginne
+	_zeichen.klammer_enden = enden
 	queue_redraw()
 
 

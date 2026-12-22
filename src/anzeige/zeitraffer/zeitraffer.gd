@@ -45,6 +45,8 @@ var _abnehmer: ZeitrafferAbnehmer
 var _lauf_uhr: LaufUhr
 var _besuchsgrenze: Besuchsgrenze
 var _streifen: Logstreifen
+# Ereignisart-IDs für die Zeichen des Streifens ([method zeichen_ids_setzen]); leer heißt: keine Zeichen.
+var _zeichen_ids: Dictionary = {}
 var _halbblatt: RueckkehrHalbblatt
 var _karte: Object
 var _bild_h: int = 0
@@ -120,14 +122,24 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 	_streifen.uhr_setzen(uhr_ms)
 
 
+## Setzt die Tabelle [param ereignisart_ids] (Art als [StringName] auf ID, aus [method Regeldaten.ereignisart_ids]),
+## mit der [method bild_schritt] die Einträge des Abnehmers in Zeichen des Streifens umrechnet (Regel 6). Ohne Tabelle
+## (Standard) bekommt der Streifen keine Zeichen.
+func zeichen_ids_setzen(ereignisart_ids: Dictionary) -> void:
+	_zeichen_ids = ereignisart_ids.duplicate()
+
+
 ## Je Bild mit dem [param snapshot], den der Host in diesem Bild gelesen hat. Reihenfolge: Besuchsgrenze, Abnehmer (darin
-## Zustand und Lauf-Uhr), Prüfung „Ende“, Hinausfahren des Streifens.
+## Zustand und Lauf-Uhr), Zeichen des Bilds an den Streifen ([method zeichen_ids_setzen]), Prüfung „Ende“, Hinausfahren
+## des Streifens.
 func bild_schritt(snapshot: Snapshot) -> void:
 	if snapshot == null:
 		push_error("Zeitraffer.bild_schritt: kein Snapshot")
 		return
 	_besuchsgrenze.bild(snapshot)
-	_abnehmer.bild(snapshot)
+	var neu: PackedInt64Array = _abnehmer.bild(snapshot)
+	if not neu.is_empty() and not _zeichen_ids.is_empty():
+		_streifen.zeichen_anhaengen(StreifenZeichenQuelle.teilen(neu, _zeichen_ids))
 	if _zustand.zustand() == _Z.LAUF and _kern_live() and _lauf_uhr.t_lauf() >= _zustand.zielzeit_s:
 		_zustand.ereignis(ZeitrafferZustand.E_ENDE)
 	_streifen.hinaus_fortschreiben()

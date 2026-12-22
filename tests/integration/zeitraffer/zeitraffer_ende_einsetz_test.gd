@@ -63,6 +63,9 @@ class TestUhr extends UhrPort:
 
 
 class FesterStrom extends EreignisstromPort:
+	## Einträge, die die nächste Entnahme liefert (6 Werte je Eintrag); danach leer.
+	var vorrat: PackedInt64Array = PackedInt64Array()
+
 	func abonnieren(_zeitraffer_us: int) -> bool:
 		return true
 
@@ -70,7 +73,9 @@ class FesterStrom extends EreignisstromPort:
 		pass
 
 	func entnehmen(_max_n: int) -> PackedInt64Array:
-		return PackedInt64Array()
+		var teil: PackedInt64Array = vorrat
+		vorrat = PackedInt64Array()
+		return teil
 
 	func abmelden() -> void:
 		pass
@@ -81,6 +86,7 @@ var _uhr: TestUhr
 var _zustand: ZeitrafferZustand
 var _lauf_uhr: LaufUhr
 var _abnehmer: ZeitrafferAbnehmer
+var _strom: FesterStrom
 var _quelle: LogbuchQuelle
 var _grenze: Besuchsgrenze
 var _streifen: Logstreifen
@@ -110,7 +116,8 @@ func _aufbau(kern_zustand: StringName = &"live", bewegung_reduziert: bool = fals
 	var kern: Variant = _kern
 	_lauf_uhr = auto_free(LaufUhr.new(regeln, Fehlerzaehler.new(), func() -> int: return ms[0],
 			func() -> int: return kern.spielzeit_s))
-	_abnehmer = auto_free(ZeitrafferAbnehmer.new(auto_free(FesterStrom.new()), _zustand, _lauf_uhr, regeln,
+	_strom = auto_free(FesterStrom.new())
+	_abnehmer = auto_free(ZeitrafferAbnehmer.new(_strom, _zustand, _lauf_uhr, regeln,
 			Fehlerzaehler.new()))
 	_quelle = auto_free(LogbuchQuelle.new())
 	_quelle.laden(_quelle.leer())
@@ -362,3 +369,29 @@ func test_ac30_ohne_halbblatt_sofort_und_oeffnen_verwirft() -> void:
 	assert_bool(_zr.halbblatt_offen()).is_false()
 	assert_array(_zr.zurueckgehalten()).is_empty()
 	assert_array(_protokoll.filter(func(p: String) -> bool: return p.begins_with("folge"))).is_empty()
+
+
+# Regel 6, AC-16 Teil Zeichen: bild_schritt gibt die Einträge des Abnehmers mit der Tabelle aus zeichen_ids_setzen an den
+# Streifen; eine Ankunft des Spielers wird Ankunftspunkt. Die ID kommt aus den Regeldaten.
+func test_bild_schritt_haengt_ankunft_aus_dem_strom_an_den_streifen() -> void:
+	var daten: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+			"res://assets/data/regeldaten/regeldaten.json")) as Dictionary
+	var ids: Dictionary = {}
+	for art: Dictionary in (daten["ereignisse"] as Dictionary)["ereignisarten"]:
+		ids[StringName(art["name"])] = int(art["id"])
+	_aufbau()
+	_zr.zeichen_ids_setzen(ids)
+	_oeffnen(ABW_LAUF_S)
+	assert_int(_zustand.zustand()).is_equal(Z.LAUF)
+	var t0: int = T_S - ABW_LAUF_S
+	_streifen.size = Vector2(BILD)
+	_streifen.lauf_setzen(t0, ABW_LAUF_S, PackedInt64Array(), PackedInt64Array(), PackedInt64Array(),
+			PackedInt64Array())
+	_strom.vorrat = PackedInt64Array([t0, ids[StreifenZeichenQuelle.ART_ANKUNFT], 0, 1, 0, 0])
+	_kern.spielzeit_s = T_S
+	for i: int in 10:
+		_ms[0] += BILD_MS
+		_schritt()
+		_streifen.stand_von(_lauf_uhr)
+	assert_int(_streifen.bild()).is_equal(LogstreifenZeichen.Bild.LAUF)
+	assert_int(LogstreifenZeichen.mit_rolle(_streifen.zeichen(), &"punkt").size()).is_equal(1)
