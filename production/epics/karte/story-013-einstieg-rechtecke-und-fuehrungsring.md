@@ -92,7 +92,7 @@ je nur das Element frei; ohne Element nichts frei und kein Ring, Abdeckung 0,82 
 Läufe unverändert; Tipps auf Rumpf und Frachtpunkte melden nur Ziele nach Regel 15). Dazu
 `test_einstieg_ende_blendet_in_200_ms_aus`, `test_fuehrungsring_ist_offen_oben_rechts`.
 **Tests**: Karte-Suiten (unit + integration) 151 Tests, Exit 0; EO-Suiten und `tests/web` (384 Tests) Exit 0.
-**Test Evidence**: Integrationstest oben. Web-Screenshots in `production/qa/evidence/karte-010-013/` (eigener `docs:`-Commit).
+**Test Evidence**: Integrationstest oben. Web-Screenshot `kn-einstieg-hamburg.png` in `production/qa/evidence/karte-010-013/` (siehe `evidence.md`).
 **Deviations**:
 - ADVISORY: Ruf-Format `einstieg({"art": EINSTIEG_*, "kennung": int})`; `EINSTIEG_KEINS` = Abdeckung ohne Element, leeres
   Dictionary = Ende. Die Signatur `einstieg(auftrag: Dictionary) -> void` bleibt; das Rechteck geht sofort über das Signal

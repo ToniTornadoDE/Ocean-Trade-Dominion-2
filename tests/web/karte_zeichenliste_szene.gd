@@ -1,12 +1,14 @@
 ## Belegszene der Zeichenliste (Karte Story 002; AC-15, Regel 6 und 8). Zeichnet die Fixture `KN_M` mit allen Zeichenarten
 ## durch die echte [Karte] (`_draw` nur aus der Zeichenliste) in 390 × 844 und speichert einen Screenshot. Aufruf mit
 ## Nutzer-Argumenten nach `--`: `--bild=<absoluter Pfad.png>`, optional `--nah=1` (Positionen mal `nah_faktor`). Im Web-Testbau über
-## `?szene=karte_zeichenliste` (Zusatz `&nah=1`); dort bleibt die Szene offen für den Screenshot.
+## `?szene=karte_zeichenliste` (Zusatz `&nah=1`); dort bleibt die Szene offen für den Screenshot. Mit `&fall=<fall>` zeigt
+## sie stattdessen den Beleg der Stories 010 bis 013 (`karte_abdeckung_beleg.gd`).
 ## Maßstab 0,790 und Versatz (40,9, 71) sind die Werte von `KN_REF` (Story 003). Nur Testgerüst, kein Spielcode.
 extends Control
 
 const KN_M: GDScript = preload("res://tests/fixtures/karte/kn_m_zeichenarten.gd")
 const TESTGERUEST: GDScript = preload("res://tests/web/testgeruest_web.gd")
+const BELEG_010_013: GDScript = preload("res://tests/web/karte_abdeckung_beleg.gd")
 
 
 ## Karte mit fester Transformation `KN_REF` und den Elementen der Fixture.
@@ -25,6 +27,11 @@ func _ready() -> void:
 			argumente[teile[0]] = teile[1]
 	if OS.has_feature("web"):
 		argumente["nah"] = TESTGERUEST.parameter(TESTGERUEST.startsuche, "nah")
+		argumente["fall"] = TESTGERUEST.parameter(TESTGERUEST.startsuche, "fall")
+	if not str(argumente.get("fall", "")).is_empty():
+		# Beleg der Stories 010 bis 013 (Ausschnitt, Abdeckung, Einstieg) mit einer kleinen Fake-Welt.
+		BELEG_010_013.zeigen(self, str(argumente["fall"]))
+		return
 	var werte: KarteWerte = KarteFakes.werte()
 	var karte: BelegKarte = BelegKarte.new()
 	karte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -97,8 +97,7 @@ Hafenwahl: `test_hafenwahl_waehlen_ziffern_in_reihenfolge_hohl_und_alle_haefen_f
 `test_hafenwahl_treffer_wie_regel_15_und_ende_in_200_ms`. Linienfilter: `test_linienfilter_wie_fokus_und_ende_in_200_ms`.
 Reduzierte Bewegung: `test_reduzierte_bewegung_schlussbild_sofort`.
 **Tests**: Karte-Suiten (unit + integration) 147 Tests, Exit 0.
-**Test Evidence**: Integrationstest oben. Web-Screenshots von Hafenauswahl und Hafenwahl werden mit Story 013 gesammelt
-nachgereicht (`production/qa/evidence/karte-010-013/`).
+**Test Evidence**: Integrationstest oben. Web-Screenshots in `production/qa/evidence/karte-010-013/` (siehe `evidence.md`).
 **Deviations**:
 - ADVISORY (Linienfilter, Frachtpunkte): Die Karte zeichnet Ebene 10 noch nicht (keine Fracht-Lesesicht verdrahtet). Der
   Filter hält `KarteAbdeckung.filter_linie` und stellt die Frachtpunkte der Häfen der Linie frei (`frei_fracht`); „nur die

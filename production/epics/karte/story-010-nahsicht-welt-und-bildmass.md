@@ -94,8 +94,8 @@ dazu `test_tipp_auf_linienpunkt_ist_die_mitte`, `test_wechsel_dauert_250_ms_und_
 `test_ac21_bildhoehe_844_auf_700_rechnet_neu_ohne_uebergang_und_haelt_die_mitte`,
 `test_ziehen_verschiebt_die_mitte_die_beim_bildmass_bleibt`.
 **Tests**: Karte-Suiten (unit + integration) 133 Tests, Exit 0.
-**Test Evidence**: Integrationstest oben. Web-Screenshot der Nahsicht wird mit Story 013 gesammelt nachgereicht
-(`production/qa/evidence/karte-010-013/`).
+**Test Evidence**: Integrationstest oben. Web-Screenshots `kn-uebersicht.png`, `kn-nah-rotterdam.png` in
+`production/qa/evidence/karte-010-013/` (siehe `evidence.md`).
 **Deviations**:
 - ADVISORY: Datei `karte_ausschnitt.gd` gab es schon (Story 007); sie bekommt die Mitte der Nahsicht im Referenzraum. Nah, Welt,
   Mitte und Bildmaß wertet `Karte` aus (`nah`, `welt`, `_transform_lesen`).

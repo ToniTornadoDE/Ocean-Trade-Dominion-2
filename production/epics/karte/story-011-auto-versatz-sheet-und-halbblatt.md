@@ -93,8 +93,8 @@ System 17 ruft Fokus mit einem Brennpunkt und meldet die Sheet-Oberkante; System
 (auch zurück beim Schließen und beim Hochziehen zum Logbuch), `test_ac41_ohne_bahn_ist_dy_null`,
 `test_ac41_reduzierte_bewegung_ohne_uebergang`.
 **Tests**: Karte-Suiten (unit + integration) 139 Tests, Exit 0.
-**Test Evidence**: Integrationstest oben. Web-Screenshot des Fokus wird mit Story 013 gesammelt nachgereicht
-(`production/qa/evidence/karte-010-013/`); das Aussehen der Freistellung belegt Story 016 (AC-29).
+**Test Evidence**: Integrationstest oben. Web-Screenshots `kn-fokus-rotterdam-sheet.png`, `kn-fokus-dakar-auto-versatz.png` in
+`production/qa/evidence/karte-010-013/`; das Aussehen der Freistellung belegt Story 016 (AC-29).
 **Deviations**:
 - ADVISORY: Abdeckung ohne Maske: Jeder nicht freigestellte Eintrag der Ebenen 3 bis 12 trägt die Deckkraft
   (`Zeichenliste.Eintrag.abdeckung`) und wird um diesen Anteil zum Petrol-Grund gemischt. So bleiben Land und Küste sicher
