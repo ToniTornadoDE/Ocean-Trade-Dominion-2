@@ -87,6 +87,19 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (AC-63 und AC-64 geprüft)**: Kein neuer Karten-Code nötig; beide ACs bleiben offen.
+- AC-63: Der Karten-Anteil ist belegt (`fn-reduziert.png`, `fn-zeitraffer.png`, `fn-zeitraffer-rueckkehr.png`). Die Summe
+  abgelieferter TEU gehört in die Rückkehr-Ansicht `RueckkehrHalbblatt` (`src/anzeige/zeitraffer/`, Zeitraffer-Session),
+  nicht in die Karte und nicht in die Entscheidungs-Oberfläche. Dort fehlt: eine Zeile „abgeliefert {n} TEU“ und deren
+  Datenquelle. Die Quelle gibt es: `FrachtLesesicht.abgeliefert_gesamt(besitzer)`; die Summe des Besuchs ist der Wert bei
+  der Rückkehr minus dem Wert bei `gesehen_bis_s` (Besuchsgrenze). An die Zeitraffer-Session gemeldet, nicht selbst gebaut.
+- AC-64: **nicht gemessen.** Kein Gerätethema: Ein Spieltag sind 86 400 s Weltzeit, bei 10-facher Geschwindigkeit also
+  2,4 h Wanduhr, mit echtem Kern und Ereignisprotokoll. Eine Web-Route, die Karte, Kern und Ereignisprotokoll gemeinsam
+  über einen Tag laufen lässt, gibt es nicht (der Produktweg `einstieg_produkt` hat keinen Zeitfaktor). Möglicher Weg:
+  Beleg-Szene mit echtem Kern (Fracht, Schiffe) und injizierter Zeit, Bildfolge plus Ereigniszeilen in der Konsole, als
+  Abweichung von „webm“ vermerkt. Bis dahin belegen nur die Unit-Tests, dass die Karte bei Entstehung, Ablieferung und
+  Wandern keinen Akzent setzt.
+
 **Stand**: 2026-12-22
 **Verdict**: BLOCKED (bleibt In Progress). ACs 2/4: AC-61 und AC-62 erfüllt; AC-63 im Karten-Anteil (Summe der Rückkehr-Ansicht
 gehört dem Zeitraffer-Epic); AC-64 offen (Aufnahme über einen Spieltag mit echtem Kern).
