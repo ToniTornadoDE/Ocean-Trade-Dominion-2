@@ -160,11 +160,12 @@
       anfrage.onerror = function () { S.fehler = String(anfrage.error); melde(auftragId, "keine_datenbank"); };
       anfrage.onsuccess = function () { S.db = anfrage.result; melde(auftragId, "ok"); };
     },
-    // Story 028: display-mode standalone (Regel 18); Antwort ok mit einem Byte, 1 App, 0 Tab.
+    // Story 028: App nach ADR-0009 §6 (display-mode standalone oder navigator.standalone, das nur iOS kennt;
+    // Regel 18); Antwort ok mit einem Byte, 1 App, 0 Tab.
     // Fehlt die Browser-Speicher-API (navigator.storage), gilt das Spiel als Tab.
     anzeigeart: function (auftragId) {
       let app = false;
-      try { app = !!(navigator.storage && window.matchMedia("(display-mode: standalone)").matches); }
+      try { app = !!navigator.storage && (navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches); }
       catch (e) { S.fehler = String(e); }
       melde(auftragId, OK_OHNE_TX, nachBase64(new Uint8Array([app ? 1 : 0])));
     },

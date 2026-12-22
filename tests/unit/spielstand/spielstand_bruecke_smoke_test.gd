@@ -68,6 +68,13 @@ func test_skript_nennt_datenbank_und_drei_stores() -> void:
 	assert_str(s).contains("keine_datenbank")
 
 
+# ADR-0009 §6; das Verhalten prüft tests/web/idb_bruecke_anzeigeart_test.cjs mit Node.
+func test_skript_erkennt_die_app_ueber_beide_merkmale() -> void:
+	var s: String = _skript()
+	assert_str(s).contains("navigator.standalone === true")
+	assert_str(s).contains("(display-mode: standalone)")
+
+
 func test_skript_vergleicht_generationen_nur_als_bigint() -> void:
 	var s: String = _skript()
 	assert_str(s).contains("getBigInt64")
