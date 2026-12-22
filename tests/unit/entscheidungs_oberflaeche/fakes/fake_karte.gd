@@ -24,6 +24,8 @@ const RUF_SHEET_OBERKANTE: StringName = &"sheet_oberkante"
 const RUF_HINWEISBAND_STEHT: StringName = &"hinweisband_steht"
 ## Name des Rufs `leiste_h_setzen` (Karte Story 003).
 const RUF_LEISTE_H: StringName = &"leiste_h_setzen"
+## Name des Rufs „gewählte Prognose“ (Karte Story 021); Wert `[art, kennung, stufe_idx]`.
+const RUF_PROGNOSE_WAHL: StringName = &"prognose_wahl"
 
 ## Protokoll der Rufe in Reihenfolge: `[name: StringName, wert: Variant]`.
 var rufe: Array[Array] = []
@@ -86,3 +88,9 @@ func hinweisband_steht(steht: bool) -> void:
 ## Höhe der Leiste in dp (Karte Story 003); protokolliert als [constant RUF_LEISTE_H].
 func leiste_h_setzen(dp: float) -> void:
 	rufe.append([RUF_LEISTE_H, dp])
+
+
+## Gewählte, noch nicht bestätigte Prognose (Karte Story 021); protokolliert als [constant RUF_PROGNOSE_WAHL] mit
+## `[art, kennung, stufe_idx]`.
+func prognose_wahl(art: StringName, kennung: int, stufe_idx: int) -> void:
+	rufe.append([RUF_PROGNOSE_WAHL, [art, kennung, stufe_idx]])

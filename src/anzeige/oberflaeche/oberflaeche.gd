@@ -983,6 +983,9 @@ func _inhalt_abgleichen() -> void:
 		# kehrt es nach oben zurück, wird es neu geöffnet.
 		_bp_sheet.schliessen()
 		_bp_sheet = null
+		# Die gewählte Prognose endet mit dem Sheet (Karte Story 021); der Knoten wird freigegeben und meldet nichts mehr.
+		if _karte != null:
+			_karte.prognose_wahl(Karte.WAHL_KEINE, -1, 0)
 	if oben == null:
 		return
 	if _karte_zweig_inhalt(oben):
@@ -1237,6 +1240,11 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 		return ls.prognose_lesen(snap) as PrognoseLesesicht if ls != null else null
 	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
 	k.hafen_ansehen.connect(func(hafen: int) -> void: ebene_aufsetzen(Sheet.new(HAFEN, PackedInt64Array([hafen]))))
+	k.heimathafen_quelle_setzen(func(snap: Snapshot) -> int:
+		var id: IdentitaetLesesicht = snap.sicht(Karte.SICHT_IDENTITAET) as IdentitaetLesesicht if snap != null else null
+		return id.heimathafen if id != null else 0)
+	if _karte != null:
+		k.prognose_wahl_geaendert.connect(_karte.prognose_wahl)
 	_sheet.add_child(k)
 	_inhalt_knoten = k
 	k.aktualisieren(s)

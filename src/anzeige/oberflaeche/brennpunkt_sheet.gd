@@ -202,6 +202,30 @@ func prognose_inhalt(index: int, sicht: PrognoseLesesicht, jetzt_ms: int) -> Pro
 	return _zeile.inhalt(kandidat, jetzt_ms - _anforderung_ms)
 
 
+## Gewählte, noch nicht bestätigte Prognose für [method Karte.prognose_wahl] als `[art, kennung, stufe_idx]` aus der
+## Prognose-Sicht [param sicht]; [param heimathafen] ist die Kennung des Heimathafens (Grundsatz-Bogen). Zuordnung wie
+## die Karte ihre Bahnen zieht: `grundsatz_setzen` ergibt [constant Karte.WAHL_HAFEN] mit dem Heimathafen, ein Kommando
+## mit Linie in den Nutzdaten (Takt, Schiffszahl) [constant Karte.WAHL_LINIE] mit der Linie. Ohne Wahl, ohne erreichte
+## Stufe des Kandidaten, in der Sonderlage, beim Warten auf das Journal und im geschlossenen Sheet
+## `[Karte.WAHL_KEINE, -1, 0]`.
+func prognose_wahl(sicht: PrognoseLesesicht, heimathafen: int) -> Array:
+	var keine: Array = [Karte.WAHL_KEINE, -1, 0]
+	if not _offen or _geloest or _weg.wartet() or sicht == null or sicht.anforderungsnummer < _mindest_nummer:
+		return keine
+	var kommando: Kommando = _weg.gewaehltes_kommando()
+	if kommando == null:
+		return keine
+	var kandidat: PrognoseLesesicht.Kandidat = _steuerung.kandidat_zu(sicht, kommando)
+	if kandidat == null or not kandidat.erreicht:
+		return keine
+	if kommando.art == EngpassApi.ART_GRUNDSATZ_SETZEN:
+		return [Karte.WAHL_HAFEN, heimathafen, kandidat.stufe_idx] if heimathafen > 0 else keine
+	var linie: Variant = kommando.nutzdaten.get(LiniennetzApi.NUTZ_LINIE)
+	if (linie is int or linie is float) and int(linie) > 0:
+		return [Karte.WAHL_LINIE, int(linie), kandidat.stufe_idx]
+	return keine
+
+
 func _vorhanden(snapshot: Snapshot) -> bool:
 	var liste: BrennpunktListe = _quelle.call(snapshot)
 	if liste == null:

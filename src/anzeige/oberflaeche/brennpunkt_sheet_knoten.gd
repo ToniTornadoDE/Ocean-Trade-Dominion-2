@@ -13,6 +13,9 @@ const S_HAFEN_ANSEHEN: StringName = &"eo_hafen_ansehen"
 
 ## „Hafen ansehen“ wurde getippt; [param hafen] ist die Kennung des Hafens des Brennpunkts.
 signal hafen_ansehen(hafen: int)
+## Die gewählte, noch nicht bestätigte Prognose hat sich geändert ([method BrennpunktSheet.prognose_wahl]); die Wurzel
+## reicht sie an [method Karte.prognose_wahl]. Feuert nur bei Änderung des Tripels, nicht je Bild.
+signal prognose_wahl_geaendert(art: StringName, kennung: int, stufe_idx: int)
 
 var _sheet: BrennpunktSheet
 var _prognose: Callable
@@ -23,6 +26,8 @@ var _hafen: Button = null
 var _felder: Array[Button] = []
 var _knopf: Button
 var _snapshot: Snapshot = null
+var _heimathafen: Callable = Callable()
+var _gemeldete_wahl: Array = [Karte.WAHL_KEINE, -1, 0]
 
 
 ## [param sheet]: geöffnete Logik. [param prognose]: `func(snapshot: Snapshot) -> PrognoseLesesicht` (darf `null`
@@ -84,6 +89,23 @@ func zeichnen() -> void:
 		_felder[i].button_pressed = _sheet.gewaehlt(i)
 	_knopf.text = _sheet.knopf_text()
 	_knopf.disabled = _sheet.knopf() != KommandoWeg.Knopf.FREI
+	_wahl_melden(sicht)
+
+
+# Meldet die gewählte Prognose, wenn sich Art, Kennung oder Stufe geändert haben.
+func _wahl_melden(sicht: PrognoseLesesicht) -> void:
+	var heim: int = int(_heimathafen.call(_snapshot)) if _heimathafen.is_valid() and _snapshot != null else 0
+	var wahl: Array = _sheet.prognose_wahl(sicht, heim)
+	if wahl == _gemeldete_wahl:
+		return
+	_gemeldete_wahl = wahl
+	prognose_wahl_geaendert.emit(wahl[0], wahl[1], wahl[2])
+
+
+## Setzt die Quelle des Heimathafens `func(snapshot: Snapshot) -> int` für den Grundsatz-Bogen der gewählten Prognose
+## (0 ohne Heimathafen).
+func heimathafen_quelle_setzen(quelle: Callable) -> void:
+	_heimathafen = quelle
 
 
 ## Das Logikobjekt dieses Knotens.

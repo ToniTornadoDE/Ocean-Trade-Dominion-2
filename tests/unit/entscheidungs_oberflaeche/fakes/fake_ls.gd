@@ -23,6 +23,14 @@ static func brennpunkte_lesen(snapshot: Snapshot) -> Array[bool]:
 	return (snapshot as FakeSnapshot).brennpunkte_gesetzt.duplicate()
 
 
+## Sicht, die [method prognose_lesen] liefert (Vorgabe `null`: keine Prognose).
+var prognose_sicht: PrognoseLesesicht = null
+
+
+func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
+	return prognose_sicht
+
+
 func snapshot() -> Snapshot:
 	aufrufe += 1
 	var s: FakeSnapshot = FakeSnapshot.new()
