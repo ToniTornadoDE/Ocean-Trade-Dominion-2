@@ -101,6 +101,30 @@ Die Spikes wurden von Hand exportiert und mit einem Python-Server ohne Cache aus
 - **Entwicklung und Gerätetest:** ein statischer Server, der vorkomprimierte Dateien ausliefert. Empfehlung: Caddy mit `file_server { precompressed br gzip }` und den Headern oben. Rückfall: den Spike-Server zu einem Server unter `tools/build/` ausbauen, der `.br`/`.gz` wählt. Die Wahl prüft `devops-engineer` (B3).
 - **Öffentliche Auslieferung:** Entscheidung des Nutzers. Optionen: (a) statischer Hoster mit automatischem Zertifikat und Brotli, (b) eigener Server mit Caddy und Let's-Encrypt-Zertifikat, (c) vorerst keine öffentliche Auslieferung, nur Heimnetz. Empfehlung für jetzt: (c), bis Prüfpunkt A bestanden ist.
 
+#### Nachtrag 2026-12-22: Öffentliche Auslieferung auf eigenem Server mit nginx und Let's Encrypt
+
+> Entscheidung des Nutzers vom 2026-12-22: Option (b), mit nginx statt Caddy, unter `oceantradedominion.app`. Die frühere Empfehlung (c) „vorerst nur Heimnetz“ ist damit überholt. Prüfpunkt A bleibt offen und wird am öffentlichen Build gemessen.
+
+- **Ort:** `oceantradedominion.app` auf dem vorhandenen eigenen Server. Dort läuft bereits nginx mit Let's-Encrypt-Zertifikaten (certbot, Erneuerung über `certbot.timer`). Caddy kommt nicht hinzu, weil ein zweiter Webserver auf Port 443 nicht neben nginx laufen kann.
+- **Eigener vHost, eigene Ablage.** Der Build liegt in `<web-wurzel>/releases/<release-id>/`. nginx liefert `<web-wurzel>/current` aus, einen Symlink auf das aktive Release. Ablage und vHost sind von anderen Anwendungen auf dem Server getrennt. Ein Deploy setzt nur den Symlink um (atomar), ohne root und ohne Neuladen von nginx. Zurückschalten heißt: Symlink auf das vorherige Release.
+- **Header** wie in der Tabelle oben: alles `no-cache` mit `ETag`; `.wasm` als `application/wasm`; vorkomprimierte Dateien mit `Content-Encoding` und `Vary: Accept-Encoding`; `/` mit `302` auf `/index.html`; keine COOP/COEP. Die `.br`- und `.gz`-Dateien selbst sind nicht direkt abrufbar (404).
+- **Brotli:** nginx wählt die vorkomprimierten Dateien über `gzip_static` und `brotli_static` aus dem Debian-Paket `libnginx-mod-http-brotli-static` (Installation vom Nutzer am 2026-12-22 freigegeben). Ohne das Modul liefert der Server nur gzip; das ist zugleich der Rückfall.
+- **CSP:** eigene Richtlinie für diesen vHost. Sie braucht `'unsafe-inline'` (Inline-Skripte der Shell `web/shell.html`), `'wasm-unsafe-eval'` (Wasm-Start) und `'unsafe-eval'` (`JavaScriptBridge.eval` im IndexedDB-Adapter). Sie gilt zuerst als `Content-Security-Policy-Report-Only` und wird scharf geschaltet, sobald ein Spielablauf ohne Verstoß gelaufen ist.
+- **HSTS** zuerst mit `max-age=300`, verlängert nach der Testphase.
+- **Quelle des Builds:** Öffentliche Builds entstehen mit `tools/build/web-build.sh --sauber` aus einem Auszug von `HEAD`, damit die Build-Kennung (ADR-0008) genau den ausgelieferten Stand nennt. `tools/deploy/deploy.sh` lehnt Builds aus einer unsauberen Arbeitskopie ab.
+- **Werkzeuge:** `tools/deploy/deploy.sh` (hochladen mit SHA-256-Abgleich, aktivieren, zurückschalten, aufräumen, Header online prüfen) und die vHost-Entwürfe unter `tools/deploy/nginx/`. Server, Benutzer und Schlüssel stehen nur in der gitignorierten `tools/deploy/deploy.local.env`.
+- **Proxy vor der Domain:** Vor der Domain liegt ein CDN-Proxy mit Origin-Pull-Zertifikat; er bleibt. Nach jeder Änderung am Proxy oder an der Kompression prüft `deploy.sh online` die Header erneut; `Content-Encoding: br` muss beim Browser ankommen.
+
+**Neue Prüfpunkte:**
+
+| Nr | Frage | Prüfweg |
+|---|---|---|
+| B8 | Liefert der öffentliche vHost alle Header aus §2 (br, gzip, `application/wasm`, `Vary`, `ETag`, 302 auf `/`, keine COOP/COEP, `.br` direkt 404)? | `tools/deploy/deploy.sh online` nach jedem Deploy |
+| B9 | Startet der Build unter der CSP ohne Verstoß (Konsole leer im Report-Only-Lauf)? | Browserlauf (Playwright) und iPhone |
+| B10 | Schaltet `deploy.sh zurueck` ohne Unterbrechung auf das vorige Release, und lädt ein Gerät danach das ältere Release? | zwei Releases, Umschalten, Abruf |
+
+Für öffentliche Tests entfällt die lokale Zertifizierungsstelle aus §3; §3 bleibt für Tests im Heimnetz.
+
 ### 3. HTTPS-Zertifikat für Gerätetests
 
 - Eine lokale Zertifizierungsstelle (z. B. mit `mkcert`) erzeugt ein Server-Zertifikat für die Heimnetz-Adresse. Das Wurzelzertifikat wird einmal als Profil auf dem iPhone installiert und unter „Einstellungen › Allgemein › Info › Zertifikatsvertrauenseinstellungen“ voll vertraut.
