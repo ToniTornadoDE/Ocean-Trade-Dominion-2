@@ -1,0 +1,95 @@
+# ENTWURF: nginx-vHost fuer den Godot-Web-Build von Ocean Trade Dominion (ADR-0012 §2, ADR-0010).
+#
+# Nicht direkt einspielen. Vor dem Einsatz ersetzen:
+#   <domain>        oeffentlicher Name, z. B. eine Subdomain der Spieldomain
+#   <web-wurzel>    Ablage der Releases auf dem Server, z. B. /srv/otd-web
+#   <acme-wurzel>   Webroot fuer die HTTP-01-Pruefung von certbot (wie bei den anderen vHosts)
+# Ablauf und Reihenfolge (Zertifikat zuerst ueber otd-web-acme.conf.entwurf): tools/deploy/README.md.
+#
+# Eigenschaften:
+# - Eigener vHost und eigene Ablage, getrennt von allen anderen Anwendungen auf dem Server.
+#   Gemeinsame Namen (map, geo, limit_req_zone) gibt es hier bewusst nicht.
+# - Ausgeliefert wird <web-wurzel>/current, ein Symlink auf releases/<release-id>.
+#   Das Umsetzen des Symlinks (tools/deploy/deploy.sh) braucht kein Neuladen von nginx;
+#   nginx loest den Symlink je Anfrage neu auf (open_file_cache ist aus).
+# - Vorkomprimierte Dateien: .br ueber das Debian-Modul libnginx-mod-http-brotli-static,
+#   .gz ueber gzip_static (im Debian-nginx enthalten). Ohne Brotli-Modul die Zeile
+#   "brotli_static on;" auskommentieren; dann liefert der Server nur gzip (ADR-0012, Rollback-Plan).
+# - Cache: alles "no-cache" mit ETag (304 ohne Download, wenn unveraendert). Kein langes Cachen,
+#   weil Godot die Dateinamen festlegt (ADR-0012 §2). Den schnellen Start liefert der Service Worker.
+# - Keine COOP/COEP-Header (Single-Thread-Build, ADR-0003).
+# - "/" leitet auf "/index.html" weiter (ADR-0010, Review K3). 302 statt 301, damit die Regel
+#   spaeter ohne festsitzende Browser-Caches geaendert werden kann.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name <domain>;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root <acme-wurzel>;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 301 https://<domain>$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name <domain>;
+
+    ssl_certificate /etc/letsencrypt/live/<domain>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<domain>/privkey.pem;
+
+    access_log /var/log/nginx/otd-web.access.log;
+    error_log /var/log/nginx/otd-web.error.log;
+
+    root <web-wurzel>/current;
+    index index.html;
+    etag on;
+
+    # Keine Laufzeit-Kompression; nur die vom Build erzeugten .br/.gz (ADR-0012 §1 Schritt 5).
+    gzip off;
+    gzip_static on;
+    gzip_vary on;
+    brotli_static on;
+
+    # MIME: .wasm steht in /etc/nginx/mime.types (application/wasm). .pck bleibt
+    # application/octet-stream (default_type). Mit brotli_static/gzip_static richtet sich
+    # Content-Type nach der angefragten Datei, nicht nach .br/.gz.
+
+    # Header fuer alle Antworten. add_header steht nur hier auf Server-Ebene: Ein add_header
+    # in einer location wuerde alle hier genannten fuer diese location aufheben.
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    # HSTS zuerst kurz (5 Minuten), wie bei den anderen vHosts des Servers; erst nach der
+    # Testphase verlaengern.
+    add_header Strict-Transport-Security "max-age=300" always;
+    # CSP zuerst nur berichtend: Die Shell (web/shell.html) hat Inline-Skripte, der Wasm-Start
+    # braucht 'wasm-unsafe-eval', und src/spielstand/adapter/idb_adapter.gd ruft
+    # JavaScriptBridge.eval (braucht 'unsafe-eval'). Verstoesse erscheinen in der Browser-Konsole.
+    # Nach einem Lauf ohne Verstoesse "-Report-Only" entfernen.
+    add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+    location = / {
+        return 302 /index.html;
+    }
+
+    # Die vorkomprimierten Dateien nicht direkt ausliefern (sie kaemen sonst als
+    # application/octet-stream ohne Content-Encoding).
+    location ~ \.(br|gz)$ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri =404;
+    }
+}

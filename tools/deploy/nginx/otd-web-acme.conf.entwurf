@@ -1,0 +1,21 @@
+# ENTWURF: voruebergehender HTTP-vHost nur fuer die erste Zertifikatsausstellung (HTTP-01).
+#
+# Ersetzen: <domain>, <acme-wurzel> (siehe otd-web.conf.entwurf).
+# Nach der Ausstellung durch otd-web.conf.entwurf ersetzen (gleicher server_name auf Port 80;
+# beide zugleich aktiv ergaebe einen doppelten server_name).
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name <domain>;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root <acme-wurzel>;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 404;
+    }
+}

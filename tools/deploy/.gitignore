@@ -1,0 +1,3 @@
+# Echte Werte fuer den Server (Adresse, Benutzer, Schluesselpfad, Domain): nur lokal.
+deploy.local.env
+*.local.env
