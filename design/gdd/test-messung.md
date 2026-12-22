@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
+> **Last Updated**: 2026-12-22 (Nachtrag Regel 3: Besuchssatz der Gründung im ersten Platz der neuen Welt, ADR-0002 §15, vom Nutzer freigegeben); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -33,6 +33,7 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 3. Ein Besuch beginnt bei einem dieser drei Auslöser; die Test-Messung legt keinen eigenen fest:
    - der Kern meldet ein Öffnen (Simulationskern Regel 17 mit `besuch_pause_s`, AC-40 und AC-62);
    - Spielstand geht nach einer bestätigten neuen Welt nach Bereit und der Kern nach Live (Spielstand, States and Transitions und Edge Case „neue Welt angelegt“). Das deckt den ersten Start und den Weltwechsel ab;
+     *Nachtrag 2026-12-22 (vom Nutzer freigegeben am 2026-12-22):* Der Besuchssatz dieses Auslösers steht schon im ersten Platz der neuen Welt, mit der Wanduhr und den übrigen Werten der Gründung (ADR-0002 §15). So geht er nicht verloren, wenn der Tab vor dem nächsten Sicherungspunkt schließt. Beim Übergang nach Live kommt kein zweiter Satz dazu, auch wenn der Kern dabei ein Öffnen meldet;
    - ein Import ist geladen (Spielstand Regel 16), und der Kern hat beim selben Laden kein Öffnen gemeldet.
 
    Je Laden oder Weltstart entsteht höchstens ein Besuchssatz. Je Besuchsbeginn hängt sie einen **Besuchssatz** an:
