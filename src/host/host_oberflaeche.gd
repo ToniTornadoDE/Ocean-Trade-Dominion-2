@@ -505,8 +505,8 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 ## Warteschlange mit Vorgehen, Stau, Umsteiger, Bremse), die Gründe in der Reihenfolge der Engpassliste
 ## ([EngpassBesitzerSicht]), sonst aus Lage und Bremse (Kai zuerst, GDD Engpass Regel 13); Alterssicherung und Grenze der
 ## Umsteiger aus den Regeldaten von Engpass. `wartend_fremd` ist `wartend_gesamt − wartend_welt − wartend_eigen`
-## (nicht unter 0). Klasse und Linie der wartenden Schiffe und die Ziele bleiben leer (noch keine Sicht mit
-## Wortlauten). Ungültig ohne Register oder Befund.
+## (nicht unter 0). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten und
+## bei den Zielen bleiben sie leer. Ungültig ohne Register oder Befund.
 static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
@@ -520,6 +520,7 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 			d.stau_dauer_s = er.stau_dauer_s
 			d.grenze_b = er.umstieg_grenze_teu
 		_engpass_eintragen(d, register.sicht(&"engpass") as EngpassRegisterLesesicht, besitzer, hafen)
+		_warteschiffe_benennen(d, register, welt, texte)
 		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
 		if fracht != null:
 			d.jetzt = fracht.gueltig_ab_s
@@ -555,6 +556,7 @@ static func _engpass_eintragen(d: HafenPanel.Daten, engpass: EngpassRegisterLese
 	d.bremse_greift = p.bremse_greift
 	for q: int in p.warteschlange:
 		var w: HafenPanel.WarteSchiff = HafenPanel.WarteSchiff.new()
+		w.schiff_id = q
 		w.vorgehend = p.vorgehend.has(q)
 		d.warteschlange.append(w)
 	var b: EngpassBesitzerSicht = engpass.besitzer_sicht(besitzer)
@@ -568,6 +570,22 @@ static func _engpass_eintragen(d: HafenPanel.Daten, engpass: EngpassRegisterLese
 		d.gruende.append(HafenPanel.Grund.KAI)
 	if p.bremse == EngpassPaarSicht.Bremse.GEBREMST:
 		d.gruende.append(HafenPanel.Grund.UMSTIEG)
+
+
+# Klasse und Linie der wartenden Schiffe in [param d]; ein Schiff ohne Sicht bleibt ohne Namen.
+static func _warteschiffe_benennen(d: HafenPanel.Daten, register: LesesichtRegister, welt: WeltLeser,
+		texte: Callable) -> void:
+	var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+	var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+	if schiffe == null:
+		return
+	for w: HafenPanel.WarteSchiff in d.warteschlange:
+		var s: SchiffeLesesicht.SchiffSicht = schiffe.schiff(w.schiff_id)
+		if s == null:
+			continue
+		w.klasse = _name(welt, texte, WeltLeser.ART_KLASSE, String(s.klasse).to_int())
+		if netz != null:
+			w.linie = _linien_name(netz.linie(s.linie), welt, texte)
 
 
 ## Leser der Infokarte `func(snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten`: Hafennamen und Takt aus

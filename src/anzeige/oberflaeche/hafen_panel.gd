@@ -37,6 +37,8 @@ const TEU_SCHRITT: int = 10
 
 ## Ein wartendes Schiff der Warteschlange in aktueller Reihenfolge (Engpass `warteschlange`, `vorgehend`).
 class WarteSchiff extends RefCounted:
+	## Kennung des Schiffs (`quelle`); 0 heißt unbekannt.
+	var schiff_id: int = 0
 	## Klasse des Schiffs als Anzeigetext (Wortlaut von Schiffe und Reisen).
 	var klasse: String = ""
 	## Linie des Schiffs als Anzeigetext.
@@ -213,7 +215,11 @@ func _kai(d: Daten) -> void:
 		_lese("WartenZeile", _texte.f("warten_eins" if n == 1 else "warten_viele", {"n": n}))
 		for i: int in n:
 			var s: WarteSchiff = d.warteschlange[i]
-			var text: String = _texte.f("schiff", {"klasse": s.klasse, "linie": s.linie})
+			var text: String = s.klasse + s.linie
+			if not s.klasse.is_empty() and not s.linie.is_empty():
+				text = _texte.f("schiff", {"klasse": s.klasse, "linie": s.linie})
+			if text.is_empty():
+				continue
 			if s.vorgehend:
 				text += _texte.f("vorgehend", {"stunden": rund_div(d.stau_dauer_s, SEKUNDEN_JE_STUNDE)})
 			_zeile("Schiff%d" % i, text, _werte.groesse_klein, _werte.schrift_leise)

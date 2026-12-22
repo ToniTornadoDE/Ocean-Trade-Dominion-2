@@ -30,6 +30,17 @@ func test_hafen_panel_ac41_lage_ac25_zeigt_kai_abschnitt() -> void:
 	assert_str(_text(p, "UmsteigerZeile")).is_equal("Umsteiger gebremst: 780 von 600 TEU")
 
 
+func test_hafen_panel_ac41_wartendes_schiff_ohne_klasse_oder_linie_ohne_trennpunkt() -> void:
+	var d: HafenPanel.Daten = Lagen.ac25()
+	d.warteschlange[0].klasse = ""
+	d.warteschlange[0].linie = ""
+	d.warteschlange[0].vorgehend = false
+	d.warteschlange[1].linie = ""
+	var p: HafenPanel = _panel(d)
+	assert_object(p.get_node_or_null("Schiff0")).is_null()
+	assert_str(_text(p, "Schiff1")).is_equal("Feeder")
+
+
 func test_hafen_panel_ac41_kais_noetig_gleich_kais_ruhig_zeile_entfaellt() -> void:
 	var p: HafenPanel = _panel(Lagen.ac25())
 	assert_object(p.get_node_or_null("RuhigZeile")).is_null()

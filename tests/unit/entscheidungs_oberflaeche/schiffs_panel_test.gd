@@ -20,7 +20,7 @@ const LP: Dictionary = {
 		"aufloesen_reise": "Sie beenden ihre laufende Reise und liegen dann frei auf Reede.",
 		"aufloesen_reise_eins": "Es beendet seine laufende Reise und liegt dann frei auf Reede.",
 		"aufloesen_abbrechen": "Abbrechen", "aufloesen_ausfuehren": "Auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen"},
 }
 ## Zinnober der Hausfarben (darf bei Ablehnungen nirgends erscheinen).
 const ZINNOBER: Color = Color("#E2532D")

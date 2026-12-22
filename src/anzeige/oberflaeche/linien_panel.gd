@@ -35,6 +35,15 @@ const TEU_SCHRITT: int = 10
 const OHNE_MESSWERT: int = -1
 ## Alpha eines gesperrten Zähler-Knopfs (UX-Spec `panels.md`, Zustand 3: „mit 40 %“).
 const GESPERRT_ALPHA: float = 0.4
+## Lücke im Text der gewählten Schiffszahl, in die der Pfeil gezeichnet wird: Die eingebaute Schrift kennt „→“ nicht, der
+## Web-Bau zeigte ein Kästchen. Geschützte Leerzeichen, damit die Lücke nicht umbricht.
+const PFEIL_PLATZ: String = "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0"
+## Freier Rand links und rechts des Pfeils als Anteil der Lücke.
+const PFEIL_RAND_ANTEIL: float = 0.18
+## Länge der Spitze je Achse als Anteil der Lücke.
+const PFEIL_ARM_ANTEIL: float = 0.17
+## Strichstärke des Pfeils, dp.
+const PFEIL_STRICH: float = 1.5
 
 
 ## Wartende TEU einer Richtung an einem Hafen (Fracht, Wegplan nennt die Linie).
@@ -96,7 +105,7 @@ class Texte extends RefCounted:
 			"lage_wird_gemessen", "lage_ohne_schiffe", "takt", "takt_ohne_ist", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
 			"aufloesen_titel_ohne", "aufloesen_schiffe", "aufloesen_schiffe_eins", "aufloesen_reise",
 			"aufloesen_reise_eins", "aufloesen_abbrechen", "aufloesen_ausfuehren", "minus", "plus",
-			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "setzen"]
+			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "anzeige_wahl_eins", "setzen"]
 	## Pflichtschlüssel unter `masse` (dp).
 	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h"]
 	## Texte je Schlüssel.
@@ -472,12 +481,15 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 	_knopf(z, "Minus", _texte.f("minus"), seite, minus_gesperrt(), minus)
 	var anzeige: String = _texte.f("anzeige_eins" if d.aktuell == 1 else "anzeige", {"aktuell": d.aktuell})
 	if gewaehlt():
-		anzeige = _texte.f("anzeige_wahl", {"aktuell": d.aktuell, "ziel": ziel()})
+		anzeige = _wahl_text(d.aktuell, PFEIL_PLATZ)
 	elif d.bedarf != d.aktuell:
 		anzeige = _texte.f("bedarf", {"n": d.bedarf})
 	var a: Label = _label(z, "Anzeige", anzeige, _werte.groesse_satz, _werte.schrift)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	a.accessibility_name = _wahl_text(d.aktuell, " → ") if gewaehlt() else ""
+	if not a.draw.is_connected(_pfeil_zeichnen):
+		a.draw.connect(_pfeil_zeichnen)
 	_knopf(z, "Plus", _texte.f("plus"), seite, plus_gesperrt(), plus)
 	_knopf(z, "Bedarf", _texte.f("auf_bedarf"), Vector2(_texte.bedarf_breite, _texte.tipp_min), auf_bedarf_gesperrt(),
 			auf_bedarf)
@@ -490,6 +502,27 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 	if gewaehlt() and not _prognose_text.is_empty():
 		_label(ab, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
 	ab.fertig()
+
+
+# Text der gewählten Schiffszahl; [param pfeil] steht zwischen der geltenden und der gewählten Zahl.
+func _wahl_text(aktuell: int, pfeil: String) -> String:
+	return _texte.f("anzeige_wahl_eins" if ziel() == 1 else "anzeige_wahl",
+			{"aktuell": aktuell, "ziel": ziel(), "pfeil": pfeil})
+
+
+# Zeichnet den Pfeil in die Lücke PFEIL_PLATZ der Anzeige; ohne Lücke im Text ohne Wirkung.
+func _pfeil_zeichnen() -> void:
+	var a: Label = get_node_or_null(^"Feld/Zaehler/Anzeige") as Label
+	var von: int = a.text.find(PFEIL_PLATZ) if a != null else -1
+	if von < 0:
+		return
+	var platz: Rect2 = a.get_character_bounds(von).merge(a.get_character_bounds(von + PFEIL_PLATZ.length() - 1))
+	var rand: float = platz.size.x * PFEIL_RAND_ANTEIL
+	var spitze: Vector2 = Vector2(platz.end.x - rand, platz.get_center().y)
+	var arm: float = platz.size.x * PFEIL_ARM_ANTEIL
+	a.draw_line(Vector2(platz.position.x + rand, spitze.y), spitze, _werte.schrift, PFEIL_STRICH, true)
+	a.draw_polyline(PackedVector2Array([spitze + Vector2(-arm, -arm), spitze, spitze + Vector2(-arm, arm)]),
+			_werte.schrift, PFEIL_STRICH, true)
 
 
 func _knopf_beschriftung() -> String:

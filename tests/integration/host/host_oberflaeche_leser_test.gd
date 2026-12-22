@@ -114,6 +114,7 @@ func _schiff(quelle: int, besitzer: int, linie: int, zustand: int) -> SchiffeLes
 	var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
 	s.quelle = quelle
 	s.besitzer = besitzer
+	s.klasse = &"1"
 	s.linie = linie
 	s.zustand = zustand
 	s.hafen = HAFEN_A
@@ -275,6 +276,19 @@ func test_host_oberflaeche_leser_hafen_engpass_stau_und_warteschlange() -> void:
 	assert_bool(d.warteschlange[0].vorgehend).is_false()
 	assert_bool(d.warteschlange[1].vorgehend).is_true()
 	assert_int(d.stau_dauer_s).is_greater(0)
+
+
+func test_host_oberflaeche_leser_hafen_wartendes_schiff_nennt_klasse_und_linie() -> void:
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_str(d.warteschlange[0].klasse).is_equal("T:klasse.kuestenfrachter")
+	assert_str(d.warteschlange[0].linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
+
+
+func test_host_oberflaeche_leser_hafen_wartendes_schiff_ohne_sicht_bleibt_leer() -> void:
+	_register.sichten.erase(&"schiffe")
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_int(d.warteschlange.size()).is_equal(2)
+	assert_str(d.warteschlange[0].klasse).is_empty()
 
 
 func test_host_oberflaeche_leser_hafen_gruende_in_reihenfolge_der_engpassliste() -> void:

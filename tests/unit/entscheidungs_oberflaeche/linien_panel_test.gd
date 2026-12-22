@@ -19,7 +19,7 @@ const PANEL: Dictionary = {
 		"aufloesen_reise": "Sie beenden ihre laufende Reise und liegen dann frei auf Reede.",
 		"aufloesen_reise_eins": "Es beendet seine laufende Reise und liegt dann frei auf Reede.",
 		"aufloesen_abbrechen": "Abbrechen", "aufloesen_ausfuehren": "Auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen"},
 }
 ## Tippfläche Mindestmaß (Schiffe AC-55), dp.
 const TIPP_MIN_DP: float = 44.0
@@ -158,8 +158,15 @@ func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
 	assert_bool(p.plus()).is_true()
 	assert_int(p.ziel()).is_equal(5)
 	assert_bool(p.gewaehlt()).is_true()
-	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("4 → 5 Schiffe")
+	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("4%s5 Schiffe" % LinienPanel.PFEIL_PLATZ)
+	assert_str((p.get_node("Feld/Zaehler/Anzeige") as Label).accessibility_name).is_equal("4 → 5 Schiffe")
 	assert_array(_kern.gesendet).is_empty()
+
+
+func test_linien_panel_ac58_wahl_eines_schiffs_steht_in_der_einzahl() -> void:
+	var p: LinienPanel = _panel(_daten(0, 2, 1))
+	assert_bool(p.plus()).is_true()
+	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("0%s1 Schiff" % LinienPanel.PFEIL_PLATZ)
 
 
 func test_linien_panel_ac58_ziel_zurueck_auf_aktuell_hebt_wahl_auf() -> void:
