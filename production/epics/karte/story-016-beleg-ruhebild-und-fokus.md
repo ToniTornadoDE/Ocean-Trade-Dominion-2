@@ -87,7 +87,7 @@ Die erste Bildprüfung der Karte im Web-Build: Ruhebild mit Freihaltezone und R�
 ## Completion Notes
 
 **Stand**: 2026-12-22
-**Verdict**: BLOCKED (bleibt In Progress). ACs: AC-29 erfüllt; AC-28, KI-Reederei AC-46 und Brennpunkte AC-35 teilweise.
+**Verdict**: BLOCKED (bleibt In Progress). ACs: AC-29 erfüllt (Land und Küste zeichnet die Karte noch nicht: nur bauartbedingt belegt); AC-28, KI-Reederei AC-46 und Brennpunkte AC-35 teilweise.
 - Umgesetzt: weicher Rand der Freistellung 16 dp (`abdeckung_rand` in `karte.json`; `KarteAbdeckung.anwenden` gibt abgedeckten
   Linien eine Deckkraft je Punkt, verdichtet auf 8 dp, `smoothstep` von 0 an der Freistellung bis zum vollen Wert nach 16 dp;
   Kern, Rumpf, Name, Marke bleiben ganz frei oder ganz abgedeckt; Zeichnen mit `draw_polyline_colors`). Test

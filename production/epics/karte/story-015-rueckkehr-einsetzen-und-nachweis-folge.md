@@ -103,7 +103,7 @@ Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schli
   Halten, F2 danach; Ende ≤ 2 000 ms ab Schritt 1. Obergrenze 1 600 ms (zwei Fenster) und 1 000 ms (ein Fenster) gekürzt.
 - Meldung an den Host: je Fenster genau einmal `nachweis_folge_begonnen(t_z)`, auch bei reduzierter Bewegung und für eine
   Bahn außerhalb des Ausschnitts (Schlussbild ohne Animation).
-**Tests**: Karte-Suiten (unit + integration) 178 Tests, Exit 0.
+**Tests**: Karte-Suiten (unit + integration) 178 Tests, Exit 0 (nach dem Nachtrag 182).
 **Test Evidence**: die beiden Integrationstests oben.
 **Deviations**:
 - ADVISORY: „Gesehen“ ist über die Host-Meldungen geprüft (Host-Double), nicht im Aufbau mit echtem Nachweis; der echte Weg
@@ -121,6 +121,10 @@ Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schli
   `einsetz_folge_beendet` im Bild des Schlussbilds. Zeitraffer-Callable `folge_freigeben` braucht die Karte nicht: Sie startet
   die Folge selbst, sobald sie frei ist (auch nach `halbblatt_oberkante` ≥ Bildhöhe oder ≤ 0).
 - ADVISORY: Sheet-Öffnen und jeder Abdeckungs-Ruf während einer Folge setzen das Schlussbild.
+- Nachtrag 2026-12-22: Vor dem ersten Besuch (kein `lauf(true)`, kein `ende()`) beginnt keine Schließ-Folge (Nachweis,
+  Zustand Bereit: „beim ersten Öffnen danach“); Test `test_vor_dem_ersten_besuch_beginnt_keine_folge` (vor dem Fix rot).
+  Offene Frage an die Zeitraffer-Session: Rückkehr aus einer Pause (versteckter Tab) ohne neues `ende()` gilt als derselbe
+  Besuch; eine dann bereite Folge läuft sofort bei freier Karte.
 - Neu: `KarteFolgen` (`src/anzeige/karte/karte_folgen.gd`), `EbeneLinien.polylinie`, `Karte.folgen()`, `Karte.frei()`,
   static `Karte.versetzt()`; Werte `einsetzen_ms`, `messing`, `schliessen_bahn_ms`, `kerbe_ms`, `bahn_versatz_ms`,
   `nachweis_strich`, `bahn_abstand` in `karte.json`; `FakePort.nachweis`.

@@ -152,6 +152,9 @@ var _folgen_lief: bool = false
 var _folgen_schluss_erzwungen: bool = false
 var _folge_melden: bool = false
 var _gemeldet: Dictionary[int, bool] = {}
+# `true` ab dem ersten Besuch (`lauf(true)` oder `ende()` von 16): Erst dann beginnt eine Schließ-Folge im Besuch (Nachweis,
+# Zustand Bereit: Auslöser beim ersten Öffnen danach).
+var _besuch_offen: bool = false
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -544,6 +547,7 @@ func _versatz_gezogen(v: Vector2) -> void:
 # Ein Besuch beginnt (Öffnen der Rückkehr-Ansicht: Ruf „Lauf“ oder Meldung „Ende“ von 16): Übersicht ohne Übergang, der
 # letzte Tipp gilt nicht mehr (Regel 4 und 5; Story 010).
 func _besuch_beginnen() -> void:
+	_besuch_offen = true
 	_letzter_tipp_ref = null
 	if _ausschnitt == null:
 		return
@@ -907,7 +911,8 @@ func folgen() -> KarteFolgen:
 
 
 ## `true`, wenn die Karte frei ist: kein Lauf, keine Abdeckung (Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Einstieg),
-## kein offenes Sheet und kein offenes Halbblatt (States „Nachweis-Folge (im Besuch)“).
+## kein offenes Sheet und kein offenes Halbblatt (States „Nachweis-Folge (im Besuch)“). Eine Schließ-Folge im Besuch beginnt
+## zudem erst nach dem ersten `lauf(true)` oder `ende()` von 16.
 func frei() -> bool:
 	return not _lauf_zustand.sichtbar() and not _abdeckung.aktiv() and not _offen(_sheet_oben) \
 			and not _offen(_halbblatt_oben)
@@ -947,7 +952,7 @@ func _folgen_pruefen(b: KarteBild) -> void:
 				_folgen_ende()
 				return
 			_:
-				if _lauf_zustand.sichtbar() or not _nachweis_beginnen(b, schluss):
+				if not _besuch_offen or _lauf_zustand.sichtbar() or not _nachweis_beginnen(b, schluss):
 					return
 
 

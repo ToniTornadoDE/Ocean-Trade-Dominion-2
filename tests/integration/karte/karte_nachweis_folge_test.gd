@@ -32,7 +32,17 @@ func before_test() -> void:
 	_meldungen_16_17 = 0
 
 
+# Karte im Besuch: `ende()` von 16 ohne Lauf, Einsetz-Folge abgewartet, Zähler danach geleert.
 func _karte() -> Karte:
+	var karte: Karte = _karte_ohne_besuch()
+	karte.ende()
+	_bilder(karte, 6)
+	_meldungen_16_17 = 0
+	_gemeldet.clear()
+	return karte
+
+
+func _karte_ohne_besuch() -> Karte:
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	netz.linie_dazu(L_HR, SPIELER, [HAMBURG, ROTTERDAM])
 	netz.linie_dazu(L_RD, SPIELER, [ROTTERDAM, DAKAR])
@@ -203,3 +213,13 @@ func test_halbblatt_ohne_quelle_richtet_sich_nach_den_bahnen_aus_der_nachweis_si
 	_bilder(karte, 10)
 	# Rotterdam–Dakar liegt unter 300 dp: Die Karte fährt hoch.
 	assert_float(karte.abdeckung().dy.jetzt()).is_less(0.0)
+
+
+# Nachweis Zustände, Zeile „Bereit“: Der Auslöser kommt beim ersten Öffnen danach. Vor dem ersten Besuch (kein `lauf`, kein
+# `ende` von 16) beginnt keine Folge, auch wenn die Karte frei ist.
+func test_vor_dem_ersten_besuch_beginnt_keine_folge() -> void:
+	var karte: Karte = _karte_ohne_besuch()
+	_port.nachweis = NF.sicht({F1: L_HR})
+	_bilder(karte, 10)
+	assert_array(_gemeldet).is_empty()
+	assert_int(karte.folgen().phase).is_equal(KarteFolgen.PHASE_KEINE)
