@@ -33,7 +33,7 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 *Übertragen aus `design/gdd/engpass-und-grundsaetze.md`, Wortlaut unverändert:*
 
 - [ ] **Engpass AC-36** **GIVEN** drei Engpässe, **WHEN** `eg-zeitraffer-ohne-marke.png` im Nachholen und `eg-rueckkehr-einsetzen.png` 100 ms nach dem Einsetzen entstehen, **THEN** zeigt das erste keine Marke; laut Playwright-Zeitstempeln setzen alle Marken mit den Frachtpunkten nach den 150 ms des Logstreifens ein und erreichen nach 200 ms 100 % Deckkraft und Größe ohne Überschwingen. Ein neuer Engpass im Besuch bekommt keine Marke, ein endender blendet in 200 ms aus, bei reduzierter Bewegung nur das Schlussbild, kein Ton.
-- [x] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
+- [ ] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
 - [ ] **Engpass AC-38** **GIVEN** die Szene aus AC-35, **WHEN** `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png` entstehen, **THEN** sind Marke, Rand und Kerbe erkennbar, und die Zinnober-Grenzwerte der Art Bible Abschnitt 4 gelten. Lesbarkeit im Freien beurteilt der Spieltest.
 
 ---
@@ -91,8 +91,11 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 neu. Tests `karte_platzwahl_ausweichen_test.gd` (4).
 
 **Stand**: 2026-12-22
-**Verdict**: BLOCKED (bleibt In Progress). ACs 3/3 im Karten-Anteil: AC-36, AC-37, AC-38 belegt; offen nur Sign-off
-`art-director` und die Zinnober-Grenzwert-Messung (AC-38).
+**Verdict**: BLOCKED (bleibt In Progress). ACs 2/3: AC-36 und AC-38 im Karten-Anteil belegt; AC-37 im Kern erfüllt
+(Abstände der Marke zu Route, Ring, Name, Frachtpunkten und Bildrand), mit Abweichungen im Bildaufbau: Abstände stehen in
+der Konsole, nicht im Bild; der Randhafen liegt in der Übersicht 52,5 dp vom Rand (20 dp nur im Unit-Test); keine
+reservierte Prognose-Bahn gesetzt; Dichte-Stufe 2 oder 3 am Knoten nicht geprüft. Offen außerdem Sign-off `art-director`
+und die Zinnober-Grenzwert-Messung (AC-38).
 - AC-36: keine Marke im Lauf; nach `ende()` setzen alle Marken mit den Frachtpunkten nach der Rückfahrt ein, Deckkraft 0 → 1
   und Größe 70 → 100 % (`marke_start`) ohne Überschwingen in `einsetzen_ms`; neuer Engpass im Besuch ohne Marke, endender
   blendet in 200 ms aus, bei reduzierter Bewegung sofort.

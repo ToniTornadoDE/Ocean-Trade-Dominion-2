@@ -2152,7 +2152,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 	for e: PlatzwahlHafen.Eingabe in aus:
 		if not e.engpass:
 			continue
-		var m: Rect2 = PlatzwahlHafen.marke_rechteck(PlatzwahlHafen.rechnen(e, _werte), e.ort, _werte)
+		var m: Rect2 = PlatzwahlHafen.marke_rechteck(PlatzwahlHafen.nur_marke(e, _werte), e.ort, _werte)
 		for andere: PlatzwahlHafen.Eingabe in aus:
 			if andere != e and m.has_area():
 				andere.fremde_marken.append(m)

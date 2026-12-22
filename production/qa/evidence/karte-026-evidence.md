@@ -50,8 +50,11 @@ Unit-Tests (`tests/unit/karte/karte_engpass_test.gd`): neuer Engpass im Besuch e
   Schritten nach außen. Die Marke mit `marke_luft_platz` ist harte Sperre, nie Rückfall. Der Platz der Frachtpunkte ist der
   Bogen der gezeichneten Punkte (`EbeneFracht.platz`, 5 Plätze etwa 54° plus Zahl mit `fracht_zahl_stellen` 4); dieselbe
   Funktion liefert das Element-Rechteck (`EbeneFracht.platz_huelle`, AC-40 unverändert mengenunabhängig). Tests:
-  `tests/unit/karte/karte_platzwahl_ausweichen_test.gd` (4). Befund: Am Knoten steht der einzelne Frachtpunkt 82 dp vom Kern;
-  ob das lesbar zugeordnet ist, entscheidet der Sign-off.
+  `tests/unit/karte/karte_platzwahl_ausweichen_test.gd` (4); als Vorher-Nachher-Beleg dienen die Werte von `r26_knoten`
+  (vorher −1,0 und −3,5 dp, jetzt 25,0 und 43,2 dp). Befund: Am Knoten steht der einzelne Frachtpunkt 82 dp vom Kern; ob das
+  lesbar zugeordnet ist, entscheidet der Sign-off. Bewusste Abweichung: Im Sektormodell prüft die Platzwahl den Frachtbogen
+  nicht gegen die Routen als Strahlen (54° füllen eine Lücke von 60° zwischen zwei Routen fast ganz); erst der geometrische
+  Rückfall tut das. Der Name hält dagegen immer 4 dp zu jeder Route ab dem Hafen.
 - **Bildrand-Lage:** In der Übersicht hält die Einpassung der Welt den äußersten Hafen 52,5 dp vom Rand der Kartenfläche;
   20 dp entstehen dort nicht. Die 12-dp-Regel bei 20 dp belegt der Unit-Test.
 - **Eingeblendete Abstände:** Die Bilder zeigen die Abstände nicht im Bild; sie stehen in der Konsole oben.

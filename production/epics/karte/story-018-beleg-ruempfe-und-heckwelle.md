@@ -72,7 +72,7 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-018-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-018-evidence.md`; AC-50 und Sign-off offen)
+**Status**: [~] Teilweise (`production/qa/evidence/karte-018-evidence.md`; Sign-off offen)
 
 ---
 

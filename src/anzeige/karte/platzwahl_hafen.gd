@@ -176,6 +176,16 @@ static func groesste_freie_mitte(belegt: Array[bool], ausser: Array[int] = []) -
 
 ## Rechnet die Platzwahl für [param e] mit den Werten [param w].
 static func rechnen(e: Eingabe, w: KarteWerte) -> Ergebnis:
+	return _rechnen(e, w, false)
+
+
+## Nur die Engpass-Marke von [param e] (Sektor, Richtung, Abstand), ohne Name, Frachtpunkte und Reede: Die Marke wählt
+## zuerst und nur aus der eigenen Lage, also gleich wie in [method rechnen] (Story 017 AC-32: Sperre für andere Häfen).
+static func nur_marke(e: Eingabe, w: KarteWerte) -> Ergebnis:
+	return _rechnen(e, w, true)
+
+
+static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Ergebnis:
 	var erg: Ergebnis = Ergebnis.new()
 	erg.kennung = e.kennung
 	var routen: Array[int] = []
@@ -210,6 +220,8 @@ static func rechnen(e: Eingabe, w: KarteWerte) -> Ergebnis:
 		marke_rect = Rect2(e.ort + erg.marke_richtung * erg.marke_abstand - marke_mass * 0.5, marke_mass)
 		# Name und Frachtpunkte halten `marke_luft_platz` statt `platz_luft` zur Marke (AC-37).
 		gewaehlt.append(marke_rect.grow(maxf(0.0, w.marke_luft_platz - w.platz_luft)))
+	if nur_marke_rechnen:
+		return erg
 
 	# Frachtpunkte wählen immer, auch bei 0 Punkten, mit dem Platz von 5 Punkten plus Zahl auf dem Bogen um den Hafen
 	# ([method EbeneFracht.platz], Story 026: Bogen statt Rechteck). Name und Frachtpunkte weichen nach ihren Stufen aus
