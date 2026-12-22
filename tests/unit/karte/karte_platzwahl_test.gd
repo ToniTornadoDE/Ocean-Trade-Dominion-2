@@ -27,8 +27,8 @@ func _rotterdam(engpass: bool, alle_eigen: bool = false) -> PlatzwahlHafen.Einga
 	e.kennung = 3
 	e.ort = ORT
 	e.rand = BILD
-	# Eine eigene Route (Sektor 0, Linie nach Dakar, Hin ab Rotterdam: Korridor zur Route in Sektor 1), die übrigen fremd: Seit der Korridor der Abfahrtsreihe geometrisch
-	# zählt (GDD Regel 10), sperren fünf eigene Korridore die Lücke von Sektor 2; das GDD-Beispiel rechnet nur Sektoren.
+	# Wie das GDD-Beispiel AC-4: eine eigene Route (Sektor 0, Linie nach Dakar, Hin ab Rotterdam: Korridor zur Route in
+	# Sektor 1), vier fremde in 1, 3, 4 und 10. Fünf eigene Korridore würden die Lücke von Sektor 2 sperren (Regel 10).
 	for s: int in ROUTEN:
 		if s == 0 or alle_eigen:
 			e.eigene_routen.append(PlatzwahlHafen.mitte(s))
@@ -126,7 +126,7 @@ func test_ac4_rueckfall_wenigste_kollisionen() -> void:
 	assert_float(erg.marke_abstand).is_greater_equal(PlatzwahlHafen.marke_r_min(_w))
 	# Sektor 8: nur sein eigenes Hindernis; die Sektoren mit Strahl, Route oder zwei Hindernissen haben mehr, ebenso 5 und 6
 	# (Bahnenband und Korridor der Route in Sektor 4 reichen hinein) und 9 (Route in Sektor 10), seit Band und Korridor
-	# geometrisch zählen (GDD Regel 10; das AC-4-Beispiel rechnet nur Sektoren und nennt 5).
+	# geometrisch zählen (GDD Regel 10).
 	assert_int(erg.marke_sektor).is_equal(8)
 
 

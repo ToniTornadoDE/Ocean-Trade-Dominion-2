@@ -1,18 +1,22 @@
 ## Fälle des Ergebnisvergleichs der Platzwahl (Story karte/023, Laufzeit): `KN_S1`, `KN_M` und die Häfen der Weltkarte mit
-## Land-Umrissen, eigenen und fremden Linien, je in drei Bildmaßen. Baut die echte [Karte] und schreibt je Hafen eine
-## Zeile mit allen Feldern des Ergebnisses. `platzwahl_soll.json` hält die Zeilen des Stands vor der Beschleunigung
-## (Commit 15520ad1 mit 6086cbf3). Ändert eine Entscheidung die Regeln der Platzwahl, werden die Sollwerte neu erzeugt.
+## Land-Umrissen, eigenen und fremden Linien (`weltkarte`; `ruhebild` mit den Linien von `kn-ruhe.png`), je in drei Bildmaßen. Baut die echte [Karte] und schreibt je Hafen eine
+## Zeile mit allen Feldern des Ergebnisses. `platzwahl_soll.json` hält die Zeilen des Stands mit der Namensregel
+## (Regel 10, 2026-12-22). Ändert eine Entscheidung die Regeln der Platzwahl, schreibt [method schreiben] sie neu.
 extends RefCounted
 
 const KN: GDScript = preload("res://tests/fixtures/karte/kn_s1.gd")
 const SOLL: String = "res://tests/fixtures/karte/platzwahl_soll.json"
 const KI: int = 2
 const MASSE: Array[Vector2] = [Vector2(390, 844), Vector2(320, 568), Vector2(430, 932)]
-const FAELLE: Array[String] = ["kn_s1", "kn_m", "weltkarte"]
+const FAELLE: Array[String] = ["kn_s1", "kn_m", "weltkarte", "ruhebild"]
+const NEW_YORK: int = 3
+const NAMEN_WELT: Dictionary = {1: "Hamburg", 2: "Rotterdam", 3: "New York", 4: "Savannah", 5: "Santos", 6: "Buenos Aires",
+		7: "Dakar", 8: "Durban", 9: "Singapur", 10: "Schanghai", 11: "Sydney", 12: "Perth"}
 
 
-## Karte des Falls [param fall] im Bildmaß [param mass]; der Aufrufer gibt sie frei.
-static func karte(fall: String, mass: Vector2, w: KarteWerte) -> Karte:
+## Karte des Falls [param fall] im Bildmaß [param mass]; [param mit_leisten]: Safe Area 47/34 und Leiste 72 wie in den
+## Belegbildern. Der Aufrufer gibt sie frei.
+static func karte(fall: String, mass: Vector2, w: KarteWerte, mit_leisten: bool = false) -> Karte:
 	var netz: KarteFakes.FakeLinien
 	var daten: KarteWeltdaten
 	match fall:
@@ -29,24 +33,52 @@ static func karte(fall: String, mass: Vector2, w: KarteWerte) -> Karte:
 					_lesen("res://assets/data/darstellung/kuesten.json"))
 			daten = KarteWeltdaten.neu(welt.haefen(),
 					func(h: int) -> Variant: return Vector2(d.lage(h)) if d.hat_lage(h) else null, d.boegen, d.namen_seite,
-					func(h: int) -> String: return "Hafen %d" % h, KN.SPIELER, d.kuesten)
+					func(h: int) -> String: return NAMEN_WELT.get(h, "Hafen %d" % h), KN.SPIELER, d.kuesten)
 			netz = KarteFakes.FakeLinien.new()
-			var h: PackedInt64Array = welt.haefen()
-			netz.linie_dazu(101, KN.SPIELER, [h[0], h[1], h[2]] as Array[int], 2, 4)
-			netz.linie_dazu(102, KN.SPIELER, [h[1], h[4], h[7]] as Array[int], 2, 4)
-			netz.linie_dazu(201, KI, [h[3], h[1], h[5]] as Array[int], 1, 2)
+			if fall == "ruhebild":
+				# Linien des Belegs `kn-ruhe.png` (`karte_ruhebild_beleg.gd`).
+				netz.linie_dazu(10, KN.SPIELER, [1, 2, 7] as Array[int])
+				netz.linie_dazu(11, KN.SPIELER, [2, NEW_YORK] as Array[int])
+				netz.linie_dazu(20, KI, [5, 6] as Array[int])
+				netz.linie_dazu(21, KI, [5, 7] as Array[int])
+			else:
+				netz.linie_dazu(101, KN.SPIELER, [1, 2, 3] as Array[int], 2, 4)
+				netz.linie_dazu(102, KN.SPIELER, [2, 5, 8] as Array[int], 2, 4)
+				netz.linie_dazu(201, KI, [4, 2, 6] as Array[int], 1, 2)
 	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
 	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: KarteFakes.FakeSchiffe.new()}
-	if fall != "weltkarte":
+	if fall.begins_with("kn_"):
 		port.sichten[Karte.SICHT_ENGPASS] = KN.engpass()
+	elif fall == "ruhebild":
+		var enge: KarteFakes.FakeEngpass = KarteFakes.FakeEngpass.new()
+		enge.je_besitzer = {KN.SPIELER: [NEW_YORK]}
+		port.sichten[Karte.SICHT_ENGPASS] = enge
 	var k: Karte = Karte.new()
-	k.einrichten(port, Callable(), NachweisSchliesszeiten.new(400, 1000, 1600), Callable(), KarteSeams.new(),
+	var lage: PlattformLage = PlattformLage.new({&"safe_o": 47.0, &"safe_u": 34.0})
+	k.einrichten(port, (func() -> PlattformLage: return lage) if mit_leisten else Callable(), NachweisSchliesszeiten.new(400, 1000, 1600), Callable(), KarteSeams.new(),
 			KarteHostPort.new(), w)
 	k.size = mass
+	if mit_leisten:
+		k.leiste_h_setzen(72.0)
 	k.weltdaten_setzen(daten)
 	k.platzwahl_bild_us_setzen(1000000000)
 	k._process(0.0)
 	return k
+
+
+## Schreibt [constant SOLL] mit den Ergebnissen des aktuellen Codes neu (von Hand aufrufen, nie aus einem Test).
+static func schreiben(w: KarteWerte) -> void:
+	var aus: Dictionary = {}
+	for fall: String in FAELLE:
+		for mass: Vector2 in MASSE:
+			var k: Karte = karte(fall, mass, w)
+			var p: Platzwahl = Platzwahl.lauf(k.platzwahl_eingaben(), w)
+			var zeilen: Array[String] = []
+			for h: int in p.ergebnisse:
+				zeilen.append(zeile(p.ergebnisse[h]))
+			aus["%s %dx%d" % [fall, int(mass.x), int(mass.y)]] = zeilen
+			k.free()
+	FileAccess.open(SOLL, FileAccess.WRITE).store_string(JSON.stringify(aus, "\t") + "\n")
 
 
 ## Zeile zu [param erg]: alle Felder in der Reihenfolge der Klasse, Zahlen auf 0,001 gerundet.

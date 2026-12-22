@@ -2211,6 +2211,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		for j: int in kerne.size():
 			if j != i:
 				e.hindernisse.append(kerne[j])
+				e.andere_kerne.append(orte[w.haefen[j]])
 		var nah: Rect2 = Rect2(orte[h], Vector2.ZERO).grow(korridor_r)
 		for st: Array in stuecke:
 			var am_hafen: bool = int(st[0]) == h or int(st[1]) == h

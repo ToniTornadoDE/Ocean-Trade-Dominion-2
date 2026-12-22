@@ -81,6 +81,8 @@ class Eingabe extends RefCounted:
 	var bahnen: int = 0
 	## Feste Elemente anderer Häfen (Kerne, Ringe, Beschriftung) als Rechtecke.
 	var hindernisse: Array[Rect2] = []
+	## Kerne aller anderen Häfen: Die Mitte des Namens liegt immer näher an [member ort] als an jedem davon (Regel 10).
+	var andere_kerne: PackedVector2Array = PackedVector2Array()
 	## Routenstücke, die diesen Hafen nicht berühren, als Polylinien in Bild-dp (Story 017, AC-32): Ein Kandidat, der eines
 	## mit `platz_luft` plus halber Routenstärke berührt, hat je Stück eine Kollision. Die Routen ab dem Hafen zählt das
 	## Sektormodell.
@@ -119,12 +121,18 @@ class Eingabe extends RefCounted:
 	var _nah: Rect2 = Rect2()
 	var _nah_rects: Array[Rect2] = []
 	var _nah_strecken: PackedInt32Array = PackedInt32Array()
+	# Die Kerne aus [member andere_kerne] als (Abstandsquadrat zum eigenen Kern, x, y), aufsteigend.
+	var _kerne_nach_abstand: PackedVector3Array = PackedVector3Array()
 
 	## Rechnet die Vorauswahl nach Abstand neu; am Beginn jedes [method PlatzwahlHafen.rechnen].
 	func nah_setzen() -> void:
 		_nah = Rect2(ort - Vector2.ONE * NAH_R, Vector2.ONE * 2.0 * NAH_R)
 		_nah_rects = []
 		_nah_strecken = PackedInt32Array()
+		_kerne_nach_abstand = PackedVector3Array()
+		for k: Vector2 in andere_kerne:
+			_kerne_nach_abstand.append(Vector3(k.distance_squared_to(ort), k.x, k.y))
+		_kerne_nach_abstand.sort()
 		for liste: Array[Rect2] in [hindernisse, belegt_vorher]:
 			for h: Rect2 in liste:
 				if _nah.intersects(h, true):
@@ -328,7 +336,8 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 				# Korridor und Bahnenband der eigenen Routen (Regel 10) wie die Routen: lieber rücken als wandern.
 				if frei and _korridor_treffer(e, w, [platz], platz, true, 0) > 0:
 					frei = false
-			if frei:
+			# Weiter außen bleibt die Lage im Gebiet des Nachbarn; sie scheidet ohnehin aus.
+			if frei or not _im_gebiet(e, e.ort + achse * r):
 				break
 			r += 2.0
 		return r
@@ -336,6 +345,10 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 			func(form: StringName, s: int, r: float) -> Array[Rect2]: return [_rect(e.ort, s, r, massen[form])],
 			name_r,
 			func(s: int) -> int: return _schritte_zu(s, vorzug_name), true)
+	if int(wahl_n[3]) > 0:
+		var auf_band: Array = _name_auf_band(e, w, gewaehlt, hart, massen[NAME_GEKUERZT], vorzug_name)
+		if not auf_band.is_empty():
+			wahl_n = auf_band
 	erg.name_form = wahl_n[0] as StringName
 	erg.name_sektor = int(wahl_n[1])
 	erg.name_abstand = float(wahl_n[2])
@@ -582,7 +595,8 @@ static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
 # Hafen, weil die Sektorzählung am vollen Knoten und beim Rücken nie sinkt): jede Form am Grundradius, dann die letzte Form
 # in 2-dp-Schritten nach außen bis `MARKE_SCHRITTE · marke_mass`. Ohne freien Platz gewinnt der Kandidat mit den wenigsten
 # Kollisionen. Ein Kandidat, der [param hart] (Marken mit `marke_luft_platz`) berührt, wird nie gewählt, solange es einen
-# anderen gibt. Liefert `[form, sektor, abstand]`.
+# anderen gibt. Beim Namen ([param strahlen]) scheiden Lagen außerhalb des eigenen Gebiets aus ([method _im_gebiet]).
+# Liefert `[form, sektor, abstand, kollisionen]`.
 static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
 		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
 		strahlen: bool = false) -> Array:
@@ -611,6 +625,8 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if routen[s] + fest[s] > 0:
 				continue
 			var r: float = basis.call(form, s)
+			if strahlen and not _im_gebiet(e, e.ort + mitte(s) * r):
+				continue
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
 			if _trifft(rects, hart):
 				continue
@@ -619,7 +635,7 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 				wert = k
 				wahl = s
 		if wahl >= 0:
-			return [form, wahl, basis.call(form, wahl)]
+			return [form, wahl, basis.call(form, wahl), 0]
 	# Kein Sektor frei (am vollen Knoten zählt jeder Sektor eine Route): geometrisch prüfen, zuerst jede Form am Grundradius,
 	# dann die kleinste Form in 2-dp-Schritten nach außen.
 	var folge: Array[int] = []
@@ -639,6 +655,8 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if r < 0.0:
 				r = basis.call(form, s)
 			r += aussen
+			if strahlen and not _im_gebiet(e, e.ort + mitte(s) * r):
+				continue
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
 			if _trifft(rects, hart):
 				continue
@@ -647,17 +665,88 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			var grenze_n: int = int((geo_wert - rest) / KOLLISION + 0.000001) if geo_wert < INF else 1 << 30
 			var n: int = _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, -1, false, grenze_n)
 			if n == 0:
-				return [form, s, r]
+				return [form, s, r, 0]
 			var v: float = KOLLISION * n + rest
 			if v < geo_wert:
 				geo_wert = v
-				geo_bester = [form, s, r]
+				geo_bester = [form, s, r, n]
 	if not geo_bester.is_empty():
 		return geo_bester
 	# Jeder Kandidat berührt die Marke: dann der beste Sektor der letzten Form ohne Sperre (kommt praktisch nicht vor).
 	var s_n: int = _beste(func(s: int) -> float: return platz_kosten(_kollisionen_rects(e, w, routen, fest, gewaehlt,
 			kandidat.call(letzte, s, basis.call(letzte, s)), s), weg[s], s))
-	return [letzte, s_n, basis.call(letzte, s_n)]
+	return [letzte, s_n, basis.call(letzte, s_n), 1]
+
+
+# Letzter Ausweg des Namens (Regel 10, Entscheidung des Nutzers 2026-12-22): gekürzt auf dem Bahnenband, wenn keine Form
+# frei steht. Er bleibt im eigenen Gebiet und berührt nie eine Marke ([param hart]). Drei Stufen: frei mit `platz_luft`;
+# sonst ohne diesen Abstand mit den wenigsten echten Überdeckungen, neben dem Korridor der Abfahrtsreihe; erst wenn der
+# Korridor im ganzen Gebiet im Weg ist, auch auf ihm. Bei Gleichstand gewinnt die Lage am Vorzug, dann die innerste.
+# Liefert `[form, sektor, abstand, kollisionen]`; leer, wenn es keine solche Lage gibt.
+static func _name_auf_band(e: Eingabe, w: KarteWerte, gewaehlt: Array[Rect2], hart: Array[Rect2], mass: Vector2,
+		vorzug: Array[int]) -> Array:
+	var weg: PackedInt32Array = PackedInt32Array()
+	for s: int in SEKTOREN:
+		weg.append(_schritte_zu(s, vorzug))
+	for stufe: int in 3:
+		var luft: float = w.platz_luft if stufe == 0 else 0.0
+		var korridore: Array[Flaeche] = _korridore(e, w, luft)
+		var bester: Array = []
+		var wert: float = KOLLISION if stufe == 0 else INF
+		for s: int in SEKTOREN:
+			var achse: Vector2 = mitte(s)
+			var r0: float = r_aussen(s, mass, w)
+			for k: int in int(MARKE_SCHRITTE * w.marke_mass / 2.0) + 1:
+				var r: float = r0 + 2.0 * k
+				var rest: float = 10.0 * weg[s] + 0.01 * s + 0.001 * r
+				if rest >= wert or not _im_gebiet(e, e.ort + achse * r):
+					break
+				var rects: Array[Rect2] = [Rect2(e.ort + achse * r - mass * 0.5, mass)]
+				if _trifft(rects, hart):
+					continue
+				var im_korridor: int = _reihe_treffer(korridore, rects)
+				if im_korridor > 0 and stufe < 2:
+					continue
+				var grenze: int = int((wert - rest) / KOLLISION + 0.000001) if wert < INF else 1 << 30
+				var n: int = im_korridor + _kollisionen_rects(e, w, [], [], gewaehlt, rects, -1, false, grenze, luft)
+				var v: float = KOLLISION * n + rest
+				if v < wert:
+					wert = v
+					bester = [NAME_GEKUERZT, s, r, n]
+		if not bester.is_empty():
+			return bester
+	return []
+
+
+# Korridore der Abfahrtsreihe aller eigenen Routen, um [param luft] vergrößert (ohne Bahnenband).
+static func _korridore(e: Eingabe, w: KarteWerte, luft: float) -> Array[Flaeche]:
+	var aus: Array[Flaeche] = []
+	var flaechen: Array[Flaeche] = _reihe_flaechen(e, w)
+	for i: int in range(0, flaechen.size(), 2):
+		var f: Flaeche = flaechen[i]
+		aus.append(_flaeche(f.mitte, f.achse, f.halb - Vector2.ONE * (w.platz_luft - luft)))
+	return aus
+
+
+# Zahl der Korridore aus [param korridore], die eines von [param rects] berühren.
+static func _reihe_treffer(korridore: Array[Flaeche], rects: Array[Rect2]) -> int:
+	var k: int = 0
+	for f: Flaeche in korridore:
+		if _trifft_flaeche(rects, f):
+			k += 1
+	return k
+
+
+# Liegt [param p] näher am eigenen Hafenkern als an jedem anderen (Regel 10, AC-4)?
+static func _im_gebiet(e: Eingabe, p: Vector2) -> bool:
+	var d: float = p.distance_squared_to(e.ort)
+	for k: Vector3 in e._kerne_nach_abstand:
+		# Ein Kern, der mehr als doppelt so weit vom eigenen liegt wie der Punkt, ist nie näher.
+		if k.x > 4.1 * d:
+			break
+		if p.distance_squared_to(Vector2(k.y, k.z)) <= d:
+			return false
+	return true
 
 
 static func _trifft(rects: Array[Rect2], hart: Array[Rect2]) -> bool:
@@ -672,9 +761,14 @@ static func _trifft(rects: Array[Rect2], hart: Array[Rect2]) -> bool:
 # Korridor zählen wie im Sektormodell des GDD für den Sektor [param s] des Kandidaten; −1: als Strahlen ab dem Hafen (eigene im Bereich des Korridors
 # so breit wie Korridor oder Bahnenband). Rand, Hindernisse, gewählte Elemente und fremde Routenstücke zählen je Element
 # einmal. Über [param grenze] bricht die Zählung ab; das Ergebnis ist dann nur eine untere Schranke.
+# [param luft_ohne_band] ≥ 0 (nur geometrisch): Abstand statt `platz_luft`; Korridor und Bahnenband zählen nicht, eigene
+# Routen nur mit ihrem Strich ([method _name_auf_band]).
 static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
-		rects: Array[Rect2], s: int, strahlen: bool = false, grenze: int = 1 << 30) -> int:
+		rects: Array[Rect2], s: int, strahlen: bool = false, grenze: int = 1 << 30,
+		luft_ohne_band: float = -1.0) -> int:
 	var geometrisch: bool = s < 0
+	var ohne_band: bool = luft_ohne_band >= 0.0
+	var luft: float = luft_ohne_band if ohne_band else w.platz_luft
 	var k: int = 0 if geometrisch else routen[s] + fest[s]
 	var innen: Rect2 = e.rand.grow(-w.platz_rand)
 	var huelle: Rect2 = rects[0]
@@ -684,49 +778,52 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 		k += 1
 	if k > grenze:
 		return k
-	k += _korridor_treffer(e, w, rects, huelle, strahlen, grenze - k)
+	if not ohne_band:
+		k += _korridor_treffer(e, w, rects, huelle, strahlen, grenze - k)
 	if k > grenze:
 		return k
 	if not geometrisch and strahlen:
 		# Der Name hält auch im Sektormodell `platz_luft` zu jeder Route ab dem Hafen (Art Bible: Name 4 dp zu jeder Route).
 		# Für den Frachtbogen gilt das nicht: 54° füllen eine Lücke von 60° zwischen zwei Routen fast ganz.
 		var strahlen_enden: PackedVector2Array = _strahl_enden(e)
-		var huelle_strahl: Rect2 = huelle.grow(w.platz_luft + w.eigene_strich * 0.5)
+		var huelle_strahl: Rect2 = huelle.grow(luft + w.eigene_strich * 0.5)
 		for i: int in strahlen_enden.size():
 			if e._enden_huellen[i].intersects(huelle_strahl) and _strecke_trifft_rects(e.ort, strahlen_enden[i], rects, huelle,
-					w.platz_luft + w.eigene_strich * 0.5):
+					luft + w.eigene_strich * 0.5):
 				k += 1
 	if geometrisch:
 		var nah: float = w.korridor_start + KORRIDOR_L
-		var breit: float = maxf(w.korridor_achse + w.korridor_b * 0.5, w.bahnenband) + w.eigene_strich * 0.5
+		var breit: float = w.eigene_strich * 0.5
+		if not ohne_band:
+			breit += maxf(w.korridor_achse + w.korridor_b * 0.5, w.bahnenband)
 		var enden: PackedVector2Array = _strahl_enden(e)
 		var eigene: int = e.eigene_routen.size()
-		var huelle_strahl: Rect2 = huelle.grow(w.platz_luft + maxf(breit, w.fremd_strich * 0.5))
+		var huelle_strahl: Rect2 = huelle.grow(luft + maxf(breit, w.fremd_strich * 0.5))
 		for i: int in enden.size():
 			if not e._enden_huellen[i].intersects(huelle_strahl):
 				continue
 			if i >= eigene:
-				if _strecke_trifft_rects(e.ort, enden[i], rects, huelle, w.platz_luft + w.fremd_strich * 0.5):
+				if _strecke_trifft_rects(e.ort, enden[i], rects, huelle, luft + w.fremd_strich * 0.5):
 					k += 1
 				continue
 			var knick: Vector2 = e.ort + e.eigene_routen[i].normalized() * nah
-			if _strecke_trifft_rects(e.ort, knick, rects, huelle, w.platz_luft + breit) \
-					or _strecke_trifft_rects(knick, enden[i], rects, huelle, w.platz_luft + w.eigene_strich * 0.5):
+			if _strecke_trifft_rects(e.ort, knick, rects, huelle, luft + breit) \
+					or _strecke_trifft_rects(knick, enden[i], rects, huelle, luft + w.eigene_strich * 0.5):
 				k += 1
 	if k > grenze:
 		return k
 	# Hindernisse, gewählte Elemente und Plätze früherer Häfen: zuerst gegen die Hülle des Kandidaten (Story 023: Dauer).
-	var huelle_luft: Rect2 = huelle.grow(w.platz_luft)
-	var huelle_strich: Rect2 = huelle.grow(w.platz_luft + w.eigene_strich * 0.5)
+	var huelle_luft: Rect2 = huelle.grow(luft)
+	var huelle_strich: Rect2 = huelle.grow(luft + w.eigene_strich * 0.5)
 	var nah_dran: bool = e._nah.encloses(huelle_strich)
-	k += _rects_treffer(gewaehlt, rects, huelle_luft, w.platz_luft)
+	k += _rects_treffer(gewaehlt, rects, huelle_luft, luft)
 	if k > grenze:
 		return k
 	if nah_dran:
-		k += _rects_treffer(e._nah_rects, rects, huelle_luft, w.platz_luft)
+		k += _rects_treffer(e._nah_rects, rects, huelle_luft, luft)
 	else:
-		k += _rects_treffer(e.hindernisse, rects, huelle_luft, w.platz_luft)
-		k += _rects_treffer(e.belegt_vorher, rects, huelle_luft, w.platz_luft)
+		k += _rects_treffer(e.hindernisse, rects, huelle_luft, luft)
+		k += _rects_treffer(e.belegt_vorher, rects, huelle_luft, luft)
 	if k > grenze:
 		return k
 	var huellen: Array[Rect2] = e.strecken_huellen()
@@ -737,7 +834,7 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 		var strecke: PackedVector2Array = e.strecken[n]
 		var hit: bool = false
 		for r: Rect2 in rects:
-			var g: Rect2 = r.grow(w.platz_luft + w.eigene_strich * 0.5)
+			var g: Rect2 = r.grow(luft + w.eigene_strich * 0.5)
 			for i: int in range(1, strecke.size()):
 				if _strecke_trifft_rect(strecke[i - 1], strecke[i], g):
 					hit = true
