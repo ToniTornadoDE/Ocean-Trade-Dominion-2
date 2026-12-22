@@ -178,6 +178,19 @@ func _plaetze() -> Array[PackedByteArray]:
 			_adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, AdapterFormat.text_schluessel("B"))]
 
 
+# Lässt die Uhr laufen, bis die KI ein Kommando ins Log geschrieben hat.
+func _ki_vorlauf(host: Host) -> void:
+	var log_vorher: int = _log(host).size()
+	for _i: int in KI_VORLAUF_S / KI_SCHRITT_S:
+		_uhr_s += KI_SCHRITT_S
+		for _bilder: int in MAX_SCHRITTE:
+			host.start_ergebnis().kern.bild()
+			if not host.start_ergebnis().kern.arbeit_offen():
+				break
+	await _uhr_weiter(host, 0)
+	assert_int(_log(host).size()).override_failure_message("kein KI-Kommando im Log").is_greater(log_vorher)
+
+
 # AC-1: Der Kauf steht nur im Journal; nach dem Neuladen wirkt er genau einmal.
 func test_kommando_ohne_platzsicherung_wirkt_nach_dem_neuladen() -> void:
 	# Arrange
@@ -308,14 +321,7 @@ func test_spielerkommando_nach_einem_ki_kommando_wirkt_nach_dem_neuladen() -> vo
 	var erster: Host = await _gegruendet()
 	_hafen_waehlen(erster)
 	var plaetze: Array[PackedByteArray] = _plaetze()
-	for _i: int in KI_VORLAUF_S / KI_SCHRITT_S:
-		_uhr_s += KI_SCHRITT_S
-		for _bilder: int in MAX_SCHRITTE:
-			erster.start_ergebnis().kern.bild()
-			if not erster.start_ergebnis().kern.arbeit_offen():
-				break
-	await _uhr_weiter(erster, 0)
-	assert_int(_log(erster).size()).override_failure_message("kein KI-Kommando im Log").is_greater(0)
+	await _ki_vorlauf(erster)
 	var kais: int = _kais(erster)
 	await _kai_kaufen(erster)
 	await _uhr_weiter(erster, 1)
@@ -331,3 +337,43 @@ func test_spielerkommando_nach_einem_ki_kommando_wirkt_nach_dem_neuladen() -> vo
 	assert_int(_kais(zweiter)).is_equal(kais + 1)
 	assert_int(_kasse(zweiter)).is_equal(kasse)
 	assert_int(_log(zweiter).size()).is_equal(log_groesse)
+
+
+# AC-2 und AC-3 zusammen: Kauf, KI-Kommando, Kauf ohne Platz dazwischen. Beim zweiten Start rechnet die Wiedergabe die Lücke
+# bis zum zweiten Kauf; genau dort entsteht ein Platz, während dieser Kauf noch wartet. Danach wirkt jeder Kauf einmal.
+func test_platz_im_nachholen_nach_einer_ki_luecke_verliert_und_verdoppelt_nichts() -> void:
+	var erster: Host = await _gegruendet()
+	_hafen_waehlen(erster)
+	var plaetze: Array[PackedByteArray] = _plaetze()
+	var kais: int = _kais(erster)
+	_uhr_s += 5
+	await _kai_kaufen(erster)
+	await _uhr_weiter(erster, 1)
+	await _ki_vorlauf(erster)
+	await _kai_kaufen(erster)
+	await _uhr_weiter(erster, 1)
+	assert_int(_kais(erster)).is_equal(kais + 2)
+	assert_array(_plaetze()).override_failure_message("Platz gesichert").is_equal(plaetze)
+	var kasse: int = _kasse(erster)
+	var fehler: int = erster.start_ergebnis().kern.fehler_wert()
+	await _schliessen(erster)
+
+	var zweiter: Host = _hauptszene()
+	var kern: Kern = zweiter.start_ergebnis().kern
+	for _i: int in MAX_SCHRITTE:
+		if kern.zustand() == KernZustand.NACHHOLEN:
+			break
+		_adapter.vorruecken(VERZUG_MS)
+	assert_str(String(kern.zustand())).is_equal("nachholen")
+	assert_int(_kais(zweiter)).is_equal(kais + 1)
+	_verstecken(zweiter)
+	await _schliessen(zweiter)
+
+	var dritter: Host = await _neu_laden()
+	await _uhr_weiter(dritter, 1)
+
+	assert_int(_kais(dritter)).is_equal(kais + 2)
+	assert_int(_kasse(dritter)).is_equal(kasse)
+	# Das Log beginnt nach dem Laden bei log_beginn (GDD Regel 14); der zweite Kauf kam aus dem Journal dazu.
+	assert_int(_spieler_kaeufe(dritter)).is_equal(1)
+	assert_int(dritter.start_ergebnis().kern.fehler_wert()).is_equal(fehler)

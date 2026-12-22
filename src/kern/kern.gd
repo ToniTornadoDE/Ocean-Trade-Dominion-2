@@ -1615,25 +1615,22 @@ func _kodieren_verwerfen() -> void:
 # als eingearbeitet; die übrigen bleiben offen (ihre Generation bestimmt [code]journal_basis[/code]).
 # Ein Eintrag, der noch in der Warteschlange wartet, gilt als offen, auch mit Zeitstempel [param zeit_s].
 func _nachhol_sichern(zeit_s: int) -> void:
-	# Ohne offenen Journal-Eintrag ist log_ende der nächste freie Log-Index (GDD Spielstand, Formel `log_beginn`): Der
-	# Platz enthält jedes angenommene Kommando, auch die aus Live (Regel 9, AC-18; Story spielstand/051). Sonst wirkte
-	# ein Live-Kommando beim Laden ein zweites Mal aus dem Journal.
+	# log_ende ist der nächste freie Log-Index (GDD Spielstand, Formel `log_beginn`): Der Platz enthält jedes angenommene
+	# Kommando, auch die aus Live (Regel 9, AC-18; Story spielstand/051). Sonst wirkte ein Live-Kommando beim Laden ein
+	# zweites Mal aus dem Journal. Mit offenem Journal-Eintrag endet es vor dem ersten; Kommandos der KI davor zählen mit,
+	# denn sie sind gelaufen und stehen in keinem Journal.
 	_laufende_sekunde_abschliessen()
-	var log_ende: int = 0
+	var log_ende: int = _log.naechster_index() if _log != null else 0
 	var offene: Array[int] = []
 	if _stand != null:
-		log_ende = _stand.log_ende
 		var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 				_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis)
 		for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
 			var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
-			if not _wiedergabe_offen and kommando.zeitstempel <= zeit_s \
-					and (_regeln_gewechselt or _lauf.wartendes_kommando(eintrag.log_index) == null):
-				log_ende = eintrag.log_index + 1
-			else:
+			if _wiedergabe_offen or kommando.zeitstempel > zeit_s \
+					or (not _regeln_gewechselt and _lauf.wartendes_kommando(eintrag.log_index) != null):
 				offene.append(eintrag.generation)
-	if offene.is_empty() and _log != null:
-		log_ende = _log.naechster_index()
+				log_ende = mini(log_ende, eintrag.log_index)
 	var version: int = _regeln.version() if _regeln != null else 0
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
 	_platz_wartet = true

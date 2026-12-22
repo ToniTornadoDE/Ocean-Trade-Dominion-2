@@ -37,7 +37,7 @@
 
 | AC | Test |
 |---|---|
-| AC-1 bis AC-3 | `tests/integration/host/host_journal_laden_test.gd` (6 Fälle, Hauptszene mit `FakeAdapter`) |
+| AC-1 bis AC-3 | `tests/integration/host/host_journal_laden_test.gd` (7 Fälle, Hauptszene mit `FakeAdapter`) |
 | AC-4 bis AC-6 | `tests/integration/spielstand/spielstand_journal_laden_test.gd` (13 Fälle), `spielstand_export_test.gd` (Rest hinter der Schnittstelle) |
 | Web | `production/qa/evidence/spielstand-051-journal-laden/evidence.md` |
 
@@ -53,6 +53,7 @@
 ## Completion Notes (Stand 2026-12-22)
 
 - Rot vor der Änderung: Das Kommando fehlte nach dem Neuladen. Nur mit dem Leseweg wirkte es nach einer Platzsicherung doppelt. Ohne die Änderung in `wiedergeben` scheitert der Fall mit dem KI-Kommando.
+- Nachbesserung nach 6277adc4: Entstand ein Platz im Nachholen, während ein Eintrag hinter einem Kommando der KI noch wartete, zählte `log_ende` das KI-Kommando nicht mit. Beim nächsten Laden blieb die Lücke, und der wartende Kauf ging verloren. `log_ende` endet jetzt vor dem ersten offenen Eintrag. Vorher rot: `test_platz_im_nachholen_nach_einer_ki_luecke_verliert_und_verdoppelt_nichts`.
 - `log` und `log_ende` sind im echten Ladeweg gefüllt (Story 046). `log_ende` war für Kommandos aus Live zu klein; story-046 AC-2 verlangte das und widersprach GDD Regel 9 und AC-18. Der Test ist berichtigt.
 - `simulationskern_laden_fenster_test.gd` setzte `eingriff_anfordern` als Wahrheitswert. Der Platz ließ sich damit nicht kodieren; das Produkt sendet die Ganzzahl 1.
 
