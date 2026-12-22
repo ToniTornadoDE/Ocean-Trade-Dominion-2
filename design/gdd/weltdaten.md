@@ -67,7 +67,7 @@ Alle Werte in diesem Abschnitt sind Strukturvorgaben; die Zahlen selbst folgen i
 | Schiffsklasse | `kaufpreis`, `betriebskosten_tag` | Regeldaten | Geld, `skala` durch Wirtschaft und Abrechnung | Feste Klassenkosten |
 | Hafen | `karte_x`, `karte_y`, `namen_seite` | Darstellung | dp im Referenzraum 390 × 844; `land` oder `see` | Lage und Seite des Namens (Art Bible, „Beschriftung und Freiraum“) |
 | Distanz | `boegen` | Darstellung | dp | Ein oder zwei Bögen mit je einem Kontrollpunkt, bei zwei zusätzlich der Verbindungspunkt |
-| Welt | Küstenlinien | Darstellung | geschlossene Kurvenzüge, dp | Je Landmasse ein geschlossener Umriss; was über den Kartenrand reicht, schließt außerhalb des Bildes |
+| Welt | Küstenlinien | Darstellung | geschlossene Kurvenzüge, dp | Je Landmasse ein geschlossener Umriss; was über den Kartenrand reicht, schließt außerhalb des Bildes. Häfen liegen auf der Küste; Europa und Asien sind eine Landmasse (Umrisse freigegeben 2026-12-22) |
 
 **Inhalt des MVP**
 

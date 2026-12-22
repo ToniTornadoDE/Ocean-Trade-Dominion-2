@@ -81,11 +81,12 @@ func test_ac4_marke_in_sektor_7_und_name_in_sektor_2() -> void:
 	assert_int(erg.reede_sektor).is_greater_equal(0)
 
 
-# AC-4: Ohne Engpass steht der Name ebenfalls in Sektor 2.
-func test_ac4_ohne_engpass_name_in_sektor_2() -> void:
+# AC-4: Ohne Engpass gewinnt unter den Landsektoren 2, 5 und 6 der nähere Platz in Sektor 6; das Reede-Feld behält Platz.
+func test_ac4_ohne_engpass_name_in_sektor_6() -> void:
 	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(_rotterdam(false), _w)
 	assert_int(erg.marke_sektor).is_equal(-1)
-	assert_int(erg.name_sektor).is_equal(2)
+	assert_int(erg.name_sektor).is_equal(6)
+	assert_int(erg.reede_sektor).is_greater_equal(0)
 
 
 # Vorzug der Marke: größte routenfreie Folge, bei gerader Länge die kleinere Mitte.
@@ -398,3 +399,39 @@ func test_lauf_am_stueck_gleich_hafen_fuer_hafen() -> void:
 		var ganz: PlatzwahlHafen.Ergebnis = lauf.ergebnisse[e.kennung]
 		assert_array([einzeln.marke_sektor, einzeln.fracht_sektor, einzeln.name_sektor, einzeln.reede_sektor, einzeln.stufe]) \
 				.is_equal([ganz.marke_sektor, ganz.fracht_sektor, ganz.name_sektor, ganz.reede_sektor, ganz.stufe])
+
+
+# Karte Regel 10, Direktplatz: Ohne Routen steht der Name auf Hafenhöhe direkt neben dem Hafen, auf der Landseite.
+func test_regel10_direktplatz_steht_auf_hafenhoehe_an_der_landseite() -> void:
+	for land_rechts: bool in [true, false]:
+		var e: PlatzwahlHafen.Eingabe = _einzelhafen(land_rechts)
+		var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+		var soll: float = _w.hafen_d * 0.5 + 2.0 * _w.platz_luft + e.name_breite * 0.5
+		assert_vector(erg.name_versatz).is_equal_approx(Vector2(soll if land_rechts else -soll, 0.0), Vector2(0.01, 0.01))
+		assert_str(String(erg.name_form)).is_equal("voll")
+		assert_int(erg.reede_sektor).is_greater_equal(0)
+
+
+# Ein fremder Hafen nahe am Direktplatz: Der Name liest sich nie wie dessen Name, jeder andere Kern liegt weiter weg.
+func test_regel10_direktplatz_haelt_abstand_zum_nachbarhafen() -> void:
+	var e: PlatzwahlHafen.Eingabe = _einzelhafen(true)
+	var nachbar: Vector2 = e.ort + Vector2(_w.hafen_d * 0.5 + 4.0 * _w.platz_luft + e.name_breite, 0.0)
+	e.andere_kerne.append(nachbar)
+	e.hindernisse.append(Rect2(nachbar - Vector2.ONE * _w.hafen_d * 0.5, Vector2.ONE * _w.hafen_d))
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_bool(is_zero_approx(erg.name_versatz.y) and erg.name_versatz.x > 0.0).is_false()
+
+
+func _einzelhafen(land_rechts: bool) -> PlatzwahlHafen.Eingabe:
+	var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+	e.kennung = 1
+	e.ort = BILD.get_center()
+	e.rand = BILD
+	e.name_breite = 50.0
+	e.name_umbruch_breite = 30.0
+	e.name_kurz_breite = 24.0
+	e.namen_seite = PlatzwahlHafen.SEITE_LAND
+	var x: float = e.ort.x if land_rechts else BILD.position.x
+	e.land.append(PackedVector2Array([Vector2(x, BILD.position.y), Vector2(x + BILD.size.x * 0.5, BILD.position.y),
+			Vector2(x + BILD.size.x * 0.5, BILD.end.y), Vector2(x, BILD.end.y)]))
+	return e

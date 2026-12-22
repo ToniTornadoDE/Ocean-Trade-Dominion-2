@@ -22,8 +22,10 @@ var _seite_quelle: Callable = Callable()
 var _name_quelle: Callable = Callable()
 var _polylinien: Dictionary[Vector2i, PackedVector2Array] = {}
 var _kuesten_quelle: Callable = Callable()
+var _eigenes_land: Dictionary[int, int] = {}
 var _land: Array[PackedVector2Array] = []
 var _land_fuellbar: Array[bool] = []
+var _land_dreiecke: Array[PackedInt32Array] = []
 var _land_gerechnet: bool = false
 
 
@@ -93,6 +95,35 @@ func land_fuellbar() -> Array[bool]:
 	return _land_fuellbar
 
 
+## Index in [method land_umrisse] der Landmasse, an deren Küste [param hafen] liegt (kleinster Abstand; bei Gleichstand
+## die erste); −1 ohne Land oder Lage. Einmal gerechnet und gemerkt.
+func eigenes_land(hafen: int) -> int:
+	if _eigenes_land.has(hafen):
+		return _eigenes_land[hafen]
+	var lage: Variant = hafen_lage(hafen)
+	var bester: int = -1
+	var wert: float = INF
+	if lage != null:
+		var p: Vector2 = lage as Vector2
+		var land: Array[PackedVector2Array] = land_umrisse()
+		for i: int in land.size():
+			var u: PackedVector2Array = land[i]
+			for k: int in u.size():
+				var d: float = Geometry2D.get_closest_point_to_segment(p, u[k], u[(k + 1) % u.size()]).distance_squared_to(p)
+				if d < wert:
+					wert = d
+					bester = i
+	_eigenes_land[hafen] = bester
+	return bester
+
+
+## Dreiecke je Landfläche als Indizes in [method land_umrisse], einmal im Referenzraum zerlegt. Sie gelten für jeden
+## Ausschnitt; eine Zerlegung der Bildpunkte scheitert je nach Maßstab an Rundung. Nicht ändern.
+func land_dreiecke() -> Array[PackedInt32Array]:
+	_land_rechnen()
+	return _land_dreiecke
+
+
 ## Name von [param hafen] für die Beschriftung; leer ohne Quelle.
 func hafen_name(hafen: int) -> String:
 	return String(_name_quelle.call(hafen)) if _name_quelle.is_valid() else ""
@@ -121,7 +152,9 @@ func _land_rechnen() -> void:
 		if polygon.size() < 3:
 			continue
 		_land.append(polygon)
-		_land_fuellbar.append(not Geometry2D.triangulate_polygon(polygon).is_empty())
+		var dreiecke: PackedInt32Array = Geometry2D.triangulate_polygon(polygon)
+		_land_dreiecke.append(dreiecke)
+		_land_fuellbar.append(not dreiecke.is_empty())
 
 
 func _bogen_rechnen(von: int, nach: int) -> PackedVector2Array:

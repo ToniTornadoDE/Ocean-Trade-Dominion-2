@@ -23,6 +23,10 @@ const KORRIDOR_L: float = 3.0 * RUMPF_L_MAX + 2.0 * RUMPF_LUFT
 const MARKE_SCHRITTE: int = 6
 ## Ab diesen Kosten hat ein Sektor eine Kollision.
 const KOLLISION: float = 1000.0
+## Kosten je dp Abstand der nächsten Namenskante zum eigenen Kern.
+const NAME_NAEHE: float = 0.1
+## Kosten des Umbruchs am Leerzeichen gegenüber der vollen Zeile.
+const NAME_UMBRUCH_KOSTEN: float = 0.5
 ## Halbe Seite des Quadrats um den Hafen für die Vorauswahl nach Abstand in dp; Kandidaten außerhalb prüfen alle Elemente.
 const NAH_R: float = 120.0
 ## Rand in dp, in dem die schnellen Vorprüfungen der Geometrie nicht selbst entscheiden (Rundung: `segment_intersects_segment`
@@ -75,6 +79,8 @@ class Eingabe extends RefCounted:
 	## Breite des Namens einzeilig und gekürzt in dp.
 	var name_breite: float = 40.0
 	var name_kurz_breite: float = 20.0
+	## Der Name hat ein Leerzeichen und bricht ohne Trennstrich um.
+	var name_leerzeichen: bool = false
 	## Engpass am Hafen (für den Besitzer des Spielers): Die Marke wählt zuerst.
 	var engpass: bool = false
 	## Stehende und gewählte Bahnen der Prognose. Ohne Wirkung: Das Bahnenband ist immer belegt (Regel 10, AC-16).
@@ -135,6 +141,8 @@ class Eingabe extends RefCounted:
 	var _nah_strecken: PackedInt32Array = PackedInt32Array()
 	# Die Kerne aus [member andere_kerne] als (Abstandsquadrat zum eigenen Kern, x, y), aufsteigend.
 	var _kerne_nach_abstand: PackedVector3Array = PackedVector3Array()
+	# Zweite Stufe der Namenswahl: ohne die Kosten je dp Abstand ([constant NAME_NAEHE]).
+	var _ohne_naehe: bool = false
 	# Letzte Stufe der Namenswahl: Nur die Mitte des Namens muss näher am eigenen Hafen liegen, nicht auch die Kante.
 	var _nur_mitte: bool = false
 
@@ -183,6 +191,9 @@ class Ergebnis extends RefCounted:
 	var name_sektor: int = -1
 	## Abstand des Namens vom Hafenkern in dp (im Sektor der Frachtpunkte außen hinter ihnen).
 	var name_abstand: float = 0.0
+	## Mitte des Namens ab dem Hafenkern in dp. Auf einem Direktplatz neben dem Hafen liegt sie nicht auf der
+	## Winkelhalbierenden von [member name_sektor].
+	var name_versatz: Vector2 = Vector2.ZERO
 	## `voll`, `umbruch` (zweizeilig) oder `gekuerzt`.
 	var name_form: StringName = NAME_VOLL
 	## Sektor des Reede-Felds; −1, wenn kein Sektor ohne Kollision frei ist.
@@ -310,6 +321,8 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 		hart.append(marke_rect.grow(w.marke_luft_platz))
 	for m: Rect2 in e.fremde_marken:
 		hart.append(m.grow(w.marke_luft_platz))
+	# Die Frachtpunkte stehen von der Namensseite abgewandt, damit der Name nah am Hafen bleibt.
+	var vorzug_name: Array[int] = _vorzug_name(e, w)
 	var r0_f: float = EbeneFracht.radius(w)
 	# Weiter als `reich_f` liegt kein Teil eines Frachtbogens vom Kern: Marken dahinter fallen vorab weg.
 	var reich_f: float = r0_f + MARKE_SCHRITTE * w.marke_mass + w.fracht_zahl_stellen * w.zeile_h + w.zeile_h + w.fracht_d
@@ -318,10 +331,28 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 	for h: Rect2 in hart:
 		if bereich_f.intersects(h):
 			hart_f.append(h)
-	var wahl_f: Array = _platz_suchen(e, w, routen, fest, gewaehlt, hart_f, [FRACHT_FUENF, FRACHT_EINS],
-			func(form: StringName, s: int, r: float) -> Array[Rect2]: return EbeneFracht.platz(e.ort, s, form, r, w),
-			func(_form: StringName, _s: int) -> float: return r0_f,
-			func(_s: int) -> int: return 0)
+	var massen: Dictionary[StringName, Vector2] = {NAME_VOLL: Vector2(e.name_breite, w.zeile_h),
+			NAME_UMBRUCH: Vector2(e.name_umbruch_breite if e.name_umbruch_breite > 0.0 else ceilf(e.name_breite * 0.5),
+					2.0 * w.zeile_h),
+			NAME_GEKUERZT: Vector2(e.name_kurz_breite, w.zeile_h)}
+	# Der Direktplatz neben dem Hafen geht den Frachtpunkten vor, solange sie und das Reede-Feld noch Platz finden.
+	var direkt: Array = _name_direkt(e, w, gewaehlt, hart, massen, vorzug_name)
+	var wahl_f: Array = []
+	# Stufen: neben dem Direktplatz, dann nur vom Namen abgewandt, zuletzt ohne Vorzug.
+	for stufe: int in range(1 if direkt.is_empty() else 0, 3):
+		var belegt_f: Array[Rect2] = gewaehlt.duplicate()
+		if stufe == 0:
+			var mass_d: Vector2 = massen[direkt[0] as StringName]
+			belegt_f.append(Rect2(e.ort + (direkt[1] as Vector2) - mass_d * 0.5, mass_d))
+		var ohne_vorzug: bool = stufe == 2 or vorzug_name.is_empty()
+		wahl_f = _platz_suchen(e, w, routen, fest, belegt_f, hart_f, [FRACHT_FUENF, FRACHT_EINS],
+				func(form: StringName, s: int, r: float) -> Array[Rect2]: return EbeneFracht.platz(e.ort, s, form, r, w),
+				func(_form: StringName, _s: int) -> float: return r0_f,
+				func(s: int) -> int: return 0 if ohne_vorzug else SEKTOREN / 2 - _schritte_zu(s, vorzug_name))
+		if stufe < 2 and int(wahl_f[3]) == 0:
+			belegt_f.append_array(EbeneFracht.platz(e.ort, int(wahl_f[1]), wahl_f[0] as StringName, float(wahl_f[2]), w))
+			if _reede_bleibt(e, w, routen, fest, belegt_f, erg.marke_sektor):
+				break
 	erg.fracht_form = wahl_f[0] as StringName
 	erg.fracht_sektor = int(wahl_f[1])
 	erg.fracht_radius = float(wahl_f[2])
@@ -330,11 +361,6 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 
 	# Name: wandern (Sektorwahl), umbrechen, zuletzt kürzen. Er steht außerhalb des Viererstapels und hinter dem Platz der
 	# Frachtpunkte (Art Bible: Kern, Ringe, Frachtpunkte, dann der Name mit 4 dp Abstand).
-	var vorzug_name: Array[int] = _vorzug_name(e, w)
-	var massen: Dictionary[StringName, Vector2] = {NAME_VOLL: Vector2(e.name_breite, w.zeile_h),
-			NAME_UMBRUCH: Vector2(e.name_umbruch_breite if e.name_umbruch_breite > 0.0 else ceilf(e.name_breite * 0.5),
-					2.0 * w.zeile_h),
-			NAME_GEKUERZT: Vector2(e.name_kurz_breite, w.zeile_h)}
 	var enden: PackedVector2Array = _strahl_enden(e)
 	# Abstand im Sektor: außerhalb des Stapels, hinter dem Frachtbogen und so weit außen, dass der Name `platz_luft` zu
 	# den Routen ab dem Hafen hält, wenn das innerhalb von `NAME_RUECKEN_MAX` dp geht (zwei Routen 60° auseinander lassen
@@ -366,10 +392,26 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 				break
 			r += 2.0
 		return r
-	# Mitte und Kante näher am eigenen Hafen; gibt es dafür im dichten Netz keine Lage, gilt nur die Mitte (Regel 10).
+	if not direkt.is_empty():
+		# Fanden die Frachtpunkte neben ihm keinen Platz, gilt der Direktplatz nur, wenn er auch zu ihnen frei ist.
+		direkt = _name_direkt(e, w, gewaehlt, hart, massen, vorzug_name)
+	if not direkt.is_empty():
+		var mass_n: Vector2 = massen[direkt[0] as StringName]
+		var mit_name: Array[Rect2] = gewaehlt.duplicate()
+		mit_name.append(Rect2(e.ort + (direkt[1] as Vector2) - mass_n * 0.5, mass_n))
+		if not _reede_bleibt(e, w, routen, fest, mit_name, erg.marke_sektor):
+			direkt = []
+	if not direkt.is_empty():
+		erg.name_form = direkt[0] as StringName
+		erg.name_versatz = direkt[1] as Vector2
+		erg.name_sektor = sektor(erg.name_versatz)
+		erg.name_abstand = erg.name_versatz.length()
 	var wahl_n: Array = []
-	for nur_mitte: bool in [false, true]:
-		e._nur_mitte = nur_mitte
+	# Mitte und Kante näher am eigenen Hafen; gibt es dafür im dichten Netz keine Lage, gilt nur die Mitte (Regel 10).
+	# Nimmt der nähere Platz dem Reede-Feld den letzten Sektor, gilt die Wahl ohne den Nähe-Term.
+	for versuch: int in (3 if direkt.is_empty() else 0):
+		e._nur_mitte = versuch == 2
+		e._ohne_naehe = versuch == 1
 		wahl_n = _platz_suchen(e, w, routen, fest, gewaehlt, hart, [NAME_VOLL, NAME_UMBRUCH, NAME_GEKUERZT],
 				func(form: StringName, s: int, r: float) -> Array[Rect2]: return [_rect(e.ort, s, r, massen[form])],
 				name_r,
@@ -379,23 +421,43 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 			if not auf_band.is_empty():
 				wahl_n = auf_band
 		var platz_n: Rect2 = _rect(e.ort, int(wahl_n[1]), float(wahl_n[2]), massen[wahl_n[0] as StringName])
-		if _mitte_im_gebiet(e, platz_n.get_center()) and _kante_im_gebiet(e, platz_n):
+		var im_gebiet: bool = _mitte_im_gebiet(e, platz_n.get_center()) and _kante_im_gebiet(e, platz_n)
+		if versuch == 0 and im_gebiet:
+			var mit_platz: Array[Rect2] = gewaehlt.duplicate()
+			mit_platz.append(platz_n)
+			im_gebiet = _reede_bleibt(e, w, routen, fest, mit_platz, erg.marke_sektor) \
+					or _reede_sektor(e, w, routen, fest, gewaehlt, erg.marke_sektor) < 0
+		if im_gebiet:
 			break
-	erg.name_form = wahl_n[0] as StringName
-	erg.name_sektor = int(wahl_n[1])
-	erg.name_abstand = float(wahl_n[2])
-	gewaehlt.append(_rect(e.ort, erg.name_sektor, erg.name_abstand, massen[erg.name_form]))
+	if direkt.is_empty():
+		erg.name_form = wahl_n[0] as StringName
+		erg.name_sektor = int(wahl_n[1])
+		erg.name_abstand = float(wahl_n[2])
+		erg.name_versatz = mitte(erg.name_sektor) * erg.name_abstand
+	gewaehlt.append(Rect2(e.ort + erg.name_versatz - massen[erg.name_form] * 0.5, massen[erg.name_form]))
 
-	# Reede-Feld mit 1 Rumpf plus Ziffer, nie im Sektor der Marke.
-	# Ohne Vorzug gewinnt der kleinste Sektor ohne Kollision.
-	var reede_mass: Vector2 = Vector2(RUMPF_L_MAX + w.zeile_h, w.zeile_h)
-	for s: int in SEKTOREN:
-		if s != erg.marke_sektor and _kollisionen(e, w, routen, fest, gewaehlt, s, w.platz_abstand, reede_mass, 0) == 0:
-			erg.reede_sektor = s
-			break
+	erg.reede_sektor = _reede_sektor(e, w, routen, fest, gewaehlt, erg.marke_sektor)
 
 	erg.stufe = dichte_stufe(e, w, marke_rect if e.engpass else Rect2(), erg.reede_sektor >= 0)
 	return erg
+
+
+# Sektor des Reede-Felds mit 1 Rumpf plus Ziffer, nie im Sektor der Marke; −1 ohne freien Sektor. Ohne Vorzug gewinnt der
+# kleinste Sektor ohne Kollision.
+static func _reede_sektor(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
+		marke_sektor: int) -> int:
+	var mass: Vector2 = Vector2(RUMPF_L_MAX + w.zeile_h, w.zeile_h)
+	for s: int in SEKTOREN:
+		if s != marke_sektor and _kollisionen(e, w, routen, fest, gewaehlt, s, w.platz_abstand, mass, 0) == 0:
+			return s
+	return -1
+
+
+# Bleibt neben [param gewaehlt] Platz für das Reede-Feld? An einem Hafen ohne eigene Route verkehrt kein eigenes Schiff;
+# dort hält der Name das Feld nicht frei.
+static func _reede_bleibt(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
+		marke_sektor: int) -> bool:
+	return e.eigene_routen.is_empty() or _reede_sektor(e, w, routen, fest, gewaehlt, marke_sektor) >= 0
 
 
 ## `dichte_stufe` mit Hysterese: 3, wenn weder Abfahrtsreihe (1 Rumpf plus Ziffer) noch Reede Platz finden; 2, wenn ein
@@ -575,6 +637,49 @@ static func marke_rechteck(erg: Ergebnis, ort: Vector2, w: KarteWerte) -> Rect2:
 	return Rect2(ort + erg.marke_richtung * erg.marke_abstand - m * 0.5, m)
 
 
+## Schritte zu 2 dp, um die ein Name auf dem Direktplatz rücken darf: nach außen, zuletzt näher an den Kern (nur ohne
+## Ringe; `platz_luft` zum Kern bleibt).
+const NAME_DIREKT_SCHRITTE: Array[int] = [0, 1, 2, 3]
+const NAME_DIREKT_NAEHER: Array[int] = [-1, -2]
+## So viel weiter als vom eigenen Hafen liegt der Name auf dem Direktplatz mindestens von jedem anderen, damit er sich
+## nicht wie dessen Name liest.
+const NAME_DIREKT_FERN: float = 2.0
+
+
+# Direktplatz des Namens: auf Höhe des Hafens rechts oder links, sonst mittig darüber oder darunter, auf der Namensseite
+# ([param vorzug]). Der Abstand zum Kern ist `2 · platz_luft`, an einem Wendehafen einer eigenen Linie `platz_luft` zum
+# Viererstapel. Nur ganz freie Plätze im eigenen Gebiet zählen; rechts und links gehen vor. Liefert `[form, versatz]`,
+# leer ohne freien Platz.
+static func _name_direkt(e: Eingabe, w: KarteWerte, gewaehlt: Array[Rect2], hart: Array[Rect2],
+		massen: Dictionary[StringName, Vector2], vorzug: Array[int]) -> Array:
+	var luft: float = KarteFormeln.R_STAPEL + w.platz_luft if e.wendet_eigene_linie else w.hafen_d * 0.5 + 2.0 * w.platz_luft
+	var schritte_r: Array[int] = NAME_DIREKT_SCHRITTE if e.wendet_eigene_linie else NAME_DIREKT_SCHRITTE + NAME_DIREKT_NAEHER
+	var formen: Array[StringName] = [NAME_VOLL]
+	if e.name_leerzeichen:
+		formen.append(NAME_UMBRUCH)
+	# Zuerst die Seiten auf der Namensseite, dann rechts und links höchstens einen Sektor daneben (schmale Landzungen).
+	for daneben: int in 2:
+		for form: StringName in formen:
+			var mass: Vector2 = massen[form]
+			for seite: Vector2 in ([Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN] if daneben == 0
+					else [Vector2.RIGHT, Vector2.LEFT]):
+				# Die Seite liegt auf der Grenze zweier Sektoren. Rechts und links zählt der nähere am Vorzug; darüber und
+				# darunter müssen beide passen, sonst läge der halbe Name jenseits der Küste.
+				var s_a: int = int(roundf(fposmod(seite.angle(), TAU) / TAU * SEKTOREN)) % SEKTOREN
+				var a: int = _schritte_zu(s_a, vorzug)
+				var b: int = _schritte_zu((s_a + SEKTOREN - 1) % SEKTOREN, vorzug)
+				if (mini(a, b) if seite.y == 0.0 else maxi(a, b)) > daneben:
+					continue
+				for schritt: int in schritte_r:
+					var versatz: Vector2 = seite * (luft + 2.0 * schritt + (mass.x if seite.y == 0.0 else mass.y) * 0.5)
+					var rects: Array[Rect2] = [Rect2(e.ort + versatz - mass * 0.5, mass)]
+					if _mitte_im_gebiet(e, rects[0].get_center()) and _kante_im_gebiet(e, rects[0], NAME_DIREKT_FERN) \
+							and not _trifft(rects, hart) \
+							and _kollisionen_rects(e, w, [], [], gewaehlt, rects, -1, false, 0) == 0:
+						return [form, versatz]
+	return []
+
+
 ## Größtes Rücken des Namens nach außen in seinem Sektor, um `platz_luft` zu den Routen zu halten (dp, Story 026).
 const NAME_RUECKEN_MAX: float = 24.0
 
@@ -592,7 +697,7 @@ static func belegte_plaetze(erg: Ergebnis, e: Eingabe, w: KarteWerte) -> Array[R
 					2.0 * w.zeile_h)
 		elif erg.name_form == NAME_GEKUERZT:
 			mass = Vector2(e.name_kurz_breite, w.zeile_h)
-		aus.append(_rect(e.ort, erg.name_sektor, erg.name_abstand, mass))
+		aus.append(Rect2(e.ort + erg.name_versatz - mass * 0.5, mass))
 	return aus
 
 
@@ -650,6 +755,9 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 	var weg: PackedInt32Array = PackedInt32Array()
 	for s: int in SEKTOREN:
 		weg.append(vorzug.call(s))
+	# Ein Name mit Leerzeichen bricht um, wenn er damit näher an der Namensseite steht; sonst gilt die volle Form.
+	var zurueck: Array = []
+	var zurueck_wert: float = INF
 	# Nur ein Sektor ohne Kollision kann hier gewinnen; belegte Sektoren scheiden vor jeder Geometrie aus.
 	for form: StringName in formen:
 		var wahl: int = -1
@@ -666,11 +774,22 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if _trifft(rects, hart):
 				continue
 			var k: float = platz_kosten(0, weg[s], s)
+			if strahlen:
+				# Bei gleichen Schritten zum Vorzug gewinnt der nähere Platz.
+				k += (0.0 if e._ohne_naehe else NAME_NAEHE) * e.ort.distance_to(e.ort.clamp(rects[0].position, rects[0].end))
 			if k < wert and _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, s, strahlen, 0) == 0:
 				wert = k
 				wahl = s
 		if wahl >= 0:
+			if strahlen and form == NAME_VOLL and e.name_leerzeichen:
+				zurueck = [form, wahl, basis.call(form, wahl), 0]
+				zurueck_wert = wert
+				continue
+			if not zurueck.is_empty() and (form != NAME_UMBRUCH or wert + NAME_UMBRUCH_KOSTEN >= zurueck_wert):
+				return zurueck
 			return [form, wahl, basis.call(form, wahl), 0]
+	if not zurueck.is_empty():
+		return zurueck
 	# Kein Sektor frei (am vollen Knoten zählt jeder Sektor eine Route): geometrisch prüfen, zuerst jede Form am Grundradius,
 	# dann die kleinste Form in 2-dp-Schritten nach außen.
 	var folge: Array[int] = []
@@ -776,18 +895,18 @@ static func _reihe_treffer(korridore: Array[Flaeche], rects: Array[Rect2]) -> in
 
 # Liegt die nächste Kante des Namens [param r] näher am eigenen Hafenkern als an jedem anderen (Regel 10, AC-4)? Ein breiter
 # Name kann mit der Mitte beim eigenen Hafen liegen und mit dem Schriftende am Punkt des Nachbarn stehen. Setzt
-# [method _mitte_im_gebiet] voraus; mit `_nur_mitte` immer wahr.
-static func _kante_im_gebiet(e: Eingabe, r: Rect2) -> bool:
+# [method _mitte_im_gebiet] voraus; mit `_nur_mitte` immer wahr. [param faktor]: so viel weiter muss jeder andere Kern liegen.
+static func _kante_im_gebiet(e: Eingabe, r: Rect2, faktor: float = 1.0) -> bool:
 	if e._nur_mitte:
 		return true
 	var d: float = e.ort.distance_squared_to(e.ort.clamp(r.position, r.end))
 	# Ein Kern weiter weg als das Doppelte der Mitte plus die halbe Diagonale liegt nie näher an einer Kante.
-	var weit: float = 2.0 * r.get_center().distance_to(e.ort) + r.size.length() * 0.5
+	var weit: float = (1.0 + faktor) * r.get_center().distance_to(e.ort) + r.size.length() * 0.5
 	for k: Vector3 in e._kerne_nach_abstand:
 		if k.x > weit * weit:
 			break
 		var p: Vector2 = Vector2(k.y, k.z)
-		if p.distance_squared_to(p.clamp(r.position, r.end)) <= d:
+		if p.distance_squared_to(p.clamp(r.position, r.end)) <= d * faktor * faktor:
 			return false
 	return true
 

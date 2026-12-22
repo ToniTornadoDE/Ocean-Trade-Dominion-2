@@ -1611,8 +1611,8 @@ func _platzwahl_tauschen(neu: Platzwahl, b: KarteBild) -> void:
 		for h: int in _platzwahl.ergebnisse:
 			var alt: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[h]
 			var jetzt: PlatzwahlHafen.Ergebnis = neu.ergebnisse.get(h)
-			if jetzt != null and alt.name_sektor >= 0 and jetzt.name_sektor >= 0 and alt.name_sektor != jetzt.name_sektor:
-				_namen_vorher[h] = PlatzwahlHafen.mitte(alt.name_sektor) * alt.name_abstand
+			if jetzt != null and alt.name_sektor >= 0 and jetzt.name_sektor >= 0 and not alt.name_versatz.is_equal_approx(jetzt.name_versatz):
+				_namen_vorher[h] = alt.name_versatz
 		if not _namen_vorher.is_empty():
 			_wechsel_start_ms = _jetzt_ms()
 	_platzwahl = neu
@@ -1634,7 +1634,7 @@ func name_versatz(hafen: int) -> Variant:
 	var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[hafen]
 	if erg.name_sektor < 0:
 		return null
-	var ziel: Vector2 = PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand
+	var ziel: Vector2 = erg.name_versatz
 	if _wechsel_laeuft() and _namen_vorher.has(hafen):
 		var a: float = float(_jetzt_ms() - _wechsel_start_ms) / maxf(1.0, _werte.platzwahl_wechsel_ms)
 		return _namen_vorher[hafen].lerp(ziel, clampf(a, 0.0, 1.0))
@@ -2201,8 +2201,17 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		e.kennung = h
 		e.ort = orte[h]
 		e.rand = b.kartenflaeche
+		if _ausschnitt == null or not _ausschnitt.nah:
+			# In der Übersicht zählen die 12 dp seitlich zum Bildschirm, nicht zusätzlich zu `rand_seite` (Regel 10).
+			e.rand = Rect2(0.0, b.kartenflaeche.position.y, size.x, b.kartenflaeche.size.y)
+		else:
+			# In der Nahsicht gilt der Rand der Welt: Beim Ziehen läuft keine Platzwahl, der Name bleibt also am Hafen.
+			e.rand = Rect2(b.transform.nach_bild(Vector2.ZERO), Vector2.ZERO).expand(b.transform.nach_bild(KarteFormeln.REFERENZ))
 		e.namen_seite = w.namen_seite(h)
-		e.land = land
+		# Nur die eigene Landmasse zählt, sonst stünde ein Name über der Küste gegenüber.
+		var eigenes: int = w.eigenes_land(h)
+		if eigenes >= 0:
+			e.land.append(land[eigenes])
 		e.engpass = _marken.has(h)
 		if _platzwahl != null and _platzwahl.ergebnisse.has(h):
 			e.stufe_vorher = _platzwahl.ergebnisse[h].stufe
@@ -2211,6 +2220,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 			e.name_breite = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
 			e.name_kurz_breite = schrift.get_string_size(PlatzwahlHafen.name_zeilen(text, PlatzwahlHafen.NAME_GEKUERZT)[0],
 					HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+			e.name_leerzeichen = text.contains(" ")
 			for zeile: String in PlatzwahlHafen.name_zeilen(text, PlatzwahlHafen.NAME_UMBRUCH):
 				e.name_umbruch_breite = maxf(e.name_umbruch_breite,
 						schrift.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x)
@@ -2335,7 +2345,8 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 				draw_polyline(e.punkte, rand, e.strich)
 		Zeichenliste.FORM_LAND:
 			if e.punkte.size() > 2:
-				draw_colored_polygon(e.punkte, farbe)
+				RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _weltdaten.land_dreiecke()[e.quelle / 2],
+						e.punkte, PackedColorArray([farbe]))
 
 
 ## Umriss eines Rumpfs mit Mitte [param mitte], Bugrichtung [param richtung], Länge [param laenge] und Breite [param breite]

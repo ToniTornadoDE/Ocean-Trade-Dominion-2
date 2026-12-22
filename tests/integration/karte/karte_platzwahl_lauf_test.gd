@@ -189,10 +189,10 @@ func test_ac38_name_gleitet_in_150_ms_in_den_neuen_sektor() -> void:
 	var karte: Karte = _karte(netz, 1000000)
 	_bis_fertig(karte)
 	var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[1]
-	var alt: Vector2 = PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand
+	var alt: Vector2 = erg.name_versatz
 	_wechsel_vorbereiten(karte, netz)
 	var neu_erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[1]
-	var neu: Vector2 = PlatzwahlHafen.mitte(neu_erg.name_sektor) * neu_erg.name_abstand
+	var neu: Vector2 = neu_erg.name_versatz
 	assert_vector(karte.name_versatz(1) as Vector2).is_equal_approx(alt, Vector2(0.01, 0.01))
 	_jetzt_ms = 75
 	assert_vector(karte.name_versatz(1) as Vector2).is_equal_approx(alt.lerp(neu, 0.5), Vector2(0.01, 0.01))
@@ -206,7 +206,7 @@ func test_ac38_reduzierte_bewegung_steht_im_naechsten_bild_dort() -> void:
 	karte.bewegung_reduziert_setzen(true)
 	_wechsel_vorbereiten(karte, netz)
 	var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse[1]
-	assert_vector(karte.name_versatz(1) as Vector2).is_equal_approx(PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand,
+	assert_vector(karte.name_versatz(1) as Vector2).is_equal_approx(erg.name_versatz,
 			Vector2(0.01, 0.01))
 
 

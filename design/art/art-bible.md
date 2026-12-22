@@ -247,12 +247,12 @@ Nachweis gegen eigenen Rumpf ist das heikelste Paar, denn der Ton ist gleich. Es
 
 ### Beschriftung und Freiraum
 
-Ein Hafenname steht landseitig, radial vom Hafen weg, wenn dort Platz ist. Sonst steht er seewärts, solange er nichts kreuzt (Entscheidung des Nutzers nach Mockup: Häfen liegen an den Küsten nah am Bildrand, streng landseitige Namen würden abgeschnitten).
+Ein Hafenname steht landseitig direkt neben dem Hafen, auf dessen Höhe rechts oder links, sonst mittig darüber oder darunter (Freigabe des Nutzers nach Vergleichsbild, 2026-12-22). Ist dort kein Platz, wandert er auf dem Bogen um den Hafen; seewärts steht er nur, wenn landseitig nichts frei ist. Eine Küstenlinie darf er kreuzen.
 
 - Von innen nach außen: Hafenkern, Taktringe, Frachtpunkte (mindestens 3 dp vom äußersten Ring), dann der Name (mindestens 4 dp von den Frachtpunkten; ohne Fracht 4 dp vom freigehaltenen Platz der Frachtpunkte, Karte Regel 10).
 - Die Engpass-Marke steht im größten routenfreien Sektor außerhalb der Ringe, mit mindestens 4 dp zu Ring und Route und mindestens 6 dp zum Namen und zu den Frachtpunkten.
 - Ein Name kreuzt nie eine Route, einen Ring oder eine Marke und hält mindestens 4 dp zu jeder Route und 12 dp zum Bildrand. Ein Petrol-Rand um den Text ersetzt diesen Abstand nicht.
-- Reihenfolge der Platzwahl: Fest stehen Hafen, Ringe und Routen. Die Engpass-Marke wählt als Nächste, dann die Frachtpunkte, zuletzt der Name, denn Entscheidung geht vor Orientierung.
+- Reihenfolge der Platzwahl: Fest stehen Hafen, Ringe und Routen. Die Engpass-Marke wählt als Nächste, dann die Frachtpunkte, zuletzt der Name; der Direktplatz des Namens geht den Frachtpunkten nur vor, wenn sie und das Reede-Feld daneben noch Platz finden. Denn Entscheidung geht vor Orientierung.
 - Wird es eng, wandert der Name auf dem Bogen um den Hafen, bricht dann zweizeilig um und wird erst zuletzt gekürzt; der volle Name steht dann im Hafen-Panel.
 - Frachtpunkte rücken nie unter 2 dp Abstand zueinander. Reicht der Platz nicht, zeigen sie höchstens 5 Punkte plus eine Zahl in Knochen-Zwei.
 - Die Schriftgröße schrumpft nicht.

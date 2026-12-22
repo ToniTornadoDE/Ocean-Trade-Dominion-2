@@ -14,11 +14,11 @@ func _lagen() -> Dictionary:
 	return {1: LAGE_1, 2: LAGE_1 + Vector2(180, 0), 3: LAGE_1 + Vector2(70, -160), 4: LAGE_1 + Vector2(70, 160)}
 
 
-# Landfläche links oberhalb von Hafen 1 (Referenz-dp, Eckpunkte -60 bis -12): Im Bild liegt nur der Mittelpunkt von
-# Sektor 7 im Abstand `vorzug_r` darin.
+# Landfläche über Hafen 1 (Referenz-dp): Im Bild liegen nur die Mittelpunkte der Sektoren 8 und 9 im Abstand `vorzug_r`
+# darin.
 func _kuesten() -> Array:
-	var ecken: Array[Vector2] = [LAGE_1 + Vector2(-60, -60), LAGE_1 + Vector2(-12, -60), LAGE_1 + Vector2(-12, -12),
-			LAGE_1 + Vector2(-60, -12)]
+	var ecken: Array[Vector2] = [LAGE_1 + Vector2(-12, -60), LAGE_1 + Vector2(12, -60), LAGE_1 + Vector2(12, -12),
+			LAGE_1 + Vector2(-12, -12)]
 	var stuecke: Array = []
 	for i: int in ecken.size():
 		var a: Vector2 = ecken[i]
@@ -60,7 +60,8 @@ func _eingabe(karte: Karte, h: int) -> PlatzwahlHafen.Eingabe:
 
 
 # AC-4 im Produktionsweg: Die Karte reicht die Land-Umrisse in Bild-dp an die Platzwahl; der Name von Hafen 1
-# (`namen_seite` = `land`) steht im einzigen Landsektor 7. Ohne Küsten-Quelle gibt es keinen Vorzug.
+# (`namen_seite` = `land`) steht auf dem Direktplatz über dem Hafen, an den Landsektoren 8 und 9. Ohne Küsten-Quelle gibt
+# es keinen Vorzug; dann steht er links, denn rechts liegt die Route.
 func test_ac4_land_aus_den_weltdaten_traegt_den_namensvorzug() -> void:
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	netz.linie_dazu(10, SPIELER, [1, 2])
@@ -69,13 +70,16 @@ func test_ac4_land_aus_den_weltdaten_traegt_den_namensvorzug() -> void:
 	var e: PlatzwahlHafen.Eingabe = _eingabe(karte, 1)
 	assert_int(e.land.size()).is_equal(1)
 	if e.land.size() == 1:
-		assert_bool(Geometry2D.is_point_in_polygon(e.ort + PlatzwahlHafen.mitte(7) * KarteFakes.werte().vorzug_r,
-				e.land[0])).is_true()
-	assert_int(karte.platzwahl().ergebnisse[1].name_sektor).is_equal(7)
+		for s: int in PlatzwahlHafen.SEKTOREN:
+			assert_bool(Geometry2D.is_point_in_polygon(e.ort + PlatzwahlHafen.mitte(s) * KarteFakes.werte().vorzug_r,
+					e.land[0])).is_equal(s in [8, 9])
+	var name: Vector2 = karte.platzwahl().ergebnisse[1].name_versatz
+	assert_float(name.x).is_equal_approx(0.0, 0.01)
+	assert_float(name.y).is_less(0.0)
 	var ohne: Karte = _karte(netz, false)
 	_bis_fertig(ohne)
 	assert_int(_eingabe(ohne, 1).land.size()).is_equal(0)
-	assert_int(ohne.platzwahl().ergebnisse[1].name_sektor).is_not_equal(7)
+	assert_float(ohne.platzwahl().ergebnisse[1].name_versatz.x).is_less(-0.01)
 
 
 # AC-5 im Produktionsweg: Die fremde Linie 3–4 quert den Korridor der Abfahrtsreihe von Hafen 1 (eigene Linie 1–2, Hin

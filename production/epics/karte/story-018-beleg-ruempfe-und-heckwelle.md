@@ -170,3 +170,10 @@ jetzt Mitte und nächste Kante; gibt es dafür keine Lage, gilt nur die Mitte.
 - Grenze: Im Stresstest mit 25 Häfen auf 375 × 568 mit Leisten liegen vier gekürzte Namen (15, 17, 21, 22) auch mit der Mitte
   näher an einem Nachbarn, wie vor dieser Änderung. Die Weltkarte hat 12 Häfen.
 - Sollwerte der Platzwahl neu geschrieben: 22 von 183 Zeilen geändert.
+
+**Nachtrag 2026-12-22 (neue Küsten, Name direkt am Hafen, Freigabe des Nutzers nach Vergleichsbild):** Fünf neue Umrisse
+(Eurasien ist eine Landmasse), 56 Bögen neu geführt; Hafenlagen, Distanzen und Toleranzen unverändert. Der Name steht auf dem
+Direktplatz neben dem Hafen (GDD Karte Regel 10 und `platz_kosten`, Art Bible „Beschriftung und Freiraum“). Zwei Fehler behoben:
+Die Landfläche blieb bei manchen Maßstäben ungefüllt (die Zerlegung läuft jetzt einmal im Referenzraum), und in der Nahsicht
+zog der Bildschirmrand Namen ferner Häfen ins Bild (jetzt gilt der Weltrand). AC-4 ohne Engpass: Name in Sektor 6 statt 2.
+Offen: „Perth“ auf 320 × 568. Bilder: `production/qa/evidence/karte-018-evidence.md`.

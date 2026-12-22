@@ -27,7 +27,7 @@ func test_produktions_eingaben_lesen_kuesten_json() -> void:
 	assert_str(e.kuesten_roh).is_equal(FileAccess.get_file_as_string(KUESTEN))
 
 
-func test_host_gibt_der_karte_die_sechs_landmassen() -> void:
+func test_host_gibt_der_karte_die_fuenf_landmassen() -> void:
 	var host: Host = load(HOST_SZENE).instantiate()
 	var adapter: FakeAdapter = FakeAdapter.new()
 	host.eingaben_anpassen = func(e: Host.Eingaben) -> void:
@@ -45,7 +45,7 @@ func test_host_gibt_der_karte_die_sechs_landmassen() -> void:
 	auto_free(host)
 	var erg: Host.Ergebnis = host.start_ergebnis()
 	assert_object(erg.darstellung).is_not_null()
-	assert_int(erg.darstellung.kuesten().size()).is_equal(6)
+	assert_int(erg.darstellung.kuesten().size()).is_equal(5)
 	assert_array(erg.darstellung.kuesten_protokoll()).is_empty()
 	assert_object(erg.karte).is_not_null()
-	assert_int(erg.karte.weltdaten().land_umrisse().size()).is_equal(6)
+	assert_int(erg.karte.weltdaten().land_umrisse().size()).is_equal(5)

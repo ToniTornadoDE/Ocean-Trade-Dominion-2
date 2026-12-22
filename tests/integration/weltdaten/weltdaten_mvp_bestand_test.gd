@@ -132,7 +132,7 @@ func test_bestand_ist_die_ausgabe_des_werkzeugs() -> void:
 
 
 # Küsten im Export (Nachtrag 2026-12-22 zu ADR-0004 Abschnitt 1, Karte story-016): `darstellung/kuesten.json` gleicht der
-# Quelle, und `Darstellung.kuesten()` liefert alle sechs Landmassen ohne Protokolleintrag.
+# Quelle, und `Darstellung.kuesten()` liefert alle fünf Landmassen ohne Protokolleintrag.
 func test_kuesten_sind_lesbar_und_gleichen_der_quelle() -> void:
 	var roh: String = _lesen(KUESTEN)
 	assert_str(roh).is_equal(_lesen(QUELLE.path_join(WerkzeugLauf.DATEI_KUESTEN)))
@@ -142,7 +142,7 @@ func test_kuesten_sind_lesbar_und_gleichen_der_quelle() -> void:
 	for u: Dictionary in d.kuesten():
 		namen.append(u[Darstellung.UMRISS_NAME] as String)
 		assert_bool((u[Darstellung.UMRISS_STUECKE] as Array).is_empty()).is_false()
-	assert_array(namen).contains_exactly(["europa", "nordamerika", "suedamerika", "afrika", "asien", "ozeanien"])
+	assert_array(namen).contains_exactly(["eurasien", "nordamerika", "suedamerika", "afrika", "australien"])
 
 
 # Darstellung: weltkarte.json liegt unter darstellung/, ist die Kopie der Quelle, und der Leser

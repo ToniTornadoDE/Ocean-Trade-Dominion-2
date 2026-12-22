@@ -175,3 +175,17 @@ Neu aufgenommen (Testbau, Chromium, Playwright): `kn-ruhe.png`, `kn-ruhe-grau.pn
 
 Lesbarkeit: In `kn-stufe1.png` stehen „Mar.“ und „Sha.“ dicht untereinander zwischen den Häfen Marseille und Shanghai. In
 `sr-dichte-1.png` liegt die Ziffer „5“ der Kette weiter auf der Route.
+
+## Neue Küsten und Direktplatz des Namens, Nachtrag 2026-12-22
+
+Echtes Spiel im Web-Testbau, Chromium headless über Playwright, neues Spiel mit der ersten Linie Hamburg–Rotterdam. Jedes Bild
+zeigt Übersicht, Nah und Nah nach dem Ziehen. Die Umrisse sind selbst gezeichnet.
+
+| Bild | Inhalt |
+|---|---|
+| `karte-018/kueste-402.png` (402 × 874) | Alle zwölf Häfen auf der Küste, Namen direkt daneben. Hamburg und Rotterdam stehen schräg darunter, weil die Rümpfe der Abfahrtsreihe den Platz auf Hafenhöhe brauchen; Sydney steht über dem Hafen. |
+| `karte-018/kueste-390.png` (390 × 844) | Wie bei 402. |
+| `karte-018/kueste-320.png` (320 × 568) | „Buenos Aires“ bricht um. **Offen:** „Perth“ steht links unten im Meer, etwa 50 dp vom Hafen, und ist schwer zuzuordnen. In Nah liegen „Savannah“, „Schanghai“ und „Singapur“ über oder unter dem Hafen. |
+
+Kontrast der Namen (`#C8C0B0`): auf Meer 7,35:1, auf Land 5,25:1. Wo die 1 dp breite Küstenlinie einen Buchstaben kreuzt, sind
+es dort 2,34:1.
