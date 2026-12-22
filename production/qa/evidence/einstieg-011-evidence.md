@@ -48,8 +48,14 @@ dem Zusatz `-375x568` in 375 × 568. Die Browserkonsole blieb in allen Fällen o
 - L8 erscheint mitten im Besuch und nach dem Neuladen wieder; „Ja, stimmt“ führt in das Nachholen.
 - „Verstanden“ führt bei L10 zum Gründungsblatt, bei „Einträge fehlen“ zur Karte und nach gescheiterter Gründung zum
   Ladebildschirm mit dem Band „Speichern nicht möglich“.
+- L8 über dem offenen Export (Nachtrag, Bau aus `494cbef5` plus Korrektur): Vorher lagen zwei HTML-Knöpfe über dem
+  Spielbild, unter der Rückfrage keiner mehr. „Nein“ wirkte, ein Download startete nicht. Bis zur Korrektur blieben diese
+  Knöpfe unsichtbar aktiv.
+- Nur im Integrationstest: Nach „Nein“ und richtig gestellter Uhr bleibt „Geräteuhr prüfen“ stehen, erst ein neuer Start
+  führt zur Karte. L8 bei der Rückkehr aus dem Hintergrund liegt über dem Zeitraffer.
 
-Nicht geprüft: echtes iPhone; ein echter abgebrochener Import (die Marke wurde von Hand gelegt).
+Nicht geprüft: echtes iPhone; ein echter abgebrochener Import (die Marke wurde von Hand gelegt);
+L8 über dem offenen Textfeld des Imports.
 
 ## Befund außerhalb der Story: Die App gilt im Web immer als Tab
 

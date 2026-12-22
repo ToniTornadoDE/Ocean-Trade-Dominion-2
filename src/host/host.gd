@@ -1534,7 +1534,9 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		if not _meldung_anhaengen(e, eingaben, band_sicht):
 			bild.free()
 			return
-		e.meldung_schirm.verbinden(e.einstieg, e.kern)
+		e.meldung_schirm.verbinden(e.einstieg, e.kern, func(an: bool) -> void:
+			if e.oberflaeche != null:
+				e.oberflaeche.oberflaeche.einstieg_schritt(an))
 		if eingaben.speicher != null:
 			eingaben.speicher.geladen.connect(e.meldung_schirm.ladeergebnis_melden)
 	_anleitung_verdrahten(e, texte, anleitung_werte)

@@ -379,6 +379,57 @@ func test_l8_nach_nein_steht_geraeteuhr_pruefen_ohne_knopf_und_der_kern_rechnet_
 	assert_bool(m.is_visible_in_tree()).is_true()
 
 
+func test_l8_nach_nein_geht_es_mit_richtiger_uhr_erst_nach_neuem_oeffnen_weiter() -> void:
+	var erster: Host = await _mit_welt()
+	_uhr_s += 200 * TAG_S
+	await _bilder(3)
+	erster.start_ergebnis().meldung_schirm.schirm().knopf(&"nein").pressed.emit()
+	await _bilder(2)
+	_uhr_s = UHR_START_S
+	await _bilder(3)
+	assert_bool(erster.start_ergebnis().meldung_schirm.visible).is_true()
+	erster.get_parent().queue_free()
+	await _bilder(2)
+
+	var host: Host = await _starten([])
+	assert_str(host.start_ergebnis().einstieg.wahl().code).is_equal(&"L1")
+	assert_bool(host.start_ergebnis().meldung_schirm.visible).is_false()
+
+
+func test_l8_ueber_offenem_export_nimmt_die_tippflaechen_weg_und_ja_bringt_sie_zurueck() -> void:
+	var host: Host = await _mit_welt()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	o.spielstand_export_zeigen("otd.otd", false, 10, UHR_START_S, 0)
+	await _bilder(3)
+	assert_bool(_feste.tippflaechen().is_empty()).is_false()
+
+	_uhr_s += 200 * TAG_S
+	await _bilder(3)
+
+	assert_str(_text(e.meldung_schirm, "Titel")).is_equal("Stimmt das Datum?")
+	assert_dict(_feste.tippflaechen()).is_empty()
+	assert_bool(o.eingabe_sperre().alles_gesperrt()).is_true()
+	e.meldung_schirm.schirm().knopf(&"ja").pressed.emit()
+	await _bilder(3)
+	assert_bool(o.eingabe_sperre().alles_gesperrt()).is_false()
+
+
+func test_l8_beim_zurueckkehren_deckt_auch_den_zeitraffer() -> void:
+	var host: Host = await _mit_welt()
+	var m: HostMeldung = host.start_ergebnis().meldung_schirm
+	host.sichtbarkeit_gewechselt(false)
+	await _bilder(2)
+	_uhr_s += 200 * TAG_S
+	host.sichtbarkeit_gewechselt(true)
+	await _bilder(5)
+
+	assert_str(_text(m, "Titel")).is_equal("Stimmt das Datum?")
+	var z: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	for teil: CanvasItem in [z.streifen, z.halbblatt, z.logbuch]:
+		assert_bool(teil.is_visible_in_tree() and teil.is_greater_than(m)).is_false()
+
+
 func test_l9_zeigt_nur_den_hinweis() -> void:
 	var host: Host = await _mit_welt()
 	var m: HostMeldung = host.start_ergebnis().meldung_schirm

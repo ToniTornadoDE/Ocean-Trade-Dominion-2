@@ -92,6 +92,8 @@ Scheitert das Laden, wählt der Einstieg seit Story 004 den richtigen Bildschirm
 - Teil 1 (L4 bis L7) in `ecb2319d`, Teile 2 und 3 danach.
 - Was steht, bestimmt `HostMeldung` je Bild aus Einstieg, Uhrprüfung des Kerns und Ladeergebnis.
 - Nach gescheiterter Gründung meldet der Spielstand selbst weiter einen Speicher. Das Band „Speichern nicht möglich“ (SP-17) setzt deshalb `HostMeldung.BandSicht`.
+- Solange eine Meldung steht, sperrt `HostMeldung` die Oberfläche über `Oberflaeche.einstieg_schritt`. Sonst blieben die Tippflächen eines offenen Exports im Browser über „Nein“ und „Ja, stimmt“ aktiv.
+- Nach „Nein“ hilft nur ein neuer Start, wie die UX-Spec es festlegt (EI-UX-OQ-15). Wer die Uhr in den Einstellungen richtigstellt und nur zur App zurückwechselt, sieht weiter „Geräteuhr prüfen“ ohne Knopf.
 
 Offen, weil Vorgabe oder Wortlaut fehlt:
 
@@ -100,3 +102,4 @@ Offen, weil Vorgabe oder Wortlaut fehlt:
 - L10-Text nach gescheiterter Gründung: „Spiele weiter …“ passt nicht, weil dann keine Welt da ist.
 - L4 bei neuerer Formatversion: Der Knopf heißt „Exportieren“, es entsteht aber ein Rohexport.
 - L9 steht nur mit geladener Welt, nicht über dem Gründungsblatt.
+- Unbestätigt: Weist der Kern einen Stand erst nach dem Lesen ab (`Kern._lade_grund`), bleibt der Ladecode L1. Diesen Grund liest niemand; vermutlich steht dann eine leere Karte.

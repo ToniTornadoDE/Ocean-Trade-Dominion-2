@@ -91,6 +91,7 @@ var _schirm: Meldebildschirm
 var _band: Hinweisband
 var _wahl: Verteilung.Wahl = null
 var _kern: Kern = null
+var _sperren: Callable = Callable()
 var _art: Art = Art.KEINE
 var _uhr_verneint: bool = false
 var _eintraege_fehlen: bool = false
@@ -138,8 +139,10 @@ func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr:
 	resized.connect(func() -> void: _auf_lage(_plattform.lage()))
 
 
-## Folgt [param einstieg] und der Uhrprüfung von [param kern].
-func verbinden(einstieg: Einstieg, kern: Kern) -> void:
+## Folgt [param einstieg] und der Uhrprüfung von [param kern]. [param sperren] ist `func(an: bool)`: Solange etwas steht, nimmt
+## die Oberfläche darunter keine Eingabe an, und ihre Tippflächen im Browser fallen weg; sie lägen sonst über den Knöpfen.
+func verbinden(einstieg: Einstieg, kern: Kern, sperren: Callable) -> void:
+	_sperren = sperren
 	_einstieg = einstieg
 	_kern = kern
 	einstieg.bildschirm_gewaehlt.connect(func(_w: Verteilung.Wahl) -> void: _bestimmen())
@@ -220,6 +223,9 @@ func _bestimmen() -> void:
 		return
 	var alt: Art = _art
 	_art = neu
+	_sperren.call(neu != Art.KEINE)
+	if alt == Art.KEINE:
+		_plattform.texteingabe_schliessen()
 	_export_schliessen()
 	var bewegt: bool = not _plattform.lage().reduzierte_bewegung_system
 	if neu == Art.KEINE:
