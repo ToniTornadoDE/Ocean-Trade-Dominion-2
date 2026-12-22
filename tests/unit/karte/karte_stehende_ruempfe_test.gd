@@ -138,6 +138,37 @@ func test_reihe_liegt_ueber_der_stundenmarke() -> void:
 		assert_int(i_rumpf).is_greater(i_marke)
 
 
+# Ziffern am Wendehafen (Befund aus `sr-dichte-1/2-lupe.png`: „4“ und „5“ lasen sich als „45“, „2“ und „5“ als „25“):
+# Zwischen zwei Ziffern desselben Hafens bleibt in jeder Dichte-Stufe mindestens `ziffer_luft` Ziffernbreiten frei. Hafen 3 (Ende der Linie): 5 in der Kette, 4 eigene und 2 fremde in der Reihe, 4 unzugeteilt.
+func test_ziffern_am_wendehafen_halten_eine_ziffernbreite_abstand() -> void:
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	var q: int = 1
+	for satz: Array in [[5, SPIELER, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI, Linie.Richtung.HIN],
+			[4, SPIELER, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, Linie.Richtung.ZURUECK],
+			[2, KI, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, Linie.Richtung.ZURUECK],
+			[4, SPIELER, SchiffeLesesicht.ZUSTAND_UNZUGETEILT, Linie.Richtung.HIN]]:
+		for i: int in int(satz[0]):
+			var s: SchiffeLesesicht.SchiffSicht = _stehend(schiffe, q, int(satz[1]), 3, int(satz[2]), satz[3] as Linie.Richtung)
+			if int(satz[2]) == SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
+				s.linie = 0
+			q += 1
+	var dw: float = _w.zeile_h * EbeneHafen.ZIFFER_BREITE
+	for stufe: int in [1, 2, 3]:
+		_seams.stufe_erzwungen = stufe
+		var karte: Karte = _karte(schiffe)
+		var rects: Array[Rect2] = []
+		for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+			if e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and e.form == Zeichenliste.FORM_TEXT and e.text.is_valid_int():
+				var b: float = float(e.text.length()) * dw
+				rects.append(Rect2(e.punkte[0] - Vector2(0.0, _w.zeile_h * 0.85), Vector2(b, _w.zeile_h)))
+		assert_int(rects.size()).is_greater(1)
+		for i: int in rects.size():
+			for j: int in range(i + 1, rects.size()):
+				var luft: Rect2 = rects[i].grow(dw * _w.ziffer_luft)
+				assert_bool(luft.intersects(rects[j])).override_failure_message("Stufe %d: Ziffern %s und %s zu dicht" % [
+						stufe, rects[i], rects[j]]).is_false()
+
+
 # Karte, deren `_draw` die Einträge in Zeichenfolge sammelt statt zu zeichnen.
 class SpionKarte extends Karte:
 	var folge: Array = []

@@ -19,7 +19,7 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
 		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
 		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
-		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich"]
+		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich", "ziffer_luft"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober", "petrol_hoch", "kueste"]
@@ -160,6 +160,9 @@ var petrol_hoch: Color = Color.BLACK
 var kueste: Color = Color.BLACK
 ## Strichstärke der Küstenlinie in dp (Art Bible „dünne Kurve“; Mockup-Grundlage `mockup-base.js` 1 dp; Story 016).
 var kueste_strich: float = 0.0
+## Freier Raum zwischen zwei Ziffern stehender Rümpfe desselben Hafens auf gleicher Höhe, in Ziffernbreiten (eigene
+## Entscheidung 2026-12-22, ohne Regel in GDD und Art Bible: „4“ neben „5“ las sich als „45“; Story 018).
+var ziffer_luft: float = 0.0
 ## Dauer, in der die Karte nach dem Ende des Laufs auf volle Breite und Petrol-Grund fährt, in ms (States „Lauf“, 150 ms).
 var lauf_ende_ms: float = 0.0
 ## Dauer des Einsetzens von Marken und Frachtpunkten nach „Ende“ von 16 in ms (States „Rückkehr-Einsetzen“, 200 ms; Story 015).

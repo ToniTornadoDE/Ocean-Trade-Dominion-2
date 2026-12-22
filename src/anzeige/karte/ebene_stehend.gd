@@ -20,6 +20,8 @@ extends RefCounted
 
 ## Höchstens so viele Rümpfe je Gruppe in Stufe 1 (Schiffe und Reisen, Tabelle Dichte).
 const GRUPPE_MAX: int = 3
+## Höchstens so viele 1-dp-Schritte rückt eine Ziffer der Reihe aus, um `ziffer_luft` zu halten.
+const ZIFFER_SCHRITTE_MAX: int = 40
 
 
 ## Ergebnis eines Hafens: Rümpfe (Ebene 7) und Ziffern (Ebene 11), beide in Bild-dp.
@@ -100,6 +102,7 @@ static func bauen(hafen: int, kern: Vector2, stufe: int, reede_sektor: int, ruem
 		var d: Vector2 = d_von.call(k)
 		_gruppe(erg, hafen, g, GRUPPE_MAX, func(i: int) -> Vector2: return kette_mitte(kern, d, i, w), -d, spieler, w)
 	var sammel: int = 0
+	var wege: Dictionary[int, Vector2] = {}
 	for k: int in _sortiert(reihe):
 		var g: Array = reihe[k]
 		if stufe >= 3:
@@ -110,13 +113,18 @@ static func bauen(hafen: int, kern: Vector2, stufe: int, reede_sektor: int, ruem
 		var eigene: Array = g.filter(func(r: EbeneRumpf.Rumpf) -> bool: return r.besitzer == spieler)
 		var fremde: Array = g.filter(func(r: EbeneRumpf.Rumpf) -> bool: return r.besitzer != spieler)
 		var ort: Callable = func(i: int) -> Vector2: return reihe_mitte(kern, d, hin, i, w)
+		var vorher: int = erg.ziffern.size()
 		var belegt: int = _gruppe(erg, hafen, eigene, GRUPPE_MAX if stufe <= 1 else 1, ort, d, spieler, w)
 		# Fremde auf Reede (Wartet auf Abfahrt): höchstens ein Rumpf plus Ziffer, hinter den eigenen.
 		_gruppe(erg, hafen, fremde, 1, func(i: int) -> Vector2: return ort.call(belegt + i), d, spieler, w)
+		# Ziffern der Reihe weichen von der Route weg aus, wenn sie einer anderen Ziffer zu nahe stehen.
+		for z: int in range(vorher, erg.ziffern.size()):
+			wege[z] = PlatzwahlHafen.korridor_normale(d, hin)
 	if stufe >= 3:
 		sammel += reede_eigen.size()
 		if sammel > 0:
 			erg.ziffern.append(ziffer(hafen, kern + frei * (KarteFormeln.R_STAPEL + w.platz_luft + w.zeile_h * 0.5), sammel, w))
+		_ziffern_entzerren(erg.ziffern, wege, w)
 		return erg
 	var bug: Vector2 = Vector2.RIGHT
 	var teilung: float = _breite_max(w) + PlatzwahlHafen.RUMPF_LUFT
@@ -125,6 +133,7 @@ static func bauen(hafen: int, kern: Vector2, stufe: int, reede_sektor: int, ruem
 		bug = Vector2(-1.0 if PlatzwahlHafen.mitte(reede_sektor).x < 0.0 else 1.0, 0.0)
 		ort_reede = func(i: int) -> Vector2: return reede_mitte(kern, reede_sektor, i, w)
 	_gruppe(erg, hafen, reede_eigen, GRUPPE_MAX if stufe <= 1 else 1, ort_reede, bug, spieler, w)
+	_ziffern_entzerren(erg.ziffern, wege, w)
 	return erg
 
 
@@ -141,6 +150,33 @@ static func ziffer(hafen: int, mitte: Vector2, n: int, w: KarteWerte) -> Zeichen
 	var breite: float = float(el.text.length()) * w.zeile_h * EbeneHafen.ZIFFER_BREITE
 	el.punkte = PackedVector2Array([Vector2(mitte.x - breite * 0.5, mitte.y + w.zeile_h * 0.35)])
 	return el
+
+
+## Rechteck einer Ziffer aus [method ziffer] (Bild-dp): Breite je Stelle `zeile_h · ZIFFER_BREITE`, Höhe `zeile_h`.
+static func ziffer_rechteck(el: Zeichenliste.Element, w: KarteWerte) -> Rect2:
+	var breite: float = float(el.text.length()) * w.zeile_h * EbeneHafen.ZIFFER_BREITE
+	return Rect2(el.punkte[0] - Vector2(0.0, w.zeile_h * 0.85), Vector2(breite, w.zeile_h))
+
+
+# Hält zwischen zwei Ziffern eines Hafens `ziffer_luft` Ziffernbreiten frei (eigene Entscheidung, Story 018): In der Folge
+# der Liste rückt jede Ziffer mit einer Richtung in [param wege] (Reihe: von der Route weg) in 1-dp-Schritten, bis sie den
+# Abstand zu allen früheren hält; Ziffern ohne Richtung (Kai, Kette, Reede, Sammelziffer) bleiben stehen.
+static func _ziffern_entzerren(ziffern: Array[Zeichenliste.Element], wege: Dictionary[int, Vector2], w: KarteWerte) -> void:
+	var luft: float = w.zeile_h * EbeneHafen.ZIFFER_BREITE * w.ziffer_luft
+	for i: int in ziffern.size():
+		var weg: Vector2 = wege.get(i, Vector2.ZERO)
+		if weg == Vector2.ZERO:
+			continue
+		for _schritt: int in ZIFFER_SCHRITTE_MAX:
+			var r: Rect2 = ziffer_rechteck(ziffern[i], w).grow(luft)
+			var frei: bool = true
+			for j: int in i:
+				if r.intersects(ziffer_rechteck(ziffern[j], w)):
+					frei = false
+					break
+			if frei:
+				break
+			ziffern[i].punkte[0] += weg.normalized()
 
 
 # Zeichnet bis zu [param max_n] Rümpfe der Gruppe [param g] an den Plätzen `ort.call(i)`; hat die Gruppe mehr als [param
