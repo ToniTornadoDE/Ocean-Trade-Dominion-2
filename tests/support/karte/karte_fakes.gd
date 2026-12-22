@@ -158,6 +158,34 @@ class FakeFracht extends FrachtLesesicht:
 		return int(linie_teu.get(Vector3i(linie, richtung, hafen), 0))
 
 
+## Lesesicht von Engpass und Grundsätze mit fester Engpassliste je Besitzer (Story 025): `besitzer_sicht` liefert die
+## Häfen aus [member je_besitzer] in ihrer Reihenfolge, gekürzt auf `engpass_max`.
+class FakeEngpass extends EngpassRegisterLesesicht:
+	## Besitzer -> Array[int] Häfen (schwerster zuerst).
+	var je_besitzer: Dictionary = {}
+
+	func _init() -> void:
+		super(null)
+
+	## Besitzer -> Array[EngpassBesitzerSicht.Eintrag], fertig gebaut (etwa mit `eintrag_bauen`); geht [member je_besitzer] vor.
+	var eintraege: Dictionary = {}
+
+	func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
+		var s: EngpassBesitzerSicht = EngpassBesitzerSicht.new()
+		var alle: Array[EngpassBesitzerSicht.Eintrag] = []
+		if eintraege.has(besitzer):
+			alle.assign(eintraege[besitzer])
+			s.liste_setzen(alle)
+			return s
+		for h: int in je_besitzer.get(besitzer, []):
+			var e: EngpassBesitzerSicht.Eintrag = EngpassBesitzerSicht.Eintrag.new()
+			e.hafen = h
+			e.schwere_pm = 1000 - alle.size()
+			alle.append(e)
+		s.liste_setzen(alle)
+		return s
+
+
 ## Weltdaten mit Lagen aus [param lagen] (`{hafen: Vector2}`), Bögen aus [param boegen] (`{Vector2i(a, b): [[A, K, B]]}`
 ## für das geordnete Paar a < b) und Namen „H<id>“; Spieler 1.
 static func weltdaten(lagen: Dictionary, boegen: Dictionary = {}, alle: PackedInt64Array = PackedInt64Array()) -> KarteWeltdaten:

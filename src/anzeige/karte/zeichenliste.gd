@@ -41,6 +41,9 @@ const FORM_TEXT: StringName = &"text"
 ## Führungsring (Ebene 14): offener Bogen um die Mitte `punkte[0]` mit den Halbachsen `punkte[1]` (nicht transformiert),
 ## Stärke `strich`, Lücke `groesse` Grad oben rechts (Einstieg-GDD Visual; Story 013).
 const FORM_FUEHRUNGSRING: StringName = &"fuehrungsring"
+## Engpass-Marke (Ebene 12; Story 025): geschlossener Umriss `punkte` (Bild-dp), gefüllt in `farbe`, Rand `strich` in
+## Knochenweiß.
+const FORM_MARKE: StringName = &"marke"
 
 
 ## Ein Zeichenelement im Referenzraum, wie die Karte es aus dem Snapshot liest.

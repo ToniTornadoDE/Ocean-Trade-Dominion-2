@@ -84,5 +84,7 @@
  "marke_rand": 2,
  "marke_kerbe": 4,
  "marke_start": 0.7,
+ "marke_luft": 4,
+ "marke_luft_platz": 6,
  "schwinden_ms": 200
 }

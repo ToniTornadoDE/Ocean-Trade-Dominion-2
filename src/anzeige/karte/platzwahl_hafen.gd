@@ -77,6 +77,9 @@ class Ergebnis extends RefCounted:
 	## Abstand der Marke vom Hafenkern in dp (größer als `platz_abstand` nach dem Rückfall „außen“).
 	var marke_abstand: float = 0.0
 	var marke_rueckfall: StringName = RUECKFALL_KEINER
+	## Richtung der Marke vom Hafenkern (Einheitsvektor): die Winkelhalbierende des Sektors, im Rückfall „wenigste“ die der
+	## größten Lücke zwischen den Routen (Story 026). `ZERO` ohne Engpass.
+	var marke_richtung: Vector2 = Vector2.ZERO
 	var fracht_sektor: int = -1
 	## `fuenf` (5 Punkte plus Zahl) oder `eins` (1 Punkt plus Zahl, Platzmangel).
 	var fracht_form: StringName = FRACHT_FUENF
@@ -162,8 +165,10 @@ static func rechnen(e: Eingabe, w: KarteWerte) -> Ergebnis:
 		erg.marke_abstand = w.platz_abstand
 		if kosten.call(s_m) >= KOLLISION:
 			_marke_rueckfall(e, w, routen, fest, gewaehlt, belegt, erg)
-		marke_rect = _rect(e.ort, erg.marke_sektor, erg.marke_abstand, marke_mass)
-		gewaehlt.append(marke_rect)
+		_marke_abstaende(e, w, erg, not belegt.has(false))
+		marke_rect = Rect2(e.ort + erg.marke_richtung * erg.marke_abstand - marke_mass * 0.5, marke_mass)
+		# Name und Frachtpunkte halten `marke_luft_platz` statt `platz_luft` zur Marke (AC-37).
+		gewaehlt.append(marke_rect.grow(maxf(0.0, w.marke_luft_platz - w.platz_luft)))
 
 	# Frachtpunkte wählen immer, auch bei 0 Punkten, mit der Ausdehnung von 5 Punkten plus Zahl.
 	var fracht_mass: Vector2 = Vector2(w.fracht_b, w.zeile_h)
@@ -272,6 +277,85 @@ static func _korridor_frei(e: Eingabe, w: KarteWerte, r: Vector2, laenge: float,
 		if _abstand_strecken(a, b, ba, bb) < halb + w.bahnenband * 0.5:
 			return false
 	return true
+
+
+## Kleinster Abstand der Markenmitte vom Hafenkern, bei dem die Marke (halbe Diagonale plus halber Rand) `marke_luft` zum
+## Ringstapel (immer vier Ringe, `R_STAPEL`) hält: 19 + 4 + 8 + 1 = 32 dp mit den Startwerten.
+static func marke_r_min(w: KarteWerte) -> float:
+	return KarteFormeln.R_STAPEL + w.marke_luft + w.marke_mass * 0.5 + w.marke_rand * 0.5
+
+
+## Kleinster Abstand (Kante zu Kante) einer Marke mit Mitte [param mitte] zu den Routen ab [param ort] in den Richtungen
+## [param routen] (als Strahlen; Marke als Kreis um die halbe Diagonale plus halben Rand, Route mit halbem Strich); INF ohne
+## Route.
+static func marke_routen_luft(ort: Vector2, mitte: Vector2, routen: PackedVector2Array, w: KarteWerte) -> float:
+	var aus: float = INF
+	var h: float = w.marke_mass * 0.5 + w.marke_rand * 0.5 + w.eigene_strich * 0.5
+	for r: Vector2 in routen:
+		if r == Vector2.ZERO:
+			continue
+		var d: Vector2 = r.normalized()
+		var t: float = maxf(0.0, (mitte - ort).dot(d))
+		aus = minf(aus, mitte.distance_to(ort + d * t) - h)
+	return aus
+
+
+## Winkelhalbierende der größten Lücke zwischen den Richtungen [param routen]; `Vector2.RIGHT` ohne Route.
+static func groesste_luecke(routen: PackedVector2Array) -> Vector2:
+	var winkel: Array[float] = []
+	for r: Vector2 in routen:
+		if r != Vector2.ZERO:
+			winkel.append(fposmod(r.angle(), TAU))
+	if winkel.is_empty():
+		return Vector2.RIGHT
+	winkel.sort()
+	var beste: float = -1.0
+	var mitte: float = 0.0
+	for i: int in winkel.size():
+		var a: float = winkel[i]
+		var b: float = winkel[(i + 1) % winkel.size()] + (TAU if i == winkel.size() - 1 else 0.0)
+		if b - a > beste + 0.000001:
+			beste = b - a
+			mitte = (a + b) * 0.5
+	return Vector2.from_angle(mitte)
+
+
+# Abstände der Marke (Engpass Visual/Audio „Platzwahl“, AC-37; Story 026): Mitte mindestens [method marke_r_min] vom Kern,
+# `marke_luft` zu jeder Route, `platz_rand` zum Bildrand, `platz_luft` zu Hindernissen. Hat jeder Sektor eine Route
+# ([param alle_belegt]), steht die Marke auf der Winkelhalbierenden der größten Lücke zwischen den Routen. Sie rückt in 2-dp-Schritten
+# nach außen, bis alles gilt, höchstens `MARKE_SCHRITTE · marke_mass` über `platz_abstand`; sonst bleibt der kleinste Abstand
+# mit der größten Routen-Luft (die Marke entfällt nie).
+static func _marke_abstaende(e: Eingabe, w: KarteWerte, erg: Ergebnis, alle_belegt: bool) -> void:
+	var routen: PackedVector2Array = e.eigene_routen.duplicate()
+	routen.append_array(e.fremde_routen)
+	var richtung: Vector2 = mitte(erg.marke_sektor)
+	if alle_belegt and not routen.is_empty():
+		richtung = groesste_luecke(routen)
+		erg.marke_sektor = sektor(richtung)
+	erg.marke_richtung = richtung
+	var mass: Vector2 = Vector2(w.marke_mass, w.marke_mass)
+	var r: float = maxf(erg.marke_abstand, marke_r_min(w))
+	var grenze: float = w.platz_abstand + MARKE_SCHRITTE * w.marke_mass
+	var beste_r: float = r
+	var beste_luft: float = -INF
+	while r <= grenze:
+		var m: Vector2 = e.ort + richtung * r
+		var luft: float = marke_routen_luft(e.ort, m, routen, w)
+		var rect: Rect2 = Rect2(m - mass * 0.5, mass)
+		var frei: bool = luft >= w.marke_luft and (not e.rand.has_area() or e.rand.grow(-w.platz_rand).encloses(rect))
+		if frei:
+			for h: Rect2 in e.hindernisse:
+				if rect.grow(w.platz_luft).intersects(h):
+					frei = false
+					break
+		if frei:
+			erg.marke_abstand = r
+			return
+		if luft > beste_luft + 0.5:
+			beste_luft = luft
+			beste_r = r
+		r += 2.0
+	erg.marke_abstand = beste_r
 
 
 static func _marke_rueckfall(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],

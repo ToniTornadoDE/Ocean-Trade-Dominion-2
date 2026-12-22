@@ -23,6 +23,9 @@ const SICHT_LINIENNETZ: StringName = &"liniennetz"
 const SICHT_SCHIFFE: StringName = &"schiffe"
 ## Schlüssel der Lesesicht von Fracht und Nachfrage (Ebene 10, Story 019).
 const SICHT_FRACHT: StringName = &"fracht"
+## Schlüssel der Lesesicht von Engpass und Grundsätze (Ebene 12, Story 025): [EngpassRegisterLesesicht], gelesen wird nur
+## `besitzer_sicht(spieler)` (Regel 1).
+const SICHT_ENGPASS: StringName = &"engpass"
 ## Budget eines Platzwahl-Schritts, bis der Host den Klasse-B-Wert `platzwahl_bild_us` übergibt (Platzhalter ADR-0007).
 const PLATZWAHL_BILD_US_RUECKFALL: int = 4000
 
@@ -131,6 +134,11 @@ var _log_gelesen: int = 0
 var _prognose_wahl: Array = [WAHL_KEINE, 0, 0]
 # Kerben des letzten Bildes in Bild-dp (Spitze des V-Knicks, Kennung = Log-Position; Story 022).
 var _kerben_bild: Array[KarteTreffer.Kerbe] = []
+# Häfen mit Engpass-Marke dieses Besuchs (Story 025/026): übernommen beim ersten Bild und bei jedem `ende()` von 16; im
+# Besuch kommt keine dazu. Endet ein Engpass, blendet seine Marke ab dem Zeitpunkt in `_marken_aus` (ms) aus.
+var _marken: Dictionary[int, bool] = {}
+var _marken_neu: bool = true
+var _marken_aus: Dictionary[int, int] = {}
 var _wechsel_start_ms: int = -1
 # Ausschnitt (Story 010): zuletzt angetippte Referenzlage dieses Besuchs (`null`: keine), Lage zu Beginn eines Wechsels,
 # Grundlage des letzten Bildes ohne Auto-Versatz, Kartenfläche und Maßstab des letzten Bildes (Bildmaß-Änderung), Versatz
@@ -207,6 +215,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 ## zeichnet die Karte nur das Meer. Der Host baut ihn aus `Darstellung` (Story karte/004 und 005, Verdrahtung).
 func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
 	_weltdaten = weltdaten
+	_marken_neu = true
 	_platzwahl = null
 	_lauf = null
 	_gezeichnet_signatur = 0
@@ -274,6 +283,7 @@ func _process(delta: float) -> void:
 			_folgen.fortschreiten(int(delta_ms))
 	b.transform = _transform_lesen(b)
 	_folgen_pruefen(b)
+	_marken_pruefen(b)
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
@@ -345,7 +355,7 @@ func _bildrate_milli() -> int:
 
 func _uebergang_laeuft() -> bool:
 	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft() \
-			or _lauf_zustand.laeuft() or _folgen.laeuft()
+			or _lauf_zustand.laeuft() or _folgen.laeuft() or not _marken_aus.is_empty()
 
 
 func _uebergaenge_beenden() -> void:
@@ -759,6 +769,11 @@ func _eintrag_rechteck(e: Zeichenliste.Eintrag, schrift: Font) -> Rect2:
 			return Rect2(e.punkte[0] - Vector2(0.0, e.groesse), Vector2(breite, e.groesse * 1.2))
 		Zeichenliste.FORM_FLAECHE:
 			return Rect2(e.punkte[0], e.punkte[1] if e.punkte.size() > 1 else Vector2.ZERO).abs()
+		Zeichenliste.FORM_MARKE:
+			var m: Rect2 = Rect2(e.punkte[0], Vector2.ZERO)
+			for p: Vector2 in e.punkte:
+				m = m.expand(p)
+			return m.grow(e.strich * 0.5)
 	return Rect2(e.punkte[0], Vector2.ZERO)
 
 
@@ -950,6 +965,8 @@ func ende() -> void:
 	_folgen_schluss_erzwungen = false
 	_folgen.rueckkehr_beginnen(nach_lauf, _uebergang_ms(_werte.einsetzen_ms))
 	_folgen_lief = false
+	# Rückkehr-Einsetzen: die Engpass-Marken dieses Besuchs stehen ab jetzt fest (Engpass Visual/Audio, Story 026).
+	_marken_neu = true
 	queue_redraw()
 
 
@@ -1278,14 +1295,88 @@ func _log_nachlesen() -> void:
 			return
 
 
+# Engpass-Marken (Story 025/026): beim ersten Bild und nach `ende()` übernimmt die Karte die Engpassliste des Spielers;
+# danach kommt im Besuch keine Marke dazu. Ein endender Engpass blendet in `einsetzen_ms` aus (reduzierte Bewegung: sofort),
+# taucht er im Ausblenden wieder auf, bleibt die Marke.
+func _marken_pruefen(b: KarteBild) -> void:
+	var jetzt: Array[int] = _engpass_haefen(b.snapshot)
+	if _marken_neu:
+		if _weltdaten == null:
+			return
+		_marken.clear()
+		_marken_aus.clear()
+		for h: int in jetzt:
+			_marken[h] = true
+		_marken_neu = false
+		return
+	var zeit: int = _jetzt_ms()
+	for h: int in _marken.keys():
+		if jetzt.has(h):
+			_marken_aus.erase(h)
+		elif b.bewegung_reduziert:
+			_marken.erase(h)
+			_marken_aus.erase(h)
+		elif not _marken_aus.has(h):
+			_marken_aus[h] = zeit
+		elif zeit - _marken_aus[h] >= int(_werte.einsetzen_ms):
+			_marken.erase(h)
+			_marken_aus.erase(h)
+
+
+# Häfen der Engpassliste des Spielers (höchstens `engpass_max`, Auswahl und Ordnung von Engpass und Grundsätze); leer ohne
+# Sicht oder Weltdaten. Engpässe fremder Reedereien liest die Karte nie (Regel 1).
+func _engpass_haefen(snapshot: Snapshot) -> Array[int]:
+	var aus: Array[int] = []
+	var sicht: Lesesicht = _sicht(snapshot, SICHT_ENGPASS)
+	if sicht == null or _weltdaten == null or not sicht.has_method(&"besitzer_sicht"):
+		return aus
+	var bs: EngpassBesitzerSicht = sicht.call(&"besitzer_sicht", _weltdaten.spieler) as EngpassBesitzerSicht
+	if bs == null:
+		return aus
+	for e: EngpassBesitzerSicht.Eintrag in bs.engpaesse:
+		aus.append(e.hafen)
+	return aus
+
+
+## Häfen, die in diesem Besuch eine Engpass-Marke tragen (übernommen beim ersten Bild bzw. bei `ende()`; Story 025/026),
+## aufsteigend.
+func marken() -> PackedInt64Array:
+	var aus: Array = _marken.keys()
+	aus.sort()
+	return PackedInt64Array(aus)
+
+
+# Marken der Ebene 12 (Bild-dp) am Platz der Platzwahl; ausblendende mit sinkender Deckkraft.
+func _engpass_marken(b: KarteBild) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	if _platzwahl == null or _weltdaten == null:
+		return aus
+	var zeit: int = _jetzt_ms()
+	for h: int in _marken:
+		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse.get(h)
+		var lage: Variant = _weltdaten.hafen_lage(h)
+		if erg == null or erg.marke_sektor < 0 or lage == null:
+			continue
+		var el: Zeichenliste.Element = EbeneEngpass.bauen(h, b.transform.nach_bild(lage as Vector2), erg.marke_richtung,
+				erg.marke_abstand, _werte)
+		if _marken_aus.has(h):
+			el.farbe.a = clampf(1.0 - float(zeit - _marken_aus[h]) / maxf(1.0, _werte.einsetzen_ms), 0.0, 1.0)
+		aus.append(el)
+	return aus
+
+
 # Marken und Frachtpunkte (Ebenen 10 und 12) mit dem Anteil des Einsetzens (States „Rückkehr-Einsetzen“).
 func _marken_einsetzen(liste: Zeichenliste) -> void:
 	var a: float = _folgen.marken_anteil()
 	if a >= 1.0:
 		return
+	var faktor: float = _werte.marke_start + (1.0 - _werte.marke_start) * a
 	for e: Zeichenliste.Eintrag in liste.eintraege():
 		if e.ebene == Zeichenliste.EBENE_FRACHTPUNKTE or e.ebene == Zeichenliste.EBENE_ENGPASS:
 			e.farbe = Color(e.farbe, e.farbe.a * a)
+		# Marke: Größe 70 auf 100 % ohne Überschwingen (Engpass Visual/Audio; Story 026).
+		if e.form == Zeichenliste.FORM_MARKE:
+			e.punkte = EbeneEngpass.skaliert(e.punkte, faktor)
 
 
 # Ende der Lauf-Darstellung: Übergang `lauf_ende_ms` (reduzierte Bewegung: sofort); ohne Lauf ohne Wirkung.
@@ -1388,7 +1479,7 @@ func element_rechteck(art: StringName, kennung: int) -> Rect2:
 			return Rect2(kern as Vector2 + PlatzwahlHafen.mitte(erg.fracht_sektor) * _werte.platz_abstand - mass * 0.5, mass)
 		if art == EINSTIEG_MARKE and erg.marke_sektor >= 0:
 			var m: Vector2 = Vector2.ONE * _werte.marke_mass
-			return Rect2(kern as Vector2 + PlatzwahlHafen.mitte(erg.marke_sektor) * erg.marke_abstand - m * 0.5, m)
+			return Rect2(kern as Vector2 + erg.marke_richtung * erg.marke_abstand - m * 0.5, m)
 		return Rect2()
 	return Rect2() if leer else huelle
 
@@ -1596,6 +1687,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_frachtpunkte(b))
 	elemente.append_array(_namen(b))
+	elemente.append_array(_engpass_marken(b))
 	return elemente
 
 
@@ -1683,7 +1775,7 @@ func _zeichen(quelle: int, form: StringName, p: Vector2, groesse: float, strich:
 ## Schlüssel aller Lesesichten, die die Karte aus dem Snapshot liest. Der Host vereinigt die Listen der Darstellung und meldet
 ## sie beim Kern an; die Karte ruft `sichten_anmelden` nie selbst.
 static func benoetigte_sichten() -> Array[StringName]:
-	return [SICHT_IDENTITAET, SICHT_LINIENNETZ, SICHT_SCHIFFE, SICHT_FRACHT]
+	return [SICHT_IDENTITAET, SICHT_LINIENNETZ, SICHT_SCHIFFE, SICHT_FRACHT, SICHT_ENGPASS]
 
 
 # Lesesicht [param schluessel] zu [param snapshot]: zuerst `snapshot.sicht` (Simulationskern-Story 073; `null`, solange der
@@ -1771,7 +1863,9 @@ func _namen(b: KarteBild) -> Array[Zeichenliste.Element]:
 # Geometrie-Schlüssel eines Bildes (Story 006): Linien samt Häfen, Besitzer, Takt und Status, Art des Ausschnitts und Bildmaß
 # (Kartenfläche, Maßstab). Ziehen ändert ihn nicht; der Versatz gehört nicht dazu.
 func _geometrie_schluessel(b: KarteBild) -> int:
-	var teile: Array = [b.kartenflaeche, b.massstab, _ausschnitt != null and _ausschnitt.nah]
+	var marken: Array = _marken.keys()
+	marken.sort()
+	var teile: Array = [b.kartenflaeche, b.massstab, _ausschnitt != null and _ausschnitt.nah, marken]
 	var netz: LiniennetzLesesicht = _sicht(b.snapshot, SICHT_LINIENNETZ) as LiniennetzLesesicht
 	if netz != null:
 		for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
@@ -1807,6 +1901,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		e.ort = orte[h]
 		e.rand = b.kartenflaeche
 		e.namen_seite = w.namen_seite(h)
+		e.engpass = _marken.has(h)
 		if _platzwahl != null and _platzwahl.ergebnisse.has(h):
 			e.stufe_vorher = _platzwahl.ergebnisse[h].stufe
 		var text: String = w.hafen_name(h)
@@ -1896,6 +1991,12 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 		Zeichenliste.FORM_FUEHRUNGSRING:
 			if e.punkte.size() > 1:
 				draw_polyline(fuehrungsring_punkte(e.punkte[0], e.punkte[1], e.groesse), farbe, e.strich)
+		Zeichenliste.FORM_MARKE:
+			if e.punkte.size() > 3:
+				# Füllung Zinnober, Rand Knochenweiß (unter Abdeckung gleich gemischt, Deckkraft des Eintrags).
+				var rand: Color = Color(_werte.knochen_1.lerp(_werte.petrol, e.abdeckung), farbe.a)
+				draw_colored_polygon(e.punkte.slice(0, e.punkte.size() - 1), farbe)
+				draw_polyline(e.punkte, rand, e.strich)
 
 
 ## Umriss eines Rumpfs mit Mitte [param mitte], Bugrichtung [param richtung], Länge [param laenge] und Breite [param breite]

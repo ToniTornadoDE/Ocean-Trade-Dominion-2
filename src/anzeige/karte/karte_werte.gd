@@ -17,7 +17,7 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms",
 		"einsetzen_ms", "schliessen_bahn_ms", "kerbe_ms", "bahn_versatz_ms", "nachweis_strich", "bahn_abstand",
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
-		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start",
+		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
 		"schwinden_ms"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
@@ -183,6 +183,10 @@ var zinnober: Color = Color.BLACK
 var marke_rand: float = 0.0
 var marke_kerbe: float = 0.0
 var marke_start: float = 0.0
+## Mindestabstand der Engpass-Marke zu Ring und Route in dp (4) und zu Name und Frachtpunkten (6), Kante zu Kante
+## (Engpass Visual/Audio „Platzwahl“, AC-37; Story 026).
+var marke_luft: float = 0.0
+var marke_luft_platz: float = 0.0
 ## Schwinden der Frachtpunkte, wenn ein eigenes Schiff lädt, in ms (Fracht AC-62, 200 ms; Story 020).
 var schwinden_ms: float = 0.0
 

@@ -115,7 +115,8 @@ func test_ac4_rueckfall_wenigste_kollisionen() -> void:
 		_sperren(e, s, _w.platz_abstand, 200.0)
 	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
 	assert_str(String(erg.marke_rueckfall)).is_equal("wenigste")
-	assert_float(erg.marke_abstand).is_equal(_w.platz_abstand)
+	# Mindestens `marke_r_min` (4 dp zum Ringstapel, Engpass AC-37; Story 026).
+	assert_float(erg.marke_abstand).is_greater_equal(PlatzwahlHafen.marke_r_min(_w))
 	# Sektor 5: nur sein eigenes Hindernis; die Sektoren mit Strahl, Route oder zwei Hindernissen haben mehr.
 	assert_int(erg.marke_sektor).is_equal(5)
 

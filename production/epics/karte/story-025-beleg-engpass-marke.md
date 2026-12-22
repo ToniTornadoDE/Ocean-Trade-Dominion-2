@@ -1,12 +1,12 @@
 # Story 025: Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`, Nachtrag nach Abgleich der Übergaben)
+> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
 
 ## Context
 
@@ -72,7 +72,7 @@ Die Karte zeichnet die Engpass-Marke (Rhombus mit Kerbe) aus der Engpassliste de
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-025-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-025-evidence.md`; EO-Panel und Liste offen, Sign-off offen)
 
 ---
 
@@ -81,3 +81,19 @@ Die Karte zeichnet die Engpass-Marke (Rhombus mit Kerbe) aus der Engpassliste de
 - Depends on: `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`, `production/epics/karte/story-019-beleg-frachtpunkte-stufen.md`
 - Depends on (anderes Epic): Panel und Liste der Entscheidungs-Oberfläche (für die Panel-Teile von AC-33 und AC-35)
 - Unlocks: `production/epics/karte/story-026-beleg-engpass-einsetzen-und-abstaende.md`
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 0/3 voll, alle drei im Karten-Anteil belegt; offen sind nur EO-Anteile.
+- Ebene 12 gebaut: `src/anzeige/karte/ebene_engpass.gd` (`EbeneEngpass`, Form `Zeichenliste.FORM_MARKE`): gefüllter Rhombus
+  16 dp in Zinnober, 2 dp Rand Knochenweiß, Einschnitt `marke_kerbe` an der abgewandten Spitze.
+- Karte: neue Sicht `SICHT_ENGPASS = &"engpass"` in `benoetigte_sichten()`, liest nur `besitzer_sicht(spieler)`; die Häfen mit
+  Marke stehen je Besuch fest (`Karte.marken()`), speisen `Eingabe.engpass` der Platzwahl und den Geometrie-Schlüssel.
+- AC-33: 21 599 s ohne Marke, 21 600 s mit Marke, Kai 1500 plus w 780 mit Gründen `[KAI, UMSTIEG]` (echtes `eintrag_bauen`,
+  Regeldaten E0). AC-34: w 600 mit Marke, 600 TEU Ladung bei w 0 ohne. AC-35: Marken nur an 4, 2, 3; F1-Stau ohne Marke.
+- Offen (EO): Panel „Kai und Umstieg“/„Umstieg“, Liste mit „und 2 weitere“. Sign-off `art-director` offen.
+- Tests: `tests/unit/karte/karte_engpass_test.gd`; `karte_verdrahtung_test.gd` um `&"engpass"` ergänzt. Code gemeinsam mit
+  Story 026 committet (gleiche Dateien).

@@ -153,7 +153,7 @@ func test_szene_der_karte_nimmt_beruehrungen_an() -> void:
 
 
 func test_benoetigte_sichten_nennen_alle_gelesenen_schluessel() -> void:
-	assert_array(Karte.benoetigte_sichten()).contains_exactly_in_any_order([&"identitaet", &"liniennetz", &"schiffe", &"fracht"])
+	assert_array(Karte.benoetigte_sichten()).contains_exactly_in_any_order([&"identitaet", &"liniennetz", &"schiffe", &"fracht", &"engpass"])
 
 
 func test_hausfarbe_aus_der_sicht_des_snapshots() -> void:
