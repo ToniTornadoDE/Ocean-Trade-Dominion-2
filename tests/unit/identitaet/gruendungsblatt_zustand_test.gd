@@ -199,3 +199,20 @@ func test_nach_der_gruendung_kein_abbrechen() -> void:
 	assert_object(b.gruenden()).is_not_null()
 	assert_bool(b.abbrechen_sichtbar()).is_false()
 	assert_bool(b.abbrechen()).is_false()
+
+
+# GDD AC-13, zweiter Teil: „Abbrechen“ im Streifen „Neue Welt“ bringt das Blatt mit den Eingaben zurück.
+func test_ac13_zurueckgenommene_gruendung_laesst_das_blatt_mit_eingaben_wieder_frei() -> void:
+	var blatt: GruendungsblattZustand = _blatt(GruendungsblattZustand.Fall.BESTEHENDE_WELT)
+	blatt.text_eingeben("Nordsee Linie")
+	var farbe: StringName = blatt.gewaehlter_tupfen()
+	assert_object(blatt.gruenden()).is_not_null()
+	assert_bool(blatt.gruenden_frei()).is_false()
+
+	blatt.gruenden_zuruecknehmen()
+
+	assert_bool(blatt.gruenden_frei()).is_true()
+	assert_bool(blatt.abbrechen_sichtbar()).is_true()
+	assert_str(blatt.feld_text()).is_equal("Nordsee Linie")
+	assert_str(String(blatt.gewaehlter_tupfen())).is_equal(String(farbe))
+	assert_object(blatt.gruenden()).is_not_null()

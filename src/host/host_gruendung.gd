@@ -2,8 +2,9 @@
 ## ihre [SpielstandGruendung] schon im Konstruktor, Adapter, Uhr und der Zustand "Ohne Speicher" stehen aber erst
 ## später fest (Adapter im Start, L10 nach dem Laden). Diese Hülle ist die Gründung der Brücke und baut die echte
 ## [SpielstandGruendung] erst beim Anlegen der Welt: `ohne_speicher` ist wahr, wenn der Spielstand dann "Ohne Speicher"
-## meldet. Sicherungsnummern sind [constant SicherungRegeln.UNGUELTIG], bis ein Host-Weg sie liefert (offen; bei L10
-## ohne Wirkung).
+## meldet. Die Sicherungsnummern kommen vom Platzschreiber des Spielstands, damit die neue Welt über die bestehende
+## hinauszählt (GDD Spielstand Regel 1); ohne ihn (leerer Speicher, Laden gescheitert, L10) sind sie
+## [constant SicherungRegeln.UNGUELTIG].
 ## Sicherheit der Basisklasse: `SpielstandGruendung._init` liest mit null Adapter und null Uhr nur `spielstand.auftraege()`;
 ## alle öffentlichen Methoden der Basis (`welt_anlegen`, `sichtbare_zeit_setzen`, `offen`) sind hier überschrieben,
 ## die übrigen Funktionen der Basis sind privat und ungerufen.
@@ -35,8 +36,11 @@ func binden(adapter: SpeicherAdapter, uhr: UhrPort) -> void:
 func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if _roh_adapter == null or _roh_uhr == null or (_echt != null and _echt.offen()):
 		return -1
-	_echt = SpielstandGruendung.new(_spiel, _roh_adapter, _roh_uhr, _frist_ms, SicherungRegeln.UNGUELTIG,
-			SicherungRegeln.UNGUELTIG, _spiel.status() == SpeicherStatus.Wert.OHNE_SPEICHER)
+	var nummern: Array[int] = [SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG]
+	if _spiel.platz_schreiber() != null:
+		nummern = _spiel.platz_schreiber().nummern()
+	_echt = SpielstandGruendung.new(_spiel, _roh_adapter, _roh_uhr, _frist_ms, nummern[0], nummern[1],
+			_spiel.status() == SpeicherStatus.Wert.OHNE_SPEICHER)
 	_echt.welt_angelegt.connect(func(id: int, ergebnis: StringName) -> void: welt_angelegt.emit(id, ergebnis))
 	_echt.sichtbare_zeit_setzen(_zeit_ms)
 	return _echt.welt_anlegen(abschnitte, kopf)

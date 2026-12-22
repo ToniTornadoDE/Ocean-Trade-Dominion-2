@@ -153,6 +153,27 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 	return ergebnis
 
 
+## Das Log-Ende eines Platzes aus seinen Bytes, ohne Fachsysteme und ohne Regeldaten (Export, GDD Regel 15): aus dem
+## Abschnitt `kern`, bei einem älteren Platz ohne die Angabe aus dem Abschnitt `log` ([LogAbschnittLeser]), sonst 0.
+## Auch 0 für einen ungültigen Platz.
+static func log_ende(platz_bytes: PackedByteArray) -> int:
+	var platz: LadePipeline.GelesenerPlatz = LadePipeline.platz_pruefen(&"A", platz_bytes)
+	if platz == null:
+		return 0
+	var roh: Dictionary = _zerlegen(platz.bytes)
+	if roh.has(SCHLUESSEL_KERN):
+		var lauf: _Lauf = _kern(roh[SCHLUESSEL_KERN])
+		if lauf.status == Status.OK:
+			var kern: KernAbschnitt = KernAbschnitt.lesen(lauf.wert as Array)
+			if kern.log_ende >= 0:
+				return kern.log_ende
+	if not roh.has(SCHLUESSEL_LOG):
+		return 0
+	var stand: LadeStand = LadeStand.new()
+	LogAbschnittLeser.uebernehmen((roh[SCHLUESSEL_LOG] as _Abschnitt).wert, stand)
+	return stand.log_ende
+
+
 static func _scheitern(ergebnis: Ergebnis, status: Status, schluessel: StringName) -> Ergebnis:
 	ergebnis.status = status
 	ergebnis.schluessel = String(schluessel)

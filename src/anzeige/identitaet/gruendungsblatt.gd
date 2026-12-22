@@ -332,6 +332,13 @@ func gruenden_tippen() -> void:
 	gruenden_getippt.emit(p)
 
 
+## Gibt das Blatt nach „Abbrechen“ im Streifen „Neue Welt“ wieder frei, mit den Eingaben (GDD AC-13).
+func gruenden_zuruecknehmen() -> void:
+	_zustand.gruenden_zuruecknehmen()
+	_gegruendet = false
+	_aktualisieren()
+
+
 ## Ein Tipp auf „Abbrechen“.
 func abbrechen_tippen() -> void:
 	_eingabe_schliessen()

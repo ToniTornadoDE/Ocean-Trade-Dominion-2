@@ -17,21 +17,22 @@ var _adapter: SpeicherAdapter
 var _fachabschnitte: Callable
 var _quellen: Callable
 var _neuladen: Callable
-var _lokal: SpielstandExport
+var _lokal: Callable
 var _laufend: SpielstandErsetzen = null
 
 
 ## [param fachabschnitte] liefert `Array[AbschnittMigration.Fachabschnitt]` und [param quellen] das Dictionary der
 ## Eigenabschnitt-Quellen des laufenden Spiels (Ladereihenfolge Schritt 5). [param neuladen] ist die Neulade-Callable
-## der Host-Eingaben. [param lokal] ist der gemerkte Stand für den Vergleich (Regel 16); ohne ihn ein leerer.
+## der Host-Eingaben. [param lokal] liefert den gemerkten Stand (`func() -> SpielstandExport`) für den Vergleich
+## (Regel 16); ohne ihn gilt ein leerer Stand.
 func _init(spielstand: Spielstand, adapter: SpeicherAdapter, fachabschnitte: Callable, quellen: Callable,
-		neuladen: Callable, lokal: SpielstandExport = null) -> void:
+		neuladen: Callable, lokal: Callable = Callable()) -> void:
 	_spielstand = spielstand
 	_adapter = adapter
 	_fachabschnitte = fachabschnitte
 	_quellen = quellen
 	_neuladen = neuladen
-	_lokal = lokal if lokal != null else SpielstandExport.new()
+	_lokal = lokal
 
 
 ## Prüft [param block] auf einer Kopie mit den Systemen und Quellen des laufenden Spiels; schreibt nichts.
@@ -40,7 +41,8 @@ func pruefen(block: PackedByteArray) -> ImportPruefung:
 	if _fachabschnitte.is_valid():
 		systeme.assign(_fachabschnitte.call() as Array)
 	var quellen: Dictionary = _quellen.call() as Dictionary if _quellen.is_valid() else {}
-	return _lokal.importieren_pruefen(block, systeme, quellen)
+	var lokal: SpielstandExport = _lokal.call() as SpielstandExport if _lokal.is_valid() else SpielstandExport.new()
+	return lokal.importieren_pruefen(block, systeme, quellen)
 
 
 ## Ersetzt den lokalen Stand mit [param pruefung]. Liefert die Auftrags-ID von [signal SpielstandErsetzen.ersetzt]

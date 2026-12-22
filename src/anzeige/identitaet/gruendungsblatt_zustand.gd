@@ -131,10 +131,14 @@ func tupfen_waehlen(schluessel: StringName) -> bool:
 	return true
 
 
+## Name der gewählten Hausfarbe als Text, etwa für den Streifen „Neue Welt“.
+func hausfarbe_name() -> String:
+	return _texte.text(StringName(GruendungsblattTexte.FARBE_VORSATZ + String(_gewaehlt)))
+
+
 ## Zeile „Hausfarbe: <Farbname>“; der Farbname steht in den Texten unter dem Schlüssel des Tupfens.
 func hausfarbe_zeile() -> String:
-	var farbe: String = _texte.text(StringName(GruendungsblattTexte.FARBE_VORSATZ + String(_gewaehlt)))
-	return _texte.text(GruendungsblattTexte.HAUSFARBE_ZEILE).format({"farbe": farbe})
+	return _texte.text(GruendungsblattTexte.HAUSFARBE_ZEILE).format({"farbe": hausfarbe_name()})
 
 
 ## Heimathafen als Text, nicht wählbar: der Name über den `name_key` des Hafens, bei leerem Schlüssel oder fehlendem
@@ -168,6 +172,12 @@ func gruenden() -> Parameter:
 	p.hausfarbe = _gewaehlt
 	p.heimathafen = _daten.heimathafen()
 	return p
+
+
+## Nimmt [method gruenden] zurück, wenn der Streifen „Neue Welt“ abgebrochen ist (GDD AC-13): Name und Hausfarbe bleiben,
+## der Knopf ist wieder frei. Ohne vorherigen Tipp wirkungslos.
+func gruenden_zuruecknehmen() -> void:
+	_gegruendet = false
 
 
 ## Wahr, wenn es „Abbrechen“ gibt: nur wenn eine Welt besteht oder das Laden scheiterte, und nur vor der Gründung.
