@@ -90,3 +90,4 @@ Das Hinweisband oben zeigt den Grund mit dem höchsten Vorrang aus den Bändern 
 
 ## Nachtrag 2026-12-22 (Review vor dem Push)
 - Offen: Die Signale `spielstand_eintrag_gewaehlt`, `spielstand_bestaetigung_gewuenscht` und `einstieg_wiederholen_gewuenscht` der Oberfläche haben im Host keinen Empfänger. Exportieren, Importieren, „Neue Welt“ und „Einstieg wiederholen“ sind dadurch im Menü wirkungslos. Die Sheets dahinter baut Story 032.
+- Blockiert: „Einstieg wiederholen“ (Kontor). Teil 1 des Einstiegs, den der Eintrag öffnen soll, gibt es im Produkt noch nicht. Der Eintrag bekommt bis dahin keinen Platzhalter; der Host schließt ihn an, sobald Teil 1 da ist. Im Web-Bau vom 2026-12-22 ist der Eintrag sichtbar und ohne Wirkung. Er bleibt vorerst sichtbar, weil GDD (Einstieg Regel 13) und `design/ux/kontor.md` ihn vorsehen; ausblenden oder sperren wäre eine Design-Entscheidung.
