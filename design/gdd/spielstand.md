@@ -175,7 +175,7 @@ Die Formel `platz_frist_abgelaufen` lautet:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| `t_sichtbar_ms`, `t_start_ms` | int | 0 bis 2^63−1 | calculated | Wanduhr des Hosts in Millisekunden, gezählt nur bei sichtbarem Tab; Start des Platzschreibens |
+| `t_sichtbar_ms`, `t_start_ms` | int | 0 bis 2^63−1 | calculated | Wanduhr des Hosts in Millisekunden, gezählt nur bei sichtbarem Tab und je Bild mit höchstens `frist_bild_max_ms` (Simulationskern, Tuning Knobs; Entscheidung des Nutzers 2026-12-22); Start des Platzschreibens |
 | `platz_frist_ms` | int | 5000, vorläufig; mindestens `journal_frist_ms` (2000), Wert nach Messung der Schreibdauer | data file | Frist für ein Platzschreiben. Zu niedrig: Ein langsames, aber erfolgreiches Schreiben gilt als gescheitert, „nicht gesichert“ erscheint ohne Grund. Zu hoch: „nicht gesichert“ erscheint später |
 
 **Output Range:** wahr oder falsch. Bei wahr gilt „nicht gesichert“ (Regel 10); die Transaktion bleibt offen, und kein zweites Platzschreiben beginnt. Kommt die Bestätigung später doch, ist dieser Platz vollständig und gültig, weil jedes Platzschreiben eine eigene Transaktion ist (Regel 3).
