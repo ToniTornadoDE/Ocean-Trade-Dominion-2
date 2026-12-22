@@ -99,6 +99,10 @@ außen +19; Reihe Achse −9 dp, Rumpfkörper −6 bis −12 (Küsten) und −5 
   Seite. Eine Marke reicht bis −7,5 dp (`eigene_strich`/2 + `stundenmarke_l`); steht sie im Bereich der Reihe (31 bis rund
   101 dp), liegen die stehenden Rümpfe (Ebene 7) darüber und dürfen sie teilweise verdecken. Die Marken werden weiter
   gezeichnet.
+- Belege neu (Testbau mit b723bb9a): `karte-018/sr-bahnenband-abfahrtsreihe.png` und `-lupe.png`, `sr-dichte-1.png` bis
+  `-3.png` mit Lupen dreifach um Dakar. Gemessen: Marke bei 57 dp unter dem Hochsee-Rumpf, 2,5 dp der 7,5 dp verdeckt.
+  Befunde zur Lesbarkeit (offen): Name „Rotterdam“ berührt den mittleren Rumpf der Reihe (Platzwahl rechnet die Reihe auf der
+  neuen Seite nicht als belegt); in Dakar lesen die Ziffern von Kette und Reihe in Stufe 1 und 2 wie „45“ bzw. „25“.
 
 **Nachtrag 2026-12-22 (Heckwelle in einem Draw-Call, Schiffe AC-62)**: Die Karte zeichnet alle Marken der Heckwellen eines
 Bildes mit einem Aufruf `RenderingServer.canvas_item_add_triangle_array` (neu `KarteWellen`,

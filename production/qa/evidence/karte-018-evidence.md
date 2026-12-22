@@ -50,8 +50,8 @@ Fixture `KN_M` (`tests/fixtures/karte/kn_s1.gd`), Beleg-Skript `tests/web/karte/
 
 Die Ziffer nennt die Gesamtzahl der Gruppe; am Kai steht ein Rumpf je Route. 150 fahrende eigene Rümpfe sind alle gezeichnet
 (`tests/unit/karte/karte_stehende_ruempfe_test.gd`, Zähltest). Lagen: Kai auf der ankommenden Route, Bug 2 dp vor dem Kern;
-Kette ab 31 dp mit 2 dp Petrol zwischen den Körpern; Reihe im Korridor 9 dp neben der abgehenden Route, gegenüber den
-Stundenmarken; Reede im Reede-Sektor der Platzwahl, waagerecht.
+Kette ab 31 dp mit 2 dp Petrol zwischen den Körpern; Reihe im Korridor 9 dp neben der abgehenden Route, auf der Seite der
+Stundenmarken (seit b723bb9a, Frage 8b; Bilder neu aufgenommen); Reede im Reede-Sektor der Platzwahl, waagerecht.
 
 Eigene Entscheidungen: Fremde in der Reihe (auf Reede, „Wartet auf Abfahrt“) zeigen höchstens einen Rumpf plus Ziffer hinter
 den eigenen. Reede-Rümpfe stehen untereinander, Bug vom Kern weg nach links oder rechts („seewärts“ ohne Land nicht
@@ -91,29 +91,42 @@ dem Bau vor dem Umbau 434 / 284 (+150). Werte in `karte-leistung-2026-12-22-chro
 
 ## Bahnenband und Abfahrtsreihe, Frage 8b
 
-Stand 2026-12-22, Werte nach Entscheidung 8a (1f975600): `bahnenband` 18, `bahn_abstand` 4, Stärken 1,5 / 2 / 3 dp,
-`korridor_start` 31, `korridor_achse` 9. Szene `?szene=karte_zeichenliste&fall=r21_band8b` (Beleg-Skript
-`tests/web/karte/karte_bahnen_beleg.gd`), Viewport 390 × 844, Safe Area 47/34, `leiste_h` 72. Route A Rotterdam–Dakar
-(eigene Linie, Hin ab Rotterdam), Bedarf 8 (Stundenmarken alle Viertel); auf A die bestätigten Prognosen +1, +2, −2 und
-die gewählte +3; in Rotterdam 3 eigene Schiffe „Wartet auf Abfahrt“ in Hin-Richtung (Küsten, Hochsee, Küsten).
+Stand 2026-12-22, nach Entscheidung 8b Variante A (GDD 0221679e, Code b723bb9a) und 8a (1f975600): `bahnenband` 18,
+`bahn_abstand` 4, Stärken 1,5 / 2 / 3 dp, `korridor_start` 31, `korridor_achse` 9. Szene
+`?szene=karte_zeichenliste&fall=r21_band8b` (Beleg-Skript `tests/web/karte/karte_bahnen_beleg.gd`), Viewport 390 × 844,
+Safe Area 47/34, `leiste_h` 72. Route A Rotterdam–Dakar (eigene Linie, Hin ab Rotterdam), Bedarf 8 (Stundenmarken alle
+Viertel); auf A die bestätigten Prognosen +1, +2, −2 und die gewählte +3; in Rotterdam 3 eigene Schiffe „Wartet auf
+Abfahrt“ in Hin-Richtung (Küsten, Hochsee, Küsten). Vorher-Bilder (beide auf derselben Seite): Commit 676092d1.
 
 | Bild | Inhalt |
 |---|---|
-| `karte-018/sr-bahnenband-abfahrtsreihe.png` | Gesamtbild: Bahnenband und Abfahrtsreihe rechts der Route (links in Laufrichtung Hin), Stundenmarken links. |
+| `karte-018/sr-bahnenband-abfahrtsreihe.png` | Gesamtbild: Bahnenband rechts der Route (links in Laufrichtung Hin), Abfahrtsreihe und Stundenmarken links. |
 | `karte-018/sr-bahnenband-abfahrtsreihe-lupe.png` | Lupe dreifach um Rotterdam (`_lupe1`), Beschriftung per Overlay im Browser: 1 Bahnenband, 2 Abfahrtsreihe, 3 Stundenmarke. |
 
-Abstände zur Routenmitte (Konsole `KARTE_BELEG_021 … seite`, positiv = Korridor-Seite `PlatzwahlHafen.korridor_normale(d, true)`):
+Abstände zur Routenmitte (Konsole `KARTE_BELEG_021 … seite`, positiv = Seite des Korridors
+`PlatzwahlHafen.korridor_normale(d, true)`, also jetzt Seite der Stundenmarken):
 
 | Element | Abstand (dp) | entlang der Route ab Kern (dp) |
 |---|---|---|
 | Route A (Strich 3) | −1,5 bis 1,5 | 0 bis 226 |
-| Stundenmarken (Strich 1,5) | 0 bis −7,5 | 57, 113, 170 |
-| Bahn +1 / +2 / −2 / gewählte +3 (Mitte, Strich) | 5,5 (1,5) / 9,5 (2) / 13,5 (2) / 17,5 (3); Band außen 19 | 0 bis 226 |
-| Abfahrtsreihe, Rumpfmitten (Breite 6 / 8 / 6) | 9; Körper 6–12 / 5–13 / 6–12 | 42, 66, 90 |
+| Stundenmarken (Strich 1,5) | 0 bis 7,5 | 57, 113, 170 |
+| Bahn +1 / +2 / −2 / gewählte +3 (Mitte, Strich) | −5,5 (1,5) / −9,5 (2) / −13,5 (2) / −17,5 (3); Band außen −19 | 0 bis 226 |
+| Abfahrtsreihe, Rumpfmitten (Breite 6 / 8 / 6) | 9; Körper 6–12 / 5–13 / 6–12 | 42, 66, 90 (Körper 35–49, 55–77, 83–97) |
 
-Was man sieht: Bahnenband und Abfahrtsreihe liegen übereinander. Die Rümpfe (Ebene 7) decken auf etwa 31 bis 101 dp ab dem
-Kern die Bahn +2 ganz und schneiden die Bahnen +1 (4,75–6,25) und −2 (12,5–14,5) an; nur die gewählte Bahn außen (16–19) bleibt
-frei. Die Stundenmarken stehen allein auf der Gegenseite. Die Platzwahl prüft den Korridor nur gegen das Band anderer Routen
-(`_korridor_frei`), nicht gegen das eigene. Entscheidung offen (Frage 8b); Seite unverändert.
+Was man sieht: Bahnenband und Abfahrtsreihe liegen auf verschiedenen Seiten; zwischen Rumpfkante (5 dp) und Innenkante der
+ersten Bahn (−4,75 dp) liegen 9,75 dp, die Route dazwischen. Die erste Stundenmarke (57 dp) steht unter dem Hochsee-Rumpf
+(55–77 dp): Von der Marke (0 bis 7,5 dp) bleiben 1,5 bis 5 dp neben der Routenkante sichtbar, die äußeren 2,5 dp verdeckt der
+Rumpf. Die Marken bei 113 und 170 dp liegen hinter der Reihe und sind frei. Entschieden vom Nutzer (GDD 55a39666): Die Rümpfe
+liegen über den Marken und dürfen sie teilweise verdecken; Zeichenfolge geprüft in
+`karte_stehende_ruempfe_test.gd` (`test_reihe_liegt_ueber_der_stundenmarke`, 99c21ee8).
 
-Hinweis: Der Testbau enthielt uncommittete Arbeit anderer Sessions (Story 016, Land/Küste); im Bild ohne Land-Fixture nicht sichtbar.
+Lesbarkeit (eigene Beurteilung): Rümpfe, Bahnen und Marken sind getrennt lesbar. **Der Name „Rotterdam“ berührt den
+mittleren Rumpf der Reihe** (in der Lupe läuft das „m“ in den Hochsee-Rumpf): Die Platzwahl des Namens rechnet die Reihe auf
+der neuen Seite nicht als belegt. Offen, nicht behoben.
+
+Dichte-Belege neu (Reihe auf der neuen Seite): `sr-dichte-1.png` bis `sr-dichte-3.png`, Lupen dreifach um Dakar
+(CSS-Vergrößerung des Bildes im Browser) `karte-018/sr-dichte-1-lupe.png` bis `-3-lupe.png`; Rümpfe und Ziffern wie in der
+Tabelle oben (Konsole `KARTE_BELEG_KN`: Stufe 1 stehende 12, 1, 3, 4, 5, 8, 9, 10, 14, 15, 16; Stufe 2: 12, 1, 3, 4, 5, 8, 14;
+Stufe 3: 1, 3, 4, 5, Ziffern 2, 5, 10). **Lesbarkeit:** In Stufe 1 und 2 stehen die Ziffer der Kette („5“) und die Ziffer
+daneben („4“ der Reihe in Stufe 1, „2“ der fremden Reihe in Stufe 2) so dicht, dass sie wie „45“ bzw. „25“ lesen
+(`karte-018/sr-dichte-1-lupe.png`, `-2-lupe.png`). Die Reihe steht 1 dp neben der Kette (wie vorher, nur gespiegelt).
