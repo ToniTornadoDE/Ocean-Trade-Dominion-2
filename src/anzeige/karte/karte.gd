@@ -2175,7 +2175,19 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 			var z: int = r.haefen[k]
 			var pl: PackedVector2Array = EbeneLinien.polylinie(_route_stueck(r, a, z), w.bogen, w.hafen_lage)
 			if pl.size() >= 2:
-				stuecke.append([a, z, b.transform.punkte_nach_bild(pl)])
+				var bild_pl: PackedVector2Array = b.transform.punkte_nach_bild(pl)
+				var huelle: Rect2 = Rect2(bild_pl[0], Vector2.ZERO)
+				for p: Vector2 in bild_pl:
+					huelle = huelle.expand(p)
+				stuecke.append([a, z, bild_pl, r.besitzer == w.spieler, huelle])
+	# Land-Umrisse in Bild-dp für den Namensvorzug nach `namen_seite` (Regel 10, Formel `platz_kosten`; Story 005 AC-4).
+	var land: Array[PackedVector2Array] = []
+	for umriss: PackedVector2Array in w.land_umrisse():
+		land.append(b.transform.punkte_nach_bild(umriss))
+	# Reichweite des Korridors der Abfahrtsreihe ab dem Kern samt größtem Puffer: Nur Routenstücke darin können ihn
+	# berühren (Formel `dichte_stufe`).
+	var korridor_r: float = _werte.korridor_start + PlatzwahlHafen.KORRIDOR_L + _werte.korridor_achse \
+			+ _werte.korridor_b * 0.5 + _werte.dichte_puffer
 	var aus: Array[PlatzwahlHafen.Eingabe] = []
 	for i: int in w.haefen.size():
 		var h: int = w.haefen[i]
@@ -2184,6 +2196,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		e.ort = orte[h]
 		e.rand = b.kartenflaeche
 		e.namen_seite = w.namen_seite(h)
+		e.land = land
 		e.engpass = _marken.has(h)
 		if _platzwahl != null and _platzwahl.ergebnisse.has(h):
 			e.stufe_vorher = _platzwahl.ergebnisse[h].stufe
@@ -2198,9 +2211,16 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 		for j: int in kerne.size():
 			if j != i:
 				e.hindernisse.append(kerne[j])
+		var nah: Rect2 = Rect2(orte[h], Vector2.ZERO).grow(korridor_r)
 		for st: Array in stuecke:
-			if int(st[0]) != h and int(st[1]) != h:
+			var am_hafen: bool = int(st[0]) == h or int(st[1]) == h
+			if not am_hafen:
 				e.strecken.append(st[2] as PackedVector2Array)
+			# Fremde Routen am Korridor (Formel `dichte_stufe`, Story 005 AC-5): jedes Stück einer fremden Linie in der
+			# Nähe und jedes Stück einer eigenen Linie, das diesen Hafen nicht berührt. Die eigenen Routen ab dem Hafen
+			# prüft die Platzwahl über ihr Bahnenband.
+			if (not bool(st[3]) or not am_hafen) and (st[4] as Rect2).intersects(nah):
+				e.fremde_strecken.append(st[2] as PackedVector2Array)
 		for r: EbeneLinien.Route in routen:
 			var eigen: bool = r.besitzer == w.spieler
 			for k: int in r.haefen.size():

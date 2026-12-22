@@ -114,3 +114,20 @@ Rücken nach außen. AC-4, AC-5 und AC-16 bleiben grün (`karte_platzwahl_test.g
 - Ringstapel-Überlappung je Paar, wenn bei mindestens einem der beiden eine eigene Linie wendet · kept 2026-12-22
 
 **Nachtrag 2026-12-22 (Verdrahtung):** In `Karte._elemente_lesen` eingehängt; Weltdaten über `KarteWeltdaten` (Host aus `Darstellung`), Lesesichten über `Snapshot.sicht` mit injizierter Quelle als Rückfall; `karte.tscn` auf `MOUSE_FILTER_STOP`. Beleg: `production/qa/evidence/karte-verdrahtung/`.
+
+**Nachtrag 2026-12-22 (Review vor dem Push, Befunde b und c):** Im Produktionsweg setzte `Karte._platzwahl_eingaben` zwei
+Felder der Eingabe nie, AC-4 und AC-5 waren nur mit selbst gefüllter Eingabe belegt.
+- b: `Eingabe.land` blieb leer, der Namensvorzug nach `namen_seite` wirkte nicht. Jetzt trägt jede Eingabe die Umrisse aus
+  `KarteWeltdaten.land_umrisse()` in Bild-dp (GDD Formel `platz_kosten`: Vorzugssektor, dessen Mittelpunkt im Abstand
+  `vorzug_r` im Land liegt).
+- c: `Eingabe.fremde_strecken` blieb leer, Stufe 2 durch eine fremde Route entstand nie. Jetzt zählen alle Stücke fremder
+  Linien und alle Stücke eigener Linien, die den Hafen nicht berühren, sofern ihre Hülle die Reichweite des Korridors
+  (`korridor_start + KORRIDOR_L + korridor_achse + korridor_b/2 + dichte_puffer`) schneidet. Eigene Routen ab dem Hafen
+  prüft die Platzwahl weiter über ihr Bahnenband; ihre eigene Route läge sonst mit Puffer immer im Korridor. Eigene
+  Auslegung von „fremde Route“ (GDD Formel `dichte_stufe`; Schiffe und Reisen, Tabelle Dichte: „Nachbarroute“).
+- Übrige Felder: `bahnen` wird nie gesetzt und ist laut Eingabe ohne Wirkung (Bahnenband immer belegt, AC-16); alle anderen
+  setzt die Karte oder der Lauf (`belegt_vorher`).
+- Tests über die echte `Karte`: `tests/integration/karte/karte_platzwahl_eingabe_test.gd`
+  (`test_ac4_land_aus_den_weltdaten_traegt_den_namensvorzug`, `test_ac5_fremde_route_am_korridor_gibt_stufe_2`), beide vor
+  dem Fix rot gesehen. Folge: Namen an Küstenhäfen und Dichte-Stufen ändern sich sichtbar; die Belege sind neu aufgenommen
+  (Story 018, Evidence).
