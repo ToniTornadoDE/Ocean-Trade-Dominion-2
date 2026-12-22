@@ -7,6 +7,8 @@
 		"render_leer_us": "1000",
 		"reserve_us": "2000",
 		"budget_min_us": "2000",
-		"budget_max_us": "10000"
+		"budget_max_us": "10000",
+		"nachhol_bild_teiler": "3",
+		"nachhol_bild_max_us": "150000"
 	}
 }

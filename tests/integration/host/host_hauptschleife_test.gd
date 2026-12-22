@@ -17,9 +17,13 @@ class FakeKern extends Kern:
 	var reihenfolge: Array[String] = []
 	var scheiben: HostScheiben
 	var budget_im_aufruf_us: int = -1
+	var zustand_jetzt: StringName = KernZustand.LIVE
 
 	func _init() -> void:
 		super._init(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
+
+	func zustand() -> StringName:
+		return zustand_jetzt
 
 	func bild() -> void:
 		aufrufe += 1
@@ -152,6 +156,26 @@ func test_zeichnen_angekuendigt_gilt_nur_fuer_das_naechste_bild() -> void:
 	assert_int(kern.budget_im_aufruf_us).is_greater(zeichnend_us)
 	host._process(0.016)
 	assert_int(kern.budget_im_aufruf_us).is_equal(zeichnend_us)
+
+
+# Simulationskern AC-85: Der Host meldet den Zustand vor der Scheibe; das Budget gilt im selben Bild.
+func test_nur_im_nachholen_erhaelt_der_kern_einen_teil_der_bildzeit() -> void:
+	_schritt_us = 300000
+	var kern: FakeKern = FakeKern.new()
+	var host: Host = _host(kern, _scheiben())
+	host._process(0.016)
+	host._process(0.016)
+	var live_us: int = kern.budget_im_aufruf_us
+	assert_int(live_us).is_less_equal(10000)
+	kern.zustand_jetzt = KernZustand.NACHHOLEN
+	host._process(0.016)
+	assert_int(kern.budget_im_aufruf_us).is_equal(100000)
+	kern.zustand_jetzt = KernZustand.PAUSIERT
+	host._process(0.016)
+	assert_int(kern.budget_im_aufruf_us).is_equal(live_us)
+	kern.zustand_jetzt = KernZustand.LIVE
+	host._process(0.016)
+	assert_int(kern.budget_im_aufruf_us).is_equal(live_us)
 
 
 func test_low_processor_mode_ist_in_project_godot_gesetzt() -> void:

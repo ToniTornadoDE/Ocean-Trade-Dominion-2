@@ -5,6 +5,10 @@
 ## angemeldete Bildkosten ab, nie unter `budget_min_us`. Alle Werte kommen aus der Klasse-B-Datei
 ## über [HostScheiben.Werte]; im Code steht kein Zahlenwert dafür.
 ##
+## Im Zustand Nachholen (der Host meldet ihn mit [method nachholen_melden]) erhält der Kern mindestens den Teil
+## `min(frame_us / nachhol_bild_teiler, nachhol_bild_max_us)` (ADR-0003 §4, Nachtrag 2026-12-22). Bildkosten und
+## Überzugsregel mindern diesen Teil nicht: Die gemessene Bildzeit enthält sie schon.
+##
 ## Die Klasse liest keine Uhr für die Bildabstände: der Host-Knoten meldet sie mit
 ## [method abstand_melden]. Sie meldet keine Einzelscheibe als Messwert (ADR-0003 §4: Scheiben
 ## unter 10 ms gelten als nicht gemessen); sie liefert nur Zeitstempel und Budget.
@@ -40,9 +44,14 @@ class Werte extends RefCounted:
 	var budget_min_us: int = 0
 	## Obergrenze des Budgets.
 	var budget_max_us: int = 0
+	## Teil der Bildzeit für Rechnen im Zustand Nachholen: 1 durch diesen Wert, mindestens 1.
+	var nachhol_bild_teiler: int = 1
+	## Obergrenze dieses Teils; 0 schaltet ihn ab.
+	var nachhol_bild_max_us: int = 0
 
 	## Namen der Pflichtfelder in der Reihenfolge der Prüfung.
-	const SCHLUESSEL: Array[StringName] = [&"frame_us", &"render_us", &"render_leer_us", &"reserve_us", &"budget_min_us", &"budget_max_us"]
+	const SCHLUESSEL: Array[StringName] = [&"frame_us", &"render_us", &"render_leer_us", &"reserve_us", &"budget_min_us", &"budget_max_us",
+			&"nachhol_bild_teiler", &"nachhol_bild_max_us"]
 
 
 	## Pfad der Klasse-B-Datei des Scheibenbudgets (Block `klasse_b`, Zahlen als Text, ADR-0004 §2).
@@ -76,13 +85,16 @@ class Werte extends RefCounted:
 
 	## Baut die Werte aus [param d] (Schlüssel als [StringName] auf Ganzzahl, geprüft vom Lader).
 	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist, negativ ist, `reserve_us`
-	## unter [constant HostScheiben.RESERVE_MIN_US] liegt oder `budget_min_us` über `budget_max_us`.
+	## unter [constant HostScheiben.RESERVE_MIN_US] liegt, `nachhol_bild_teiler` unter 1 oder
+	## `budget_min_us` über `budget_max_us`.
 	static func aus_dictionary(d: Dictionary) -> Werte:
 		for schluessel: StringName in SCHLUESSEL:
 			var wert: Variant = d.get(schluessel)
 			if not (wert is int) or (wert as int) < 0:
 				return null
 		if (d[&"reserve_us"] as int) < RESERVE_MIN_US:
+			return null
+		if (d[&"nachhol_bild_teiler"] as int) < 1:
 			return null
 		if (d[&"budget_min_us"] as int) > (d[&"budget_max_us"] as int):
 			return null
@@ -93,6 +105,8 @@ class Werte extends RefCounted:
 		w.reserve_us = d[&"reserve_us"]
 		w.budget_min_us = d[&"budget_min_us"]
 		w.budget_max_us = d[&"budget_max_us"]
+		w.nachhol_bild_teiler = d[&"nachhol_bild_teiler"]
+		w.nachhol_bild_max_us = d[&"nachhol_bild_max_us"]
 		return w
 
 
@@ -106,6 +120,7 @@ var _seit_auswertung: int = 0
 var _stufen: int = 0
 var _zeichnet: bool = true
 var _bildkosten_us: int = 0
+var _nachholen: bool = false
 var _drosselung: Drosselung = null
 
 
@@ -122,11 +137,20 @@ func messen_us() -> int:
 	return _zeit.call()
 
 
-## Rechenbudget dieses Bildes: Kern-Formel minus angemeldete Bildkosten, nie unter `budget_min_us`.
+## Rechenbudget dieses Bildes: Kern-Formel minus angemeldete Bildkosten, nie unter `budget_min_us`; im Zustand
+## Nachholen mindestens der Teil der Bildzeit ([method Planung.scheiben_budget_nachholen]).
 func budget_us() -> int:
 	var render_us: int = _werte.render_us if _zeichnet else _werte.render_leer_us
 	var formel: int = Planung.scheiben_budget(frame_us(), render_us, _werte.reserve_us, _werte.budget_min_us, _werte.budget_max_us)
-	return maxi(_werte.budget_min_us, formel - _stufen * _werte.reserve_us - _bildkosten_us)
+	var budget: int = maxi(_werte.budget_min_us, formel - _stufen * _werte.reserve_us - _bildkosten_us)
+	if not _nachholen:
+		return budget
+	return Planung.scheiben_budget_nachholen(budget, frame_us(), _werte.nachhol_bild_teiler, _werte.nachhol_bild_max_us)
+
+
+## Meldet vor jeder Scheibe, ob der Kern im Zustand Nachholen ist; gilt bis zur nächsten Meldung.
+func nachholen_melden(ja: bool) -> void:
+	_nachholen = ja
 
 
 ## Drosselzustand des Hosts (ADR-0003 §7). Ohne [method drosselung_setzen] immer `false`; Battery API

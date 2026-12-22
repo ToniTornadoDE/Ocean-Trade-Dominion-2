@@ -5,6 +5,7 @@
 ## Wanduhr-Mikrosekunden des Hauptthreads (ADR-0001 Entscheidung 3).
 ##
 ## Alle Werte der Klasse B (`reserve_us`, `budget_min_us`, `budget_max_us`,
+## `nachhol_bild_teiler`, `nachhol_bild_max_us`,
 ## `puffer_max`, `zwischenstand_us`, `fork_us`, `q_ns_deckel`) übergibt der Aufrufer
 ## aus der Klasse-B-Datei; hier steht keine Konstante dafür.
 ##
@@ -23,6 +24,13 @@ const SEKUNDEN_JE_TAG: int = 86400
 static func scheiben_budget(frame_us: int, render_us: int, reserve_us: int, budget_min_us: int, budget_max_us: int) -> int:
 	var roh: int = frame_us - render_us - reserve_us
 	return maxi(budget_min_us, mini(roh, budget_max_us))
+
+
+## Rechenbudget einer Scheibe im Zustand Nachholen (GDD `scheiben_budget`, AC-85):
+## `max(budget_us, min(frame_us / nachhol_bild_teiler, nachhol_bild_max_us))`. [param budget_us] ist das
+## gewöhnliche Budget. Ein Teiler unter 1 gilt als 1.
+static func scheiben_budget_nachholen(budget_us: int, frame_us: int, nachhol_bild_teiler: int, nachhol_bild_max_us: int) -> int:
+	return maxi(budget_us, mini(frame_us / maxi(1, nachhol_bild_teiler), nachhol_bild_max_us))
 
 
 ## Anzahl der Scheiben: 0 bei Abwesenheit 0, sonst mindestens 1 und

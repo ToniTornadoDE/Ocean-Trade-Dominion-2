@@ -122,13 +122,14 @@ func test_negative_bildkosten_werden_ignoriert() -> void:
 
 
 func test_werte_kommen_aus_der_datei_nicht_aus_dem_code() -> void:
-	# AC-5: jeder der fünf Werte ändert das Ergebnis; fehlender Wert ergibt null.
+	# AC-5: jeder Wert ändert das Ergebnis; fehlender Wert ergibt null.
 	assert_int(_scheiben({&"reserve_us": 3000}).budget_us()).is_equal(16667 - 6000 - 3000)
 	assert_int(_scheiben({&"render_us": 4000}).budget_us()).is_equal(10000)
 	assert_int(_scheiben({&"budget_max_us": 8000}).budget_us()).is_equal(8000)
 	assert_int(_scheiben({&"render_us": 16000}).budget_us()).is_equal(2000)
 	assert_int(_scheiben({&"render_us": 16000, &"budget_min_us": 3500}).budget_us()).is_equal(3500)
-	for schluessel: StringName in [&"frame_us", &"render_us", &"render_leer_us", &"reserve_us", &"budget_min_us", &"budget_max_us"]:
+	for schluessel: StringName in [&"frame_us", &"render_us", &"render_leer_us", &"reserve_us", &"budget_min_us", &"budget_max_us",
+			&"nachhol_bild_teiler", &"nachhol_bild_max_us"]:
 		var unvollstaendig: Dictionary = _werte()
 		unvollstaendig.erase(schluessel)
 		assert_object(HostScheiben.Werte.aus_dictionary(unvollstaendig)).is_null()
@@ -157,3 +158,46 @@ func test_ungueltige_werte_ergeben_null() -> void:
 	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"frame_us": 16667.5}))).is_null()
 	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"budget_min_us": 10001}))).is_null()
 	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"budget_min_us": 10000}))).is_not_null()
+	# Ein Teiler unter 1 ergäbe keine Zahl; eine Obergrenze 0 schaltet den Teil ab.
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"nachhol_bild_teiler": 0}))).is_null()
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"nachhol_bild_max_us": -1}))).is_null()
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"nachhol_bild_max_us": 0}))).is_not_null()
+
+
+# Simulationskern AC-85 (ADR-0003 §4, Nachtrag 2026-12-22): Budget bei [param frame_us] in Nachholen und in Live.
+func test_nachholen_erhaelt_ein_drittel_der_bildzeit_bis_zur_obergrenze(frame_us: int, nachholen_us: int, live_us: int,
+		_test_parameters: Array = [[16667, 8667, 8667], [319000, 106333, 10000], [600000, 150000, 10000]]) -> void:
+	var s: HostScheiben = _scheiben()
+	_abstaende(s, 30, frame_us)
+	assert_int(s.budget_us()).is_equal(live_us)
+	s.nachholen_melden(true)
+	assert_int(s.budget_us()).is_equal(nachholen_us)
+	s.nachholen_melden(false)
+	assert_int(s.budget_us()).is_equal(live_us)
+
+
+func test_nachholen_teil_sinkt_nicht_durch_ueberzug_und_bildkosten() -> void:
+	# 240 lange Bilder: Die Überzugsregel steht auf ihrer höchsten Stufe, in Live bleibt budget_min_us.
+	var s: HostScheiben = _scheiben()
+	_abstaende(s, 240, 319000)
+	s.bildkosten_anmelden(5000)
+	assert_int(s.budget_us()).is_equal(2000)
+	s.nachholen_melden(true)
+	assert_int(s.budget_us()).is_equal(106333)
+
+
+func test_nachholen_werte_kommen_aus_der_datei() -> void:
+	var s: HostScheiben = _scheiben({&"nachhol_bild_teiler": 2, &"nachhol_bild_max_us": 120000})
+	_abstaende(s, 30, 200000)
+	s.nachholen_melden(true)
+	assert_int(s.budget_us()).is_equal(100000)
+	_abstaende(s, 30, 400000)
+	assert_int(s.budget_us()).is_equal(120000)
+	var aus: HostScheiben = _scheiben({&"nachhol_bild_max_us": 0})
+	_abstaende(aus, 30, 319000)
+	aus.nachholen_melden(true)
+	assert_int(aus.budget_us()).is_equal(10000)
+
+
+func test_datei_des_spiels_enthaelt_alle_werte() -> void:
+	assert_object(HostScheiben.Werte.laden()).is_not_null()
