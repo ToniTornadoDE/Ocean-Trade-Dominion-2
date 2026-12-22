@@ -1,8 +1,9 @@
 ## Story simulationskern/071: Rundreise eines Zwischenstands im echten Platzformat (LWSS) über [Spielstand],
-## [SpeicherBruecke] und [FakeAdapter]: schreiben (Kodieren mit `c_max_us` = 0), laden, dekodieren, `versuch_starten`.
-## Belegt zugleich, dass der [ZwischenstandSchreiber] mit `c_max_us` = 0 zurechtkommt (eine Einheit je Scheibe).
+## [SpeicherBruecke] und [FakeAdapter]: schreiben, laden, dekodieren, `versuch_starten`.
+## Kodiert wird in Scheiben; `c_max_us` = 0 (in einem Zug) prüft `spielstand_zwischenstand_datensatz_test.gd`.
 extends GdUnitTestSuite
 
+const C_MAX_US: int = 2000
 const T: int = 100
 const SEED: int = 4242
 const ART_AKTION: StringName = &"test_aktion"
@@ -71,11 +72,11 @@ func test_rundreise_lwss_abdruck_gleich_und_kein_zwischenstand_fehlt() -> void:
 	auftrag.eingriff_id = 1
 	verwaltung.auftrag_ablegen(auftrag)
 	verwaltung.halte_setzen(T, T + 50, -1)
-	# Schreiben mit c_max_us = 0 über den echten Schreiber; das Kodieren schreitet eine Einheit je Scheibe voran.
+	# Schreiben über den echten Schreiber; mit Budget 0 schreitet das Kodieren eine Einheit je Scheibe voran.
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = T
 	kopf.regeldaten_version = _sz.regeln.version()
-	var id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, 0)
+	var id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, C_MAX_US)
 	assert_int(id).is_greater(0)
 	var aufrufe: int = 0
 	while _bruecke.kodieren_offen() and aufrufe < 100000:
@@ -144,7 +145,7 @@ func test_loeschen_waehrend_das_schreiben_wartet_verwirft_das_schreiben() -> voi
 	var fork: KernFork = KernFork.erzeugen(&"zwischenstand", KernFork.KEIN_ERSATZ, _v)
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = T
-	var schreib_id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, 0)
+	var schreib_id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, C_MAX_US)
 	var loesch_id: int = _bruecke.zwischenstand_loeschen(T)
 	assert_that(ergebnisse.get(schreib_id)).is_equal(&"gescheitert")
 	var aufrufe: int = 0
@@ -155,7 +156,7 @@ func test_loeschen_waehrend_das_schreiben_wartet_verwirft_das_schreiben() -> voi
 	assert_bool(_adapter.hat_schluessel(AdapterFormat.STORE_PLAETZE, schluessel)).is_false()
 	assert_int(loesch_id).is_greater(0)
 	# Ein abgeschlossenes Schreiben liegt vor dem Löschen: danach ist der Datensatz weg.
-	_bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, 0)
+	_bruecke.zwischenstand_schreiben_in_scheiben(T, fork.platz_abschnitte(), kopf, C_MAX_US)
 	while _bruecke.kodieren_offen() and aufrufe < 2000:
 		aufrufe += 1
 		_bruecke.kodieren_scheibe(_sz.scheibe, 0)
@@ -270,13 +271,13 @@ func _verwaltung_mit_auftrag(fork: KernFork) -> KontrollVerwaltung:
 	return verwaltung
 
 
-# Schreibt den Datensatz aus [param datensatz] über den echten Schreiber (c_max_us = 0), legt Platz A mit Kern aus
+# Schreibt den Datensatz aus [param datensatz] über den echten Schreiber, legt Platz A mit Kern aus
 # [param platz_fork] und der Verwaltung ab und lädt ihn über Pipeline und echten Decoder.
 func _rundreise(datensatz: KernFork, platz_fork: KernFork, verwaltung: KontrollVerwaltung) -> LadeStand:
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = T
 	kopf.regeldaten_version = _sz.regeln.version()
-	assert_int(_bruecke.zwischenstand_schreiben_in_scheiben(T, datensatz.platz_abschnitte(), kopf, 0)).is_greater(0)
+	assert_int(_bruecke.zwischenstand_schreiben_in_scheiben(T, datensatz.platz_abschnitte(), kopf, C_MAX_US)).is_greater(0)
 	var aufrufe: int = 0
 	while _bruecke.kodieren_offen() and aufrufe < 100000:
 		aufrufe += 1

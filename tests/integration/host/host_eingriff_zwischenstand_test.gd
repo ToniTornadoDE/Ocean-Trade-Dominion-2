@@ -7,6 +7,8 @@ const HOST_SZENE: String = "res://src/host/host.tscn"
 const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
 const UHR_START_S: int = 1_700_000_000
 const VERZUG_MS: int = 1000
+const ABWESEND_S: int = 48 * 3600
+const VIEWPORT: Vector2i = Vector2i(390, 844)
 const MAX_SCHRITTE: int = 60
 const MAX_SCHEIBEN: int = 20_000
 const LOG_MAX: int = 1_000_000
@@ -16,10 +18,13 @@ var _adapter: FakeAdapter = null
 var _uhr_s: int = UHR_START_S
 var _uhr_us: int = 0
 var _max_fps_vorher: int = 0
+var _groesse_vorher: Vector2i = Vector2i.ZERO
 
 
 func before_test() -> void:
 	_max_fps_vorher = Engine.max_fps
+	_groesse_vorher = get_tree().root.size
+	get_tree().root.size = VIEWPORT
 	_adapter = FakeAdapter.new()
 	_adapter.ist_app = true
 	_uhr_s = UHR_START_S
@@ -28,6 +33,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	Engine.max_fps = _max_fps_vorher
+	get_tree().root.size = _groesse_vorher
 
 
 func _hauptszene() -> Host:
@@ -202,6 +208,35 @@ func test_nach_dem_neuladen_gilt_dasselbe_ergebnis() -> void:
 	_kai_kaufen_tippen(durchgehend)
 	await _bis_kauf(durchgehend)
 	assert_int(geladen).is_equal(_ergebnis_pruefen(durchgehend, t_z, eingriff))
+
+
+# Story spielstand/052: Verstecken und Schließen gleich nach dem Eingriff, dann zwei Tage Abwesenheit. Der Platz ist jünger
+# als der Eingriff, die Wiedergabe legt den Zwischenstand also nicht neu an; er kommt aus seinem Datensatz.
+func test_ergebnis_ueberlebt_schliessen_und_lange_abwesenheit(neuladen: int, _test_parameters := [[1], [2]]) -> void:
+	var host: Host = await _gegruendet()
+	_kai_kaufen_tippen(host)
+	await _bis_kauf(host)
+	await _bild()
+	var kauf: LogEintrag = _kauf(host)
+	for i: int in neuladen:
+		_uhr_s += 1
+		await _bild()
+		host.start_ergebnis().kern.sichtbarkeit_setzen(false)
+		for _j: int in MAX_SCHRITTE:
+			_adapter.vorruecken(VERZUG_MS)
+		await _schliessen(host)
+		if i == neuladen - 1:
+			_uhr_s += ABWESEND_S
+		host = _hauptszene()
+		await _bild()
+		if i < neuladen - 1:
+			await _bis_live(host)
+	_rechnen(host, 1)
+	var eintrag: NachweisEintrag = _nachweis(host).eintrag_finden(kauf.eingriff_id)
+	assert_object(eintrag).is_not_null()
+	if eintrag != null:
+		assert_str(String(eintrag.grund)).is_empty()
+		assert_bool(eintrag.fertig).is_true()
 
 
 # Scheitert das Sichern, ändert der Eingriff nichts: kein Zwischenstand, kein Fenster.

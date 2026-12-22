@@ -123,7 +123,7 @@ static func zeile_daten(zeile: NachweisLesesicht.Zeile, fenster: NachweisLesesic
 	var d: Ergebniskarte.Daten = Ergebniskarte.Daten.new()
 	var namen: PackedStringArray = _namen(zeile, bausteine, texte)
 	var e: NachweisEintrag = _eintrag(zeile, fenster)
-	var was: String = satz.was(e, namen[0], namen[1], namen[2]) if zeile.art != NachweisLesesicht.ART_REST else ""
+	var was: String = satz.was(e, namen[0], namen[1], namen[2])
 	if zeile.art != NachweisLesesicht.ART_REST:
 		d.bezug_text = _bezug(zeile, namen[0], satz, bausteine, texte)
 	if not zeile.ermittelt:

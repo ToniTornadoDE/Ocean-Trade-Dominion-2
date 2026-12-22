@@ -113,9 +113,12 @@ func _abgelehnt(weg: StringName) -> int:
 	return -1
 
 
-## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist.
+## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist. Wartende
+## Zwischenstand-Datensätze gehen vorher hinaus ([method ZwischenstandSchreiber.abschliessen]), denn der Platz nennt sie.
 func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	_anbinden()
+	if _zwischenstand != null:
+		_zwischenstand.abschliessen()
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben")

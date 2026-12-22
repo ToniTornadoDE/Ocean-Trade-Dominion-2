@@ -300,6 +300,16 @@ func test_nicht_ermittelt_wie_factory_e4() -> void:
 	assert_bool(d.kerbe).is_false()
 
 
+# GDD Regel 12: Der Satz lautet „{Was}: {Grund}“. Bei der Rest-Karte ist das Was ihr Name.
+func test_nicht_ermittelter_rest_nennt_seinen_namen() -> void:
+	var rest: NachweisLesesicht.Zeile = _zeile_rest(0, 0)
+	rest.ermittelt = false
+	rest.grund = NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT
+	var d: Ergebniskarte.Daten = _karten(_fenster([_zeile_e1(), rest], ACHT_H_S, null))[1]
+	assert_int(d.art).is_equal(Ergebniskarte.Art.NICHT_ERMITTELT)
+	assert_str(d.satz).is_equal("Zusammenspiel/Markt: Der Ausgangsstand für den Vergleich fehlt.")
+
+
 func test_reihenfolge_der_zeilen_bleibt() -> void:
 	var f: NachweisLesesicht.FensterSicht = _fenster([_zeile_e1(), _zeile_e4(), _zeile_rest(0, 0)], ACHT_H_S, _zusammen(0, 0))
 	var karten: Array[Ergebniskarte.Daten] = ErgebniskarteDatenAusFenster.daten(f, _satz, SKALA, MAX_S, _texte)

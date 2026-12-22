@@ -8,6 +8,7 @@
  "nachweis.was_linie_kaufen": "Neue Linie {linie}",
  "nachweis.was_kai_kaufen": "Neuer Kai in {hafen}",
  "nachweis.was_linie_aufloesen": "Linie {linie} aufgelöst",
+ "nachweis.was_rest": "Zusammenspiel/Markt",
  "nachweis.warum_teu_mehr": "{n} TEU mehr abgeliefert",
  "nachweis.warum_teu_weniger": "{n} TEU weniger abgeliefert",
  "nachweis.warum_wartezeit_kuerzer": "Schiffe warteten {dauer} kürzer am Kai",

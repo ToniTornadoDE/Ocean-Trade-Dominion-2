@@ -74,6 +74,9 @@ static func t_z_aus_schluessel(schluessel: String) -> int:
 ## Beginnt einen Zwischenstand-Datensatz. [param abschnitte] ([PlatzFormat.Abschnitt]e) wird hier tief kopiert (Ereignisrand),
 ## das Kodieren läuft in Scheiben über [method scheibe]. Liefert die Auftrags-ID oder -1, wenn nichts beginnt (gesperrt oder
 ## keine ID mehr). Scheitert das Kodieren, meldet [signal geschrieben] &"gescheitert".
+##
+## [param c_max_us] ≤ 0 heißt wie beim Platz ([method Laden.platz_sichern]) „in einem Zug“: Der Datensatz geht noch in diesem
+## Aufruf an den Adapter. Der Kern übergibt 0 ohne den Klasse-B-Wert und bei verstecktem Tab (Story spielstand/052).
 func schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int:
 	if t_z < 0 or _gesperrt():
 		return -1
@@ -91,7 +94,11 @@ func schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_
 	auftrag.id = id
 	auftrag.t_z = t_z
 	auftrag.kodierer = PlatzKodierer.new(k, abschnitte, _uhr, c_max_us)
-	_warteschlange.append(auftrag)
+	if c_max_us <= 0:
+		_wartende_verwerfen(t_z)
+		_in_einem_zug(auftrag)
+	else:
+		_warteschlange.append(auftrag)
 	return id
 
 
@@ -109,14 +116,18 @@ func scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
 	if not auftrag.kodierer.schritt(scheiben, budget_us):
 		return false
 	_warteschlange.pop_front()
-	var ergebnis: PlatzFormat.Ergebnis = auftrag.kodierer.ergebnis()
-	if not ergebnis.ok or _gesperrt():
-		geschrieben.emit(auftrag.id, &"gescheitert")
-		return true
-	_offene[auftrag.id] = true
-	_adapter.schreiben(auftrag.id, AdapterFormat.STORE_PLAETZE, schluessel_fuer(auftrag.t_z).to_utf8_buffer(),
-			ergebnis.bytes, _generation)
+	_ablegen(auftrag)
 	return true
+
+
+## Kodiert alle wartenden Zwischenstände zu Ende und gibt sie in der Reihenfolge des Aufrufs an den Adapter. Die
+## [SpeicherBruecke] ruft es vor einem Platz in einem Zug: Beim Verstecken kommen keine Bilder mehr, und der Platz nennt
+## die Zwischenstände schon ([code]fenster.kontrolle[/code]); ohne Datensatz endeten ihre Aufträge nach dem Laden mit
+## `zwischenstand_fehlt` (Story spielstand/052).
+func abschliessen() -> void:
+	while not _warteschlange.is_empty():
+		var auftrag: _Auftrag = _warteschlange.pop_front()
+		_in_einem_zug(auftrag)
 
 
 ## Löscht den Datensatz für [param t_z] in einer Transaktion mit Wächterprüfung; ohne Datensatz ist das Ergebnis &"ok" und nichts
@@ -126,14 +137,7 @@ func loeschen(t_z: int) -> int:
 		return -1
 	# Serialisierung: Ein Zwischenstand, der noch auf das Kodieren wartet, würde den Datensatz nach dem Löschen anlegen.
 	# Er wird verworfen und als &"gescheitert" gemeldet; ein schon an den Adapter gegebener Auftrag liegt vor dem Löschen.
-	var verworfen: Array[_Auftrag] = []
-	for auftrag: _Auftrag in _warteschlange:
-		if auftrag.t_z == t_z:
-			verworfen.append(auftrag)
-	for auftrag: _Auftrag in verworfen:
-		_warteschlange.erase(auftrag)
-	for auftrag: _Auftrag in verworfen:
-		geschrieben.emit(auftrag.id, &"gescheitert")
+	_wartende_verwerfen(t_z)
 	var id: int = _zaehler.naechste()
 	if id < 0:
 		return -1
@@ -186,6 +190,34 @@ static func marke_lesen(wert: PackedByteArray) -> Array[int]:
 	for i: int in 3:
 		aus.append(AdapterFormat.bytes_zu_int(wert, 8 * i))
 	return aus
+
+
+func _in_einem_zug(auftrag: _Auftrag) -> void:
+	auftrag.kodierer.abschliessen()
+	_ablegen(auftrag)
+
+
+# Gibt den fertigen Block an den Adapter; ein gescheitertes Kodieren und ein gesperrter Spielstand melden &"gescheitert".
+func _ablegen(auftrag: _Auftrag) -> void:
+	var ergebnis: PlatzFormat.Ergebnis = auftrag.kodierer.ergebnis()
+	if not ergebnis.ok or _gesperrt():
+		geschrieben.emit(auftrag.id, &"gescheitert")
+		return
+	_offene[auftrag.id] = true
+	_adapter.schreiben(auftrag.id, AdapterFormat.STORE_PLAETZE, schluessel_fuer(auftrag.t_z).to_utf8_buffer(),
+			ergebnis.bytes, _generation)
+
+
+# Verwirft wartende Aufträge für [param t_z] und meldet sie als &"gescheitert".
+func _wartende_verwerfen(t_z: int) -> void:
+	var verworfen: Array[_Auftrag] = []
+	for auftrag: _Auftrag in _warteschlange:
+		if auftrag.t_z == t_z:
+			verworfen.append(auftrag)
+	for auftrag: _Auftrag in verworfen:
+		_warteschlange.erase(auftrag)
+	for auftrag: _Auftrag in verworfen:
+		geschrieben.emit(auftrag.id, &"gescheitert")
 
 
 func _gesperrt() -> bool:

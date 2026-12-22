@@ -29,7 +29,7 @@ const _GRUPPE: int = 1_000
 const _PFLICHT: Array[String] = [
 	"nachweis.satz", "nachweis.satz_ohne_warum", "nachweis.satz_nicht_ermittelt",
 	"nachweis.was_takt", "nachweis.was_schiffszahl", "nachweis.was_grundsatz", "nachweis.was_linie_kaufen",
-	"nachweis.was_kai_kaufen", "nachweis.was_linie_aufloesen",
+	"nachweis.was_kai_kaufen", "nachweis.was_linie_aufloesen", "nachweis.was_rest",
 	"nachweis.warum_teu_mehr", "nachweis.warum_teu_weniger", "nachweis.warum_wartezeit_kuerzer",
 	"nachweis.warum_wartezeit_laenger", "nachweis.warum_wartend_weniger", "nachweis.warum_wartend_mehr",
 	"nachweis.ruecknahme_erster", "nachweis.ruecknahme_zweiter", "nachweis.ruecknahme_zweiter_ohne_warum", "nachweis.ruecknahme_rest",
@@ -121,7 +121,8 @@ func betrag_zeile(roh: int, skala: int, fenster_s: int) -> String:
 
 ## Das Was des Satzes („Takt A von 24 h auf 12 h“). [param ziel_name] ist Linie, Hafen oder Grundsatz-Name; bei
 ## `grundsatz_setzen` kommen alter und neuer Wert als Namen in [param alt_name] und [param neu_name], bei Takt und Schiffszahl
-## liest die Methode sie aus dem [param eintrag]. Leer bei einer Art ohne Nachweis-Satz.
+## liest die Methode sie aus dem [param eintrag]. Bei der Rest-Karte ist es ihr Name (für „nicht ermittelt“, GDD Regel 12).
+## Leer bei einer Art ohne Nachweis-Satz.
 func was(eintrag: NachweisEintrag, ziel_name: String, alt_name: String = "", neu_name: String = "") -> String:
 	match eintrag.kommando_art:
 		ART_TAKT:
@@ -136,6 +137,8 @@ func was(eintrag: NachweisEintrag, ziel_name: String, alt_name: String = "", neu
 			return _fuellen("nachweis.was_kai_kaufen", {"hafen": ziel_name})
 		ART_LINIE_AUFLOESEN:
 			return _fuellen("nachweis.was_linie_aufloesen", {"linie": ziel_name})
+		NachweisLesesicht.ART_REST:
+			return _text("nachweis.was_rest")
 	return ""
 
 

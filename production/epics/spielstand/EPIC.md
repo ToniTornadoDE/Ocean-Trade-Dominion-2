@@ -97,6 +97,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 049 | `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke | Integration | Complete | ADR-0015, ADR-0002 |
 | 050 | Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen | Integration | Ready | ADR-0002 §19 |
 | 051 | Journal beim Laden lesen und bestätigte Kommandos wiedergeben | Integration | In Progress | ADR-0002 §9 |
+| 052 | Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt | Integration | In Progress | ADR-0015, ADR-0002 §10 |
 
 ## Offene Punkte vor Stories
 

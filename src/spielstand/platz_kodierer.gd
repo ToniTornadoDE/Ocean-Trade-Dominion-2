@@ -213,6 +213,12 @@ func schritt(scheibe: ScheibenPort, budget_us: int) -> bool:
 	return _phase == _Phase.FERTIG
 
 
+## Kodiert den Rest in einem Zug, ohne Messung und ohne Grenze (Verstecken, ADR-0002 §10). Danach gilt [method fertig].
+func abschliessen() -> void:
+	while _phase != _Phase.FERTIG:
+		_einheit()
+
+
 func _einheit() -> void:
 	match _phase:
 		_Phase.ABSCHNITT:

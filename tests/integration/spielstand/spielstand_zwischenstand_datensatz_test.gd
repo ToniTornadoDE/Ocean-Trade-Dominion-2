@@ -91,6 +91,47 @@ func test_ac2_schreiben_legt_datensatz_im_platzformat_in_scheiben_an() -> void:
 	assert_bool(_adapter.hat_schluessel(AdapterFormat.STORE_PLAETZE, "B".to_utf8_buffer())).is_false()
 
 
+# `c_max_us` 0 heißt „in einem Zug“ (Kern ohne Wert oder versteckter Tab), wie beim Platz: Der Datensatz geht im Aufruf an
+# den Speicher und wartet nicht auf Bilder (Story spielstand/052).
+func test_ohne_scheibengrenze_steht_der_datensatz_sofort_im_speicher() -> void:
+	var id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T_Z, _abschnitte(), _kopf(), 0)
+	assert_bool(_bruecke.kodieren_offen()).is_false()
+	assert_that(_ergebnisse.get(id)).is_equal(&"ok")
+	var in_einem_zug: PackedByteArray = _adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, _schluessel(T_Z))
+	_bruecke.zwischenstand_schreiben_in_scheiben(T_Z + 600, _abschnitte(), _kopf(), 2000)
+	_kodieren_fertig()
+	assert_array(in_einem_zug).is_not_empty()
+	assert_array(_adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, _schluessel(T_Z + 600))).is_equal(in_einem_zug)
+
+
+# Ein wartendes Schreiben desselben Fensters darf den neueren Datensatz nicht überschreiben.
+func test_schreiben_in_einem_zug_ersetzt_ein_wartendes_schreiben() -> void:
+	var alt: int = _bruecke.zwischenstand_schreiben_in_scheiben(T_Z, {SCHLUESSEL: [9]}, _kopf(), 2000)
+	var neu: int = _bruecke.zwischenstand_schreiben_in_scheiben(T_Z, _abschnitte(), _kopf(), 0)
+	assert_that(_ergebnisse.get(alt)).is_equal(&"gescheitert")
+	assert_that(_ergebnisse.get(neu)).is_equal(&"ok")
+	assert_bool(_bruecke.kodieren_offen()).is_false()
+
+
+# Beim Verstecken schreibt der Kern den Platz in einem Zug. Der Platz nennt den Zwischenstand; dessen Datensatz liegt
+# deshalb vorher im Speicher, auch wenn sein Kodieren noch lief.
+func test_platz_in_einem_zug_schliesst_wartende_datensaetze_vorher_ab() -> void:
+	var id: int = _bruecke.zwischenstand_schreiben_in_scheiben(T_Z, _abschnitte(), _kopf(), 2000)
+	var zweiter: int = _bruecke.zwischenstand_schreiben_in_scheiben(T_Z + 600, _abschnitte(), _kopf(), 2000)
+	_bruecke.kodieren_scheibe(_sz.scheibe, 0)
+	assert_bool(_bruecke.kodieren_offen()).is_true()
+	var platz: int = _bruecke.platz_schreiben(_abschnitte(), _kopf())
+	assert_int(platz).is_greater(0)
+	assert_bool(_bruecke.kodieren_offen()).is_false()
+	assert_that(_ergebnisse.get(id)).is_equal(&"ok")
+	assert_that(_ergebnisse.get(zweiter)).is_equal(&"ok")
+	var folge: Array[int] = []
+	for eintrag: FakeAdapter.ProtokollEintrag in _adapter.protokoll():
+		if eintrag.store == AdapterFormat.STORE_PLAETZE and eintrag.art == FakeAdapter.ART_SCHREIBEN:
+			folge.append(eintrag.auftrag_id)
+	assert_array(folge).is_equal([id, zweiter, platz])
+
+
 func test_ac2_platz_a_und_b_bleiben_unveraendert() -> void:
 	_platz_ablegen()
 	var vorher: PackedByteArray = _adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, "A".to_utf8_buffer())
