@@ -197,7 +197,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.karte_zweig_quellen_setzen(liste,
 			linien_leser(register, _befund, texte, _schiffs_texte, besitzer, _linien_texte),
 			schiff_leser(register, _befund, texte),
-			hafen_leser(register, _befund, texte, besitzer),
+			hafen_leser(register, _befund, texte, besitzer, _linien_texte),
 			fremde_linie_leser(register, _befund, texte))
 	oberflaeche.investieren_quellen_setzen(investieren_quellen(register, _befund, texte, besitzer, _bogen_werte), texte,
 			brennpunkt_hafen_quelle(liste))
@@ -403,8 +403,7 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 		var ls: LiniennetzLesesicht.LinienSicht = netz.linie(linie) if netz != null else null
 		if ls != null:
 			d.linie = _linien_name(ls, welt, texte)
-			if linien_texte != null and ls.lage >= 0 and ls.lage < BrennpunkteQuellenRegister.LAGEN.size():
-				d.lage = linien_texte.f("lage_" + BrennpunkteQuellenRegister.LAGEN[ls.lage])
+			d.lage = _lage_wort(ls, linien_texte)
 			d.takt_soll_h = maxi(ls.takt_h, 0)
 			# `KEINE` ist kleiner als jeder Messwert; fehlen beide, bleibt es bei `OHNE_MESSWERT`.
 			d.takt_ist_h = maxi(ls.ist_abstand_h_hin, ls.ist_abstand_h_zurueck)
@@ -473,6 +472,13 @@ static func _linien_name(linie: LiniennetzLesesicht.LinienSicht, welt: WeltLeser
 	return HostZeitrafferNamen.TRENNER_HAEFEN.join(namen)
 
 
+# Lage von [param linie] als Wort aus [param linien_texte]; leer ohne Texte oder ohne Urteil.
+static func _lage_wort(linie: LiniennetzLesesicht.LinienSicht, linien_texte: LinienPanel.Texte) -> String:
+	if linien_texte == null or linie.lage < 0 or linie.lage >= BrennpunkteQuellenRegister.LAGEN.size():
+		return ""
+	return linien_texte.f("lage_" + BrennpunkteQuellenRegister.LAGEN[linie.lage])
+
+
 ## Panel-Werte eines Schiffs aus [param s]; die Restzeit ist `t_ankunft − gueltig_ab_s` der Sicht [param schiffe].
 static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLesesicht, welt: WeltLeser,
 		texte: Callable) -> SchiffsPanel.Daten:
@@ -500,15 +506,15 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 
 
 ## Leser des Hafen-Panels `func(snapshot: Snapshot, hafen: int) -> HafenPanel.Daten`: Name aus den Weltdaten, wartende
-## TEU (gesamt, Welt, eigene des [param besitzer]) und heute abgelieferte eigene TEU aus `fracht`, „eigene Linie“ aus
-## `liniennetz`; Engpass-Felder aus [EngpassPaarSicht] von `engpass` (Kais, belegt, Kai-Last, `kais_noetig`,
+## TEU (gesamt, Welt, eigene des [param besitzer]) und heute abgelieferte eigene TEU aus `fracht`, eigene Linien aus
+## `liniennetz` (Name nach ihren Häfen, Lage als Wort aus [param linien_texte], ohne sie leer); Engpass-Felder aus [EngpassPaarSicht] von `engpass` (Kais, belegt, Kai-Last, `kais_noetig`,
 ## Warteschlange mit Vorgehen, Stau, Umsteiger, Bremse), die Gründe in der Reihenfolge der Engpassliste
 ## ([EngpassBesitzerSicht]), sonst aus Lage und Bremse (Kai zuerst, GDD Engpass Regel 13); Alterssicherung und Grenze der
 ## Umsteiger aus den Regeldaten von Engpass. `wartend_fremd` ist `wartend_gesamt − wartend_welt − wartend_eigen`
 ## (nicht unter 0). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten und
 ## bei den Zielen bleiben sie leer. Ungültig ohne Register oder Befund.
 static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
-		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
+		besitzer: int = KommandoDienst.BESITZER_SPIELER, linien_texte: LinienPanel.Texte = null) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
 		return Callable()
 	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
@@ -534,6 +540,11 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 				var ls: LiniennetzLesesicht.LinienSicht = netz.linie(l)
 				if ls != null and ls.besitzer == besitzer:
 					d.eigene_linie = true
+					var e: HafenPanel.LinienEintrag = HafenPanel.LinienEintrag.new()
+					e.id = l
+					e.linie = _linien_name(ls, welt, texte)
+					e.lage = _lage_wort(ls, linien_texte)
+					d.linien.append(e)
 		d.wartend_fremd = maxi(d.wartend_gesamt - d.wartend_welt - d.wartend_eigen, 0)
 		return d
 

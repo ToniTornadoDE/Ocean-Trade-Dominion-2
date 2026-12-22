@@ -278,6 +278,17 @@ func test_host_oberflaeche_leser_hafen_engpass_stau_und_warteschlange() -> void:
 	assert_int(d.stau_dauer_s).is_greater(0)
 
 
+# EO Regel 8 „Linien je Hafen“: nur eigene Linien, mit Name und Lagewort wie im Linien-Panel.
+func test_host_oberflaeche_leser_hafen_nennt_eigene_linien_mit_lage() -> void:
+	(_register.sichten[&"liniennetz"] as LiniennetzLesesicht)._linien[LINIE].lage = LageUrteil.Lage.HINKT
+	var worte: LinienPanel.Texte = LinienPanel.Texte.aus_text(FileAccess.get_file_as_string(LinienPanel.Texte.DATEI))
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte, SPIELER, worte).call(null, HAFEN_A)
+	assert_int(d.linien.size()).is_equal(1)
+	assert_int(d.linien[0].id).is_equal(LINIE)
+	assert_str(d.linien[0].linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
+	assert_str(d.linien[0].lage).is_equal("hinkt")
+
+
 func test_host_oberflaeche_leser_hafen_wartendes_schiff_nennt_klasse_und_linie() -> void:
 	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
 	assert_str(d.warteschlange[0].klasse).is_equal("T:klasse.kuestenfrachter")

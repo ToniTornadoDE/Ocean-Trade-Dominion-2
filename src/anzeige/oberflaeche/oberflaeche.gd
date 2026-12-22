@@ -584,6 +584,10 @@ func zurueck() -> void:
 		return
 	_unterablauf_beenden(_stapel.oben())
 	_melden(_stapel.zurueck())
+	if _karten_ruf == LINIE and _stapel.oben().art == HAFEN:
+		# Zurück aus „Linien je Hafen“: Die Karte zeigt wieder die Hafenauswahl des Panels (Regel 8).
+		_karten_ruf = HAFEN
+		_karte.hafenauswahl(_stapel.oben().kennungen[0])
 
 
 ## Schließt den ganzen Stapel (Griff, „leer“): beendet den Karten-Ruf der Ebene 1 und meldet H (Regel 6). Wirkt nicht,
@@ -1380,7 +1384,9 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 				knoten = sp
 		HAFEN:
 			if _ek_werte != null and _hafen_texte != null:
-				knoten = HafenPanel.new(_ek_werte, _hafen_texte, _gebunden(_hafen_leser, kennung))
+				var hp := HafenPanel.new(_ek_werte, _hafen_texte, _gebunden(_hafen_leser, kennung))
+				hp.linie_gewaehlt.connect(_linie_aus_hafen_oeffnen)
+				knoten = hp
 		INFOKARTE_FREMDE_LINIE:
 			if _ek_werte != null and _info_texte != null:
 				knoten = InfokarteFremdeLinie.new(_ek_werte, _info_texte, _gebunden(_fremde_leser, kennung))
@@ -1398,6 +1404,15 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 		var s: Snapshot = _snapshot if _snapshot != null else (_lesesicht.snapshot() if _lesesicht != null else null)
 		knoten.call(&"aktualisieren", s)
 	return true
+
+
+# Eintrag in „Linien je Hafen“ (Regel 8): Linien-Panel als Ebene 2 mit Linienfilter.
+func _linie_aus_hafen_oeffnen(linie_id: int) -> void:
+	if _sperre.alles_gesperrt() or not eingabe_frei():
+		return
+	_karten_ruf = LINIE
+	ebene_aufsetzen(Sheet.new(LINIE, PackedInt64Array([linie_id])))
+	_karte.linienfilter(linie_id)
 
 
 # „Linie auflösen“ im Linien-Panel [param lp]: Bestätigungsstreifen im Sheet (Regel 7), gezeichnet im Panel.

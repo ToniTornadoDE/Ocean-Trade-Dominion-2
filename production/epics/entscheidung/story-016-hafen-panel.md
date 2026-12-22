@@ -91,3 +91,12 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 
 ## Wortlaut-Prüfung 2026-12-21
 - hafen_panel.json: Engpass-Zeilen GDD-fest; `teil_*`, `ziel`-Format, `rest`, `fuss`, `schiff`, `warten_eins` vorläufig; Einzahl `rest_eins` ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).
+
+
+## Nachtrag 2026-12-22: „Linien je Hafen“ (Tipplauf 541cc95, Befund 1)
+- **Anlass:** Liegt eine Nachweis-Marke auf der kurzen Linie Hamburg – Rotterdam, ist das Linien-Panel über die Karte kaum erreichbar. Die Karte trifft dabei nach Regel (Karte Regel 15, Nachweis „Vorrang der Trefferflächen“): Die Bahn ist in der Übersicht 47,7 dp lang, die Kreise beider Häfen (je 22 dp) und der Marke (22 dp) decken sie ganz. Es fehlte der zweite Weg, den GDD 17 Regel 8 und `panels.md` (Linien-Eintrag) festlegen: „Linien je Hafen“ im Hafen-Panel.
+- **Umgesetzt:** je eigener Linie ein Eintrag „Name · Lage ›“, 60 dp hoch, unter den Lesezeilen. Ein Tipp öffnet das Linien-Panel als Ebene 2 mit Linienfilter; Zurück stellt die Hafenauswahl der Karte wieder her. Ab 150 dp scrollt die Liste in sich. Trefferregeln und Karte sind unverändert.
+- **Tests:** `hafen_panel_test.gd` (4 neue), `panel_tipp_ueber_snapshot_test.gd` (3 neue), `host_oberflaeche_leser_test.gd` (1 neuer).
+- **Beleg** (Web-Bau Spieler, Chromium, 390 × 844, Touch, 48 h nach Schiffszahl 1 auf 0; Uhr der Seite vorgestellt): `production/qa/evidence/story-016-hafen-panel/linien-je-hafen-1` bis `-4`. Bild 1: Tipp auf die Linienmitte öffnet die Ergebniskarte. Bilder 2 bis 4: Rotterdam, Eintrag, Schiffszahl wieder auf 1 gesetzt, während die Marke steht.
+- **„Nah“:** Die Marke fängt den Tipp auf der Linienmitte weiter; drei Punkte daneben trafen die Linie. „Nah“ hilft also, ist aber nicht nötig.
+- **Offen:** Verweise, Schiffsliste und Ereigniszeile des Hafen-Panels; „scrollt · N weitere“ (PN-4); sichtbares „‹ Zurück“ auf Ebene 2 (die Systemgeste wirkt); Lage der Liste nach `daumen_oben` (PN-2). Am Gerät nicht geprüft.

@@ -158,3 +158,44 @@ func test_hafen_panel_texte_fehlender_schluessel_liefert_null() -> void:
 	var d: Dictionary = Lagen.TEXTE.duplicate()
 	d.erase("fuss")
 	assert_object(HafenPanel.Texte.aus_dict(d)).is_null()
+
+
+# --- Linien je Hafen (EO Regel 8; UX `panels.md`, Linien-Eintrag) ---
+
+func test_hafen_panel_linien_je_hafen_name_und_lage_als_letzte_liste() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_linien())
+	var eintraege: Node = p.get_node("Linien/Eintraege")
+	assert_int(eintraege.get_child_count()).is_equal(2)
+	assert_str((eintraege.get_node("Linie0") as Button).text).is_equal("Nord · hinkt ›")
+	assert_str((eintraege.get_node("Linie1") as Button).text).is_equal("Süd ›")
+	assert_float((eintraege.get_node("Linie0") as Button).custom_minimum_size.y).is_equal(60.0)
+	assert_object(p.get_child(p.get_child_count() - 1)).is_same(p.get_node("Linien"))
+
+
+func test_hafen_panel_linien_je_hafen_tipp_meldet_kennung() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_linien())
+	var gemeldet: Array[int] = []
+	p.linie_gewaehlt.connect(func(id: int) -> void: gemeldet.append(id))
+	(p.get_node("Linien/Eintraege/Linie1") as Button).pressed.emit()
+	assert_array(gemeldet).is_equal([9])
+
+
+func test_hafen_panel_ohne_eigene_linie_keine_liste() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_linien())
+	p.zeigen(Lagen.ac25())
+	assert_object(p.get_node_or_null("Linien")).is_null()
+
+
+# UX PN-4: viele Einträge scrollen in sich; ein angeschnittener Eintrag zeigt, dass mehr kommt.
+func test_hafen_panel_viele_linien_scrollen_in_sich() -> void:
+	var d: HafenPanel.Daten = Lagen.mit_linien()
+	var eine: Control = _panel(d).get_node("Linien")
+	assert_float(eine.custom_minimum_size.y).is_equal(128.0)
+	for i: int in 10:
+		var l: HafenPanel.LinienEintrag = HafenPanel.LinienEintrag.new()
+		l.id = 20 + i
+		l.linie = "L%d" % i
+		d.linien.append(l)
+	var viele: Control = _panel(d).get_node("Linien")
+	assert_float(viele.custom_minimum_size.y).is_equal(150.0)
+	assert_int(viele.get_node("Eintraege").get_child_count()).is_equal(12)

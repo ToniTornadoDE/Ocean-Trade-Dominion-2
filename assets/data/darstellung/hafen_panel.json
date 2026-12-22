@@ -23,5 +23,8 @@
   "kein_weg": "kein Weg",
   "rest": "{n} weitere Ziele: {teu} TEU",
   "rest_eins": "1 weiteres Ziel: {teu} TEU",
-  "fuss": "Heute abgeliefert: {teu} TEU"
+  "fuss": "Heute abgeliefert: {teu} TEU",
+  "linie": "{linie} ›",
+  "linie_lage": "{linie} · {lage} ›",
+  "masse": {"eintrag_h": 60, "liste_max_h": 150, "zieh_ab": 12}
 }

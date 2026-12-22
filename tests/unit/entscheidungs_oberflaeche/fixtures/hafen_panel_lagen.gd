@@ -39,6 +39,9 @@ const TEXTE: Dictionary = {
 	"rest": "{n} weitere Ziele: {teu} TEU",
 	"rest_eins": "1 weiteres Ziel: {teu} TEU",
 	"fuss": "Heute abgeliefert: {teu} TEU",
+	"linie": "{linie} ›",
+	"linie_lage": "{linie} · {lage} ›",
+	"masse": {"eintrag_h": 60, "liste_max_h": 150, "zieh_ab": 12},
 }
 
 
@@ -117,3 +120,16 @@ static func _ziel(name: String, teu: int, linie: String) -> HafenPanel.Ziel:
 	z.teu = teu
 	z.linie = linie
 	return z
+
+
+## Zwei eigene Linien am Hafen: Nord (Kennung 7, hinkt) und Süd (Kennung 9, ohne Lagewort).
+static func mit_linien() -> HafenPanel.Daten:
+	var d: HafenPanel.Daten = HafenPanel.Daten.new()
+	d.hafen = "Rotterdam"
+	for w: Array in [[7, "Nord", "hinkt"], [9, "Süd", ""]]:
+		var l: HafenPanel.LinienEintrag = HafenPanel.LinienEintrag.new()
+		l.id = w[0]
+		l.linie = w[1]
+		l.lage = w[2]
+		d.linien.append(l)
+	return d

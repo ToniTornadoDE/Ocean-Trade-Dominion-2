@@ -13,9 +13,16 @@
 ##
 ## Knotennamen für Oberfläche und Tests: `Titel`, `KaiZeile`, `LastZeile`, `RuhigZeile`, `WartenZeile`, `Schiff0` …
 ## `SchiffN`, `StauZeile`, `UmsteigerZeile`, `Gesamt`, `Balken`, `Teile` mit `Eigen`, `Welt`, `Fremd`, `Ziel0` …
-## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`. Entfällt eine Zeile, fehlt ihr Knoten.
+## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`, `Linien` mit `Eintraege` und darin `Linie0` … `LinieN`.
+## Entfällt eine Zeile, fehlt ihr Knoten.
+##
+## „Linien je Hafen“ (GDD Regel 8; UX-Spec `panels.md`, Linien-Eintrag) ist die Liste unter den Lesezeilen: je eigener
+## Linie ein Knopf mit Name und Lage, ein Tipp meldet [signal linie_gewaehlt]. Passt sie nicht, scrollt sie in sich.
 class_name HafenPanel
 extends VBoxContainer
+
+## Tipp auf den Eintrag der Linie [param linie_id] in „Linien je Hafen“.
+signal linie_gewaehlt(linie_id: int)
 
 ## Grund eines Engpasses (Engpass und Grundsätze, UI Requirements „Engpass, Gründe“).
 enum Grund {
@@ -55,6 +62,16 @@ class Ziel extends RefCounted:
 	var teu: int = 0
 	## Name der ersten Linie des Wegs; leer heißt „kein Weg“ im eigenen Netz.
 	var linie: String = ""
+
+
+## Eine eigene Linie, die den Hafen anläuft (Liniennetz `linien_je_hafen`).
+class LinienEintrag extends RefCounted:
+	## Kennung der Linie (`quelle`).
+	var id: int = 0
+	## Name der Linie.
+	var linie: String = ""
+	## Lage als Wort; leer lässt den Zusatz entfallen.
+	var lage: String = ""
 
 
 ## Werte eines Bildes aus den Lesesichten. Alle Fachwerte stehen hier fertig; das Panel leitet keine ab.
@@ -101,6 +118,8 @@ class Daten extends RefCounted:
 	var ziele: Array[Ziel] = []
 	## Heute (ab 00:00 Weltzeit) abgelieferte eigene TEU (Fracht `abgeliefert_heute`).
 	var abgeliefert_heute: int = 0
+	## Eigene Linien des Hafens in der Reihenfolge der Lesesicht.
+	var linien: Array[LinienEintrag] = []
 
 
 ## Wortlaute der Fachsysteme Engpass und Fracht für das Panel. Platzhalter in geschweiften Klammern.
@@ -109,9 +128,18 @@ class Texte extends RefCounted:
 	const SCHLUESSEL: Array[String] = ["titel_zusatz", "grund_kai", "grund_umstieg", "gruende_beide", "kais",
 			"kai_last", "ruhig", "warten_eins", "warten_viele", "schiff", "vorgehend", "stau", "stau_kurz",
 			"umsteiger", "umsteiger_gebremst", "gesamt", "teil_eigen", "teil_welt", "teil_fremd", "ziel", "ueber",
-			"kein_weg", "rest", "rest_eins", "fuss"]
+			"kein_weg", "rest", "rest_eins", "fuss", "linie", "linie_lage"]
+	## Pflichtfelder des Blocks `masse`, Zahlen in dp größer 0.
+	const MASSE: Array[String] = ["eintrag_h", "liste_max_h", "zieh_ab"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
+	## Höhe eines Linien-Eintrags in dp (UX-Spec `panels.md`: 60).
+	var eintrag_h: float = 0.0
+	## Größte Höhe der Linien-Liste in dp; darüber scrollt sie. Kein Vielfaches des Eintrags: Der angeschnittene Eintrag
+	## zeigt, dass mehr kommt (GDD Edge Cases).
+	var liste_max_h: float = 0.0
+	## Weg des Fingers in dp, ab dem die Liste scrollt statt den Eintrag zu tippen.
+	var zieh_ab: float = 0.0
 
 	## Liest die Texte aus JSON; `null` bei fehlendem Schlüssel oder ungültigem Inhalt.
 	static func aus_text(roh: String) -> Texte:
@@ -120,13 +148,21 @@ class Texte extends RefCounted:
 			return null
 		return aus_dict(daten as Dictionary)
 
-	## Liest die Texte aus einem Dictionary; `null` bei fehlendem oder nicht-textlichem Schlüssel.
+	## Liest die Texte aus einem Dictionary; `null` bei fehlendem oder nicht-textlichem Schlüssel oder ungültigem Maß.
 	static func aus_dict(d: Dictionary) -> Texte:
 		var texte: Texte = Texte.new()
 		for s: String in SCHLUESSEL:
 			if not d.get(s) is String:
 				return null
 			texte.t[s] = d[s]
+		var masse: Variant = d.get("masse")
+		if not masse is Dictionary:
+			return null
+		for feld: String in MASSE:
+			var wert: Variant = (masse as Dictionary).get(feld)
+			if not (wert is float or wert is int) or float(wert) <= 0.0:
+				return null
+			texte.set(feld, float(wert))
 		return texte
 
 	## Setzt die Werte in den Text des Schlüssels [param s] ein.
@@ -138,6 +174,7 @@ var _werte: ErgebniskarteWerte
 var _texte: Texte
 var _leser: Callable
 var _snapshot_id: int = -1
+var _liste: ScrollContainer = null
 
 
 ## [param werte]: Farben und Größen; [param texte]: Wortlaute; [param leser]: `Callable(Snapshot) -> Daten`.
@@ -157,9 +194,12 @@ func aktualisieren(snapshot: Snapshot) -> void:
 	zeigen(_leser.call(snapshot) as Daten)
 
 
-## Baut Titel und Lesezeilen aus [param d] neu auf.
+## Baut Titel und Lesezeilen aus [param d] neu auf. Die Linien-Liste bleibt stehen und wird abgeglichen: Ein Tipp dauert
+## mehrere Bilder, sein Knopf darf dazwischen nicht wechseln.
 func zeigen(d: Daten) -> void:
 	for kind: Node in get_children():
+		if kind == _liste:
+			continue
 		remove_child(kind)
 		kind.queue_free()
 	_zeile("Titel", _titel(d), _werte.groesse_satz, _werte.schrift)
@@ -167,6 +207,7 @@ func zeigen(d: Daten) -> void:
 	_fracht(d)
 	_zeile("Fuss", _texte.f("fuss", {"teu": teu_runden(d.abgeliefert_heute)}), _werte.groesse_klein,
 			_werte.schrift_leise)
+	_linien(d)
 
 
 ## `rund_div` für nicht negative Werte: dividiert und rundet Halbe auf (Formel rund_div, Simulationskern).
@@ -276,6 +317,43 @@ func _ziel_zeile(i: int, z: Ziel) -> void:
 	# Wie bei den Teilen: ohne Füllen hätte das Label neben dem Zeichen keine Breite.
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	zeile.add_child(text)
+
+
+# „Linien je Hafen“ als letztes Kind; ohne eigene Linie entfällt die Liste.
+func _linien(d: Daten) -> void:
+	if d.linien.is_empty():
+		if _liste != null:
+			remove_child(_liste)
+			_liste.queue_free()
+			_liste = null
+		return
+	if _liste == null:
+		_liste = ScrollContainer.new()
+		_liste.name = "Linien"
+		_liste.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_liste.scroll_deadzone = int(_texte.zieh_ab)
+		add_child(_liste)
+		var kasten := VBoxContainer.new()
+		kasten.name = "Eintraege"
+		kasten.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kasten.add_theme_constant_override(&"separation", _werte.spalt)
+		_liste.add_child(kasten)
+	move_child(_liste, -1)
+	var n: int = d.linien.size()
+	_liste.custom_minimum_size.y = minf(n * _texte.eintrag_h + (n - 1) * _werte.spalt, _texte.liste_max_h)
+	var ab := KnotenAbgleich.new(_liste.get_node(^"Eintraege"))
+	for i: int in n:
+		var l: LinienEintrag = d.linien[i]
+		var id: int = l.id
+		var b: Button = ab.knopf("Linie%d" % i, func() -> void: linie_gewaehlt.emit(id))
+		b.text = _texte.f("linie" if l.lage.is_empty() else "linie_lage", {"linie": l.linie, "lage": l.lage})
+		b.custom_minimum_size.y = _texte.eintrag_h
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Der Knopf reicht das Ziehen an die Liste weiter.
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
+	ab.fertig()
 
 
 func _lese(knoten: String, text: String) -> void:

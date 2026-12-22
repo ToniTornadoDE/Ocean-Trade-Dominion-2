@@ -8,6 +8,7 @@ const EO_REF_BILD: Vector2i = Vector2i(390, 844)
 const BESITZER: int = 1
 const LINIE_ID: int = 7
 const SCHIFF_ID: int = 21
+const HAFEN_ID: int = 3
 ## Bilder zwischen Drücken und Loslassen (ein kurzer Tipp bei 60 Bildern je Sekunde).
 const BILDER_GEDRUECKT: int = 5
 
@@ -40,7 +41,7 @@ func before_test() -> void:
 			PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)))
 	_o.kontor_quellen_setzen(Callable(), BESITZER, Callable(), Callable(), {})
 	_o.karte_zweig_quellen_setzen(func(_s: Snapshot) -> BrennpunktListe: return BrennpunktListe.new(), _linie_lesen,
-			_schiff_lesen, Callable(), Callable())
+			_schiff_lesen, _hafen_lesen, Callable())
 
 
 func _lesen(pfad: String) -> String:
@@ -68,6 +69,16 @@ func _schiff_lesen(_s: Snapshot, kennung: int) -> SchiffsPanel.Daten:
 	d.klasse = "Feeder"
 	d.linie_id = LINIE_ID
 	d.linie = "Nord"
+	return d
+
+
+func _hafen_lesen(_s: Snapshot, _kennung: int) -> HafenPanel.Daten:
+	var d := HafenPanel.Daten.new()
+	d.hafen = "Rotterdam"
+	var l := HafenPanel.LinienEintrag.new()
+	l.id = LINIE_ID
+	l.linie = "Nord"
+	d.linien.append(l)
 	return d
 
 
@@ -205,3 +216,35 @@ func test_linien_panel_streifen_nach_ablehnung_gesperrt_mit_grund() -> void:
 	assert_bool((lp.get_node("Streifen/Ausfuehren") as Button).disabled).is_true()
 	assert_str(_texte_im_panel(lp)).contains("linie_aufgeloest")
 	assert_bool((lp.get_node("Streifen/Abbrechen") as Button).disabled).is_false()
+
+
+# „Linien je Hafen“ (EO Regel 8, UX `panels.md`): der Weg zum Linien-Panel, wenn eine Kerbe die kurze Linie deckt.
+
+
+func test_hafen_panel_tipp_auf_linie_ueber_neue_snapshots_oeffnet_linien_panel_als_ebene_2() -> void:
+	_karte.melden(Oberflaeche.TREFFER_HAFEN, HAFEN_ID)
+	await _tippen("Linien/Eintraege/Linie0")
+	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.LINIE))
+	assert_int(_o.offene_kennung()).is_equal(LINIE_ID)
+	assert_int(_o.stapel().tiefe()).is_equal(2)
+	assert_array(_karte.rufe).contains([[EoFakeKarte.RUF_LINIENFILTER, LINIE_ID]])
+
+
+func test_hafen_panel_zurueck_vom_linien_panel_waehlt_den_hafen_wieder() -> void:
+	_karte.melden(Oberflaeche.TREFFER_HAFEN, HAFEN_ID)
+	await _tippen("Linien/Eintraege/Linie0")
+	_karte.rufe.clear()
+	_o.zurueck()
+	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.HAFEN))
+	assert_array(_karte.rufe).contains([[EoFakeKarte.RUF_HAFENAUSWAHL, HAFEN_ID]])
+	_karte.rufe.clear()
+	_o.schliessen()
+	assert_array(_karte.rufe).contains([[EoFakeKarte.RUF_HAFENAUSWAHL, -1]])
+
+
+func test_hafen_panel_schliessen_auf_ebene_2_beendet_den_linienfilter() -> void:
+	_karte.melden(Oberflaeche.TREFFER_HAFEN, HAFEN_ID)
+	await _tippen("Linien/Eintraege/Linie0")
+	_karte.rufe.clear()
+	_o.schliessen()
+	assert_array(_karte.rufe).contains([[EoFakeKarte.RUF_LINIENFILTER, -1]])
