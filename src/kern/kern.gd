@@ -626,9 +626,16 @@ func nachweis_vorlauf() -> NachweisVorlauf:
 ## Live und Nachholen, ohne gültige Uhr oder ohne Start geschieht nichts. Bei unsichtbarem Tab oder
 ## [code]gedrosselt[/code] ruht die Kontrolle ohne Versuch. Fällt der Kern von Live nach Nachholen zurück,
 ## verwirft der Planer die Prognose.
+## In Live folgt die Spielzeit der Uhr (GDD Zustandstabelle): Der Durchlauf liest sie zuerst genau einmal und rechnet
+## den Rückstand noch im selben Bild ([method _live_uhr_folgen]). Nachholen behält die Zielzeit seines Beginns; ist es
+## fertig, liest das nächste Bild in Live die Uhr. In Laden und Pausiert liest [method bild] keine Uhr.
 func bild() -> void:
 	_ereignisse_scheibe = 0
-	if not _gestartet or not _rechnet:
+	if not _gestartet:
+		return
+	# Vor der Prüfung von _rechnet: Eine ungültige Uhr hält Live an, und nur ein neues Lesen setzt es fort.
+	_live_uhr_folgen()
+	if not _rechnet:
 		return
 	var zustand: StringName = _zustand.zustand()
 	if zustand != KernZustand.LIVE and zustand != KernZustand.NACHHOLEN:
@@ -643,6 +650,14 @@ func bild() -> void:
 			_rechen_planer.prognose_setzen(prognose.rechner())
 		prognose.anforderungen_verarbeiten(self)
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+
+
+# Live: liest die Uhr und wertet sie wie [method zeit_pruefen] aus (Zielzeit, Rückfall nach Nachholen, Uhr-Rückfrage).
+# Nicht, solange die Journal-Frist sperrt: Dann rechnet der Kern nicht, das bestätigte Kommando wirkt zuerst, und erst
+# der Nachlauf der Frist prüft die Zeit (GDD Edge Case „Bestätigung eines Journal-Eintrags“, AC-78).
+func _live_uhr_folgen() -> void:
+	if _zustand.zustand() == KernZustand.LIVE and not _frist_sperrt():
+		zeit_pruefen()
 
 
 # Der Port der Prognose für die Meldungen des [ZwischenstandAblauf]; null ohne Prognose.
@@ -682,7 +697,10 @@ func _haupt_rechnen(budget_us: int) -> int:
 	var anfang_us: int = _scheiben.messen_us()
 	if not _nachholen.laeuft():
 		_nachholen_gestartet = true
-		_strom_bemessen()
+		# Nur im Nachholen: In Live ist der Rückstand eine Sekunde; danach bemessen, schrumpfte der Puffer eines laufenden
+		# Zeitraffers auf einen Platz und bremste das Rechnen auf ein Ereignis je Bild.
+		if _zustand.zustand() == KernZustand.NACHHOLEN:
+			_strom_bemessen()
 		if not _nachholen.starten(zielzeit_s()):
 			return 0
 	var war_laufend: bool = _nachholen.laeuft()
@@ -895,7 +913,8 @@ func arbeit_offen() -> bool:
 func _live_rueckstand() -> bool:
 	if _nachholen == null or _lauf == null:
 		return _rechnet and not _frist_sperrt() and zielzeit_s() > _spielzeit.sekunden()
-	return _haupt_hat_arbeit()
+	# Bei ungültiger Uhr rechnet bild() nicht: Eine angefangene Scheibe zählt dann nicht als Arbeit.
+	return _rechnet and _haupt_hat_arbeit()
 
 
 # Arbeit der Nebenrechner: Kodieren in Scheiben, Nachweis-Vorlauf, Prognose und Kontrollverlauf des Planers.
@@ -947,13 +966,13 @@ func spielzeit_s() -> int:
 	return _spielzeit.sekunden()
 
 
-## Zielzeit nach der letzten [method zeit_pruefen]: Maximum aus Spielzeit und Uhr; bei
+## Zielzeit nach dem letzten Lesen der Uhr ([method zeit_pruefen], in Live je [method bild]): Maximum aus Spielzeit und Uhr; bei
 ## ungültiger Uhr die Spielzeit.
 func zielzeit_s() -> int:
 	return _spielzeit.zielzeit(_uhr_s)
 
 
-## Abwesenheit nach der letzten [method zeit_pruefen]: max(0, Uhr - Spielzeit); 0 bei ungültiger Uhr.
+## Abwesenheit nach dem letzten Lesen der Uhr (wie [method zielzeit_s]): max(0, Uhr - Spielzeit); 0 bei ungültiger Uhr.
 func abwesenheit_s() -> int:
 	return _spielzeit.abwesenheit(_uhr_s)
 
