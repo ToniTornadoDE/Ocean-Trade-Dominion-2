@@ -43,14 +43,15 @@ var _pruefung: ImportPruefung = null
 var _neue_welt: Array = []
 
 
-## [param import_weg] prüft und ersetzt, [param merker] hält den Stand für den Export, [param uhr] und [param versatz_s]
+## [param import_weg] prüft und ersetzt (`null`: nur Export, für die Meldung nach „Laden gescheitert“), [param merker] hält den Stand für den Export, [param uhr] und [param versatz_s]
 ## (`func() -> int`, Sekunden Ortszeit gegen UTC) ergeben das Datum im Dateinamen.
 func _init(import_weg: HostImport, merker: HostMerkAdapter, uhr: UhrPort, versatz_s: Callable) -> void:
 	_import = import_weg
 	_merker = merker
 	_uhr = uhr
 	_versatz_s = versatz_s
-	_import.ersetzt.connect(_on_ersetzt)
+	if _import != null:
+		_import.ersetzt.connect(_on_ersetzt)
 
 
 ## Bindet den Weg „Neue Welt“: [param blatt_oeffnen] (`func() -> bool`) öffnet das Gründungsblatt, [param streifen_melden]
@@ -101,6 +102,16 @@ func export_block() -> PackedByteArray:
 ## Derselbe Block als Base64-Text.
 func export_text() -> String:
 	return SpielstandExport.text_aus_block(export_block())
+
+
+## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.
+func tippflaeche_inhalt(kennung: int) -> PackedByteArray:
+	match kennung:
+		PlattformPort.TIPPFLAECHE_EXPORT_DATEI:
+			return angebotener_block
+		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
+			return SpielstandExport.text_aus_block(angebotener_block).to_utf8_buffer()
+	return PackedByteArray()
 
 
 ## Prüft einen eingefügten Text; Leerraum und Umbrüche zählen nicht. Ein Text, der kein Base64 ist, gilt als beschädigt.

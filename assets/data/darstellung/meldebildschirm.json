@@ -1,0 +1,54 @@
+{
+ "meldungen": {
+  "L4": {
+   "titel": "Laden gescheitert",
+   "grund": "Bitte aktualisieren.",
+   "satz": "Dein Spielstand stammt aus einer neueren Version von Ocean Trade Dominion. Er bleibt unverändert."
+  },
+  "L5": {
+   "titel": "Laden gescheitert",
+   "grund": "Migration gescheitert.",
+   "satz": "Dein Spielstand ließ sich nicht auf diese Version übertragen. Er bleibt unverändert."
+  },
+  "L6": {
+   "titel": "Laden gescheitert",
+   "grund": "Beide Spielstandplätze ungültig.",
+   "satz": "Nichts wurde überschrieben. Der Rohexport sichert die Daten, wie sie sind."
+  },
+  "L7": {
+   "titel": "Laden gescheitert",
+   "grund": "Spieldaten beschädigt.",
+   "satz": "Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update."
+  }
+ },
+ "knoepfe": {
+  "export": "Exportieren",
+  "rohexport": "Rohexport",
+  "neue_welt": "Neue Welt",
+  "neu_laden": "Neu laden"
+ },
+ "pfeil": "›",
+ "sheet_grund": "#184C58",
+ "schrift": "#ECE4D4",
+ "leise": "#B3AEA2",
+ "dunkel": "#0C3440",
+ "trennlinie_deckkraft": 0.25,
+ "halbfett": 0.5,
+ "rand": 16,
+ "radius": 12,
+ "titel_h": 44,
+ "grund_h": 24,
+ "zeile_h": 19.5,
+ "luft": 8,
+ "eintrag_h": 48,
+ "knopf_h": 48,
+ "knopf_radius": 24,
+ "knopf_umriss": 2,
+ "luecke": 8,
+ "rand_unten": 16,
+ "sheet_min": 240,
+ "oben_frei": 200,
+ "groesse_titel": 17,
+ "groesse_feld": 15,
+ "einfahrt_ms": 200
+}

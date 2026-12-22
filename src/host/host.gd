@@ -90,6 +90,8 @@ const FEHLER_UNICODE_TABELLEN: StringName = &"unicode_tabellen"
 const FEHLER_PLATTFORM: StringName = &"plattform_wechsel"
 ## Fehlerart: Die Texte des Gründungsblatts sind ungültig (identitaet/010).
 const FEHLER_GRUENDUNGSBLATT: StringName = &"gruendungsblatt"
+## Fehlerart: Texte oder Maße des Meldebildschirms sind ungültig (einstieg/011).
+const FEHLER_MELDUNG: StringName = &"meldebildschirm"
 ## Szene des Gründungsblatts (identitaet/009); der Host hängt sie im Produktweg an, sobald der Einstieg sie wählt.
 const GRUENDUNGSBLATT_SZENE: PackedScene = preload("res://src/anzeige/identitaet/gruendungsblatt.tscn")
 ## Deckkraft der Abdeckung hinter dem Gründungsblatt (UX-Spec Gründungsblatt, Petrol 82 %).
@@ -172,6 +174,8 @@ class Eingaben extends RefCounted:
 	var einstieg_texte_roh: String = ""
 	## Text von `assets/data/darstellung/anleitung.json` (einstieg/008). Nur mit [member systeme_starten] gelesen.
 	var anleitung_werte_roh: String = ""
+	## Text von `assets/data/darstellung/meldebildschirm.json` (einstieg/011). Nur mit [member systeme_starten] gelesen.
+	var meldebildschirm_roh: String = ""
 	## Text von `assets/data/text/unicode_namen.json` (identitaet/007). Nur mit [member systeme_starten] gelesen:
 	## Eine fehlende Datei (leerer Text) ist [constant FEHLER_DATEI_FEHLT], ungültiger Text [constant FEHLER_UNICODE_TABELLEN].
 	var unicode_tabellen_roh: String = ""
@@ -314,6 +318,9 @@ class Ergebnis extends RefCounted:
 	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
 	## dem Ladeergebnis selbst frei.
 	var ladebildschirm: Ladebildschirm = null
+	## Meldebildschirm nach „Laden gescheitert“ (einstieg/011), unsichtbar ohne Meldung; `null` ohne
+	## [member Eingaben.systeme_starten]. Bei [constant FEHLER_DATEN] steht er ohne Kern und Einstieg.
+	var meldung_schirm: HostMeldung = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
@@ -386,6 +393,8 @@ func _ready() -> void:
 		return
 	_start_ergebnis = starten(eingaben)
 	if eingaben.systeme_starten:
+		if _start_ergebnis.fehler == FEHLER_DATEN:
+			_meldung_ohne_kern(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"":
 			_karte_anhaengen(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"":
@@ -438,6 +447,7 @@ func produktions_eingaben() -> Eingaben:
 	e.karte_seams = KarteSeams.new()
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
+	e.meldebildschirm_roh = _datei_lesen(MeldebildschirmWerte.DATEI)
 	e.unicode_tabellen_roh = _datei_lesen(PFAD_UNICODE_TABELLEN)
 	e.gruendungsblatt_texte_roh = _datei_lesen(GruendungsblattTexte.DATEI)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
@@ -640,12 +650,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_befunde_verteilen(e, eingaben, host_werte)
 	e.spielstand = eingaben.spielstand_fabrik.call() if eingaben.spielstand_fabrik.is_valid() else Spielstand.new()
 	_platz_regel_binden(e, eingaben)
-	if eingaben.adapter_fabrik.is_valid():
-		e.adapter = eingaben.adapter_fabrik.call()
-	else:
-		e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
-	if e.adapter != null:
-		e.merker = HostMerkAdapter.new(e.adapter)
+	_adapter_bauen(e, eingaben, tag.call(TAG_WEB))
 	if eingaben.gruendung != null:
 		eingaben.gruendung.binden(e.merker, e.uhr)
 		e.gruendung = eingaben.gruendung
@@ -878,7 +883,7 @@ static func protokoll_weiterreichen(protokoll: Array[Verstoss], senke: Callable)
 		senke.call(v)
 
 
-## Meldung des letzten Starts; leer, wenn er gelang. Der Einstieg zeigt sie an (offen, Einstieg-Epic).
+## Meldung des letzten Starts; leer, wenn er gelang. Im Produktweg zeigt sie der Meldebildschirm ([method _meldung_ohne_kern]).
 func startmeldung() -> String:
 	return _startmeldung
 
@@ -1258,15 +1263,64 @@ func _messung_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
 func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	if e.lader == null or e.merker == null or e.spielstand == null:
 		return
-	var neu_laden: Callable = eingaben.neu_laden
-	if not neu_laden.is_valid() and web:
-		neu_laden = func() -> void: JavaScriptBridge.eval("location.reload()", true)
-	e.neu_laden = neu_laden
+	e.neu_laden = _neu_laden_aus(eingaben, web)
 	var lader: HostLaden = e.lader
-	e.import = HostImport.new(e.spielstand, e.merker, lader.fachabschnitte, lader.quellen, neu_laden, e.merker.lokaler_stand)
+	e.import = HostImport.new(e.spielstand, e.merker, lader.fachabschnitte, lader.quellen, e.neu_laden, e.merker.lokaler_stand)
 	var eingaenge: HostEingaenge = HostEingaenge.new()
 	e.spielstand_ablauf = HostSpielstandAblauf.new(e.import, e.merker, e.uhr,
 			func() -> int: return eingaenge.zeitzone_versatz_s())
+
+
+# Neulade-Callable der Eingaben; ohne sie im Web `location.reload()`, sonst ungültig.
+func _neu_laden_aus(eingaben: Eingaben, web: bool) -> Callable:
+	if eingaben.neu_laden.is_valid() or not web:
+		return eingaben.neu_laden
+	return func() -> void: JavaScriptBridge.eval("location.reload()", true)
+
+
+# Baut den Speicher-Adapter und den Umschlag, der gelesene Bytes merkt; öffnet und liest nichts.
+func _adapter_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
+	if eingaben.adapter_fabrik.is_valid():
+		e.adapter = eingaben.adapter_fabrik.call()
+	else:
+		e.adapter = IdbAdapter.new() if web else FakeAdapter.new()
+	if e.adapter != null:
+		e.merker = HostMerkAdapter.new(e.adapter)
+
+
+# Beschädigte Regeldaten (L7, GDD Weltdaten AC-22): Es gibt weder Kern noch Spielstand noch Einstieg. Der Host zeigt die
+# Meldung selbst; ihr Export liest die Plätze, ohne eine Generation zu beanspruchen oder zu schreiben.
+func _meldung_ohne_kern(e: Ergebnis, eingaben: Eingaben) -> void:
+	var web: bool = (eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag).call(TAG_WEB)
+	_adapter_bauen(e, eingaben, web)
+	if e.merker == null:
+		return
+	e.uhr = HostUhr.new(eingaben.uhr_quelle)
+	e.neu_laden = _neu_laden_aus(eingaben, web)
+	e.speicher_umgebung = SpeicherUmgebung.new(e.merker, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
+	var sicht: SpielstandLesesicht = SpielstandLesesicht.new(e.speicher_umgebung, Spielstand.new(), KernStatus.new())
+	if not _meldung_anhaengen(e, eingaben, sicht):
+		return
+	# Erst zeigen: Das öffnet den Speicher und lädt im Web die Brücke. Vorher antwortet sie auf die Anzeigeart stets „Tab“.
+	e.meldung_schirm.zeigen(Verteilung.waehlen(&"L7", false))
+	e.speicher_umgebung.pruefen()
+
+
+# Hängt den Meldebildschirm unsichtbar an, über Karte, Oberfläche und Zeitraffer und unter allem, was danach kommt. Falsch
+# bei ungültigen Werten; ein Start ohne Fehler scheitert dann.
+func _meldung_anhaengen(e: Ergebnis, eingaben: Eingaben, band_sicht: SpielstandLesesicht) -> bool:
+	var werte: HostMeldung.Werte = HostMeldung.Werte.aus_roh(eingaben.meldebildschirm_roh, eingaben.ladebildschirm_roh,
+			eingaben.oberflaeche_roh)
+	if werte.fehler_pfad != "":
+		if e.fehler == &"":
+			e.fehler_grund = "Ungültige Datei: %s" % werte.fehler_pfad
+			_fehler_setzen(e, FEHLER_MELDUNG)
+		else:
+			push_error("Host: Meldebildschirm ohne gültige Datei %s" % werte.fehler_pfad)
+		return false
+	e.meldung_schirm = HostMeldung.new(werte, plattform(), e.merker, e.uhr, e.neu_laden, band_sicht)
+	add_child(e.meldung_schirm)
+	return true
 
 
 ## Prüft einen Importblock mit den Systemen und Quellen des laufenden Spiels (spielstand/050, Regel 16); schreibt nichts.
@@ -1472,6 +1526,15 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		umgebung.pruefen()
 	e.einstieg.nachweis_schliesszeiten = e.befund.nachweis_schliesszeiten
 	e.einstieg.ist_ios_quelle = eingaben.ist_ios_quelle
+	# Ohne Adapter (nur in Tests) gibt es weder Laden noch Export, also auch keine Meldung.
+	if e.merker != null:
+		var band_sicht: SpielstandLesesicht = null
+		if e.speicher_umgebung != null:
+			band_sicht = SpielstandLesesicht.new(e.speicher_umgebung, e.spielstand, e.kern.kern_status())
+		if not _meldung_anhaengen(e, eingaben, band_sicht):
+			bild.free()
+			return
+		e.meldung_schirm.einstieg_verbinden(e.einstieg)
 	_anleitung_verdrahten(e, texte, anleitung_werte)
 	if eingaben.einstieg_quelle is EinstiegFortschritt:
 		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt

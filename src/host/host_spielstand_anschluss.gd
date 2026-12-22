@@ -79,12 +79,7 @@ func _zeitraffer_verdecken(steht: bool, z: HostZeitraffer) -> void:
 
 ## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.
 func tippflaeche_inhalt(kennung: int) -> PackedByteArray:
-	match kennung:
-		PlattformPort.TIPPFLAECHE_EXPORT_DATEI:
-			return _ablauf.angebotener_block
-		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
-			return SpielstandExport.text_aus_block(_ablauf.angebotener_block).to_utf8_buffer()
-	return PackedByteArray()
+	return _ablauf.tippflaeche_inhalt(kennung)
 
 
 ## Das Gründungsblatt steht über einer bestehenden Welt oder nach „Laden gescheitert“: „Reederei gründen“ zeigt den
