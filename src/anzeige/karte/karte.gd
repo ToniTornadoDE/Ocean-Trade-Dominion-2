@@ -922,12 +922,12 @@ func sheet_oberkante(dp: float) -> void:
 ## Übersicht (Story 010), beendet jede Abdeckung und jeden Einstieg ohne Übergang und zeigt die Karte auf Petrol-Tief,
 ## waagrecht gestaucht für den Streifen (Formel `stauchung_x`), ohne Bahnen, Frachtpunkte, Namen, Marken und Heckwelle.
 ## Im Lauf wirken „Nah“ und die Abdeckungs-Rufe nicht; ein Tipp meldet nur [signal tipp_im_lauf]. Ein zweites `lauf(true)`
-## ist ohne Wirkung. `lauf(false)` beendet nur die Lauf-Darstellung (wie das Ende, ohne neuen Besuch); 16 ruft danach `ende()`.
+## ohne `ende()` dazwischen (lange Pause, Zeitraffer) beendet den alten Lauf ohne Einsetz-Folge und beginnt einen neuen Lauf
+## samt Besuch; die gezeigte Zeit gilt erst wieder nach `t_lauf`. `lauf(false)` beendet nur die Lauf-Darstellung (wie das
+## Ende, ohne neuen Besuch); 16 ruft danach `ende()`.
 func lauf(an: bool) -> void:
 	if not an:
 		_lauf_beenden()
-		return
-	if _lauf_zustand.an:
 		return
 	_besuch_beginnen()
 	_lauf_offen = true
