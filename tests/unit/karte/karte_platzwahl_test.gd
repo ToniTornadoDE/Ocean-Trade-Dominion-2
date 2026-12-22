@@ -22,13 +22,19 @@ func _keil(s: int) -> PackedVector2Array:
 			ORT + Vector2.from_angle(a0 + deg_to_rad(30.0)) * 60.0])
 
 
-func _rotterdam(engpass: bool) -> PlatzwahlHafen.Eingabe:
+func _rotterdam(engpass: bool, alle_eigen: bool = false) -> PlatzwahlHafen.Eingabe:
 	var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
 	e.kennung = 3
 	e.ort = ORT
 	e.rand = BILD
+	# Eine eigene Route (Sektor 0, Linie nach Dakar, Hin ab Rotterdam: Korridor zur Route in Sektor 1), die übrigen fremd: Seit der Korridor der Abfahrtsreihe geometrisch
+	# zählt (GDD Regel 10), sperren fünf eigene Korridore die Lücke von Sektor 2; das GDD-Beispiel rechnet nur Sektoren.
 	for s: int in ROUTEN:
-		e.eigene_routen.append(PlatzwahlHafen.mitte(s))
+		if s == 0 or alle_eigen:
+			e.eigene_routen.append(PlatzwahlHafen.mitte(s))
+			e.eigene_hin.append(not alle_eigen)
+		else:
+			e.fremde_routen.append(PlatzwahlHafen.mitte(s))
 	for s: int in LAND:
 		e.land.append(_keil(s))
 	e.namen_seite = PlatzwahlHafen.SEITE_LAND
@@ -108,7 +114,8 @@ func test_ac4_rueckfall_naechstgroesserer_sektor() -> void:
 
 # AC-4 Rückfall 3: Scheitert beides, steht die Marke im Sektor mit den wenigsten Kollisionen und entfällt nie.
 func test_ac4_rueckfall_wenigste_kollisionen() -> void:
-	var e: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	# Alle fünf Routen eigen: Route, Bahnenband und Korridor belegen ihre Sektoren mehrfach.
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(true, true)
 	for s: int in [5, 6, 8, 9]:
 		_sperren(e, s, _w.platz_abstand, _w.platz_abstand)
 	for s: int in [2, 7, 11]:
@@ -247,6 +254,45 @@ func test_8b_eigene_bahn_hebt_die_stufe_nicht() -> void:
 	zwischen.eigene_routen.append(Vector2.from_angle(deg_to_rad(45.0)))
 	zwischen.eigene_hin.assign([true, true])
 	assert_int(PlatzwahlHafen.rechnen(zwischen, _w).stufe).is_equal(2)
+
+
+# GDD Regel 10: Der Korridor der Abfahrtsreihe ist fest belegt. Name, Frachtpunkte und Engpass-Marke schneiden nie die
+# Rumpfkörper der Reihe (3 Plätze, Hochsee 22 × 8 dp, längs der Route), für beide Laufrichtungen und mehrere Winkel, mit
+# einer und mit zwei eigenen Routen (Befund aus dem 8b-Beleg: „Rotterdam“ lief in den Hochsee-Rumpf).
+func test_name_fracht_und_marke_schneiden_die_reihe_nie() -> void:
+	var mass: Vector3 = _w.rumpf_mass(&"2")
+	for grad: float in [0.0, 30.0, 65.0, 100.0, 150.0, 200.0, 245.0, 290.0, 330.0]:
+		for hin: bool in [true, false]:
+			for zweite: bool in [false, true]:
+				var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+				e.kennung = 4
+				e.ort = ORT
+				e.rand = BILD
+				e.engpass = true
+				e.name_breite = 60.0
+				e.name_kurz_breite = 24.0
+				var d: Vector2 = Vector2.from_angle(deg_to_rad(grad))
+				e.eigene_routen.append(d)
+				e.eigene_hin.append(hin)
+				if zweite:
+					e.eigene_routen.append(d.rotated(deg_to_rad(140.0)))
+					e.eigene_hin.append(not hin)
+				var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+				var rects: Array[Rect2] = PlatzwahlHafen.belegte_plaetze(erg, e, _w)
+				rects.append(PlatzwahlHafen.marke_rechteck(erg, ORT, _w))
+				for i: int in e.eigene_routen.size():
+					var dr: Vector2 = e.eigene_routen[i].normalized()
+					for platz: int in 3:
+						var m: Vector2 = EbeneStehend.reihe_mitte(ORT, dr, e.eigene_hin[i], platz, _w)
+						var l: Vector2 = dr * mass.x * 0.5
+						var b: Vector2 = dr.orthogonal() * mass.y * 0.5
+						var rumpf: PackedVector2Array = PackedVector2Array([m - l - b, m + l - b, m + l + b, m - l + b])
+						for r: Rect2 in rects:
+							var poly: PackedVector2Array = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y),
+									r.end, Vector2(r.position.x, r.end.y)])
+							assert_bool(Geometry2D.intersect_polygons(rumpf, poly).is_empty()) \
+									.override_failure_message("Winkel %.0f hin=%s zweite=%s Route %d Platz %d trifft %s" % [
+										grad, hin, zweite, i, platz, r]).is_true()
 
 
 # Ringstapel (Formel aus Story 003): Überlappen sie, zeigen beide Häfen einen Ring und die Ziffer.

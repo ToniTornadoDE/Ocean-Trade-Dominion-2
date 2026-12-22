@@ -623,6 +623,7 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 			rand = true
 	if rand:
 		k += 1
+	k += _korridor_treffer(e, w, rects)
 	if k > grenze:
 		return k
 	if not geometrisch and strahlen:
@@ -695,6 +696,7 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 	var rect: Rect2 = _rect(e.ort, s, abstand, mass)
 	if not e.rand.grow(-w.platz_rand).encloses(rect):
 		k += 1
+	k += _korridor_treffer(e, w, [rect])
 	var mit_luft: Rect2 = rect.grow(w.platz_luft)
 	for h: Rect2 in e.hindernisse:
 		if mit_luft.intersects(h):
@@ -703,6 +705,23 @@ static func _kollisionen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Ar
 		if mit_luft.intersects(g):
 			k += 1
 	k += _strecken_kollisionen(e, w, rect)
+	return k
+
+
+# Zahl der Korridore der Abfahrtsreihe (je eigene Route, Seite [method korridor_normale]), die eines der Rechtecke
+# [param rects] mit `platz_luft` berührt (GDD Regel 10: Der Korridor ist fest belegt, nicht nur im Sektor der Route; sonst
+# lief ein Name aus dem Nachbarsektor in die Rümpfe der Reihe). Breite `korridor_b` (Rumpfbreite), Länge `KORRIDOR_L` ab
+# `korridor_start`.
+static func _korridor_treffer(e: Eingabe, w: KarteWerte, rects: Array[Rect2]) -> int:
+	var k: int = 0
+	for i: int in e.eigene_routen.size():
+		var d: Vector2 = e.eigene_routen[i].normalized()
+		var a: Vector2 = e.ort + d * w.korridor_start + korridor_normale(d, _hin(e, i)) * w.korridor_achse
+		var b: Vector2 = a + d * KORRIDOR_L
+		for r: Rect2 in rects:
+			if _strecke_trifft_rect(a, b, r.grow(w.korridor_b * 0.5 + w.platz_luft)):
+				k += 1
+				break
 	return k
 
 
