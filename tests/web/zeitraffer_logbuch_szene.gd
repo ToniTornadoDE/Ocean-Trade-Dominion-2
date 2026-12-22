@@ -33,6 +33,10 @@ func _ready() -> void:
 		if teile.size() == 2:
 			argumente[teile[0]] = teile[1]
 	var satz: String = argumente.get("satz", "alle")
+	# Web-Testbau: `?szene=zr_logbuch&satz=<satz>` (Testgerüst, Zeitraffer-Belege über Playwright).
+	var web_satz: String = _web_satz("zr_logbuch")
+	if web_satz != "":
+		satz = web_satz
 	var bild: String = argumente.get("bild", "")
 	# Der Movie-Writer nimmt das Projektmaß; das Belegbild entsteht deshalb in einem SubViewport mit 390 × 844.
 	var rahmen: SubViewportContainer = SubViewportContainer.new()
@@ -112,3 +116,12 @@ func _namen(art: StringName, wert: int) -> String:
 	if art == LogbuchBlatt.NAME_EREIGNIS:
 		return EREIGNISSE.get(wert, "")
 	return (NAMEN.get(art, {}) as Dictionary).get(wert, "")
+
+
+# Satz aus dem Startparameter der Seite, wenn das Testgerüst diese Szene über `?szene=<schluessel>` gewählt hat; sonst leer.
+static func _web_satz(schluessel: String) -> String:
+	var g: GDScript = load("res://tests/web/testgeruest_web.gd") as GDScript
+	var suche: String = str(g.get("startsuche"))
+	if g.call("parameter", suche, "szene") != schluessel:
+		return ""
+	return str(g.call("parameter", suche, "satz"))

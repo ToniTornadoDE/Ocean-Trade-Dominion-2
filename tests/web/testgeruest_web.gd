@@ -110,6 +110,14 @@ const PARAMETER_EO_HAFEN_PANEL: String = "szene=eo_hafen_panel"
 const EO_GRUNDSAETZE_SZENE: String = "res://tests/web/grundsaetze_blatt_szene.tscn"
 ## Startparameter der Grundsätze-Szene.
 const PARAMETER_EO_GRUNDSAETZE: String = "szene=eo_grundsaetze"
+## Belegszenen des Zeitraffers (Zeitraffer-Stories 011, 014, 016, 017), erreichbar über `?szene=zr_lauf`, `zr_rueckkehr`,
+## `zr_logbuch` und `zr_beleg_017`, jeweils mit `&satz=<satz>` wie das Nutzer-Argument `--satz=` der Szene.
+const ZR_SZENEN: Dictionary = {
+	"szene=zr_lauf": "res://tests/web/zeitraffer_lauf_szene.tscn",
+	"szene=zr_rueckkehr": "res://tests/web/zeitraffer_rueckkehr_szene.tscn",
+	"szene=zr_logbuch": "res://tests/web/zeitraffer_logbuch_szene.tscn",
+	"szene=zr_beleg_017": "res://tests/web/zeitraffer_beleg_017_szene.tscn",
+}
 
 ## Startparameter der Belegszene der Zeichenliste.
 const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
@@ -180,6 +188,8 @@ static func waehle_szene(suche: String) -> String:
 			return EO_HAFEN_PANEL_SZENE
 		if teil == PARAMETER_EO_GRUNDSAETZE:
 			return EO_GRUNDSAETZE_SZENE
+		if ZR_SZENEN.has(teil):
+			return ZR_SZENEN[teil]
 	return ""
 
 

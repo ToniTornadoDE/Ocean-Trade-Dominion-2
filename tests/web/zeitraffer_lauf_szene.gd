@@ -16,6 +16,10 @@ func _ready() -> void:
 		if teile.size() == 2:
 			argumente[teile[0]] = teile[1]
 	var satz: String = argumente.get("satz", "lauf")
+	# Web-Testbau: `?szene=zr_lauf&satz=<satz>` (Testgerüst, Zeitraffer-Belege über Playwright).
+	var web_satz: String = _web_satz("zr_lauf")
+	if web_satz != "":
+		satz = web_satz
 	var bild: String = argumente.get("bild", "")
 	var werte: ZeitrafferBildWerte = ZeitrafferBildWerte.laden()
 	var karte: ColorRect = ColorRect.new()
@@ -49,4 +53,15 @@ func _ready() -> void:
 	if not bild.is_empty():
 		var fehler: Error = get_viewport().get_texture().get_image().save_png(bild)
 		print("ZEITRAFFER_BILD ", bild, " ", error_string(fehler))
-	get_tree().quit()
+	# Im Web-Testbau bleibt die Szene für den Screenshot offen.
+	if not OS.has_feature("web"):
+		get_tree().quit()
+
+
+# Satz aus dem Startparameter der Seite, wenn das Testgerüst diese Szene über `?szene=<schluessel>` gewählt hat; sonst leer.
+static func _web_satz(schluessel: String) -> String:
+	var g: GDScript = load("res://tests/web/testgeruest_web.gd") as GDScript
+	var suche: String = str(g.get("startsuche"))
+	if g.call("parameter", suche, "szene") != schluessel:
+		return ""
+	return str(g.call("parameter", suche, "satz"))

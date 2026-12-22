@@ -36,6 +36,10 @@ func _ready() -> void:
 		if teile.size() == 2:
 			argumente[teile[0]] = teile[1]
 	var satz: String = argumente.get("satz", "nicht_gesichert")
+	# Web-Testbau: `?szene=zr_beleg_017&satz=<satz>` (Testgerüst, Zeitraffer-Belege über Playwright).
+	var web_satz: String = _web_satz("zr_beleg_017")
+	if web_satz != "":
+		satz = web_satz
 	var ziel: String = argumente.get("ziel", "")
 	var szenen: Array[String] = SZENEN.duplicate()
 	if satz == "graustufen":
@@ -85,3 +89,12 @@ func _ready() -> void:
 	if not ziel.is_empty():
 		var fehler: Error = bild.save_png(ziel)
 		print("ZEITRAFFER_BILD ", ziel, " ", error_string(fehler))
+
+
+# Satz aus dem Startparameter der Seite, wenn das Testgerüst diese Szene über `?szene=<schluessel>` gewählt hat; sonst leer.
+static func _web_satz(schluessel: String) -> String:
+	var g: GDScript = load("res://tests/web/testgeruest_web.gd") as GDScript
+	var suche: String = str(g.get("startsuche"))
+	if g.call("parameter", suche, "szene") != schluessel:
+		return ""
+	return str(g.call("parameter", suche, "satz"))
