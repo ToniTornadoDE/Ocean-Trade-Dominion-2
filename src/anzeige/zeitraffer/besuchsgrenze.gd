@@ -7,7 +7,8 @@
 ##   ([signal ZeitrafferZustand.zustand_geaendert]); nur das Öffnen führt aus RUHE dorthin. Dann gilt
 ##   `neu_ab_s` := `gesehen_bis_s` und `kasse_neu_ab` := `kasse_gesehen`, bevor der Lauf beginnt. Fehlen die Zeiten
 ##   (Abschnitt fehlte), gilt vorher `gesehen_bis_s` := `t0`. Zugleich fällt das Kennzeichen „verworfen“ (es gilt je
-##   Besuch). `t0` ist [member ZeitrafferZustand.geladen_s], vor dem ersten Öffnen die Spielzeit des ersten Snapshots.
+##   Besuch). `t0` ist [member ZeitrafferZustand.geladen_s], vor dem ersten Öffnen die Spielzeit des ersten
+##   Snapshots nach Laden.
 ## [br]- „Rückkehr-Ansicht erscheint“: Eintritt in RUECKKEHR, oder ohne Halbblatt der Ruf
 ##   [method rueckkehr_ansicht_erschienen] am Ende der Einsetz-Folge. Dann `gesehen_bis_s` := Zielzeit
 ##   ([member ZeitrafferZustand.zielzeit_s]) und `kasse_gesehen` := `kasse` von Besitzer 1; einmal je Besuch.
@@ -54,10 +55,15 @@ func _init(quelle: LogbuchQuelle, zustand: ZeitrafferZustand, wirtschaft_leser: 
 
 ## Je Bild mit dem [param snapshot], den der besitzende Knoten in diesem Bild gelesen hat; vor
 ## [method ZeitrafferZustand.bild] aufrufen, damit Rückkehr und Sichern aus dem Snapshot dieses Bildes lesen. Die Klasse
-## ruft [method LesesichtPort.snapshot] nie selbst.
+## ruft [method LesesichtPort.snapshot] nie selbst. Solange der Kern in Laden steht, zählt der Snapshot nicht (er zeigt noch
+## nicht den geladenen Stand); Sichern bleibt dann bis zum ersten Bild danach still.
 func bild(snapshot: Snapshot) -> void:
 	if snapshot == null:
 		push_error("Besuchsgrenze.bild: kein Snapshot")
+		return
+	# Nach dem Laden kann der Kern vor dem nächsten Bild sichern; ein Snapshot aus Laden schriebe dann Spielzeit 0.
+	if _zustand.kern_laedt():
+		_snapshot = null
 		return
 	_snapshot = snapshot
 	if _erste_spielzeit_s < 0:

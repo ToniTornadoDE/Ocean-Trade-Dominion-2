@@ -144,6 +144,11 @@ func kern_pausiert() -> bool:
 	return _lesesicht.kern_status().zustand == KERN_PAUSIERT
 
 
+## true, solange der Kern in Laden steht. Ein Snapshot aus dieser Zeit zeigt noch nicht den geladenen Stand.
+func kern_laedt() -> bool:
+	return _lesesicht.kern_status().zustand == KERN_LADEN
+
+
 ## Meldet je Bild im Lauf das gezeigte [param t_lauf_s] (vom Abnehmer, nach der Lauf-Uhr). Bricht ein neues „Öffnen“
 ## den Lauf ab, beginnt der neue Lauf bei diesem Wert (GDD Edge Case „Tab im Lauf versteckt, nach `besuch_pause_s`“:
 ## `t0` = letztes `t_lauf`), nicht bei der Spielzeit des Snapshots, die der Kern über die Grenze hinaus gerechnet hat.

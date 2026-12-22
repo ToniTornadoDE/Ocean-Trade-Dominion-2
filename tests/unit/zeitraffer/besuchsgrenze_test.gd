@@ -292,6 +292,36 @@ func test_sichern_waehrend_oeffnen_in_laden_wartet_bleibt_still() -> void:
 	assert_int(a.quelle.kasse_gesehen()).is_equal(KASSE_G)
 
 
+func test_sichern_nach_laden_vor_dem_ersten_bild_nimmt_nicht_den_snapshot_aus_laden() -> void:
+	# Arrange: Bild in Laden ohne Öffnen (leere Welt, Spielzeit 0), dann endet Laden und der Kern sichert im selben Bild
+	var a: Aufbau = _aufbau(_quelle_mit_grenze(), &"laden")
+	a.kern.spielzeit_s = 0
+	a.wirtschaft.kasse = 0
+	_bild(a)
+	a.kern.zustand_setzen(&"live")
+	a.kern.spielzeit_s = T_S
+	# Act
+	_sichern(a)
+	# Assert: die geladenen Werte bleiben
+	assert_int(a.quelle.gesehen_bis_s()).is_equal(G_S)
+	assert_int(a.quelle.kasse_gesehen()).is_equal(KASSE_G)
+
+
+func test_ohne_abschnitt_bild_in_laden_t0_ist_die_geladene_spielzeit() -> void:
+	# Arrange: leerer Abschnitt, ein Bild in Laden mit Spielzeit 0
+	var q: LogbuchQuelle = auto_free(LogbuchQuelle.new())
+	q.laden(q.leer())
+	var a: Aufbau = _aufbau(q, &"laden")
+	a.kern.spielzeit_s = 0
+	_bild(a)
+	a.kern.zustand_setzen(&"live")
+	a.kern.spielzeit_s = T_S
+	# Act
+	_bild(a)
+	# Assert
+	assert_int(a.grenze.neu_ab_s()).is_equal(T_S)
+
+
 # --- AC-38: Lauf ändert gesehen_bis_s nicht ---
 
 func test_lauf_sichern_in_lauf_warten_einsetzen_gesehen_bis_unveraendert() -> void:
