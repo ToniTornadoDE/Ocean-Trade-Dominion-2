@@ -249,15 +249,19 @@ online() {
   if grep -qiE '^cross-origin-(opener|embedder)-policy:' <<<"$h"; then echo "  FEHLER COOP/COEP gesetzt"; ok=0; fi
   echo "index.wasm (br) :"
   h="$(kopf -H 'Accept-Encoding: br, gzip' "$u/index.wasm")"
+  pruefe "200" '^HTTP/[0-9.]+ 200' "$h"
   pruefe "Content-Type application/wasm" '^content-type: application/wasm' "$h"
   pruefe "Content-Encoding br" '^content-encoding: br' "$h"
   pruefe "Vary Accept-Encoding" '^vary: .*accept-encoding' "$h"
-  pruefe "ETag" '^etag: ' "$h"
+  # Ein Proxy wie Cloudflare entfernt starke ETags, wenn er neu komprimiert; dann fehlt die
+  # 304-Antwort ohne Download (ADR-0012 §2). Gemeldet, nicht verlangt.
+  grep -qiE '^etag: ' <<<"$h" && echo "  ok    ETag" || echo "  HINWEIS kein ETag (Proxy davor?)"
   echo "index.wasm (nur gzip) :"
   h="$(kopf -H 'Accept-Encoding: gzip' "$u/index.wasm")"
   pruefe "Content-Encoding gzip" '^content-encoding: gzip' "$h"
   echo "index.pck (br) :"
   h="$(kopf -H 'Accept-Encoding: br' "$u/index.pck")"
+  pruefe "200" '^HTTP/[0-9.]+ 200' "$h"
   pruefe "Content-Encoding br" '^content-encoding: br' "$h"
   echo "index.wasm.br direkt :"
   h="$(kopf "$u/index.wasm.br")"
