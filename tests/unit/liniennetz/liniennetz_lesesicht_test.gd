@@ -208,3 +208,34 @@ func test_bau_ohne_wirkung_auf_fehlerzaehler() -> void:
 	var vorher: int = haus._fehler_port.wert()
 	_sicht(haus)
 	assert_int(haus._fehler_port.wert()).is_equal(vorher)
+
+
+# Nachweis Story 032 (ADR-0015 Nachtrag 2026-12-22): Die Sicht trägt den Umlauf der Linie, den sie für den Bedarf ohnehin rechnet.
+func test_umlauf_s_steht_in_der_sicht_der_linie() -> void:
+	# Arrange
+	var haus: Liniennetz = _haus()
+	_linie(haus, QUELLE_A, [1, 2, 3] as Array[int], 3)
+
+	# Act
+	var s: LiniennetzLesesicht.LinienSicht = _sicht(haus).linie(QUELLE_A)
+
+	# Assert
+	assert_int(s.umlauf_s).is_equal(UMLAUF)
+
+
+func test_umlauffehler_liefert_keinen_umlauf() -> void:
+	var haus: Liniennetz = _haus()
+	_linie(haus, QUELLE_B, [1] as Array[int], 3)
+
+	var s: LiniennetzLesesicht.LinienSicht = _sicht(haus).linie(QUELLE_B)
+
+	assert_int(s.umlauf_s).is_equal(LiniennetzLesesicht.KEINE)
+
+
+func test_kopie_traegt_den_umlauf() -> void:
+	var haus: Liniennetz = _haus()
+	_linie(haus, QUELLE_A, [1, 2, 3] as Array[int], 3)
+
+	var k: LiniennetzLesesicht.LinienSicht = _sicht(haus).linie(QUELLE_A).kopieren()
+
+	assert_int(k.umlauf_s).is_equal(UMLAUF)

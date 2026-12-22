@@ -49,6 +49,9 @@ class LinienSicht:
 	var schiffe_bedarf: int = KEINE
 	## Bedarf je Stufe in der Reihenfolge von `takt_stufen_s`; leer bei Fehler der Umlaufquelle.
 	var schiffe_bedarf_je_stufe: Array[int] = []
+	## Umlauf der Linie in Sekunden, wie ihn der Bedarf nutzt (Nachweis Story 032, ADR-0015 Nachtrag 2026-12-22); `KEINE` bei
+	## Fehler der Umlaufquelle oder unbekannter Stufe.
+	var umlauf_s: int = KEINE
 	## Takt der Stufe in Sekunden, `KEINE` bei unbekannter Stufe (Story 030, B29).
 	var takt_s: int = KEINE
 	## Index der Taktstufe in `takt_stufen_s` (0 = längster Takt), `KEINE` bei unbekannter Stufe (KI-Reederei Story 010).
@@ -97,6 +100,7 @@ class LinienSicht:
 		k.frei_ab_hin = frei_ab_hin
 		k.frei_ab_zurueck = frei_ab_zurueck
 		k.schiffe_bedarf = schiffe_bedarf
+		k.umlauf_s = umlauf_s
 		k.schiffe_bedarf_je_stufe = schiffe_bedarf_je_stufe.duplicate()
 		k.takt_s = takt_s
 		k.takt_stufe = takt_stufe
@@ -221,6 +225,7 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 				regeldaten.abstaende_fenster(), regeldaten.lage_schwelle_pm())
 	var umlauf: int = umlauf_quelle.umlauf_s(l.haefen.duplicate(), bezugsklasse)
 	if umlauf != UmlaufQuelle.KEINE:
+		ls.umlauf_s = umlauf
 		ls.schiffe_bedarf_je_stufe = bedarf.schiffe_bedarf_je_stufe(umlauf)
 		ls.schiffe_bedarf = SchiffeBedarf.bedarf(umlauf, takt.wert)
 	return ls
