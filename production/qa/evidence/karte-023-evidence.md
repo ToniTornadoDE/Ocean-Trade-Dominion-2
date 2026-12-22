@@ -56,6 +56,25 @@ Befunde:
   das iPhone.
 - Upload an `/protokoll`: in Chromium „FEHLER“, weil der einfache Server keinen Versuchsprotokoll-Endpunkt hat.
 
+## Messbau mit Produktionsdaten (getrennt, nicht vergleichbar), 2026-12-22
+
+Weg (c): Die Messszene `src/host/messbau/messbau_karte_szene.gd` (`MessbauStart` wählt sie über `?szene=karte`) startet den
+echten Host im Preset `Messbau`; die Karte entsteht aus Weltdaten, Darstellungswerten und der Startwelt des Kerns, ohne
+Fakes und Fixture. AC-62 schaltet das erzwungene Zeichnen über `MessbauSteuerung`. Die Szene meldet Beobachtungen, kein
+Urteil. Aufruf `?szene=karte&fall=platzwahl|ac33|ac62`, optional `&dauer=<s>`, `&laeufe=<n>`. Tests:
+`tests/integration/karte/karte_messbau_szene_test.gd` (5). Werte aus Desktop-Chromium (`karte-leistung-messbau-2026-12-22-chromium.json`):
+
+| Messung | Wert | Bemerkung |
+|---|---|---|
+| OQ-1 Platzwahl-Lauf, Startwelt (12 Häfen) | Median 11,5 ms (10 Läufe) | andere Welt als `KN_S1` (25 Häfen); nicht vergleichbar |
+| AC-33 Ruhe | 0,0 FPS | Startwelt ohne fahrende Rümpfe |
+| AC-33 Ziehen | 0,0 FPS, ungültig | Das Blatt „App installieren“ liegt beim Start über der Karte; das eingespeiste Ziehen erreicht sie nicht |
+| AC-62 (10 s, 1 Lauf) | mit 327 Bildern, ohne 323; Draw-Calls 40 / 40 | 0 fahrende Rümpfe, also keine Heckwelle: Bedingung (150 Rümpfe) mit Produktionsdaten nicht herstellbar |
+
+Bilder: `karte-023/messbau-karte-platzwahl.png`, `karte-023/messbau-karte-ac62.png`. Folgerung: Für AC-62 und das Ziehen
+von AC-33 bleibt im Messbau ein Spielstand mit vielen fahrenden Schiffen nötig (oder ein erlaubter Weg, ihn zu erzeugen);
+das berührt ADR-0003/ADR-0008 und ist nicht gebaut. Die KN_S1-Szene im Testbau bleibt der Chromium-Vorwert.
+
 ## Anleitung für den Lauf am iPhone 18 Pro
 
 1. Testbau exportieren: `.godot-sdk/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Testbau" <ziel>/index.html`.

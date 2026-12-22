@@ -84,6 +84,15 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Messbau, Weg c)**: Neue Messszene `src/host/messbau/messbau_karte_szene.gd` (+ `.tscn`), gewählt
+von `MessbauStart` über `?szene=karte`: echter Host-Start, Karte aus Produktionsdaten, AC-62 über `MessbauSteuerung`;
+nichts aus `tests/`. Neu `Karte.platzwahl_eingaben()` (nur Lesen, für OQ-1). Messbau-Werte **getrennt** in
+`karte-leistung-messbau-2026-12-22-chromium.json` (nicht vergleichbar mit den Testbau-Vorwerten): Platzwahl Startwelt
+(12 Häfen) Median 11,5 ms; Ruhe 0 FPS und AC-62 ohne Heckwelle, weil die Startwelt keine fahrenden Rümpfe hat; Ziehen
+ungültig (Installations-Blatt über der Karte). AC-62 mit 150 Rümpfen ist im Messbau mit Produktionsdaten nicht
+herstellbar; ein Weg dafür berührt ADR-0003/ADR-0008 und ist nicht gebaut (gemeldet). Testbau-Szene `kl_*` bleibt
+Chromium-Vorwert.
+
 **Stand**: 2026-12-22
 **Verdict**: BLOCKED (bleibt In Progress, Gerätelauf am iPhone 18 Pro offen). ACs 1/3: AC-34 headless erfüllt; AC-33 und
 Schiffe AC-62 nur als Chromium-Vorwert.

@@ -1,0 +1,48 @@
+{
+ "hinweis": "MESSBAU (Preset Messbau, Feature-Tag messbau, ohne tests/), Szene src/host/messbau/messbau_karte_szene.gd über ?szene=karte&fall=<fall>. Karte aus Produktionsdaten: echter Host-Start mit der Startwelt (12 Häfen, 0 fahrende Rümpfe). Desktop-Chromium headless (Playwright, Software-Rendering), kein Gerätewert. NICHT vergleichbar mit den Testbau-Vorwerten (KN_S1, 150 Rümpfe) in karte-leistung-2026-12-22-chromium.json.",
+ "umgebung": "chrome",
+ "viewport": "390 x 844",
+ "platzwahl": {
+  "haefen": 12,
+  "laeufe_us": [
+   15060,
+   10735,
+   13835,
+   13930,
+   10395,
+   9125,
+   8840,
+   11660,
+   11425,
+   12080
+  ],
+  "median_us": 11542.5
+ },
+ "ac33": {
+  "dauer_s": 10,
+  "ruhe_fps": 0.0,
+  "ziehen_fps": 0.0,
+  "bildrate_milli_formel": 0,
+  "anmerkung": "Ruhe 0: keine fahrenden Rümpfe in der Startwelt. Ziehen 0: Der Host zeigt beim Start das Blatt 'App installieren' über der Karte; das eingespeiste Ziehen erreicht die Karte nicht. Kein gültiger Ziehwert."
+ },
+ "ac62": {
+  "dauer_s": 10,
+  "laeufe": 1,
+  "steuerung": true,
+  "mit": {
+   "bilder": 327,
+   "langsam": 63,
+   "draw_calls_median": 40,
+   "eigene_fahrende": 0,
+   "wellen_marken": 0
+  },
+  "ohne": {
+   "bilder": 323,
+   "langsam": 73,
+   "draw_calls_median": 40,
+   "eigene_fahrende": 0,
+   "wellen_marken": 0
+  },
+  "anmerkung": "Erzwungenes Zeichnen über MessbauSteuerung läuft. Die Startwelt hat keine fahrenden Rümpfe, also keine Heckwelle: Bedingung von AC-62 (150 eigene fahrende Rümpfe) im Messbau mit Produktionsdaten nicht herstellbar."
+ }
+}

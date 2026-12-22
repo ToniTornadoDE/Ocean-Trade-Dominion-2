@@ -2106,6 +2106,15 @@ func _geometrie_schluessel(b: KarteBild) -> int:
 # Eingaben der Platzwahl je Hafen in Bild-dp: Richtungen der Routen ab dem Hafen (erstes Stück des Bogens), Namensbreite,
 # Seite, Kerne der anderen Häfen als Hindernisse. Gerechnet wird in der Ruhe-Transformation des Ausschnitt-Ziels (ohne
 # laufenden Wechsel und ohne Auto-Versatz), damit das Ergebnis nicht vom Bild abhängt, in dem der Lauf beginnt.
+## Eingaben eines ganzen Platzwahl-Laufs für das letzte Bild (leer vor dem ersten Bild); für Messungen (KN OQ-1, Story
+## 023), etwa `Platzwahl.lauf(karte.platzwahl_eingaben(), werte)`. Ändert nichts an der Karte.
+func platzwahl_eingaben() -> Array[PlatzwahlHafen.Eingabe]:
+	if _bild == null:
+		var leer: Array[PlatzwahlHafen.Eingabe] = []
+		return leer
+	return _platzwahl_eingaben(_bild)
+
+
 func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 	var b: KarteBild = bild
 	if bild.transform_ruhe != null:
