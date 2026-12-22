@@ -107,6 +107,86 @@
      ]
     }
    }
+  },
+  "nach_beschleunigung_platzwahl": {
+   "hinweis": "2026-12-22, Web-Testbau (Release) in Desktop-Chromium (Playwright, headless), zwei Aufrufe. Rechner stark belastet (Load 11 bis 12), die Werte sind also eher zu hoch. VORWERT, kein Gerätewert. Ergebnisse der Platzwahl unverändert (karte_platzwahl_soll_test).",
+   "umgebung": "chrome",
+   "lauf_1": {
+    "laeufe_us": [
+     99700,
+     64700,
+     40400,
+     38700,
+     34900,
+     31700,
+     46600,
+     45100,
+     24100,
+     25800
+    ],
+    "lauf_median_us": 39550,
+    "lauf_max_us": 99700,
+    "bilder_je_lauf": {
+     "4000": [
+      13,
+      6,
+      16,
+      8,
+      15,
+      9
+     ],
+     "8000": [
+      10,
+      6,
+      13,
+      5,
+      14,
+      7
+     ]
+    },
+    "median_bilder": {
+     "4000": 11,
+     "8000": 8.5
+    }
+   },
+   "lauf_2": {
+    "laeufe_us": [
+     36300,
+     54400,
+     45700,
+     35700,
+     27000,
+     29800,
+     67100,
+     21100,
+     19500,
+     21000
+    ],
+    "lauf_median_us": 32750,
+    "lauf_max_us": 67100,
+    "bilder_je_lauf": {
+     "4000": [
+      13,
+      8,
+      16,
+      10,
+      14,
+      7
+     ],
+     "8000": [
+      13,
+      5,
+      9,
+      4,
+      11,
+      5
+     ]
+    },
+    "median_bilder": {
+     "4000": 11.5,
+     "8000": 7
+    }
+   }
   }
  },
  "kl_ac33": {

@@ -76,6 +76,15 @@ Nahsicht/Übersicht).
   Korridor-Prüfung). Die Schätzung oben (9 und 5 Bilder) ist überholt. Folgearbeit: Platzwahl-Lauf beschleunigen, bevor
   ein Gerätewert entsteht. Werte in `karte-leistung-2026-12-22-chromium.json` (`bilder_je_lauf_nach_8c_chromium`).
 
+**Platzwahl beschleunigt (2026-12-22):** `kl_platzwahl` in Chromium: Lauf-Median 39,6 und 32,8 ms (zwei Aufrufe, Rechner
+stark belastet) statt 135,7 ms; Bilder je Lauf bei 8000 Median 8,5 und 7 statt 19, bei 4000 Median 11 und 11,5 statt 22.
+Nativ, abwechselnd gemessen: bester Lauf rund 25 statt 65 ms. Teuer waren die Korridor-, Band- und Strahlprüfungen je
+Kandidat, nicht Land-Umrisse oder fremde Strecken. Jetzt scheiden belegte Sektoren vor der Geometrie aus, Hindernisse und
+Routenstücke sind je Hafen nach Abstand vorausgewählt, Hüllen laufen vor den genauen Tests, und die Zählung bricht ab,
+sobald ein Kandidat nicht mehr gewinnen kann. Das Ergebnis ist unverändert: `karte_platzwahl_soll_test` vergleicht 147
+Häfen (`KN_S1`, `KN_M`, Weltkarte mit Land; je drei Bildmaße) mit Sollwerten des alten Codes; ein einmaliger Vergleich
+über 18 760 Häfen (überwiegend Zufallslagen) ergab keine Abweichung. Vorwert, kein Gerätewert.
+
 ## Messbau mit Produktionsdaten (getrennt, nicht vergleichbar), 2026-12-22
 
 Weg (c): Die Messszene `src/host/messbau/messbau_karte_szene.gd` (`MessbauStart` wählt sie über `?szene=karte`) startet den
