@@ -1,7 +1,7 @@
 # Story 023: Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -33,7 +33,7 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 ## Acceptance Criteria
 
 - [ ] **AC-33** **GIVEN** `KN_S1` mit fahrenden eigenen Rümpfen, **WHEN** 60 s Leerlauf gemessen werden, **THEN** liegt die Bildrate bei 10 ± 1; ohne fahrende eigene Rümpfe bei höchstens 1; beim Ziehen in der Nahsicht bei mindestens 55 FPS.
-- [ ] **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; jeder Platzwahl-Schritt endet nach dem Hafen, mit dem `platzwahl_bild_us` erreicht ist, gemessen mit einem eingespeisten Messgerät statt der Wanduhr. Die Summe eines Laufs von höchstens 16 ms ist ein Messwert am Referenzgerät beim Bau der Karte (vorläufig, Open Questions OQ-1) und kein Teil dieses Tests.
+- [x] **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; jeder Platzwahl-Schritt endet nach dem Hafen, mit dem `platzwahl_bild_us` erreicht ist, gemessen mit einem eingespeisten Messgerät statt der Wanduhr. Die Summe eines Laufs von höchstens 16 ms ist ein Messwert am Referenzgerät beim Bau der Karte (vorläufig, Open Questions OQ-1) und kein Teil dieses Tests.
 - [ ] **Schiffe AC-62** (Visual, Messung am Gerät; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, 150 eigene fahrende Rümpfe, **WHEN** dieselbe Szene je 5-mal nach einem Warmlauf 60 s lang mit und ohne Heckwelle läuft, einmal im Ruhezustand und einmal mit laufender Prognose bei vollem `scheiben_budget_us`, **THEN** gilt je Bedingung mit Heckwelle: mindestens 3564 Bilder in 60 s, höchstens 36 Intervalle bei 33 ms oder mehr, höchstens 36 Bilder weniger als ohne Heckwelle, und die Draw-Calls je Bild steigen um höchstens 1. JSON je Lauf in `production/qa/evidence/`.
 
 ---
@@ -71,7 +71,7 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 **Story Type**: Integration
 **Required evidence**: `tests/integration/karte/karte_treffer_bild_test.gd` grün; Messwerte als JSON und Protokoll in `production/qa/evidence/karte-023-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-023-evidence.md`; AC-34 grün, Gerätelauf offen)
 
 ---
 
@@ -79,3 +79,22 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 
 - Depends on: `production/epics/karte/story-006-platzwahl-in-schritten.md`, `production/epics/karte/story-009-bildrate-und-render-on-demand.md`, `production/epics/karte/story-008-treffer.md`, `production/epics/karte/story-018-beleg-ruempfe-und-heckwelle.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress, Gerätelauf am iPhone 18 Pro offen). ACs 1/3: AC-34 headless erfüllt; AC-33 und
+Schiffe AC-62 nur als Chromium-Vorwert.
+- AC-34: `tests/integration/karte/karte_treffer_bild_test.gd` (2 Tests): 20 Tipps über den Szenenbaum, Meldung im Bild des
+  Loslassens; Platzwahl-Schritte mit eingespeistem Messgerät enden nach dem Hafen, der das Budget erreicht.
+- Messwerkzeug: `KarteLeistungMessung` (`tests/web/karte/karte_leistung_messung.gd`, Unit-Tests 4) und Messszene
+  `tests/web/karte/karte_leistung_beleg.gd` (`fall=kl_platzwahl|kl_ac33|kl_ac62`, `dauer`, `laeufe`, `welle`), Upload an
+  `/protokoll`. Abweichung: läuft im Testbau mit selbst gesetztem `KarteSeams.messbau`, weil das Preset `Messbau` `tests/`
+  ausschließt.
+- Vorwerte Chromium (`karte-leistung-2026-12-22-chromium.json`): Platzwahl-Lauf `KN_S1` Median 48,3 ms (vorher 202,7 ms;
+  Platzwahl beschleunigt), Ruhe 9,99 / 0,0 FPS, Ziehen 12,7 FPS (Software-Rendering).
+- Befund: Die Heckwelle kostet je Rumpf einen Draw-Call (+150 bei 150 Rümpfen, erlaubt +1); Folgearbeit an Story 018.
+- Anleitung für den Gerätelauf in `karte-023-evidence.md`.
+

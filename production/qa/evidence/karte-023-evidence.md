@@ -1,0 +1,66 @@
+# Evidence: karte/023 (Leistung am Gerät)
+
+Stand 2026-12-22. **Die Gerätemessung am iPhone 18 Pro in Safari steht aus.** Alles hier ist entweder headless belegt (AC-34)
+oder ein Vorwert aus Desktop-Chromium (Playwright, headless, Software-Rendering), klar kein Gerätewert.
+
+## AC-34 (headless, erfüllt)
+
+`tests/integration/karte/karte_treffer_bild_test.gd` (2 Tests, grün):
+
+- `test_ac34_zwanzig_tipps_melden_im_selben_bild_wie_das_ende_des_tipps`: `KN_S1`, Karte im Szenenbaum, 20 Tipps als
+  `InputEventScreenTouch` über `Viewport.push_input`; jede Meldung `treffer` liegt im Bild des Loslassens
+  (`Engine.get_process_frames()` gleich) und nennt den getippten Hafen.
+- `test_ac34_platzwahl_schritt_endet_nach_dem_hafen_der_das_budget_erreicht`: eingespeistes Messgerät mit 400 µs je Hafen,
+  `platzwahl_bild_us` 1 000: 25 Häfen in Schritten zu 3, 3, 3, 3, 3, 3, 3, 3, 1 (der Hafen, mit dem das Budget erreicht ist,
+  wird fertig gerechnet und nie geteilt).
+
+## Messwerkzeug
+
+- Auswertung `tests/web/karte/karte_leistung_messung.gd` (`KarteLeistungMessung`, Muster `GeraetebudgetMessung`):
+  AC-62 mit 3 564 Bildern, 36 langsamen Intervallen (≥ 33 ms), 36 Bildern Verlust und +1 Draw-Call; AC-33 mit 10 ± 1, ≤ 1
+  und ≥ 55 FPS; OQ-1 mit Median, Maximum und der vorläufigen Grenze 16 ms. Unit-Tests
+  `tests/unit/karte/karte_leistung_messung_test.gd` (4).
+- Messszene `tests/web/karte/karte_leistung_beleg.gd`, Route `?szene=karte_zeichenliste&fall=kl_platzwahl|kl_ac33|kl_ac62`,
+  optional `&dauer=<s>` (Vorgabe 60) und `&laeufe=<n>` (Vorgabe 5). Ergebnis als Anzeige im Bild, als Konsolenzeile
+  `KARTE_LEISTUNG_JSON` und per POST an `/protokoll`.
+- Abweichung von ADR-0008 §7: Das Preset `Messbau` schließt `tests/` aus; die Messszene läuft im Testbau und setzt
+  `KarteSeams.messbau` selbst. Im Spieler-Preset gibt es die Szene nicht.
+- „Prognose bei vollem `scheiben_budget_us`“ ist in der Szene eine belegte Scheibe von `GeraetebudgetMessung.SCHEIBE_US`
+  (8 667 µs) je Bild, keine echte Prognose (die Karte hat im Testbau keinen Kern).
+
+## Vorwerte Chromium (`karte-leistung-2026-12-22-chromium.json`)
+
+| Messung | Wert | Bemerkung |
+|---|---|---|
+| OQ-1 Platzwahl-Lauf `KN_S1` (25 Häfen) | Median 48,3 ms, Max 49,5 ms (10 Läufe) | vorher 202,7 ms; beschleunigt mit schnellem Ausschluss der Routenstücke und Grenze im Rückfall. Über der vorläufigen Grenze von 16 ms. |
+| AC-33 Ruhe mit 150 fahrenden Rümpfen | 9,99 FPS (10 s) | Formel `bildrate` 10 000 milli |
+| AC-33 Ruhe ohne fahrende Rümpfe | 0,0 FPS | |
+| AC-33 Ziehen in der Nahsicht | 12,7 FPS | Software-Rendering; am Gerät messen |
+| AC-62 Ruhe, 10 s, 1 Lauf | mit Welle 153 Bilder, ohne 246 | Draw-Calls je Bild 434 mit, 284 ohne |
+| AC-62 Prognose, 10 s, 1 Lauf | mit Welle 139 Bilder, ohne 224 | Draw-Calls je Bild 434 mit, 284 ohne |
+
+Befunde:
+
+- **Draw-Calls der Heckwelle:** +150 Draw-Calls je Bild mit 150 Rümpfen (eine Welle je Rumpf), AC-62 erlaubt +1. Das hängt
+  nicht am Gerät: Die Heckwelle müsste in einem Aufruf gezeichnet werden (zum Beispiel eine Polylinie oder ein Mesh für alle
+  Wellen). Gehört zu Story 018 bzw. einer Folge-Story; nicht gebaut.
+- **Platzwahl-Lauf:** 48 ms in Chromium. Mit `platzwahl_bild_us` je Bild verteilt sich der Lauf auf mehrere Bilder; über
+  150 ms Darstellungsverzug entscheidet laut Story der Nutzer über eine einfachere Platzwahl (Tuning Knobs).
+- Bildraten aus dem headless Chromium (Software-Rendering, rund 15 bis 25 FPS beim erzwungenen Zeichnen) sagen nichts über
+  das iPhone.
+- Upload an `/protokoll`: in Chromium „FEHLER“, weil der einfache Server keinen Versuchsprotokoll-Endpunkt hat.
+
+## Anleitung für den Lauf am iPhone 18 Pro
+
+1. Testbau exportieren: `.godot-sdk/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Testbau" <ziel>/index.html`.
+2. Den Ordner mit dem Versuchsprotokoll-Server ausliefern, der `POST /protokoll` annimmt (wie bei den Gerätemessungen von
+   Schiffe 033 und Host 020), über HTTPS im lokalen Netz: `https://<host>:<port>/index.html`.
+3. iPhone 18 Pro, Safari-Tab (nicht vom Home-Bildschirm), Bildschirm-Sperre aus, Netzteil ab, Helligkeit fest.
+4. Nacheinander öffnen und bis „Karte-Leistung fertig“ warten, das iPhone nicht berühren:
+   - `https://<host>:<port>/index.html?szene=karte_zeichenliste&fall=kl_platzwahl` (unter 1 min)
+   - `https://<host>:<port>/index.html?szene=karte_zeichenliste&fall=kl_ac33` (3 × 60 s)
+   - `https://<host>:<port>/index.html?szene=karte_zeichenliste&fall=kl_ac62` (2 Bedingungen × 2 × 6 Läufe × 60 s, rund 24 min)
+5. Die Anzeige zeigt das Urteil und „Upload: OK <Datei>“. Ohne Server: Bildschirmfoto der Anzeige.
+6. Die Dateien des Servers als `production/qa/evidence/karte-leistung-[datum].json` und `schiffe-ac62-[datum].json`
+   ablegen und hier eintragen. Das Ziehen von AC-33 ist in der Szene eingeschoben (`InputEventScreenDrag` je Bild); ein
+   Gegenlauf von Hand in der Nahsicht ist mit `fall=kn_ringe` möglich.

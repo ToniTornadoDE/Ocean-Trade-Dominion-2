@@ -1,0 +1,10 @@
+{
+  "hinweis": "VORWERT aus Desktop-Chromium (Playwright, headless, Software-Rendering), kein Gerätewert. Urteile gelten nur am iPhone 18 Pro in Safari (Story karte/023).",
+  "umgebung": "chrome",
+  "build": "Web-Testbau, Szene ?szene=karte_zeichenliste&fall=kl_<fall>, Viewport 390 x 844, Safe Area 47/34",
+  "kl_platzwahl": {"haefen": 25, "laeufe_us": [49100, 48300, 48300, 49500, 47900, 49400, 47700, 46400, 46500, 48800], "median_us": 48300, "max_us": 49500, "vor_der_beschleunigung_median_us": 202650},
+  "kl_ac33": {"dauer_s": 10, "ruhe_mit_fps": 9.99, "ruhe_ohne_fps": 0.0, "ziehen_fps": 12.7, "bildrate_milli_formel": 10000},
+  "kl_ac62": {"dauer_s": 10, "laeufe": 1,
+    "ruhe": {"mit": {"bilder": 153, "langsam": 153, "draw_calls_median": 434}, "ohne": {"bilder": 246, "langsam": 200, "draw_calls_median": 284}},
+    "prognose": {"mit": {"bilder": 139, "langsam": 139, "draw_calls_median": 434}, "ohne": {"bilder": 224, "langsam": 224, "draw_calls_median": 284}}}
+}

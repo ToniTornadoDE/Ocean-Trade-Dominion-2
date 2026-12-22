@@ -1,7 +1,7 @@
 # Story 024: Gesten-Sperre im Safari-Tab und Akku der Heckwelle
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S
@@ -65,7 +65,7 @@ Die Sperren von Browser-Zoom, Doppeltipp-Zoom, Pull-to-Refresh und Zurück-Wisch
 **Story Type**: Integration
 **Required evidence**: dokumentierter Gerätelauf in `production/qa/evidence/kn-gesten-sperre-[datum].md`; `kn-akku.md` (Advisory).
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (Chromium-Vorlauf in `kn-gesten-sperre-2026-12-22.md`, Vorlage `kn-akku.md`; Gerätelauf offen)
 
 ---
 
@@ -73,3 +73,20 @@ Die Sperren von Browser-Zoom, Doppeltipp-Zoom, Pull-to-Refresh und Zurück-Wisch
 
 - Depends on: `production/epics/karte/story-007-gesten-erster-finger.md`, `production/epics/karte/story-009-bildrate-und-render-on-demand.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress, Gerätelauf am iPhone offen). ACs 0/2.
+- AC-35 Vorlauf in Desktop-Chromium (Touch-Emulation): Pinch, Doppeltipp, Ziehen von oben, Wischen vom linken Rand: Zoom 1,
+  kein Neuladen, 0 Meldungen der Karte; Gegenprobe ein Tipp = 1 Meldung. Spion-Szene `fall=kn_gesten`
+  (`tests/web/karte/karte_kn_beleg.gd`). Bild `karte-024/kn-gesten-chromium.png`.
+- Befund: Die Sperren aus ADR-0009 §3 fehlen in `web/shell.html` (nur `touch-action: none` auf `body`; kein
+  `overscroll-behavior`, keine Handler für `gesturestart`, `gesturechange`, `dblclick`, mehrfingriges `touchmove`). Gehört dem
+  Web-Plattform-Epic; ohne sie wird AC-35 am iPhone voraussichtlich scheitern.
+- Offene Frage: Ein Doppeltipp auf die Karte gibt zwei Tipps (zwei `treffer`); ob AC-35 „meldet nichts“ das ausschließt.
+- AC-36: Vorlage `kn-akku.md` mit Ablauf (`fall=kl_ac33&dauer=1800`, mit und ohne `&welle=0`).
+- Anleitung für den Gerätelauf in `kn-gesten-sperre-2026-12-22.md`.
+

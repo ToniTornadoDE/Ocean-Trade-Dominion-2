@@ -85,8 +85,8 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
 | 021 | [Beleg Bahnen: Prognose-Strichelung und Nachweislinie](story-021-beleg-bahnen-prognose-und-nachweis.md) | Visual/Feel | Done with Notes | ADR-0007 |
 | 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | In Progress | ADR-0007 |
-| 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008, ADR-0003 |
-| 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | Ready | ADR-0009 |
+| 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | In Progress | ADR-0007, ADR-0008, ADR-0003 |
+| 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | In Progress | ADR-0009 |
 | 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Progress | ADR-0007, ADR-0005 |
 | 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
 

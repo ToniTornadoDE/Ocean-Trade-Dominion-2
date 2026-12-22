@@ -76,6 +76,21 @@ class Eingabe extends RefCounted:
 	## Plätze von Name und Frachtpunkten der Häfen, die der Lauf vorher gerechnet hat (Bild-dp; setzt der Lauf, Story 017
 	## AC-32): weich wie Hindernisse, damit Namen benachbarter Häfen einander nicht überdecken.
 	var belegt_vorher: Array[Rect2] = []
+	var _huellen: Array[Rect2] = []
+	var _huellen_n: int = -1
+
+	## Hüllen der Routenstücke in [member strecken] (einmal je Eingabe gerechnet; für den schnellen Ausschluss).
+	func strecken_huellen() -> Array[Rect2]:
+		if _huellen_n != strecken.size():
+			_huellen = []
+			for st: PackedVector2Array in strecken:
+				var h: Rect2 = Rect2(st[0], Vector2.ZERO) if st.size() > 0 else Rect2()
+				for p: Vector2 in st:
+					h = h.expand(p)
+				_huellen.append(h)
+			_huellen_n = strecken.size()
+		return _huellen
+
 	## Breite der breiteren Zeile des umgebrochenen Namens ([method name_zeilen]); ≤ 0: halbe `name_breite`.
 	var name_umbruch_breite: float = 0.0
 	## Dichte-Stufe des letzten Laufs; 0 ohne Lauf (Hysterese).
@@ -506,11 +521,18 @@ static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
 static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
 		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
 		strahlen: bool = false) -> Array:
+	# Grundradius je Form und Sektor nur einmal rechnen (der des Namens sucht selbst nach außen).
+	var r_cache: Dictionary = {}
+	var basis: Callable = func(form: StringName, s: int) -> float:
+		var key: String = "%s/%d" % [form, s]
+		if not r_cache.has(key):
+			r_cache[key] = basis_r.call(form, s)
+		return r_cache[key]
 	for form: StringName in formen:
 		var wahl: int = -1
 		var wert: float = INF
 		for s: int in SEKTOREN:
-			var r: float = basis_r.call(form, s)
+			var r: float = basis.call(form, s)
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
 			if _trifft(rects, hart):
 				continue
@@ -520,7 +542,7 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 				wert = k
 				wahl = s
 		if wahl >= 0 and wert < KOLLISION:
-			return [form, wahl, basis_r.call(form, wahl)]
+			return [form, wahl, basis.call(form, wahl)]
 	# Kein Sektor frei (am vollen Knoten zählt jeder Sektor eine Route): geometrisch prüfen, zuerst jede Form am Grundradius,
 	# dann die kleinste Form in 2-dp-Schritten nach außen.
 	var folge: Array[int] = []
@@ -541,11 +563,12 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 	for stufe: Array in stufen:
 		var form: StringName = stufe[0]
 		for s: int in folge:
-			var r: float = basis_r.call(form, s) + 2.0 * float(stufe[1])
+			var r: float = basis.call(form, s) + 2.0 * float(stufe[1])
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
 			if _trifft(rects, hart):
 				continue
-			var n: int = _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, -1)
+			var grenze_n: int = int(geo_wert / KOLLISION) if geo_wert < INF else 1 << 30
+			var n: int = _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, -1, false, grenze_n)
 			if n == 0:
 				return [form, s, r]
 			var v: float = KOLLISION * n + 10.0 * vorzug.call(s) + 0.01 * r
@@ -556,8 +579,8 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 		return geo_bester
 	# Jeder Kandidat berührt die Marke: dann der beste Sektor der letzten Form ohne Sperre (kommt praktisch nicht vor).
 	var s_n: int = _beste(func(s: int) -> float: return platz_kosten(_kollisionen_rects(e, w, routen, fest, gewaehlt,
-			kandidat.call(letzte, s, basis_r.call(letzte, s)), s), vorzug.call(s), s))
-	return [letzte, s_n, basis_r.call(letzte, s_n)]
+			kandidat.call(letzte, s, basis.call(letzte, s)), s), vorzug.call(s), s))
+	return [letzte, s_n, basis.call(letzte, s_n)]
 
 
 static func _trifft(rects: Array[Rect2], hart: Array[Rect2]) -> bool:
@@ -573,34 +596,20 @@ static func _trifft(rects: Array[Rect2], hart: Array[Rect2]) -> bool:
 # so breit wie Korridor oder Bahnenband). Rand, Hindernisse, gewählte Elemente und fremde Routenstücke zählen je Element
 # einmal.
 static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
-		rects: Array[Rect2], s: int, strahlen: bool = false) -> int:
+		rects: Array[Rect2], s: int, strahlen: bool = false, grenze: int = 1 << 30) -> int:
 	var geometrisch: bool = s < 0
 	var k: int = 0 if geometrisch else routen[s] + fest[s]
 	var innen: Rect2 = e.rand.grow(-w.platz_rand)
+	var huelle: Rect2 = rects[0]
 	var rand: bool = false
 	for r: Rect2 in rects:
+		huelle = huelle.merge(r)
 		if not innen.encloses(r):
 			rand = true
 	if rand:
 		k += 1
-	for liste: Array[Rect2] in [e.hindernisse, gewaehlt, e.belegt_vorher]:
-		for h: Rect2 in liste:
-			for r: Rect2 in rects:
-				if r.grow(w.platz_luft).intersects(h):
-					k += 1
-					break
-	for strecke: PackedVector2Array in e.strecken:
-		var hit: bool = false
-		for r: Rect2 in rects:
-			var g: Rect2 = r.grow(w.platz_luft + w.eigene_strich * 0.5)
-			for i: int in range(1, strecke.size()):
-				if _strecke_trifft_rect(strecke[i - 1], strecke[i], g):
-					hit = true
-					break
-			if hit:
-				break
-		if hit:
-			k += 1
+	if k > grenze:
+		return k
 	if not geometrisch and strahlen:
 		# Der Name hält auch im Sektormodell `platz_luft` zu jeder Route ab dem Hafen (Art Bible: Name 4 dp zu jeder Route).
 		# Für den Frachtbogen gilt das nicht: 54° füllen eine Lücke von 60° zwischen zwei Routen fast ganz.
@@ -629,6 +638,39 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 				if _strecke_trifft_rect(e.ort, e.ort + u * 2000.0, r.grow(w.platz_luft + w.fremd_strich * 0.5)):
 					k += 1
 					break
+	if k > grenze:
+		return k
+	# Hindernisse, gewählte Elemente und Plätze früherer Häfen: zuerst gegen die Hülle des Kandidaten (Story 023: Dauer).
+	var huelle_luft: Rect2 = huelle.grow(w.platz_luft)
+	for liste: Array[Rect2] in [e.hindernisse, gewaehlt, e.belegt_vorher]:
+		for h: Rect2 in liste:
+			if not huelle_luft.intersects(h):
+				continue
+			for r: Rect2 in rects:
+				if r.grow(w.platz_luft).intersects(h):
+					k += 1
+					break
+		if k > grenze:
+			return k
+	var huelle_strich: Rect2 = huelle.grow(w.platz_luft + w.eigene_strich * 0.5)
+	var huellen: Array[Rect2] = e.strecken_huellen()
+	for n: int in e.strecken.size():
+		if not huellen[n].intersects(huelle_strich):
+			continue
+		var strecke: PackedVector2Array = e.strecken[n]
+		var hit: bool = false
+		for r: Rect2 in rects:
+			var g: Rect2 = r.grow(w.platz_luft + w.eigene_strich * 0.5)
+			for i: int in range(1, strecke.size()):
+				if _strecke_trifft_rect(strecke[i - 1], strecke[i], g):
+					hit = true
+					break
+			if hit:
+				break
+		if hit:
+			k += 1
+			if k > grenze:
+				return k
 	return k
 
 
@@ -739,6 +781,10 @@ static func _abstand_strecken(a1: Vector2, b1: Vector2, a2: Vector2, b2: Vector2
 
 
 static func _strecke_trifft_rect(a: Vector2, b: Vector2, r: Rect2) -> bool:
+	# Schneller Ausschluss über die Hülle der Strecke (Story 023: Dauer eines Laufs).
+	if maxf(a.x, b.x) < r.position.x or minf(a.x, b.x) > r.end.x or maxf(a.y, b.y) < r.position.y \
+			or minf(a.y, b.y) > r.end.y:
+		return false
 	if _innen(r, a) or _innen(r, b):
 		return true
 	var ecken: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]

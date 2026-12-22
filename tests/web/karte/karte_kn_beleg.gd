@@ -8,6 +8,8 @@
 ## [br]- `kn_dichte1` bis `kn_dichte3`: `KN_M`, in Dakar (Wendehafen der Linie 102) 2 eigene Schiffe am Kai, 5 in der Kette,
 ##   4 eigene und 2 fremde in der Abfahrtsreihe, 4 eigene unzugeteilt; Dichte-Stufe per Seam `stufe_erzwungen` 1 bis 3
 ##   (Schiffe AC-50).
+## [br]- `kn_gesten`: `KN_M`; jede Meldung der Karte (alle Signale) schreibt eine Konsolenzeile `KARTE_MELDUNG <signal>` und
+##   zählt in `window.__karteMeldungen` (Story 024, AC-35: Pinch, Doppeltipp, Ziehen vom oberen und vom linken Rand).
 ## Nach dem Bild meldet die Szene eine Konsolenzeile `KARTE_BELEG_KN` mit Maßstab, Ringen und Ziffern je Hafen, Marken und
 ## gekürzten Namen. Nur Testgerüst.
 extends RefCounted
@@ -38,8 +40,24 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 			func() -> bool: return true, seams, KarteHostPort.new(), werte)
 	karte.leiste_h_setzen(72.0)
 	karte.weltdaten_setzen(KN.weltdaten(lagen))
+	if fall == "kn_gesten":
+		_spion(karte)
 	await wurzel.get_tree().create_timer(0.8).timeout
 	print("KARTE_BELEG_KN fall=%s %s" % [fall, JSON.stringify(_pruefwerte(karte))])
+
+
+# Meldet jedes Signal der Karte in der Konsole und zählt es im Fenster (Story 024).
+static func _spion(karte: Karte) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__karteMeldungen = 0;", true)
+	for sig: Dictionary in karte.get_signal_list():
+		var name: String = str(sig["name"])
+		if not name in ["treffer", "ausschnitt_zustand", "element_rechtecke", "tipp_im_lauf", "einsetz_folge_beendet"]:
+			continue
+		karte.connect(name, func(...args: Array) -> void:
+			print("KARTE_MELDUNG %s %s" % [name, str(args)])
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("window.__karteMeldungen = (window.__karteMeldungen || 0) + 1;", true))
 
 
 # Stehende Schiffe in Dakar (11) auf Linie 102 (Rotterdam–Dakar): angekommen in Hin-Richtung, abgehend zurück.
