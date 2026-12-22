@@ -212,3 +212,84 @@ func test_host_zweite_rueckkehr_zeigt_das_fenster_der_ersten_nicht_erneut() -> v
 	assert_object(anschluss.logbuch.find_child("FensterKopf0", true, false)).is_null()
 	anschluss.logbuch.oeffnen(LogbuchBlatt.Filter.ALLE)
 	assert_object(anschluss.logbuch.find_child("FensterKopf0", true, false)).is_not_null()
+
+
+# Gründet, kauft einen Kai, bleibt zwei Tage weg und wartet in der Rückkehr, bis der Vergleich des Fensters fertig ist.
+func _rueckkehr_mit_fertigem_vergleich() -> Host:
+	var host: Host = _hauptszene()
+	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
+	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	await _bis_live(host)
+	await _kai_kaufen(host)
+	_uhr_s += 1
+	await _bild()
+	await _verstecken_und_schliessen(host)
+	_uhr_s += ABWESEND_LANG_S
+	var rueckkehr: Host = await _bis_blatt()
+	await _bis_vergleich_fertig(rueckkehr)
+	return rueckkehr
+
+
+func _bis_vergleich_fertig(host: Host) -> void:
+	var t_z: int = _nachweis(host).fenster_beginne()[0]
+	for _i: int in MAX_SCHRITTE:
+		if _nachweis(host).fenster_freigegeben(t_z):
+			break
+		await _bild()
+	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+
+
+# Nachweis AC-53, ADR-0015 Lücke 4: Stirbt der Tab, bevor ein Platz das fertige Fenster enthält, rechnet das nächste Laden
+# den Vergleich aus dem Zwischenstand neu und kommt auf dasselbe Ergebnis.
+func test_host_fertiger_vergleich_uebersteht_einen_absturz_vor_dem_naechsten_platz() -> void:
+	# Arrange
+	var erster: Host = await _rueckkehr_mit_fertigem_vergleich()
+	var vorher: NachweisEintrag = _nachweis(erster).eintraege()[0]
+	assert_str(String(vorher.grund)).is_empty()
+	# Act: Schließen ohne Verstecken, das Loslassen des Speichers beantwortet nichts mehr.
+	for _i: int in 5:
+		await _bild()
+	await _schliessen(erster)
+	_uhr_s += NEULADEN_NACH_S
+	var zweiter: Host = _hauptszene()
+	await _bis_live(zweiter)
+	await _bis_vergleich_fertig(zweiter)
+	# Assert
+	var nachher: NachweisEintrag = _nachweis(zweiter).eintraege()[0]
+	assert_str(String(nachher.grund)).is_empty()
+	assert_int(nachher.ergebnis).is_equal(vorher.ergebnis)
+	assert_int(nachher.se).is_equal(vorher.se)
+
+
+# Spielstand Regeln 15 und 17, ADR-0015 Lücke 4 Regel 7: Der Export trägt keine Zwischenstände. Ein Vergleich, der im
+# exportierten Platz fertig war, bleibt nach dem Import in eine leere App fertig.
+func test_host_fertiger_vergleich_uebersteht_export_und_import() -> void:
+	# Arrange
+	var quelle: Host = await _rueckkehr_mit_fertigem_vergleich()
+	var vorher: NachweisEintrag = _nachweis(quelle).eintraege()[0]
+	quelle.start_ergebnis().kern.sichtbarkeit_setzen(false)
+	for _i: int in 60:
+		await _bild()
+	var block: PackedByteArray = quelle.start_ergebnis().merker.lokaler_stand().exportieren()
+	await _schliessen(quelle)
+	_adapter = FakeAdapter.new()
+	_adapter.ist_app = true
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
+	var leer: Host = _hauptszene()
+	for _i: int in 10:
+		await _bild()
+	# Act
+	var weg: HostImport = leer.start_ergebnis().import
+	assert_int(weg.ersetzen(weg.pruefen(block))).is_greater_equal(0)
+	for _i: int in 60:
+		await _bild()
+	await _schliessen(leer)
+	_uhr_s += NEULADEN_NACH_S
+	var ziel: Host = _hauptszene()
+	await _bis_live(ziel)
+	# Assert
+	var nachher: NachweisEintrag = _nachweis(ziel).eintraege()[0]
+	assert_bool(nachher.fertig).is_true()
+	assert_str(String(nachher.grund)).is_empty()
+	assert_int(nachher.ergebnis).is_equal(vorher.ergebnis)

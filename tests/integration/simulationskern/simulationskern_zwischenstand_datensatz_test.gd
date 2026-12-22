@@ -233,12 +233,55 @@ func test_verdraengen_loescht_datensatz() -> void:
 	assert_bool(_speicher.hat_zwischenstand(T)).is_false()
 
 
-# AC-7: Sind alle Aufträge eines geschlossenen Fensters fertig, geht der Datensatz.
-func test_fertiges_fenster_loescht_datensatz() -> void:
+# Schreibt einen Platz mit dem Stand der Verwaltung; [param ok] ist die Antwort des Speichers.
+func _platz(verwaltung: KontrollVerwaltung, ok: bool) -> void:
+	verwaltung.platz_begonnen()
+	verwaltung.platz_beantwortet(ok)
+
+
+# AC-7: Sind alle Aufträge eines geschlossenen Fensters fertig, geht der Datensatz, aber erst, wenn beide Plätze das
+# fertige Fenster enthalten. Ein gescheiterter Platz zählt nicht.
+func test_fertiges_fenster_loescht_datensatz_erst_nach_zwei_bestaetigten_plaetzen() -> void:
 	_auftrag_anlegen()
-	assert_bool(_speicher.hat_zwischenstand(T)).is_true()
+	_platz(_verwaltung, true)
 	_verwaltung.versuch_beendet(T, 1)
+	assert_bool(_speicher.hat_zwischenstand(T)).is_true()
+	_platz(_verwaltung, true)
+	_platz(_verwaltung, false)
+	assert_bool(_speicher.hat_zwischenstand(T)).is_true()
+	_platz(_verwaltung, true)
 	assert_bool(_speicher.hat_zwischenstand(T)).is_false()
+
+
+# Der Platz entstand, bevor der Vergleich fertig war: Seine Bestätigung zählt nicht.
+func test_platz_vor_dem_ergebnis_zaehlt_nicht_fuer_das_loeschen() -> void:
+	_auftrag_anlegen()
+	_verwaltung.platz_begonnen()
+	_verwaltung.versuch_beendet(T, 1)
+	_verwaltung.platz_beantwortet(true)
+	_platz(_verwaltung, true)
+	assert_bool(_speicher.hat_zwischenstand(T)).is_true()
+
+
+# Nach dem Laden eines fertigen Fensters räumen die nächsten zwei Plätze den liegen gebliebenen Datensatz auf.
+func test_geladenes_fertiges_fenster_gibt_den_datensatz_spaeter_frei() -> void:
+	_auftrag_anlegen()
+	_verwaltung.versuch_beendet(T, 1)
+	var neu: KontrollVerwaltung = _neu_laden()
+	assert_bool(_speicher.hat_zwischenstand(T)).is_true()
+	_platz(neu, true)
+	_platz(neu, true)
+	assert_bool(_speicher.hat_zwischenstand(T)).is_false()
+
+
+# Import: Ein Fenster, das in der Datei fertig war, bleibt ohne Datensatz fertig.
+func test_import_ohne_datensaetze_laesst_fertige_auftraege_fertig() -> void:
+	_auftrag_anlegen()
+	_verwaltung.versuch_beendet(T, 1)
+	var neu: KontrollVerwaltung = KontrollVerwaltung.new(2, VERSUCHE_MAX, _nachweis, _speicher)
+	neu.verwaltung_laden(_verwaltung.verwaltung_lesen(), {}, [])
+	assert_array(_nachweis.nicht_ermittelt_aufrufe).is_empty()
+	assert_str(String(neu.auftrag_finden(T, 1).status)).is_equal("fertig")
 
 
 # AC-8: Nach dem Laden meldet die Verwaltung kontrolle_gestartet für Aufträge mit versuche > 0, für andere nicht.

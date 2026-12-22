@@ -1658,6 +1658,8 @@ func _auf_platz_beantwortet(ok: bool) -> void:
 	if not _platz_wartet:
 		return
 	_platz_wartet = false
+	if _verwaltung != null:
+		_verwaltung.platz_beantwortet(ok)
 	if ok:
 		_t_platz_ok_s = _platz_kandidat_s
 		_platz_ok_log_ende = _platz_log_ende
@@ -1713,6 +1715,8 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	var abschnitte: Dictionary = _abschnitte_werte()
 	abschnitte[String(LOG_SCHLUESSEL)] = _log_abschnitt(log_beginn, log_ende)
 	_fenster_abschnitt_anhaengen(abschnitte)
+	if _verwaltung != null:
+		_verwaltung.platz_begonnen()
 	# Nur bei sichtbarem Tab in Scheiben: Ein versteckter Tab bekommt keine Bilder mehr, dort bleibt der Weg in einem Zug.
 	_laden_holen().platz_sichern(abschnitte, kopf, log_ende, _c_max_us if _tab_sichtbar else 0)
 

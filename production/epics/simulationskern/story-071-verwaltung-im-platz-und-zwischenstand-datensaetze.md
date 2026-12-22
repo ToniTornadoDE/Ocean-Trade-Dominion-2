@@ -134,3 +134,10 @@ Heute baut der Kern nach jedem Laden eines anderen Standes eine leere `KontrollV
 - `kommandos_pruefsumme` ist getrennt von `zustand_pruefsumme`, damit die Prüfsummen-Sicht der Forks (und damit P) unverändert bleibt.
 - Nicht über echtes LWSS getestet: wartendes Kommando im Datensatz (nur mit Fake-Decoder); der Rundreise-Test über `Spielstand` läuft ohne wartendes Kommando.
 - Abschluss (Koordinator, 2026-12-20): Nutzerentscheidung A zu ADR-0015 (Regel 9) umgesetzt: wartende Kommandos und besuch_log_beginn im Zwischenstand-Datensatz, eigener Kommando-Abdruck. Offen: wartendes Kommando nur mit Fake-Decoder getestet, Rundreise über echtes LWSS ohne wartendes Kommando. Eigene Läufe grün: zwischenstand_datensatz (24), nachweis_spielstand_kern, integration spielstand und prognose, unit prognose und simulationskern.
+
+### Nachtrag zu AC-7 (2026-12-22)
+
+- Befund 2 des dritten Tipplaufs (`production/qa/evidence/eo-tippen-2026-12-22.md`): Ein fertiger Vergleich lautete nach dem Neuladen „Der Ausgangsstand für den Vergleich fehlt.“ Der Datensatz ging, sobald das Fenster fertig war; der letzte bestätigte Platz führte den Auftrag aber noch als offen.
+- Der Datensatz eines fertigen Fensters geht jetzt erst, wenn zwei bestätigte Plätze das fertige Fenster enthalten (`KontrollVerwaltung.platz_begonnen`, `platz_beantwortet`). So lässt sich der Vergleich aus jedem der beiden Plätze neu rechnen. Verdrängung, Gründung und geänderte Regeldaten löschen weiter sofort; es bleibt bei höchstens `zwischenstand_max` Datensätzen.
+- Abweichung vom Wortlaut: ADR-0015 Lücke 4 Regel 6 sagt „sobald … fertig“. Der Nachtrag im ADR braucht die Freigabe des Nutzers und steht aus.
+- Import: Ein in der Datei fertiges Fenster bleibt fertig. Offene Aufträge enden weiter mit `zwischenstand_fehlt` (Regel 7).

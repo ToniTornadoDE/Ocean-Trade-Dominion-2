@@ -26,6 +26,9 @@ const STATUS_FERTIG: StringName = &"fertig"
 ## Status: Das Ergebnis lautet "nicht ermittelt"; kein weiterer Versuch startet.
 const STATUS_NICHT_ERMITTELT: StringName = &"nicht_ermittelt"
 
+## Plätze des Spielstands (A und B), aus denen das Spiel laden kann.
+const PLAETZE: int = 2
+
 
 ## Ein gehaltener Zwischenstand: Fork vor dem ersten Eingriff eines Besuchs.
 class Zwischenstand extends RefCounted:
@@ -72,6 +75,10 @@ var _fehler: FehlerPort = null
 var _log_beginn: int = 0
 # Fenster (t_z), deren Datensatz schon gelöscht ist: Vector t_z -> true.
 var _datensatz_geloescht: Dictionary = {}
+# Fertige Fenster (t_z), deren Datensatz noch liegt: t_z -> Zahl der bestätigten Plätze, die das fertige Fenster enthalten.
+var _fertig_gesichert: Dictionary = {}
+# Fertige Fenster im Platz, der gerade geschrieben wird.
+var _fertig_im_platz: Array[int] = []
 
 
 ## [param zwischenstand_max_] und [param kontroll_versuche_max_] sind die Klasse-A-Werte (mindestens 1).
@@ -99,6 +106,7 @@ func zwischenstand_anlegen(fork: KernFork, eingriff_log_index: int) -> int:
 	z.abdruck = fork.zustand_pruefsumme()
 	z.kommandos_abdruck = fork.kommandos_pruefsumme()
 	_datensatz_geloescht.erase(z.t_z)
+	_fertig_gesichert.erase(z.t_z)
 	# Regel 5: Ein neu angelegter Zwischenstand (Wiedergabe) ersetzt einen geladenen gleichen Fensters.
 	for i: int in _zwischenstaende.size():
 		if _zwischenstaende[i].t_z == z.t_z:
@@ -354,6 +362,8 @@ func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_mar
 	_auftraege.clear()
 	_fensterenden.clear()
 	_datensatz_geloescht.clear()
+	_fertig_gesichert.clear()
+	_fertig_im_platz.clear()
 	for eintrag: Variant in wert.get("zwischenstaende", []) as Array:
 		if not _ganzzahlen(eintrag, 4):
 			_melden(&"kontrolle_eintrag_unlesbar", 0)
@@ -401,6 +411,9 @@ func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_mar
 	for t_z: Variant in zwischenstaende:
 		if _zwischenstand(t_z as int) == null:
 			_datensatz_loeschen(t_z as int)
+	# Ein fertiges Fenster, dessen Datensatz beim Schließen des Tabs noch lag, wird erneut vorgemerkt.
+	for t_z: Variant in _fensterenden:
+		_fenster_pruefen(t_z as int)
 
 
 ## Meldet [method NachweisPort.kontrolle_gestartet] für jeden offenen Auftrag mit [member KontrollAuftrag.versuche] über
@@ -411,6 +424,28 @@ func gestartet_nach_laden_melden() -> void:
 	for a: KontrollAuftrag in offene_in_reihenfolge():
 		if a.versuche > 0:
 			_nachweis.kontrolle_gestartet(a.t_z, a.eingriff_id, a.versuche)
+
+
+## Der Kern hat die Verwaltung für einen Platz gelesen ([method verwaltung_lesen]) und schreibt ihn jetzt. Merkt sich die
+## Fenster, die darin fertig stehen.
+func platz_begonnen() -> void:
+	_fertig_im_platz.assign(_fertig_gesichert.keys())
+
+
+## Der Speicher hat den Platz aus [method platz_begonnen] beantwortet. Mit [param ok] zählt er für die darin fertigen
+## Fenster; ihr Datensatz geht, sobald [constant PLAETZE] Plätze sie enthalten. Vorher führt ein Platz, aus dem das Spiel
+## noch laden kann, den Auftrag als offen, und der Vergleich muss sich neu rechnen lassen.
+func platz_beantwortet(ok: bool) -> void:
+	var fertige: Array[int] = _fertig_im_platz.duplicate()
+	_fertig_im_platz.clear()
+	if not ok:
+		return
+	for t_z: int in fertige:
+		if not _fertig_gesichert.has(t_z):
+			continue
+		_fertig_gesichert[t_z] += 1
+		if _fertig_gesichert[t_z] >= PLAETZE:
+			_datensatz_loeschen(t_z)
 
 
 ## Löscht alle gehaltenen und geladenen Datensätze (Gründung einer neuen Welt, Regeldaten geändert). Aufträge und
@@ -461,13 +496,15 @@ func _melden(art: StringName, schluessel: int) -> void:
 
 
 func _datensatz_loeschen(t_z: int) -> void:
+	_fertig_gesichert.erase(t_z)
 	if _speicher == null or _datensatz_geloescht.has(t_z):
 		return
 	_datensatz_geloescht[t_z] = true
 	_speicher.zwischenstand_loeschen(t_z)
 
 
-# Regel 6: Ist das Fenster geschlossen und jeder seiner Aufträge fertig oder "nicht ermittelt", braucht es den Datensatz nicht mehr.
+# Regel 6: Ist das Fenster geschlossen und jeder seiner Aufträge fertig oder "nicht ermittelt", braucht es den Datensatz nicht
+# mehr, sobald das in beiden Plätzen steht ([method platz_beantwortet]).
 func _fenster_pruefen(t_z: int) -> void:
 	if not _fensterenden.has(t_z):
 		return
@@ -478,8 +515,8 @@ func _fenster_pruefen(t_z: int) -> void:
 		if a.status == STATUS_OFFEN:
 			return
 		hat_auftrag = true
-	if hat_auftrag:
-		_datensatz_loeschen(t_z)
+	if hat_auftrag and not _datensatz_geloescht.has(t_z) and not _fertig_gesichert.has(t_z) and _zwischenstand(t_z) != null:
+		_fertig_gesichert[t_z] = 0
 
 
 func _zwischenstand(t_z: int) -> Zwischenstand:
