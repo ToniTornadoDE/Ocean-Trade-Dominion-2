@@ -78,6 +78,24 @@ func test_quelle_uebergibt_nie_puffer_an_die_bruecke() -> void:
 			assert_str(zeile).contains("nach_base64(")
 
 
+# Zählt, wie oft der Adapter die Brücke laden will; headless gibt es sie nie.
+class ZaehlAdapter extends IdbAdapter:
+	var geladen: int = 0
+
+
+	func _bruecke_bereit() -> bool:
+		geladen += 1
+		return false
+
+
+# GDD Regel 18: Der Host fragt vor dem Öffnen der Datenbank. Lüde die Abfrage die Brücke nicht, gälte die App als Tab.
+func test_anzeigeart_persist_und_schaetzung_laden_die_bruecke_ohne_oeffnen() -> void:
+	for abfrage: String in ["anzeigeart_abfragen", "persist_anfragen", "speicher_schaetzen"]:
+		var adapter: ZaehlAdapter = ZaehlAdapter.new()
+		adapter.call(abfrage, 1)
+		assert_int(adapter.geladen).override_failure_message("%s lädt die Brücke nicht" % abfrage).is_equal(1)
+
+
 func test_ohne_bruecke_scheitern_oeffnen_und_auftraege_im_selben_aufruf() -> void:
 	# Arrange
 	var adapter: IdbAdapter = IdbAdapter.new()

@@ -11,8 +11,9 @@
 ## Text, ein leerer Antworttext ohne Dekodieren zum leeren [PackedByteArray]. Generationen gehen
 ## als 8 Byte Big Endian ([method AdapterFormat.int_zu_bytes]), nie als JS-Zahl.
 ##
-## Das Brücken-Skript wird beim ersten [method oeffnen] aus [code]res://[/code] gelesen und einmal
-## ausgewertet. Die Brücke kennt genau einen Antwort-Callback; es darf daher nur ein
+## Das Brücken-Skript wird beim ersten [method oeffnen] oder bei der ersten Abfrage der Umgebung
+## ([method anzeigeart_abfragen], [method persist_anfragen], [method speicher_schaetzen]) aus [code]res://[/code]
+## gelesen und einmal ausgewertet. Diese Abfragen brauchen keine offene Datenbank; der Host stellt sie davor. Die Brücke kennt genau einen Antwort-Callback; es darf daher nur ein
 ## [IdbAdapter] je Seite leben. Ohne Brücke (etwa außerhalb des Web-Builds) scheitert jeder
 ## Auftrag mit [code]&"gescheitert"[/code], noch innerhalb des Aufrufs.
 class_name IdbAdapter
@@ -30,7 +31,7 @@ const GESCHEITERT: StringName = &"gescheitert"
 ## Ergebniswerte des [SpeicherAdapter], die die Brücke unverändert durchreicht (Key Interfaces).
 const ERGEBNISSE: Array[StringName] = [&"ok", &"gescheitert", &"speicher_voll", &"woanders_geoeffnet"]
 
-## [code]window.LWBruecke[/code], sobald [method oeffnen] das Skript geladen hat; sonst null.
+## [code]window.LWBruecke[/code], sobald das Skript geladen ist; sonst null.
 var _bruecke: JavaScriptObject = null
 ## Callback aus [method JavaScriptBridge.create_callback] für alle Antworten der Brücke. Er bleibt
 ## als Mitgliedsvariable am Leben, solange der Adapter lebt (ADR-0002 §3).
@@ -116,7 +117,7 @@ func lesen_alle(auftrag_id: int, store: StringName) -> void:
 
 ## Fragt die Brücke nach [code]display-mode: standalone[/code] (Story 028).
 func anzeigeart_abfragen(auftrag_id: int) -> void:
-	if _bruecke == null:
+	if not _bruecke_bereit():
 		fertig.emit(auftrag_id, OK, PackedByteArray([0]))
 		return
 	_bruecke.call("anzeigeart", auftrag_id)
@@ -124,7 +125,7 @@ func anzeigeart_abfragen(auftrag_id: int) -> void:
 
 ## Ruft über die Brücke [code]navigator.storage.persist()[/code] (Story 028). Ohne Brücke: nicht gewährt.
 func persist_anfragen(auftrag_id: int) -> void:
-	if _bruecke == null:
+	if not _bruecke_bereit():
 		fertig.emit(auftrag_id, OK, PackedByteArray([0]))
 		return
 	_bruecke.call("persist", auftrag_id)
@@ -132,7 +133,7 @@ func persist_anfragen(auftrag_id: int) -> void:
 
 ## Ruft über die Brücke [code]navigator.storage.estimate()[/code]; 16 Byte Antwort (Story 028).
 func speicher_schaetzen(auftrag_id: int) -> void:
-	if _bruecke == null:
+	if not _bruecke_bereit():
 		_scheitern(auftrag_id)
 		return
 	_bruecke.call("schaetzen", auftrag_id)

@@ -63,3 +63,5 @@ Mit nachgestelltem `display-mode: standalone` steht „Probe im Browser“ über
 „Als App installieren“. Der Host ruft `SpeicherUmgebung.pruefen()`, bevor `IdbAdapter.oeffnen()` das Brücken-Skript lädt.
 Ohne Brücke antwortet `IdbAdapter.anzeigeart_abfragen()` fest mit „Tab“; die Abfrage an den Browser findet nie statt. Damit
 entfällt auch `persist()`. Der L7-Weg dieser Story öffnet zuerst und erkennt die App (`ei-meldung-l7-app.png`).
+
+Behoben am 2026-12-22, Beleg: `spielstand-anzeigeart-host.md`.
