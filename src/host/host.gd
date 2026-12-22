@@ -564,6 +564,9 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var fabrik: Callable = eingaben.kern_fabrik if eingaben.kern_fabrik.is_valid() else _kern_neu
 	e.kern = fabrik.call(e.uhr, e.scheiben, eingaben.speicher, e.befund.regeln,
 			e.darstellung.hausfarben(), e.einstellungen)
+	# Tabellen von Ereignisstrom und Logbuch-Ring aus den Regeldaten (ADR-0005 §4 und §5, ADR-0007 §3), vor jedem
+	# Abonnenten; ohne sie bleiben Strom, Zeitraffer und Logbuch im Spiel leer.
+	e.kern.ereignis_tabellen_setzen(e.befund.regeln.ereignisart_ids(), e.befund.regeln.kommandoart_nummern())
 	e.kern.ereignisplan_anmelden(EREIGNISPLAN_FRACHT)
 	if klasse_b != null and not _klasse_b_uebernehmen(e, klasse_b, messbau_tag):
 		return e

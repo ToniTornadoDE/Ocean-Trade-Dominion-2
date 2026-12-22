@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "12",
+ "regeldaten_version": "13",
  "welt": {
   "regionen": [
    {
@@ -530,6 +530,18 @@
     "d_schritt": "21600",
     "gewicht": "10"
    }
+  ],
+  "kommandoarten": [
+   {"name": "takt_setzen", "nummer": "1"},
+   {"name": "linie_aufloesen", "nummer": "2"},
+   {"name": "schiffszahl_setzen", "nummer": "10"},
+   {"name": "grundsatz_setzen", "nummer": "20"},
+   {"name": "kredit_aufnehmen", "nummer": "30"},
+   {"name": "kredit_tilgen", "nummer": "31"},
+   {"name": "linie_kaufen", "nummer": "40"},
+   {"name": "kai_kaufen", "nummer": "41"},
+   {"name": "schiff_kaufen", "nummer": "42"},
+   {"name": "region_erschliessen", "nummer": "43"}
   ],
   "ereignisarten": [
    {"name": "nachfrage_wandel", "id": "1", "phase": "5"},

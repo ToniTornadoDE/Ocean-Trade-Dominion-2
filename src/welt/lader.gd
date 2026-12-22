@@ -91,11 +91,15 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 		return befund
 	var ereignisse: EreignisRegeln = null
 	var phasen: Dictionary = {}
+	var ereignisart_ids: Dictionary = {}
+	var kommandoart_nummern: Dictionary = {}
 	if b.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
 		var gelesen: Dictionary = EreignisRegelnPruefung.lesen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 		_vorlauf_s = (gelesen["kopf"] as Dictionary)[&"vorlauf_s"]
 		_ereignisse_vorhanden = true
 		ereignisse = EreignisRegeln.new(gelesen)
+		ereignisart_ids = gelesen["arten"] as Dictionary
+		kommandoart_nummern = gelesen["kommandoarten"] as Dictionary
 		phasen = EreignisRegelnPruefung.phasen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 	if vorgaben_roh != "" or stellschrauben_roh != "":
 		_klasse_b(befund, vorgaben_roh, stellschrauben_roh)
@@ -111,7 +115,8 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.identitaet_regeldaten = fach.get(IdentitaetRegeldaten.ABSCHNITT)
 	befund.investitionen_regeldaten = fach.get(InvestitionenRegeldaten.ABSCHNITT)
 	befund.ki_regeldaten = fach.get(KiRegeldaten.ABSCHNITT)
-	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
+	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen,
+			ereignisart_ids, kommandoart_nummern)
 	if hausfarben_roh != "" and befund.identitaet_regeldaten != null:
 		var hausfarben: HausfarbenLeser = HausfarbenLeser.aus_text(hausfarben_roh, befund.protokoll)
 		hausfarben.abgleichen(befund.identitaet_regeldaten.hausfarben, befund.protokoll)

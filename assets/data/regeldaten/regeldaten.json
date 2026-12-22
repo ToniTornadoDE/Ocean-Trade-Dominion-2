@@ -6,7 +6,7 @@
 		"umstieg_grenze_teu": "600"
 	},
 	"ereignisse": {
-		"abdruck": "0531b6d8b4cc94d353680e283841a4e88fcba531fae0f9da0dd934956f029cc9",
+		"abdruck": "bd04f83a4e1197974410ad86dc4118585ae64407fedb1fa57293c599fbd3248a",
 		"anlaesse": [
 			{
 				"d_max": "259200",
@@ -132,6 +132,48 @@
 				"id": "42",
 				"name": "ereignis_ende",
 				"phase": "4"
+			}
+		],
+		"kommandoarten": [
+			{
+				"name": "takt_setzen",
+				"nummer": "1"
+			},
+			{
+				"name": "linie_aufloesen",
+				"nummer": "2"
+			},
+			{
+				"name": "schiffszahl_setzen",
+				"nummer": "10"
+			},
+			{
+				"name": "grundsatz_setzen",
+				"nummer": "20"
+			},
+			{
+				"name": "kredit_aufnehmen",
+				"nummer": "30"
+			},
+			{
+				"name": "kredit_tilgen",
+				"nummer": "31"
+			},
+			{
+				"name": "linie_kaufen",
+				"nummer": "40"
+			},
+			{
+				"name": "kai_kaufen",
+				"nummer": "41"
+			},
+			{
+				"name": "schiff_kaufen",
+				"nummer": "42"
+			},
+			{
+				"name": "region_erschliessen",
+				"nummer": "43"
 			}
 		],
 		"nachlauf_s": "259200",
@@ -307,7 +349,7 @@
 			"21600"
 		]
 	},
-	"regeldaten_version": "12",
+	"regeldaten_version": "13",
 	"schiffe": {
 		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
 		"anteil_schiffe_pm": "700",

@@ -33,6 +33,9 @@ static func pruefen(abschnitt: Dictionary, horizont_s: int, hafen_zahl: int, war
 	v = _arten_pruefen(abschnitt)
 	if v != null:
 		return v
+	v = _kommandoarten_pruefen(abschnitt)
+	if v != null:
+		return v
 	var g: Dictionary = lesen(abschnitt)
 	var kopf: Dictionary = g["kopf"] as Dictionary
 	var anlaesse: Array = g["anlaesse"] as Array
@@ -52,7 +55,8 @@ static func pruefen(abschnitt: Dictionary, horizont_s: int, hafen_zahl: int, war
 	return v
 
 
-## Liest einen geprüften Abschnitt: `{"kopf": {Name: int}, "anlaesse": [Dictionary], "arten": {Name: ID}}`. Nur nach bestandener
+## Liest einen geprüften Abschnitt: `{"kopf": {Name: int}, "anlaesse": [Dictionary], "arten": {Name: ID},
+## "kommandoarten": {Name: Nummer}}`. Nur nach bestandener
 ## Feldprüfung aufrufen; die Anlässe stehen in Dateireihenfolge.
 static func lesen(abschnitt: Dictionary) -> Dictionary:
 	var kopf: Dictionary = {}
@@ -75,7 +79,13 @@ static func lesen(abschnitt: Dictionary) -> Dictionary:
 		for roh_art: Variant in liste as Array:
 			var art: Dictionary = roh_art as Dictionary
 			arten[StringName(str(art["name"]))] = Ganzzahl.lesen(art["id"]).wert
-	return {"kopf": kopf, "anlaesse": anlaesse, "arten": arten}
+	var kommandoarten: Dictionary = {}
+	var kliste: Variant = abschnitt.get(String(WeltSchema.EREIGNISSE_KOMMANDO_LISTE))
+	if kliste is Array:
+		for roh_k: Variant in kliste as Array:
+			var k: Dictionary = roh_k as Dictionary
+			kommandoarten[StringName(str(k["name"]))] = Ganzzahl.lesen(k["nummer"]).wert
+	return {"kopf": kopf, "anlaesse": anlaesse, "arten": arten, "kommandoarten": kommandoarten}
 
 
 ## Phase je Ereignisart aus einem geprüften Abschnitt: Name als [StringName] auf Phase. Leer ohne Liste `ereignisarten`.
@@ -145,6 +155,43 @@ static func _art_werte_pruefen(eintrag: Dictionary, kennung: String, ids: Dictio
 		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, ABSCHNITT, &"name", kennung)
 	ids[id] = true
 	namen[kennung] = true
+	return null
+
+
+# Liste `kommandoarten` (ADR-0005 Abschnitt 4, Kommandoart-Nummern), falls vorhanden: je Eintrag Name nicht leer, Nummer
+# vorhanden, ganzzahlig nach der Grammatik und 0 bis 65 535, dann doppelte Nummer und doppelter Name. Erster Verstoß in
+# Dateireihenfolge; Kennung ist der Name (sonst `#Index`).
+static func _kommandoarten_pruefen(abschnitt: Dictionary) -> Verstoss:
+	var feld: StringName = WeltSchema.EREIGNISSE_KOMMANDO_LISTE
+	if not abschnitt.has(String(feld)):
+		return null
+	var liste: Variant = abschnitt[String(feld)]
+	if not (liste is Array):
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, feld)
+	if (liste as Array).is_empty():
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_TABELLE_LEER, ABSCHNITT, feld)
+	var nummern: Dictionary = {}
+	var namen: Dictionary = {}
+	for i: int in (liste as Array).size():
+		var eintrag: Dictionary = (liste as Array)[i] as Dictionary if (liste as Array)[i] is Dictionary else {}
+		var kennung: String = str(eintrag.get("name", "#%d" % i))
+		var name: Variant = eintrag.get("name")
+		if typeof(name) != TYPE_STRING or name == "":
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, &"name", kennung)
+		if not eintrag.has("nummer"):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, &"nummer", kennung)
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(eintrag["nummer"])
+		if not z.ok:
+			var art: StringName = Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+			return Verstoss.neu(_STUFE_INHALT, art, ABSCHNITT, &"nummer", kennung)
+		if z.wert < 0 or z.wert > WeltSchema.KOMMANDOART_NUMMER_MAX:
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_BEREICH, ABSCHNITT, &"nummer", kennung)
+		if nummern.has(z.wert):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, ABSCHNITT, &"nummer", kennung)
+		if namen.has(kennung):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, ABSCHNITT, &"name", kennung)
+		nummern[z.wert] = true
+		namen[kennung] = true
 	return null
 
 

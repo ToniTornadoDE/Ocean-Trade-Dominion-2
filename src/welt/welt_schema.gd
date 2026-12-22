@@ -187,6 +187,11 @@ const EREIGNISSE_ART: Dictionary = {
 	&"id": {ART: ART_ZAHL, EINHEIT: "Kennung", SKALA: 1},
 	&"phase": {ART: ART_ZAHL, EINHEIT: "Phase", SKALA: 1},
 }
+## Schlüssel der Liste der Kommandoarten im Abschnitt `ereignisse` (ADR-0005 Abschnitt 4, Kommandoart-Nummern; Klasse A).
+## Optional wie [constant EREIGNISSE_ARTEN_LISTE]; fehlt sie, ist die Tabelle leer. Felder je Eintrag: `nummer`, `name`.
+const EREIGNISSE_KOMMANDO_LISTE: StringName = &"kommandoarten"
+## Größte Kommandoart-Nummer; im Ereignisstrom steht die Art als 65 536 + Nummer (ADR-0007 §3).
+const KOMMANDOART_NUMMER_MAX: int = 65535
 ## Größte vergebbare Ereignisart-ID; 65535 (`ART_PROGNOSE_SEED`) ist dem Kern vorbehalten.
 const EREIGNISART_ID_MAX: int = 65534
 ## Größte Phase einer Ereignisart; 255 ist für Kommandos reserviert (Kern AC-46).

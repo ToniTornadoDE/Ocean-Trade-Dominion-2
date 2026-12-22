@@ -461,8 +461,10 @@ func _strom_bauen() -> void:
 		_nachholen.strom_setzen(_strom)
 
 
-## Setzt die Tabellen des Stroms: Ereignisart (Name) auf ID 0 bis 65 535, Kommandoart auf Nummer (Klasse A). VORLÄUFIG,
-## bis [Regeldaten] sie liefert. Wirkt vor dem Abonnieren; ein Abnehmer geht verloren.
+## Setzt die Tabellen von Strom und Logbuch-Ring: Ereignisart (Name) auf ID 0 bis 65 535, Kommandoart auf Nummer
+## (Klasse A, ADR-0005 §4 und §5). Der Host ruft sie einmal nach dem Bau des Kerns mit
+## [method Regeldaten.ereignisart_ids] und [method Regeldaten.kommandoart_nummern]. Wirkt vor dem Abonnieren; ein
+## Abnehmer geht verloren.
 func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary) -> void:
 	_ereignisart_ids = ereignisart_ids.duplicate()
 	_kommandoart_nummern = kommandoart_nummern.duplicate()
