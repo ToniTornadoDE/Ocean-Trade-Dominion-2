@@ -119,6 +119,8 @@ var _port: LesesichtPort = null
 var _satz: NachweisSatz = null
 var _fenster_max_s: int = -1
 var _texte: Callable = Callable()
+# Namen, Takt-Leser und Kontingente der Ergebniskarten ([method fenster_quellen_setzen]); den Takt-Leser setzt jedes Bild.
+var _bausteine: ErgebniskarteDatenAusFenster.Bausteine = ErgebniskarteDatenAusFenster.Bausteine.new()
 
 
 ## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -138,6 +140,35 @@ static func besuch_pause_aus(roh: String) -> int:
 		return -1
 	var g: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("besuch_pause_s"))
 	return g.wert if g.ok else -1
+
+
+## Kontingente der Ergebniskarten aus dem Text von `kern_klasse_b.json` (ADR-0015 Nachtrag 2026-12-22):
+## `eingriffe_nachweis_max`, `investitionen_nachweis_max`, `kontroll_versuche_max`; fehlende oder ungültige Werte bleiben 0.
+## Nie null.
+static func bausteine_aus(roh: String) -> ErgebniskarteDatenAusFenster.Bausteine:
+	var b: ErgebniskarteDatenAusFenster.Bausteine = ErgebniskarteDatenAusFenster.Bausteine.new()
+	var l: HostKlasseB.Lesung = HostKlasseB.lesen(roh, false) if roh != "" else null
+	if l == null:
+		return b
+	b.eingriffe_max = _ganzzahl_oder_null(l.block.get("eingriffe_nachweis_max"))
+	b.investitionen_max = _ganzzahl_oder_null(l.block.get("investitionen_nachweis_max"))
+	b.versuche_max = _ganzzahl_oder_null(l.block.get("kontroll_versuche_max"))
+	return b
+
+
+static func _ganzzahl_oder_null(wert: Variant) -> int:
+	var g: GanzzahlErgebnis = Ganzzahl.lesen(wert)
+	return g.wert if g.ok and g.wert > 0 else 0
+
+
+## Leser des Takts einer Linie `func(linie: int) -> int` aus der Liniennetz-Lesesicht im [param snapshot]
+## (`LinienSicht.takt_s`); −1 ohne Snapshot, ohne Sicht, ohne Linie oder ohne Takt.
+static func linien_takt_leser(snapshot: Snapshot) -> Callable:
+	var sicht: LiniennetzLesesicht = snapshot.sicht(Karte.SICHT_LINIENNETZ) as LiniennetzLesesicht \
+			if snapshot != null else null
+	return func(linie: int) -> int:
+		var ls: LiniennetzLesesicht.LinienSicht = sicht.linie(linie) if sicht != null else null
+		return ls.takt_s if ls != null and ls.takt_s > 0 else -1
 
 
 ## Baut die Werte aus [param roh] (Ergebnis von [method dateien_lesen]), den Regeln geprüft gegen
@@ -272,19 +303,16 @@ func bild() -> void:
 
 
 ## Setzt die Quellen der Ergebniskarten der Nachweis-Fenster: [param fenster_max_s] (Klasse B; ≤ 0: kein Zusatz
-## „Fenster 48 h“) und [param texte] (`func(StringName) -> String`, Wörter aus `oberflaeche_texte.json`). Ohne Aufruf
-## bleiben die Vergleichswörter leer.
-func fenster_quellen_setzen(fenster_max_s: int, texte: Callable) -> void:
+## „Fenster 48 h“), [param texte] (`func(StringName) -> String`, Wörter aus `oberflaeche_texte.json`) und
+## [param bausteine] (Kontingente, [method bausteine_aus]; null: keine). Ohne Aufruf bleiben die Vergleichswörter leer.
+func fenster_quellen_setzen(fenster_max_s: int, texte: Callable,
+		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null) -> void:
 	_fenster_max_s = fenster_max_s
 	_texte = texte
+	_bausteine = bausteine if bausteine != null else ErgebniskarteDatenAusFenster.Bausteine.new()
 	_inhalt_schluessel = []
 
 
-## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
-## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
-## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
-## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
-## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). Ohne [param satz] beide leer.
 ## Abgelieferte TEU des Spielers gesamt laut Lesesicht [constant SICHT_FRACHT] im [param snapshot]; −1 ohne Snapshot oder
 ## ohne Sicht.
 static func abgeliefert_teu(snapshot: Snapshot) -> int:
@@ -309,8 +337,15 @@ static func ereignisse_der_sicht(snapshot: Snapshot) -> Array[EreignisseLesesich
 	return sicht.ereignisse()
 
 
+## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
+## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
+## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
+## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
+## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). [param bausteine] gehen an den Adapter.
+## Ohne [param satz] beide leer.
 static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], satz: NachweisSatz, skala_geld: int,
-		fenster_max_s: int, texte: Callable, zeit_text: Callable = Callable()) -> Dictionary:
+		fenster_max_s: int, texte: Callable, zeit_text: Callable = Callable(),
+		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null) -> Dictionary:
 	var hb: Array = []
 	var lb: Array = []
 	if satz != null:
@@ -323,7 +358,8 @@ static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], sa
 				hb.append(r)
 				continue
 			var erste: bool = true
-			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte):
+			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte,
+					bausteine):
 				var h: Dictionary = {"daten": d, "rechnet": false}
 				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s}
 				if erste and kopf != "":
@@ -418,8 +454,9 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	_inhalt_schluessel = schluessel
 	var werte: ZeitrafferBildWerte = _bild_werte
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
+	_bausteine.linien_takt_s = linien_takt_leser(snapshot)
 	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
-			_texte, werte.zeit_text)
+			_texte, werte.zeit_text, _bausteine)
 	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text, abgeliefert_seit(snapshot, _teu_t0))
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
 	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s)

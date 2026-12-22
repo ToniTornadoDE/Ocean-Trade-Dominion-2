@@ -189,3 +189,22 @@ func test_ac64_e4_zeigt_grund_ohne_stufe_und_ohne_betrag() -> void:
 	assert_str(_text(karte, "NichtErmittelt")).is_equal("nicht ermittelt")
 	assert_str(_text(karte, "Satz")).contains("In diesem Fenster hatten schon 3 Maßnahmen einen Nachweis.")
 	assert_bool(karte.ist_antippbar()).is_false()
+
+
+# Zeitraffer Story 014, Mockup zeitraffer.html: Kartenzeile „Linie … · Takt …“ steht als erste Zeile über dem Kopf.
+func test_bezug_steht_als_erste_zeile_ueber_dem_kopf() -> void:
+	# Arrange
+	var d: Ergebniskarte.Daten = Eintraege.e1_ac6()
+	d.bezug_text = "Linie Nord · Takt 8 h"
+	# Act
+	var karte: Ergebniskarte = _karte(d)
+	# Assert
+	var spalte: Node = karte.find_child("Spalte", true, false)
+	assert_str(spalte.get_child(0).name).is_equal("Bezug")
+	assert_str(_text(karte, "Bezug")).is_equal("Linie Nord · Takt 8 h")
+	assert_str(spalte.get_child(1).name).is_equal("Kopf")
+
+
+func test_ohne_bezug_keine_zeile() -> void:
+	var karte: Ergebniskarte = _karte(Eintraege.e1_ac6())
+	assert_object(karte.find_child("Bezug", true, false)).is_null()

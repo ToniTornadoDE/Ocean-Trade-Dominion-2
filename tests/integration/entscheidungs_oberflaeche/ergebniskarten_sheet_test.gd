@@ -48,8 +48,12 @@ func before_test() -> void:
 			EoFakeLs.brennpunkte_lesen)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_ERGEBNISKARTE)),
 			null, null, null, null, null)
+	# Bausteine statt Satz (ADR-0015 Nachtrag 2026-12-22): Namen der Linien wie die Lesesichten der Darstellung.
+	var b: ErgebniskarteDatenAusFenster.Bausteine = ErgebniskarteDatenAusFenster.Bausteine.new()
+	b.namen = func(z: NachweisLesesicht.Zeile) -> PackedStringArray:
+		return PackedStringArray([{LINIE_NORD: "Nord", LINIE_NORD + 1: "Süd"}.get(z.ziel, ""), "", ""])
 	_o.ergebniskarten_quelle_setzen(HostOberflaeche.ergebniskarten_quelle(_ls,
-			NachweisSatz.aus_text(NwTexteFixture.TABELLE_JSON), func(k: StringName) -> String: return String(k), -1))
+			NachweisSatz.aus_text(NwTexteFixture.TABELLE_JSON), func(k: StringName) -> String: return String(k), -1, b))
 
 
 # --- Fabrikfunktionen ----------------------------------------------------------------------------------------------
@@ -61,12 +65,13 @@ static func _log(position: int, eingriff: int) -> LogEintrag:
 	return le
 
 
-static func _zeile(id: int, ziel: int, kerbe: bool, satz: String) -> NachweisLesesicht.Zeile:
+static func _zeile(id: int, ziel: int, kerbe: bool, _satz_alt: String = "") -> NachweisLesesicht.Zeile:
 	var z: NachweisLesesicht.Zeile = NachweisLesesicht.Zeile.new()
 	z.eingriff_id = id
 	z.art = NachweisSatz.ART_TAKT if kerbe else NachweisSatz.ART_LINIE_KAUFEN
 	z.ziel = ziel
-	z.satz = satz
+	z.alter_wert = 86_400
+	z.neuer_wert = 43_200
 	z.zustand = NachweisZustand.Wert.GESEHEN
 	z.ermittelt = true
 	z.se = 2
@@ -116,7 +121,7 @@ func test_kerbe_ein_eintrag_oeffnet_ebene_1_mit_genau_dieser_karte_nur_oberkante
 	assert_int(_o._stapel.ebenen().size()).is_equal(1)
 	var sheet: ErgebniskartenSheet = _sheet()
 	assert_object(sheet).is_not_null()
-	assert_array(_saetze(sheet)).is_equal(["Takt Nord kürzer."] as Array[String])
+	assert_array(_saetze(sheet)).is_equal(["Takt Nord von 24 h auf 12 h."] as Array[String])
 	assert_array(_karte.ruf_namen()).is_equal([EoFakeKarte.RUF_SHEET_OBERKANTE] as Array[StringName])
 	assert_int(_kern.gesendet.size()).is_equal(0)
 	assert_int(_kern.geprueft.size()).is_equal(0)
@@ -125,7 +130,7 @@ func test_kerbe_ein_eintrag_oeffnet_ebene_1_mit_genau_dieser_karte_nur_oberkante
 func test_kerbe_zwei_positionen_zeigt_beide_karten_in_treffer_reihenfolge() -> void:
 	_karte.melden_mehrere(Oberflaeche.TREFFER_KERBE, PackedInt64Array([POS_ZWEITE, POS_NORD]))
 
-	assert_array(_saetze(_sheet())).is_equal(["Takt Süd kürzer.", "Takt Nord kürzer."] as Array[String])
+	assert_array(_saetze(_sheet())).is_equal(["Takt Süd von 24 h auf 12 h.", "Takt Nord von 24 h auf 12 h."] as Array[String])
 	assert_int(_kern.gesendet.size()).is_equal(0)
 
 

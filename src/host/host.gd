@@ -385,6 +385,7 @@ func _ready() -> void:
 			_start_ergebnis.oberflaeche.regeln_setzen(HostOberflaeche.regeln_aus_befund(_start_ergebnis.befund))
 			_start_ergebnis.oberflaeche.befund_setzen(_start_ergebnis.befund)
 			_start_ergebnis.oberflaeche.lesesicht = lesesicht_der_darstellung(_start_ergebnis)
+			_start_ergebnis.oberflaeche.ergebnis_bausteine = HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh)
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
@@ -1362,7 +1363,8 @@ func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	var quelle: LogbuchQuelle = eingaben.logbuch_quelle as LogbuchQuelle
 	a.lesesicht_setzen(lesesicht_der_darstellung(e))
-	a.fenster_quellen_setzen(e.fenster_max_s, HostOberflaeche.schluessel_als_text)
+	a.fenster_quellen_setzen(e.fenster_max_s, HostOberflaeche.schluessel_als_text,
+			HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh))
 	a.anhaengen(self, e.kern, e.uhr, e.karte, e.oberflaeche.oberflaeche if e.oberflaeche != null else null,
 			quelle if quelle != null else LogbuchQuelle.new(), plattform(), e.befund, e.gruendung)
 	e.zeitraffer_anschluss = a

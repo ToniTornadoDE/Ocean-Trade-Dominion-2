@@ -47,6 +47,8 @@ class Daten extends RefCounted:
 	var vergleich_text: String = ""
 	## Wort „nicht ermittelt“ an der Stelle der Pille (nur [constant Art.NICHT_ERMITTELT]).
 	var nicht_ermittelt_text: String = ""
+	## Kartenzeile mit Ziel und Takt, etwa „Linie Nord · Takt 8 h“ (Mockup zeitraffer.html); leer: keine Zeile.
+	var bezug_text: String = ""
 	## Satz (Was und Warum) bzw. bei „nicht ermittelt“ der Grund als Satz.
 	var satz: String = ""
 	## Zusätze, je einer in eigener Zeile: „kürzer als ein Umlauf …“, „aufgelöst“, „Fenster 48 h“.
@@ -87,6 +89,8 @@ func _init(werte: ErgebniskarteWerte, daten: Daten) -> void:
 	spalte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spalte.add_theme_constant_override(&"separation", werte.abstand)
 	add_child(spalte)
+	if not daten.bezug_text.is_empty():
+		spalte.add_child(_text(&"Bezug", daten.bezug_text, werte.schrift_leise, werte.groesse_klein))
 	var kopf: HBoxContainer = _zeile(&"Kopf")
 	spalte.add_child(kopf)
 	if daten.art == Art.NICHT_ERMITTELT:

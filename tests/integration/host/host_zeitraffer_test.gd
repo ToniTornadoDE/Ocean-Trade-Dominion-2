@@ -252,3 +252,19 @@ func test_host_produktions_klasse_b_baut_den_ereignisstrom() -> void:
 	assert_bool(e.kern.ereignisstrom().abonnieren(2_000_000)).is_true()
 	e.kern.ereignisstrom().abmelden()
 	host.queue_free()
+
+
+# ADR-0015 Nachtrag 2026-12-22: Zeitraffer und Kerbe-Weg der Oberfläche bekommen die Kontingente aus Klasse B, damit der
+# Grund „Grenze erreicht“ die echte Zahl nennt.
+func test_host_gibt_die_kontingente_an_zeitraffer_und_oberflaeche() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var a: HostZeitraffer = e.zeitraffer_anschluss
+	assert_int(a._bausteine.eingriffe_max).is_greater(0)
+	assert_int(a._bausteine.investitionen_max).is_greater(0)
+	assert_int(a._bausteine.versuche_max).is_greater(0)
+	if e.oberflaeche != null:
+		assert_object(e.oberflaeche.ergebnis_bausteine).is_not_null()
+		assert_int(e.oberflaeche.ergebnis_bausteine.eingriffe_max).is_equal(a._bausteine.eingriffe_max)
+	host.queue_free()

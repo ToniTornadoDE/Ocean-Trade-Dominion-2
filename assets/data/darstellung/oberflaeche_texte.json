@@ -52,6 +52,8 @@
 		"eo_nw_nicht_ermittelt": "nicht ermittelt",
 		"eo_nw_zusammen": "zusammen:",
 		"eo_nw_fenster_kopf": "Fenster ab {zeit} · {dauer}",
-		"eo_nw_fenster_kopf_rechnet": "Fenster ab {zeit}"
+		"eo_nw_fenster_kopf_rechnet": "Fenster ab {zeit}",
+		"eo_nw_hafen_vorlaeufig": "Hafen {kennung}",
+		"eo_nw_bezug_takt": "{linie} · Takt {takt}"
 	}
 }

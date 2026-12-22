@@ -64,6 +64,10 @@ var geraete: GeraeteEinstellungen = null
 ## Lesesicht-Port für die Oberfläche (der Host setzt die gemeinsame [BildLesesichtPort]-Hülle, ein Snapshot je Bild);
 ## ohne ihn liest die Oberfläche den Port des Kerns.
 var lesesicht: LesesichtPort = null
+## Kontingente der Ergebniskarten auf den Treffer Kerbe ([method HostZeitraffer.bausteine_aus]); vor [method einrichten]
+## zu setzen. Null: der Grund „Grenze erreicht“ nennt 0. Einen Takt-Leser trägt dieser Weg nicht: die Kartenzeile nennt
+## den Takt nur bei `takt_setzen`.
+var ergebnis_bausteine: ErgebniskarteDatenAusFenster.Bausteine = null
 ## Wahr, sobald [method einrichten] gelaufen ist.
 var eingerichtet: bool = false
 
@@ -227,7 +231,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	# Ergebniskarten auf den Treffer Kerbe (EO Story 028). `fenster_max_s` liegt beim Host-Lader, nicht hier: ohne Wert
 	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
-			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1))
+			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine))
 
 
 ## Quelle der Ergebniskarten auf den Treffer Kerbe (EO Story 028; Karte Regel 15): `func(snapshot: Snapshot,
@@ -235,9 +239,11 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 ## [param port] ([method LesesichtPort.log_lesen]), nimmt seine Eingriffs-ID und sucht die Zeile mit dieser ID in den
 ## Fenstern der Nachweis-Lesesicht ([method LesesichtPort.nachweis_lesen]); die Karte baut
 ## [method ErgebniskarteDatenAusFenster.zeile_daten] mit [param satz], [param texte] (`func(StringName) -> String`) und
-## [param fenster_max_s] (≤ 0: kein Zusatz „Fenster 48 h“). Positionen ohne Eingriff oder ohne bereite Zeile ergeben keine
-## Karte; die Reihenfolge folgt den Positionen. Liest nur, ändert nichts.
-static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte: Callable, fenster_max_s: int) -> Callable:
+## [param fenster_max_s] (≤ 0: kein Zusatz „Fenster 48 h“) und [param bausteine] (Namen, Takt, Kontingente; null: Ersatz).
+## Positionen ohne Eingriff oder ohne bereite Zeile ergeben keine Karte; die Reihenfolge folgt den Positionen. Liest nur,
+## ändert nichts.
+static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte: Callable, fenster_max_s: int,
+		bausteine: ErgebniskarteDatenAusFenster.Bausteine = null) -> Callable:
 	return func(snapshot: Snapshot, log_positionen: PackedInt64Array) -> Array[Ergebniskarte.Daten]:
 		var karten: Array[Ergebniskarte.Daten] = []
 		if port == null or satz == null:
@@ -262,7 +268,7 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 				for z: NachweisLesesicht.Zeile in f.zeilen:
 					if z.eingriff_id == eingriff:
 						karten.append(ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz, sicht.skala_geld,
-								fenster_max_s, texte, ruecknahme))
+								fenster_max_s, texte, ruecknahme, bausteine))
 		return karten
 
 
