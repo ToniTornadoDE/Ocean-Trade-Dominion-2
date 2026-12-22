@@ -151,6 +151,40 @@ func test_kontor_eingehaengt_folge_oeffnet_echten_bogen_mit_weiter() -> void:
 	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
 
 
+# Review 2026-12-22: Die Einträge des Bogens waren gezeichnet, aber ohne Empfänger.
+func test_kontor_eingehaengt_bogen_kredit_oeffnet_kredit_als_ebene_2() -> void:
+	_kontor().tippen(Kontor.EINTRAG_ABRECHNUNG)
+	(_o.inhalt_knoten() as Abrechnungsbogen).knopf(Abrechnungsbogen.EINTRAG_KREDIT).pressed.emit()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KREDIT)
+	assert_int((_o.inhalt_knoten() as KreditSheet).lage().rahmen).is_equal(RAHMEN)
+
+
+func test_kontor_eingehaengt_bogen_tilgen_oeffnet_tilgen() -> void:
+	_kontor().tippen(Kontor.EINTRAG_ABRECHNUNG)
+	(_o.inhalt_knoten() as Abrechnungsbogen).knopf(Abrechnungsbogen.EINTRAG_TILGEN).pressed.emit()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.TILGEN)
+
+
+func test_kontor_eingehaengt_bogen_investieren_oeffnet_investieren() -> void:
+	_kontor().tippen(Kontor.EINTRAG_ABRECHNUNG)
+	(_o.inhalt_knoten() as Abrechnungsbogen).knopf(Abrechnungsbogen.EINTRAG_INVESTIEREN).pressed.emit()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.INVESTIEREN)
+
+
+func test_kontor_eingehaengt_bogen_der_folge_kredit_und_zurueck_behaelt_weiter() -> void:
+	_stichtag = true
+	_o.lauf_beginnt()
+	_z16.melden_ende()
+	(_o.inhalt_knoten() as Abrechnungsbogen).knopf(Abrechnungsbogen.EINTRAG_KREDIT).pressed.emit()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KREDIT)
+	assert_int(_o.stapel().tiefe()).is_equal(2)
+	_o.zurueck()
+	var b: Abrechnungsbogen = _o.inhalt_knoten() as Abrechnungsbogen
+	assert_object(b.weiter_knopf()).is_not_null()
+	b.weiter_tippen()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+
+
 func test_kontor_eingehaengt_texte_aus_datei() -> void:
 	var a: HostOberflaeche = HostOberflaeche.aus_roh(HostOberflaeche.dateien_lesen())
 	assert_str(a.fehler_pfad).is_empty()

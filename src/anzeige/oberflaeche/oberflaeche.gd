@@ -1052,6 +1052,8 @@ func _inhalt_abgleichen() -> void:
 				var farbe: String = _hausfarbe_quelle.call() if _hausfarbe_quelle.is_valid() else ""
 				b.einrichten(Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte), _bogen_werte,
 						oben.mit_knopfzeile, farbe, folge_weiter)
+				# Investieren, Kredit und Tilgen heißen wie die Einträge des Kontors und führen denselben Weg (Ebene 2).
+				b.eintrag_getippt.connect(_kontor_eintrag)
 				_inhalt_knoten = b
 		DARSTELLUNG:
 			if _geraete != null and _darstellung_werte != null:
