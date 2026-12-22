@@ -32,6 +32,20 @@ Grenzen des Vorlaufs:
   auto`, `overscroll-behavior: auto`; kein Handler für `gesturestart` im Repo. Ohne diese Sperren wird AC-35 am iPhone
   voraussichtlich scheitern. Gehört nicht der Karte (Control Manifest: Sperren gehören der Shell und `WebPlattform`).
 
+## Wiederholung nach den Shell-Sperren (2026-12-22, Chromium)
+
+Die Nachweis-Session hat die Sperren aus ADR-0009 §3 in `web/shell.html` nachgezogen (f067029e). Der Befund oben ist
+damit erledigt. Vorlauf mit einem danach exportierten Testbau wiederholt (Playwright, CDP `Input.dispatchTouchEvent`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| `touch-action` / `overscroll-behavior` auf `html`, `body`, `#canvas` | je `none` / `none` (vorher `html` und `#canvas` `auto`) |
+| `dblclick` und `gesturestart` am Canvas | beide `defaultPrevented` |
+| Pinch, Doppeltipp (unten), Ziehen von oben, Wischen vom linken Rand | `visualViewport.scale` 1, kein Neuladen, 0 Meldungen der Karte |
+
+Bild: `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Vorläufige Design-Vorgabe: Ein Doppeltipp auf die Karte darf zwei
+`treffer` melden, solange der Browser nicht zoomt. Am iPhone: **nicht gemessen** (Gerätelauf unten weiter offen).
+
 ## Anleitung für den Lauf am iPhone
 
 1. Testbau ausliefern wie in `karte-023-evidence.md`, Schritt 1 und 2.

@@ -78,6 +78,14 @@ Die Sperren von Browser-Zoom, Doppeltipp-Zoom, Pull-to-Refresh und Zurück-Wisch
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Shell-Sperren nachgezogen)**: Die Gesten-Sperren aus ADR-0009 §3 stehen seit f067029e
+(Nachweis-Session) in `web/shell.html`; der Befund unten ist damit erledigt. Chromium-Vorlauf `kn_gesten` mit dem neuen
+Testbau wiederholt: `html`, `body`, `#canvas` mit `touch-action: none` und `overscroll-behavior: none`; `dblclick` und
+`gesturestart` am Canvas `defaultPrevented`; Pinch, Doppeltipp, Ziehen von oben, Wischen vom linken Rand: Zoom 1, kein
+Neuladen, 0 Meldungen der Karte. Bild `karte-024/kn-gesten-chromium-shell-gesperrt.png`. Vorläufige Design-Vorgabe zur
+offenen Frage: Ein Doppeltipp darf zwei `treffer` melden, solange der Browser nicht zoomt. Am iPhone: **nicht gemessen**;
+AC-35 und AC-36 bleiben offen.
+
 **Stand**: 2026-12-22
 **Verdict**: BLOCKED (bleibt In Progress, Gerätelauf am iPhone offen). ACs 0/2.
 - AC-35 Vorlauf in Desktop-Chromium (Touch-Emulation): Pinch, Doppeltipp, Ziehen von oben, Wischen vom linken Rand: Zoom 1,
