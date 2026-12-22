@@ -79,6 +79,18 @@ func am_kai(schiff: int) -> bool:
 	return s != null and SchiffZustand.hat_kai(s.zustand)
 
 
+## Lösch-Menge des Schiffs [param schiff] (`quelle`) an [param hafen] in TEU: Summe der Posten mit Ausstieg dort; 0 für ein
+## fehlendes Schiff. Engpass ordnet damit `wenig_arbeit` (Engpass Regel 7, Story engpass/038).
+func loesch_menge(schiff: int, hafen: int) -> int:
+	var s: Schiff = _abschnitt.schiff(schiff)
+	var summe: int = 0
+	if s != null:
+		for p: Posten in s.posten:
+			if p.ausstieg_hafen == hafen:
+				summe += p.menge_teu
+	return summe
+
+
 ## Zahl der Schiffe von [param linie]; ausscheidende zählen nicht (GDD Regel 4).
 func schiffe_zugeteilt(linie: int) -> int:
 	return SchiffszahlPruefung.zugeteilt(_abschnitt, linie)

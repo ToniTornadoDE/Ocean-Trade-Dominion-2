@@ -17,7 +17,7 @@ const TAKT_UNBEKANNT: int = 9223372036854775807
 
 
 ## Woher die Ordnungen `takt_h` und Lösch-Menge lesen (Lesesichten Liniennetz und Schiffe, ADR-0005 §3).
-## Der Standard kennt keine Werte (alles 0); dann entscheiden `anfrage_t` und `quelle`.
+## Im Spiel ist es [Engpass.RegisterOrdnung] (Story 038). Dieser Standard kennt keine Werte (alles 0); dann entscheiden `anfrage_t` und `quelle`.
 class Quelle extends RefCounted:
 	## `takt_h` der Linie des Schiffs; ein Wert unter 0 heißt unbekannt.
 	func takt_h_von(_schiff: int) -> int:

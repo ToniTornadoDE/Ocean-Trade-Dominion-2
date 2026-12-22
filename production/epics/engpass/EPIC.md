@@ -86,6 +86,7 @@ Keine.
 | 035 | Am Kai über `SchiffeLesesicht.am_kai()` statt Zahl 4 | Logic | Complete | ADR-0005 |
 | 036 | `EngpassPaarSicht.Quelle.wartend_b` an `Fracht.lesesicht` anbinden | Integration | Complete | ADR-0005 |
 | 037 | Engpass holt `WirtschaftApi` über `apis_verdrahten`, auch im Fork | Integration | Complete | ADR-0005 |
+| 038 | Grundsatz Am Kai liest Takt und Lösch-Menge aus den Lesesichten | Integration | Complete | ADR-0005 |
 
 ## Definition of Done
 

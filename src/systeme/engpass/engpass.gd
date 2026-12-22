@@ -67,6 +67,11 @@ const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 const INVARIANTE_BELEGT: StringName = &"engpass_belegt_gleich_schiffe_am_kai"
 ## Fehlerart: die Lesesicht von Fracht fehlt im Register; die wartende Ladung von b zählt dann 0 (Story 036).
 const FEHLER_FRACHT_SICHT_FEHLT: StringName = &"engpass_fracht_sicht_fehlt"
+## Fehlerart: für die Ordnung Am Kai fehlt die Lesesicht von Liniennetz oder Schiffe im Register; der Takt gilt dann als
+## unbekannt, die Lösch-Menge als 0 (Story 038).
+const FEHLER_ORDNUNG_SICHT_FEHLT: StringName = &"engpass_ordnung_sicht_fehlt"
+## Schlüssel von Liniennetz im Lesesicht-Register (ADR-0005 §3).
+const LINIENNETZ_SICHT: StringName = &"liniennetz"
 ## Schlüssel von Fracht im Lesesicht-Register (ADR-0005 §3).
 const FRACHT_SICHT: StringName = &"fracht"
 ## Schlüssel von Schiffe im Lesesicht-Register (ADR-0005 §3).
@@ -83,7 +88,8 @@ var _wirtschaft: WirtschaftApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
-# Woher die Ordnungen von Am Kai `takt_h` und die Lösch-Menge lesen; null liefert 0 (Story 013).
+# Quelle eines Tests für `takt_h` und Lösch-Menge der Ordnungen von Am Kai; im Spiel null, dann liest
+# [RegisterOrdnung] die Lesesichten des Verlaufs (Stories 013 und 038).
 var _ordnung_quelle: EngpassOrdnung.Quelle = null
 # Woher die Lesesicht je Paar die wartende Ladung von b und die Linien am Hafen liest (Story 019).
 var _sicht_quelle: EngpassPaarSicht.Quelle = null
@@ -155,9 +161,8 @@ func kais_max_setzen(kais_max: int) -> void:
 	_kais_max = kais_max
 
 
-## Setzt die Quelle für `takt_h` und Lösch-Menge der Ordnungen (Story 013). Die echte Anbindung an
-## die Lesesichten folgt, sobald das `LesesichtRegister` befüllt ist; ohne Quelle ordnen `anfrage_t` und
-## `quelle`.
+## Test-Naht: setzt eine feste Quelle für `takt_h` und Lösch-Menge der Ordnungen (Story 013). Im Spiel ruft sie niemand
+## (ADR-0005 §1 „Keine Setzmethode des Hosts“): Ohne gesetzte Quelle liest [RegisterOrdnung] die Lesesichten des Verlaufs.
 func ordnung_quelle_setzen(quelle: EngpassOrdnung.Quelle) -> void:
 	_ordnung_quelle = quelle
 
@@ -347,6 +352,57 @@ class RegisterQuelle extends EngpassPaarSicht.Quelle:
 		return _fracht.wartend_besitzer(hafen, besitzer)
 
 
+## Die gesetzte Quelle eines Tests, sonst eine neue Quelle aus dem Register des Verlaufs; null ohne Register (Story 038).
+func _ordnung_waehlen() -> EngpassOrdnung.Quelle:
+	if _ordnung_quelle != null or _lesesichten == null:
+		return _ordnung_quelle
+	return RegisterOrdnung.new(self, _lesesichten)
+
+
+## Quelle der Ordnungen Am Kai aus dem [LesesichtRegister] (Story 038, ADR-0005 §3 und §8): `takt_h` der Linie aus der
+## Lesesicht `liniennetz`, Linie und Lösch-Menge des Schiffs aus der Lesesicht `schiffe`. Jeder Verlauf hat sein eigenes
+## Register, eine Fork-Kopie liest also ihre eigenen Systeme. Die Quelle lebt nur für eine Wahl; darin liest sie jede Sicht
+## höchstens einmal und erst bei Bedarf, `zuerst_da` liest keine. Fehlt eine Sicht, steigt E je Quelle um 1.
+class RegisterOrdnung extends EngpassOrdnung.Quelle:
+	var _haus: Engpass
+	var _register: LesesichtRegister
+	var _schiffe: SchiffeLesesicht = null
+	var _liniennetz: LiniennetzLesesicht = null
+	var _gemeldet: bool = false
+
+	func _init(haus: Engpass, register: LesesichtRegister) -> void:
+		_haus = haus
+		_register = register
+
+	func takt_h_von(schiff: int) -> int:
+		if not _schiffe_lesen(schiff):
+			return LiniennetzLesesicht.KEINE
+		if _liniennetz == null:
+			_liniennetz = _register.sicht(LINIENNETZ_SICHT) as LiniennetzLesesicht
+		if _liniennetz == null:
+			_fehlt(schiff)
+			return LiniennetzLesesicht.KEINE
+		var s: SchiffeLesesicht.SchiffSicht = _schiffe.schiff(schiff)
+		var linie: LiniennetzLesesicht.LinienSicht = _liniennetz.linie(s.linie) if s != null else null
+		return linie.takt_h if linie != null else LiniennetzLesesicht.KEINE
+
+	func loesch_menge_von(schiff: int, hafen: int) -> int:
+		return _schiffe.loesch_menge(schiff, hafen) if _schiffe_lesen(schiff) else 0
+
+	# Wahr, wenn die Sicht von Schiffe da ist.
+	func _schiffe_lesen(schiff: int) -> bool:
+		if _schiffe == null:
+			_schiffe = _register.sicht(SCHIFFE_SICHT) as SchiffeLesesicht
+		if _schiffe == null:
+			_fehlt(schiff)
+		return _schiffe != null
+
+	func _fehlt(schiff: int) -> void:
+		if not _gemeldet:
+			_gemeldet = true
+			_haus.fehler_melden(FEHLER_ORDNUNG_SICHT_FEHLT, schiff)
+
+
 ## Lesesicht je (Besitzer, Hafen) zur Laufzeit (Story 019; GDD Regel 15): eine neue [EngpassPaarSicht]
 ## aus Werten. Liest nur: legt keinen Eintrag an und ändert weder Zustand noch Zähler. Jeder Aufruf
 ## baut neu; die Sicht gilt nur für diesen Zeitpunkt.
@@ -427,8 +483,10 @@ func wartende_auf_linie(besitzer: int, linie: int) -> int:
 func _folge(besitzer: int, hafen: int, paar: EngpassZustand.EngpassPaar, jetzt: int) -> Array[int]:
 	var kopie: EngpassZustand.EngpassPaar = paar.kopieren()
 	var folge: Array[int] = []
+	# Der Stand ändert sich hier nicht: eine Quelle für die ganze Folge.
+	var ordnung: EngpassOrdnung.Quelle = _ordnung_waehlen()
 	while not kopie.warteschlange.is_empty():
-		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(besitzer, hafen, kopie, jetzt)
+		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(besitzer, hafen, kopie, jetzt, ordnung)
 		kopie.warteschlange.erase(naechste)
 		folge.append(naechste.schiff)
 	return folge
@@ -622,15 +680,19 @@ func zuweisen(besitzer: int, hafen: int) -> void:
 ## 014): zuerst die Alterssicherung ([method ueber_alter], früheste `anfrage_t`, dann `quelle`), sonst
 ## die Ordnung des Grundsatzes Am Kai von [param besitzer] ([EngpassOrdnung]); beides gerechnet mit
 ## den Werten im Moment der Zuweisung. Ohne Regeldaten (nur in Tests) gibt es keine Alterssicherung.
+## [param ordnung] ist die Quelle für `takt_h` und Lösch-Menge; ohne sie entsteht je Wahl eine neue (Story 038). Wartet nur
+## ein Schiff, gibt es nichts zu ordnen und nichts zu lesen.
 func naechstes_schiff(besitzer: int, hafen: int, paar: EngpassZustand.EngpassPaar,
-		jetzt: int) -> EngpassZustand.EngpassAnfrage:
+		jetzt: int, ordnung: EngpassOrdnung.Quelle = null) -> EngpassZustand.EngpassAnfrage:
+	if paar.warteschlange.size() == 1:
+		return paar.warteschlange[0]
 	if _regeldaten != null:
 		var alte: Array[EngpassZustand.EngpassAnfrage] = EngpassOrdnung.ueber_alter(
 				paar.warteschlange, jetzt, _regeldaten.stau_dauer_s)
 		if not alte.is_empty():
 			return alte[0]
 	var wahl: StringName = _geltende_wahl(besitzer, &"am_kai")
-	return EngpassOrdnung.waehlen(wahl, paar.warteschlange, hafen, _ordnung_quelle)
+	return EngpassOrdnung.waehlen(wahl, paar.warteschlange, hafen, ordnung if ordnung != null else _ordnung_waehlen())
 
 
 ## Die Schiffe der Warteschlange von [param paar], die zur Zeit [param jetzt] über die Alterssicherung
@@ -651,7 +713,8 @@ func zustand() -> EngpassZustand:
 	return _zustand
 
 
-## Unverdrahtete Kopie mit tiefer Kopie des Zustands.
+## Unverdrahtete Kopie mit tiefer Kopie des Zustands. Die Lesesichten übernimmt sie nicht; die Kopie erhält die ihres
+## eigenen Verlaufs. Nur die Quelle eines Tests für die Ordnung geht mit.
 func kopieren() -> Fachsystem:
 	var kopie: Engpass = Engpass.new(_einstellungen, _regeldaten, _welt)
 	kopie._zustand = _zustand.kopieren()
