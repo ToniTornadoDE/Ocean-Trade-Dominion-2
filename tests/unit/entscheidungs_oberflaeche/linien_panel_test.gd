@@ -11,6 +11,7 @@ const PANEL: Dictionary = {
 	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt", "lage_unterbesetzt": "unterbesetzt",
 		"lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe", "takt": "Soll {soll} h, Ist {ist} h",
+		"takt_ohne_ist": "Soll {soll} h, Ist wird gemessen",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
 		"aufloesen": "Linie auflösen", "aufloesen_titel": "{linie} auflösen?", "aufloesen_titel_ohne": "Linie auflösen?",
 		"aufloesen_schiffe": "{n} Schiffe sind danach unzugeteilt.",
@@ -265,3 +266,10 @@ func test_linien_panel_titel_ohne_lage_steht_ohne_trenner() -> void:
 	d.lage = ""
 	var p: LinienPanel = _panel(d)
 	assert_str((p.get_node("Titel") as Label).text).is_equal("Linie Nord")
+
+
+func test_linien_panel_ist_ohne_messwert_wird_gemessen() -> void:
+	var d: LinienPanel.Daten = _daten()
+	assert_str((_panel(d).get_node("TaktZeile") as Label).text).is_equal("Soll 6 h, Ist 12 h")
+	d.takt_ist_h = LinienPanel.OHNE_MESSWERT
+	assert_str((_panel(d).get_node("TaktZeile") as Label).text).is_equal("Soll 6 h, Ist wird gemessen")

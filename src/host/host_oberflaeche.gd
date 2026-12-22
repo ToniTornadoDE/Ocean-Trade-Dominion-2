@@ -406,9 +406,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			if linien_texte != null and ls.lage >= 0 and ls.lage < BrennpunkteQuellenRegister.LAGEN.size():
 				d.lage = linien_texte.f("lage_" + BrennpunkteQuellenRegister.LAGEN[ls.lage])
 			d.takt_soll_h = maxi(ls.takt_h, 0)
-			var ist: int = ls.ist_abstand_h_hin if ls.ist_abstand_h_hin != LiniennetzLesesicht.KEINE \
-					else ls.ist_abstand_h_zurueck
-			d.takt_ist_h = maxi(ist, 0)
+			# `KEINE` ist kleiner als jeder Messwert; fehlen beide, bleibt es bei `OHNE_MESSWERT`.
+			d.takt_ist_h = maxi(ls.ist_abstand_h_hin, ls.ist_abstand_h_zurueck)
 		var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
 		if schiffe != null:
 			for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():

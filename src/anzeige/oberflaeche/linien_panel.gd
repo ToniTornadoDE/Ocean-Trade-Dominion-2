@@ -31,6 +31,8 @@ signal aufloesen_gewaehlt(linie_id: int)
 const QUELLE: StringName = &"linie"
 ## Rundungsschritt der TEU (Fracht UI Requirements: `rund_div(x, 10) · 10`).
 const TEU_SCHRITT: int = 10
+## [member Daten.takt_ist_h] ohne gefahrenen Abstand (gleich `LiniennetzLesesicht.KEINE`).
+const OHNE_MESSWERT: int = -1
 ## Alpha eines gesperrten Zähler-Knopfs (UX-Spec `panels.md`, Zustand 3: „mit 40 %“).
 const GESPERRT_ALPHA: float = 0.4
 
@@ -63,8 +65,8 @@ class Daten extends RefCounted:
 	var lage: String = ""
 	## Soll-Takt in Stunden.
 	var takt_soll_h: int = 0
-	## Ist-Abstand in Stunden.
-	var takt_ist_h: int = 0
+	## Ist-Abstand in Stunden, der größere Wert der beiden Richtungen; [constant OHNE_MESSWERT] ohne Messwert.
+	var takt_ist_h: int = OHNE_MESSWERT
 	## Wartende TEU je Richtung.
 	var wartend: Array[Richtung] = []
 	## Schiffe der Linie in Anzeigereihenfolge.
@@ -91,7 +93,7 @@ class Texte extends RefCounted:
 	const DATEI: String = "res://assets/data/darstellung/linien_panel.json"
 	## Pflichtschlüssel unter `texte`.
 	const SCHLUESSEL: Array[String] = ["titel_lage", "lage_im_takt", "lage_hinkt", "lage_unterbesetzt",
-			"lage_wird_gemessen", "lage_ohne_schiffe", "takt", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
+			"lage_wird_gemessen", "lage_ohne_schiffe", "takt", "takt_ohne_ist", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
 			"aufloesen_titel_ohne", "aufloesen_schiffe", "aufloesen_schiffe_eins", "aufloesen_reise",
 			"aufloesen_reise_eins", "aufloesen_abbrechen", "aufloesen_ausfuehren", "minus", "plus",
 			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "setzen"]
@@ -398,7 +400,7 @@ func _neu_aufbauen() -> void:
 	var d: Daten = _d
 	var titel: String = d.linie if d.lage.is_empty() else _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage})
 	_label(ab, "Titel", titel, _werte.groesse_satz, _werte.schrift)
-	_label(ab, "TaktZeile", _texte.f("takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
+	_label(ab, "TaktZeile", _texte.f("takt_ohne_ist" if d.takt_ist_h < 0 else "takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
 			_werte.schrift)
 	for i: int in d.wartend.size():
 		var r: Richtung = d.wartend[i]

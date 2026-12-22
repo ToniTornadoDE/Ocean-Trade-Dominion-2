@@ -12,6 +12,7 @@ const LP: Dictionary = {
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt",
 		"lage_unterbesetzt": "unterbesetzt", "lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe",
 		"takt": "Soll {soll} h, Ist {ist} h",
+		"takt_ohne_ist": "Soll {soll} h, Ist wird gemessen",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
 		"aufloesen": "Linie auflösen", "aufloesen_titel": "{linie} auflösen?", "aufloesen_titel_ohne": "Linie auflösen?",
 		"aufloesen_schiffe": "{n} Schiffe sind danach unzugeteilt.",

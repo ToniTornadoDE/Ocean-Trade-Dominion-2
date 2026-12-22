@@ -895,11 +895,14 @@ func _ausschnitt_rufen(nah: bool) -> void:
 		_karte.welt()
 
 
-# Ersetzt den Stapel durch [param sheet] als Ebene 1; [param karten_ruf] ist der Ruf, den das Schließen beendet.
+# Ersetzt den Stapel durch [param sheet] als Ebene 1; [param karten_ruf] ist der Ruf, den das Schließen beendet. Ein
+# Sheet ohne eigenen Ruf (Hinweisband, fremde Linie) lässt den bisherigen stehen: Die Karte bleibt abgedeckt, bis der
+# Stapel schließt (Regeln 6 und 17, AC-21).
 func _oeffnen(sheet: Sheet, karten_ruf: StringName = KEINE) -> void:
 	for s: Sheet in _stapel.ebenen():
 		_unterablauf_beenden(s)
-	_karten_ruf = karten_ruf
+	if karten_ruf != KEINE:
+		_karten_ruf = karten_ruf
 	_melden(_stapel.oeffnen(sheet))
 
 

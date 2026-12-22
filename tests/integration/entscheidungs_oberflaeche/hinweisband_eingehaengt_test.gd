@@ -132,6 +132,19 @@ func test_tipp_auf_band_oeffnet_menue_im_stapel_als_ebene_1() -> void:
 	assert_str(_o.menue_spielstand().grund_text()).is_equal("Nicht gesichert. Neues seit der letzten Sicherung fehlt noch.")
 
 
+# Regel 6: Ersetzt das Menü ein Panel der Karte, endet dessen Ruf beim Schließen; sonst bliebe die Karte abgedunkelt.
+func test_tipp_auf_band_ueber_einem_panel_beendet_den_ruf_an_die_karte() -> void:
+	for fall: Array in [[Oberflaeche.TREFFER_HAFEN, EoFakeKarte.RUF_HAFENAUSWAHL, -1],
+			[Oberflaeche.TREFFER_EIGENE_LINIE, EoFakeKarte.RUF_LINIENFILTER, -1],
+			[Oberflaeche.TREFFER_BRENNPUNKT, EoFakeKarte.RUF_FOKUS, []]]:
+		_karte.melden(fall[0], 1)
+		_karte.rufe.clear()
+		_o._auf_band_tipp(&"probe_im_browser")
+		assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.SPIELSTAND))
+		_o.schliessen()
+		assert_array(_karte.rufe).contains([[fall[1], fall[2]]])
+
+
 # AC-31: Kontor → Spielstand setzt dasselbe Menü als Ebene 2 auf, ohne Grund-Zeile; Wahl geht nach außen
 func test_kontor_spielstand_ebene_2_und_wahl_geht_nach_aussen() -> void:
 	_o._process(0.0)

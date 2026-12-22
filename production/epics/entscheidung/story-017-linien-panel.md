@@ -101,5 +101,6 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 ## Nachtrag 2026-12-22: Titel zeigte nur „·“
 - Ursache: Der Host-Leser ließ Name und Lage leer. Linien haben in der Simulation keinen Namen; sie heißen jetzt nach ihren Häfen wie auf den Ergebniskarten („Hamburg – Rotterdam · wird gemessen“). Die fünf Lage-Wörter stehen in `linien_panel.json`. Ohne Lage entfällt der Trenner. Auch das Schiffs-Panel nennt die Linie so.
 - Die UX-Spec zeigt „Linie Nord“ als Beispiel; eigene Liniennamen gibt es in keinem GDD.
-- Offen: Ohne Messwert zeigt die Takt-Zeile „Ist 0 h“ statt „wird gemessen“ (Liniennetz AC-70).
+- Ohne Messwert zeigte die Takt-Zeile „Ist 0 h“; jetzt steht „Soll 24 h, Ist wird gemessen“ (Liniennetz AC-70). Bei zwei Messwerten zählt der größere (Liniennetz, Lage), bisher war es immer der Hinweg.
+- Offen: Bei Stillstand fehlt der Satz „Seit mehr als zwei Takten keine Abfahrt“ (Liniennetz AC-91).
 - Bild: `production/qa/evidence/eo-griff-titel.png`.

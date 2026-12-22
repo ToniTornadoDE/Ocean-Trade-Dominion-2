@@ -208,6 +208,17 @@ func test_host_oberflaeche_leser_linie_heisst_nach_ihren_haefen_und_nennt_ihre_l
 		assert_str(d.lage).is_equal(worte[lage])
 
 
+# Liniennetz Lage: Der größere Ist-Wert der beiden Richtungen zählt; ohne Messwert bleibt `KEINE` (AC-70).
+func test_host_oberflaeche_leser_linie_ist_abstand_groesserer_wert_oder_keine() -> void:
+	var leser: Callable = HostOberflaeche.linien_leser(_register, _befund, _texte)
+	var sicht: LiniennetzLesesicht.LinienSicht = (_register.sichten[&"liniennetz"] as LiniennetzLesesicht)._linien[LINIE]
+	for fall: Array in [[9, 12, 12], [12, 9, 12], [LiniennetzLesesicht.KEINE, 7, 7],
+			[LiniennetzLesesicht.KEINE, LiniennetzLesesicht.KEINE, LinienPanel.OHNE_MESSWERT]]:
+		sicht.ist_abstand_h_hin = fall[0]
+		sicht.ist_abstand_h_zurueck = fall[1]
+		assert_int(leser.call(null, LINIE).takt_ist_h).is_equal(fall[2])
+
+
 func test_host_oberflaeche_leser_schiff_nennt_seine_linie() -> void:
 	var leser: Callable = HostOberflaeche.schiff_leser(_register, _befund, _texte)
 	assert_str(leser.call(null, 101).linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
