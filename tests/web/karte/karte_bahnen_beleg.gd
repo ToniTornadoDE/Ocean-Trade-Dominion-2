@@ -13,6 +13,9 @@
 ##   nur Karten-Teil).
 ## [br]- `r22_treffer`: gesehene Kerbe auf A, ein eigener Rumpf unter der Kerbe; Tipps 21 dp und 23 dp entlang der Bahn
 ##   (Nachweis AC-72, Karten-Teil); zwei Marken zeigen die Tipp-Orte.
+## [br]- `r21_band8b`: auf A die bestätigten Prognosen +1, +2, −2 und die gewählte +3, dazu 3 eigene Schiffe „Wartet auf
+##   Abfahrt“ in Hin-Richtung in Rotterdam (Abfahrtsreihe) und Bedarf 8 (Stundenmarken alle Viertel der Route): Bahnenband
+##   und Abfahrtsreihe an einem Hafen auf derselben Seite (Design-Frage 8b). Meldet je Element den Abstand zur Routenmitte.
 ## Zusatz `_lupe<h>` vergrößert dreifach um Hafen `h`, `_lupek` um die erste Kerbe. Nach dem Bild meldet die Szene je
 ## Bahn eine Konsolenzeile `KARTE_BELEG_021`. Graustufen erzeugt der Beleg-Lauf per CSS-Filter im Browser. Nur Testgerüst.
 extends RefCounted
@@ -37,7 +40,8 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 			5: Vector2(300, 620)}
 	var namen: Dictionary = {1: "Rotterdam", 2: "Dakar", 3: "Hamburg", 4: "Lissabon", 5: "New York"}
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
-	netz.linie_dazu(LINIE_A, SPIELER, [1, 2])
+	var bedarf_a: int = 8 if basis == "r21_band8b" else LiniennetzLesesicht.KEINE
+	netz.linie_dazu(LINIE_A, SPIELER, [1, 2], LiniennetzLesesicht.KEINE, bedarf_a)
 	netz.linie_dazu(LINIE_B, SPIELER, [3, 4])
 	netz.linie_dazu(20, 2, [4, 5])
 	var ident: IdentitaetLesesicht = KarteFakes.identitaet("#40D0B0")
@@ -56,6 +60,19 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 		"r21_bahnen":
 			port.prognose = _prognose([[5, 1], [6, 2], [7, -2], [8, 2]])
 			wahl = 3
+		"r21_band8b":
+			port.prognose = _prognose([[5, 1], [6, 2], [7, -2]])
+			wahl = 3
+			for q: int in [71, 72, 73]:
+				var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+				s.quelle = q
+				s.besitzer = SPIELER
+				s.klasse = &"1" if q % 2 == 1 else &"2"
+				s.linie = LINIE_A
+				s.zustand = SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT
+				s.richtung = Linie.Richtung.HIN
+				s.hafen = 1
+				schiffe.liste.append(s)
 		"r21_offen":
 			port.prognose = _prognose([])
 			port.nachweis = _sicht([[5, &"takt_setzen", LINIE_A, true]], NachweisZustand.Wert.OFFEN)
@@ -126,6 +143,9 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 		karte.position = karte.size * 0.5 - kern
 	for zeile: String in _pruefen(karte):
 		print("KARTE_BELEG_021 fall=%s %s" % [fall, zeile])
+	if basis == "r21_band8b":
+		for zeile: String in _seiten(karte, lupe):
+			print("KARTE_BELEG_021 fall=%s %s" % [fall, zeile])
 
 
 # Tipps 21 und 23 dp entlang der Bahn neben die Mitte der ersten Kerbe: meldet das Ergebnis und setzt zwei kleine Marken
@@ -197,4 +217,53 @@ static func _pruefen(karte: Karte) -> Array[String]:
 		aus.append("bahnen=0")
 	for k: KarteTreffer.Kerbe in karte.kerben():
 		aus.append("kerbe mitte=%s kennung=%d" % [str(k.mitte), k.kennung])
+	return aus
+
+
+# Frage 8b: je Element (Ebene, Quelle) der Abstand zur Mittellinie der Route A in dp (positiv = Seite des Korridors, links in
+# Hin-Richtung, `PlatzwahlHafen.korridor_normale(d, true)`; negativ = Seite der Stundenmarken) und die Lage entlang der Route
+# ab Rotterdam, dazu die Mitte im Fensterbild (mit Lupe: dreifach um Rotterdam) für die Beschriftung des Belegs. Linien:
+# Mittellinien der Punkte; Rümpfe: Mitte (erster Punkt) ± halbe Rumpfbreite.
+static func _seiten(karte: Karte, lupe: String) -> Array[String]:
+	var aus: Array[String] = []
+	var w: KarteWerte = KarteFakes.werte()
+	var t: KarteTransform = karte.bild().transform
+	var a: Vector2 = t.nach_bild(Vector2(110, 260))
+	var b: Vector2 = t.nach_bild(Vector2(230, 520))
+	var d: Vector2 = (b - a).normalized()
+	var n: Vector2 = PlatzwahlHafen.korridor_normale(d, true)
+	aus.append("route von=%s nach=%s laenge=%.1f normale=%s" % [str(a.round()), str(b.round()), a.distance_to(b), str(n)])
+	var je: Dictionary = {}
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if not e.ebene in [Zeichenliste.EBENE_BAHNEN, Zeichenliste.EBENE_STEHENDE_RUEMPFE, Zeichenliste.EBENE_HAFEN]:
+			continue
+		if e.ebene == Zeichenliste.EBENE_HAFEN and e.quelle != LINIE_A or e.punkte.is_empty():
+			continue
+		var pts: PackedVector2Array = e.punkte
+		var halb: float = 0.0
+		if e.form == Zeichenliste.FORM_RUMPF:
+			pts = PackedVector2Array([e.punkte[0]])
+			halb = e.breite * 0.5
+		var schluessel: String = "%d/%d" % [e.ebene, e.quelle]
+		if not je.has(schluessel):
+			je[schluessel] = {"lo": INF, "hi": -INF, "s_lo": INF, "s_hi": -INF, "n": 0, "summe": Vector2.ZERO,
+					"form": e.form, "strich": e.strich, "halb": halb}
+		var g: Dictionary = je[schluessel]
+		g["n"] += 1
+		for p: Vector2 in pts:
+			var q: float = (p - a).dot(n)
+			var sl: float = (p - a).dot(d)
+			g["lo"] = minf(g["lo"], q - halb)
+			g["hi"] = maxf(g["hi"], q + halb)
+			g["s_lo"] = minf(g["s_lo"], sl)
+			g["s_hi"] = maxf(g["s_hi"], sl)
+			g["summe"] += p
+		g["summe_n"] = int(g.get("summe_n", 0)) + pts.size()
+	for k: String in je:
+		var g: Dictionary = je[k]
+		var m: Vector2 = g["summe"] / float(g["summe_n"])
+		if not lupe.is_empty():
+			m = karte.size * 0.5 + (m - a) * LUPE
+		aus.append("seite ebene/quelle=%s form=%s n=%d strich=%.1f halbe_breite=%.1f abstand=%.1f..%.1f ab_hafen=%.1f..%.1f fenster=%s"
+				% [k, g["form"], g["n"], g["strich"], g["halb"], g["lo"], g["hi"], g["s_lo"], g["s_hi"], str(m.round())])
 	return aus

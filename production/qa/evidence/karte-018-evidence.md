@@ -88,3 +88,32 @@ Aufruf. Optik unverändert:
 
 Draw-Calls je Bild (`kl_ac62`, `dauer=10`, `laeufe=1`, Chromium): nach dem Umbau 285 mit, 284 ohne Welle (+1); Gegenlauf mit
 dem Bau vor dem Umbau 434 / 284 (+150). Werte in `karte-leistung-2026-12-22-chromium.json`.
+
+## Bahnenband und Abfahrtsreihe, Frage 8b
+
+Stand 2026-12-22, Werte nach Entscheidung 8a (1f975600): `bahnenband` 18, `bahn_abstand` 4, Stärken 1,5 / 2 / 3 dp,
+`korridor_start` 31, `korridor_achse` 9. Szene `?szene=karte_zeichenliste&fall=r21_band8b` (Beleg-Skript
+`tests/web/karte/karte_bahnen_beleg.gd`), Viewport 390 × 844, Safe Area 47/34, `leiste_h` 72. Route A Rotterdam–Dakar
+(eigene Linie, Hin ab Rotterdam), Bedarf 8 (Stundenmarken alle Viertel); auf A die bestätigten Prognosen +1, +2, −2 und
+die gewählte +3; in Rotterdam 3 eigene Schiffe „Wartet auf Abfahrt“ in Hin-Richtung (Küsten, Hochsee, Küsten).
+
+| Bild | Inhalt |
+|---|---|
+| `karte-018/sr-bahnenband-abfahrtsreihe.png` | Gesamtbild: Bahnenband und Abfahrtsreihe rechts der Route (links in Laufrichtung Hin), Stundenmarken links. |
+| `karte-018/sr-bahnenband-abfahrtsreihe-lupe.png` | Lupe dreifach um Rotterdam (`_lupe1`), Beschriftung per Overlay im Browser: 1 Bahnenband, 2 Abfahrtsreihe, 3 Stundenmarke. |
+
+Abstände zur Routenmitte (Konsole `KARTE_BELEG_021 … seite`, positiv = Korridor-Seite `PlatzwahlHafen.korridor_normale(d, true)`):
+
+| Element | Abstand (dp) | entlang der Route ab Kern (dp) |
+|---|---|---|
+| Route A (Strich 3) | −1,5 bis 1,5 | 0 bis 226 |
+| Stundenmarken (Strich 1,5) | 0 bis −7,5 | 57, 113, 170 |
+| Bahn +1 / +2 / −2 / gewählte +3 (Mitte, Strich) | 5,5 (1,5) / 9,5 (2) / 13,5 (2) / 17,5 (3); Band außen 19 | 0 bis 226 |
+| Abfahrtsreihe, Rumpfmitten (Breite 6 / 8 / 6) | 9; Körper 6–12 / 5–13 / 6–12 | 42, 66, 90 |
+
+Was man sieht: Bahnenband und Abfahrtsreihe liegen übereinander. Die Rümpfe (Ebene 7) decken auf etwa 31 bis 101 dp ab dem
+Kern die Bahn +2 ganz und schneiden die Bahnen +1 (4,75–6,25) und −2 (12,5–14,5) an; nur die gewählte Bahn außen (16–19) bleibt
+frei. Die Stundenmarken stehen allein auf der Gegenseite. Die Platzwahl prüft den Korridor nur gegen das Band anderer Routen
+(`_korridor_frei`), nicht gegen das eigene. Entscheidung offen (Frage 8b); Seite unverändert.
+
+Hinweis: Der Testbau enthielt uncommittete Arbeit anderer Sessions (Story 016, Land/Küste); im Bild ohne Land-Fixture nicht sichtbar.
