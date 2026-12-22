@@ -768,8 +768,9 @@ func _auf_treffer(art: StringName, kennungen: PackedInt64Array, _bildpunkt: Vect
 
 
 # Tipp aufs stehende Band (das Band prüft schon, ob eine Welt da ist): Menü Spielstand als Ebene 1 (Regel 21).
+# Wirkt nicht, solange ein Kommandoweg auf das Journal wartet (Regel 11).
 func _auf_band_tipp(_grund: StringName) -> void:
-	if _sperre.alles_gesperrt() or _stapel == null:
+	if _sperre.alles_gesperrt() or _stapel == null or not eingabe_frei():
 		return
 	_oeffnen(MenueSpielstand.sheet())
 	_menue.aufbauen(true)

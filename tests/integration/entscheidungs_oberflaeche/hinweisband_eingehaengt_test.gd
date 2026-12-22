@@ -67,6 +67,7 @@ var _sicht: SteuerSicht
 var _karte: EoFakeKarte
 var _o: Oberflaeche
 var _bild: SubViewport
+var _kern: EoFakeKern
 
 
 func before_test() -> void:
@@ -74,6 +75,7 @@ func before_test() -> void:
 	umgebung.pruefen()
 	_sicht = SteuerSicht.new(umgebung, null, KernStatus.new())
 	_ls = ZustandLs.new()
+	_kern = EoFakeKern.new()
 	_karte = auto_free(EoFakeKarte.new())
 	_bild = auto_free(SubViewport.new())
 	_bild.size = Vector2i(int(BILD["b"]), int(BILD["h"]))
@@ -81,7 +83,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	_bild.add_child(_o)
 	_o.set_process(false)
-	_o.einrichten(_ls, EoFakeKern.new(), EoFakePrognose.new(), _karte, func(k: StringName) -> String: return TEXTE[k],
+	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, func(k: StringName) -> String: return TEXTE[k],
 			EoFakeLs.brennpunkte_lesen, null, _sicht, HinweisbandWerte.aus_text(HINWEISBAND),
 			SpielstandMeldungenWerte.aus_text(MELDUNGEN))
 	_o.bild_setzen(BILD, KF_OBEN)
@@ -181,6 +183,21 @@ func test_ohne_welt_tipp_auf_band_bewirkt_nichts() -> void:
 	assert_bool(_o.hinweisband().steht()).is_true()
 	assert_bool(_o.stapel().leer()).is_true()
 	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.KEINE))
+
+
+# Review 2026-12-22, Regel 11: solange ein Kommando auf das Journal wartet, ersetzt der Tipp aufs Band den Stapel nicht.
+func test_tipp_auf_band_beim_warten_auf_das_journal_laesst_den_stapel() -> void:
+	_sicht.status = SpeicherStatus.Wert.NICHT_GESICHERT
+	_o._process(0.0)
+	_o.leiste().kontor_getippt.emit()
+	_kern.antwort_senden = PruefErgebnis.new()
+	_kern.antwort_senden.offen = true
+	_o.kommando_weg(_o.stapel().oben()).senden(Kommando.new(), 0)
+	assert_bool(_o.eingabe_frei()).is_false()
+
+	_o.hinweisband().menue_gewuenscht.emit(&"nicht_gesichert")
+
+	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.KONTOR))
 
 
 func _band_rufe() -> Array:
