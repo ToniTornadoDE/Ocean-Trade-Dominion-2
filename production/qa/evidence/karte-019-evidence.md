@@ -31,3 +31,17 @@ fall=r19_platzmangel hafen=1 gefuellt=1 umriss=0 zahl=720 farbe=c8c0b0 r=30.0 se
   einen Sektor). Dadurch kann die Zahl den Namen im Nachbarsektor berühren (`fn-punkte-stufen.png`, 1304 TEU). Lösung gehört
   der Platzwahl (Bogen als Platz rechnen).
 - **Sign-off `art-director`:** offen (Lean-Lauf).
+
+## AC-60 mit Engpass-Marke, Nachtrag 2026-12-22
+
+`fn-platzmangel.png` und `karte-019/fn-platzmangel-lupe.png` neu: `r19_platzmangel` setzt Rotterdam (Hafen 1) zusätzlich
+auf die Engpassliste des Spielers (`KarteFakes.FakeEngpass`, Sicht `engpass`). Die Karte zeichnet die Marke (Zinnober,
+Rand Knochenweiß), 1 Punkt und die Zahl 720; der Name steht gekürzt („Rot.“).
+
+```text
+fall=r19_platzmangel hafen=1 gefuellt=1 umriss=0 zahl=720 farbe=c8c0b0 r=116.0 sektor=5 form=eins name_sektor=6 name_form=gekuerzt marke=1 marke_sektor=0 marke_rueckfall=wenigste
+```
+
+Befund: Der Punkt steht 116 dp vom Kern (Bogen der Frachtpunkte passt am vollen Knoten bei 30 dp nicht zwischen die
+Routen, die Platzwahl geht nach außen). Er wirkt dadurch eher dem Nachbarhafen links unten zugehörig. Bewertung durch
+`art-director`/Design offen; keine Änderung an der Platzwahl in diesem Auftrag.

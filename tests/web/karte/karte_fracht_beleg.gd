@@ -5,7 +5,7 @@
 ## [br]- `r19_besitz`: ein Hafen mit Welt-Ladung, eigener und fremder Ladung zu je 120 TEU aus der echten
 ##   [FrachtLesesicht] (ohne Wegplan, daher Umriss) (AC-59).
 ## [br]- `r19_platzmangel`: ein Hafen mit 720 TEU, von zwölf fremden Linien in allen Sektoren umgeben (je 3° hinter dem
-##   Sektoranfang) (AC-60).
+##   Sektoranfang) und auf der Engpassliste des Spielers (Engpass-Marke) (AC-60).
 ## Zusatz `_lupe<h>` vergrößert dreifach um Hafen `h`. Nach dem Bild meldet die Szene je Hafen eine Konsolenzeile
 ## `KARTE_BELEG_019`. Nur Testgerüst.
 extends RefCounted
@@ -27,6 +27,7 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 	var namen: Dictionary = {}
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	var fracht: FrachtLesesicht = null
+	var engpass: KarteFakes.FakeEngpass = KarteFakes.FakeEngpass.new()
 	match basis:
 		"r19_stufen", "r19_umriss":
 			var mengen: Array = [[0, 0], [119, 0], [120, 0], [240, 0], [360, 0], [600, 0], [720, 0], [1304, 0]]
@@ -64,9 +65,10 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 			fake.je_ziel[1] = {2: 720}
 			fake.wege[Vector2i(1, 2)] = true
 			fracht = fake
+			engpass.je_besitzer = {SPIELER: [1]}
 	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
 	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: KarteFakes.FakeSchiffe.new(),
-			Karte.SICHT_FRACHT: fracht}
+			Karte.SICHT_FRACHT: fracht, Karte.SICHT_ENGPASS: engpass}
 	var karte: Karte = Karte.new()
 	karte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wurzel.add_child(karte)
@@ -92,7 +94,10 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 static func _pruefen(karte: Karte) -> Array[String]:
 	var aus: Array[String] = []
 	var je: Dictionary = {}
+	var marken: Dictionary = {}
 	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.form == Zeichenliste.FORM_MARKE:
+			marken[e.quelle] = int(marken.get(e.quelle, 0)) + 1
 		if e.ebene != Zeichenliste.EBENE_FRACHTPUNKTE:
 			continue
 		if not je.has(e.quelle):
@@ -108,7 +113,9 @@ static func _pruefen(karte: Karte) -> Array[String]:
 	for h: int in karte.weltdaten().haefen:
 		var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse.get(h) if karte.platzwahl() != null else null
 		var d: Dictionary = je.get(h, {"gefuellt": 0, "umriss": 0, "zahl": "", "farbe": "-", "r": 0.0})
-		aus.append("hafen=%d gefuellt=%d umriss=%d zahl=%s farbe=%s r=%.1f sektor=%d form=%s name_sektor=%d" % [h,
+		aus.append(("hafen=%d gefuellt=%d umriss=%d zahl=%s farbe=%s r=%.1f sektor=%d form=%s name_sektor=%d "
+				+ "name_form=%s marke=%d marke_sektor=%d marke_rueckfall=%s") % [h,
 				d["gefuellt"], d["umriss"], d["zahl"], d["farbe"], d["r"], erg.fracht_sektor if erg else -1,
-				erg.fracht_form if erg else "", erg.name_sektor if erg else -1])
+				erg.fracht_form if erg else "", erg.name_sektor if erg else -1, erg.name_form if erg else "",
+				int(marken.get(h, 0)), erg.marke_sektor if erg else -1, erg.marke_rueckfall if erg else ""])
 	return aus
