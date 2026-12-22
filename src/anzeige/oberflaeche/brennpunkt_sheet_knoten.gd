@@ -54,6 +54,8 @@ func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte:
 	for i: int in sheet.feld_zahl():
 		var f := Button.new()
 		f.name = "Feld%d" % i
+		# Der gedrückte Stand zeigt die Wahl; ohne `toggle_mode` verwirft der Button ihn.
+		f.toggle_mode = true
 		f.pressed.connect(_feld_getippt.bind(i))
 		add_child(f)
 		_felder.append(f)
@@ -116,7 +118,7 @@ func zeichnen() -> void:
 			zeile1 = _sheet.feld_name(i)
 		_felder[i].text = zeile1 + ("\n" + zeile2 if zeile2 != "" else "")
 		_felder[i].disabled = _sheet.feld_gesperrt(i) or _sheet.geloest()
-		_felder[i].button_pressed = _sheet.gewaehlt(i)
+		_felder[i].set_pressed_no_signal(_sheet.gewaehlt(i))
 	_knopf.text = _knopf_beschriftung()
 	_knopf.disabled = _sheet.knopf() != KommandoWeg.Knopf.FREI
 	_wahl_melden(sicht)

@@ -92,3 +92,21 @@ func test_feld_zeile_1_traegt_den_namen_der_massnahme() -> void:
 	var text: String = (_knoten.find_child("Feld0", false, false) as Button).text
 	assert_str(text.split("\n")[0]).is_equal(NAME_0)
 	assert_str(_sheet.feld_name(1)).is_equal("a1")
+
+
+# Review 2026-12-22: ohne `toggle_mode` verwirft der Button `button_pressed`; die Wahl war nicht zu sehen (Regel 16).
+func test_gewaehltes_feld_steht_gedrueckt_die_uebrigen_nicht() -> void:
+	(_knoten.find_child("Feld1", false, false) as Button).pressed.emit()
+	var gedrueckt: Array[bool] = []
+	for i: int in N:
+		gedrueckt.append((_knoten.find_child("Feld%d" % i, false, false) as Button).button_pressed)
+	assert_array(gedrueckt).is_equal([false, true, false])
+	assert_bool(_sheet.gewaehlt(1)).is_true()
+
+
+func test_zweiter_tipp_auf_das_feld_hebt_die_wahl_auf() -> void:
+	var f: Button = _knoten.find_child("Feld1", false, false) as Button
+	f.pressed.emit()
+	f.pressed.emit()
+	assert_bool(_sheet.gewaehlt(1)).is_false()
+	assert_bool(f.button_pressed).is_false()
