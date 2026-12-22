@@ -148,6 +148,21 @@ func test_hafenwahl_nur_zeigen_nur_die_region_frei_hohl_mit_namen() -> void:
 		assert_float(namen[0].abdeckung).is_equal(0.0)
 
 
+# Ende ist nur die Form `&""` (Hafenwahl.FORM_KEINE). „Wählen“ ohne Startfolge und ohne nicht erschlossene Häfen beginnt
+# eine Hafenwahl (Review vor dem Push 2026-12-22, Befund a; Story 012).
+func test_waehlen_ohne_folge_und_ohne_hohl_beginnt_die_hafenwahl() -> void:
+	var karte: Karte = _karte()
+	karte.hafenwahl(PackedInt64Array(), &"waehlen", PackedInt64Array())
+	_bilder(karte, 6)
+	assert_str(String(karte.abdeckung().art)).is_equal("hafenwahl")
+	karte.hafenwahl(PackedInt64Array())
+	_bilder(karte, 6)
+	assert_str(String(karte.abdeckung().art)).is_equal("hafenwahl")
+	karte.hafenwahl(PackedInt64Array(), &"")
+	_bilder(karte, 6)
+	assert_str(String(karte.abdeckung().art)).is_empty()
+
+
 func test_hafenwahl_treffer_wie_regel_15_und_ende_in_200_ms() -> void:
 	var karte: Karte = _karte()
 	karte.hafenwahl(PackedInt64Array(), &"waehlen", PackedInt64Array([DAKAR]))
@@ -155,7 +170,7 @@ func test_hafenwahl_treffer_wie_regel_15_und_ende_in_200_ms() -> void:
 	assert_str(String(karte.abdeckung().art)).is_equal("hafenwahl")
 	var erg: KarteTreffer.Ergebnis = karte.treffer_bewerten(karte.bild().transform.nach_bild(Vector2(150, 250)))
 	assert_array([String(erg.art), Array(erg.kennungen)]).is_equal(["hafen", [ROTTERDAM]])
-	karte.hafenwahl(PackedInt64Array())
+	karte.hafenwahl(PackedInt64Array(), &"")
 	_bilder(karte, 3)
 	assert_str(String(karte.abdeckung().art)).is_equal("hafenwahl")
 	_bilder(karte, 3)

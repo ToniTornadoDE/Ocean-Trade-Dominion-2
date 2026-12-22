@@ -39,7 +39,7 @@ Die übrigen Abdeckungs-Rufe von System 17. Sie teilen Abdeckung, Übergang und 
 
 ## Implementation Notes
 
-- Ruf-Signatur (abgestimmt mit der EO-Session am 2026-12-21): `hafenwahl(haefen: PackedInt64Array, form: StringName = &"waehlen", hohl: PackedInt64Array = PackedInt64Array())`; Formen `&"waehlen"` (Ziffern 1 bis 4), `&"ein_hafen"` (Ring am gewählten Hafen), `&"nur_zeigen"` (Namen, keine Ziffern); `hohl` sind die nicht erschlossenen bzw. nicht wählbaren Häfen. Ende ist `hafenwahl(PackedInt64Array())`.
+- Ruf-Signatur (abgestimmt mit der EO-Session am 2026-12-21): `hafenwahl(haefen: PackedInt64Array, form: StringName = &"waehlen", hohl: PackedInt64Array = PackedInt64Array())`; Formen `&"waehlen"` (Ziffern 1 bis 4), `&"ein_hafen"` (Ring am gewählten Hafen), `&"nur_zeigen"` (Namen, keine Ziffern); `hohl` sind die nicht erschlossenen bzw. nicht wählbaren Häfen. Ende ist `hafenwahl(PackedInt64Array(), &"")` (Nachtrag 2026-12-22).
 - Gemeinsamer Zustand „Abdeckung“ mit Art (Fokus, Linienfilter, Hafenauswahl, Hafenwahl-Form, Einstieg) und Freistellungsliste; ein neuer Ruf ersetzt den alten.
 - Hafenwahl-Kennzeichnung (hohl, Ziffer, Ring) als eigene Einträge in Ebene 11; die Kennzeichnung ändert keine Platzwahl.
 - Frachtpunkte je Linie und Richtung aus der Lesesicht von Fracht und Nachfrage; das Aussehen belegt Story 020 (Fracht AC-61).
@@ -120,3 +120,9 @@ Reduzierte Bewegung: `test_reduzierte_bewegung_schlussbild_sofort`.
 - `hohl_strich` 1,5, `wahl_ring_d` 18, `wahl_ring_strich` 2 in `karte.json` · kept 2026-12-22
 - Neue öffentliche Felder: `KarteAbdeckung.frei_routen`, `hafenwahl_form`, `hafenwahl_haefen`, `hafenwahl_hohl`,
   `FORM_*` · kept 2026-12-22
+
+**Nachtrag 2026-12-22 (Review vor dem Push, Befund a):** Ende der Hafenwahl ist nur noch die Form `&""`
+(`Hafenwahl.FORM_KEINE`). „Wählen“ mit leerer Folge und ohne hohle Häfen beginnt eine Hafenwahl; die ADVISORY „Hafenwahl,
+Ende“ oben ist damit überholt. Signatur unverändert. Aufrufer in `src/` senden das Ende schon mit `FORM_KEINE`
+(`hafenwahl.gd`, `oberflaeche.gd`). Test `test_waehlen_ohne_folge_und_ohne_hohl_beginnt_die_hafenwahl` in
+`tests/integration/karte/karte_abdeckung_test.gd`, vor dem Fix rot.

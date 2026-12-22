@@ -897,13 +897,13 @@ func hafenauswahl(hafen: int) -> void:
 ## Reihenfolge die Ziffern 1 bis 4. `ein_hafen` (Schiffs- und Kaikauf): alle Häfen frei, [param hohl] (nicht wählbar) hohl,
 ## `haefen[0]` trägt einen Ring. `nur_zeigen` (Region erschließen): nur [param haefen] frei, hohl, mit Namen, ohne Ziffern.
 ## Abdeckung wie bei der Hafenauswahl; die Kennzeichnung sind eigene Einträge in Ebene 11 und ändert keine Platzwahl.
-## Treffer meldet die Karte unverändert (Regel 15). Ende: leere [param haefen] mit Form `&""` oder mit Form `waehlen` und
-## leerem [param hohl] (also `hafenwahl(PackedInt64Array())`); es beendet nur eine Hafenwahl, in 200 ms.
+## Treffer meldet die Karte unverändert (Regel 15). Ende ist nur die Form `&""` (`Hafenwahl.FORM_KEINE`); es
+## beendet nur eine Hafenwahl, in 200 ms. „Wählen“ ohne Folge und ohne hohle Häfen beginnt eine Hafenwahl.
 func hafenwahl(haefen: PackedInt64Array, form: StringName = &"waehlen", hohl: PackedInt64Array = PackedInt64Array()) -> void:
 	if _lauf_zustand.an:
 		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
 		return
-	if haefen.is_empty() and (form == &"" or (form == KarteAbdeckung.FORM_WAEHLEN and hohl.is_empty())):
+	if form == &"":
 		_abdeckung_beenden(KarteAbdeckung.ART_HAFENWAHL)
 		return
 	_abdeckung_setzen(KarteAbdeckung.ART_HAFENWAHL, _werte.abdeckung_deckkraft)
