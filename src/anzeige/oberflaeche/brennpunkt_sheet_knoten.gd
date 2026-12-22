@@ -12,6 +12,8 @@ extends VBoxContainer
 const S_HAFEN_ANSEHEN: StringName = &"eo_hafen_ansehen"
 ## Schlüssel der Standardbeschriftung des Primärknopfs („Maßnahme bestätigen“).
 const S_BESTAETIGEN: StringName = &"bm_bestaetigen"
+## Abstand der Hervorhebung zur Prognose-Zeile in dp (`design/ux/einstieg.md`, EI-UX-AC-9).
+const UMRISS_ABSTAND: float = 4.0
 
 ## „Hafen ansehen“ wurde getippt; [param hafen] ist die Kennung des Hafens des Brennpunkts.
 signal hafen_ansehen(hafen: int)
@@ -138,6 +140,31 @@ func _wahl_melden(sicht: PrognoseLesesicht) -> void:
 ## (0 ohne Heimathafen).
 func heimathafen_quelle_setzen(quelle: Callable) -> void:
 	_heimathafen = quelle
+
+
+## Rechteck von Zeile 2 (Prognose) des ersten Felds, das weder gesperrt noch gesetzt ist, in Bildschirm-dp: so breit wie
+## der Inhalt des Felds und bis zur Unterkante der Textzeile. Der zweizeilige Text steht mittig im Feld, Zeile 2 beginnt
+## also in der Mitte; das Rechteck beginnt [constant UMRISS_ABSTAND] tiefer (dort steht noch keine Schrift), damit der
+## Umriss Zeile 1 nicht schneidet. Das gilt auch, solange Zeile 2 noch leer ist, damit die Lage nicht springt. Leer ohne solches Feld und vor dem
+## ersten Layout.
+func prognose_zeile_rechteck() -> Rect2:
+	if _sheet.geloest():
+		return Rect2()
+	for i: int in _felder.size():
+		if _sheet.feld_gesperrt(i) or _sheet.feld_gesetzt(i):
+			continue
+		var feld: Button = _felder[i]
+		var r: Rect2 = feld.get_global_rect()
+		if not feld.is_visible_in_tree() or r.size.x <= 0.0 or r.size.y <= 0.0:
+			return Rect2()
+		var stil: StyleBox = feld.get_theme_stylebox(&"normal")
+		var links: float = stil.get_margin(SIDE_LEFT)
+		var oben: float = stil.get_margin(SIDE_TOP)
+		var mitte: float = r.position.y + (oben + r.size.y - stil.get_margin(SIDE_BOTTOM)) / 2.0
+		var zeile_h: float = feld.get_theme_font(&"font").get_height(feld.get_theme_font_size(&"font_size"))
+		return Rect2(r.position.x + links, mitte + UMRISS_ABSTAND, r.size.x - links - stil.get_margin(SIDE_RIGHT),
+				zeile_h - UMRISS_ABSTAND)
+	return Rect2()
 
 
 ## Das Logikobjekt dieses Knotens.

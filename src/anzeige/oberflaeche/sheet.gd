@@ -31,6 +31,8 @@ const UNTERABLAUF_BESTAETIGUNG: StringName = &"bestaetigung"
 var art: StringName = &""
 ## Kennungen, für die die Oberfläche gilt; leer ohne.
 var kennungen: PackedInt64Array = PackedInt64Array()
+## Brennpunkt-Sheet: genau dieser Eintrag der Brennpunktliste; `null`, wenn nur die Kennung bekannt ist (Kartentreffer).
+var brennpunkt: Brennpunkt = null
 ## Höhen der Lesezeilen im Kopf unter der Titelzeile (Regel 10, Reihenfolge).
 var kopf_lesezeilen: PackedFloat64Array = PackedFloat64Array()
 ## Anzahl der Maßnahmen-Felder (höchstens 3, Regel 3).

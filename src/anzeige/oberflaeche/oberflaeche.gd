@@ -218,11 +218,10 @@ var _hafen_leser: Callable = Callable()
 var _fremde_leser: Callable = Callable()
 var _bp_liste: EoBrennpunktliste = null
 # Brennpunkt-Sheet (Story 023 Teil C): Kandidaten-Quelle `func(brennpunkt: Brennpunkt) -> Array[Kommando]`, Zahl der
-# Felder, offene Logik und der aus der Liste getippte Brennpunkt (eindeutige Abbildung, siehe [method _brennpunkt_zu]).
+# Felder und offene Logik.
 var _kandidaten_quelle: Callable = Callable()
 var _massnahmen_je_bp: int = 0
 var _bp_sheet: BrennpunktSheet = null
-var _bp_getippt: Brennpunkt = null
 # Investieren-Zweig (Story 023 Teil E, EO Story 011): das Blatt mit seiner Hafenwahl, sobald der Host Quellen setzt.
 var _investieren: InvestierenBlatt = null
 # Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets; Abstand der Ortszeit zu UTC in Minuten.
@@ -488,6 +487,27 @@ func hervorheben(ziel: StringName) -> void:
 ## Ruf von 19: öffnet das Brennpunkt-Sheet für [param kennung] und ersetzt den Stapel. Wirkt auch bei gesperrter Eingabe.
 func brennpunkt_sheet_oeffnen(kennung: int) -> void:
 	_oeffnen(Sheet.new(BRENNPUNKT, PackedInt64Array([kennung])))
+
+
+## Ruf von 19: öffnet das Brennpunkt-Sheet für genau den Eintrag [param bp] und ersetzt den Stapel, mit Fokus wie ein
+## Kartentreffer (Einstieg Regel 10). Anders als [method brennpunkt_sheet_oeffnen] eindeutig, wenn ein Hafen und eine
+## Linie dieselbe Zahl tragen oder an einem Ort mehrere Brennpunkte liegen. Wirkt auch bei gesperrter Eingabe; ohne
+## [param bp] geschieht nichts.
+func brennpunkt_sheet_oeffnen_zu(bp: Brennpunkt) -> void:
+	if bp == null:
+		return
+	var sheet: Sheet = _bp_huelle(bp)
+	_oeffnen(sheet, BRENNPUNKT)
+	if _stapel.ebenen().has(sheet):
+		_karte.fokus([[sheet.kennungen[0], sheet.kennungen[1]]])
+
+
+## Lesung für 19 (Einstieg Regel 10, T2-2): Rechteck von Zeile 2 (Prognose) des ersten nicht gesperrten Felds im
+## obersten Brennpunkt-Sheet, in Bildschirm-dp und ohne den Abstand der Hervorhebung. Leer ohne Brennpunkt-Sheet, ohne
+## solches Feld und bis zum ersten Layout nach dem Öffnen; deshalb je Bild lesen.
+func prognose_zeile_rechteck() -> Rect2:
+	var k := _inhalt_knoten as EoBrennpunktSheetKnoten
+	return k.prognose_zeile_rechteck() if k != null else Rect2()
 
 
 ## Das Gerät liegt quer ([param quer]) oder wieder hoch. Die Querformat-Ebene ([QuerformatHinweis], Regel 23) liegt
@@ -1540,11 +1560,8 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 		if _zeile_werte != null:
 			b.custom_minimum_size.y = _zeile_werte.zeile_h
 		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
-		var ziel: int = bp.hafen if bp.hafen != 0 else bp.linie
 		var gewaehlt: Brennpunkt = bp
-		b.pressed.connect(func() -> void:
-			_bp_getippt = gewaehlt
-			brennpunkt_sheet_oeffnen(ziel))
+		b.pressed.connect(func() -> void: _oeffnen(_bp_huelle(gewaehlt)))
 		kasten.add_child(b)
 		i += 1
 	if _bp_liste.weitere() > 0:
@@ -1568,6 +1585,15 @@ func brennpunkt_sheet() -> BrennpunktSheet:
 	return _bp_sheet
 
 
+# Hülle des Brennpunkt-Sheets für genau [param bp]; die Kennungen haben die Form eines Kartentreffers ([kennung, ort]).
+func _bp_huelle(bp: Brennpunkt) -> Sheet:
+	var am_hafen: bool = bp.hafen != 0
+	var sheet := Sheet.new(BRENNPUNKT, PackedInt64Array([bp.hafen if am_hafen else bp.linie,
+			BRENNPUNKT_ORT_HAFEN if am_hafen else BRENNPUNKT_ORT_LINIE]))
+	sheet.brennpunkt = bp
+	return sheet
+
+
 # Baut Logik und Zeichenknoten des Brennpunkt-Sheets für [param oben] mit der Treffer-Kennung [param kennung].
 func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	if not _liste_quelle.is_valid() or not _kandidaten_quelle.is_valid() or _zeile_werte == null:
@@ -1576,8 +1602,7 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	if s == null:
 		return
 	var ort: int = int(oben.kennungen[1]) if oben.kennungen.size() > 1 else BRENNPUNKT_ORT_OFFEN
-	var bp: Brennpunkt = _brennpunkt_zu(kennung, s, ort)
-	_bp_getippt = null
+	var bp: Brennpunkt = oben.brennpunkt if oben.brennpunkt != null else _brennpunkt_zu(kennung, s, ort)
 	if bp == null:
 		return
 	var kandidaten: Array[Kommando] = []
@@ -1643,17 +1668,13 @@ func _bp_feld_name(k: Kommando, s: Snapshot) -> String:
 
 # Abbildung Treffer-Kennung → [Brennpunkt]. Die Karte meldet bei `brennpunkt` `kennungen` = [kennung, ort] mit `ort`
 # [constant BRENNPUNKT_ORT_HAFEN] oder [constant BRENNPUNKT_ORT_LINIE]; ältere Meldungen tragen nur die Kennung
-# ([param ort] = [constant BRENNPUNKT_ORT_OFFEN]). Die Liste trägt je Ort mehrere Arten. Kam der Tipp aus der
-# Brennpunktliste, gilt genau der getippte Eintrag, solange sein Ziel zu Kennung und Ort passt. Sonst gilt der erste
+# ([param ort] = [constant BRENNPUNKT_ORT_OFFEN]). Die Liste trägt je Ort mehrere Arten; ist der Eintrag bekannt, steht
+# er in [member Sheet.brennpunkt], und diese Abbildung entfällt. Sonst gilt der erste
 # Eintrag der Liste (höchster Rang, Brennpunkte Regel 7) mit diesem Hafen, danach der erste ohne Hafen mit dieser
 # Linie; mit bekanntem Ort nur die passende der beiden Suchen. `null`, wenn keiner passt.
 func _brennpunkt_zu(kennung: int, s: Snapshot, ort: int = BRENNPUNKT_ORT_OFFEN) -> Brennpunkt:
 	var hafen_ok: bool = ort != BRENNPUNKT_ORT_LINIE
 	var linie_ok: bool = ort != BRENNPUNKT_ORT_HAFEN
-	if _bp_getippt != null:
-		var am_hafen: bool = _bp_getippt.hafen != 0
-		if (_bp_getippt.hafen if am_hafen else _bp_getippt.linie) == kennung and (hafen_ok if am_hafen else linie_ok):
-			return _bp_getippt
 	var liste: BrennpunktListe = _liste_quelle.call(s)
 	if liste == null:
 		return null
