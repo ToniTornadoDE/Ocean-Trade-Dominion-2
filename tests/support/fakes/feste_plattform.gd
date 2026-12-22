@@ -20,6 +20,7 @@ var _aufrufe: Array[Dictionary] = []
 var _geraet_schreiben_erlaubt: bool = true
 var _tippflaechen: Dictionary = {}
 var _tippflaechen_erlaubt: bool = true
+var _bildfaktor: float = 1.0
 
 
 ## Baut den Fake; ohne [param lage_] gilt die neutrale Lage.
@@ -30,6 +31,17 @@ func _init(lage_: PlattformLage = null) -> void:
 ## Die aktuelle Lage.
 func lage() -> PlattformLage:
 	return _lage
+
+
+## Der eingespeiste Bildfaktor, 1 ohne [method bildfaktor_setzen].
+func bildfaktor() -> float:
+	return _bildfaktor
+
+
+## Setzt den Bildfaktor und sendet [signal bildfaktor_geaendert] genau einmal.
+func bildfaktor_setzen(faktor: float) -> void:
+	_bildfaktor = faktor
+	bildfaktor_geaendert.emit(faktor)
 
 
 ## Liest aus dem Speicher des Fakes; `""`, wenn der Schlüssel fehlt.

@@ -130,6 +130,7 @@ body {
 		/** Meldet GDScript einen Rückruf an (`JavaScriptBridge.create_callback`, ein Parameter vom Typ Array). */
 		rueckrufSetzen: function (funktion) {
 			rueckruf = typeof funktion === 'function' ? funktion : null;
+			faktorMelden();
 			schriftMelden(true);
 			safeMelden(true);
 			bewegungMelden();
@@ -328,6 +329,29 @@ body {
 		schriftWartet = true;
 		window.requestAnimationFrame(function () { schriftWartet = false; schriftMelden(false); });
 	});
+	// ADR-0009 §2: Bildpixel je CSS-Pixel. Beim Zoom bleibt die Pixelzahl gleich, die Engine meldet dann keine Größe. Wartet
+	// höchstens 120 Bilder, bis das Canvas zu Fenster und Faktor passt.
+	let faktorRest = 0;
+	function faktorMelden() {
+		const f = window.devicePixelRatio;
+		api.melden('bildfaktor', f, -1);
+		window.matchMedia('(resolution: ' + f + 'dppx)').addEventListener('change', faktorPruefen, { once: true });
+	}
+	function faktorPruefen() {
+		if (!faktorRest) { window.requestAnimationFrame(faktorSchritt); }
+		faktorRest = 120;
+	}
+	function faktorSchritt() {
+		const b = window.innerWidth;
+		const w = document.getElementById('canvas').width;
+		if (--faktorRest && Math.abs(w - b * window.devicePixelRatio) + Math.abs(api.fensterBreite() - b) > 2) {
+			window.requestAnimationFrame(faktorSchritt);
+		} else {
+			faktorRest = 0;
+			faktorMelden();
+		}
+	}
+	window.addEventListener('resize', faktorPruefen);
 	function tastaturMelden() {
 		const vv = window.visualViewport;
 		if (vv) { api.melden('tastatur', window.innerHeight - vv.height - vv.offsetTop, -1); }

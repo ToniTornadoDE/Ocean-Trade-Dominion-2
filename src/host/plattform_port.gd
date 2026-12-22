@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Die Lage hat sich geändert; [param lage] ist ein neues Objekt.
 signal lage_geaendert(lage: PlattformLage)
+## Der Bildfaktor hat sich geändert (Browser-Zoom, anderer Bildschirm); siehe [method bildfaktor].
+signal bildfaktor_geaendert(faktor: float)
 ## Die Systemgeste Zurück wurde ausgelöst.
 signal zurueck_geste()
 ## Der Text im geöffneten Eingabefeld hat sich geändert.
@@ -49,6 +51,12 @@ const TIPPFLAECHE_IMPORT_DATEI: int = 3
 
 ## Die aktuelle Lage.
 @abstract func lage() -> PlattformLage
+
+
+## Bildpixel je CSS-Pixel (ADR-0009 §2), größer 0. Der Host setzt ihn als Inhaltsskalierung des Fensters; damit ist eine
+## Godot-Bildeinheit (1 dp) ein CSS-Pixel. Ohne Browser immer 1.
+func bildfaktor() -> float:
+	return 1.0
 
 
 ## Liest einen Geräte-Wert; `""`, wenn er fehlt.

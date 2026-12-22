@@ -498,14 +498,24 @@ static func plattform_groesse_melden(port: PlattformPort, groesse: Vector2) -> v
 		(port as DesktopPlattform).groesse_melden(groesse)
 
 
-# Hängt `size_changed` des Viewports an die Plattform (einmal) und meldet die aktuelle Größe; ohne Baum ohne Wirkung.
+# Setzt den Bildfaktor der Plattform am Fenster und hängt beides an: den Faktor und `size_changed` des Viewports (je
+# einmal); meldet die aktuelle Größe. Ohne Baum ohne Wirkung.
 func _plattform_groesse_anbinden() -> void:
 	if not is_inside_tree() or _plattform == null:
 		return
 	var v: Viewport = get_viewport()
 	if not v.size_changed.is_connected(_auf_viewport_groesse):
 		v.size_changed.connect(_auf_viewport_groesse)
+	if not _plattform.bildfaktor_geaendert.is_connected(_auf_bildfaktor):
+		_plattform.bildfaktor_geaendert.connect(_auf_bildfaktor)
+	_auf_bildfaktor(_plattform.bildfaktor())
 	_auf_viewport_groesse()
+
+
+# 1 dp = 1 CSS-Pixel (ADR-0009 §2): Das Canvas hat CSS-Größe mal Gerätefaktor, die Inhaltsskalierung teilt ihn wieder
+# heraus; gezeichnet wird weiter in voller Auflösung. Die Textgröße (§11) ist davon getrennt.
+func _auf_bildfaktor(faktor: float) -> void:
+	get_window().content_scale_factor = faktor
 
 
 func _auf_viewport_groesse() -> void:

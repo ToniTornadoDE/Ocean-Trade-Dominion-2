@@ -12,8 +12,9 @@ const PLATZHALTER: PackedStringArray = [
 	"$GODOT_URL", "$GODOT_CONFIG", "$GODOT_THREADS_ENABLED",
 ]
 const PRESET_NAMEN: PackedStringArray = ["Spieler", "Messbau", "Testbau"]
-## ADR-0009 schätzt „unter 10 KB“. Mit den Tippflächen aus §13 sind es 12,2 KB (web-plattform/010).
-const SKRIPT_GRENZE_BYTES: int = 13 * 1024
+## ADR-0009 schätzt „unter 10 KB“. Mit den Tippflächen aus §13 sind es 12,2 KB (web-plattform/010),
+## mit der Meldung des Bildfaktors aus §2 13,1 KB.
+const SKRIPT_GRENZE_BYTES: int = 14 * 1024
 
 
 func _shell() -> String:
@@ -166,6 +167,14 @@ func test_plattform_skript_misst_die_safe_area() -> void:
 	for noetig: String in ["env(safe-area-inset-top)", "env(safe-area-inset-right)", "env(safe-area-inset-bottom)",
 			"env(safe-area-inset-left)", "'orientationchange'", "api.melden('safe'", "safeMelden(true)",
 			"addEventListener('resize', safeMelden"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+
+
+## Bildfaktor (ADR-0009 §2): beim Anmelden des Rückrufs, bei `resize` und beim Wechsel der Auflösung.
+func test_plattform_skript_meldet_den_bildfaktor() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["window.devicePixelRatio", "api.melden('bildfaktor'", "faktorMelden();",
+			"addEventListener('resize', faktorPruefen)", "'(resolution: '"]:
 		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
 
 

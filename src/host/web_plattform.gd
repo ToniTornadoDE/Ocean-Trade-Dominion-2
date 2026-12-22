@@ -32,6 +32,8 @@ const MELDUNG_ZURUECK: StringName = &"zurueck"
 const MELDUNG_SAFE: StringName = &"safe"
 ## Meldung des Skripts: `prefers-reduced-motion: reduce` als bool (ADR-0009 §7).
 const MELDUNG_BEWEGUNG: StringName = &"bewegung"
+## Meldung des Skripts: Bildpixel je CSS-Pixel als Zahl (ADR-0009 §2), sobald das Canvas zu ihm passt.
+const MELDUNG_BILDFAKTOR: StringName = &"bildfaktor"
 ## Meldung des Skripts: Finger auf der Tippfläche (bool); `feld` ist die Kennung (ADR-0009 §13).
 const MELDUNG_TIPP_DRUCK: StringName = &"tipp_druck"
 ## Meldung des Skripts: Ergebnis eines Tipps, `{"e": Ergebnis, "d": Base64 der Datei}`; `feld` ist die Kennung.
@@ -51,6 +53,10 @@ var datei_max_bytes: int = 0
 var _bruecke: PlattformBruecke
 var _breite_quelle: Callable
 var _lage: PlattformLage = PlattformLage.new()
+var _bildfaktor: float = 1.0
+# Letzte Rohwerte des Skripts in CSS-Pixeln; [method groesse_melden] rechnet sie mit der neuen Breite noch einmal um.
+var _safe_roh: Variant = null
+var _tastatur_roh: Variant = null
 var _offen: bool = false
 var _feld: int = 0
 var _beendet: bool = false
@@ -106,6 +112,11 @@ func lage() -> PlattformLage:
 	return _lage
 
 
+## Bildpixel je CSS-Pixel aus der letzten gültigen Meldung des Skripts; 1 davor.
+func bildfaktor() -> float:
+	return _bildfaktor
+
+
 ## Liest den Geräte-Speicher (ADR-0009 §8, web-plattform/008): den Text unter [constant GERAET_SCHLUESSEL] oder `""`,
 ## wenn er fehlt oder der Speicher wirft. Jeder andere Schlüssel liefert `""` mit Warnung, ohne den Speicher zu lesen.
 func geraet_lesen(schluessel: String) -> String:
@@ -156,10 +167,13 @@ func texteingabe_schliessen() -> void:
 ## Übernimmt die sichtbare Größe des Bildes [param groesse] (Godot-Einheiten, aus `get_visible_rect().size`) als
 ## `querformat` in die Lage (ADR-0009 §12; web-plattform/009). Sendet [signal lage_geaendert] genau dann, wenn sich
 ## `querformat` ändert. Der Host ruft das beim Start und bei jedem `size_changed` des Viewports. Liegende Tippflächen
-## rücken an die Stelle, die ihr Rechteck in der neuen Breite hat.
+## rücken an die Stelle, die ihr Rechteck in der neuen Breite hat; Safe Area und Tastaturhöhe werden neu umgerechnet und
+## melden sich, wenn sie sich dadurch ändern.
 func groesse_melden(groesse: Vector2) -> void:
 	for kennung: int in _tippflaechen:
 		tippflaeche_bewegen(kennung, _tippflaechen[kennung])
+	_safe_melden(_safe_roh)
+	_tastatur_melden(_tastatur_roh)
 	var quer: bool = PlattformLage.ist_querformat(groesse)
 	if quer == _lage.querformat:
 		return
@@ -241,9 +255,13 @@ func _auf_meldung(art: StringName, wert: Variant, feld: int) -> void:
 	match art:
 		MELDUNG_ZURUECK:
 			zurueck_geste.emit()
+		MELDUNG_BILDFAKTOR:
+			_bildfaktor_melden(wert)
 		MELDUNG_TASTATUR:
+			_tastatur_roh = wert
 			_tastatur_melden(wert)
 		MELDUNG_SAFE:
+			_safe_roh = wert
 			_safe_melden(wert)
 		MELDUNG_BEWEGUNG:
 			if wert is bool and wert != _lage.reduzierte_bewegung_system:
@@ -275,6 +293,15 @@ func _ende_melden(grund: StringName) -> void:
 	elif grund == GRUND_VERLASSEN and not _beendet:
 		_beendet = true
 		texteingabe_beendet.emit(grund)
+
+
+# Bildfaktor (ADR-0009 §2): Ein Wert, der keine positive endliche Zahl ist, ändert nichts.
+func _bildfaktor_melden(wert: Variant) -> void:
+	if not (wert is int or wert is float) or not is_finite(float(wert)) or float(wert) <= 0.0 \
+			or is_equal_approx(float(wert), _bildfaktor):
+		return
+	_bildfaktor = float(wert)
+	bildfaktor_geaendert.emit(_bildfaktor)
 
 
 func _tastatur_melden(roh_css: Variant) -> void:
