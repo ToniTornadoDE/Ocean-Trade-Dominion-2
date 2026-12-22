@@ -211,6 +211,10 @@ class Eingaben extends RefCounted:
 	## `platz_frist_ms` des Spielstands aus `spielstand_werte.json`; 0 heißt: nicht gelesen. Mit `systeme_starten` ist
 	## 0 ein Startfehler [constant FEHLER_DATEI_FEHLT] (kein Ersatzwert).
 	var platz_frist_ms: int = 0
+	## `platz_takt_s` und `journal_platz_max` (Spielstand Regel 7) aus derselben Datei; 0 heißt: nicht gelesen. Für den
+	## echten Spielstart gilt dasselbe wie für [member platz_frist_ms].
+	var platz_takt_s: int = 0
+	var journal_platz_max: int = 0
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -433,7 +437,9 @@ func produktions_eingaben() -> Eingaben:
 	e.gruendungsblatt_texte_roh = _datei_lesen(GruendungsblattTexte.DATEI)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
-	e.platz_frist_ms = _platz_frist_lesen()
+	e.platz_frist_ms = _spielstand_wert_lesen("platz_frist_ms")
+	e.platz_takt_s = _spielstand_wert_lesen("platz_takt_s")
+	e.journal_platz_max = _spielstand_wert_lesen("journal_platz_max")
 	var stand: Spielstand = Spielstand.new()
 	e.spielstand_fabrik = func() -> Spielstand: return stand
 	e.gruendung = HostGruendung.new(stand, e.platz_frist_ms)
@@ -628,6 +634,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben, host_werte)
 	e.spielstand = eingaben.spielstand_fabrik.call() if eingaben.spielstand_fabrik.is_valid() else Spielstand.new()
+	_platz_regel_binden(e, eingaben)
 	if eingaben.adapter_fabrik.is_valid():
 		e.adapter = eingaben.adapter_fabrik.call()
 	else:
@@ -1048,12 +1055,26 @@ func _gruendung_ausfuehren() -> void:
 			_start_ergebnis.einstieg.welt_angelegt(&"gescheitert")
 
 
-# `platz_frist_ms` aus der Klasse-B-Datei des Spielstands; 0, wenn Datei oder Schlüssel fehlen oder der Wert keine
+# Bindet die Platzsicherung in Live (Spielstand Regel 7) an den Kern: Die Regel und die offenen Transaktionen kennt der
+# Platzschreiber, der erst nach dem Laden entsteht. Ohne ihn und ohne Werte ist kein Platz fällig.
+func _platz_regel_binden(e: Ergebnis, eingaben: Eingaben) -> void:
+	if eingaben.platz_takt_s <= 0 or eingaben.journal_platz_max <= 0:
+		return
+	var stand: Spielstand = e.spielstand
+	var takt_s: int = eingaben.platz_takt_s
+	var journal_max: int = eingaben.journal_platz_max
+	e.kern.platz_regel_setzen(func(t_uhr_s: int, t_platz_ok_s: int, ungesichert: int) -> bool:
+		var schreiber: PlatzSchreiber = stand.platz_schreiber()
+		return schreiber != null and not schreiber.gesperrt \
+				and schreiber.platz_faellig(true, true, t_uhr_s, t_platz_ok_s, takt_s, ungesichert, journal_max))
+
+
+# Ein Wert aus der Klasse-B-Datei des Spielstands; 0, wenn Datei oder Schlüssel fehlen oder der Wert keine
 # positive Ganzzahl ist (`_fehlende_pflichtdatei` macht daraus einen Startfehler).
-func _platz_frist_lesen() -> int:
+func _spielstand_wert_lesen(name: String) -> int:
 	var daten: Variant = JSON.parse_string(_datei_lesen(PFAD_SPIELSTAND_WERTE))
-	if daten is Dictionary and (daten as Dictionary).get("platz_frist_ms") is float:
-		return maxi(0, int((daten as Dictionary)["platz_frist_ms"]))
+	if daten is Dictionary and (daten as Dictionary).get(name) is float:
+		return maxi(0, int((daten as Dictionary)[name]))
 	return 0
 
 
@@ -1294,7 +1315,8 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 		return PFAD_UNICODE_TABELLEN
 	if e.systeme_starten and e.gruendungsblatt_texte_roh == "":
 		return GruendungsblattTexte.DATEI
-	if e.systeme_starten and e.speicher is SpeicherBruecke and e.platz_frist_ms <= 0:
+	if e.systeme_starten and e.speicher is SpeicherBruecke \
+			and (e.platz_frist_ms <= 0 or e.platz_takt_s <= 0 or e.journal_platz_max <= 0):
 		return PFAD_SPIELSTAND_WERTE
 	return ""
 

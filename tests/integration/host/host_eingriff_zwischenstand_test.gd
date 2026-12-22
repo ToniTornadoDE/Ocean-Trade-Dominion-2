@@ -260,6 +260,29 @@ func test_gescheitertes_sichern_hinterlaesst_kein_fenster() -> void:
 	assert_bool(kern.besuch().hat_eingriff()).is_false()
 
 
+# Spielstand Regel 7 und 14 (Story spielstand/053): Plätze aus Live kürzen das Log nicht unter den Zwischenstand des
+# Eingriffs; nach einem Absturz steht der Kauf noch im Log und sein Zwischenstand noch in der Verwaltung.
+func test_plaetze_in_live_behalten_den_eingriff_im_log() -> void:
+	var host: Host = await _gegruendet()
+	_uhr_s += 5
+	_kai_kaufen_tippen(host)
+	await _bis_kauf(host)
+	var index: int = _kauf(host).log_index
+	for _i: int in 260:
+		_uhr_s += 1
+		await _bild()
+	var zeiten: Array = host.start_ergebnis().kern.kontroll_verwaltung().zwischenstand_zeiten()
+	assert_array(zeiten).is_not_empty()
+	assert_int(host.start_ergebnis().kern.t_platz_ok_s()).is_greater(UHR_START_S + 200)
+	await _schliessen(host)
+
+	var zweiter: Host = _hauptszene()
+	await _bis_live(zweiter)
+	assert_object(_kauf(zweiter)).is_not_null()
+	assert_int(_kauf(zweiter).log_index).is_equal(index)
+	assert_array(zweiter.start_ergebnis().kern.kontroll_verwaltung().zwischenstand_zeiten()).is_equal(zeiten)
+
+
 # Setzt die Schiffszahl der ersten Spielerlinie auf 0 und wartet auf die Annahme; liefert den Log-Eintrag.
 func _schiffszahl_null(host: Host) -> LogEintrag:
 	var kern: Kern = host.start_ergebnis().kern

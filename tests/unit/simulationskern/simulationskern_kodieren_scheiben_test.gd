@@ -117,13 +117,23 @@ func test_laden_nimmt_mit_c_max_den_scheibenweg_und_reicht_log_ende_durch() -> v
 	assert_int(port.letztes_log_ende).is_equal(12)
 
 
-func test_laden_ohne_c_max_schreibt_wie_bisher_in_einem_zug() -> void:
+# `c_max_us` 0 verlangt einen Zug. Das Log-Ende geht trotzdem mit, sonst kürzt der Spielstand das Journal nie (Story
+# spielstand/053).
+func test_laden_ohne_c_max_verlangt_einen_zug_und_nennt_das_log_ende() -> void:
 	var port: SchichtPort = SchichtPort.new()
-	var laden: Laden = Laden.new(port)
 
-	laden.platz_sichern({}, PlatzKopf.new(), 12)
+	Laden.new(port).platz_sichern({}, PlatzKopf.new(), 12)
 
-	assert_int(port.scheiben_aufrufe).is_equal(0)
+	assert_int(port.scheiben_aufrufe).is_equal(1)
+	assert_int(port.letzte_c_max).is_equal(0)
+	assert_int(port.letztes_log_ende).is_equal(12)
+
+
+func test_port_ohne_scheibenweg_schreibt_ohne_c_max_in_einem_zug() -> void:
+	var port: ZaehlPort = ZaehlPort.new()
+
+	Laden.new(port).platz_sichern({}, PlatzKopf.new(), 12)
+
 	assert_int(port.platz_aufrufe).is_equal(1)
 
 

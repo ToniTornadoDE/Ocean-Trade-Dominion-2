@@ -4,6 +4,8 @@
 ## doppelter zeigt sich an der Kasse.
 extends GdUnitTestSuite
 
+## So groß, dass in Live während eines Tests kein Platz fällig wird.
+const OHNE_PLATZ_IN_LIVE: int = 1_000_000_000
 const HOST_SZENE: String = "res://src/host/host.tscn"
 const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
 const UHR_START_S: int = 1_700_000_000
@@ -57,6 +59,10 @@ func _hauptszene() -> Host:
 		e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
 		e.fehler_senke = func(_art: StringName) -> void: pass
 		e.max_fps_schnittstelle = HostTakt.MaxFps.new()
+		# Diese Datei prüft den Weg über das Journal ohne Platz dazwischen; die Plätze in Live (Story spielstand/053)
+		# prüft host_platz_takt_test.gd.
+		e.platz_takt_s = OHNE_PLATZ_IN_LIVE
+		e.journal_platz_max = OHNE_PLATZ_IN_LIVE
 		e.adapter_fabrik = func() -> SpeicherAdapter: return _adapter
 		(e.einstieg_quelle as EinstiegFortschritt).teil1_setzen(true)
 	add_child(host)

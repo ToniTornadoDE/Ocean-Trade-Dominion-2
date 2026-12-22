@@ -116,6 +116,11 @@ func _abgelehnt(weg: StringName) -> int:
 ## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist. Wartende
 ## Zwischenstand-Datensätze gehen vorher hinaus ([method ZwischenstandSchreiber.abschliessen]), denn der Platz nennt sie.
 func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+	return _in_einem_zug(abschnitte, kopf, SicherungRegeln.UNGUELTIG)
+
+
+# Schreibt einen Platz in einem Zug; [param log_ende] geht an das Journal, das damit kürzt (Regel 9).
+func _in_einem_zug(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int) -> int:
 	_anbinden()
 	if _zwischenstand != null:
 		_zwischenstand.abschliessen()
@@ -123,12 +128,15 @@ func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben")
 	_zuletzt_gebaut = _platz_bauen(abschnitte)
-	return schreiber.schreiben(_zuletzt_gebaut, kopf)
+	return schreiber.schreiben(_zuletzt_gebaut, kopf, log_ende)
 
 
 ## Schreibt einen Platz mit dem Kodieren in Scheiben ([method PlatzSchreiber.schreiben_in_scheiben], Story 048); -1, wenn
-## nichts beginnt oder kein Schreiber da ist. Die Scheiben laufen über [method kodieren_scheibe].
+## nichts beginnt oder kein Schreiber da ist. Die Scheiben laufen über [method kodieren_scheibe]. Mit [param c_max_us] 0
+## oder kleiner schreibt er in einem Zug.
 func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, log_ende: int) -> int:
+	if c_max_us <= 0:
+		return _in_einem_zug(abschnitte, kopf, log_ende)
 	_anbinden()
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:

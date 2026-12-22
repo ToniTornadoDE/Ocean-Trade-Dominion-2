@@ -35,7 +35,7 @@ var _scheibenweg_gemeldet: bool = false
 ## am Aufruf (dem Ereignisrand) tief in Besitz, kodiert danach in Scheiben von höchstens [param c_max_us] und liefert die
 ## Auftrags-ID oder -1, wenn nichts beginnt. [param log_ende] ist der erste Log-Index, den der Platz nicht mehr enthält.
 ## Das Ergebnis kommt wie bei [method platz_schreiben] über [signal geschrieben]. Der Standard schreibt in einem Zug
-## (Rückfall für Fakes und Ports ohne Scheibenweg) und warnt einmal je Port.
+## (Rückfall für Fakes und Ports ohne Scheibenweg) und warnt einmal je Port. Mit [param c_max_us] 0 ist ein Zug verlangt.
 func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, _log_ende: int) -> int:
 	if c_max_us > 0 and not _scheibenweg_gemeldet:
 		_scheibenweg_gemeldet = true

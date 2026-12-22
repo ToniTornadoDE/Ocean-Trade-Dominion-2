@@ -44,7 +44,7 @@ class SchichtPort extends SpeicherPort:
 		return schreiber.schreiben(_platz(abschnitte), kopf)
 
 	func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, log_ende: int) -> int:
-		if not in_scheiben:
+		if not in_scheiben or c_max_us <= 0:
 			return platz_schreiben(abschnitte, kopf)
 		scheiben_start += 1
 		letztes_log_ende = log_ende

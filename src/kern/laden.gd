@@ -133,11 +133,8 @@ func gekuerzt_bis() -> int:
 func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int, c_max_us: int = 0) -> void:
 	_vorab.clear()
 	_im_aufruf = true
-	var id: int
-	if c_max_us > 0:
-		id = _speicher.platz_schreiben_in_scheiben(abschnitte, kopf, c_max_us, log_ende)
-	else:
-		id = _speicher.platz_schreiben(abschnitte, kopf)
+	# Auch in einem Zug braucht der Spielstand das Log-Ende: Ohne es kürzt er das Journal nie (Regel 9).
+	var id: int = _speicher.platz_schreiben_in_scheiben(abschnitte, kopf, c_max_us, log_ende)
 	_im_aufruf = false
 	if id < 0:
 		# Der Speicher nahm den Auftrag nicht an (fracht/026 AC-B5): wie `gescheitert`, nichts bleibt offen.

@@ -106,6 +106,11 @@ var _nachhol_sicherung_s: int = 0
 var _t_platz_ok_s: int = 0
 var _platz_wartet: bool = false
 var _platz_kandidat_s: int = 0
+# Log-Ende des zuletzt bestätigten Platzes; Spielerkommandos ab hier stehen in keinem bestätigten Platz.
+var _platz_ok_log_ende: int = 0
+# Regel `platz_faellig` des Spielstands (siehe platz_regel_setzen) und die Uhrsekunde ihrer letzten Prüfung in Live.
+var _platz_regel: Callable = Callable()
+var _platz_geprueft_s: int = -1
 var _nachsichern: bool = false
 # Letztes Ladeergebnis; der Gründungsablauf erhält es bei jeder Antwort und bei seiner Anlage (Story 045, AC-1).
 var _lade_ergebnis: LadeErgebnis = null
@@ -653,6 +658,32 @@ func bild() -> void:
 			_rechen_planer.prognose_setzen(prognose.rechner())
 		prognose.anforderungen_verarbeiten(self)
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+	_live_platz_pruefen()
+
+
+# Live bei sichtbarem Tab (GDD Spielstand Regel 7): fragt die Regel des Spielstands am Ereignisrand, höchstens einmal je
+# Uhrsekunde. So folgt auf ein gescheitertes Schreiben der nächste Versuch nicht in jedem Bild (Regel 10).
+func _live_platz_pruefen() -> void:
+	if not _platz_regel.is_valid() or not _tab_sichtbar or _zustand.zustand() != KernZustand.LIVE \
+			or not _rechnet or _frist_sperrt() or _nachholen.laeuft():
+		return
+	# Die Wanduhr, nicht die Spielzeit: Nach einem Uhrsprung zurück steht die Spielzeit, der Takt läuft weiter.
+	if _uhr_s == _platz_geprueft_s:
+		return
+	_platz_geprueft_s = _uhr_s
+	# Springt die Uhr zurück, zählt der Takt ab der neuen Uhr (GDD Edge Cases „Uhr“, AC-08).
+	_t_platz_ok_s = mini(_t_platz_ok_s, _uhr_s)
+	if _platz_regel.call(_uhr_s, _t_platz_ok_s, _journal_ungesichert()):
+		_nachhol_sichern(_spielzeit.sekunden())
+
+
+# Angenommene Spielerkommandos ab dem Log-Ende des zuletzt bestätigten Platzes (GDD Spielstand, `journal_ungesichert`).
+func _journal_ungesichert() -> int:
+	var zahl: int = 0
+	for eintrag: LogEintrag in _log.lesen(_platz_ok_log_ende, _log.naechster_index()):
+		if eintrag.besitzer == KommandoDienst.BESITZER_SPIELER:
+			zahl += 1
+	return zahl
 
 
 # Live: liest die Uhr und wertet sie wie [method zeit_pruefen] aus (Zielzeit, Rückfall nach Nachholen, Uhr-Rückfrage).
@@ -1063,6 +1094,14 @@ func nachholen_scheibe() -> int:
 func nachhol_sicherung_setzen(sekunden: int) -> void:
 	_nachhol_sicherung_s = maxi(0, sekunden)
 	_sicherung_binden()
+
+
+## Bindet die Regel `platz_faellig` des Spielstands für Live (GDD Spielstand Regel 7):
+## [code]func(t_uhr_s: int, t_platz_ok_s: int, journal_ungesichert: int) -> bool[/code]. Der Kern fragt sie nur in Live bei
+## sichtbarem Tab am Ereignisrand; offene Einträge, offene Plätze und die Schwellen kennt der Spielstand. Ohne Regel
+## sichert der Kern in Live nicht.
+func platz_regel_setzen(regel: Callable) -> void:
+	_platz_regel = regel
 
 
 ## Setzt [code]ereignisse_je_sekunde_max[/code] (Klasse A) für den [EreignisLauf] von Hand; wirkt auf Läufe,
@@ -1547,6 +1586,10 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	_zufall = ZufallZustand.new()
 	_platz_log_ende = 0
 	_platz_log_beginn = 0
+	# Die neue Welt beginnt mit zwei bestätigten Plätzen, ihr Takt in Live zählt ab der Gründung.
+	_t_platz_ok_s = start_s
+	_platz_ok_log_ende = 0
+	_platz_geprueft_s = -1
 	if _lauf != null:
 		_lauf.kommandos_leeren()
 	# ADR-0007 §3a Punkt 10: Die neue Welt beginnt mit leerem Ring und Folgenummer 0.
@@ -1617,6 +1660,7 @@ func _auf_platz_beantwortet(ok: bool) -> void:
 	_platz_wartet = false
 	if ok:
 		_t_platz_ok_s = _platz_kandidat_s
+		_platz_ok_log_ende = _platz_log_ende
 		_nachsichern = false
 
 
