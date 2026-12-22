@@ -21,6 +21,8 @@ const SICHT_IDENTITAET: StringName = &"identitaet"
 const SICHT_LINIENNETZ: StringName = &"liniennetz"
 ## Schlüssel der Lesesicht von Schiffe und Reisen (Rümpfe).
 const SICHT_SCHIFFE: StringName = &"schiffe"
+## Schlüssel der Lesesicht von Fracht und Nachfrage (Ebene 10, Story 019).
+const SICHT_FRACHT: StringName = &"fracht"
 ## Budget eines Platzwahl-Schritts, bis der Host den Klasse-B-Wert `platzwahl_bild_us` übergibt (Platzhalter ADR-0007).
 const PLATZWAHL_BILD_US_RUECKFALL: int = 4000
 
@@ -1390,8 +1392,40 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, _werte, bogen, lage,
 			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
+	elemente.append_array(_frachtpunkte(b))
 	elemente.append_array(_namen(b))
 	return elemente
+
+
+# Frachtpunkte (Ebene 10, Bild-dp) am Platz der Platzwahl; ohne Platzwahl oder Fracht-Sicht keine. Im Ruhebetrieb zählt alles
+# Wartende am Hafen, Umriss ist der Anteil ohne Weg im Netz des Spielers. Im Linienfilter zeigen die Häfen der Linie nur die
+# Ladung, deren Wegplan die Linie nennt, `hin` auf dem inneren und `rueck` auf dem nächsten Bogen (States „Linienfilter“,
+# Story 012); die übrigen Häfen behalten ihre Punkte unter der Abdeckung.
+func _frachtpunkte(b: KarteBild) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var fracht: FrachtLesesicht = _sicht(b.snapshot, SICHT_FRACHT) as FrachtLesesicht
+	if _platzwahl == null or fracht == null or _weltdaten == null:
+		return aus
+	var filter: int = _abdeckung.filter_linie if _abdeckung.art == KarteAbdeckung.ART_LINIENFILTER else 0
+	for h: int in _weltdaten.haefen:
+		if not _platzwahl.ergebnisse.has(h):
+			continue
+		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[h]
+		var kern: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2)
+		if filter > 0 and _abdeckung.frei_fracht.has(h):
+			aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
+					fracht.linie_wartend(filter, Linie.Richtung.HIN, h), 0, 0, _werte))
+			aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
+					fracht.linie_wartend(filter, Linie.Richtung.ZURUECK, h), 0, 1, _werte))
+			continue
+		var ohne_weg: int = 0
+		var je_ziel: Dictionary[int, int] = fracht.wartend_je_ziel(h)
+		for ziel: int in je_ziel:
+			if not fracht.weg_besteht(_weltdaten.spieler, h, ziel):
+				ohne_weg += je_ziel[ziel]
+		aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form, fracht.wartend_gesamt(h), ohne_weg,
+				0, _werte))
+	return aus
 
 
 # Kennzeichnung der Hafenwahl in Ebene 11 (Bild-dp, Quelle = Hafen): hohl (Petrol-Füllung mit Ring in Knochen-Zwei), in
@@ -1447,7 +1481,7 @@ func _zeichen(quelle: int, form: StringName, p: Vector2, groesse: float, strich:
 ## Schlüssel aller Lesesichten, die die Karte aus dem Snapshot liest. Der Host vereinigt die Listen der Darstellung und meldet
 ## sie beim Kern an; die Karte ruft `sichten_anmelden` nie selbst.
 static func benoetigte_sichten() -> Array[StringName]:
-	return [SICHT_IDENTITAET, SICHT_LINIENNETZ, SICHT_SCHIFFE]
+	return [SICHT_IDENTITAET, SICHT_LINIENNETZ, SICHT_SCHIFFE, SICHT_FRACHT]
 
 
 # Lesesicht [param schluessel] zu [param snapshot]: zuerst `snapshot.sicht` (Simulationskern-Story 073; `null`, solange der
@@ -1637,7 +1671,12 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> voi
 			if e.punkte.size() > 1:
 				draw_polyline(e.punkte, farbe, e.strich)
 		Zeichenliste.FORM_KREIS:
-			draw_circle(e.punkte[0], e.groesse * 0.5, farbe)
+			if e.umriss:
+				# Umriss-Punkt (Story 019): innen Petrol, Kontur `strich` in der Farbe.
+				draw_circle(e.punkte[0], e.groesse * 0.5, Color(_werte.petrol, farbe.a))
+				draw_arc(e.punkte[0], (e.groesse - e.strich) * 0.5, 0.0, TAU, 24, farbe, e.strich)
+			else:
+				draw_circle(e.punkte[0], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_RING:
 			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, farbe, e.strich)
 		Zeichenliste.FORM_RUMPF:

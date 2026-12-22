@@ -8,7 +8,8 @@ extends RefCounted
 ## Zahlenfelder, die größer als 0 sein müssen (Tuning Knobs der Karte).
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_kontur", "rumpf_rand", "welle_marken", "welle_abstand", "welle_strich_l",
-		"welle_strich_b", "welle_punkt_d", "heckwelle_ms",
+		"welle_strich_b", "welle_punkt_d", "teu_je_punkt", "fracht_d", "fracht_abstand", "fracht_ring_luft",
+		"fracht_kontur", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
@@ -61,6 +62,16 @@ var welle_strich_l: float = 0.0
 var welle_strich_b: float = 0.0
 ## Durchmesser eines Punkts der Heckwelle auf einer Überführung in dp (Schiffe und Reisen: 2 dp; Story 018).
 var welle_punkt_d: float = 0.0
+## TEU je Frachtpunkt (Stellschraube der Karte, Fracht und Nachfrage Skala: 120; Story 019). Ganzzahl.
+var teu_je_punkt: float = 0.0
+## Durchmesser eines Frachtpunkts in dp (Fracht und Nachfrage: 5 dp; Story 019).
+var fracht_d: float = 0.0
+## Abstand der Frachtpunkte auf dem Bogen in dp (Fracht und Nachfrage: 2 dp; Story 019).
+var fracht_abstand: float = 0.0
+## Mindestabstand der Frachtpunkte vom äußersten Ring in dp (Fracht und Nachfrage: 3 dp; Story 019).
+var fracht_ring_luft: float = 0.0
+## Kontur eines Umriss-Frachtpunkts in dp (Fracht und Nachfrage: 1,5 dp; Story 019).
+var fracht_kontur: float = 0.0
 ## Periode der Heckwelle in ms (Schiffe AC-53: Phase `quelle mod 1600`).
 var heckwelle_ms: float = 0.0
 ## Breite des Bahnenbands neben jeder eigenen Route in dp (Regel 10, Startwert 14).
@@ -170,7 +181,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
-	if w.welle_marken != floorf(w.welle_marken) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
+	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
 		return null
 	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
 	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):

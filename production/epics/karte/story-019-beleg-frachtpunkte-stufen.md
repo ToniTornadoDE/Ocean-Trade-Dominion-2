@@ -1,12 +1,12 @@
 # Story 019: Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -32,9 +32,9 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 
 *Übertragen aus `design/gdd/fracht-und-nachfrage.md`, Wortlaut unverändert:*
 
-- [ ] **Fracht AC-57** (Visual) **GIVEN** per Fixture gesetzte wartende Mengen ohne Umriss (alle mit Weg), **WHEN** der Screenshot `fn-punkte-stufen.png` entsteht, **THEN** zeigen die Häfen Punkte und Zahl nach der Tabelle. Gefüllte Punkte sind Kreise von 5 dp in Knochen-Zwei mit 2 dp Abstand auf dem Bogen, mindestens 3 dp vom äußersten Ring; die Zahl steht hinter dem fünften Punkt.
-- [ ] **Fracht AC-58** (Visual) **GIVEN** per Fixture gesetzte Mengen mit und ohne Weg im eigenen Netz, **WHEN** der Screenshot `fn-umriss.png` entsteht, **THEN** gilt die Tabelle. Umriss-Punkte haben eine Kontur von 1,5 dp in Knochen-Zwei und innen Petrol; gefüllte Punkte stehen zuerst. Im Bild kommen weder Zinnober noch Messing noch Hausfarbe vor, und kein Punkt pulsiert oder glüht.
-- [ ] **Fracht AC-59** (Visual) **GIVEN** Welt-Ladung, eigene und fremde Ladung an einem Hafen (je 120 TEU), **WHEN** der Screenshot `fn-besitz-gezaehlt.png` entsteht, **THEN** zeigt der Hafen 3 Punkte; kein Punkt trägt eine Besitzfarbe.
+- [x] **Fracht AC-57** (Visual) **GIVEN** per Fixture gesetzte wartende Mengen ohne Umriss (alle mit Weg), **WHEN** der Screenshot `fn-punkte-stufen.png` entsteht, **THEN** zeigen die Häfen Punkte und Zahl nach der Tabelle. Gefüllte Punkte sind Kreise von 5 dp in Knochen-Zwei mit 2 dp Abstand auf dem Bogen, mindestens 3 dp vom äußersten Ring; die Zahl steht hinter dem fünften Punkt.
+- [x] **Fracht AC-58** (Visual) **GIVEN** per Fixture gesetzte Mengen mit und ohne Weg im eigenen Netz, **WHEN** der Screenshot `fn-umriss.png` entsteht, **THEN** gilt die Tabelle. Umriss-Punkte haben eine Kontur von 1,5 dp in Knochen-Zwei und innen Petrol; gefüllte Punkte stehen zuerst. Im Bild kommen weder Zinnober noch Messing noch Hausfarbe vor, und kein Punkt pulsiert oder glüht.
+- [x] **Fracht AC-59** (Visual) **GIVEN** Welt-Ladung, eigene und fremde Ladung an einem Hafen (je 120 TEU), **WHEN** der Screenshot `fn-besitz-gezaehlt.png` entsteht, **THEN** zeigt der Hafen 3 Punkte; kein Punkt trägt eine Besitzfarbe.
 - [ ] **Fracht AC-60** (Visual) **GIVEN** einen Hafen mit 720 TEU, einer Engpass-Marke und Namen bei erzwungenem Platzmangel, **WHEN** der Screenshot `fn-platzmangel.png` entsteht, **THEN** zeigt der Hafen die Engpass-Marke, 1 Punkt und die Zahl 720; der Name weicht zuerst.
 
 ---
@@ -74,7 +74,7 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-019-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`production/qa/evidence/karte-019-evidence.md`; AC-60 Marke und Sign-off offen)
 
 ---
 
@@ -82,3 +82,27 @@ Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt`
 
 - Depends on: `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`
 - Unlocks: `production/epics/karte/story-020-beleg-frachtpunkte-filter-und-schwinden.md`
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: BLOCKED (bleibt In Progress). ACs 3/4: AC-57, AC-58, AC-59 erfüllt; AC-60 teilweise (1 Punkt und Zahl 720 bei
+Platzmangel belegt; Engpass-Marke zeichnet die Karte noch nicht, Stories 025/026; Name weicht nicht sichtbar).
+- Ebene 10 gebaut: `src/anzeige/karte/ebene_fracht.gd` (`EbeneFracht`): `punkte`, `umriss`, `zahl`, `bauen`, `radius`.
+  Die Karte liest die Lesesicht `fracht` (neu in `Karte.benoetigte_sichten()`, Konstante `Karte.SICHT_FRACHT`) und zeichnet
+  am Platz der Platzwahl (`fracht_sektor`, `fracht_form`): gezählt `wartend_gesamt`, Umriss = Anteil ohne Weg im Netz des
+  Spielers (`weg_besteht` je Ziel). Umriss-Punkte über `Zeichenliste.Element.umriss` auf `FORM_KREIS`.
+- Linienfilter (Nachtrag Story 012): Häfen der Linie zeigen nur `linie_wartend(L, hin|rueck, h)`, `hin` auf dem inneren,
+  `rueck` auf dem nächsten Bogen; übrige Häfen behalten ihre Punkte unter der Abdeckung.
+- `karte.json`: `teu_je_punkt` 120, `fracht_d` 5, `fracht_abstand` 2, `fracht_ring_luft` 3, `fracht_kontur` 1,5.
+- Tests: `tests/unit/karte/karte_frachtpunkte_test.gd` (9), `KarteFakes.FakeFracht`; Karte-Suiten 199 Tests, Exit 0.
+- Belege: `fn-punkte-stufen.png`, `fn-umriss.png`, `fn-besitz-gezaehlt.png`, `fn-platzmangel.png` und Lupen in
+  `production/qa/evidence/karte-019/`; Beschreibung in `karte-019-evidence.md`.
+- Eigene Entscheidungen: Bogenradius `max(R_STAPEL + 3 + 2,5, platz_abstand)` = 30 dp (Platz der Platzwahl); Gruppe der fünf
+  Plätze mittig auf der Winkelhalbierenden, im Uhrzeigersinn gefüllt; Zahl eine halbe Textbreite weiter auf der Tangente;
+  Linienfilter `rueck` auf dem zweiten Bogen.
+- Offen: Engpass-Marke (AC-60), Platzwahl rechnet Frachtpunkte als Rechteck statt Bogen (Zahl kann den Namen berühren),
+  Sign-off `art-director`. Der Kern liefert die Sicht `fracht` erst, wenn der Host die neue Liste anmeldet (er nimmt
+  `benoetigte_sichten()` beim Start, keine Host-Änderung nötig).

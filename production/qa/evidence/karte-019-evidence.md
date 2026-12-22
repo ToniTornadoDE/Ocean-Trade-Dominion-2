@@ -1,0 +1,33 @@
+# Evidence: karte/019 (Frachtpunkte: Stufen, Umriss, Besitz, Platzmangel)
+
+Stand 2026-12-22. Web-Testbau (Preset „Testbau“), Chromium headless über das Playwright-Plugin, Viewport 390 × 844, eigener
+statischer Server auf eigenem Port, gezielt per PID beendet. Route `?szene=karte_zeichenliste&fall=r19_<fall>` (Beleg-Skript
+`tests/web/karte/karte_fracht_beleg.gd`): echte `Karte` mit Fake-Welt, Safe Area 47/34, `leiste_h` 72, reduzierte Bewegung.
+Die Namen der Häfen nennen im Beleg die Menge (`TEU` bzw. `gesamt/ohne Weg`). Zusatz `_lupe<h>`: dreifach um Hafen `h`.
+
+| Bild | Kriterium | Inhalt |
+|---|---|---|
+| `fn-punkte-stufen.png`, `karte-019/fn-punkte-stufen-lupe-1304.png` | Fracht AC-57 | 0 und 119 TEU: kein Punkt; 120: 1; 240: 2; 360: 3; 600: 5; 720: 5 + „720“; 1304: 5 + „1300“. Kreise 5 dp Knochen-Zwei (`#c8c0b0`), Radius 30 dp um den Kern (≥ 3 dp vom äußersten Ring bei 19 dp), 7 dp Bogenlänge zwischen den Mitten. |
+| `fn-umriss.png`, `karte-019/fn-umriss-lupe-600-300.png` | AC-58 | 600/0: 5 gefüllt; 600/300: 2 gefüllt + 3 Umriss; 1300/120: 4 + 1 Umriss + „1300“; 360/360: 3 Umriss; 720/240: 3 + 2 Umriss + „720“. Gefüllte zuerst, Umriss Kontur 1,5 dp, innen Petrol. Kein Zinnober, Messing, keine Hausfarbe, kein Pulsieren. |
+| `fn-besitz-gezaehlt.png`, `karte-019/fn-besitz-gezaehlt-lupe.png` | AC-59 | Rotterdam mit Welt-, eigener und fremder Ladung je 120 TEU aus der echten `FrachtLesesicht`: 3 Punkte, alle Knochen-Zwei. Ohne Wegplan im Beleg sind sie Umriss (kein Weg im eigenen Netz). |
+| `fn-platzmangel.png`, `karte-019/fn-platzmangel-lupe.png` | AC-60 | Rotterdam mit 720 TEU, zwölf fremde Linien in allen Sektoren: Platzwahl `fracht_form` `eins`, 1 Punkt + „720“. |
+
+Konsole (`KARTE_BELEG_019`, Auszug):
+
+```text
+fall=r19_stufen hafen=7 gefuellt=5 umriss=0 zahl=720 farbe=c8c0b0 r=30.0 sektor=0 form=fuenf name_sektor=0
+fall=r19_stufen hafen=8 gefuellt=5 umriss=0 zahl=1300 farbe=c8c0b0 r=30.0 sektor=0 form=fuenf name_sektor=2
+fall=r19_umriss hafen=3 gefuellt=4 umriss=1 zahl=1300 farbe=c8c0b0 r=30.0 sektor=0 form=fuenf name_sektor=0
+fall=r19_besitz hafen=1 gefuellt=0 umriss=3 zahl= farbe=c8c0b0 r=30.0 sektor=0 form=fuenf name_sektor=0
+fall=r19_platzmangel hafen=1 gefuellt=1 umriss=0 zahl=720 farbe=c8c0b0 r=30.0 sektor=0 form=eins name_sektor=0
+```
+
+## Offen und Befunde
+
+- **AC-60 Engpass-Marke:** Die Karte zeichnet die Engpass-Marke noch nicht (Stories 025/026); „der Name weicht zuerst“ ist
+  nicht sichtbar: Name und Zahl überlappen im Platzmangel-Bild.
+- **Befund Platzwahl:** Die Platzwahl (Story 005) reserviert den Frachtpunkten ein Rechteck `fracht_b × zeile_h` auf der
+  Winkelhalbierenden; die Punkte liegen laut GDD auf dem Bogen (5 Punkte spannen bei 30 dp Radius rund 54°, mit Zahl mehr als
+  einen Sektor). Dadurch kann die Zahl den Namen im Nachbarsektor berühren (`fn-punkte-stufen.png`, 1304 TEU). Lösung gehört
+  der Platzwahl (Bogen als Platz rechnen).
+- **Sign-off `art-director`:** offen (Lean-Lauf).

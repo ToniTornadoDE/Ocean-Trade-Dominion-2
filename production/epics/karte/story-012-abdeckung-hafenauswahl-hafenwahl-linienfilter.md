@@ -33,7 +33,7 @@ Die übrigen Abdeckungs-Rufe von System 17. Sie teilen Abdeckung, Übergang und 
 
 - [x] **AC-37** (Hafenauswahl) **GIVEN** `KN_M` und `FAKE_17`, **WHEN** `FAKE_17` Hafenauswahl für Rotterdam ruft, **THEN** liegt in 200 ms die Abdeckung mit 70 % auf den Ebenen 3 bis 12, frei bleiben Rotterdam, seine Marke und die eigenen Routen, die Rotterdam anlaufen; ein folgender Ruf Fokus ersetzt die Hafenauswahl (der letzte Ruf gilt).
 - [x] **Hafenwahl** (States „Hafenwahl“): In der Form „Wählen“ bleiben alle wählbaren Häfen frei, nicht erschlossene stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. In der Form „ein Hafen“ bleiben die wählbaren frei, nicht wählbare stehen hohl, der gewählte trägt einen Ring statt einer Ziffer. In der Form „nur zeigen“ bleiben nur die übergebenen Häfen einer Region frei, hohl, mit Namen, ohne Ziffern. In allen Formen meldet die Karte Treffer wie in Regel 15.
-- [x] **Linienfilter** (States „Linienfilter“): Ruft 17 den Linienfilter mit einer Linie, liegt die Abdeckung wie beim Fokus, und die Frachtpunkte zeigen nur die Ladung dieser Linie (Fracht und Nachfrage); ein Ruf von 17 beendet ihn in 200 ms. *(Frachtpunkte-Teil: Zustand `filter_linie` steht, Zeichnen mit Ebene 10 offen, Story 020; siehe Completion Notes.)*
+- [x] **Linienfilter** (States „Linienfilter“): Ruft 17 den Linienfilter mit einer Linie, liegt die Abdeckung wie beim Fokus, und die Frachtpunkte zeigen nur die Ladung dieser Linie (Fracht und Nachfrage); ein Ruf von 17 beendet ihn in 200 ms. *(Frachtpunkte-Teil nachgezogen 2026-12-22 mit Story 019: Ebene 10 zeigt an den Häfen der Linie nur `linie_wartend`, `hin` und `rueck` getrennt; Aussehen belegt Story 020.)*
 
 ---
 
@@ -99,9 +99,10 @@ Reduzierte Bewegung: `test_reduzierte_bewegung_schlussbild_sofort`.
 **Tests**: Karte-Suiten (unit + integration) 147 Tests, Exit 0.
 **Test Evidence**: Integrationstest oben. Web-Screenshots in `production/qa/evidence/karte-010-013/` (siehe `evidence.md`).
 **Deviations**:
-- ADVISORY (Linienfilter, Frachtpunkte): Die Karte zeichnet Ebene 10 noch nicht (keine Fracht-Lesesicht verdrahtet). Der
-  Filter hält `KarteAbdeckung.filter_linie` und stellt die Frachtpunkte der Häfen der Linie frei (`frei_fracht`); „nur die
-  Ladung dieser Linie (Fracht und Nachfrage)“ zeigt erst die Frachtpunkt-Ebene, Beleg Story 020 (Fracht AC-61).
+- ~~ADVISORY (Linienfilter, Frachtpunkte)~~ erledigt 2026-12-22 (Story 019): Ebene 10 liest die Sicht `fracht`; im Linienfilter
+  zeigen die Häfen der Linie nur die Ladung, deren Wegplan die Linie nennt (`linie_wartend`, `hin` innerer, `rueck` äußerer
+  Bogen). Test `test_linienfilter_zeigt_nur_die_ladung_der_linie` in `tests/unit/karte/karte_frachtpunkte_test.gd`. Web-Beleg
+  (Fracht AC-61) bleibt bei Story 020.
 - ADVISORY (Hafenwahl): „wählbar“ wird nicht übergeben. In „Wählen“ und „ein Hafen“ bleiben alle Häfen der Weltdaten frei
   (Kern und Name), `hohl` steht hohl. In „nur zeigen“ bleiben nur die übergebenen frei und hohl.
 - ADVISORY (Hafenwahl, Ende): `hafenwahl([])` mit Form `waehlen` und leerem `hohl` ist das Ende; ebenso leere Häfen mit Form

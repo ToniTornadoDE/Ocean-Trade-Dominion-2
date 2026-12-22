@@ -106,6 +106,35 @@ class FakeSchiffe extends SchiffeLesesicht:
 		liste.append(s)
 
 
+## Lesesicht von Fracht und Nachfrage mit gesetzten Mengen (Story 019): je Hafen wartend je Ziel, Wege des Spielers und
+## TEU je Linie, Richtung und Hafen.
+class FakeFracht extends FrachtLesesicht:
+	## Hafen -> {Ziel: TEU}.
+	var je_ziel: Dictionary = {}
+	## `Vector2i(von, nach)` mit Weg im Netz des Spielers.
+	var wege: Dictionary = {}
+	## `Vector3i(linie, richtung, hafen)` -> TEU.
+	var linie_teu: Dictionary = {}
+
+	func wartend_gesamt(hafen: int) -> int:
+		var n: int = 0
+		for z: int in je_ziel.get(hafen, {}):
+			n += int(je_ziel[hafen][z])
+		return n
+
+	func wartend_je_ziel(hafen: int) -> Dictionary[int, int]:
+		var aus: Dictionary[int, int] = {}
+		for z: int in je_ziel.get(hafen, {}):
+			aus[z] = int(je_ziel[hafen][z])
+		return aus
+
+	func weg_besteht(_besitzer: int, von: int, nach: int) -> bool:
+		return wege.has(Vector2i(von, nach))
+
+	func linie_wartend(linie: int, richtung: LiniennetzApi.Richtung, hafen: int) -> int:
+		return int(linie_teu.get(Vector3i(linie, richtung, hafen), 0))
+
+
 ## Weltdaten mit Lagen aus [param lagen] (`{hafen: Vector2}`), Bögen aus [param boegen] (`{Vector2i(a, b): [[A, K, B]]}`
 ## für das geordnete Paar a < b) und Namen „H<id>“; Spieler 1.
 static func weltdaten(lagen: Dictionary, boegen: Dictionary = {}, alle: PackedInt64Array = PackedInt64Array()) -> KarteWeltdaten:
