@@ -84,7 +84,7 @@ func _quellen() -> InvestierenBlatt.Quellen:
 	q.takt_stufen = func(_haefen: PackedInt64Array) -> Array[Dictionary]:
 		return [{"h": 24, "bedarf": 1}, {"h": 12, "bedarf": 2}] as Array[Dictionary]
 	q.freie_schiffe = func() -> int: return 1
-	q.linie_preis = func() -> int: return 2000
+	q.linie_preis = func() -> String: return "2000"
 	q.hafen_name = func(h: int) -> String: return "H%d" % h
 	q.eintraege = func() -> Dictionary:
 		return {"waehlbar": PackedInt64Array([ROTTERDAM, DAKAR]), "nicht_erschlossen": PackedInt64Array(),

@@ -77,7 +77,7 @@ class Quellen:
 	var takt_stufen: Callable
 	## `func() -> int`: freie Schiffe des Spielers.
 	var freie_schiffe: Callable
-	## `func() -> int`: Kaufpreis einer Linie.
+	## `func() -> String`: Kaufpreis einer Linie als Anzeigetext.
 	var linie_preis: Callable
 	## `func(hafen: int) -> String`: Name des Hafens.
 	var hafen_name: Callable
@@ -219,9 +219,9 @@ func freie_schiffe() -> int:
 	return int(_quellen.freie_schiffe.call()) if _quellen.freie_schiffe.is_valid() else 0
 
 
-## Kaufpreis einer Linie; 0 ohne Quelle.
-func linie_preis() -> int:
-	return int(_quellen.linie_preis.call()) if _quellen.linie_preis.is_valid() else 0
+## Kaufpreis einer Linie als Anzeigetext; leer ohne Quelle.
+func linie_preis() -> String:
+	return String(_quellen.linie_preis.call()) if _quellen.linie_preis.is_valid() else ""
 
 
 ## Name des Hafens [param hafen]; ohne Quelle seine Kennung.

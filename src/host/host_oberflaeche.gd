@@ -199,7 +199,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			schiff_leser(register, _befund, texte),
 			hafen_leser(register, _befund, texte, besitzer),
 			fremde_linie_leser(register, _befund, texte))
-	oberflaeche.investieren_quellen_setzen(investieren_quellen(register, _befund, texte, besitzer), texte,
+	oberflaeche.investieren_quellen_setzen(investieren_quellen(register, _befund, texte, besitzer, _bogen_werte), texte,
 			brennpunkt_hafen_quelle(liste))
 	var je_bp: int = 0
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
@@ -574,7 +574,8 @@ static func fremde_linie_leser(register: LesesichtRegister, befund: Object, text
 ## aus den Nutzdaten, sonst die erste eigene Linie unter Bedarf, sonst die erste eigene), Ziel bis zur Zahl freier
 ## eigener Schiffe darüber; `eintraege` liefert die Häfen der Listeneinträge. `null` ohne Register oder Befund.
 static func investieren_quellen(register: LesesichtRegister, befund: Object, texte: Callable,
-		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> InvestierenBlatt.Quellen:
+		besitzer: int = KommandoDienst.BESITZER_SPIELER,
+		bogen: Abrechnungsbogen.Werte = null) -> InvestierenBlatt.Quellen:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
 		return null
 	var lb: LadeBefund = befund as LadeBefund
@@ -610,7 +611,7 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return ls.besitzer_sicht(besitzer) if ls != null else null
 	q.streifen_zu = func(kommando: Kommando) -> Bestaetigungsstreifen:
 		return _kauf_streifen(kommando, welt, texte, investitionen.call(),
-				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer, lb.liniennetz_regeldaten)
+				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer, lb.liniennetz_regeldaten, bogen)
 	q.schiffszahl_zu = func(kauf: Kommando) -> Dictionary:
 		return _schiffszahl_zaehler(kauf, register, besitzer)
 	var haefen_max: int = lb.liniennetz_regeldaten.haefen_je_linie_max() if lb.liniennetz_regeldaten != null \
@@ -622,7 +623,7 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return String(texte.call(grund)) if texte.is_valid() else String(grund)
 	var linie_preis: int = InvestitionenFormeln.kaufpreis_linie(lb.investitionen_regeldaten) \
 			if lb.investitionen_regeldaten != null else 0
-	q.linie_preis = func() -> int: return linie_preis
+	q.linie_preis = func() -> String: return _betrag(linie_preis, bogen)
 	q.linie_kommando = func(haefen: PackedInt64Array, stufe: int) -> Kommando:
 		var k: Kommando = Kommando.new()
 		k.besitzer = besitzer
@@ -669,13 +670,19 @@ static func _freie_schiffe(schiffe: SchiffeLesesicht, besitzer: int) -> int:
 	return frei
 
 
+# Geldbetrag [param roh] in der Anzeigeskala wie in Kontor und Bogen; ohne [param bogen] die Rohzahl.
+static func _betrag(roh: int, bogen: Abrechnungsbogen.Werte) -> String:
+	return Abrechnungsbogen.betrag(roh, bogen) if bogen != null else str(roh)
+
+
 # Bestätigungsstreifen zum Kauf [param kommando] (UX-Spec `investieren.md`, Komponente Bestätigungsstreifen): Titel,
 # Preis, bei Linie Hafenfolge und Takt (aus [param netz]), bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. Trägt [param wirtschaft] ein Konto für
 # [param besitzer], steht statt „Preis …“ die Zeile „Preis … · Kasse danach …“ (`eo_inv_preis_kasse`, Platzhalter
 # `preis`, `kasse`, `danach`; Wireframe Streifen). `null` für fremde Kommandoarten.
 static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 		sicht: InvestitionenLesesicht.BesitzerSicht, wirtschaft: WirtschaftLesesicht = null,
-		besitzer: int = KommandoDienst.BESITZER_SPIELER, netz: LiniennetzRegeldaten = null) -> Bestaetigungsstreifen:
+		besitzer: int = KommandoDienst.BESITZER_SPIELER, netz: LiniennetzRegeldaten = null,
+		bogen: Abrechnungsbogen.Werte = null) -> Bestaetigungsstreifen:
 	var t: Callable = func(schluessel: StringName, werte: Dictionary = {}) -> String:
 		var roh: String = String(texte.call(schluessel)) if texte.is_valid() else String(schluessel)
 		return roh.format(werte)
@@ -684,8 +691,9 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 	# Preiszeile; mit Konto zusätzlich die Kasse und die Kasse nach dem Kauf (Anzeige, kein Buchungswert).
 	var preis_zeile: Callable = func(preis: int) -> String:
 		if mit_kasse:
-			return t.call(&"eo_inv_preis_kasse", {"preis": preis, "kasse": kasse, "danach": kasse - preis})
-		return t.call(&"eo_inv_preis", {"preis": preis})
+			return t.call(&"eo_inv_preis_kasse", {"preis": _betrag(preis, bogen), "kasse": _betrag(kasse, bogen),
+					"danach": _betrag(kasse - preis, bogen)})
+		return t.call(&"eo_inv_preis", {"preis": _betrag(preis, bogen)})
 	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
 	st.art = kommando.art
 	st.ausfuehren_text = t.call(EoInvestierenBlattKnoten.T_KAUFEN)

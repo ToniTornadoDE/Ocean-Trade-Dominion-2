@@ -104,6 +104,12 @@ func _spielzeit_laufen(kern: Kern) -> void:
 		await get_tree().process_frame
 
 
+# „000“ mit dem Tausender-Trenner der Wertedatei davor.
+func _tausend() -> String:
+	var werte: Abrechnungsbogen.Werte = Abrechnungsbogen.Werte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_BOGEN))
+	return werte.tausender_trenner + "000"
+
+
 func _investieren(o: Oberflaeche) -> EoInvestierenBlattKnoten:
 	o._kontor_oeffnen()
 	o._kontor_eintrag(Kontor.EINTRAG_INVESTIEREN)
@@ -153,6 +159,8 @@ func test_host_neue_linie_nach_region_kauft_und_loest_wieder_auf() -> void:
 			neu = h
 	assert_int(neu).is_greater(0)
 	_linie_bis_streifen(o, k, [start[0], neu])
+	# Beträge wie im Kontor: Anzeigeskala und Tausender-Trenner, keine Rohzahl (Tipptest im Web-Bau 2026-12-22).
+	assert_str("\n".join(o.investieren_blatt().streifen().text_zeilen())).contains("Preis 20 000 · Kasse danach 20 000".replace(" 000", _tausend()))
 	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
 	var kauf: LogEintrag = await _im_log(register, ab, Investitionen.ART_LINIE_KAUFEN)
 
