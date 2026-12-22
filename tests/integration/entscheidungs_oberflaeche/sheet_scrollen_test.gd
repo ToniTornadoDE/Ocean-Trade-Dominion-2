@@ -10,6 +10,8 @@ const MELDUNGEN: String = "res://assets/data/darstellung/spielstand_meldungen.js
 const BESITZER: int = 0
 const ID: int = 7
 const TOLERANZ: float = 0.5
+## Kleinste Höhe eines Bedienelements in dp (GDD `bedien_min`).
+const BEDIEN_MIN: float = 44.0
 const REGELN: Dictionary = {"zins_bp": 100, "zinsdeckel_pm": 150, "tilgung_pm": 300, "kurz_teu": 60, "kais_max": 4}
 const LANG: String = "Nordatlantik Rundlauf"
 
@@ -31,11 +33,13 @@ var _karte: EoFakeKarte
 var _wls: WirtschaftLesesicht
 var _o: Oberflaeche
 var _schiffe: int = 8
+var _kerbe: bool = false
 var _touch_vorher: bool = false
 
 
 func before_test() -> void:
 	_schiffe = 8
+	_kerbe = false
 	_plattform = FestePlattform.new()
 	_wls = WirtschaftLesesicht.new()
 	_wls.besitzer = BESITZER
@@ -148,6 +152,46 @@ func test_scrollstelle_bleibt_ueber_neue_snapshots() -> void:
 		assert_int(_rolle().scroll_vertical).is_equal(100)
 
 
+# --- Höhe der Bedienelemente (UX `kontor.md`: Knöpfe 48; `brennpunkt.md`: Listeneinträge 60) ------------------------
+
+func test_kredit_und_tilgen_knopf_ist_48_dp_hoch() -> void:
+	_aufbauen(BILDER[3])
+	for name_: String in ["Kredit", "Tilgen"]:
+		_o.schliessen()
+		(_wege()[name_] as Callable).call()
+		await _layout()
+		assert_float((_o.inhalt_knoten() as KreditSheet).primaerknopf().size.y).is_equal_approx(48.0, TOLERANZ)
+
+
+func test_eintrag_der_brennpunktliste_ist_60_dp_hoch() -> void:
+	_aufbauen(BILDER[3])
+	_o.leiste().brennpunkte_getippt.emit()
+	await _layout()
+	var b: Button = _o.inhalt_knoten().find_child("Eintrag0", true, false) as Button
+	assert_float(b.size.y).is_equal_approx(60.0, TOLERANZ)
+
+
+# --- Wischen auf einer Ergebniskarte mit Kerbe ----------------------------------------------------------------------
+
+func test_wischen_auf_ergebniskarte_scrollt_und_meldet_keinen_tipp() -> void:
+	_kerbe = true
+	_aufbauen(BILDER[0])
+	_karte.melden(Oberflaeche.TREFFER_KERBE, ID)
+	await _layout()
+	var getippt: Array[int] = []
+	(_o.inhalt_knoten() as ErgebniskartenSheet).karte_angetippt.connect(func(i: int) -> void: getippt.append(i))
+	var ort: Vector2 = _rolle().get_global_rect().get_center()
+	await _wischen(_rolle(), -60.0)
+	assert_int(_rolle().scroll_vertical).is_greater(0)
+	assert_array(getippt).is_empty()
+	await _ausrollen(_rolle())
+
+	_finger(ort, true)
+	await get_tree().process_frame
+	_finger(ort, false)
+	assert_int(getippt.size()).is_equal(1)
+
+
 # --- Prüfung -------------------------------------------------------------------------------------------------------
 
 # Oberkante unter der Safe Area; Titel sichtbar; jeder Knopf außerhalb des Scrollbereichs ganz im Bild, jeder darin nach
@@ -164,6 +208,8 @@ func _pruefen(wo: String, bild: Dictionary) -> void:
 		var b: Button = k as Button
 		if not b.is_visible_in_tree():
 			continue
+		assert_float(b.size.y).override_failure_message("%s: „%s“ ist %.0f dp hoch" % [wo, b.text, b.size.y]) \
+				.is_greater_equal(BEDIEN_MIN)
 		var fenster := Rect2(0.0, sheet.position.y, bild["b"], unten - sheet.position.y)
 		var eltern: Node = b.get_parent()
 		while eltern != _o.sheet():
@@ -222,6 +268,17 @@ func _wischen(rolle: ScrollContainer, weg: float) -> void:
 		await get_tree().process_frame
 	_finger(ort, false)
 	await _layout()
+
+
+# Wartet, bis [param rolle] nach dem Wischer steht; ein Tipp davor hält nur das Rollen an.
+func _ausrollen(rolle: ScrollContainer) -> void:
+	var beendet: Array[bool] = [false]
+	rolle.scroll_ended.connect(func() -> void: beendet[0] = true)
+	for _i: int in 300:
+		if beendet[0]:
+			break
+		await get_tree().process_frame
+	assert_bool(beendet[0]).override_failure_message("Der Bereich rollt noch.").is_true()
 
 
 func _tippen(b: Button) -> void:
@@ -403,7 +460,9 @@ func _hafen(_s: Snapshot, _kennung: int) -> HafenPanel.Daten:
 func _ergebniskarten() -> Array:
 	var karten: Array = []
 	for _i: int in 6:
-		karten.append(Ergebniskarte.Daten.new())
+		var d := Ergebniskarte.Daten.new()
+		d.kerbe = _kerbe
+		karten.append(d)
 	return karten
 
 

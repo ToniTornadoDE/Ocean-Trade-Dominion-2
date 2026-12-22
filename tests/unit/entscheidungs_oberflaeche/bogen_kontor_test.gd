@@ -103,6 +103,7 @@ func test_bogen_ac48_folge_eintraege_und_nur_weiter() -> void:
 	var gerufen: Array[int] = [0]
 	bogen.einrichten(i, _werte, true, HAUSFARBE, func() -> void: gerufen[0] += 1)
 	assert_str(bogen.weiter_knopf().text).is_equal("Weiter")
+	assert_float(bogen.weiter_knopf().custom_minimum_size.y).is_equal(48.0)
 	bogen.weiter_knopf().pressed.emit()
 	assert_int(gerufen[0]).is_equal(1)
 	assert_that(bogen.kopf_farbe()).is_equal(Color.html(HAUSFARBE))

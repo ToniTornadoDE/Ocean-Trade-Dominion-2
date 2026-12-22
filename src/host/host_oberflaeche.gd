@@ -450,8 +450,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 
 ## Leser des Schiffs-Panels `func(snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten` aus der Sicht `schiffe`
 ## (Zustand, Linie, Reede- und Zielhafen, Restzeit bis zur Ankunft, Ladung, Richtung, Überführung). Die
-## Linie heißt nach ihren Häfen ([method _linien_name]). Klassenname und Kapazität gibt keine Sicht her: sie bleiben leer
-## bzw. 0. Ungültig ohne Register oder Befund.
+## Linie heißt nach ihren Häfen ([method _linien_name]). Klassenname und Kapazität stehen in den Weltdaten der Klasse.
+## Ungültig ohne Register oder Befund.
 static func schiff_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable()) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
 		return Callable()
@@ -494,6 +494,10 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 	var d: SchiffsPanel.Daten = SchiffsPanel.Daten.new()
 	d.schiff_id = s.quelle
 	d.ladung_teu = s.ladung_teu
+	var klasse: int = String(s.klasse).to_int()
+	d.klasse = _name(welt, texte, WeltLeser.ART_KLASSE, klasse)
+	if welt.hat_kennung(WeltLeser.ART_KLASSE, klasse):
+		d.kapazitaet_teu = welt.feld(WeltLeser.ART_KLASSE, klasse, &"kapazitaet")
 	var unzugeteilt: bool = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT
 	if unzugeteilt:
 		d.zustand = SchiffsPanel.Zustand.UNZUGETEILT

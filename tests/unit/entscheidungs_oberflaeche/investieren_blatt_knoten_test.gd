@@ -129,6 +129,20 @@ func test_investieren_knoten_hafenwahl_weiter_gesperrt_bis_hafen_gewaehlt() -> v
 	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER).disabled).is_false()
 
 
+# E8 „Die gewählten Häfen stehen zusätzlich als Text im Kopf.“ Die Aufforderung der Form „ein Hafen“ hat noch keinen
+# Wortlaut in GDD und UX-Spec.
+func test_investieren_knoten_kai_kaufen_nennt_den_gewaehlten_hafen_im_kopf() -> void:
+	var k: EoInvestierenBlattKnoten = _knoten(_masse)
+	k.knopf(EoInvestierenBlattKnoten.T_KAI_KAUFEN).pressed.emit()
+	assert_array(_zeilen(k)).is_empty()
+	_hafen(DAKAR)
+	k.zeichnen()
+	assert_array(_zeilen(k)).is_equal(["H%d" % DAKAR])
+	_hafen(ROTTERDAM)
+	k.zeichnen()
+	assert_array(_zeilen(k)).is_equal(["H%d" % ROTTERDAM])
+
+
 func test_investieren_knoten_streifen_zeigt_abbrechen_und_kaufen_mit_knopf_h() -> void:
 	var k: EoInvestierenBlattKnoten = _knoten(_masse)
 	k.knopf(EoInvestierenBlattKnoten.T_KAI_KAUFEN).pressed.emit()

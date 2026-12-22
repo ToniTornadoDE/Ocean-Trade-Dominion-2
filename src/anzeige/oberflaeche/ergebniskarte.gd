@@ -78,7 +78,7 @@ func _init(werte: ErgebniskarteWerte, daten: Daten) -> void:
 	_werte = werte
 	_daten = daten
 	name = &"Ergebniskarte"
-	mouse_filter = Control.MOUSE_FILTER_STOP if daten.kerbe else Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS if daten.kerbe else Control.MOUSE_FILTER_IGNORE
 	var stil: StyleBoxFlat = StyleBoxFlat.new()
 	stil.bg_color = werte.grund
 	stil.set_corner_radius_all(werte.radius)
@@ -125,7 +125,18 @@ func art() -> Art:
 
 ## Wahr, wenn die Karte auf einen Tipp reagiert (nur mit Kerbe; GDD UI Requirements, Liste Punkt 4).
 func ist_antippbar() -> bool:
-	return mouse_filter != Control.MOUSE_FILTER_IGNORE
+	return _daten.kerbe
+
+
+# Ein Wischer, der auf der Karte beginnt, gehört dem Scrollbereich darüber: Bis zu seinem Ende bekommt die Karte kein
+# Ereignis mehr, sonst zählte sein Loslassen als Tipp.
+func _notification(was: int) -> void:
+	if _daten == null or not _daten.kerbe:
+		return
+	if was == NOTIFICATION_SCROLL_BEGIN:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elif was == NOTIFICATION_SCROLL_END:
+		mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## Form einer Pille zur Stufe [param stufe]: nur das Vorzeichen zählt.

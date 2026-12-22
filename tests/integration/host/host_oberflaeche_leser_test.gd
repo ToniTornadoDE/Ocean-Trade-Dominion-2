@@ -242,6 +242,20 @@ func test_host_oberflaeche_leser_schiff_restzeit_und_ziel() -> void:
 	assert_str(d.ziel_hafen).is_equal("T:hafen.rotterdam")
 
 
+# Schiffs-Panel und Schiffsliste der Linie: Klasse und Kapazität kommen aus den Weltdaten.
+func test_host_oberflaeche_leser_schiff_nennt_klasse_und_kapazitaet() -> void:
+	var kap: int = _befund.regeln.welt.feld(WeltLeser.ART_KLASSE, 1, &"kapazitaet")
+	assert_int(kap).is_greater(0)
+	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(_register, _befund, _texte).call(null, 101)
+	assert_int(d.kapazitaet_teu).is_equal(kap)
+	assert_str(d.klasse).is_equal("T:klasse.kuestenfrachter")
+
+	var schiffs_texte: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL))
+	var linie: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte, schiffs_texte).call(null, LINIE)
+	assert_str(linie.schiffe[0].text).is_equal("0 von %d TEU" % kap)
+
+
 func test_host_oberflaeche_leser_schiff_unzugeteilt_liegt_auf_reede() -> void:
 	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(_register, _befund, _texte).call(null, 103)
 	assert_int(d.zustand).is_equal(SchiffsPanel.Zustand.UNZUGETEILT)

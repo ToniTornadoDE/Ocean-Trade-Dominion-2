@@ -57,13 +57,9 @@ func karten() -> Array[Ergebniskarte]:
 	return _karten
 
 
-# Meldet einen Tipp (Maus links oder Berührung, jeweils beim Drücken) auf die Karte [param index].
+# Meldet einen Tipp auf die Karte [param index] beim Loslassen, damit ein Wischer keiner ist. Berührungen kommen als
+# nachgebildete Maus (ADR-0007 §7); `InputEventScreenTouch` zählt nicht, sonst wäre es ein zweiter Tipp.
 func _auf_eingabe(ereignis: InputEvent, index: int) -> void:
-	var tipp: bool = false
-	if ereignis is InputEventMouseButton:
-		var m: InputEventMouseButton = ereignis
-		tipp = m.pressed and m.button_index == MOUSE_BUTTON_LEFT
-	elif ereignis is InputEventScreenTouch:
-		tipp = (ereignis as InputEventScreenTouch).pressed
-	if tipp:
+	var m: InputEventMouseButton = ereignis as InputEventMouseButton
+	if m != null and not m.pressed and m.button_index == MOUSE_BUTTON_LEFT:
 		karte_angetippt.emit(index)

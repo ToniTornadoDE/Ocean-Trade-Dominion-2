@@ -34,7 +34,7 @@ class Werte:
 			"betrieb_mehr", "zinsen", "tilgung", "schuld", "dispo", "dispo_grund", "reicht", "fehlen", "weiter",
 			"abrechnung", "logbuch", "investieren", "grundsaetze", "kredit", "tilgen", "darstellung", "einstieg",
 			"spielstand"]
-	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b"]
+	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b", "knopf_h"]
 
 	## Teiler von Rohzahl zu ganzem Geld (Wirtschaft `skala`).
 	var geld_skala: int = 0
@@ -50,6 +50,8 @@ class Werte:
 	var eintrag_h: float = 0.0
 	## Höhe einer Lesezeile in dp.
 	var lesezeile_h: float = 0.0
+	## Höhe des Knopfs „Weiter“ in dp.
+	var knopf_h: float = 0.0
 	## Höhe des Periodenverlaufs in dp.
 	var verlauf_h: float = 0.0
 	## Breite eines Balkens in dp.
@@ -83,6 +85,7 @@ class Werte:
 			return null
 		w.eintrag_h = float(d["eintrag_h"])
 		w.lesezeile_h = float(d["lesezeile_h"])
+		w.knopf_h = float(d["knopf_h"])
 		w.verlauf_h = float(d["verlauf_h"])
 		w.balken_b = float(d["balken_b"])
 		w.balken_luecke = float(d["balken_luecke"])
@@ -373,6 +376,7 @@ func _aufbauen() -> void:
 	if _in_folge:
 		_weiter_knopf = Button.new()
 		_weiter_knopf.text = _werte.f("weiter")
+		_weiter_knopf.custom_minimum_size.y = _werte.knopf_h
 		_weiter_knopf.pressed.connect(weiter_tippen)
 		add_child(_weiter_knopf)
 

@@ -34,7 +34,7 @@ class Werte:
 	const STUFEN_ANZAHL: int = 4
 	## Kleinste Chiphöhe in dp (Control Manifest Guardrail, 44 × 44 dp).
 	const CHIP_MIN: float = 44.0
-	const _MASSE: Array[String] = ["feld_h", "feldname_h", "chip_h", "lesezeile_h"]
+	const _MASSE: Array[String] = ["feld_h", "feldname_h", "chip_h", "lesezeile_h", "knopf_h"]
 	const _PROZENT_MAX: int = 100
 
 	## Stufen in Prozent der Basis (Wirtschaft UI Requirements: 25, 50, 75, 100).
@@ -51,6 +51,8 @@ class Werte:
 	var chip_luecke: float = 0.0
 	## Höhe einer Lesezeile im Kopf in dp.
 	var lesezeile_h: float = 0.0
+	## Höhe des Primärknopfs in dp.
+	var knopf_h: float = 0.0
 	## Trenner je drei Stellen in Beträgen.
 	var tausender_trenner: String = ""
 	## Wortlaute nach Schlüssel.
@@ -83,6 +85,7 @@ class Werte:
 		w.feldname_h = float(d["feldname_h"])
 		w.chip_h = float(d["chip_h"])
 		w.lesezeile_h = float(d["lesezeile_h"])
+		w.knopf_h = float(d["knopf_h"])
 		w.chip_luecke = float(d["chip_luecke"])
 		if not (d.get("tausender_trenner") is String) or not (d.get("texte") is Dictionary):
 			return null
@@ -382,6 +385,7 @@ func _aufbauen() -> void:
 	add_child(_chips)
 	_knopf = Button.new()
 	_knopf.name = "Primaer"
+	_knopf.custom_minimum_size.y = _werte.knopf_h
 	_knopf.focus_mode = Control.FOCUS_ALL
 	_knopf.pressed.connect(func() -> void: primaer_tippen())
 	add_child(_knopf)

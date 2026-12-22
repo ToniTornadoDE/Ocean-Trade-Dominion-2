@@ -91,6 +91,9 @@ var _messung: Dictionary = {}
 var _plattform: PlattformPort = null
 var _scroll: ScrollContainer = null
 var _spalte: VBoxContainer = null
+# Platz unter der Knopfzeile und seine Höhe ohne Safe Area.
+var _platz_unten: Control = null
+var _rand_unten: int = 0
 # Aktuelle Hebung des Blatts durch die Tastatur in Bildeinheiten.
 var _hub: float = 0.0
 # Rechteck des Namensfelds beim letzten `texteingabe_oeffnen`, und ob eine Nachführung für das nächste Bild ansteht.
@@ -212,9 +215,10 @@ func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte, pl
 	# Unter dem Knopf: Link-Zeile („Spielstand importieren“) nur als Platz, ohne Bedienelement (Story 009, Implementation
 	# Notes); mit „Abbrechen“ entfällt sie, dann gilt `rand_unten` (UX, Layout Zones).
 	var unten: int = RAND_UNTEN if _zustand.abbrechen_sichtbar() else ABSTAND_LINK + H_LINK
-	var platz: Control = _abstand(unten)
-	platz.name = "LinkPlatz"
-	spalte.add_child(platz)
+	_rand_unten = unten
+	_platz_unten = _abstand(unten)
+	_platz_unten.name = "LinkPlatz"
+	spalte.add_child(_platz_unten)
 	resized.connect(_spalten_waehlen)
 	resized.connect(_scroll_anpassen)
 	_blatt.resized.connect(_spalten_waehlen)
@@ -224,6 +228,7 @@ func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte, pl
 		_plattform.texteingabe_geaendert.connect(_auf_plattform_text)
 		_plattform.texteingabe_beendet.connect(_auf_plattform_beendet)
 		_plattform.lage_geaendert.connect(_auf_plattform_lage)
+		_safe_area_anwenden(_plattform.lage())
 		_blatt_heben(_plattform.lage().tastatur_hoehe)
 		_scroll_anpassen()
 	_aktualisieren()
@@ -585,10 +590,17 @@ func _auf_plattform_beendet(_grund: StringName) -> void:
 
 # Die Tastatur ändert die Höhe: Blatt sofort heben, das offene HTML-Feld nach dem Layout nachführen.
 func _auf_plattform_lage(lage: PlattformLage) -> void:
+	_safe_area_anwenden(lage)
 	_blatt_heben(lage.tastatur_hoehe)
 	_scroll_anpassen()
 	if _eingabe_offen and is_inside_tree():
 		_feld_nachfuehren()
+
+
+# Die Knopfzeile endet über der unteren Safe Area (UX-Spec `einstieg.md`, Layout Zones: H − `safe_u`); die Fläche des
+# Blatts reicht bis zum Bildrand. Die Tastatur deckt die Safe Area ab, deshalb zählt nur, was unter ihr hervorsteht.
+func _safe_area_anwenden(lage: PlattformLage) -> void:
+	_platz_unten.custom_minimum_size.y = _rand_unten + maxf(lage.safe_u - maxf(lage.tastatur_hoehe, 0.0), 0.0)
 
 
 # Der Port kennt keine Verschiebung, nur `texteingabe_oeffnen` (ein offenes Feld wird ersetzt; ADR-0009 bleibt unverändert).

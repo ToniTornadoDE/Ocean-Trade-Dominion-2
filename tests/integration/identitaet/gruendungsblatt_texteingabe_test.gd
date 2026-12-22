@@ -290,3 +290,33 @@ func test_blatt_bleibt_bei_320_schmaler_als_das_fenster_mit_4_plus_3() -> void:
 		assert_float((l["blatt"] as Rect2).size.x).is_less_equal(320.0 + 0.5)
 		assert_int(l["spalten"]).is_equal(4)
 		assert_float((l["zaehler"] as Rect2).end.x).is_less_equal(320.0 + 0.5)
+
+
+# --- Safe Area (UX-Spec einstieg.md, Layout Zones: Knopfzeile endet `rand_unten` über H − `safe_u`) ------------------
+
+# Unterkante von „Reederei gründen“ in dp.
+func _knopf_unten(szene: Node) -> float:
+	return (szene.blatt().lage()["knopf"] as Rect2).end.y
+
+
+func test_safe_area_knoepfe_enden_ueber_der_unteren_safe_area() -> void:
+	for fall: Array in [[GruendungsblattZustand.Fall.BESTEHENDE_WELT, 16.0], [GruendungsblattZustand.Fall.LEER, 52.0]]:
+		var port: FestePlattform = FestePlattform.new()
+		port.lage_setzen(port.lage().mit({&"safe_o": 47.0, &"safe_u": 34.0}))
+		var szene: Node = await _oeffnen(port, fall[0])
+		assert_float(_knopf_unten(szene)).is_equal_approx(844.0 - 34.0 - fall[1], 0.5)
+		assert_float((szene.blatt().lage()["blatt"] as Rect2).end.y).is_equal_approx(844.0, 0.5)
+
+
+func test_safe_area_zaehlt_nicht_zusaetzlich_zur_tastatur() -> void:
+	var port: FestePlattform = FestePlattform.new()
+	port.lage_setzen(port.lage().mit({&"safe_u": 34.0}))
+	var szene: Node = await _oeffnen(port, GruendungsblattZustand.Fall.BESTEHENDE_WELT)
+	port.lage_setzen(port.lage().mit({&"tastatur_hoehe": 300.0}))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(_knopf_unten(szene)).is_equal_approx(844.0 - 300.0 - 16.0, 0.5)
+	port.lage_setzen(port.lage().mit({&"tastatur_hoehe": 0.0}))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(_knopf_unten(szene)).is_equal_approx(844.0 - 34.0 - 16.0, 0.5)

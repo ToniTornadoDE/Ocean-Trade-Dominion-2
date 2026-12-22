@@ -80,6 +80,9 @@ func zeichnen() -> void:
 		if _blatt.hafenwahl().form() == Hafenwahl.FORM_WAEHLEN:
 			_haefen_zeichnen()
 			return
+		# Form „ein Hafen“: Der gewählte Hafen steht als Text im Kopf (`interaction-patterns.md` E8).
+		if _blatt.hafenwahl().gewaehlt() != Hafenwahl.KEIN_HAFEN:
+			_label(_blatt.hafen_name(_blatt.hafenwahl().gewaehlt()))
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
 		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())

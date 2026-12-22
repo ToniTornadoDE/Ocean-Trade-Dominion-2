@@ -1536,6 +1536,9 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 	for bp: Brennpunkt in _bp_liste.eintraege():
 		var b := Button.new()
 		b.name = "Eintrag%d" % i
+		# Listeneinträge haben die Feldhöhe 60 dp (UX `brennpunkt.md`, Layout Zones).
+		if _zeile_werte != null:
+			b.custom_minimum_size.y = _zeile_werte.zeile_h
 		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
 		var ziel: int = bp.hafen if bp.hafen != 0 else bp.linie
 		var gewaehlt: Brennpunkt = bp

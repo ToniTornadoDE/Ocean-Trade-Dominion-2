@@ -103,10 +103,11 @@ func _saetze(sheet: ErgebniskartenSheet) -> Array[String]:
 	return aus
 
 
+# Ein Tipp zählt beim Loslassen, damit ein Wischer keiner ist.
 func _tipp() -> InputEventMouseButton:
 	var e: InputEventMouseButton = InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = true
+	e.pressed = false
 	return e
 
 

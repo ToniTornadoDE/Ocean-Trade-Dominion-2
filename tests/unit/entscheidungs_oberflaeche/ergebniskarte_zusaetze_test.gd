@@ -167,3 +167,61 @@ func test_einmalig_gezahlt_steht_unter_dem_betrag_und_zaehlt_in_der_hoehe() -> v
 	assert_object(zeile.get_theme_color(&"font_color")).is_equal(betrag.get_theme_color(&"font_color"))
 	assert_int(zeile.get_theme_font_size(&"font_size")).is_equal(betrag.get_theme_font_size(&"font_size"))
 	assert_float(mit.get_combined_minimum_size().y).is_greater(ohne.get_combined_minimum_size().y)
+
+
+# --- Wischen (die Karte steht in den Scrollbereichen von Rückkehr-Blatt und Logbuch) ---------------------------------
+
+func _maus(gedrueckt: bool, ort: Vector2) -> InputEventMouseButton:
+	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if gedrueckt else 0
+	m.pressed = gedrueckt
+	m.position = ort
+	m.global_position = ort
+	return m
+
+
+func test_wischen_auf_karte_mit_kerbe_scrollt_und_meldet_kein_loslassen() -> void:
+	var touch_vorher: bool = Input.emulate_touch_from_mouse
+	Input.emulate_touch_from_mouse = true
+	var bild: SubViewport = auto_free(SubViewport.new())
+	bild.size = Vector2i(300, 200)
+	add_child(bild)
+	var rolle := ScrollContainer.new()
+	rolle.size = Vector2(300, 200)
+	bild.add_child(rolle)
+	var daten := Ergebniskarte.Daten.new()
+	daten.kerbe = true
+	var karte := Ergebniskarte.new(Eintraege.werte(), daten)
+	karte.custom_minimum_size = Vector2(280, 900)
+	rolle.add_child(karte)
+	var gemeldet: Array[bool] = []
+	karte.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton:
+			gemeldet.append((e as InputEventMouseButton).pressed))
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	bild.push_input(_maus(true, Vector2(100, 150)), true)
+	for i: int in 5:
+		var z := InputEventMouseMotion.new()
+		z.device = InputEvent.DEVICE_ID_EMULATION
+		z.button_mask = MOUSE_BUTTON_MASK_LEFT
+		z.position = Vector2(100, 150 - 20 * (i + 1))
+		z.global_position = z.position
+		z.relative = Vector2(0, -20)
+		bild.push_input(z, true)
+		await get_tree().process_frame
+	bild.push_input(_maus(false, Vector2(100, 50)), true)
+	assert_int(rolle.scroll_vertical).is_greater(0)
+	assert_array(gemeldet).is_equal([true] as Array[bool])
+
+	# Danach zählt ein Tipp wieder, sobald der Bereich steht.
+	await rolle.scroll_ended
+	await get_tree().process_frame
+	bild.push_input(_maus(true, Vector2(100, 100)), true)
+	bild.push_input(_maus(false, Vector2(100, 100)), true)
+	Input.emulate_touch_from_mouse = touch_vorher
+	assert_array(gemeldet).is_equal([true, true, false] as Array[bool])
+	assert_bool(karte.ist_antippbar()).is_true()
