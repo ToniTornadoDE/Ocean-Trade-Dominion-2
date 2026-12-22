@@ -161,6 +161,7 @@ var _kredit_snapshot: int = -1
 var _grundsaetze: GrundsaetzeBlatt = null
 var _grundsaetze_fuer: Sheet = null
 var _grundsaetze_snapshot: int = -1
+var _grundsaetze_quelle: Callable = Callable()
 # Oberkante der Kartenfläche für [method bild_setzen] aus der Plattformlage.
 var _kf_oben: float = 0.0
 # Karte-Zweig (Story 023 Teil B): Werte und Leser; Leser sind `func(snapshot: Snapshot, kennung: int) -> Daten`.
@@ -172,7 +173,7 @@ var _schiffs_texte: SchiffsPanel.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
 var _info_texte: InfokarteFremdeLinie.Texte = null
 var _zeile_werte: PrognoseZeile.Werte = null
-# Wörter der Prognose-Zeile im Linien-Panel; gebaut beim ersten Bedarf aus [member _zeile_werte].
+# Wörter der Prognose-Zeile in Linien-Panel und Grundsätze-Blatt; gebaut beim ersten Bedarf aus [member _zeile_werte].
 var _panel_zeile: PrognoseZeile = null
 var _liste_quelle: Callable = Callable()
 var _linie_leser: Callable = Callable()
@@ -332,14 +333,18 @@ func _panel_wahl_abgleichen() -> void:
 	var sicht: PrognoseLesesicht = null
 	if _lesesicht != null and _snapshot != null:
 		sicht = _lesesicht.prognose_lesen(_snapshot) as PrognoseLesesicht
+	if _panel_zeile == null and _zeile_werte != null:
+		_panel_zeile = PrognoseZeile.new(_zeile_werte)
 	if _inhalt_knoten is LinienPanel:
 		var lp: LinienPanel = _inhalt_knoten as LinienPanel
-		if _zeile_werte != null:
-			if _panel_zeile == null:
-				_panel_zeile = PrognoseZeile.new(_zeile_werte)
+		if _panel_zeile != null:
 			lp.prognose_text_setzen(lp.prognose_inhalt(sicht, _panel_zeile, int(_zeit_ms.call())).text)
 		_panel_wahl_melden(lp.prognose_wahl(sicht))
 	elif _grundsaetze != null:
+		var g: EoGrundsaetzeBlattKnoten = _inhalt_knoten as EoGrundsaetzeBlattKnoten
+		if g != null and _panel_zeile != null:
+			g.prognose_text_setzen(_grundsaetze.prognose_inhalt(sicht, _panel_zeile,
+					int(_zeit_ms.call()) - g.gewaehlt_ms()).text)
 		_panel_wahl_melden(_grundsaetze.prognose_wahl(sicht, _heimathafen_aus(_snapshot)))
 
 
@@ -923,6 +928,12 @@ func kontor_quellen_setzen(wirtschaft: Callable, besitzer: int, hausfarbe: Calla
 	_regeln = regeln.duplicate()
 
 
+## Übergibt die Quelle der geltenden Grundsätze: `func(snapshot: Snapshot) -> Dictionary` (`{fach: wahl}` des Spielers aus
+## der Lesesicht von Engpass und Grundsätze). Ohne Aufruf trägt im Grundsätze-Blatt keine Wahl „gilt jetzt“.
+func grundsaetze_quelle_setzen(quelle: Callable) -> void:
+	_grundsaetze_quelle = quelle
+
+
 ## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet.
 func geraete_setzen(geraete: GeraeteEinstellungen) -> void:
 	_geraete = geraete
@@ -933,7 +944,7 @@ func inhalt_knoten() -> Control:
 	return _inhalt_knoten
 
 
-## Das offene Grundsätze-Blatt (Logik, ohne eigenen Knoten); `null`, wenn es nicht oben liegt.
+## Das offene Grundsätze-Blatt (Logik; Zeichenknoten ist [method inhalt_knoten]); `null`, wenn es nicht oben liegt.
 func grundsaetze_blatt() -> GrundsaetzeBlatt:
 	return _grundsaetze
 
@@ -985,15 +996,30 @@ func _panel_steuerung() -> PrognoseSteuerung:
 func _grundsaetze_oeffnen() -> void:
 	var blatt := GrundsaetzeBlatt.new(_kommandos, _weg_werte_holen(), _grundsaetze_werte, _sperre, _panel_steuerung(),
 			int(_regeln.get("kurz_teu", 0)), int(_regeln.get("kais_max", 0)), _grund_satz, _besitzer)
+	_grundsaetze_snapshot = _aktuelle_snapshot_id()
+	blatt.oeffnen(_grundsaetze_snapshot, _geltende_grundsaetze())
 	var huelle: Sheet = blatt.sheet_zu(_grundsaetze_zeile_h)
-	ebene_aufsetzen(huelle)
-	if _stapel.leer() or not is_same(_stapel.oben(), huelle):
-		return
+	# Vor dem Aufsetzen gesetzt: der Wechsel der obersten Ebene baut den Zeichenknoten über diesem Blatt.
 	_grundsaetze = blatt
 	_grundsaetze_fuer = huelle
-	_grundsaetze_snapshot = _aktuelle_snapshot_id()
-	# Geltende Wahlen aus der Lesesicht von Engpass und Grundsätze: noch keine Quelle (Story 023, offen).
-	blatt.oeffnen(_grundsaetze_snapshot, {})
+	ebene_aufsetzen(huelle)
+	if _stapel.leer() or not is_same(_stapel.oben(), huelle):
+		blatt.schliessen()
+		blatt.weg().loesen()
+		_grundsaetze = null
+		_grundsaetze_fuer = null
+		return
+	# Das Blatt bringt seinen Weg mit; als Weg seines Sheets folgt er Snapshot, Kernzustand und Zeit, zählt für
+	# [method eingabe_frei] und wird beim Verlassen des Stapels gelöst.
+	blatt.weg().kern_zustand_setzen(_kern_zustand)
+	_wege[huelle] = blatt.weg()
+
+
+# Geltende Wahl je Fach aus der Lesesicht von Engpass und Grundsätze; leer ohne Quelle.
+func _geltende_grundsaetze() -> Dictionary:
+	if not _grundsaetze_quelle.is_valid():
+		return {}
+	return _grundsaetze_quelle.call(_snapshot) as Dictionary
 
 
 # Hülle des Abrechnungsbogens ([param in_folge] mit „Weiter“); `null` ohne Wirtschafts-Quelle oder Werte.
@@ -1074,6 +1100,11 @@ func _inhalt_abgleichen() -> void:
 				ks.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
 					Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
 				_inhalt_knoten = ks
+		GRUNDSAETZE:
+			if _grundsaetze != null and is_same(oben, _grundsaetze_fuer):
+				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h)
+				_sheet.add_child(g)
+				_inhalt_knoten = g
 		INVESTIEREN:
 			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
 			if _investieren != null and is_same(oben, _investieren.sheet()):
@@ -1092,7 +1123,7 @@ func _kontor_zweig_aktualisieren(jetzt: int) -> void:
 	if _grundsaetze != null:
 		if _snapshot.snapshot_id != _grundsaetze_snapshot:
 			_grundsaetze_snapshot = _snapshot.snapshot_id
-			_grundsaetze.snapshot(_grundsaetze_snapshot, {})
+			_grundsaetze.snapshot(_grundsaetze_snapshot, _geltende_grundsaetze())
 		_grundsaetze.aktualisieren(jetzt)
 
 

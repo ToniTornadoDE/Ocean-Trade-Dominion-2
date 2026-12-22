@@ -188,6 +188,14 @@ func prognose_wahl(sicht: PrognoseLesesicht, heimathafen: int) -> Array:
 	return [Karte.WAHL_HAFEN, heimathafen, kandidat.stufe_idx]
 
 
+## Zeile 2 des gewählten Felds aus der Prognose-Sicht [param sicht] mit den Wörtern von [param zeile], [param seit_ms] nach
+## der Wahl (EO Regeln 14 und 16). Leer ohne Prognose-Steuerung, ohne Wahl und beim Warten auf das Journal.
+func prognose_inhalt(sicht: PrognoseLesesicht, zeile: PrognoseZeile, seit_ms: int) -> PrognoseZeile.Inhalt:
+	if _prognose == null or zeile == null or _weg.wartet() or _weg.wahl() < 0:
+		return PrognoseZeile.Inhalt.new()
+	return zeile.inhalt(_prognose.kandidat_zu(sicht, _weg.gewaehltes_kommando()), seit_ms)
+
+
 ## Das Blatt schließt; der Lauf der Prognose wird verworfen.
 func schliessen() -> void:
 	_offen = false

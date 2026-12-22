@@ -217,6 +217,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		oberflaeche.grund_quelle_voranstellen(schiffs_gruende_quelle(_schiffs_texte))
 	# `kasse_neu_ab` liegt bei 16 (Besuchsgrenze) und kommt noch nicht hierher: der Saldo im Bogen entfällt.
 	oberflaeche.kontor_quellen_setzen(wirtschaft, besitzer, hausfarbe, Callable(), _regeln)
+	oberflaeche.grundsaetze_quelle_setzen(grundsaetze_quelle(register, besitzer))
 	oberflaeche.folge_quellen_setzen(Callable(), Callable(), dispo, Callable())
 	if plattform != null:
 		oberflaeche.plattform_verbinden(plattform, texte)
@@ -232,6 +233,17 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
 			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine))
+
+
+## Quelle der geltenden Grundsätze `func(snapshot: Snapshot) -> Dictionary` für das Grundsätze-Blatt: Wahl des
+## [param besitzer] je Fach aus der Sicht `engpass` im [param register]; leer ohne Sicht.
+static func grundsaetze_quelle(register: LesesichtRegister, besitzer: int) -> Callable:
+	return func(_snapshot: Snapshot) -> Dictionary:
+		var engpass: EngpassRegisterLesesicht = register.sicht(&"engpass") as EngpassRegisterLesesicht
+		if engpass == null:
+			return {}
+		var b: EngpassBesitzerSicht = engpass.besitzer_sicht(besitzer)
+		return {"am_kai": b.am_kai, "beim_laden": b.beim_laden, "bei_stau": b.bei_stau}
 
 
 ## Quelle der Ergebniskarten auf den Treffer Kerbe (EO Story 028; Karte Regel 15): `func(snapshot: Snapshot,
