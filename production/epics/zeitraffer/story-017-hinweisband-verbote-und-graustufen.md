@@ -34,7 +34,7 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-27** (UI, Regel 20) GIVEN der Spielstand meldet „nicht gesichert“, THEN steht über Halbblatt und Logbuch das Hinweisband „Nicht gesichert“ von 17, und im Kopf von Halbblatt und Logbuch steht keine Pille und kein Zinnober (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
+- [x] **AC-27** (UI, Regel 20) GIVEN der Spielstand meldet „nicht gesichert“, THEN steht über Halbblatt und Logbuch das Hinweisband „Nicht gesichert“ von 17, und im Kopf von Halbblatt und Logbuch steht keine Pille und kein Zinnober (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
 - [ ] **AC-33** (UI, Verbote) GIVEN eine Welt mit 10 Besuchen, WHEN Lauf, Aufholen, Halbblatt und Logbuch aufgenommen werden, THEN zeigt kein Bild ein Prozentzeichen, einen Tageszähler, eine Quote oder eine Serie (Test-Messung AC-23).
 - [ ] **AC-36** (Visual, Abnahme durch den Lead) GIVEN `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, THEN sind alle Glyphen ohne Farbe unterscheidbar.
 
@@ -91,4 +91,5 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 - AC-36 teilweise: Formtest grün, Beleg vorhanden; offen die Abnahme durch den Lead. Hinweis: die halbe Scheibe (KI) wirkt bei 14 dp wie ein flacher Balken.
 - Abweichung: Graustufen per `Image` statt Playwright/CSS; Ablage im Unterordner der Story.
 
-- Nachtrag 2026-12-22: Halbblatt und Logbuch hängt der Host jetzt ein (ade0ac2c), als Kinder des Hosts über der Oberfläche. AC-27 offen: Ob das Hinweisband der Oberfläche im echten Host über Halbblatt und Logbuch steht, ist nicht geprüft. Die Belegszene zeigt es ohne Überdeckung. AC-36 offen: Abnahme durch den Lead.
+- Nachtrag 2026-12-22: Halbblatt und Logbuch hängt der Host jetzt ein (ade0ac2c), als Kinder des Hosts über der Oberfläche. AC-36 offen: Abnahme durch den Lead.
+- Nachtrag 2026-12-22 (später): AC-27 erfüllt. Im echten Host im Web-Testbau (Playwright, 390 × 844) bleibt das Hinweisband „Nicht gesichert“ über Halbblatt und Logbuch sichtbar und wird nicht überdeckt; beide Köpfe zeigen keine Pille und kein Zinnober. Belege: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png`, `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.

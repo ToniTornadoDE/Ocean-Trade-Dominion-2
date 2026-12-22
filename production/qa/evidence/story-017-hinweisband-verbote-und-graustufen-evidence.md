@@ -25,7 +25,8 @@ Erzeugt mit der Belegszene `tests/web/zeitraffer_beleg_017_szene.tscn`:
 - Platz: Das Band endet bei `safe_o + treffer_hoehe` = 47 + 44 = 91 dp. Das Logbuch beginnt bei `logbuch.oberkante` = 91 dp. Das Halbblatt beginnt bei Höchsthöhe (45 %) bei 464 dp. Die Flächen überlappen nicht.
 - Kopf: Über Titel und Unterzeile liegen nur `Kopf` und `Unterzeile`. Sie haben keine Kinder (also keine Pille) und stehen in Knochenweiß oder Knochenweiß zwei (also kein Zinnober). Kein Label der Blätter enthält "gesichert".
 - Test: `tests/unit/zeitraffer/hinweisband_platz_test.gd` (6 Fälle, grün).
-- Offen: Halbblatt und Logbuch sind noch nicht in die EO eingehängt. Die Z-Ordnung im echten Baum (Band über den Blättern) prüft erst die Einbindung. Im Beleg liegt das Band als letztes Kind obenauf.
+- Echter Host (2026-12-22, Web-Testbau, Szene `einstieg_produkt`, Playwright, 390 x 844): Das Band bleibt über Halbblatt und Logbuch sichtbar, ohne Überdeckung. Die Köpfe zeigen keine Pille und kein Zinnober. Belege im Unterordner: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png` und `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.
+- Herstellung: Die Abwesenheit entsteht durch eine verschobene `Date`-Uhr im Browser. „Nicht gesichert“ entsteht durch einen `UnknownError` beim Schreiben in die IndexedDB `otd_spielstand`. Das Logbuch ist über das Kontor geöffnet, nicht durch Hochziehen.
 
 ## AC-33: Verbote
 
