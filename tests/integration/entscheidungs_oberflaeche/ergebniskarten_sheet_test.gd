@@ -20,6 +20,16 @@ const ID_NORD: int = 41
 const ID_ZWEITE: int = 52
 const ID_KAI: int = 63
 
+## Linie Süd (zweite Kerbe) und Besitzer der eigenen Linien.
+const LINIE_SUED: int = 4
+const SPIELER: int = 0
+## Kleinste Tippfläche in dp (Karte und Netzdarstellung, UI Requirements).
+const TIPP_MIN: float = 44.0
+## Kleinstes Bild (iPhone SE der ersten Generation).
+const EO_KLEIN_BILD: Vector2i = Vector2i(320, 568)
+
+var _netz: LiniennetzLesesicht
+var _bild: SubViewport
 var _ls: EoFakeLs
 var _kern: EoFakeKern
 var _karte: EoFakeKarte
@@ -39,15 +49,19 @@ func before_test() -> void:
 			as Array[NachweisLesesicht.FensterSicht]
 	_ls.nachweis = sicht
 	_karte = auto_free(EoFakeKarte.new())
-	var bild: SubViewport = auto_free(SubViewport.new())
-	bild.size = EO_REF_BILD
-	add_child(bild)
+	_netz = LiniennetzLesesicht.new()
+	_linie_setzen(LINIE_NORD, Linie.Status.AKTIV)
+	_linie_setzen(LINIE_SUED, Linie.Status.AKTIV)
+	_ls.liniennetz = _netz
+	_bild = auto_free(SubViewport.new())
+	_bild.size = EO_REF_BILD
+	add_child(_bild)
 	_o = load(SZENE).instantiate() as Oberflaeche
-	bild.add_child(_o)
+	_bild.add_child(_o)
 	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, func(k: StringName) -> String: return String(k),
 			EoFakeLs.brennpunkte_lesen)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_ERGEBNISKARTE)),
-			null, null, null, null, null)
+			null, SchiffsPanel.Texte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL)), null, null, null)
 	# Bausteine statt Satz (ADR-0015 Nachtrag 2026-12-22): Namen der Linien wie die Lesesichten der Darstellung.
 	var b: ErgebniskarteDatenAusFenster.Bausteine = ErgebniskarteDatenAusFenster.Bausteine.new()
 	b.namen = func(z: NachweisLesesicht.Zeile) -> PackedStringArray:
@@ -90,6 +104,29 @@ static func _fenster(zeilen: Array[NachweisLesesicht.Zeile]) -> NachweisLesesich
 	f.laenge_s = ACHT_H_S
 	f.zeilen = zeilen
 	return f
+
+
+func _linie_setzen(kennung: int, status: Linie.Status) -> void:
+	var ls: LiniennetzLesesicht.LinienSicht = LiniennetzLesesicht.LinienSicht.new()
+	ls.quelle = kennung
+	ls.besitzer = SPIELER
+	ls.status = status
+	_netz._linien[kennung] = ls
+
+
+# Zeile des Eingriffs [param id] im einzigen Fenster der Sicht.
+func _zeile_von(id: int) -> NachweisLesesicht.Zeile:
+	for z: NachweisLesesicht.Zeile in _ls.nachweis.fenster[0].zeilen:
+		if z.eingriff_id == id:
+			return z
+	return null
+
+
+# Knöpfe „Zur Linie“ in der Reihenfolge des Sheets.
+func _knoepfe() -> Array[Button]:
+	var aus: Array[Button] = []
+	aus.assign(_sheet().find_children("ZurLinie*", "Button", true, false))
+	return aus
 
 
 func _sheet() -> ErgebniskartenSheet:
@@ -188,3 +225,91 @@ func test_karten_bleiben_nach_weiterem_bild_unveraendert() -> void:
 
 	assert_int(_sheet().karten().size()).is_equal(1)
 	assert_bool(is_same(_sheet().karten()[0], vorher)).is_true()
+
+
+# --- Knopf „Zur Linie“ (Regel 17, Zeile Kerbe; Nachweis UI Requirements, Reihenfolge in der Liste Punkt 5) ----------
+
+func test_zur_linie_oeffnet_linien_panel_als_ebene_2_mit_linienfilter() -> void:
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+	assert_array(_knoepfe()).has_size(1)
+	assert_str(_knoepfe()[0].text).is_equal("Zur Linie")
+	_karte.rufe.clear()
+
+	_knoepfe()[0].pressed.emit()
+
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.LINIE)
+	assert_int(_o.offene_kennung()).is_equal(LINIE_NORD)
+	assert_int(_o._stapel.ebenen().size()).is_equal(2)
+	assert_array(_karte.ruf_namen()).contains([EoFakeKarte.RUF_LINIENFILTER])
+	assert_int(_kern.gesendet.size()).is_equal(0)
+
+
+func test_zur_linie_zurueck_fuehrt_wieder_zum_ergebnis() -> void:
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+	_knoepfe()[0].pressed.emit()
+
+	_o.zurueck()
+
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.ERGEBNISKARTEN)
+	assert_array(_knoepfe()).has_size(1)
+
+
+func test_zur_linie_zwei_linien_je_ein_knopf_unter_seiner_karte() -> void:
+	_karte.melden_mehrere(Oberflaeche.TREFFER_KERBE, PackedInt64Array([POS_NORD, POS_ZWEITE]))
+	var knoepfe: Array[Button] = _knoepfe()
+	assert_array(knoepfe).has_size(2)
+	assert_int(knoepfe[0].get_index()).is_equal(_sheet().karten()[0].get_index() + 1)
+	assert_int(knoepfe[1].get_index()).is_equal(_sheet().karten()[1].get_index() + 1)
+
+	knoepfe[1].pressed.emit()
+
+	assert_int(_o.offene_kennung()).is_equal(LINIE_SUED)
+
+
+func test_zur_linie_zwei_karten_derselben_linie_ein_knopf_unter_der_letzten() -> void:
+	_zeile_von(ID_ZWEITE).ziel = LINIE_NORD
+	_karte.melden_mehrere(Oberflaeche.TREFFER_KERBE, PackedInt64Array([POS_NORD, POS_ZWEITE]))
+
+	assert_array(_knoepfe()).has_size(1)
+	assert_int(_knoepfe()[0].get_index()).is_equal(_sheet().karten()[1].get_index() + 1)
+
+
+func test_zur_linie_fehlt_bei_aufgeloester_oder_unbekannter_linie() -> void:
+	_linie_setzen(LINIE_NORD, Linie.Status.AUFGELOEST)
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+	assert_array(_sheet().karten()).has_size(1)
+	assert_array(_knoepfe()).is_empty()
+
+	_netz._linien.erase(LINIE_SUED)
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_ZWEITE)
+	assert_array(_sheet().karten()).has_size(1)
+	assert_array(_knoepfe()).is_empty()
+
+
+# Die Kennung des Ziels gleicht einer bestehenden Linie, meint aber einen Hafen oder ein Fach der Grundsätze.
+func test_zur_linie_fehlt_bei_eingriff_ohne_linie() -> void:
+	for art: StringName in [NachweisSatz.ART_KAI_KAUFEN, NachweisSatz.ART_GRUNDSATZ, NachweisSatz.ART_LINIE_AUFLOESEN]:
+		_zeile_von(ID_NORD).art = art
+		_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+		assert_array(_sheet().karten()).has_size(1)
+		assert_array(_knoepfe()).override_failure_message("Knopf bei %s" % art).is_empty()
+
+
+func test_zur_linie_steht_bei_schiffszahl_und_neuer_linie() -> void:
+	for art: StringName in [NachweisSatz.ART_SCHIFFSZAHL, NachweisSatz.ART_LINIE_KAUFEN]:
+		_zeile_von(ID_NORD).art = art
+		_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+		assert_array(_knoepfe()).override_failure_message("kein Knopf bei %s" % art).has_size(1)
+
+
+func test_zur_linie_tippflaeche_und_lage_in_beiden_bildern() -> void:
+	for bild: Vector2i in [EO_REF_BILD, EO_KLEIN_BILD]:
+		_bild.size = bild
+		_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var feld: Rect2 = _knoepfe()[0].get_global_rect()
+		assert_float(feld.size.y).is_greater_equal(TIPP_MIN)
+		assert_float(feld.size.x).is_greater_equal(TIPP_MIN)
+		assert_bool(Rect2(Vector2.ZERO, bild).encloses(feld)).override_failure_message("%s liegt nicht im Bild %s" % [feld, bild]) \
+				.is_true()

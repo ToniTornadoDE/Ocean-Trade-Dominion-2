@@ -67,6 +67,9 @@ class Daten extends RefCounted:
 	var zusammen_betrag_text: String = ""
 	## Wahr, wenn auf der Karte eine Kerbe steht; nur dann ist die Karte antippbar (GDD UI Requirements, Liste Punkt 4).
 	var kerbe: bool = false
+	## Linie für „Zur Linie“ im Sheet der Kerbe (Regel 17); [constant SchiffsPanel.LINIE_KEINE]: kein Knopf. Die Karte selbst
+	## zeigt sie nicht.
+	var linie_id: int = SchiffsPanel.LINIE_KEINE
 
 
 var _werte: ErgebniskarteWerte

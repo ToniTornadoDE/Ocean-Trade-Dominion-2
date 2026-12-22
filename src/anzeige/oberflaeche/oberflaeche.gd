@@ -1492,17 +1492,20 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 		HAFEN:
 			if _ek_werte != null and _hafen_texte != null:
 				var hp := HafenPanel.new(_ek_werte, _hafen_texte, _gebunden(_hafen_leser, kennung))
-				hp.linie_gewaehlt.connect(_linie_aus_hafen_oeffnen)
+				hp.linie_gewaehlt.connect(_linie_als_ebene_2_oeffnen)
 				knoten = hp
 		INFOKARTE_FREMDE_LINIE:
 			if _ek_werte != null and _info_texte != null:
 				knoten = InfokarteFremdeLinie.new(_ek_werte, _info_texte, _gebunden(_fremde_leser, kennung))
 		ERGEBNISKARTEN:
-			# Regel 17, Zeile „Kerbe“: nur Inhalt, kein Ruf an die Karte, kein Kommando (Story 028).
+			# Regel 17, Zeile „Kerbe“: nur Inhalt und „Zur Linie“, kein Ruf an die Karte beim Öffnen, kein Kommando (Story 028).
 			if _ek_werte != null and _ergebniskarten_quelle.is_valid():
 				var quelle: Callable = _ergebniskarten_quelle
 				var positionen: PackedInt64Array = oben.kennungen
-				knoten = ErgebniskartenSheet.new(_ek_werte, func(s: Snapshot) -> Array: return quelle.call(s, positionen))
+				var es := ErgebniskartenSheet.new(_ek_werte, func(s: Snapshot) -> Array: return quelle.call(s, positionen),
+						_schiffs_texte)
+				es.zur_linie.connect(_linie_als_ebene_2_oeffnen)
+				knoten = es
 		_:
 			return false
 	if knoten != null:
@@ -1513,8 +1516,9 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 	return true
 
 
-# Eintrag in „Linien je Hafen“ (Regel 8): Linien-Panel als Ebene 2 mit Linienfilter.
-func _linie_aus_hafen_oeffnen(linie_id: int) -> void:
+# Eintrag in „Linien je Hafen“ (Regel 8) und „Zur Linie“ im Sheet der Kerbe (Regel 17): Linien-Panel als Ebene 2 mit
+# Linienfilter.
+func _linie_als_ebene_2_oeffnen(linie_id: int) -> void:
 	if _sperre.alles_gesperrt() or not eingabe_frei():
 		return
 	_karten_ruf = LINIE

@@ -296,9 +296,21 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 						ruecknahme = true
 				for z: NachweisLesesicht.Zeile in f.zeilen:
 					if z.eingriff_id == eingriff:
-						karten.append(ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz, sicht.skala_geld,
-								fenster_max_s, texte, ruecknahme, b))
+						var d: Ergebniskarte.Daten = ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz,
+								sicht.skala_geld, fenster_max_s, texte, ruecknahme, b)
+						d.linie_id = _bestehende_linie(z, snapshot)
+						karten.append(d)
 		return karten
+
+
+## Linie der Zeile [param zeile] für „Zur Linie“ (Regel 17, Zeile Kerbe): nur bei einem Eingriff an genau einer Linie, die
+## in [param snapshot] noch aktiv ist; sonst [constant SchiffsPanel.LINIE_KEINE].
+static func _bestehende_linie(zeile: NachweisLesesicht.Zeile, snapshot: Snapshot) -> int:
+	if not zeile.art in [NachweisSatz.ART_TAKT, NachweisSatz.ART_SCHIFFSZAHL, NachweisSatz.ART_LINIE_KAUFEN]:
+		return SchiffsPanel.LINIE_KEINE
+	var netz: LiniennetzLesesicht = snapshot.sicht(Karte.SICHT_LINIENNETZ) as LiniennetzLesesicht if snapshot != null else null
+	var ls: LiniennetzLesesicht.LinienSicht = netz.linie(zeile.ziel) if netz != null else null
+	return zeile.ziel if ls != null and ls.status == Linie.Status.AKTIV else SchiffsPanel.LINIE_KEINE
 
 
 ## Ein Kommando-Port je Kern, der stets dessen aktuellen Dienst nimmt ([HostKommandoVerweis]).

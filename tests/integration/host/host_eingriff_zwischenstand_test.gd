@@ -361,3 +361,4 @@ func test_karte_zur_kerbe_nennt_die_linie_nach_ihren_haefen() -> void:
 	assert_str(d.satz).contains(HostZeitrafferNamen.TRENNER_HAEFEN)
 	assert_str(d.satz).not_contains(str(int(le.nutzdaten[SchiffeApi.NUTZ_LINIE])))
 	assert_str(d.bezug_text).contains(HostZeitrafferNamen.TRENNER_HAEFEN).contains("Takt")
+	assert_int(d.linie_id).is_equal(int(le.nutzdaten[SchiffeApi.NUTZ_LINIE]))

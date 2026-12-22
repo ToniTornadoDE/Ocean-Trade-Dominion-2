@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Umsetzung, EO-Session)
+> **Last Updated**: 2026-12-22 (Knopf „Zur Linie“, Entscheidung des Nutzers); zuvor 2026-12-22 (Umsetzung, EO-Session)
 
 ## Context
 
@@ -35,6 +35,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 - [ ] **Regel 17, Kerbe** **GIVEN** `FAKE_KARTE` und `FAKE_LS` mit einem bereiten Nachweis-Eintrag der Linie Nord, **WHEN** `FAKE_KARTE` den Treffer Kerbe mit der Log-Position dieses Eintrags meldet, **THEN** öffnet ein Sheet auf Ebene 1 mit genau dieser Ergebniskarte, `FAKE_KARTE` erhält keinen Ruf außer der Sheet-Oberkante, und `FAKE_KERN` erhält kein Kommando. **WHEN** der Treffer zwei Log-Positionen meldet, **THEN** zeigt das Sheet beide Karten.
 - [ ] **Nachweis Game Feel „Tipp auf die Kerbe“** **GIVEN** dasselbe Sheet, **WHEN** der Treffer gemeldet wird, **THEN** steht das erste Bild des Sheets höchstens 100 ms danach, das Sheet steht nach 200 ms (bei reduzierter Bewegung ohne Übergang), und eine Karte mit Kerbe reagiert auf einen Tipp wie in Nachweis Regel 4 („Liste → Karte“); Karten ohne Kerbe reagieren nicht.
 - [ ] **Nachweis AC-72** (Sheet-Teil) **GIVEN** echte Karte mit einer Kerbe, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
+- [ ] **Regel 17, „Zur Linie“** (Entscheidung des Nutzers 2026-12-22) **GIVEN** das Sheet mit der Ergebniskarte einer eigenen, bestehenden Linie, **WHEN** „Zur Linie“ unter der Karte getippt wird, **THEN** liegt das Linien-Panel dieser Linie als Ebene 2 oben, die Karte erhält den Linienfilter, und „‹ Zurück“ führt zum Ergebnis. **GIVEN** eine aufgelöste Linie, ein Grundsatz oder ein Kaikauf, **THEN** fehlt der Knopf. **GIVEN** zwei Karten derselben Linie, **THEN** steht er einmal, unter der letzten. Die Tippfläche misst in 390 × 844 und 320 × 568 mindestens 44 × 44 dp und liegt ganz im Bild.
 
 ---
 
@@ -55,7 +56,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 
 ## Files
 
-- `src/anzeige/oberflaeche/ergebniskarten_sheet.gd` (neu), `src/anzeige/oberflaeche/oberflaeche.gd`
+- `src/anzeige/oberflaeche/ergebniskarten_sheet.gd` (neu), `src/anzeige/oberflaeche/oberflaeche.gd`, `src/anzeige/oberflaeche/ergebniskarte.gd` (Feld `linie_id`), `src/host/host_oberflaeche.gd`
 - `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (neu)
 
 ---
