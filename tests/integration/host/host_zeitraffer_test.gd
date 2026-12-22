@@ -1,0 +1,119 @@
+## Zeitraffer, Host-Anschluss (Epic `production/epics/zeitraffer/`, GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`):
+## Der Produktionsstart hängt den Zeitraffer über der Oberfläche ein, verbindet ihn mit der Entscheidungs-Oberfläche,
+## ruft `lauf_beginnt` genau einmal beim Verlassen von RUHE und meldet ungültige Wertedateien als Fehlerart `zeitraffer`.
+extends GdUnitTestSuite
+
+const HOST_SZENE: String = "res://src/host/host.tscn"
+const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
+const _Z := ZeitrafferZustand.Zustand
+
+var _uhr_us: int = 0
+var _max_fps_vorher: int = 0
+
+
+func before_test() -> void:
+	_max_fps_vorher = Engine.max_fps
+	_uhr_us = 0
+
+
+func after_test() -> void:
+	Engine.max_fps = _max_fps_vorher
+
+
+func _anpassen(e: Host.Eingaben) -> void:
+	e.uhr_quelle = func() -> float: return 1_700_000_000.0
+	e.scheiben_zeit = func() -> int:
+		_uhr_us += 1000
+		return _uhr_us
+	e.scheibe_uhr = func() -> int:
+		_uhr_us += 1000
+		return _uhr_us
+	e.tag_quelle = func(_name: StringName) -> bool: return false
+	e.scheiben_werte = HostScheiben.Werte.aus_text(FileAccess.get_file_as_string(SCHEIBEN))
+	e.speicher = FakeSpeicher.new()
+	e.fehler_senke = func(_art: StringName) -> void: pass
+	e.max_fps_schnittstelle = HostTakt.MaxFps.new()
+
+
+func _host(anpassen: Callable = _anpassen) -> Host:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = anpassen
+	add_child(host)
+	return host
+
+
+# (a) Der echte Start hängt den Zeitraffer über der Oberfläche und unter dem Ladebildschirm ein; die EO ist verbunden.
+func test_host_zeitraffer_haengt_ueber_der_oberflaeche_und_ist_mit_der_eo_verbunden() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	assert_object(e.zeitraffer).is_not_null()
+	assert_object(e.zeitraffer.get_parent()).is_same(host)
+	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	assert_bool(o.get_index() < e.zeitraffer.get_index()).is_true()
+	assert_bool(e.zeitraffer.get_index() < e.ladebildschirm.get_index()).is_true()
+	assert_object(o._zeitraffer).is_same(e.zeitraffer)
+	host.queue_free()
+
+
+# (b) RUHE → LAUF → AUFHOLEN → EINSETZEN ruft `lauf_beginnt` genau einmal.
+func test_host_zeitraffer_lauf_beginnt_genau_einmal_beim_verlassen_von_ruhe() -> void:
+	var host: Host = _host()
+	var a: HostZeitraffer = host.start_ergebnis().zeitraffer_anschluss
+	assert_object(a).is_not_null()
+	var rufe: Array[int] = [0]
+	a.lauf_beginnt_ziel_setzen(func() -> void: rufe[0] += 1)
+	var z: ZeitrafferZustand = a.zustand()
+	z.zustand_geaendert.emit(_Z.RUHE, _Z.LAUF)
+	z.zustand_geaendert.emit(_Z.LAUF, _Z.AUFHOLEN)
+	z.zustand_geaendert.emit(_Z.AUFHOLEN, _Z.EINSETZEN)
+	assert_int(rufe[0]).is_equal(1)
+	host.queue_free()
+
+
+# (b, ohne Double) Der Standard-Ziel ist `Oberflaeche.lauf_beginnt`: nach RUHE → EINSETZEN gilt die Lauf-Sperre.
+func test_host_zeitraffer_lauf_beginnt_erreicht_die_echte_oberflaeche() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	assert_bool(o._im_lauf).is_false()
+	e.zeitraffer_anschluss.zustand().zustand_geaendert.emit(_Z.RUHE, _Z.EINSETZEN)
+	assert_bool(o._im_lauf).is_true()
+	host.queue_free()
+
+
+# (d) Ungültige Zeitraffer-Daten sind ein Startfehler `zeitraffer`.
+func test_host_zeitraffer_ungueltige_bildwerte_sind_startfehler() -> void:
+	var host: Host = _host(func(e: Host.Eingaben) -> void:
+		_anpassen(e)
+		e.zeitraffer_roh[HostZeitraffer.PFAD_BILD] = "{}")
+	assert_str(String(host.start_ergebnis().fehler)).is_equal(String(Host.FEHLER_ZEITRAFFER))
+	assert_object(host.start_ergebnis().zeitraffer).is_null()
+	host.queue_free()
+
+
+# (d) Fehlt die Eingabe-Datei, ist das ebenfalls ein Startfehler.
+func test_host_zeitraffer_fehlende_eingabewerte_sind_startfehler() -> void:
+	var host: Host = _host(func(e: Host.Eingaben) -> void:
+		_anpassen(e)
+		e.zeitraffer_roh[HostZeitraffer.PFAD_EINGABE] = "")
+	assert_str(String(host.start_ergebnis().fehler)).is_equal(String(Host.FEHLER_ZEITRAFFER))
+	host.queue_free()
+
+
+# (c) Nach einem Bild mit einem Stichtag-Eintrag im Kern-Ring hält die Logbuch-Quelle ihn als Abrechnungszeile.
+func test_host_zeitraffer_bild_uebernimmt_eintrag_aus_dem_kern_ring() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var a: HostZeitraffer = e.zeitraffer_anschluss
+	var vorher: int = a._quelle.zeilen_anzahl()
+	var ev: Ereignis = Ereignis.new()
+	ev.zeit = e.kern.spielzeit_s()
+	ev.art = Wirtschaft.EREIGNIS_STICHTAG
+	ev.quelle = Kennungen.konto_quelle(LogbuchZusammenfassungen.BESITZER_SPIELER)
+	ev.werte = PackedInt64Array([1234, 0])
+	assert_bool(e.kern.logbuch_zusammenfassungen().ereignis_aufnehmen(ev, PackedInt64Array([1234, 0]))).is_true()
+	a.bild()
+	assert_int(a._quelle.zeilen_anzahl()).is_equal(vorher + 1)
+	assert_int(a._quelle.zeile(a._quelle.zeilen_anzahl() - 1).art).is_equal(LogbuchUebernahme.ART_ABRECHNUNG)
+	host.queue_free()

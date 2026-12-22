@@ -76,6 +76,8 @@ const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
 const FEHLER_KARTE: StringName = &"karte"
 ## Fehlerart: Die Wertedateien der Entscheidungs-Oberfläche sind ungültig (EO Story 023, [HostOberflaeche]).
 const FEHLER_OBERFLAECHE: StringName = &"oberflaeche"
+## Fehlerart: Die Wertedateien des Zeitraffers sind ungültig (Zeitraffer, Host-Anschluss, [HostZeitraffer]).
+const FEHLER_ZEITRAFFER: StringName = &"zeitraffer"
 ## Fehlerart: Die Texte des Einstiegs oder die Werte der Installationsanleitung sind ungültig (einstieg/008).
 const FEHLER_ANLEITUNG: StringName = &"anleitung"
 ## Fehlerart: Die Unicode-Tabellen der Namen fehlen oder verletzen Klasse A (identitaet/007, ADR-0011, ADR-0004).
@@ -149,6 +151,8 @@ class Eingaben extends RefCounted:
 	var karte_werte_roh: String = ""
 	## Texte der Wertedateien der Oberfläche je Pfad ([method HostOberflaeche.dateien_lesen]); nur mit [member systeme_starten].
 	var oberflaeche_roh: Dictionary = {}
+	## Texte der Wertedateien des Zeitraffers je Pfad ([method HostZeitraffer.dateien_lesen]); nur mit [member systeme_starten].
+	var zeitraffer_roh: Dictionary = {}
 	## Text von `assets/data/host/host_werte.json` (Klasse B des Hosts). Gesetzt: Drosselwerte und Leerlauftakt
 	## daraus (ersetzt [member drossel_werte]) und der [HostTakt] entsteht. Leer: kein [HostTakt].
 	var host_werte_roh: String = ""
@@ -276,6 +280,10 @@ class Ergebnis extends RefCounted:
 	var karte: Karte = null
 	## Anschluss der Entscheidungs-Oberfläche (EO Story 023); `null` ohne [member Eingaben.systeme_starten].
 	var oberflaeche: HostOberflaeche = null
+	## Zeitraffer des Starts (Rückkehr und Logbuch); `null` ohne [member Eingaben.systeme_starten].
+	var zeitraffer: Zeitraffer = null
+	## Anschluss des Zeitraffers ([HostZeitraffer]); `null` ohne [member Eingaben.systeme_starten].
+	var zeitraffer_anschluss: HostZeitraffer = null
 	## Speicher-Umgebung des Starts (für die [SpielstandLesesicht] der Oberfläche); `null` ohne Adapter.
 	var speicher_umgebung: SpeicherUmgebung = null
 	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
@@ -358,6 +366,8 @@ func _ready() -> void:
 		if _start_ergebnis.fehler == &"":
 			_oberflaeche_anhaengen(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"":
+			_zeitraffer_anhaengen(_start_ergebnis, eingaben)
+		if _start_ergebnis.fehler == &"":
 			_ladebildschirm_anhaengen(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"" and _start_ergebnis.oberflaeche != null:
 			_start_ergebnis.oberflaeche.regeln_setzen(HostOberflaeche.regeln_aus_befund(_start_ergebnis.befund))
@@ -387,6 +397,7 @@ func produktions_eingaben() -> Eingaben:
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.karte_werte_roh = _datei_lesen(PFAD_KARTE)
 	e.oberflaeche_roh = HostOberflaeche.dateien_lesen()
+	e.zeitraffer_roh = HostZeitraffer.dateien_lesen()
 	e.karte_seams = KarteSeams.new()
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
@@ -1272,6 +1283,23 @@ func _oberflaeche_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	a.anhaengen(self, e.karte)
 	e.oberflaeche = a
+
+
+# Prüft die Wertedateien des Zeitraffers und hängt ihn über der Oberfläche ein (unter Ladebildschirm und Gründungsblatt,
+# die danach kommen); ungültig ist ein Startfehler wie bei der Oberfläche.
+func _zeitraffer_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
+	var a: HostZeitraffer = HostZeitraffer.aus_roh(eingaben.zeitraffer_roh,
+			HostZeitraffer.besuch_pause_aus(eingaben.kern_klasse_b_roh),
+			String(eingaben.oberflaeche_roh.get(HostOberflaeche.PFAD_ERGEBNISKARTE, "")))
+	if a.fehler_pfad != "":
+		e.fehler_grund = "Ungültige Datei: %s" % a.fehler_pfad
+		_fehler_setzen(e, FEHLER_ZEITRAFFER)
+		return
+	var quelle: LogbuchQuelle = eingaben.logbuch_quelle as LogbuchQuelle
+	a.anhaengen(self, e.kern, e.uhr, e.karte, e.oberflaeche.oberflaeche if e.oberflaeche != null else null,
+			quelle if quelle != null else LogbuchQuelle.new(), plattform(), e.befund, e.gruendung)
+	e.zeitraffer_anschluss = a
+	e.zeitraffer = a.zeitraffer
 
 
 # Hängt den Ladebildschirm vor dem Ladebeginn an (einstieg/003): Das Ergebnis kann noch im Aufruf von

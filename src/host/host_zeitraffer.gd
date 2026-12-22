@@ -1,0 +1,279 @@
+## Anschluss des Zeitraffers an den Host (Epic `production/epics/zeitraffer/`, GDD
+## `design/gdd/zeitraffer-rueckkehr-logbuch.md`; Muster [HostOberflaeche]).
+##
+## Der Host liest beim echten Spielstart die Wertedateien des Zeitraffers ([method dateien_lesen]), prüft sie vor dem
+## Ladebildschirm ([method aus_roh]; ungültig ist ein Startfehler wie bei der Oberfläche) und hängt Zeitraffer, Streifen,
+## Halbblatt, Logbuch und Eingabe als Kinder des Hosts über der Oberfläche ein ([method anhaengen]). Ladebildschirm und
+## Gründungsblatt kommen danach und liegen deshalb darüber.
+##
+## Je Bild ruft ein eigener Taktknoten ([HostZeitraffer.Takt], Priorität 0, nach dem Host und nach der Karte im Baum)
+## [method bild]: Übernahme der Kern-Zusammenfassungen ins Logbuch, Inhalte von Halbblatt und Logbuch (nur bei
+## Änderung), [method Zeitraffer.bild_schritt] und der Stand des Streifens. Der Zeitraffer liest einen eigenen Snapshot
+## über [method LesesichtPort.snapshot]: Die Karte gibt ihren nicht heraus, und weil der Host den Kern vor jedem
+## Darstellungsknoten treibt, zeigen beide Snapshots dieselbe Spielzeit desselben Bildes.
+class_name HostZeitraffer
+extends RefCounted
+
+## Werte von Streifen, Halbblatt und Logbuch ([ZeitrafferBildWerte]).
+const PFAD_BILD: String = ZeitrafferBildWerte.PFAD
+## Werte der Eingabe im Lauf ([LaufEingabeWerte]).
+const PFAD_EINGABE: String = LaufEingabeWerte.PFAD
+## Regeldaten des Zeitraffers ([ZeitrafferRegeln]); geprüft gegen `besuch_pause_s` aus Klasse B des Kerns.
+const PFAD_REGELN: String = "res://assets/data/darstellung/zeitraffer_regeln.json"
+## Alle Dateien in der Reihenfolge der Prüfung.
+const PFADE: Array[String] = [PFAD_BILD, PFAD_EINGABE, PFAD_REGELN]
+const SZENE_STREIFEN: PackedScene = preload("res://src/anzeige/zeitraffer/logstreifen.tscn")
+const SZENE_HALBBLATT: PackedScene = preload("res://src/anzeige/zeitraffer/rueckkehr_halbblatt.tscn")
+const SZENE_LOGBUCH: PackedScene = preload("res://src/anzeige/zeitraffer/logbuch_blatt.tscn")
+const _Z := ZeitrafferZustand.Zustand
+
+
+## Ruft je Bild [method HostZeitraffer.bild]. Standardpriorität 0: läuft nach dem Host ([constant Host.HOST_PRIORITAET]),
+## also nach der Kern-Scheibe dieses Bildes.
+class Takt extends Node:
+	var _anschluss: HostZeitraffer = null
+
+	func _init(anschluss: HostZeitraffer) -> void:
+		_anschluss = anschluss
+		name = &"ZeitrafferTakt"
+
+	func _process(_delta: float) -> void:
+		if _anschluss != null:
+			_anschluss.bild()
+
+
+## Ereignisstrom-Port, der bei jedem Aufruf den aktuellen Strom des Kerns nimmt ([method Kern.ereignisstrom]). Der Kern
+## baut den Strom bei der Übernahme von Klasse B neu oder hat ohne `puffer_max` keinen; ohne Strom meldet `abonnieren`
+## false und `entnehmen` nichts.
+class StromVerweis extends EreignisstromPort:
+	var _kern: Kern = null
+
+	func _init(kern: Kern) -> void:
+		_kern = kern
+
+	func abonnieren(zeitraffer_us: int) -> bool:
+		var s: EreignisstromPort = _kern.ereignisstrom()
+		return s != null and s.abonnieren(zeitraffer_us)
+
+	func t_lauf_melden(t_lauf: int) -> void:
+		var s: EreignisstromPort = _kern.ereignisstrom()
+		if s != null:
+			s.t_lauf_melden(t_lauf)
+
+	func entnehmen(max_n: int) -> PackedInt64Array:
+		var s: EreignisstromPort = _kern.ereignisstrom()
+		return s.entnehmen(max_n) if s != null else PackedInt64Array()
+
+	func abmelden() -> void:
+		var s: EreignisstromPort = _kern.ereignisstrom()
+		if s != null:
+			s.abmelden()
+
+
+## Pfad der ersten ungültigen Datei; leer, wenn alle gültig sind.
+var fehler_pfad: String = ""
+## Der eingehängte Zeitraffer; `null` vor [method anhaengen].
+var zeitraffer: Zeitraffer = null
+## Der Logstreifen; `null` vor [method anhaengen].
+var streifen: Logstreifen = null
+## Das Rückkehr-Halbblatt; `null` vor [method anhaengen].
+var halbblatt: RueckkehrHalbblatt = null
+## Das Logbuch-Blatt; `null` vor [method anhaengen].
+var logbuch: LogbuchBlatt = null
+## Die Eingabe im Lauf; `null` vor [method anhaengen].
+var eingabe: LaufEingabe = null
+## Übernahme der Kern-Zusammenfassungen in den Abschnitt `logbuch`; `null` vor [method anhaengen].
+var uebernahme: LogbuchUebernahme = null
+## Taktknoten für [method bild]; `null` vor [method anhaengen].
+var takt: Takt = null
+
+var _bild_werte: ZeitrafferBildWerte = null
+var _eingabe_werte: LaufEingabeWerte = null
+var _regeln: ZeitrafferRegeln = null
+var _karte_werte: ErgebniskarteWerte = null
+var _zustand: ZeitrafferZustand = null
+var _abnehmer: ZeitrafferAbnehmer = null
+var _lauf_uhr: LaufUhr = null
+var _quelle: LogbuchQuelle = null
+var _kern: Kern = null
+var _uhr: UhrPort = null
+var _lauf_beginnt: Callable = Callable()
+# Spielzeit des geladenen Stands (`t0_s` der Übernahme, Regel 18a); als Kasten, damit Callables kein `self` halten.
+var _t0_s: Array[int] = [0]
+var _snapshot: Snapshot = null
+var _abw_s: int = 0
+var _inhalt_schluessel: Array = []
+var _liste_hat_eintraege: Array[bool] = [false]
+
+
+## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
+static func dateien_lesen() -> Dictionary:
+	var roh: Dictionary = {}
+	for pfad: String in PFADE:
+		roh[pfad] = FileAccess.get_file_as_string(pfad) if FileAccess.file_exists(pfad) else ""
+	return roh
+
+
+## `besuch_pause_s` aus dem Text von `kern_klasse_b.json` ([param roh]); -1, wenn er fehlt oder keine Ganzzahl ist.
+static func besuch_pause_aus(roh: String) -> int:
+	if roh == "":
+		return -1
+	var l: HostKlasseB.Lesung = HostKlasseB.lesen(roh, false)
+	if l == null:
+		return -1
+	var g: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("besuch_pause_s"))
+	return g.wert if g.ok else -1
+
+
+## Baut die Werte aus [param roh] (Ergebnis von [method dateien_lesen]), den Regeln geprüft gegen
+## [param besuch_pause_s] und den Werten der Ergebniskarte [param karte_werte_roh] (dieselbe Datei wie für die
+## Oberfläche). Ist eine Datei ungültig, steht ihr Pfad in [member fehler_pfad] und nichts wird gebaut.
+static func aus_roh(roh: Dictionary, besuch_pause_s: int, karte_werte_roh: String) -> HostZeitraffer:
+	var a: HostZeitraffer = HostZeitraffer.new()
+	a._bild_werte = ZeitrafferBildWerte.aus_text(String(roh.get(PFAD_BILD, "")))
+	a._eingabe_werte = LaufEingabeWerte.aus_text(String(roh.get(PFAD_EINGABE, "")))
+	a._regeln = ZeitrafferRegeln.aus_text(String(roh.get(PFAD_REGELN, "")), besuch_pause_s)
+	a._karte_werte = ErgebniskarteWerte.aus_text(karte_werte_roh)
+	if a._bild_werte == null:
+		a.fehler_pfad = PFAD_BILD
+	elif a._eingabe_werte == null:
+		a.fehler_pfad = PFAD_EINGABE
+	elif a._regeln == null:
+		a.fehler_pfad = PFAD_REGELN
+	elif a._karte_werte == null:
+		a.fehler_pfad = HostOberflaeche.PFAD_ERGEBNISKARTE
+	return a
+
+
+## Baut alle Teile und hängt Zeitraffer, Streifen, Halbblatt, Logbuch, Live-Region, Eingabe und Takt in dieser Reihenfolge
+## als Kinder von [param host] an. [param kern] liefert Lesesicht, Ereignisstrom und Spielzeit, [param uhr] die Wanduhr der
+## Zustandsmaschine, [param karte] die Karte, [param oberflaeche] die EO (verbunden über `zeitraffer_verbinden`; ihr
+## `lauf_beginnt` kommt beim Verlassen von RUHE), [param quelle] der Abschnitt `logbuch`, [param plattform] der
+## Ansage-Kanal, [param befund] die Nummern-Tabellen der Ereignisarten, [param gruendung] die Gründung (setzt die
+## Übernahme zurück). Ohne gültige Werte oder zweiter Aufruf geschieht nichts.
+func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: Oberflaeche, quelle: LogbuchQuelle,
+		plattform: PlattformPort, befund: LadeBefund, gruendung: HostGruendung) -> void:
+	if fehler_pfad != "" or zeitraffer != null or kern == null or karte == null:
+		return
+	_kern = kern
+	_uhr = uhr
+	_quelle = quelle
+	var k: Kern = kern
+	var port: LesesichtPort = kern.lesesicht_port()
+	var bild: Vector2i = Vector2i(host.get_viewport().get_visible_rect().size) if host.is_inside_tree() \
+			else Vector2i(DisplayServer.window_get_size())
+	_zustand = ZeitrafferZustand.new(port, uhr, _regeln)
+	_lauf_uhr = LaufUhr.new(_regeln, Fehlerzaehler.new(), func() -> int: return Time.get_ticks_msec(),
+			func() -> int: return k.spielzeit_s())
+	_abnehmer = ZeitrafferAbnehmer.new(StromVerweis.new(kern), _zustand, _lauf_uhr, _regeln, Fehlerzaehler.new())
+	var grenze: Besuchsgrenze = Besuchsgrenze.new(quelle, _zustand)
+	zeitraffer = Zeitraffer.new()
+	zeitraffer.name = &"Zeitraffer"
+	host.add_child(zeitraffer)
+	streifen = SZENE_STREIFEN.instantiate() as Logstreifen
+	host.add_child(streifen)
+	streifen.einrichten(_bild_werte, _regeln.punkt_abstand_dp)
+	halbblatt = SZENE_HALBBLATT.instantiate() as RueckkehrHalbblatt
+	host.add_child(halbblatt)
+	halbblatt.einrichten(_bild_werte, _karte_werte, _regeln.blatt_hoehe_max, bild)
+	logbuch = SZENE_LOGBUCH.instantiate() as LogbuchBlatt
+	host.add_child(logbuch)
+	logbuch.einrichten(_bild_werte, _karte_werte, bild)
+	logbuch.visible = false
+	var hat: Array[bool] = _liste_hat_eintraege
+	zeitraffer.einrichten(port, _zustand, _abnehmer, _lauf_uhr, grenze, streifen, halbblatt, karte, bild.y,
+			Callable(), func() -> bool: return hat[0], Callable(), logbuch)
+	if oberflaeche != null:
+		oberflaeche.zeitraffer_verbinden(zeitraffer)
+		_lauf_beginnt = oberflaeche.lauf_beginnt
+	_zustand.zustand_geaendert.connect(_bei_wechsel)
+	# Live-Region des Lauf-Satzes (nur Desktop spricht über sie); unsichtbar gezeichnet, aber im Baum sichtbar.
+	var live: Label = Label.new()
+	live.name = &"ZeitrafferLiveRegion"
+	live.self_modulate = Color(1, 1, 1, 0)
+	live.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(live)
+	eingabe = LaufEingabe.new()
+	eingabe.name = &"LaufEingabe"
+	host.add_child(eingabe)
+	if oberflaeche != null:
+		eingabe.einrichten(_zustand, plattform, oberflaeche.eingabe_sperre(), _eingabe_werte, live)
+		eingabe.leiste_anbinden(oberflaeche.leiste())
+	else:
+		eingabe.einrichten(_zustand, plattform, EingabeSperre.new(), _eingabe_werte, live)
+	eingabe.streifen_anbinden(streifen)
+	eingabe.karte_anbinden(karte.tipp_im_lauf)
+	var t0: Array[int] = _t0_s
+	var ids: Dictionary = befund.regeln.ereignisart_ids() if befund != null and befund.regeln != null else {}
+	var nummern: Dictionary = befund.regeln.kommandoart_nummern() if befund != null and befund.regeln != null else {}
+	uebernahme = LogbuchUebernahme.new(quelle, LogbuchHaltung.new(quelle, _regeln), port, ids, nummern,
+			func() -> int: return k.spielzeit_s(), func() -> int: return t0[0])
+	quelle.geladen.connect(func() -> void: t0[0] = k.spielzeit_s())
+	if gruendung != null:
+		var u: LogbuchUebernahme = uebernahme
+		gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void:
+			if ergebnis == &"ok":
+				u.zuruecksetzen()
+				t0[0] = k.spielzeit_s())
+	takt = Takt.new(self)
+	host.add_child(takt)
+
+
+## Ein Bild: eigener Snapshot, Übernahme ins Logbuch, Inhalte (bei Änderung), [method Zeitraffer.bild_schritt],
+## Stand des Streifens. Die Inhalte kommen vor dem Schritt, damit „hat Einträge“ beim Öffnen des Halbblatts stimmt.
+func bild() -> void:
+	if zeitraffer == null or _kern == null:
+		return
+	_snapshot = _kern.lesesicht_port().snapshot()
+	uebernahme.uebernehmen()
+	_inhalte_setzen(_snapshot)
+	zeitraffer.bild_schritt(_snapshot)
+	match _zustand.zustand():
+		_Z.LAUF, _Z.WARTEN:
+			streifen.stand_von(_lauf_uhr)
+		_Z.AUFHOLEN:
+			streifen.aufholen_von(_abnehmer)
+
+
+## Ersetzt das Ziel des Rufs „Lauf beginnt“ (Standard `Oberflaeche.lauf_beginnt`); Naht für Tests.
+func lauf_beginnt_ziel_setzen(ziel: Callable) -> void:
+	_lauf_beginnt = ziel
+
+
+## Die Darstellungsmaschine; `null` vor [method anhaengen].
+func zustand() -> ZeitrafferZustand:
+	return _zustand
+
+
+# Verlassen von RUHE in einen Lauf (LAUF, AUFHOLEN oder EINSETZEN, mit der EO abgestimmt): genau ein Ruf
+# `lauf_beginnt`; Folgewechsel im Lauf lösen nichts aus. Beim Eintritt in LAUF aus RUHE bekommt der Streifen den Lauf.
+func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand) -> void:
+	if alt != _Z.RUHE or not (neu in [_Z.LAUF, _Z.AUFHOLEN, _Z.EINSETZEN]):
+		return
+	var t0: int = _snapshot.spielzeit_s if _snapshot != null else _kern.spielzeit_s()
+	_abw_s = maxi(0, _uhr.jetzt_s() - t0) if _uhr != null else 0
+	if neu == _Z.LAUF:
+		# Zeichen-Zeiten (Ankünfte, Ereignisse, Stichtage) liefert noch keine Quelle: Streifen ohne Zeichen.
+		streifen.lauf_setzen(t0, _abw_s, PackedInt64Array(), PackedInt64Array(), PackedInt64Array(),
+				PackedInt64Array())
+	_inhalt_schluessel = []
+	if _lauf_beginnt.is_valid():
+		_lauf_beginnt.call()
+
+
+# Setzt Halbblatt und Logbuch neu, wenn sich Zeilen, Grenze, Kennzeichen oder Fenster geändert haben.
+func _inhalte_setzen(snapshot: Snapshot) -> void:
+	var grenze: int = LogbuchHaltung.grenze_s(_quelle, _t0_s[0])
+	var liste: LogbuchListe = LogbuchListe.bauen(_quelle, _kern.lesesicht_port(), snapshot, grenze)
+	var schluessel: Array = [_quelle.zeilen_anzahl(), grenze, _quelle.verworfen(), liste.verlauf.size(),
+			liste.nachweis_fenster.size(), _abw_s]
+	_liste_hat_eintraege[0] = not liste.verlauf.is_empty() or not liste.nachweis_fenster.is_empty()
+	if schluessel == _inhalt_schluessel:
+		return
+	_inhalt_schluessel = schluessel
+	var werte: ZeitrafferBildWerte = _bild_werte
+	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
+	# Fenster des Nachweises (Ergebniskarte.Daten) baut noch kein Adapter: beide Blätter ohne Fensterzeilen.
+	halbblatt.inhalt_setzen(grenze, _abw_s, [], liste.verlauf, text)
+	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _kern.lesesicht_port(), snapshot, -1)
+	logbuch.inhalt_setzen(alle.verlauf, [], grenze, snapshot.spielzeit_s)
