@@ -89,4 +89,4 @@ Das Hinweisband oben zeigt den Grund mit dem höchsten Vorrang aus den Bändern 
 - Eigene Entscheidungen: Lage aus `safe_o` statt `HinweisbandWerte.oben`; Pillenbreite folgt dem Text, Wechsel ohne Tween; Trefferfläche so breit wie die Pille; „Neue Welt“ meldet `bestaetigung_gewuenscht`.
 
 ## Nachtrag 2026-12-22 (Review vor dem Push)
-- Offen: Die Signale `spielstand_eintrag_gewaehlt`, `spielstand_bestaetigung_gewuenscht` und `einstieg_wiederholen_gewuenscht` der Oberfläche haben im Host keinen Empfänger. Exportieren, Importieren, „Neue Welt“ und „Einstieg wiederholen“ sind dadurch im Menü wirkungslos.
+- Offen: Die Signale `spielstand_eintrag_gewaehlt`, `spielstand_bestaetigung_gewuenscht` und `einstieg_wiederholen_gewuenscht` der Oberfläche haben im Host keinen Empfänger. Exportieren, Importieren, „Neue Welt“ und „Einstieg wiederholen“ sind dadurch im Menü wirkungslos. Die Sheets dahinter baut Story 032.

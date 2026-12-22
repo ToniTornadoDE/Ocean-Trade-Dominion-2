@@ -98,6 +98,24 @@ signal hervorhebung_gewechselt(ziel: StringName)
 signal spielstand_eintrag_gewaehlt(eintrag: StringName)
 ## Im Menü Spielstand wurde ein Eintrag gewählt, vor dem der Bestätigungsstreifen steht (Neue Welt; Regel 7, Story 009).
 signal spielstand_bestaetigung_gewuenscht(eintrag: StringName)
+## Spielstand-Sheets (Story 032, [EoSpielstandSheets]): „Datei sichern / teilen“ getippt.
+signal spielstand_export_datei_getippt()
+## „Als Text kopieren“ getippt.
+signal spielstand_export_text_getippt()
+## „Datei wählen“ getippt.
+signal spielstand_import_datei_getippt()
+## „Prüfen“ getippt mit dem eingefügten [param text]; das Sheet wartet auf die Antwort des Hosts.
+signal spielstand_import_text_geprueft(text: String)
+## „Ersetzen“ getippt; das Sheet wartet auf die Antwort des Hosts.
+signal spielstand_ersetzen_bestaetigt()
+## Der Vergleich ist ohne „Ersetzen“ verlassen.
+signal spielstand_ersetzen_abgebrochen()
+## „Neue Welt“ im Streifen getippt; das Sheet wartet auf die Antwort des Hosts.
+signal spielstand_neue_welt_bestaetigt()
+## Der Streifen „Neue Welt“ ist ohne Bestätigung verlassen.
+signal spielstand_neue_welt_abgebrochen()
+## „Diese Welt zuerst exportieren“ getippt.
+signal spielstand_zuerst_exportieren_getippt()
 ## Kontor-Eintrag „Einstieg wiederholen“ wurde getippt (Einstieg Regel 13); der Host leitet an 19 weiter.
 signal einstieg_wiederholen_gewuenscht
 
@@ -189,6 +207,11 @@ var _bp_sheet: BrennpunktSheet = null
 var _bp_getippt: Brennpunkt = null
 # Investieren-Zweig (Story 023 Teil E, EO Story 011): das Blatt mit seiner Hafenwahl, sobald der Host Quellen setzt.
 var _investieren: InvestierenBlatt = null
+# Spielstand-Sheets (Story 032): Ablauf, Werte der Meldungen und Texte der Sheets; Abstand der Ortszeit zu UTC in Minuten.
+var _spielstand: EoSpielstandSheets = null
+var _meldungen_werte: SpielstandMeldungenWerte = null
+var _spielstand_werte: SpielstandSheetsWerte = null
+var _zeitzone_min: int = int(Time.get_time_zone_from_system()["bias"])
 
 
 func _ready() -> void:
@@ -228,6 +251,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_masse = masse if masse != null else OberflaecheMasse.new()
 	var groesse: Vector2 = get_viewport_rect().size
 	_stapel = SheetStapel.new(_masse, {"b": groesse.x, "h": groesse.y, "safe_o": 0.0, "safe_u": 0.0}, 0.0)
+	_spielstand_aufbauen()
 	_lesesicht = lesesicht
 	_kommandos = kommandos
 	_prognose = prognose
@@ -245,6 +269,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 		_band_eingerichtet = true
 		_band_steht = _hinweisband.steht()
 		_karte.hinweisband_steht(_band_steht)
+	_meldungen_werte = meldungen_werte
 	if spielstand != null and meldungen_werte != null:
 		_menue.einrichten(spielstand, meldungen_werte)
 
@@ -439,6 +464,65 @@ func spielstand_aus_kontor() -> void:
 		_menue.aufbauen(false)
 
 
+# Ablauf der Spielstand-Sheets mit seinen Wegen in den Stapel; seine Signale gehen als Signale der Oberfläche hinaus.
+func _spielstand_aufbauen() -> void:
+	var w: EoSpielstandSheets.Wurzel = EoSpielstandSheets.Wurzel.new()
+	w.eintrag_h = _masse.eintrag_h
+	w.stapel = func() -> SheetStapel: return _stapel
+	w.auflegen = func(sheet: Sheet) -> void:
+		if _stapel.leer():
+			_oeffnen(sheet)
+			return
+		_unterablauf_beenden(_stapel.oben())
+		_melden(_stapel.aufsetzen(sheet))
+	w.ersetzen = func(sheet: Sheet) -> void: _melden(_stapel.ersetzen(sheet))
+	w.zurueck = func() -> void: _melden(_stapel.zurueck())
+	w.schliessen = _stapel_schliessen
+	w.neu_zeichnen = func() -> void:
+		_inhalt_fuer = null
+		_inhalt_abgleichen()
+	_spielstand = EoSpielstandSheets.new(w)
+	_spielstand.export_datei_getippt.connect(spielstand_export_datei_getippt.emit)
+	_spielstand.export_text_getippt.connect(spielstand_export_text_getippt.emit)
+	_spielstand.import_datei_getippt.connect(spielstand_import_datei_getippt.emit)
+	_spielstand.import_text_geprueft.connect(spielstand_import_text_geprueft.emit)
+	_spielstand.ersetzen_bestaetigt.connect(spielstand_ersetzen_bestaetigt.emit)
+	_spielstand.ersetzen_abgebrochen.connect(spielstand_ersetzen_abgebrochen.emit)
+	_spielstand.neue_welt_bestaetigt.connect(spielstand_neue_welt_bestaetigt.emit)
+	_spielstand.neue_welt_abgebrochen.connect(spielstand_neue_welt_abgebrochen.emit)
+	_spielstand.zuerst_exportieren_getippt.connect(spielstand_zuerst_exportieren_getippt.emit)
+
+
+## Zeigt „Exportieren“ ([method EoSpielstandSheets.export_zeigen]); [param sicherungszeit] 0 heißt „unbekannt“.
+func spielstand_export_zeigen(dateiname: String, roh: bool, zeichen: int, sicherungszeit: int, spielzeit_s: int) -> void:
+	_spielstand.export_zeigen(dateiname, roh, zeichen, sicherungszeit, spielzeit_s)
+
+
+## Meldet das Ergebnis des Exports: `&"datei"`, `&"text"` oder `&"gescheitert"`.
+func spielstand_export_melden(ergebnis: StringName) -> void:
+	_spielstand.export_melden(ergebnis)
+
+
+## Zeigt „Importieren“ mit dem Grund aus [method SpielstandLesesicht.import_meldung]; leer ohne Grund.
+func spielstand_import_zeigen(grund: StringName = &"") -> void:
+	_spielstand.import_zeigen(grund)
+
+
+## Zeigt den Vergleich beider Stände mit „Ersetzen“.
+func spielstand_vergleich_zeigen(pruefung: ImportPruefung) -> void:
+	_spielstand.vergleich_zeigen(pruefung)
+
+
+## Zeigt den Streifen „Neue Welt“; Name, Hausfarbe und Heimathafen sind fertige Anzeigetexte.
+func spielstand_neue_welt_streifen_zeigen(reederei: String, hausfarbe: String, heimathafen: String) -> void:
+	_spielstand.neue_welt_zeigen(reederei, hausfarbe, heimathafen)
+
+
+## Schließt das offene Spielstand-Sheet samt Stapel, auch während „Wird ersetzt …“.
+func spielstand_sheet_schliessen() -> void:
+	_spielstand.schliessen()
+
+
 ## Öffnet [param sheet] als Ebene 2 aus der obersten Ebene (etwa „Hafen ansehen“, Eintrag der Liste, Verweis); ist
 ## schon Ebene 2 offen, rückt der Stapel nach (Regel 5). Bei gesperrter Eingabe wirkungslos.
 func ebene_aufsetzen(sheet: Sheet) -> void:
@@ -607,6 +691,8 @@ func kommando_weg(sheet: Sheet) -> KommandoWeg:
 
 ## Wahr, wenn kein Kommandoweg auf das Journal wartet; sonst wirken Griff, Zurück und Kartentreffer nicht (Regel 11).
 func eingabe_frei() -> bool:
+	if _spielstand != null and _spielstand.wartet():
+		return false
 	for weg: KommandoWeg in _wege.values():
 		if not weg.nimmt_eingabe():
 			return false
@@ -831,9 +917,11 @@ func _melden(oberkante: float) -> void:
 	_karte.sheet_oberkante(oberkante)
 	_inhalt_abgleichen()
 	oberflaeche_gewechselt.emit(offene_oberflaeche(), offene_kennung())
+	_spielstand.stapel_geaendert()
 
 
 func _auf_lage(lage: PlattformLage) -> void:
+	_tastatur_ausgleichen()
 	if lage.querformat != _querformat.visible:
 		querformat_setzen(lage.querformat)
 	if _stapel != null:
@@ -1067,12 +1155,16 @@ func _inhalt_abgleichen() -> void:
 		# Die gewählte Prognose endet mit dem Sheet (Karte Story 021); der Knoten wird freigegeben und meldet nichts mehr.
 		if _karte != null:
 			_karte.prognose_wahl(Karte.WAHL_KEINE, -1, 0)
+	_tastatur_ausgleichen()
 	if oben == null:
 		return
 	if _karte_zweig_inhalt(oben):
 		return
 	var ls: WirtschaftLesesicht = _wirtschaft()
 	match oben.art:
+		EoSpielstandSheets.EXPORT, EoSpielstandSheets.IMPORT, EoSpielstandSheets.TEXT, EoSpielstandSheets.VERGLEICH, \
+				EoSpielstandSheets.NEUE_WELT:
+			_spielstand_inhalt(oben)
 		KONTOR:
 			if ls != null and _bogen_werte != null:
 				var k := Kontor.new()
@@ -1119,6 +1211,29 @@ func _inhalt_abgleichen() -> void:
 				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse)
 				_sheet.add_child(ik)
 				_inhalt_knoten = ik
+
+
+func _spielstand_inhalt(oben: Sheet) -> void:
+	if _spielstand_werte == null:
+		_spielstand_werte = SpielstandSheetsWerte.aus_text(FileAccess.get_file_as_string(SpielstandSheetsWerte.DATEI))
+	var stand: EoSpielstandSheets.Stand = _spielstand.stand(oben)
+	if stand == null or _spielstand_werte == null or _meldungen_werte == null:
+		return
+	var netz: String = _texte.call(BrennpunkteLesesicht.SPERRE_NICHT_LIVE) if stand.art == EoSpielstandSheets.VERGLEICH else ""
+	var k := EoSpielstandSheetKnoten.new(_spielstand, stand, _meldungen_werte, _spielstand_werte, _masse, _plattform,
+			_zeitzone_min, zurueck if _stapel.tiefe() >= 2 else Callable(),
+			func() -> bool: return _lesesicht == null or _lesesicht.kern_status().zustand == KernZustand.LIVE, netz)
+	_sheet.add_child(k)
+	_inhalt_knoten = k
+
+
+# Regel 13: „Text einfügen“ steht mit der Unterkante auf der Tastatur; jedes andere Sheet am unteren Rand.
+func _tastatur_ausgleichen() -> void:
+	var hoehe: float = 0.0
+	if _plattform != null and offene_oberflaeche() == EoSpielstandSheets.TEXT:
+		hoehe = _plattform.lage().tastatur_hoehe
+	_sheet.offset_bottom = -hoehe
+	_sheet.offset_top = -hoehe
 
 
 # Je neuem Snapshot: Kredit/Tilgen bekommt die neue Lage (Story 013), das Grundsätze-Blatt prüft neu.
