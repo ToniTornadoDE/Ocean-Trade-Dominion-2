@@ -217,6 +217,8 @@ var lb_groesse_text: int = 13
 var lb_groesse_segment: int = 14
 ## Logbuch: Deckkraft der Trennlinie unter einer Zeile in Prozent.
 var lb_trenn_pct: int = 20
+## Logbuch: Teiler von Wirtschaft-Rohzahl zu ganzem Geld (Wirtschaft `skala`, wie `geld_skala` der EO).
+var lb_geld_skala: int = 100
 ## Wochentage ab Montag (Weltzeit 0 ist Montag 00:00).
 var wochentage: PackedStringArray = PackedStringArray()
 ## Vorläufige Texte je Schlüssel.
@@ -238,7 +240,7 @@ const _HB_GANZ: Array[String] = ["griff_b", "griff_h", "griff_y", "radius", "ran
 		"groesse_text", "groesse_klein", "groesse_knopf", "zieh_schwelle_pct"]
 const _LB_GANZ: Array[String] = ["oberkante", "segment_b", "segment_h", "liste_y", "liste_unten", "glyphe_b", "glyphe_d",
 		"zeit_b", "zeile_h", "tagkopf_h", "abstand", "groesse_tagkopf", "groesse_zeit", "groesse_text", "groesse_segment",
-		"trenn_pct"]
+		"trenn_pct", "geld_skala"]
 
 
 ## Liest die Werte-Datei unter [param pfad]; `null`, wenn sie fehlt oder ungültig ist.

@@ -76,7 +76,8 @@
 		"groesse_zeit": 12,
 		"groesse_text": 13,
 		"groesse_segment": 14,
-		"trenn_pct": 20
+		"trenn_pct": 20,
+		"geld_skala": 100
 	},
 	"texte": {
 		"zr.gesamt_kurz_min": "{n} min",

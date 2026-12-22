@@ -81,7 +81,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | In Progress (Knoten fertig; Web-Beleg, echte Karte offen) | ADR-0007 |
 | 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | In Progress (Halbblatt fertig; Geste, Karte, Logbuch offen) | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Complete | ADR-0007 |
-| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | In Progress (Blatt fertig; Geldformat, echter KI-Lauf, Kerbe offen) | ADR-0007 |
+| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | In Progress (Blatt fertig; echter KI-Lauf, Kerbe offen) | ADR-0007 |
 | 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | In Progress (Belege fertig; Sign-off Lead, EO-Einhängung offen) | ADR-0007 |
 | 018 | [Kern-Ring der Logbuch-Zusammenfassungen und Hook `logbuch_werte`](story-018-kern-ring-logbuch-zusammenfassungen-und-hook.md) | Integration | Complete | ADR-0007, ADR-0005, ADR-0001 |
 

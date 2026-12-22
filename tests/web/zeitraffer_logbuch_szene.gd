@@ -55,7 +55,7 @@ func _ready() -> void:
 	if satz == "arten":
 		jetzt = 2 * TAG + 20 * STUNDE
 		var d0: int = 2 * TAG
-		_zeile(verlauf, d0 + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 94400)
+		_zeile(verlauf, d0 + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 9440000)
 		_zeile(verlauf, d0 + 7 * STUNDE, LogbuchUebernahme.ART_KI, 2, (LogbuchUebernahme.KI_REGION_ERSCHLIESSEN << 48) | 5)
 		_zeile(verlauf, d0 + 8 * STUNDE, LogbuchUebernahme.ART_KI, 2,
 				(LogbuchUebernahme.KI_LINIE_KAUFEN << 48) | (11 << 24) | 12)
@@ -69,14 +69,14 @@ func _ready() -> void:
 		hinweis.text_schluessel = LogbuchListe.HINWEIS_NICHT_GEHALTEN
 		verlauf.append(hinweis)
 		for tag: int in 4:
-			_zeile(verlauf, tag * TAG + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 90000 + tag * 1250)
-			_zeile(verlauf, tag * TAG + 18 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, -12300 + tag * 100)
+			_zeile(verlauf, tag * TAG + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, (90000 + tag * 1250) * 100)
+			_zeile(verlauf, tag * TAG + 18 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, (-12300 + tag * 100) * 100)
 		_zeile(verlauf, 3 * TAG + 11 * STUNDE, LogbuchUebernahme.ART_KI, 2,
 				(LogbuchUebernahme.KI_LINIE_KAUFEN << 48) | (11 << 24) | 12)
 		_zeile(verlauf, 3 * TAG + 19 * STUNDE, LogbuchUebernahme.ART_EREIGNIS, LogbuchUebernahme.PHASE_ANGEKUENDIGT, 7)
 		_zeile(verlauf, 4 * TAG + 2 * STUNDE + 40 * MINUTE, LogbuchUebernahme.ART_EREIGNIS,
 				LogbuchUebernahme.PHASE_BEENDET, 8)
-		_zeile(verlauf, 4 * TAG + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 101250)
+		_zeile(verlauf, 4 * TAG + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 10125000)
 		fenster.append(_fenster(4 * TAG))
 	var lb: LogbuchBlatt = (load(SZENE) as PackedScene).instantiate() as LogbuchBlatt
 	wurzel.add_child(lb)

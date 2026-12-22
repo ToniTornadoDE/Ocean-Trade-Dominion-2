@@ -146,14 +146,13 @@ class GlyphenFeld:
 				draw_colored_polygon(punkte, farbe)
 
 
-## Satz einer Abrechnung, z. B. „+ 94 400“ oder „− 12 300“ (echtes Minuszeichen, Tausender mit Leerzeichen).
-static func betrag_text(saldo: int) -> String:
-	var ziffern: String = str(absi(saldo))
-	var gruppen: String = ""
-	while ziffern.length() > 3:
-		gruppen = " " + ziffern.right(3) + gruppen
-		ziffern = ziffern.left(ziffern.length() - 3)
-	return ("− " if saldo < 0 else "+ ") + ziffern + gruppen
+## Satz einer Abrechnung aus der Rohzahl [param saldo] (Wirtschaft-Rohzahl), z. B. „+ 94 400“ oder „− 12 300“: ganzes
+## Geld über den Geldformatierer der EO ([method StufenChips.betrag_text], `rund_div(saldo, skala)`, Halbe von null weg),
+## [param trenner] je drei Stellen, echtes Minuszeichen; null trägt das Plus.
+static func betrag_text(saldo: int, skala: int, trenner: String = " ") -> String:
+	var wert: int = StufenChips.anzeige(saldo, skala)
+	var ziffern: String = StufenChips.betrag_text(absi(saldo), skala, trenner)
+	return ("− " if wert < 0 else "+ ") + ziffern
 
 
 ## Text einer [LogbuchQuelle.Zeile] je Art und Phase (Implementation Notes, Satzbausteine). [param namen] löst Bezüge
@@ -162,7 +161,7 @@ static func betrag_text(saldo: int) -> String:
 static func zeilen_text(werte: ZeitrafferBildWerte, z: LogbuchQuelle.Zeile, namen: Callable = Callable()) -> String:
 	match z.art:
 		LogbuchUebernahme.ART_ABRECHNUNG:
-			return werte.text(TEXT_ABRECHNUNG).replace("{betrag}", betrag_text(z.b))
+			return werte.text(TEXT_ABRECHNUNG).replace("{betrag}", betrag_text(z.b, werte.lb_geld_skala))
 		LogbuchUebernahme.ART_EREIGNIS:
 			if z.a >= 0 and z.a < TEXT_PHASEN.size():
 				return werte.text(TEXT_PHASEN[z.a]).replace("{ereignis}", _name(namen, NAME_EREIGNIS, z.b))

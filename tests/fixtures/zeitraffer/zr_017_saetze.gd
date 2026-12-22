@@ -44,7 +44,7 @@ static func logbuch_verlauf() -> Array[LogbuchListe.Eintrag]:
 	v.append(hinweis)
 	for tag: int in TAGE:
 		var t0: int = tag * TAG
-		v.append(zeile(t0 + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, 90000 + tag * 1250))
+		v.append(zeile(t0 + 6 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, (90000 + tag * 1250) * 100))
 		v.append(zeile(t0 + 7 * STUNDE, LogbuchUebernahme.ART_KI, 2,
 				(LogbuchUebernahme.KI_REGION_ERSCHLIESSEN << 48) | 5))
 		v.append(zeile(t0 + 8 * STUNDE, LogbuchUebernahme.ART_KI, 2,
@@ -52,7 +52,7 @@ static func logbuch_verlauf() -> Array[LogbuchListe.Eintrag]:
 		v.append(zeile(t0 + 10 * STUNDE, LogbuchUebernahme.ART_EREIGNIS, LogbuchUebernahme.PHASE_ANGEKUENDIGT, 7))
 		v.append(zeile(t0 + 11 * STUNDE, LogbuchUebernahme.ART_EREIGNIS, LogbuchUebernahme.PHASE_BEGONNEN, 7))
 		v.append(zeile(t0 + 15 * STUNDE, LogbuchUebernahme.ART_EREIGNIS, LogbuchUebernahme.PHASE_BEENDET, 8))
-		v.append(zeile(t0 + 18 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, -12300 + tag * 100))
+		v.append(zeile(t0 + 18 * STUNDE, LogbuchUebernahme.ART_ABRECHNUNG, 0, (-12300 + tag * 100) * 100))
 	return v
 
 

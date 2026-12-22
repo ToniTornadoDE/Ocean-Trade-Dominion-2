@@ -28,7 +28,7 @@ const SUEDKREUZ: int = 2
 const AFRIKA: int = 5
 const SANTOS: int = 11
 const DAKAR: int = 12
-const SALDO: int = 94400
+const SALDO: int = 9440000
 
 
 ## Lesesicht-Doppel: liefert nur den Ring der Zusammenfassungen.
@@ -227,9 +227,18 @@ func test_zeilentext_je_phase_und_betrag() -> void:
 		var z: LogbuchQuelle.Zeile = LogbuchQuelle.Zeile.new(0, LogbuchUebernahme.ART_EREIGNIS, phase, (7 << 32) | 1)
 		assert_str(LogbuchBlatt.zeilen_text(w, z, ereignis)).is_equal(
 				["Angekündigt: ", "Begonnen: ", "Beendet: "][phase] + "Hafenmesse in Hamburg")
-	assert_str(LogbuchBlatt.betrag_text(-12300)).is_equal("− 12 300")
-	assert_str(LogbuchBlatt.betrag_text(1234567)).is_equal("+ 1 234 567")
-	assert_str(LogbuchBlatt.betrag_text(0)).is_equal("+ 0")
+	assert_str(LogbuchBlatt.betrag_text(-1230000, 100)).is_equal("− 12 300")
+	assert_str(LogbuchBlatt.betrag_text(123456700, 100)).is_equal("+ 1 234 567")
+	assert_str(LogbuchBlatt.betrag_text(0, 100)).is_equal("+ 0")
+
+
+func test_abrechnung_teilt_die_rohzahl_durch_die_geld_skala_und_rundet_halbe_von_null_weg() -> void:
+	var w: ZeitrafferBildWerte = _werte()
+	assert_int(w.lb_geld_skala).is_equal(100)
+	var z: LogbuchQuelle.Zeile = LogbuchQuelle.Zeile.new(0, LogbuchUebernahme.ART_ABRECHNUNG, SPIELER, 9440050)
+	assert_str(LogbuchBlatt.zeilen_text(w, z)).is_equal("Abrechnung + 94 401")
+	z = LogbuchQuelle.Zeile.new(0, LogbuchUebernahme.ART_ABRECHNUNG, SPIELER, -1230049)
+	assert_str(LogbuchBlatt.zeilen_text(w, z)).is_equal("Abrechnung − 12 300")
 
 
 func test_ac26_zeilen_nicht_antippbar_karte_mit_kerbe_zeigt_bahn() -> void:
