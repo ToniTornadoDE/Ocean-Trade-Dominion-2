@@ -8,7 +8,7 @@ Linie B, KI-Linie Lissabon–New York), Safe Area 47/34, `leiste_h` 72, reduzier
 
 | Bild | Kriterium | Inhalt |
 |---|---|---|
-| `kn-bahnen.png`, `karte-021/kn-bahnen-lupe-rotterdam.png` | Prognose AC-44 | Auf A innen nach Eingriffs-ID: +1 (2 dp), +2 (3 dp), −2 (3 dp, Strich-Punkt), außen die gewählte +3 (4 dp); alle Messing `#d4a848`, Mittenabstände 4,5/7,5/10,5/13,5 dp zur Routenmitte, links in Laufrichtung. Grundsatz-Bogen (+2) offen um Hamburg, Radius 23 dp (4 dp außerhalb `R_STAPEL` 19), 44 dp lang, in der größten routenfreien Lücke. Kein Zinnober, keine Pfeile, kein Strich bei Stufe 0. |
+| `kn-bahnen.png`, `kn-bahnen-lupe.png` (neu aufgenommen nach Entscheidung 8a; vorher `karte-021/kn-bahnen-lupe-rotterdam.png`) | Prognose AC-44 | Auf A innen nach Eingriffs-ID: +1 (1,5 dp), +2 (2 dp), −2 (2 dp, Strich-Punkt), außen die gewählte +3 (3 dp); alle Messing `#d4a848`, Mittenabstände 5,5/9,5/13,5/17,5 dp zur Routenmitte, links in Laufrichtung. Grundsatz-Bogen (+2, 2 dp) offen um Hamburg, Radius 23 dp (4 dp außerhalb `R_STAPEL` 19), 44 dp lang, in der größten routenfreien Lücke. Kein Zinnober, keine Pfeile, kein Strich bei Stufe 0. |
 | `kn-bahnen-grau.png`, `karte-021/kn-bahnen-grau-lupe-rotterdam.png` | AC-44 Graustufen | Plus gleichmäßig 6/4, Minus lang-kurz 6/2/2/2: am Rhythmus unterscheidbar (Konsole: Längen Plus `[6]`, Minus `[6, 2]`). |
 | `nw-bahn-offen.png` | Nachweis AC-61 (1) | Offen, kein Messpunkt erreicht (Prognose liefert keinen Strich): auf A nichts. |
 | `nw-bahn-strich.png` | AC-61 (2) | Offen mit Strich +2: Messing-Strichelung 6/4, 3 dp. |
@@ -39,6 +39,11 @@ die Karte hat keinen Audio-Knoten.
 - **Befund Stapelregel:** Mittenabstand 3 dp (Prognose Visual/Audio, `bahnenband` 14 dp = 4 × 3 + 2) ist kleiner als die
   Stärken 3 und 4 dp. Gestapelte Bahnen überlappen und verschmelzen zu einem Band (`kn-bahnen-lupe-rotterdam.png`); Plus und
   Minus bleiben nur einzeln gut lesbar. Klärung mit `art-director`/Nutzer (GDD unverändert umgesetzt).
+- **Entscheidung 8a (Nutzer, 2026-12-22, Option C; GDD 82260295, Code 1f975600):** Bahnen 4 dp auseinander, Stärken 1,5 / 2 / 3 dp,
+  `bahnenband` 18 dp (Bereich 18 bis 24, beim Laden geprüft). Neu aufgenommen: `kn-bahnen.png`, `kn-bahnen-lupe.png` (Lupe
+  dreifach um Rotterdam, Fall `r21_bahnen_lupe1`); die vier Bahnen stehen getrennt, zwischen den Strichen 1,5 bis 2,25 dp Petrol.
+  Konsole: Striche 1,5 (+1), 2 (+2), 2 (−2, Längen 6 und 2), 3 (gewählte +3), Bogen 2. Der Nachweis wechselt beim Schließen
+  von der Stärke der Stufe auf `nachweis_strich` 3 dp, jetzt gleich der Höchststärke (`karte.gd`, Test AC-61).
 - **Gewählte Prognose:** neuer Ruf `Karte.prognose_wahl(art, kennung, stufe_idx)`; die EO ruft ihn noch nicht.
 - **Seite:** Bahnen links in Laufrichtung; die Stundenmarken (noch nicht gebaut) gehören auf die rechte Seite.
 - **Sign-off `art-director`:** offen (Lean-Lauf).
