@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Karte: Doppeltipp</title>
+<style>body{margin:0;background:#0E3640;color:#ECE4D4;font:15px/1.4 system-ui,sans-serif;padding:16px;width:900px}
+h1{font-size:18px;margin:0 0 4px}p{margin:0 0 10px;color:#C8C0B0}.v{background:#0B3540;border:1px solid #184C58;border-radius:12px;padding:10px;margin-bottom:12px}
+.v h2{font-size:15px;margin:0 0 2px}.v small{color:#C8C0B0}</style></head><body>
+<h1>Frage 8d: Was macht ein Doppeltipp auf einen Hafen?</h1>
+<p>Zwei Tipps kurz nacheinander an derselben Stelle (unter 300 ms, unter 12 dp). Der Browser-Zoom ist seit f067029e gesperrt. Offen ist nur, was die Karte meldet. AC-35 sagt heute: „meldet nichts“.</p>
+<div id="r"></div>
+<script>
+const V=[
+ {t:"Heute: zwei Treffer",s:"Jeder Tipp zählt. Hafen-Sheet öffnet beim 1. Tipp, der 2. Tipp trifft schon das Sheet oder schließt es wieder. Wirkt wie Flackern.",m:[[0,"Treffer → Sheet öffnet","#40D0B0"],[260,"Treffer → Sheet schließt?","#E06A50"]]},
+ {t:"A: erster zählt, zweiter verfällt (empfohlen)",s:"Der 1. Tipp antwortet sofort im selben Bild. Ein 2. Tipp innerhalb 300 ms und 12 dp wird verworfen. AC-35 wird zu „meldet höchstens einen Treffer“.",m:[[0,"Treffer → Sheet öffnet","#40D0B0"],[260,"verworfen","#C8C0B0"]]},
+ {t:"B: wörtlich „meldet nichts“",s:"Jeder Tipp müsste 300 ms warten, ob ein zweiter kommt. Dann gilt AC-34 nicht mehr (Treffer im selben Bild) und jede Antwort wirkt träge.",m:[[0,"Doppeltipp: nichts. Einzelner Tipp: Treffer erst nach 300 ms","#D4A848"]]},
+];
+const X=60,S=1.6;
+for(const v of V){const d=document.createElement('div');d.className='v';
+let s=`<svg width="880" height="90"><line x1="${X}" y1="40" x2="${X+600*S}" y2="40" stroke="#C8C0B0"/>`;
+for(let t=0;t<=500;t+=100)s+=`<line x1="${X+t*S}" y1="36" x2="${X+t*S}" y2="44" stroke="#C8C0B0"/><text x="${X+t*S-10}" y="58" fill="#C8C0B0" font-size="11">${t} ms</text>`;
+s+=`<circle cx="${X}" cy="40" r="7" fill="#ECE4D4"/><circle cx="${X+260*S}" cy="40" r="7" fill="#ECE4D4"/><text x="${X-30}" y="24" fill="#ECE4D4" font-size="12">Tipp 1</text><text x="${X+260*S-20}" y="24" fill="#ECE4D4" font-size="12">Tipp 2</text>`;
+v.m.forEach(([t,txt,c],i)=>{s+=`<text x="${X+t*S}" y="${76+0}" fill="${c}" font-size="12" ${i?'':''}>${txt}</text>`;});
+s+=`</svg>`;d.innerHTML=`<h2>${v.t}</h2><small>${v.s}</small>`+s;document.getElementById('r').appendChild(d);}
+</script></body></html>
