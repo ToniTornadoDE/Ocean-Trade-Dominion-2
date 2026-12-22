@@ -37,6 +37,8 @@ const TEXTE: Dictionary = {
 ## Bild von `EO_REF` mit Safe Area oben wie im Safari-Tab (GDD Fixtures).
 const BILD: Dictionary = {"b": 390.0, "h": 844.0, "safe_o": 47.0, "safe_u": 34.0}
 const KF_OBEN: float = 91.0
+## Breiteres Fenster am Rechner (Befund der Fensterbreite 390 auf 780 dp).
+const BREITES_BILD: Vector2i = Vector2i(780, 844)
 
 
 ## Lesesicht des Spielstands mit gesteuertem Sicherungsstatus; Vorrang und Tipp-Regel bleiben die echten.
@@ -115,6 +117,23 @@ func test_band_ueber_oberflaeche_sichtbar_und_unsichtbar() -> void:
 	assert_str(_o.hinweisband().band_text()).is_equal("Probe im Browser")
 	assert_float(_o.hinweisband().position.y).is_equal(float(BILD["safe_o"]))
 	o.free()
+
+
+# Befund 2026-12-22: Ändert sich nur die Fenstergröße, meldet die Plattform keine neue Lage; Band und Stapel folgen
+# trotzdem dem neuen Bild und behalten die Safe Area.
+func test_band_und_sheet_folgen_der_fenstergroesse_ohne_neue_lage() -> void:
+	_o.plattform_verbinden(FestePlattform.new(PlattformLage.new({&"safe_o": BILD["safe_o"], &"safe_u": BILD["safe_u"]})),
+			func(k: StringName) -> String: return String(k))
+	_o._process(0.0)
+	_o.leiste().kontor_getippt.emit()
+	_karte.rufe.clear()
+
+	_bild.size = BREITES_BILD
+	await _layout()
+
+	assert_float(_o.hinweisband().get_global_rect().get_center().x).is_equal(BREITES_BILD.x / 2.0)
+	assert_float(_o.hinweisband().position.y).is_equal(float(BILD["safe_o"]))
+	assert_array(_karte.ruf_namen()).contains([EoFakeKarte.RUF_SHEET_OBERKANTE])
 
 
 # AC-31: Tipp aufs Band öffnet das Menü Spielstand als Ebene 1 im Stapel, mit Grund im Kopf

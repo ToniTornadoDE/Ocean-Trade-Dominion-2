@@ -226,6 +226,7 @@ func _ready() -> void:
 	_zug = SheetZug.new(self, _sheet, _zug_frei,
 			func() -> bool: return _bewegung_reduziert.is_valid() and _bewegung_reduziert.call())
 	add_child(_zug)
+	get_viewport().size_changed.connect(_auf_groesse)
 	_zug.versatz_geaendert.connect(_tastatur_ausgleichen)
 	_zug.zugezogen.connect(schliessen)
 	# Die Karte wertet Tipps nur in ihrer Fläche aus (MOUSE_FILTER_STOP): die volle Wurzel lässt Eingaben durch, nur die
@@ -946,6 +947,17 @@ func _auf_lage(lage: PlattformLage) -> void:
 	_tastatur_ausgleichen()
 	if lage.querformat != _querformat.visible:
 		querformat_setzen(lage.querformat)
+	_bild_aus_lage(lage)
+
+
+# Fenster gezogen, Browser-Zoom oder Drehung: Die Plattform meldet eine neue Größe allein nicht als neue Lage.
+func _auf_groesse() -> void:
+	if _plattform != null:
+		_bild_aus_lage(_plattform.lage())
+
+
+# Setzt das Bild aus der Größe des Viewports und der Safe Area von [param lage].
+func _bild_aus_lage(lage: PlattformLage) -> void:
 	if _stapel != null:
 		var groesse: Vector2 = get_viewport_rect().size
 		bild_setzen({"b": groesse.x, "h": groesse.y, "safe_o": lage.safe_o, "safe_u": lage.safe_u}, _kf_oben)
