@@ -101,3 +101,4 @@ Die Brennpunktliste übernimmt eine neue Liste nur beim Öffnen, beim Schließen
 ## Nachtrag 2026-12-22 (Review vor dem Push)
 - Offen: Ein Listeneintrag ersetzt den Stapel, statt das Brennpunkt-Sheet als Ebene 2 aufzusetzen. Darum laufen `EoBrennpunktliste.massnahme_angenommen` und `sheet_geschlossen` nie, und die Liste liest nach einer Maßnahme nicht neu.
 - Offen: `EoBrennpunktSheet.geloest_gemeldet` und `Oberflaeche.hervorhebung_gewechselt` haben keinen Empfänger; die Karte hebt das Ziel des Sheets nicht hervor.
+- Die offenen Punkte übernimmt [Story 031](story-031-liste-ebene-2-und-nach-dem-kauf.md).

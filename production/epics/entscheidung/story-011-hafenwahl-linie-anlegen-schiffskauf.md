@@ -104,4 +104,5 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 - Offen: Linien-Vorschau (etwa 94 dp, nur lesen) und Ringe an den Stufen-Chips im Takt-Schritt.
 - Offen: Nachweis-Zeile („Nachweis: ja“ / „Ohne eigenen Nachweis“) und Nachweis-Warnung N18 im Streifen von `linie_kaufen` und `kai_kaufen`; in der Produktion gibt es dafür keine Quelle.
 - Offen: erneutes Senden mit dem neuen Preis nach `preis_abweichend` (IV-6, Investitionen AC-27). Die Preise sind heute fest, der Fall tritt nicht ein.
-- Offen: „Kai kaufen“ fordert keine Eingriffs-ID an (ADR-0005 §4 verlangt sie); Entscheidung für alle Sender der Oberfläche liegt beim Koordinator.
+- Erledigt 2026-12-22: Alle Eingriffe der Oberfläche, auch „Kai kaufen“, fordern ihre Eingriffs-ID in `KommandoWeg` an (GDD Nachweis Regel 1).
+- Die offenen Punkte übernimmt [Story 031](story-031-liste-ebene-2-und-nach-dem-kauf.md).
