@@ -165,3 +165,26 @@ func test_ohne_heckwelle_kein_zeichenaufruf() -> void:
 	assert_int(karte.wellen_marken()).is_equal(0)
 	assert_int(karte.wellen_aufrufe()).is_equal(0)
 	remove_child(karte)
+
+
+# Die Phase der Heckwelle folgt der Zeitquelle der Karte (`zeit_quelle_setzen`), nicht der Wanduhr (Review vor dem Push
+# 2026-12-22, Befund d): Zwei Bilder zur selben Wanduhr, aber mit Zeitquelle 0 und 800 ms (halbe Periode `heckwelle_ms`),
+# zeigen die Marken anders; zwei Bilder zur selben Zeitquelle gleich.
+func test_heckwelle_folgt_der_zeitquelle_der_karte() -> void:
+	var jetzt: Array[int] = [0]
+	var karte: Karte = _karte(1)
+	karte.zeit_quelle_setzen(func() -> int: return jetzt[0])
+	var marken: Callable = func() -> Array:
+		karte._process(BILD_S)
+		var aus: Array = []
+		for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+			if e.form == Zeichenliste.FORM_WELLE_STRICH or e.form == Zeichenliste.FORM_WELLE_PUNKT:
+				aus.append([e.punkte, e.farbe])
+		return aus
+	var a: Array = marken.call()
+	var a2: Array = marken.call()
+	jetzt[0] = int(_w.heckwelle_ms) / 2
+	var b: Array = marken.call()
+	assert_int(a.size()).is_greater(0)
+	assert_array(a2).is_equal(a)
+	assert_array(b).is_not_equal(a)
