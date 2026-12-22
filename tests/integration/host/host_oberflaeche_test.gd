@@ -192,3 +192,8 @@ func test_host_oberflaeche_leser_ohne_befund_sind_ungueltig() -> void:
 	assert_bool(HostOberflaeche.hafen_leser(null, null).is_valid()).is_false()
 	assert_bool(HostOberflaeche.fremde_linie_leser(null, null).is_valid()).is_false()
 	assert_bool(HostOberflaeche.linien_leser(null, null).is_valid()).is_false()
+
+
+# Manifest: „ist die Lesesicht leer, gilt Minze“ (Review 2026-12-22: der Bogen fiel auf Petrol zurück).
+func test_host_oberflaeche_hausfarbe_ohne_sicht_ist_der_rueckfall_minze() -> void:
+	assert_str(HostOberflaeche.hausfarbe_quelle(LesesichtRegister.new()).call()).is_equal(Identitaet.HAUSFARBE_RUECKFALL_HEX)

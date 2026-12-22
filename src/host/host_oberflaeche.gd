@@ -207,9 +207,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, _kommandos_zu(kern)), je_bp)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
-	var hausfarbe: Callable = func() -> String:
-		var identitaet: IdentitaetLesesicht = register.sicht(&"identitaet") as IdentitaetLesesicht
-		return identitaet.hausfarbe_hex if identitaet != null else ""
+	var hausfarbe: Callable = hausfarbe_quelle(register)
 	var dispo: Callable = func(snapshot: Snapshot) -> bool:
 		var ls: WirtschaftLesesicht = wirtschaft.call(snapshot)
 		return ls != null and ls.kasse_von(besitzer) < 0
@@ -235,6 +233,14 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
 			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine))
+
+
+## Quelle der Hausfarbe `func() -> String` (Hex) aus der Sicht `identitaet` im [param register]; ohne Sicht der Rückfall
+## Minze von Reederei-Identität.
+static func hausfarbe_quelle(register: LesesichtRegister) -> Callable:
+	return func() -> String:
+		var identitaet: IdentitaetLesesicht = register.sicht(&"identitaet") as IdentitaetLesesicht
+		return identitaet.hausfarbe_hex if identitaet != null else Identitaet.HAUSFARBE_RUECKFALL_HEX
 
 
 ## Quelle der geltenden Grundsätze `func(snapshot: Snapshot) -> Dictionary` für das Grundsätze-Blatt: Wahl des
