@@ -47,3 +47,6 @@ die Karte hat keinen Audio-Knoten.
 - **Gewählte Prognose:** neuer Ruf `Karte.prognose_wahl(art, kennung, stufe_idx)`; die EO ruft ihn noch nicht.
 - **Seite:** Bahnen links in Laufrichtung; die Stundenmarken (noch nicht gebaut) gehören auf die rechte Seite.
 - **Sign-off `art-director`:** offen (Lean-Lauf).
+
+**Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10):** Bilder dieser Story neu aufgenommen; Liste und Zahl der
+gekürzten Namen in `karte-018-evidence.md`.

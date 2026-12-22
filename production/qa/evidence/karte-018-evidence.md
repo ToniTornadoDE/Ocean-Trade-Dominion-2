@@ -152,3 +152,26 @@ Neu aufgenommen (Testbau 15520ad1, Chromium, Cache geleert): `karte-018/sr-bahne
 Lesbarkeit: „Rotterdam“ steht links neben der Reihe, frei von Rumpf und Band. In Dakar stehen „4“ und „5“ jetzt mit Lücke
 (mehr als eine Ziffernbreite). Rest: Die Ziffer der Kette („5“) liegt auf der Route; der Name „Lissabon“ kommt einem Rumpf
 der Kette von Dakar bis etwa 2 dp nahe (stehende Rümpfe anderer Häfen sind keine Hindernisse der Platzwahl).
+
+### Nachtrag 2026-12-22: Name immer am eigenen Hafen, Bilder neu
+
+**Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10 und AC-4 nach Nutzerentscheidung, 68afee40):** Die Mitte der
+Namensfläche liegt näher am eigenen Hafenkern als an jedem anderen; andere Lagen scheiden aus. Bleibt keine freie Lage,
+wird umgebrochen, gekürzt und zuletzt das Bahnenband berührt.
+
+Neu aufgenommen (Testbau, Chromium, Playwright): `kn-ruhe.png`, `kn-ruhe-grau.png`, `ki-reederei-fremd1-2026-12-22.png` (gleich
+`kn-ruhe.png`), `kn-fokus.png`, `bm-karte-ruhe.png`, `bm-karte-fokus.png`, `bm-karte-fokus-wahl.png`, `kn-nah.png`, `kn-stufe1.png`,
+`kn-klein.png`, `karte-017/kn-ringe.png`, `sr-dichte-1.png` bis `-3.png` samt Lupen, `kn-bahnen.png`, `kn-bahnen-grau.png`,
+`kn-bahnen-lupe.png`, `eg-platzwahl-knoten.png` samt `karte-026/eg-platzwahl-knoten-lupe.png`. Pixelgleich geblieben:
+`karte-018/sr-bahnenband-abfahrtsreihe.png`, `eg-platzwahl-bildrand.png`, `fn-platzmangel.png`.
+
+| Bild | Gekürzte Namen |
+|---|---|
+| `kn-ruhe.png` | 0 von 12; „New York“ steht über dem eigenen Hafen |
+| `kn-stufe1.png` | 9 von 25: Rotterdam, Antwerpen, Bilbao, Marseille, Dubai, Colombo, Hongkong, Shanghai, Yokohama (vor der Regel auch 9) |
+| `karte-017/kn-ringe.png`, `sr-dichte-1.png` bis `-3.png` | 0 von 12 |
+| `kn-klein.png` (320 × 568) | 3 von 12: Rotterdam, Bilbao, Marseille |
+| `eg-platzwahl-knoten.png` | „Lissabon“ jetzt gekürzt statt umgebrochen |
+
+Lesbarkeit: In `kn-stufe1.png` stehen „Mar.“ und „Sha.“ dicht untereinander zwischen den Häfen Marseille und Shanghai. In
+`sr-dichte-1.png` liegt die Ziffer „5“ der Kette weiter auf der Route.

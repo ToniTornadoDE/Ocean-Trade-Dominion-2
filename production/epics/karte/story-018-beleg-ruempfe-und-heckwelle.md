@@ -151,3 +151,11 @@ Frachtpunkte nicht das Band, sonst fänden am Durchgangshafen fünf Punkte nie P
 Ziffern eines Hafens halten `ziffer_luft` (1 Ziffernbreite, karte.json) Abstand (693c1f31, eigene Entscheidung, keine Regel in
 GDD und Art Bible). Heckwelle folgt der Zeitquelle der Karte (2d78fee8). Bilder neu: `karte-018/sr-bahnenband-abfahrtsreihe*`,
 `sr-dichte-1..3` samt Lupen. Folge für die Laufzeit: Story 023. Beleg `production/qa/evidence/karte-018-evidence.md`.
+
+**Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10 und AC-4 nach Nutzerentscheidung, 68afee40):** Die Mitte der
+Namensfläche liegt näher am eigenen Hafenkern als an jedem anderen; andere Lagen scheiden aus. Bleibt keine freie Lage,
+wird umgebrochen, gekürzt und zuletzt das Bahnenband berührt. Rot belegt mit `karte_name_am_hafen_test.gd` (vorher standen in `KN_S1`
+13 von 25 Namen näher an einem fremden Hafen); geprüft sind `KN_S1` (alle 25 Häfen), `KN_M` und die Weltkarte in drei
+Bildmaßen und mit Safe Area und Leiste. Kein Name berührt eine Engpass-Marke oder die Abfahrtsreihe, mit einer Ausnahme:
+Hafen 21 (Hongkong) mit 25 Häfen auf 320 × 568, dort kreuzt der Korridor jede Lage im eigenen Gebiet, und das Gebiet geht
+vor. Gekürzt in `kn-stufe1`: 9 von 25, wie vor der Regel. Bilder: `production/qa/evidence/karte-018-evidence.md`.

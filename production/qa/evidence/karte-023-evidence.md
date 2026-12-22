@@ -107,6 +107,13 @@ von AC-33 bleibt im Messbau ein Spielstand mit vielen fahrenden Schiffen nötig.
 ADR-0003 §1 aus (Messbau gibt nur Sonden und `zeichnen_erzwingen` frei, „keinen anderen Seam“); offen ist, ob die
 Messszene den echten Kern über seinen öffentlichen Kommandoweg treiben darf. Nicht gebaut. Die KN_S1-Szene im Testbau bleibt der Chromium-Vorwert.
 
+**Nachtrag 2026-12-22 (Namensregel, Tempo):** Im direkten Vergleich in Chromium (je 5 Aufrufe `kl_platzwahl` abwechselnd,
+Stand dc756650 gegen den Stand mit Namensregel) ist der neue Stand in jedem Paar gleich schnell oder schneller: Median
+134/127, 144/115, 81/80, 83/63 und 157/91 ms. Die absoluten Werte liegen über den 33 bis 40 ms der Messung davor, auch beim
+unveränderten Stand dc756650: Der Rechner war durch andere Läufe stark belastet (Load 10 bis 13 bei 4 Kernen). Das Ziel von
+48 ms ist für den Stand mit Namensregel deshalb nicht belegt; eine Messung auf ruhigem Rechner steht aus. Vorwert, kein
+Gerätewert.
+
 ## Anleitung für den Lauf am iPhone 18 Pro
 
 1. Testbau exportieren: `.godot-sdk/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --export-release "Testbau" <ziel>/index.html`.

@@ -138,3 +138,10 @@ Routenstücke sind je Hafen nach Abstand vorausgewählt, Hüllen laufen vor den 
 sobald ein Kandidat nicht mehr gewinnen kann. Das Ergebnis ist unverändert: `karte_platzwahl_soll_test` vergleicht 147
 Häfen (`KN_S1`, `KN_M`, Weltkarte mit Land; je drei Bildmaße) mit Sollwerten des alten Codes; ein einmaliger Vergleich
 über 18 760 Häfen (überwiegend Zufallslagen) ergab keine Abweichung. Vorwert, kein Gerätewert.
+
+**Nachtrag 2026-12-22 (Namensregel, Tempo):** Im direkten Vergleich in Chromium (je 5 Aufrufe `kl_platzwahl` abwechselnd,
+Stand dc756650 gegen den Stand mit Namensregel) ist der neue Stand in jedem Paar gleich schnell oder schneller: Median
+134/127, 144/115, 81/80, 83/63 und 157/91 ms. Die absoluten Werte liegen über den 33 bis 40 ms der Messung davor, auch beim
+unveränderten Stand dc756650: Der Rechner war durch andere Läufe stark belastet (Load 10 bis 13 bei 4 Kernen). Das Ziel von
+48 ms ist für den Stand mit Namensregel deshalb nicht belegt; eine Messung auf ruhigem Rechner steht aus. Vorwert, kein
+Gerätewert.

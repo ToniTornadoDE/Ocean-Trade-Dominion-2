@@ -84,3 +84,6 @@ Bahnenband zählen jetzt geometrisch; Konsole `gekuerzt=["2 Rotterdam", "3 Antwe
 "17 Dubai", "19 Colombo", "21 Hongkong", "22 Shanghai", "24 Yokohama"]` (9 statt 7 von 25), Marken 2, 9, 15 stehen; mehrere
 Namen stehen weiter von ihrem Hafen ab. Die AC-32-Tests über `KN_S1` bleiben grün. Lesbarkeit am 12-Linien-Knoten schlechter
 als vorher, ehrlich vermerkt.
+
+**Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10):** Bilder dieser Story neu aufgenommen; Liste und Zahl der
+gekürzten Namen in `karte-018-evidence.md`.

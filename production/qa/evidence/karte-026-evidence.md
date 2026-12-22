@@ -66,3 +66,6 @@ Unit-Tests (`tests/unit/karte/karte_engpass_test.gd`): neuer Engpass im Besuch e
 `namen_seite` vor und meiden Korridor und Bahnenband. Konsole `fall=r26_bildrand marke=1 sektor=6 route=21.5 ring=4.0
 name=36.0 bildrand=14.6` (Name vorher 53,5 dp von der Marke); Marke unverändert. `eg-platzwahl-knoten.png` und
 `fn-platzmangel.png` sind pixelgleich geblieben.
+
+**Nachtrag 2026-12-22 (Name am eigenen Hafen):** `eg-platzwahl-knoten.png` und Lupe neu: „Lis.“ (gekürzt statt umgebrochen)
+steht 8,3 dp neben der Marke; Marke und Frachtpunkt unverändert. Übersicht in `karte-018-evidence.md`.
