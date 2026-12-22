@@ -95,7 +95,7 @@ func _bis_eingabe_frei(o: Oberflaeche) -> void:
 
 
 # Lässt Spielzeit vergehen, bis angenommene Kommandos in den Lesesichten stehen. Der Host liest die Uhr in Live nicht neu
-# (Stand 2026-12-22, gemeldet); darum ruft der Test `zeit_pruefen` selbst.
+# (nur nach einer Journal-Bestätigung, beim Laden und beim Zeigen; Stand 2026-12-22); darum ruft der Test `zeit_pruefen` selbst.
 func _spielzeit_laufen(kern: Kern) -> void:
 	_wand_s += LAUF_S
 	kern.zeit_pruefen()
