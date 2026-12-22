@@ -95,6 +95,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 043 | Messung: Export und Import auf dem iPhone | Integration | Complete | ADR-0002 |
 | 048 | Kern wählt das Kodieren in Scheiben | Integration | Complete | ADR-0002 |
 | 049 | `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke | Integration | Complete | ADR-0015, ADR-0002 |
+| 050 | Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen | Integration | Ready | ADR-0002 §19 |
 
 ## Offene Punkte vor Stories
 

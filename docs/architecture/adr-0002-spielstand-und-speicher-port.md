@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-22 — Nachtrag „Import-Marke und Neuladen nach dem Ersetzen“ (§19; Anlass: Test-Messung Regel 3 und AC-27, Story messung/007; Entscheidungsvorlage der Messung-Session vom 2026-12-22, Variante A und Weg 1): Marke `import_geladen` im Store `journal`, Merkmal `LadeErgebnis.import_geladen` bei L1, Neuladen über eine Neulade-Callable des Hosts, Import-Weg im Produkt (§9 Schritte 2 und 3, §13, §18, Key Interfaces). Klarstellung in ADR-0009 §5. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22 („1-7: Ja“).
+
 2026-12-20 — Nachtrag ADR-0015 (Lücke 4, Option 4a): Zwischenstand-Datensätze `zwischenstand/<t_z>` im Store `plaetze`, Marke `kontroll_versuch` in `klein`, Abschnitt `fenster` Version 3 mit Eintrag `kontrolle`, Ergänzungen an `SpeicherPort` und `LadeStand` (§8, §9, Key Interfaces). Der Nachtrag „Kontrollverwaltung beim Laden“ (TD 2026-12-14) ist für Aufträge mit gesichertem Zwischenstand durch ADR-0015 ersetzt. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 2026-12-16 — Nachtrag Abschnitt `fenster` Version 2 und Marke im Journal (§8, §9 Schritte 7 und 11; Befund B11 und B11-F, simulationskern/story-067; Variante A der Nutzerfrage, in `production/sprints/sprint-021-td-fensterzustand.md` §4 als Variante B2 geführt): Der Abschnitt `fenster` gehört dem Kern, zählt nicht zur Prüfsumme und trägt ab Version 2 `{kern: [t_z, max_s, letzter_eingriff_s, t_ende], nachweis: …}`; die Migration 1 → 2 packt den alten Wert nur ein. Unabhängig davon und immer geltend wertet Schritt 11 die Journal-Marke `zwischenstand_hier` aus, und `Fenster.oeffnen` folgt erst nach der Wiedergabe. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-16.
@@ -215,6 +217,8 @@ Kommandos im Journal und im Log tragen das Format ihres Builds. Die Kommandoart 
 
 ### 9. Feste Ladereihenfolge
 
+> **Nachtrag 2026-12-22 (§19):** Das Beanspruchen in Schritt 2 liest und löscht zusätzlich die Marke `import_geladen`; nach Schritt 3 setzt der Spielstand daraus `LadeErgebnis.import_geladen`. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+
 > **Nachtrag 2026-12-20 (ADR-0015):** In Schritt 3 bis 6 liest der Spielstand zusätzlich die Datensätze `zwischenstand/<t_z>` (Datenprüfsumme geprüft) und die Marke `kontroll_versuch` aus `klein` in den `LadeStand`. In Schritt 7 baut der Kern die Kontrollverwaltung aus `fenster.kontrolle`; dekodiert wird ein Zwischenstand erst, wenn ein Auftrag seines Fensters fällig ist. In Schritt 11 hat ein durch die Wiedergabe neu angelegter Zwischenstand Vorrang vor einem gleichnamigen Datensatz. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wiedergabe → Migrationen → Wegplan → Kai-Zuweisung → Invarianten. Die Prüfung gegen die GDDs ergibt drei Abweichungen; diese ADR legt deshalb die folgende, GDD-konforme Reihenfolge fest:
@@ -264,6 +268,8 @@ Scheitert das Platzschreiben dauerhaft, wächst das Journal heute ohne Grenze (S
 ### 13. Export `LWEX` und Import
 
 Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endian: Formatversion, Länge, Datenprüfsumme, Länge des Platzes und Anzahl der Journal-Einträge. Dann folgen der Platz bytegleich und je Journal-Eintrag Länge und Bytes. Der Export arbeitet auf den zuletzt bestätigten oder geladenen Bytes im Speicher des Tabs. Er braucht weder Regeldaten noch Kern (Spielstand Regel 15). Datei und Base64-Text entstehen aus demselben Block; `JavaScriptBridge.download_buffer` läuft nur aus einem Tipp heraus. Import und Ersetzen folgen Spielstand Regeln 16 und 17.
+
+> **Nachtrag 2026-12-22 (§19):** Wer den Import im Produkt anstößt, wie das Spiel nach dem Ersetzen neu lädt und wie der neue Lauf den Import erkennt, regelt §19. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
 **Kopf, Rohexport und Herkunft der Eingaben (Nachtrag 2026-12-13, Klarstellung nach Code `src/spielstand/export.gd`, Story 016).** Der Kopf von `LWEX` ist 44 Byte lang (Kennung plus fünf int64); die Länge im Kopf zählt den ganzen Block, die Datenprüfsumme rechnet über den Block mit dem Prüfsummenfeld (Versatz 20) als Nullen. Den Rohexport ohne gültigen Platz (GDD Regel 15) legt dieser ADR bisher nicht fest. Er hat die eigene Kennung `LWRO`: Kopf 52 Byte (Kennung, dann int64 Formatversion, Länge, Datenprüfsumme, Länge von Platz A, Länge von Platz B, Anzahl der Einträge), dann Platz A, Platz B und alle gemerkten Einträge unverändert, je mit Länge, aufsteigend nach Log-Index und Generation. Der Import (Story 018) erkennt `LWRO` und lehnt ihn ab. Der Export liest nur Bytes im Speicher: Platz-Bytes und das Log-Ende je Platz meldet der Aufrufer (`platz_merken`); das Log-Ende steht nicht im `LWSS`-Kopf, sondern kommt aus dem Signal `platz_bestaetigt` des Platzschreibers beziehungsweise beim Laden aus dem Kern-Abschnitt. Log-Index und Generation eines Eintrags stammen aus seinem Schlüssel (§6, Journal-Schlüssel); weicht der Wertbaum-Kopf vom Schlüssel ab, gilt der Eintrag als beschädigt. `journal_basis` kommt aus dem gewählten Platz. Offen: Die Speisung im laufenden Betrieb (Aufruf aus `PlatzSchreiber`, `Journal` und der Ladereihenfolge) ist noch nicht verdrahtet. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
@@ -315,6 +321,8 @@ Zu klären vor der Freigabe: bleibt der Wiederholungsweg in der Pipeline (dann P
 
 ### 18. Marke `ersetzen_offen` für „Einträge fehlen“ (I2)
 
+> **Nachtrag 2026-12-22 (§19):** Neben `ersetzen_offen` gibt es im Store `journal` die Marke `import_geladen`. Sie folgt denselben Transaktionen; das Beanspruchen liest und löscht beide. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+
 Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach, dass Einträge fehlen (Spielstand Edge Cases, AC-32). Ein abgeleitetes Merkmal reicht dafür nicht: Ein Importblock ohne Journal-Einträge ist zulässig, und nach dem Neuladen lässt sich aus Plätzen und Journal nicht erkennen, wie viele Einträge der Block trug. Der Träger ist deshalb eine ausdrückliche Marke.
 
 - **Ort.** Die Marke liegt im Store `journal` unter dem Text-Schlüssel `ersetzen_offen`, nicht in `klein`. Wert: die Generation g des Ersetzens als int64, 8 Byte Big Endian. Damit fällt sie in Transaktionen, die es ohnehin gibt: Das Beanspruchen des Ersetzens umfasst alle drei Stores und schreibt sie zusammen mit der Generation, also vor dem ersten Platz. Die eine Journal-Transaktion aus Spielstand Regel 17 löscht sie zusammen mit dem alten Journal. Gelingt die Journal-Transaktion, ist die Marke weg; scheitert sie, rollt sie zurück, und die Marke bleibt. In `klein` bräuchte das Löschen eine zusätzliche Transaktion nach der Journal-Transaktion. Sie fehlt in der Reihenfolge von Spielstand AC-31 und gäbe nach einem Abbruch dazwischen eine falsche Meldung. Das weicht vom Wortlaut des Reviews („vierter Eintrag in `klein`“) bewusst ab.
@@ -330,6 +338,44 @@ Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, l�
 - **Stand der Belege.** Die Brücken-Funktion ist nur per Textprüfung abgedeckt und nicht im Browser oder auf dem iPhone gelaufen; der Beleg (Rollback und Wächter in WebKit) steht aus und gehört zur offenen „Verification Required“-Klausel (1) dieser ADR.
 
 Zu klären vor der Freigabe: bleibt `journal_ersetzen` als eigene Operation (dann Key Interfaces und die Operationsliste in §2 ergänzen) oder wird die Transaktion über eine allgemeinere Mehrfach-Operation des Ports ausgedrückt (dann Code umbauen).
+
+### 19. Nachtrag 2026-12-22: Import-Marke und Neuladen nach dem Ersetzen
+
+**Vom Nutzer freigegeben am 2026-12-22** („1-7: Ja“, über die koordinierende Session). Status bleibt Accepted. Anlass: Test-Messung Regel 3 und AC-27 verlangen einen Besuchssatz, wenn ein Import geladen ist und der Kern beim selben Laden kein Öffnen gemeldet hat. Der neue Lauf nach dem Ersetzen wusste bisher nicht, dass er einen Import lädt, und keine ADR legte fest, wie das Spiel nach dem Ersetzen neu lädt.
+
+**1. Marke `import_geladen` (Variante A der Entscheidungsvorlage).**
+- **Ort und Wert.** Store `journal`, Text-Schlüssel `import_geladen`, Wert: die Generation g des Ersetzens als int64, 8 Byte Big Endian, wie `ersetzen_offen` (§18).
+- **Schreiben.** Die eine Journal-Transaktion des Ersetzens (`SpeicherAdapter.journal_ersetzen`, §18 Nachtrag 2026-12-13) schreibt die Marke zusammen mit den Einträgen des Blocks und löscht dabei `ersetzen_offen`. Es kommt keine Transaktion dazu. Die Transaktion läuft auch bei einem Block ohne Journal-Einträge. Scheitert sie, rollt sie zurück, und die Marke entsteht nicht; der Spieler sieht dann „Einträge fehlen“ (§18), und die alte Welt gilt nicht als Import.
+- **Lesen und Löschen.** Jedes Beanspruchen (§9 Schritt 2) liest `import_geladen` und löscht sie in derselben Transaktion, wie `ersetzen_offen`. Die Antwort des Beanspruchens ist dann 24 Byte lang: neue Generation, Wert von `ersetzen_offen` (−1, wenn sie fehlt), Wert von `import_geladen`. Ohne `import_geladen` bleibt die Antwort wie bisher 8 oder 16 Byte lang. So bleiben Brücke und Pipeline mit altem Stand verträglich.
+- **Merkmal.** Nach Schritt 3 setzt der Spielstand `LadeErgebnis.import_geladen = true`, wenn die Marke bestand und der gewählte Platz ihre Generation trägt. Es ist ein Merkmal von L1, wie `eintraege_fehlen`, kein eigenes Ladeergebnis; Einstieg Regel 2 bleibt unverändert. Bei L4 bis L9 ist die Marke schon gelöscht, und das Merkmal entfällt.
+- **Wirkung.** Der Host ruft bei L1 mit diesem Merkmal `HostMessung.import_geladen()`. Ob daraus ein Besuchssatz wird, entscheidet die Test-Messung: Meldet der Kern beim selben Laden ein Öffnen, entsteht genau ein Satz, sonst einer beim Übergang nach Live (Test-Messung Regel 3, AC-27).
+- **Absturz.** Schließt der Tab nach dem Beanspruchen und vor dem nächsten Platz, ist die Marke weg und der Satz fehlt. Den gleichen Verlust nimmt die Test-Messung schon beim Absturz im Nachholen hin. Ein doppelter Satz entsteht nie.
+- **Text-Schlüssel im Journal.** Die Journal-Wiedergabe (§9 Schritt 6) und das Kürzen (Regel 9) lesen nur die 16-Byte-Schlüssel der Einträge. Text-Schlüssel wie `waechter`, `ersetzen_offen` und `import_geladen` überspringen sie.
+- **Begründung.** Eine Ableitung aus Generation, Sicherungszeit oder Inhalt trennt Import und normalen Start nicht sicher (Vorlage, Variante B). Falsche Treffer würden Besuchssätze erfinden und die Rückkehr-Tage der Test-Messung verfälschen. Die Messung bleibt bytegleich mit dem Block (Test-Messung AC-19), weil die Marke außerhalb des Platzes liegt.
+
+**2. Neuladen nach dem Ersetzen (Weg 1).**
+- `SpielstandErsetzen` meldet nach `ersetzt` mit `&"ok"` und nach dem Scheitern nach dem ersten Platz (AC-32) das Signal `neu_laden_angefordert` (§18). Der Host verbindet es mit einer **Neulade-Callable**, die er aus seinen Eingaben erhält. Im Web-Build lädt sie die Seite neu (`location.reload()` über `JavaScriptBridge`, nur im Host, ADR-0009 §2). Headless und im Test ist sie ein Fake; der Test baut danach einen neuen Host auf demselben Speicher.
+- Ein Seiten-Reload leert den ganzen Zustand des Tabs, auch die JS-Rückrufe der Brücke und des Plattform-Skripts, und nimmt denselben Weg wie das Update nach ADR-0010. Ein Neustart der Szene im selben Prozess wird verworfen, weil dabei angemeldete JS-Rückrufe doppelt bestehen könnten und die Sicherheitsregel aus §17 („nur ein Neuladen verlässt den Zustand“) unklar würde.
+- Scheitert das Ersetzen schon im Beanspruchen oder im ersten Platz, oder meldet es `woanders_geoeffnet`, lädt das Spiel nicht neu (Spielstand Regel 17).
+- Der Host lädt erst neu, wenn kein Platz- oder Journal-Auftrag mehr offen ist. Das ist nach `ersetzt` immer der Fall, weil das Ersetzen selbst auf offene Aufträge wartet (§16, Spielstand AC-33).
+
+**3. Import-Weg im Produkt.**
+- Bisher legt außerhalb von `src/spielstand/` kein Produktionscode `SpielstandErsetzen` an, und `SpielstandExport.importieren_pruefen` ruft dort niemand auf. Der Host bietet dafür zwei Aufrufe an, die die Oberfläche (Import-Sheet, Menü Spielstand) nutzt: Prüfen eines Blocks mit den Systemen und Quellen des laufenden Spiels, danach Ersetzen mit der geprüften `ImportPruefung`. Das Ersetzen baut `SpielstandErsetzen` über den Speicher-Adapter des laufenden Spiels und verbindet `neu_laden_angefordert` mit der Neulade-Callable.
+- Die Umsetzung legt eine Story im Spielstand-Epic fest. Die Anbindung der Knöpfe im Import-Sheet gehört der Oberfläche.
+
+**Key Interfaces (Ergänzung).**
+
+```gdscript
+# src/kern/ports/lade_ergebnis.gd — Ergänzung
+var import_geladen: bool        # nur bei L1: Marke import_geladen bestand, gewählter Platz trägt ihre Generation (§19)
+
+# src/spielstand/adapter/adapter_format.gd — Ergänzung
+const SCHLUESSEL_IMPORT_GELADEN: String = "import_geladen"
+# Antwort von SpeicherAdapter.beanspruchen: 8 Byte Generation; 16 Byte mit ersetzen_offen;
+# 24 Byte mit ersetzen_offen (−1, wenn sie fehlt) und import_geladen.
+```
+
+**Folge-Änderungen.** GDD Spielstand Regel 16 und 17: ein Satz „Nach dem Neuladen meldet der Spielstand, dass ein Import geladen ist“ (an `game-designer` gemeldet). GDD Test-Messung bleibt unverändert. `control-manifest.md` gleicht die koordinierende Session ab.
 
 ### Architecture Diagram
 
@@ -395,6 +441,7 @@ var code: StringName            # &"L1" bis &"L10" nach Einstieg Regel 2
 var grund: StringName           # bei L4 bis L9 der Grund; bei L10 &"nicht_verfuegbar"
 var ursache: StringName         # nur Protokoll: &"keine_datenbank", &"beanspruchen_gescheitert" (§17), sonst &""
 var eintraege_fehlen: bool      # nur bei L1: Marke ersetzen_offen bestand, gewählter Platz trägt ihre Generation (§18)
+var import_geladen: bool        # nur bei L1: Marke import_geladen bestand, gewählter Platz trägt ihre Generation (§19, Nachtrag 2026-12-22)
 var zuletzt_aktiv: int          # aus klein; −1, wenn nicht vorhanden (Kern Regel 17; §9 Schritt 3; Re-Review R1 b)
 var zielzeit: int               # bestätigte Zielzeit eines endenden Fensters aus klein; −1, wenn keine
                                 # (ADR-0001 Entscheidung 3: zielzeit_bestaetigt nach dem Laden)

@@ -20,6 +20,8 @@ Accepted
 
 ## Last Updated
 
+2026-12-22 — Nachtrag Klarstellung §5 (Anlass: ADR-0002 §19, Neuladen nach dem Ersetzen): „Die Seite lädt nie neu“ betrifft nur die Zurück-Geste; ein vom Host nach bestätigter Aktion angestoßenes Neuladen (Import, Update) ist erlaubt. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+
 2026-12-20 — Nachtrag Schriftfaktor (§11; Anlass: web-plattform/story-004): Das Skript misst nur und meldet `px` und `unterstuetzt`; Formel `schrift_faktor_pm` und `schrift_system_lesbar` bildet `WebPlattform` (GDScript, ohne Browser testbar). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-20 (Option A).
 
 2026-12-20 — Nachtrag Ende der Texteingabe (§2, §9, Key Interfaces; Anlass: identitaet/story-014 AC-3, das Namensfeld schließt auf Return, und ohne ein Signal des Skripts hatte das Gründungsblatt keinen Weg, Bestätigung oder Verlassen des HTML-Felds zu erfahren). `PlattformPort` erhält das Signal `texteingabe_beendet(grund: StringName)` mit `&"bestaetigt"` (Enter bzw. Return im `<input>`, nicht im `<textarea>`) und `&"verlassen"` (`blur`, zum Beispiel iOS „Fertig“ oder ein Tipp daneben). Das Skript entfernt das HTML-Feld dabei nicht selbst; das Blatt ruft `texteingabe_schliessen`. Der Fake `FestePlattform` erhält `beendet_einspeisen(grund: StringName)`. Umsetzung: web-plattform/story-003 (Port, Skript, Adapter, Fake), identitaet/story-014 (Anschluss des Blatts). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-20 (Option A).
@@ -118,6 +120,8 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 - Der Wächter entsteht erst nach einer Nutzeraktion, weil Browser Verlaufseinträge ohne Nutzeraktion beim Zurückgehen überspringen dürfen (P4).
 - In der Home-Screen-App von iOS gibt es keine Zurück-Geste; dort bleibt der Wächter wirkungslos.
 - Die Seite lädt nie neu: kein `location`-Wechsel, kein `reload`.
+
+> **Nachtrag 2026-12-22 (Klarstellung; vom Nutzer freigegeben am 2026-12-22, „1-7: Ja“).** Der Satz „Die Seite lädt nie neu“ gilt für die Zurück-Geste: Der Zurück-Wächter löst nie einen `location`-Wechsel oder ein `reload` aus. Er verbietet kein Neuladen, das der Host nach einer bestätigten Aktion ausdrücklich anstößt. Solche Fälle sind das Neuladen nach dem Ersetzen durch einen Import (ADR-0002 §19) und das Neuladen nach einem Update (ADR-0010). Das Neuladen geht nur vom Host aus, über eine Neulade-Callable seiner Eingaben (`JavaScriptBridge` nur im Host, §2). Status bleibt Accepted.
 
 ### 6. iOS- und App-Erkennung (TR-einstieg-003)
 
