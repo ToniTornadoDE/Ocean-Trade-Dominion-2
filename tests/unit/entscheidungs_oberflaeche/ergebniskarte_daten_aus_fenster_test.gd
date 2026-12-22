@@ -22,6 +22,8 @@ const WORTE: Dictionary = {
 	&"eo_nw_vergleich_ohne": "ohne Prognose",
 	&"eo_nw_nicht_ermittelt": "nicht ermittelt",
 	&"eo_nw_zusammen": "zusammen:",
+	&"eo_nw_fenster_kopf": "Fenster ab {zeit} · {dauer}",
+	&"eo_nw_fenster_kopf_rechnet": "Fenster ab {zeit}",
 }
 
 var _satz: NachweisSatz
@@ -280,3 +282,31 @@ func test_ungueltige_callable_laesst_woerter_leer() -> void:
 	assert_str(karten[2].zusammen_text).is_empty()
 	# Stufe und Betrag kommen aus der Nachweis-Tabelle, nicht aus der Callable.
 	assert_str(karten[0].stufe_text).is_equal("Plus · groß")
+
+
+# --- Fensterkopf (GDD nachweis.md, Reihenfolge in der Liste, Punkt 2) -------------------------------------------------
+
+## Zeittext wie die Darstellung ihn schreibt; hier fest, damit der Test nur den Kopf prüft.
+static func _zeit(t_s: int) -> String:
+	return "Mo 18:40" if t_s == 66_000 else "?%d" % t_s
+
+
+func test_kopf_mit_dauer_wie_gdd_beispiel() -> void:
+	var zeilen: Array[NachweisLesesicht.Zeile] = [_zeile_e1()]
+	var f: NachweisLesesicht.FensterSicht = _fenster(zeilen)
+	f.beginn_s = 66_000
+	assert_str(ErgebniskarteDatenAusFenster.kopf(f, _satz, _zeit, _texte)).is_equal("Fenster ab Mo 18:40 · 8 h")
+
+
+func test_kopf_rechnendes_fenster_ohne_dauer() -> void:
+	var leer: Array[NachweisLesesicht.Zeile] = []
+	var f: NachweisLesesicht.FensterSicht = _fenster(leer, 0)
+	f.ergebnisse_da = false
+	f.beginn_s = 66_000
+	assert_str(ErgebniskarteDatenAusFenster.kopf(f, _satz, _zeit, _texte)).is_equal("Fenster ab Mo 18:40")
+
+
+func test_kopf_ohne_zeitquelle_oder_fenster_leer() -> void:
+	var zeilen: Array[NachweisLesesicht.Zeile] = [_zeile_e1()]
+	assert_str(ErgebniskarteDatenAusFenster.kopf(_fenster(zeilen), _satz, Callable(), _texte)).is_empty()
+	assert_str(ErgebniskarteDatenAusFenster.kopf(null, _satz, _zeit, _texte)).is_empty()

@@ -241,7 +241,8 @@ func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bil
 
 ## Setzt den Inhalt und baut die Liste für den aktuellen Filter neu. [param verlauf] hält die Logbuch-Einträge
 ## chronologisch (Hinweis zuerst, wie [member LogbuchListe.verlauf] mit `neu_ab_s = −1`); [param fenster] je
-## Nachweis-Fenster ein Dictionary `{daten: Ergebniskarte.Daten, beginn_s: int, bezug: Variant}`; [param neu_ab_s] die
+## Nachweis-Fenster ein Dictionary `{daten: Ergebniskarte.Daten, beginn_s: int, bezug: Variant}` je Karte (die erste Karte
+## eines Fensters kann `kopf: String` tragen, dann steht der Fensterkopf als eigene Zeile davor); [param neu_ab_s] die
 ## Grenze für „Neu“; [param jetzt_s] die Weltzeit für HEUTE/GESTERN; [param namen] siehe [method zeilen_text].
 func inhalt_setzen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, neu_ab_s: int, jetzt_s: int,
 		namen: Callable = Callable()) -> void:
@@ -412,6 +413,7 @@ func _liste_bauen() -> void:
 	var n_tag: int = 0
 	var n_zeile: int = 0
 	var n_fenster: int = 0
+	var n_fensterkopf: int = 0
 	for e: Dictionary in eintraege:
 		if e["art"] == &"hinweis":
 			_inhalt.add_child(_zeile(&"Hinweis", &"hinweis", "", _werte.text(LogbuchListe.HINWEIS_NICHT_GEHALTEN),
@@ -429,6 +431,14 @@ func _liste_bauen() -> void:
 			_inhalt.add_child(kopf)
 			n_tag += 1
 		if e["art"] == &"fenster":
+			var kopf_text: String = String((e["wert"] as Dictionary).get("kopf", ""))
+			if kopf_text != "":
+				var fk: Label = _label(kopf_text, _werte.hb_knochen_zwei, _werte.lb_groesse_text)
+				fk.name = StringName("FensterKopf%d" % n_fensterkopf)
+				fk.set_meta(&"art", &"fensterkopf")
+				fk.custom_minimum_size.y = _werte.lb_zeile_h
+				_inhalt.add_child(fk)
+				n_fensterkopf += 1
 			_inhalt.add_child(_fenster_karte(n_fenster, e["wert"]))
 			n_fenster += 1
 		else:

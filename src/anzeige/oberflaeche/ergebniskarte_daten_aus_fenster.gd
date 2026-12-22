@@ -32,10 +32,29 @@ const T_NICHT_ERMITTELT: StringName = &"eo_nw_nicht_ermittelt"
 ## Textschlüssel des Worts der Zeile „zusammen“ der Rest-Karte.
 const T_ZUSAMMEN: StringName = &"eo_nw_zusammen"
 
+## Textschlüssel des Fensterkopfs mit Dauer („Fenster ab {zeit} · {dauer}“).
+const T_FENSTER_KOPF: StringName = &"eo_nw_fenster_kopf"
+## Textschlüssel des Fensterkopfs, solange das Fenster rechnet („Fenster ab {zeit}“).
+const T_FENSTER_KOPF_RECHNET: StringName = &"eo_nw_fenster_kopf_rechnet"
+
 ## Vergleichscode (GDD Formel `vergleich`) zu Textschlüssel.
 const _VERGLEICH: Dictionary[int, StringName] = {
 	-1: T_VERGLEICH_SCHWAECHER, 0: T_VERGLEICH_WIE, 1: T_VERGLEICH_STAERKER, 2: T_VERGLEICH_ANDERS, 9: T_VERGLEICH_OHNE,
 }
+
+
+## Kopf des Fensters [param fenster] (GDD Reihenfolge in der Liste, Punkt 2): „Fenster ab {Wochentag} {Uhrzeit} · {Dauer}“,
+## etwa „Fenster ab Mo 18:40 · 8 h“; rechnet das Fenster noch oder steht keine Länge fest, entfällt die Dauer.
+## [param zeit_text] (`func(t_s: int) -> String`) schreibt Wochentag und Uhrzeit des Beginns, wie die Darstellung sie
+## schreibt (Muster [method NachweisLesesicht.hinweis]); [param satz] formatiert die Dauer; [param texte] liefert die
+## Vorlagen `T_FENSTER_KOPF*`. Leer ohne Fenster oder ohne gültige Zeitquelle.
+static func kopf(fenster: NachweisLesesicht.FensterSicht, satz: NachweisSatz, zeit_text: Callable, texte: Callable) -> String:
+	if fenster == null or not zeit_text.is_valid():
+		return ""
+	var zeit: String = String(zeit_text.call(fenster.beginn_s))
+	if rechnet(fenster) or fenster.laenge_s <= 0 or satz == null:
+		return _text(texte, T_FENSTER_KOPF_RECHNET).replace("{zeit}", zeit)
+	return _text(texte, T_FENSTER_KOPF).replace("{zeit}", zeit).replace("{dauer}", satz.dauer(fenster.laenge_s))
 
 
 ## Die Karten des Fensters [param fenster] in Listenreihenfolge. [param satz] formatiert Stufe, Geld und Dauer;

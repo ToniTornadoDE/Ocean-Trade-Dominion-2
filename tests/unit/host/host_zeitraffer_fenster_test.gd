@@ -78,3 +78,20 @@ func test_fenster_eintraege_ohne_fenster_oder_satz_leer() -> void:
 	assert_array(e["logbuch"]).is_empty()
 	var ohne: Dictionary = HostZeitraffer.fenster_eintraege(_zwei_fenster(), null, SKALA, MAX_S, _texte)
 	assert_array(ohne["logbuch"]).is_empty()
+
+
+static func _zeit(t_s: int) -> String:
+	return "T%d" % t_s
+
+
+# Fensterkopf: nur die erste Karte eines Fensters trägt ihn, auch das rechnende Fenster (ohne Dauer).
+func test_fenster_eintraege_erster_eintrag_je_fenster_traegt_den_kopf() -> void:
+	var e: Dictionary = HostZeitraffer.fenster_eintraege(_zwei_fenster(), _satz, SKALA, MAX_S, _texte, _zeit)
+	var hb: Array = e["halbblatt"]
+	assert_str(String(hb[0]["kopf"])).is_equal(
+			ErgebniskarteDatenAusFenster.kopf(_zwei_fenster()[0], _satz, _zeit, _texte))
+	assert_bool((hb[1] as Dictionary).has("kopf")).is_false()
+	assert_bool((hb[2] as Dictionary).has("kopf")).is_true()
+	var lb: Array = e["logbuch"]
+	assert_bool((lb[0] as Dictionary).has("kopf")).is_true()
+	assert_bool((lb[1] as Dictionary).has("kopf")).is_false()

@@ -153,3 +153,21 @@ func test_werte_ohne_halbblatt_gelten_startwerte() -> void:
 	assert_object(w).is_not_null()
 	assert_int(w.hb_rand).is_equal(ZeitrafferBildWerte.new().hb_rand)
 	assert_str(w.text(ZeitrafferBildWerte.TEXT_SEIT)).is_equal(ZeitrafferBildWerte.TEXTE_HALBBLATT[&"zr.seit"])
+
+
+# Fensterkopf (GDD nachweis.md, Reihenfolge in der Liste, Punkt 2): Trägt ein Eintrag `kopf`, steht der Kopf als eigene Zeile
+# davor; die Unterzeile zählt dann Fenster (Einträge mit Kopf), nicht Karten.
+func test_fensterkopf_steht_vor_der_ersten_karte_und_unterzeile_zaehlt_fenster() -> void:
+	var rechnend: Dictionary = _rechnet()
+	rechnend["kopf"] = "Fenster ab Mo 18:40"
+	var erste: Dictionary = _fertig()
+	erste["kopf"] = "Fenster ab Mo 20:00 · 8 h"
+	var hb: RueckkehrHalbblatt = _blatt()
+	var leer: Array[LogbuchListe.Eintrag] = []
+	hb.inhalt_setzen(KOPF_T_S, ABW_S, [rechnend, erste, _fertig()], leer)
+	await _warten()
+	assert_array(_namen(hb)).contains_exactly(["NachweisKopf", "FensterKopf0", "Fenster0", "FensterKopf1", "Fenster1",
+			"Fenster2"])
+	var inhalt: Node = hb.find_child("Inhalt", true, false)
+	assert_str((inhalt.get_node("FensterKopf1") as Label).text).is_equal("Fenster ab Mo 20:00 · 8 h")
+	assert_str((hb.find_child("Unterzeile", true, false) as Label).text).ends_with("· 2 Fenster")

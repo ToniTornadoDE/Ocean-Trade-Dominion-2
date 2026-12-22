@@ -50,6 +50,16 @@ static func logbuch_schwelle_erreicht(zusatz_h: int, blatt_h: int, pct: int = 30
 	return blatt_h > 0 and zusatz_h * 100 > blatt_h * pct
 
 
+## Zahl der Fenster in [param fenster] (Einträge von [method inhalt_setzen]): die Einträge mit Schlüssel `kopf`; trägt
+## keiner einen, jeder Eintrag.
+static func fenster_anzahl(fenster: Array) -> int:
+	var n: int = 0
+	for f: Variant in fenster:
+		if f is Dictionary and (f as Dictionary).has("kopf"):
+			n += 1
+	return n if n > 0 else fenster.size()
+
+
 ## Richtet das Blatt ein: Darstellungswerte, Werte der Ergebniskarte, Höchsthöhe [param blatt_hoehe_max] in Prozent der
 ## Bildhöhe (Regeldatei, [member ZeitrafferRegeln.blatt_hoehe_max]) und das Bildmaß [param bild] in dp.
 func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, blatt_hoehe_max: int, bild: Vector2i) -> void:
@@ -64,8 +74,9 @@ func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bla
 
 
 ## Setzt den Inhalt. [param kopf_t_s] ist `neu_ab_s` (Weltzeit in s), [param abw_s] die Abwesenheit in s. [param fenster]
-## hält je Fenster ein Dictionary `{daten: Ergebniskarte.Daten | null, rechnet: bool}` in Listenreihenfolge (älteres
-## oben); [param verlauf] die Einträge des Blocks VERLAUF, oben zuerst. [param zeilen_text] formt eine
+## hält je Ergebniskarte ein Dictionary `{daten: Ergebniskarte.Daten | null, rechnet: bool}` in Listenreihenfolge (älteres
+## oben); die erste Karte eines Fensters kann `kopf: String` tragen, dann steht der Fensterkopf als eigene Zeile davor
+## und die Unterzeile zählt die Einträge mit Kopf als Fenster (ohne jeden Kopf zählt jeder Eintrag); [param verlauf] die Einträge des Blocks VERLAUF, oben zuerst. [param zeilen_text] formt eine
 ## [LogbuchQuelle.Zeile] zum Text; ohne gültiges Callable steht ein Platzhalter „{art} · {a}“.
 func inhalt_setzen(kopf_t_s: int, abw_s: int, fenster: Array, verlauf: Array[LogbuchListe.Eintrag],
 		zeilen_text: Callable = Callable()) -> void:
@@ -73,13 +84,21 @@ func inhalt_setzen(kopf_t_s: int, abw_s: int, fenster: Array, verlauf: Array[Log
 	var kurz: Array = StreifenGeometrie.gesamtzeit_kurz(abw_s, Fehlerzaehler.new())
 	var gesamt: String = _werte.text(kurz[0]).replace("{n}", str(kurz[1]))
 	_unterzeile.text = _werte.text(ZeitrafferBildWerte.TEXT_UNTERZEILE).replace("{gesamt}", gesamt) \
-			.replace("{n}", str(fenster.size()))
+			.replace("{n}", str(fenster_anzahl(fenster)))
 	for kind: Node in _inhalt.get_children():
 		_inhalt.remove_child(kind)
 		kind.queue_free()
 	if not fenster.is_empty():
 		_inhalt.add_child(_ueberschrift(&"NachweisKopf", ZeitrafferBildWerte.TEXT_NACHWEIS))
+		var n_kopf: int = 0
 		for i: int in fenster.size():
+			var kopf_text: String = String((fenster[i] as Dictionary).get("kopf", ""))
+			if kopf_text != "":
+				var kopf: Label = _label(kopf_text, _werte.hb_knochen_zwei, _werte.hb_groesse_klein)
+				kopf.name = StringName("FensterKopf%d" % n_kopf)
+				kopf.custom_minimum_size.y = _werte.hb_ueberschrift_h
+				_inhalt.add_child(kopf)
+				n_kopf += 1
 			_inhalt.add_child(_fenster_zeile(i, fenster[i]))
 	if not verlauf.is_empty():
 		_inhalt.add_child(_ueberschrift(&"VerlaufKopf", ZeitrafferBildWerte.TEXT_VERLAUF))

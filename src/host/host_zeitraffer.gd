@@ -265,19 +265,31 @@ func fenster_quellen_setzen(fenster_max_s: int, texte: Callable) -> void:
 ## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
 ## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
 ## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
-## Ergebnissen, `bezug` ist der Beginn des Fensters. Ohne [param satz] beide leer.
+## Ergebnissen, `bezug` ist der Beginn des Fensters. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
+## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). Ohne [param satz] beide leer.
 static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], satz: NachweisSatz, skala_geld: int,
-		fenster_max_s: int, texte: Callable) -> Dictionary:
+		fenster_max_s: int, texte: Callable, zeit_text: Callable = Callable()) -> Dictionary:
 	var hb: Array = []
 	var lb: Array = []
 	if satz != null:
 		for f: NachweisLesesicht.FensterSicht in fenster:
+			var kopf: String = ErgebniskarteDatenAusFenster.kopf(f, satz, zeit_text, texte)
 			if ErgebniskarteDatenAusFenster.rechnet(f):
-				hb.append({"daten": null, "rechnet": true})
+				var r: Dictionary = {"daten": null, "rechnet": true}
+				if kopf != "":
+					r["kopf"] = kopf
+				hb.append(r)
 				continue
+			var erste: bool = true
 			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte):
-				hb.append({"daten": d, "rechnet": false})
-				lb.append({"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s})
+				var h: Dictionary = {"daten": d, "rechnet": false}
+				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s}
+				if erste and kopf != "":
+					h["kopf"] = kopf
+					l["kopf"] = kopf
+				erste = false
+				hb.append(h)
+				lb.append(l)
 	return {"halbblatt": hb, "logbuch": lb}
 
 
@@ -362,7 +374,7 @@ func _inhalte_setzen(snapshot: Snapshot) -> void:
 	var werte: ZeitrafferBildWerte = _bild_werte
 	var text: Callable = func(z: LogbuchQuelle.Zeile) -> String: return LogbuchBlatt.zeilen_text(werte, z)
 	var karten: Dictionary = fenster_eintraege(liste.nachweis_fenster, _satz, liste.nachweis_skala_geld, _fenster_max_s,
-			_texte)
+			_texte, werte.zeit_text)
 	halbblatt.inhalt_setzen(grenze, _abw_s, karten["halbblatt"], liste.verlauf, text)
 	var alle: LogbuchListe = LogbuchListe.bauen(_quelle, _port, snapshot, -1)
 	logbuch.inhalt_setzen(alle.verlauf, karten["logbuch"], grenze, snapshot.spielzeit_s)

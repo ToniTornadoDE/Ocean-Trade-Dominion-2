@@ -45,6 +45,8 @@
 		"eo_nw_vergleich_anders": "anders als prognostiziert",
 		"eo_nw_vergleich_ohne": "ohne Prognose",
 		"eo_nw_nicht_ermittelt": "nicht ermittelt",
-		"eo_nw_zusammen": "zusammen:"
+		"eo_nw_zusammen": "zusammen:",
+		"eo_nw_fenster_kopf": "Fenster ab {zeit} · {dauer}",
+		"eo_nw_fenster_kopf_rechnet": "Fenster ab {zeit}"
 	}
 }

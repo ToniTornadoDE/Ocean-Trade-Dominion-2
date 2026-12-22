@@ -290,3 +290,21 @@ func test_werte_logbuch_tolerant_geladen() -> void:
 	assert_int(mit.lb_oberkante).is_equal(47)
 	assert_int(mit.lb_zeile_h).is_equal(48)
 	assert_int(mit.lb_liste_y).is_equal(216)
+
+
+# Fensterkopf (GDD nachweis.md, Reihenfolge in der Liste, Punkt 2) als eigene Zeile vor der ersten Karte des Fensters.
+func test_fensterkopf_steht_vor_der_ersten_karte_des_fensters() -> void:
+	var lb: LogbuchBlatt = _blatt()
+	var erste: Dictionary = _fenster(3 * TAG + 10 * STUNDE, true, 1)
+	erste["kopf"] = "Fenster ab Do 10:00 · 8 h"
+	lb.inhalt_setzen(_fuenf_tage(), [erste, _fenster(3 * TAG + 10 * STUNDE, false, 1)], 0, 4 * TAG + 20 * STUNDE)
+	lb.oeffnen(LogbuchBlatt.Filter.ALLE)
+	await _warten()
+	var namen: Array[String] = []
+	for k: Node in _kinder(lb):
+		namen.append(String(k.name))
+	var i: int = namen.find("FensterKopf0")
+	assert_int(i).is_greater(-1)
+	assert_str(namen[i + 1]).is_equal("Fenster0")
+	assert_str(namen[i + 2]).is_equal("Fenster1")
+	assert_str((lb.find_child("FensterKopf0", true, false) as Label).text).is_equal("Fenster ab Do 10:00 · 8 h")
