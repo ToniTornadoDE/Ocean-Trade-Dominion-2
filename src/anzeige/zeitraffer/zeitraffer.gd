@@ -129,6 +129,12 @@ func zeichen_ids_setzen(ereignisart_ids: Dictionary) -> void:
 	_zeichen_ids = ereignisart_ids.duplicate()
 
 
+## Setzt die Bildhöhe in dp neu (Resize). Sie gilt für „Halbblatt zu“ an die Karte; ein offenes Halbblatt meldet seine
+## Oberkante selbst beim nächsten Messen.
+func bild_hoehe_setzen(bild_h: int) -> void:
+	_bild_h = bild_h
+
+
 ## Je Bild mit dem [param snapshot], den der Host in diesem Bild gelesen hat. Reihenfolge: Besuchsgrenze, Abnehmer (darin
 ## Zustand und Lauf-Uhr), Zeichen des Bilds an den Streifen ([method zeichen_ids_setzen]), Prüfung „Ende“, Hinausfahren
 ## des Streifens.

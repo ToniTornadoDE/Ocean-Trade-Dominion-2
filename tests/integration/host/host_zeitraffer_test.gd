@@ -135,3 +135,19 @@ func test_host_zeitraffer_bewegung_reduziert_folgt_den_geraete_einstellungen() -
 	g.bewegung_geaendert.emit(false)
 	assert_bool(eingabe._reduziert).is_false()
 	host.queue_free()
+
+
+# Bildgröße bei Resize: Meldet der Viewport `size_changed`, lesen Halbblatt, Logbuch und Zeitraffer (Bildhöhe für
+# „Halbblatt zu“ an die Karte) das neue Maß.
+func test_host_zeitraffer_liest_die_bildgroesse_bei_resize_neu() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var a: HostZeitraffer = e.zeitraffer_anschluss
+	var neu: Vector2i = Vector2i(430, 932)
+	a.bild_quelle_setzen(func() -> Vector2i: return neu)
+	host.get_viewport().size_changed.emit()
+	assert_vector(Vector2(a.halbblatt._bild)).is_equal(Vector2(neu))
+	assert_vector(Vector2(a.logbuch._bild)).is_equal(Vector2(neu))
+	assert_int(e.zeitraffer._bild_h).is_equal(neu.y)
+	host.queue_free()

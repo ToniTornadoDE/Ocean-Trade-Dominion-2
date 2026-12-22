@@ -104,6 +104,7 @@ var _snapshot: Snapshot = null
 var _abw_s: int = 0
 var _inhalt_schluessel: Array = []
 var _liste_hat_eintraege: Array[bool] = [false]
+var _bild_quelle: Callable = Callable()
 
 
 ## Liest die Texte aller Wertedateien des Zeitraffers, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -160,8 +161,13 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	_quelle = quelle
 	var k: Kern = kern
 	var port: LesesichtPort = kern.lesesicht_port()
-	var bild: Vector2i = Vector2i(host.get_viewport().get_visible_rect().size) if host.is_inside_tree() \
-			else Vector2i(DisplayServer.window_get_size())
+	if host.is_inside_tree():
+		var sicht: Viewport = host.get_viewport()
+		_bild_quelle = func() -> Vector2i: return Vector2i(sicht.get_visible_rect().size)
+		sicht.size_changed.connect(bild_neu_lesen)
+	else:
+		_bild_quelle = func() -> Vector2i: return Vector2i(DisplayServer.window_get_size())
+	var bild: Vector2i = _bild_quelle.call()
 	_zustand = ZeitrafferZustand.new(port, uhr, _regeln)
 	_lauf_uhr = LaufUhr.new(_regeln, Fehlerzaehler.new(), func() -> int: return Time.get_ticks_msec(),
 			func() -> int: return k.spielzeit_s())
@@ -234,6 +240,22 @@ func bild() -> void:
 			streifen.stand_von(_lauf_uhr)
 		_Z.AUFHOLEN:
 			streifen.aufholen_von(_abnehmer)
+
+
+## Ersetzt die Quelle des Bildmaßes (dp; Standard: sichtbares Rechteck des Viewports). Für Tests.
+func bild_quelle_setzen(quelle: Callable) -> void:
+	_bild_quelle = quelle
+
+
+## Liest das Bildmaß neu (am `size_changed` des Viewports): Halbblatt und Logbuch ordnen sich neu an, der Zeitraffer
+## meldet die neue Bildhöhe für „Halbblatt zu“ an die Karte. Vor [method anhaengen] geschieht nichts.
+func bild_neu_lesen() -> void:
+	if zeitraffer == null or not _bild_quelle.is_valid():
+		return
+	var bild: Vector2i = _bild_quelle.call()
+	halbblatt.einrichten(_bild_werte, _karte_werte, _regeln.blatt_hoehe_max, bild)
+	logbuch.einrichten(_bild_werte, _karte_werte, bild)
+	zeitraffer.bild_hoehe_setzen(bild.y)
 
 
 ## Bindet „Bewegung reduzieren“ an die Geräte-Einstellungen der EO ([param geraete], Story 012, GDD Regel 7): Wert beim
