@@ -127,33 +127,41 @@ nächsten Laden. Wer genau im Moment des Umschaltens lädt, kann alte und neue D
 
 ## Home-Screen-App nach dem Update auf dem iPhone
 
-Gilt für den ersten Bau, der die App auch an `navigator.standalone` erkennt (ADR-0009 §6). Davor stand in der App
-fälschlich „Probe im Browser“.
+Gilt für den ersten Bau mit der App-Erkennung über `navigator.standalone` (ADR-0009 §6) und mit Manifest (ADR-0010).
+Davor stand auch in der App „Probe im Browser“.
 
-**Nichts löschen.** Das Symbol muss nicht weg, und die Welt liegt nur im Speicher dieser App: Safari-Tab und App haben
-getrennte Speicher (Spike 3). Ob iOS diesen Speicher mit dem Symbol löscht, ist nicht belegt. Bis dahin gilt: Symbol
-gelöscht heißt Welt verloren.
+**Das alte Symbol nicht löschen**, bevor die Welt im neuen Symbol geprüft ist. Mit dem Symbol geht sehr wahrscheinlich
+auch der Spielstand der App verloren. Safari-Tab und App haben getrennte Speicher (Spike 3), im Tab liegt keine Kopie.
 
-1. Zur Vorsicht exportieren: „Kontor“, „Spielstand“, „Exportieren“, „Datei sichern / teilen“, dann „In Dateien sichern“.
-   In der Dateien-App nachsehen, dass die `.otd`-Datei da ist.
-2. Die App ganz schließen (App-Umschalter, nach oben wischen) und über dasselbe Symbol neu öffnen. Der neue Code kommt
-   vom Server, nicht aus dem Symbol.
-3. Fehlt „Probe im Browser“ und ist die Welt da, ist alles erledigt.
+**1. Sichern (geht schon mit dem heutigen Live-Bau):**
 
-Bleibt „Probe im Browser“ stehen, nichts entfernen, sondern melden. Vermutlich öffnet das Symbol dann nur ein
-Lesezeichen (beim Anlegen war „Als Web-App öffnen“ aus).
+1. Das Spiel über das vorhandene Symbol öffnen und „Probe im Browser“ antippen. Fehlt es: „Kontor“, nach unten
+   wischen, „Spielstand“.
+2. „Exportieren“, dann „Datei sichern / teilen“ und „In Dateien sichern“.
+3. Zusätzlich „Als Text kopieren“ und den Text in eine Notiz einfügen (rund 12 000 Zeichen oder mehr).
+4. In der Dateien-App nachsehen, dass `otd-<datum>.otd` da ist und nicht 0 Byte hat.
 
-**Symbol doch neu anlegen** (Lesezeichen, später neues Icon oder Manifest), nur in dieser Reihenfolge:
+**2. Nach dem Upload:** Die App ganz schließen (App-Umschalter) und über dasselbe Symbol öffnen. Der neue Code kommt vom
+Server. Fehlt „Probe im Browser“ und ist die Welt da, ist für den Spielstand nichts weiter nötig. Das alte Symbolbild
+bleibt dann vermutlich.
 
-1. Exportieren wie oben und die Datei prüfen.
-2. Das neue Symbol **zusätzlich** anlegen, das alte bleibt.
-3. Das neue öffnen. Fehlt die Welt dort, „Spielstand importieren“ wählen und die Datei nehmen.
-4. Prüfen, dass Reederei, Linien und Kasse stimmen, die App schließen und noch einmal öffnen.
-5. Erst dann das alte Symbol entfernen, danach das neue noch einmal öffnen. Die Datei behalten: Ob sich zwei Symbole
-   derselben Seite einen Speicher teilen, ist nicht belegt.
+**3. Neues Symbol, nur wenn „Probe im Browser“ stehen bleibt oder das neue Symbolbild gewünscht ist:** iOS liest
+Manifest und Icon beim Anlegen des Symbols; ein vorhandenes übernimmt sie sehr wahrscheinlich nicht.
 
-Nicht am Gerät geprüft: ob iOS ohne Manifest `navigator.standalone` auf `true` setzt, was beim Entfernen des Symbols mit
-dem Speicher geschieht und ob ein bestehendes Symbol ein neues Icon übernimmt.
+1. Noch einmal exportieren wie oben, damit der letzte Stand gesichert ist. Im alten Symbol danach nicht weiterspielen.
+2. Die Seite in Safari öffnen und das neue Symbol **zusätzlich** anlegen; „Als Web-App öffnen“ bleibt an.
+3. Das neue Symbol öffnen. Kommt das Gründungsblatt, eine beliebige Reederei gründen (sie wird gleich ersetzt) und die
+   Einführung überspringen. Das Gründungsblatt selbst bietet keinen Import.
+4. „Kontor“, nach unten wischen, „Spielstand“, „Importieren“, „Datei wählen“, die `.otd`-Datei nehmen, „Ersetzen“.
+5. Name der Reederei, Linien und Kasse prüfen, die App schließen und noch einmal öffnen.
+6. Erst dann das alte Symbol entfernen und das neue noch einmal öffnen. Die Exportdatei behalten.
+
+**Belegt (Chrome, 390 × 844, 2026-12-22):** Export als Datei und Text aus dem Live-Bau `ac6a320`; Import dieser Datei in
+einen Bau aus `f69564e3` ersetzt die Welt.
+
+**Nicht am iPhone geprüft:** Teilen-Menü und Import, ob `navigator.standalone` ohne Manifest `true` ist, was mit dem
+Speicher beim Entfernen des Symbols geschieht und ob ein altes Symbol das Manifest übernimmt. Zu den letzten beiden Punkten
+gibt es nur Angaben von Entwicklern, keine von Apple.
 
 ## Rückschalten
 

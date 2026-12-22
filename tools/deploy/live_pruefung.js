@@ -28,16 +28,16 @@ const path = require('path');
 
 const TIPP = {
 	imBrowser: [195, 804], nameFeld: [160, 541], gruenden: [195, 768], kontor: [195, 808],
-	investieren: [190, 710], naechsteRegion: [195, 804], kaufen: [285, 804], neueLinie: [195, 700],
+	investieren: [190, 710], naechsteRegion: [195, 804], ueberspringen: [113, 724], kaufen: [285, 804], neueLinie: [195, 700],
 	hamburg: [192, 47], newYork: [82, 124], weiter: [285, 804], takt12: [149, 722],
 };
 // [x, y, Breite, Hoehe, Farbe]: Der Zustand gilt, wenn die Farbe irgendwo in der Flaeche vorkommt.
 const FLAECHE = {
 	hinweis: [30, 520, 1, 1, [26, 77, 88]], gruendungsblatt: [8, 830, 1, 1, [236, 228, 212]],
 	eigeneLinie: [178, 125, 14, 40, [64, 208, 176]], neueLinie: [120, 130, 40, 60, [64, 208, 176]],
-	rueckkehrWeiter: [60, 778, 1, 1, [236, 228, 212]],
+	einfuehrung: [24, 750, 1, 1, [236, 228, 212]], rueckkehrWeiter: [60, 778, 1, 1, [236, 228, 212]],
 };
-const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
+const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.json': 'application/json' };
 const CF_EINSCHUB = /<script>\(function\(\)\{(?:(?!<\/script>)[\s\S])*__CF\$cv\$params(?:(?!<\/script>)[\s\S])*<\/script>/;
 const BROWSER_KODIERUNG = 'gzip, deflate, br, zstd';
 const ABWESEND_H = 26;
@@ -195,8 +195,12 @@ async function spielPruefen(browser, basis, mitschrift) {
 	await app.seite.keyboard.press('Enter');
 	await warte(700);
 	await app.tipp(TIPP.gruenden);
-	await app.bis('eigeneLinie', 20000);
+	// Baue ab 64890803 zeigen nach der Gruendung die Einfuehrung (Karte dunkel, Textkarte unten); aeltere nicht.
+	const fristKarte = Date.now() + 20000;
+	while (Date.now() < fristKarte && !(await app.ist(FLAECHE.einfuehrung)) && !(await app.ist(FLAECHE.eigeneLinie))) { await warte(250); }
 	await warte(1500);
+	if (await app.ist(FLAECHE.einfuehrung)) { await app.tipp(TIPP.ueberspringen, 1500); }
+	await app.bis('eigeneLinie', 5000);
 	await app.bild('2-karte');
 	melde(true, 'Reederei gegruendet, Karte mit Hafennamen');
 
