@@ -1,7 +1,7 @@
 # Story 024: Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -70,7 +70,7 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` und der Sign-off in `production/qa/evidence/eo-bogen-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise: `production/qa/evidence/story-024-eo-bogen-kaeufe/evidence.md` (AC-37 offen)
 
 ---
 
@@ -78,3 +78,11 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 
 - Depends on: `production/epics/entscheidung/story-011-hafenwahl-linie-anlegen-schiffskauf.md`, `production/epics/entscheidung/story-014-abrechnungsbogen-und-kontor.md`; anderes Epic: `production/epics/karte/story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None
+
+---
+
+## Stand 2026-12-23
+
+AC-38, Investitionen AC-36 und AC-37 belegt (3ab327d0: Preis und „fehlen N“ für Linie, Kai und Region). **AC-37 nicht
+erfüllt:** Der Bogen hat weder Petrol-Kopf noch feste Oberkante `bogen_oben` noch Petrol-Pille (`design/ux/kontor.md`,
+Bogen-Kopf, Bogen-Zeilen, Bogen-Einträge, „Weiter“). Erst bauen, dann `eo-bogen.png` aufnehmen und `art-director` fragen.

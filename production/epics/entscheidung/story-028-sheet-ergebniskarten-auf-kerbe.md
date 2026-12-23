@@ -72,7 +72,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd`, grün; AC-72 mit echter Karte zusätzlich als Screenshot `nw-kerbe-sheet.png` in `production/qa/evidence/`.
 
-**Status**: [~] Teilweise (`ergebniskarten_sheet_test.gd` grün, 7 Tests; Screenshot `nw-kerbe-sheet.png` offen)
+**Status**: [~] Teilweise: `production/qa/evidence/story-028-eo-kerbe/evidence.md` („Liste → Karte“ offen)
 
 ---
 
@@ -96,5 +96,6 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
   Wertedateien (`PFAD_NACHWEIS_TEXTE`).
 - Offen: „Liste → Karte“ (Nachweis Regel 4: Sheet auf halbe Höhe, Bahn des Eingriffs in 250 ms in den freien Teil) braucht
   einen Ruf der Karte, den es nicht gibt; an die Karte-Session gemeldet. `fenster_max_s` erreicht die Quelle seit
-  2026-12-23 über `HostOberflaeche.fenster_max_s`. AC-72 mit echter Karte als Bild offen.
+  2026-12-23 über `HostOberflaeche.fenster_max_s`. AC-72 mit echter Karte im Bild belegt (2026-12-23).
+  Den Ruf der Karte gibt es seit 63b9adeb; im Kerbe-Sheet ist er noch nicht angeschlossen.
 - Tests: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (7); EO- und Host-Suiten 848 grün.

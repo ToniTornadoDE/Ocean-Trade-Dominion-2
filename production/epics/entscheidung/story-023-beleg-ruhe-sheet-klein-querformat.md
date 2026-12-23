@@ -1,7 +1,7 @@
 # Story 023: Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -75,7 +75,7 @@ Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennp
 **Story Type**: UI
 **Required evidence**: die vier Screenshots oben plus Beleg zu AC-44 in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/story-023-eo-host-web/evidence.md`
 
 ---
 
@@ -126,3 +126,9 @@ Commits: 35453088 (Hafennamen aus `welt_namen.json`, vorläufige Texttabelle bis
 Verdict: bleibt In Progress. Offen: Sheet-Kopf (Titel, Beleg-Zeile), Messing-Muster vor der Stufe, K10, Pillen-Stil
 der Leiste und Knöpfe, AC-44-Bild, vorläufige Feldnamen „Linie {kennung}“ und „Takt ändern statt {alt} h“ (keine
 Lesesicht für Liniennamen und Taktstunden je Stufe).
+
+## Stand 2026-12-23
+
+Belege vollständig, Status In Review. Zu entscheiden im Review: Die Pille „3 Brennpunkte“ ist 6 dp breiter als die anderen
+(AC-35), `daumen_oben` liegt bei 480 statt 506 (K10 mit der Platzhalter-Schrift, AC-36), und im Querformat scheint die
+Karte abgedunkelt durch (AC-39).

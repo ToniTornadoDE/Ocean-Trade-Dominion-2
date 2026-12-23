@@ -1,27 +1,21 @@
-# Beleg: Entscheidungs-Oberfläche im echten Host, Web (EO-Story 023), Zwischenstand
+# Beleg: Ruhe, Brennpunkt-Sheet, kleines Gerät, Querformat (EO-Story 023)
 
-Stand 2026-12-22, dritter Lauf nach 1328b18d. Testbau (Web-Export, Preset „Testbau“, vorübergehend mit `assets/data/darstellung/*.json` und Fixtures), Route `?szene=einstieg_produkt` (echter Host mit `produktions_eingaben`, echte Startwelt). Chromium über das Playwright-Plugin in einem Kontext mit `hasTouch`/`isMobile`, Viewport 390 × 844, Tipps per `page.touchscreen.tap`. Die Karte nimmt nach ADR-0007 §7 keine echte Maus an; der erste Lauf mit `page.mouse.click` erreichte darum keine Kartentreffer (kein Fehler). Weg: „Im Browser probieren“, Gründungsblatt „Nordlicht“, Minze, „Reederei gründen“.
+Stand 2026-12-23, Web-Export (Godot 4.7.2), Chromium über Playwright, Faktor 2. Zwei Quellen:
 
-| Bild | Inhalt |
-|---|---|
-| `eo-ruhe.png` | Echter Host, Ruhe nach der Gründung: Karte mit Startwelt (Land und Küste), Namen aufgelöst. |
-| `eo-hafen-hamburg.png` | Echter Host, Tipp auf Hamburg: Hafen-Panel als deckendes Sheet mit Griff, Titel „Hamburg“ (nicht mehr `hafen.hamburg`, Fix 35453088), Kartennamen ebenso aufgelöst. |
-| `eo-querformat.png` | Echter Host, 844 × 390 mit offenem Hafen-Panel: Vollbild-Hinweis „Ocean Trade Dominion läuft im Hochformat. Bitte das Gerät drehen.“ über allem; das Sheet bleibt darunter stehen (AC-39, erstes Bild). |
-| `eo-brennpunktliste-leer.png` | Echter Host, „Brennpunkte“ in frischer Welt: „Alles bearbeitet. Das Netz läuft.“ |
-| `eo-kontor-web.png` | Echter Host, Kontor als deckendes Sheet. |
-| `eo-ruhe-drei-brennpunkte.png` | Belegszene `?szene=eo_oberflaeche&fall=ruhe` (echte Oberfläche, Fake-Lesesichten, Fake-Karte ohne Bild): Leiste mit „3 Brennpunkte“, „Kontor“, „Nah“ in drei gleich breiten Feldern (AC-35). |
-| `eo-brennpunkt.png` | Belegszene `fall=brennpunkt`, 390 × 844: Brennpunkt-Sheet von `BM_R`; magentafarbene Belegline bei `daumen_oben` 540 dp (ohne Safe Area; mit `safe_u` 34 ergibt die Formel 506 dp, Test `brennpunkt_sheet_masse_test.gd`). „Hafen ansehen“, drei Felder (Name, darunter Prognose als Wort ohne Zahl) und „Maßnahme bestätigen“ liegen darunter; kein Zinnober (AC-36). |
-| `eo-klein.png` | Belegszene `fall=klein`, 320 × 568: alle drei Felder, „Hafen ansehen“ und der Knopf ohne Überlappung (AC-39, zweites Bild). |
+- **Spiel**: Preset „Spieler“, echter Host mit echter Startwelt, bedient mit dem Tipplauf (`tools/web/tipplauf`), Safe Area 47/34 dp nachgestellt.
+- **Szene**: Preset „Testbau“, `?szene=eo_oberflaeche&fall=…` (echte Oberfläche, Fake-Lesesichten, Fake-Karte ohne Bild), Safe Area 0.
 
-Konsole der Belegszene (Playwright):
-`EO_BELEG_023 fall=brennpunkt fenster=390x844 daumen_oben=540.0 daumen_quelle=sheet knopf_text="Maßnahme bestätigen" knopf_zeilen=1 schrift=16 knopf_h=48.0`;
-`fall=klein fenster=320x568 daumen_oben=264.0 … knopf_zeilen=1 schrift=16 knopf_h=48.0`.
+| AC | Bild | Quelle | Befund |
+|---|---|---|---|
+| AC-35 | `eo-ruhe-drei-brennpunkte.png` | Szene `ruhe` | Drei Pillen, nichts überlappt. Mit Zahl misst die erste Pille 118 dp, die anderen je 112 dp: „3 Brennpunkte“ passt in der Platzhalter-Schrift nicht in ein Drittel. **Abweichung von „gleicher Breite“.** |
+| AC-35 | `eo-ruhe.png` | Spiel | Ohne Brennpunkte sind die Pillen gleich breit, liegen über der Safe Area, und kein Kartenelement liegt in der Leiste. |
+| AC-36 | `eo-brennpunkt.png` | Szene `brennpunkt` | Alle Bedienelemente liegen unter `daumen_oben` (magentafarbene Linie), die Prognose steht als Wort ohne Zahl, Zinnober nur als zitierte Marke. |
+| AC-39 | `eo-querformat.png` | Spiel, 844 × 390 | Hinweis über der abgedunkelten Ansicht. Die Karte scheint dunkel durch; „nur den Hinweis“ ist damit eng gelesen nicht erfüllt. |
+| AC-39 | `eo-klein.png` | Szene `klein`, 320 × 568 | Alle drei Felder, „Hafen ansehen“ und die Knopfzeile ohne Überlappung. |
+| AC-44 | `eo-klein-geteilt.png` | Szene `geteilt`, 320 × 568 | „Maßnahme bestätigen“ zweizeilig im 48-dp-Knopf, Schrift 16 wie bei 390 × 844. |
 
-Offen:
-- AC-44: „Maßnahme bestätigen“ passt bei 320 dp in Schrift 16 in eine Zeile des vollbreiten Knopfs; zweizeilig wird er nur in einer geteilten Knopfzeile (etwa mit Verweis „Schiff kaufen ›“). Gleiche Schriftgröße wie bei 390 dp ist belegt (16). Bild mit geteilter Knopfzeile fehlt.
-- K10 (`zeile_h` 80 auf schmalen Bildern) ist nicht umgesetzt; `eo-klein.png` zeigt 60-dp-Felder, `daumen_oben` 264 statt 204.
-- Brennpunkt-Sheet ohne Kopf (Titel „Rotterdam · Engpass · Kai“, Beleg-Zeile) und ohne Messing-Muster 24 × 4 dp vor der Stufe; Feldnamen teils vorläufig („Linie 2“, „Takt ändern statt … h“: keine Lesesicht für Liniennamen und neue Taktstunden); in der Szene erscheint der Grundsatz-Name als Schlüssel `kurz_laden`, weil sie die Werte des Grundsätze-Blatts nicht setzt (im Host gesetzt, Test vorhanden).
-- Leiste und Knöpfe noch im Godot-Grundstil (graue Rechtecke, keine Pillen); Safe Area im Desktop-Chromium 0.
-- Querformat: Der Hinweis liegt über der abgedunkelten Ansicht, nicht auf leerem Grund.
+Konsole der Szene: `brennpunkt` 390 × 844 `daumen_oben=480.0 knopf_zeilen=1 schrift=16 knopf_h=48.0`; `klein` 320 × 568 `daumen_oben=204.0`; `geteilt` 320 × 568 `daumen_oben=204.0 knopf_zeilen=2 schrift=16 knopf_h=48.0`.
 
-Prüfsummen: `stamp.txt`.
+`daumen_oben` ist 480 statt der 506 aus AC-36: In der Platzhalter-Schrift passt die längste Prognose-Zeile (318 dp) nicht in den Platz (293 dp), darum sind die Felder nach K10 80 dp hoch statt 60. Mit der endgültigen Schrift (BP-OQ-4) neu messen.
+
+`eo-hafen-hamburg.png`, `eo-brennpunktliste-leer.png` und `eo-kontor-web.png` stammen vom 2026-12-22 und zeigen einen älteren Stand.

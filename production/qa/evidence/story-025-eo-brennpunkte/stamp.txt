@@ -1,0 +1,15 @@
+Reviewed-Content-Hash: bm-brennpunktliste.png e79c43f6d7f65b42e81c6d8dec2c731fa29327e2
+Reviewed-Content-Hash: bm-folge-und-warnung.png 100b33c2aa74b28f38dbb3fe0ff15351f68aa195
+Reviewed-Content-Hash: bm-keine-massnahme.png ab3fe52a6b97e9514c10f4143934a092b247e595
+Reviewed-Content-Hash: bm-liste-aktualisiert.png 4bd6f2fd0f73d18838527c998d9ff3de1d1dd552
+Reviewed-Content-Hash: bm-liste-bearbeitet.png 3f9c6395284613a2bf6d3f6324aa121eafafafa7
+Reviewed-Content-Hash: bm-netz-holt-auf.png ec57dd7d32a256d7e98a5cf51fb4302c4735917f
+Reviewed-Content-Hash: bm-nichts-mehr.png 3f3e8938b0689af36967b5108f53d7cdf066ee0a
+Reviewed-Content-Hash: bm-sheet-brennpunkt.png d92188bd57405dcde75c4b3ad543fe4efd33857a
+Reviewed-Content-Hash: bm-sheet-rechnet.png 124f844d43713c287bee76b1be85b8fb06380fd5
+Reviewed-Content-Hash: bm-warnung-320.png 8af6a9d4e2ff481d1dcbc4494707f8bc4ad2669c
+Reviewed-Content-Hash: pg-zeile-brennpunkt-sheet.png 820388c95dcdfe15c793d6766e0a54fd0975ccf7
+Reviewed-Content-Hash: pg-zeile-grundsaetze.png 1d9ff879fff28dab10842ec52828f5c976d12d36
+Reviewed-Content-Hash: pg-zeile-linien-panel.png b11fb38b092c65778d70efe89c86a40c0f5ae8ec
+Reviewed-Content-Hash: spiel-liste-bearbeitet.png c89d2ac764bfe776df5aa53f6c1d5fc94b6a9396
+Reviewed-Content-Hash: spiel-sheet-gewaehlt.png d6f9c0d6c228bd7ed43adacf7bab33658a3195ea

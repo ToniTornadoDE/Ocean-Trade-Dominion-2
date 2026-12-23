@@ -1,7 +1,7 @@
 # Story 025: Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -70,7 +70,7 @@ Retained Screenshots der Brennpunkt-Oberflächen im Web-Build: Liste, Sheet mit 
 **Story Type**: UI
 **Required evidence**: die Screenshots oben in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/story-025-eo-brennpunkte/evidence.md`
 
 ---
 
@@ -78,3 +78,10 @@ Retained Screenshots der Brennpunkt-Oberflächen im Web-Build: Liste, Sheet mit 
 
 - Depends on: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-017-linien-panel.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None
+
+---
+
+## Stand 2026-12-23
+
+Aussehen und Texte: 8a562cd7. Feldname bleibt nach dem Bestätigen stehen: 3ab327d0. Bilder aus Szene und Spiel. Die Grenze
+von 100 ms bis zum ersten Bild (AC-32) ist nicht am Bild gemessen.
