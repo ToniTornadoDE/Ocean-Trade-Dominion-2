@@ -148,6 +148,8 @@ class Eingabe extends RefCounted:
 	var _ohne_naehe: bool = false
 	# Letzte Stufe der Namenswahl: Nur die Mitte des Namens muss näher am eigenen Hafen liegen, nicht auch die Kante.
 	var _nur_mitte: bool = false
+	# Probe der Frachtwahl: ohne die Prüfung gegen Linien im Nachbarsektor.
+	var _fracht_auf_linie: bool = false
 
 	## Rechnet die Vorauswahl nach Abstand neu; am Beginn jedes [method PlatzwahlHafen.rechnen].
 	func nah_setzen() -> void:
@@ -370,21 +372,39 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 	# Der Direktplatz neben dem Hafen geht den Frachtpunkten vor, solange sie und das Reede-Feld noch Platz finden.
 	var direkt: Array = _name_direkt(e, w, gewaehlt, hart, massen, vorzug_name)
 	var wahl_f: Array = []
-	# Stufen: neben dem Direktplatz, dann nur vom Namen abgewandt, zuletzt ohne Vorzug.
-	for stufe: int in range(1 if direkt.is_empty() else 0, 3):
+	# Sucht den Platz einer Stufe: 0 neben dem Direktplatz, 1 nur vom Namen abgewandt, 2 ohne Vorzug. Liefert die Wahl und ob
+	# sie ohne Kollision steht und dem Reede-Feld einen Platz lässt.
+	var suche_f: Callable = func(stufe: int, formen: Array) -> Array:
 		var belegt_f: Array[Rect2] = gewaehlt.duplicate()
 		if stufe == 0:
 			var mass_d: Vector2 = massen[direkt[0] as StringName]
 			belegt_f.append(Rect2(e.ort + (direkt[1] as Vector2) - mass_d * 0.5, mass_d))
 		var ohne_vorzug: bool = stufe == 2 or vorzug_name.is_empty()
-		wahl_f = _platz_suchen(e, w, routen, fest, belegt_f, hart_f, [FRACHT_FUENF, FRACHT_EINS],
+		var wahl: Array = _platz_suchen(e, w, routen, fest, belegt_f, hart_f, formen,
 				func(form: StringName, s: int, r: float) -> Array[Rect2]: return EbeneFracht.platz(e.ort, s, form, r, w),
 				func(_form: StringName, _s: int) -> float: return r0_f,
 				func(s: int) -> int: return 0 if ohne_vorzug else SEKTOREN / 2 - _schritte_zu(s, vorzug_name))
-		if stufe < 2 and int(wahl_f[3]) == 0:
-			belegt_f.append_array(EbeneFracht.platz(e.ort, int(wahl_f[1]), wahl_f[0] as StringName, float(wahl_f[2]), w))
-			if _reede_bleibt(e, w, routen, fest, belegt_f, erg.marke_sektor):
-				break
+		if int(wahl[3]) > 0:
+			return [wahl, false]
+		belegt_f.append_array(EbeneFracht.platz(e.ort, int(wahl[1]), wahl[0] as StringName, float(wahl[2]), w))
+		return [wahl, _reede_bleibt(e, w, routen, fest, belegt_f, erg.marke_sektor)]
+	var stufen_f: Array = range(1 if direkt.is_empty() else 0, 3)
+	var reede_frei: bool = false
+	for stufe: int in stufen_f:
+		var fund: Array = suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS])
+		wahl_f = fund[0]
+		reede_frei = fund[1]
+		if reede_frei:
+			break
+	if not reede_frei and wahl_f[0] == FRACHT_FUENF:
+		# Kostet erst der Abstand zu den Linien das Reede-Feld seinen Platz, gilt 1 Punkt plus Zahl (Platzmangel).
+		e._fracht_auf_linie = true
+		var vorher: bool = stufen_f.any(func(stufe: int) -> bool: return suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS])[1])
+		e._fracht_auf_linie = false
+		if vorher:
+			var fund: Array = suche_f.call(1, [FRACHT_EINS])
+			if fund[1]:
+				wahl_f = fund[0]
 	erg.fracht_form = wahl_f[0] as StringName
 	erg.fracht_sektor = int(wahl_f[1])
 	erg.fracht_radius = float(wahl_f[2])
@@ -1002,14 +1022,16 @@ static func _kollisionen_rects(e: Eingabe, w: KarteWerte, routen: Array[int], fe
 		k += _korridor_treffer(e, w, rects, huelle, strahlen, grenze - k)
 	if k > grenze:
 		return k
-	if not geometrisch and strahlen:
+	if not geometrisch and (strahlen or not e._fracht_auf_linie):
 		# Der Name hält auch im Sektormodell `platz_luft` zu jeder Route ab dem Hafen (Art Bible: Name 4 dp zu jeder Route).
-		# Für den Frachtbogen gilt das nicht: 54° füllen eine Lücke von 60° zwischen zwei Routen fast ganz.
+		# Der Frachtbogen liegt nur nicht auf ihrem Strich, auch nicht mit der Zahl im Nachbarsektor: Mit `platz_luft` hätte er
+		# in einer Lücke von 60° zwischen zwei Routen keinen Platz, denn er füllt 54°.
+		var luft_route: float = (luft if strahlen else 0.0) + w.eigene_strich * 0.5
 		var strahlen_enden: PackedVector2Array = _strahl_enden(e)
-		var huelle_strahl: Rect2 = huelle.grow(luft + w.eigene_strich * 0.5)
+		var huelle_strahl: Rect2 = huelle.grow(luft_route)
 		for i: int in strahlen_enden.size():
 			if e._enden_huellen[i].intersects(huelle_strahl) and _strecke_trifft_rects(e.ort, strahlen_enden[i], rects, huelle,
-					luft + w.eigene_strich * 0.5):
+					luft_route):
 				k += 1
 	if geometrisch:
 		var nah: float = w.korridor_start + KORRIDOR_L

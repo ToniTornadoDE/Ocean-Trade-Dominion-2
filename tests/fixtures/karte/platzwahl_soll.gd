@@ -1,7 +1,8 @@
 ## Fälle des Ergebnisvergleichs der Platzwahl (Story karte/023, Laufzeit): `KN_S1`, `KN_M` und die Häfen der Weltkarte mit
 ## Land-Umrissen, eigenen und fremden Linien (`weltkarte`; `ruhebild` mit den Linien von `kn-ruhe.png`), je in drei Bildmaßen. Baut die echte [Karte] und schreibt je Hafen eine
 ## Zeile mit allen Feldern des Ergebnisses. `platzwahl_soll.json` hält die Zeilen des Stands mit der Namensregel
-## (Regel 10, 2026-12-22) und dem kürzeren Korridor auf kurzen Strecken (Regel 10, AC-46, 2026-12-23). Ändert eine Entscheidung die Regeln der Platzwahl, schreibt [method schreiben] sie neu.
+## (Regel 10, 2026-12-22) und dem kürzeren Korridor auf kurzen Strecken (Regel 10, AC-46, 2026-12-23) und
+## den Frachtpunkten neben jeder Linie (Regel 10, Story 019, 2026-12-23). Ändert eine Entscheidung die Regeln der Platzwahl, schreibt [method schreiben] sie neu.
 extends RefCounted
 
 const KN: GDScript = preload("res://tests/fixtures/karte/kn_s1.gd")
@@ -50,6 +51,10 @@ static func karte(fall: String, mass: Vector2, w: KarteWerte, mit_leisten: bool 
 				netz.linie_dazu(20, KI, [5, 6] as Array[int])
 			elif fall == "ohne":
 				pass
+			elif fall.begins_with("fremd_"):
+				# `fremd_<a>_<b>`: nur eine fremde Linie zwischen zwei Häfen.
+				var teile: PackedStringArray = fall.split("_")
+				netz.linie_dazu(20, KI, [int(teile[1]), int(teile[2])] as Array[int])
 			else:
 				netz.linie_dazu(101, KN.SPIELER, [1, 2, 3] as Array[int], 2, 4)
 				netz.linie_dazu(102, KN.SPIELER, [2, 5, 8] as Array[int], 2, 4)
