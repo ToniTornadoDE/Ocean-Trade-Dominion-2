@@ -12,13 +12,18 @@ const HINWEISBAND: String = """{"baender": {"probe_im_browser": "Probe im Browse
 const WERTE: String = '{"grund": "#082C38", "kante": "#184C58", "kante_px": 1, "uhr_farbe": "#ECE4D4", ' \
 		+ '"ereignis_farbe": "#C8C0B0", "schrift_groesse": 13, "halbfett": 0.5, "rand": 16, "luecke": 12, "hoehe": 24}'
 const BILD: Dictionary = {"b": 390.0, "h": 844.0, "safe_o": 47.0, "safe_u": 34.0}
+const MELDUNGEN: String = "res://assets/data/darstellung/spielstand_meldungen.json"
 const KF_OBEN: float = 71.0
 const JETZT: int = 5 * 86400 + 22 * 3600 + 14 * 60
 
 
-## Lesesicht des Spielstands, deren Band der Test stellt.
+## Lesesicht des Spielstands, deren Band und Sperre der Test stellt.
 class BandSicht extends SpielstandLesesicht:
 	var stehend: StringName = SpielstandLesesicht.BAND_KEINS
+	var gesperrt: StringName = SpielstandLesesicht.SPERRE_KEINE
+
+	func sperre() -> StringName:
+		return gesperrt
 
 	func band() -> StringName:
 		return stehend
@@ -56,7 +61,8 @@ func before_test() -> void:
 	bild.add_child(_o)
 	_o.set_process(false)
 	_o.einrichten(_ls, EoFakeKern.new(), EoFakePrognose.new(), auto_free(EoFakeKarte.new()),
-			EoFakeLs.schluessel_als_text, EoFakeLs.brennpunkte_lesen, null, _sicht, HinweisbandWerte.aus_text(HINWEISBAND))
+			EoFakeLs.schluessel_als_text, EoFakeLs.brennpunkte_lesen, null, _sicht, HinweisbandWerte.aus_text(HINWEISBAND),
+			SpielstandMeldungenWerte.aus_text(FileAccess.get_file_as_string(MELDUNGEN)))
 	_o.zeitzeile_setzen(EoZeitzeile.Werte.aus_text(WERTE), _quellen())
 	_o.bild_setzen(BILD, KF_OBEN)
 
@@ -103,6 +109,26 @@ func test_im_lauf_und_ohne_welt_steht_die_zeile_nicht() -> void:
 	_o._process(0.0)
 
 	assert_bool(_o.zeitzeile().visible).is_false()
+
+
+# HB-17: „Woanders geöffnet“ und „Sichern hängt“ liegen über der Karte; ohne die Sperre steht die Zeile sofort wieder.
+func test_unter_der_sperre_des_spielstands_steht_die_zeile_nicht() -> void:
+	for grund: StringName in [SpielstandLesesicht.SPERRE_WOANDERS_GEOEFFNET, SpielstandLesesicht.SPERRE_SICHERN_HAENGT]:
+		# Arrange
+		_sicht.gesperrt = SpielstandLesesicht.SPERRE_KEINE
+		_o._process(0.0)
+		assert_bool(_o.zeitzeile().visible).is_true()
+
+		# Act
+		_sicht.gesperrt = grund
+		_o._process(0.0)
+
+		# Assert
+		assert_bool(_o.zeitzeile().visible).override_failure_message(String(grund)).is_false()
+
+		_sicht.gesperrt = SpielstandLesesicht.SPERRE_KEINE
+		_o._process(0.0)
+		assert_bool(_o.zeitzeile().visible).is_true()
 
 
 func test_zeile_liegt_unter_den_sheets_und_bleibt_bei_offenem_sheet() -> void:

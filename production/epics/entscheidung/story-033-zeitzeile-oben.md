@@ -58,8 +58,8 @@
 ## Completion Notes
 **Completed**: 2026-12-23
 **Criteria**: 6/6 erfüllt
-**Deviations**: Nur Hinweise. Dass die Zeile unter der Sperre des Spielstands verschwindet (HB-17), steht im Code, hat aber keinen eigenen Test. Zeitraffer-Story 019 steht noch auf „In Review“. Die Frage unter „Offen“ (Zeile auch im Browser-Tab) ist weiter unbeantwortet. Am iPhone nicht gemessen.
-**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/zeitzeile_test.gd` (12 Fälle), `tests/unit/schiffe/schiffe_lesesicht_test.gd` (13) und `tests/integration/entscheidungs_oberflaeche/zeitzeile_eingehaengt_test.gd` (4), am 2026-12-23 grün; Bilder `production/qa/evidence/eo-zeitzeile-*.png`
+**Deviations**: Nur Hinweise. Dass die Zeile unter der Sperre des Spielstands verschwindet (HB-17), prüft seit dem 2026-12-23 `test_unter_der_sperre_des_spielstands_steht_die_zeile_nicht`. Zeitraffer-Story 019 steht noch auf „In Review“. Die Frage unter „Offen“ (Zeile auch im Browser-Tab) ist weiter unbeantwortet. Am iPhone nicht gemessen.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/zeitzeile_test.gd` (12 Fälle), `tests/unit/schiffe/schiffe_lesesicht_test.gd` (13) und `tests/integration/entscheidungs_oberflaeche/zeitzeile_eingehaengt_test.gd` (5), am 2026-12-23 grün; Bilder `production/qa/evidence/eo-zeitzeile-*.png`
 **Reviewed by**: self, no independent review
 
 ## Calls beyond the design
