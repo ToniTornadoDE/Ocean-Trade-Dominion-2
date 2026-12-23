@@ -40,6 +40,9 @@ extends Node
 signal ende_der_rueckkehr()
 
 const _Z := ZeitrafferZustand.Zustand
+## So lange nach dem Tipp auf eine Ergebniskarte meldet der Knoten die Oberkante je Bild neu (ms); deckt den Wechsel der
+## Karte aus der Nahsicht (`ausschnitt_ms`) ab.
+const BAHN_NACHFUEHREN_MS: int = 1000
 
 var _lesesicht: LesesichtPort
 var _zustand: ZeitrafferZustand
@@ -55,6 +58,10 @@ var _bild_h: int = 0
 var _uhr_ms: Callable = Callable()
 var _hat_eintraege: Callable = Callable()
 var _folge_freigeben: Callable = Callable()
+# Bahnen zu einer Ergebniskarte: `func(snapshot: Snapshot, bezug: Variant) -> Array[PackedVector2Array]` (AC-26).
+var _bahn_quelle: Callable = Callable()
+var _bahn_gezeigt: bool = false
+var _bahn_ms: int = 0
 var _halbblatt_offen: bool = false
 # Kennungen der Fenster, deren Kartenfolge bis zum Schließen des Halbblatts wartet (AC-30), in Bereit-Reihenfolge.
 var _zurueckgehalten: Array[int] = []
@@ -94,6 +101,8 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 			_halbblatt.schliessen_verlangt.disconnect(_bei_schliessen_verlangt)
 		if _halbblatt.logbuch_neu_verlangt.is_connected(_bei_logbuch_neu_verlangt):
 			_halbblatt.logbuch_neu_verlangt.disconnect(_bei_logbuch_neu_verlangt)
+		if _halbblatt.bahn_zeigen_verlangt.is_connected(_bei_bahn_zeigen):
+			_halbblatt.bahn_zeigen_verlangt.disconnect(_bei_bahn_zeigen)
 	if _logbuch != null and _logbuch.geschlossen.is_connected(_bei_logbuch_geschlossen):
 		_logbuch.geschlossen.disconnect(_bei_logbuch_geschlossen)
 	_lesesicht = lesesicht
@@ -119,8 +128,11 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 	_halbblatt.oberkante_geaendert.connect(_bei_oberkante)
 	_halbblatt.schliessen_verlangt.connect(_bei_schliessen_verlangt)
 	_halbblatt.logbuch_neu_verlangt.connect(_bei_logbuch_neu_verlangt)
+	_halbblatt.bahn_zeigen_verlangt.connect(_bei_bahn_zeigen)
 	if _logbuch != null:
 		_logbuch.geschlossen.connect(_bei_logbuch_geschlossen)
+		_logbuch.bahn_zeigen_verlangt.connect(_bei_bahn_zeigen)
+		_logbuch.halb_gewechselt.connect(_bei_logbuch_halb)
 	_halbblatt.visible = false
 	_streifen.uhr_setzen(uhr_ms)
 
@@ -136,6 +148,15 @@ func zeichen_ids_setzen(ereignisart_ids: Dictionary) -> void:
 ## Oberkante selbst beim nächsten Messen.
 func bild_hoehe_setzen(bild_h: int) -> void:
 	_bild_h = bild_h
+	_bahn_oberkante_melden()
+
+
+## Setzt die Quelle der Bahnen zu einer Ergebniskarte: `func(snapshot: Snapshot, bezug: Variant) ->
+## Array[PackedVector2Array]` im Referenzraum der Karte. Ein Tipp auf eine Ergebniskarte mit Kerbe stellt das Logbuch auf
+## halbe Höhe, holt die Karte in die Übersicht und richtet ihren Auto-Versatz nach dieser Bahn (Regel 19, AC-26). Ohne
+## Quelle bleibt der Tipp ohne Wirkung.
+func bahn_quelle_setzen(quelle: Callable) -> void:
+	_bahn_quelle = quelle
 
 
 ## Je Bild mit dem [param snapshot], den der Host in diesem Bild gelesen hat. Reihenfolge: Besuchsgrenze, Abnehmer (darin
@@ -154,6 +175,9 @@ func bild_schritt(snapshot: Snapshot) -> void:
 	if _zustand.zustand() == _Z.LAUF and _lauf_uhr.t_lauf() >= _zustand.zielzeit_s:
 		_ziel_erreicht()
 	_streifen.hinaus_fortschreiben()
+	# Fährt die Karte noch aus der Nahsicht in die Übersicht, folgt der Versatz ihrer neuen Lage.
+	if _bahn_gezeigt and _jetzt_ms() - _bahn_ms <= BAHN_NACHFUEHREN_MS:
+		_bahn_oberkante_melden()
 
 
 ## Ein Fenster mit der Kennung [param kennung] ist Bereit geworden (AC-30). Bei offenem Halbblatt wartet seine Kartenfolge
@@ -284,6 +308,7 @@ func _bei_logbuch_neu_verlangt(aus_rueckkehr: bool) -> void:
 
 # Das Logbuch schloss (Escape, Schließen). Ein Schließen durch ein neues „Öffnen“ meldet nie (AC-37).
 func _bei_logbuch_geschlossen(aus_rueckkehr: bool) -> void:
+	_bahn_beenden()
 	if _logbuch.zuletzt_durch_oeffnen():
 		return
 	if _zustand.zustand() == _Z.LOGBUCH:
@@ -320,7 +345,44 @@ func _halbblatt_schliessen() -> void:
 		return
 	_halbblatt_offen = false
 	_halbblatt.visible = false
+	_bahn_beenden()
 	_karte.call(&"halbblatt_oberkante", float(_bild_h))
+
+
+# AC-26: Die Karte zeigt die Bahn der angetippten Ergebniskarte im freien Teil über dem Blatt.
+func _bei_bahn_zeigen(bezug: Variant) -> void:
+	if not _bahn_quelle.is_valid():
+		return
+	var quelle: Callable = _bahn_quelle
+	_karte.call(&"nachweis_bahnen_quelle_setzen", func(snapshot: Snapshot) -> Array[PackedVector2Array]:
+		return quelle.call(snapshot, bezug))
+	_bahn_gezeigt = true
+	_bahn_ms = _jetzt_ms()
+	if _logbuch != null and _logbuch.visible:
+		_logbuch.halb_setzen(true)
+	_karte.call(&"welt")
+	_bahn_oberkante_melden()
+
+
+func _bei_logbuch_halb(an: bool) -> void:
+	if not an:
+		_bahn_beenden()
+
+
+# Die Karte richtet sich wieder nach allen Nachweisen; ohne offenes Halbblatt fährt sie zurück.
+func _bahn_beenden() -> void:
+	if not _bahn_gezeigt:
+		return
+	_bahn_gezeigt = false
+	_karte.call(&"nachweis_bahnen_quelle_setzen", Callable())
+	_karte.call(&"halbblatt_oberkante", float(_halbblatt.oberkante() if _halbblatt_offen else _bild_h))
+
+
+func _bahn_oberkante_melden() -> void:
+	if not _bahn_gezeigt:
+		return
+	var im_logbuch: bool = _logbuch != null and _logbuch.visible
+	_karte.call(&"halbblatt_oberkante", float(_logbuch.oberkante() if im_logbuch else _halbblatt.oberkante()))
 
 
 func _freigeben(kennung: int) -> void:

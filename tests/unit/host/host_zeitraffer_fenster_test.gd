@@ -70,7 +70,10 @@ func test_fenster_eintraege_logbuch_nur_fertige_karten_mit_beginn_und_bezug() ->
 	for f: Dictionary in lb:
 		assert_bool(f["daten"] is Ergebniskarte.Daten).is_true()
 		assert_int(int(f["beginn_s"])).is_equal(3600)
-		assert_int(int(f["bezug"])).is_equal(3600)
+	# Der Bezug nennt den Eingriff der Karte, damit die Karte genau seine Bahn zeigt (ZR AC-26), in beiden Blättern.
+	for liste: Array in [lb, e["halbblatt"]]:
+		assert_int(int(liste[0]["bezug"])).is_equal(1)
+		assert_int(int(liste[1]["bezug"])).is_equal(2)
 
 
 func test_fenster_eintraege_ohne_fenster_oder_satz_leer() -> void:

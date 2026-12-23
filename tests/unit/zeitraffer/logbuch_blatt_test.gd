@@ -348,3 +348,13 @@ func test_ac24_abgelehntes_ereignis_beendet_aus_der_lesesicht() -> void:
 	assert_int(beendet[0].zeit).is_equal(12 * STUNDE)
 	assert_int(beendet[0].b).is_equal(8 << 32)
 	assert_int(quelle.zeilen_anzahl()).is_equal(5)
+
+
+# Regel 16 auf kleinen Bildern: Die Liste endet über der Safe Area des Bilds, nicht bei 810 dp des Mockups; sonst läge der
+# neueste Eintrag unter dem Bildrand.
+func test_liste_endet_auf_jeder_bildhoehe_ueber_der_safe_area() -> void:
+	for bild: Vector2i in [BILD, Vector2i(320, 568), Vector2i(430, 932)]:
+		var lb: LogbuchBlatt = _blatt()
+		lb.einrichten(_werte(), ErgebniskarteWerte.aus_text(FileAccess.get_file_as_string(PFAD_KARTE)), bild)
+		var liste: Control = lb.find_child("Liste", true, false) as Control
+		assert_float(lb.position.y + liste.position.y + liste.size.y).is_equal(float(bild.y - _werte().safe_u))

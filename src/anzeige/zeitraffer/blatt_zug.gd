@@ -62,6 +62,11 @@ func versatz() -> float:
 	return _versatz
 
 
+## Erlaubt ([param an]) oder verbietet das Ziehen nach oben.
+func hoch_setzen(an: bool) -> void:
+	_hoch = an
+
+
 ## Bricht einen Zug ohne Wirkung ab und setzt das Blatt sofort in die Ruhelage.
 func abbrechen() -> void:
 	_finger = _KEIN_FINGER

@@ -256,11 +256,14 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	halbblatt.einrichten(_bild_werte, _karte_werte, _regeln.blatt_hoehe_max, bild)
 	logbuch = SZENE_LOGBUCH.instantiate() as LogbuchBlatt
 	host.add_child(logbuch)
-	logbuch.einrichten(_bild_werte, _karte_werte, bild)
+	logbuch.einrichten(_bild_werte, _karte_werte, bild, _regeln.blatt_hoehe_max)
 	logbuch.visible = false
 	var hat: Array[bool] = _liste_hat_eintraege
 	zeitraffer.einrichten(port, _zustand, _abnehmer, _lauf_uhr, _grenze, streifen, halbblatt, karte, bild.y,
 			Callable(), func() -> bool: return hat[0], Callable(), logbuch)
+	zeitraffer.bahn_quelle_setzen(func(snapshot: Snapshot, bezug: Variant) -> Array[PackedVector2Array]:
+		return bahnen_zum_eingriff(snapshot, port.nachweis_lesen(snapshot) as NachweisLesesicht, karte.weltdaten(),
+				int(bezug)))
 	if oberflaeche != null:
 		oberflaeche.zeitraffer_verbinden(zeitraffer)
 		_lauf_beginnt = oberflaeche.lauf_beginnt
@@ -407,9 +410,9 @@ static func ereignisse_der_sicht(snapshot: Snapshot) -> Array[EreignisseLesesich
 
 
 ## Verteilt die Nachweis-Fenster [param fenster] (älteres zuerst) auf die Einträge der Blätter, je Ergebniskarte einer
-## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet}`, ein noch rechnendes Fenster
+## ([ErgebniskarteDatenAusFenster], ADR-0013-Nachtrag §4): `halbblatt` mit `{daten, rechnet, bezug}`, ein noch rechnendes Fenster
 ## als `{daten: null, rechnet: true}` an seinem Platz; `logbuch` mit `{daten, beginn_s, bezug}` nur für Fenster mit
-## Ergebnissen, `bezug` ist der Beginn des Fensters. `halbblatt` hält nur Fenster, die nach [param neu_ab_s] neu sind
+## Ergebnissen. `bezug` ist in beiden die Eingriffs-ID der Zeile ([method bahnen_zum_eingriff]). `halbblatt` hält nur Fenster, die nach [param neu_ab_s] neu sind
 ## ([method LogbuchListe.fenster_neu]); `logbuch` hält alle und sagt es mit `neu` für den Filter „Neu“. Mit [param zeit_text] (`func(t_s: int) -> String`) trägt der erste
 ## Eintrag jedes Fensters `kopf` ([method ErgebniskarteDatenAusFenster.kopf]). [param bausteine] gehen an den Adapter.
 ## Ohne [param satz] beide leer.
@@ -429,10 +432,14 @@ static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], sa
 				hb.append(r)
 				continue
 			var erste: bool = true
-			for d: Ergebniskarte.Daten in ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld, fenster_max_s, texte,
-					bausteine):
-				var h: Dictionary = {"daten": d, "rechnet": false}
-				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": f.beginn_s, "neu": neu}
+			var karten: Array[Ergebniskarte.Daten] = ErgebniskarteDatenAusFenster.daten(f, satz, skala_geld,
+					fenster_max_s, texte, bausteine)
+			for i: int in karten.size():
+				var d: Ergebniskarte.Daten = karten[i]
+				# Je Zeile des Fensters eine Karte, in derselben Reihenfolge.
+				var bezug: int = f.zeilen[i].eingriff_id
+				var h: Dictionary = {"daten": d, "rechnet": false, "bezug": bezug}
+				var l: Dictionary = {"daten": d, "beginn_s": f.beginn_s, "bezug": bezug, "neu": neu}
 				if erste and kopf != "":
 					h["kopf"] = kopf
 					l["kopf"] = kopf
@@ -441,6 +448,39 @@ static func fenster_eintraege(fenster: Array[NachweisLesesicht.FensterSicht], sa
 					hb.append(h)
 				lb.append(l)
 	return {"halbblatt": hb, "logbuch": lb}
+
+
+## Bahn des Eingriffs [param eingriff_id] als Polylinien im Referenzraum der Karte (ZR AC-26; Nachweis, Game Feel „Liste →
+## Karte“): die Route der Linie `ziel` der Zeile mit Kerbe in [param sicht], beim Grundsatz die Lage des Heimathafens, um
+## den sein Bogen steht. Linien und Heimathafen kommen aus [param snapshot], die Geometrie aus [param welt]. Leer ohne
+## Kerbe, ohne aktive Linie und ohne Sicht oder Weltdaten.
+static func bahnen_zum_eingriff(snapshot: Snapshot, sicht: NachweisLesesicht, welt: KarteWeltdaten,
+		eingriff_id: int) -> Array[PackedVector2Array]:
+	var aus: Array[PackedVector2Array] = []
+	if snapshot == null or sicht == null or welt == null:
+		return aus
+	for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+		for z: NachweisLesesicht.Zeile in f.zeilen:
+			if z.eingriff_id != eingriff_id or not z.kerbe:
+				continue
+			if z.art == NachweisSatz.ART_GRUNDSATZ:
+				var ich: IdentitaetLesesicht = snapshot.sicht(Karte.SICHT_IDENTITAET) as IdentitaetLesesicht
+				var lage: Variant = welt.hafen_lage(ich.heimathafen) if ich != null else null
+				if lage is Vector2:
+					aus.append(PackedVector2Array([lage, lage]))
+				continue
+			var netz: LiniennetzLesesicht = snapshot.sicht(Karte.SICHT_LINIENNETZ) as LiniennetzLesesicht
+			if netz == null:
+				continue
+			for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+				if ls.quelle != z.ziel or ls.status != Linie.Status.AKTIV:
+					continue
+				var r: EbeneLinien.Route = EbeneLinien.Route.new()
+				r.haefen = ls.haefen.duplicate()
+				var punkte: PackedVector2Array = EbeneLinien.polylinie(r, welt.bogen, welt.hafen_lage)
+				if punkte.size() >= 2:
+					aus.append(punkte)
+	return aus
 
 
 ## Setzt den Lesesicht-Port vor [method anhaengen] (der Host gibt die gemeinsame [BildLesesichtPort]-Hülle, ein
@@ -466,7 +506,7 @@ func bild_neu_lesen() -> void:
 		return
 	var bild: Vector2i = _bild_quelle.call()
 	halbblatt.einrichten(_bild_werte, _karte_werte, _regeln.blatt_hoehe_max, bild)
-	logbuch.einrichten(_bild_werte, _karte_werte, bild)
+	logbuch.einrichten(_bild_werte, _karte_werte, bild, _regeln.blatt_hoehe_max)
 	zeitraffer.bild_hoehe_setzen(bild.y)
 
 

@@ -201,8 +201,6 @@ var lb_segment_b: int = 200
 var lb_segment_h: int = 36
 ## Logbuch: Oberkante der Liste ab Bildoberkante in dp.
 var lb_liste_y: int = 216
-## Logbuch: Unterkante der Liste ab Bildoberkante in dp.
-var lb_liste_unten: int = 810
 ## Logbuch: Breite der Glyphenspalte in dp.
 var lb_glyphe_b: int = 26
 ## Logbuch: Kantenlänge einer Glyphe in dp.
@@ -258,7 +256,7 @@ const _HB_FARBEN: Array[String] = ["petrol_hoch", "knochen_zwei"]
 const _HB_GANZ: Array[String] = ["griff_b", "griff_h", "griff_y", "radius", "rand", "titel_h", "unterzeile_h",
 		"ueberschrift_h", "zeile_h", "zeitspalte_b", "abstand", "knopfzeile_h", "knopf_h", "groesse_titel",
 		"groesse_text", "groesse_klein", "groesse_knopf", "zieh_schwelle_pct"]
-const _LB_GANZ: Array[String] = ["oberkante", "segment_b", "segment_h", "liste_y", "liste_unten", "glyphe_b", "glyphe_d",
+const _LB_GANZ: Array[String] = ["oberkante", "segment_b", "segment_h", "liste_y", "glyphe_b", "glyphe_d",
 		"zeit_b", "zeile_h", "tagkopf_h", "abstand", "groesse_tagkopf", "groesse_zeit", "groesse_text", "groesse_segment",
 		"trenn_pct", "geld_skala"]
 const _ZG_GANZ: Array[String] = ["ab", "weg", "tempo", "fenster_ms", "feder_ms"]

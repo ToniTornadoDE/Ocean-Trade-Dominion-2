@@ -20,6 +20,9 @@ signal oberkante_geaendert(y: int)
 ## Das Hochziehen lag über der Schwelle: Logbuch mit Filter „Neu“ öffnen (Regel 14); [param aus_rueckkehr] ist der
 ## Merker für die Meldung beim Schließen (Story 015).
 signal logbuch_neu_verlangt(aus_rueckkehr: bool)
+## Eine Ergebniskarte mit Kerbe wurde angetippt: die Karte soll ihre Bahn zeigen (Regel 19; Nachweis, UI Requirements,
+## Liste Punkt 4). [param bezug] ist der Wert `bezug` des Eintrags aus [method inhalt_setzen].
+signal bahn_zeigen_verlangt(bezug: Variant)
 ## „Weiter“ wurde getippt oder das Blatt nach unten gewischt (Regel 13, Story 015): Halbblatt schließen und „Ende der
 ## Rückkehr“ melden. Das Blatt selbst schließt nicht.
 signal schliessen_verlangt()
@@ -288,6 +291,11 @@ func _fenster_zeile(i: int, f: Dictionary) -> Control:
 		zeile.custom_minimum_size.y = _werte.hb_zeile_h
 	else:
 		zeile = Ergebniskarte.new(_karte_werte, daten)
+		if (daten as Ergebniskarte.Daten).kerbe:
+			var bezug: Variant = f.get("bezug")
+			zeile.gui_input.connect(func(event: InputEvent) -> void:
+				if LogbuchBlatt.ist_tipp(event):
+					bahn_zeigen_verlangt.emit(bezug))
 	zeile.name = StringName("Fenster%d" % i)
 	return zeile
 

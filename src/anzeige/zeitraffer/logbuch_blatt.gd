@@ -21,6 +21,8 @@ extends Control
 ## Eine Ergebniskarte mit Kerbe wurde angetippt: die Karte soll die Bahn zeigen (Regel 19, Nachweis, Game Feel).
 ## [param bezug] ist der Wert `bezug` des Fensters aus [method inhalt_setzen].
 signal bahn_zeigen_verlangt(bezug: Variant)
+## Das Blatt wechselte auf halbe Höhe ([param an]) oder zurück auf volle Höhe (Nachweis, Game Feel „Liste → Karte“).
+signal halb_gewechselt(an: bool)
 ## Der Filter wechselte auf [param filter] ([enum Filter]).
 signal filter_gewechselt(filter: int)
 ## Das Blatt schloss; [param aus_rueckkehr] ist der Merker aus [method oeffnen] (Story 015 entscheidet über die Meldung).
@@ -92,6 +94,13 @@ var _knopf_alle: Button
 var _liste: ScrollContainer
 var _inhalt: VBoxContainer
 var _zug: BlattZug
+# Fängt über dem halb hohen Blatt jeden Zeiger ab: Ein Tipp dort stellt die volle Höhe her und erreicht die Karte nicht.
+var _rueckfang: Control
+var _halb: bool = false
+# Höhe des halben Blatts in Prozent der Bildhöhe; 0: keine halbe Höhe.
+var _halb_pct: int = 0
+# Die zuletzt angetippte Ergebniskarte; sie bleibt beim Wechsel auf halbe Höhe sichtbar.
+var _angetippt: Control = null
 
 
 ## Glyphe einer Zeile in der 26-dp-Spalte (UX-Spec Component Inventory „Logbuch-Zeile“): Hinweis drei Lochungspunkte,
@@ -231,7 +240,10 @@ static func ordnen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, filter:
 
 
 ## Richtet das Blatt ein: Darstellungswerte, Werte der Ergebniskarte und das Bildmaß [param bild] in dp.
-func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bild: Vector2i) -> void:
+## [param halb_pct] ist die Höhe des halben Blatts in Prozent der Bildhöhe (`blatt_hoehe_max`, wie das Halbblatt);
+## 0: [method halb_setzen] bleibt ohne Wirkung.
+func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bild: Vector2i, halb_pct: int = 0) -> void:
+	_halb_pct = halb_pct
 	_werte = werte
 	_karte_werte = karte_werte
 	_bild = bild
@@ -259,6 +271,7 @@ func inhalt_setzen(verlauf: Array[LogbuchListe.Eintrag], fenster: Array, neu_ab_
 func oeffnen(filter: Filter = Filter.ALLE, aus_rueckkehr: bool = false) -> void:
 	_aus_rueckkehr = aus_rueckkehr
 	_durch_oeffnen = false
+	halb_setzen(false)
 	visible = true
 	_filter = filter
 	_schalter_faerben()
@@ -298,8 +311,40 @@ func schliessen() -> bool:
 	if not visible:
 		return false
 	visible = false
+	halb_setzen(false)
 	geschlossen.emit(_aus_rueckkehr)
 	return true
+
+
+## Stellt das Blatt auf halbe Höhe ([param an]) oder auf volle Höhe, damit die Karte darüber die Bahn zeigen kann
+## (Nachweis, Game Feel „Liste → Karte“). Die angetippte Ergebniskarte bleibt sichtbar. Halb hoch führt ein Tipp über dem
+## Blatt oder Ziehen nach oben zur vollen Höhe zurück; nach unten schließt das Blatt wie sonst.
+func halb_setzen(an: bool) -> void:
+	if an == _halb or (an and _halb_pct <= 0):
+		return
+	_halb = an
+	_zug.hoch_setzen(an)
+	_anordnen()
+	if an:
+		_ende_ausstehend = false
+		_angetippt_zeigen.call_deferred()
+	halb_gewechselt.emit(an)
+
+
+## true, solange das Blatt halb hoch steht.
+func ist_halb() -> bool:
+	return _halb
+
+
+## Oberkante des Blatts in dp ohne laufenden Zug.
+func oberkante() -> int:
+	return _bild.y - floori(_bild.y * _halb_pct / 100.0) if _halb else _werte.lb_oberkante
+
+
+## true, wenn [param event] ein Tipp ist: Loslassen der linken Taste. Touch kommt im Web als nachgebildete Maus.
+static func ist_tipp(event: InputEvent) -> bool:
+	var taste: InputEventMouseButton = event as InputEventMouseButton
+	return taste != null and taste.button_index == MOUSE_BUTTON_LEFT and not taste.pressed
 
 
 ## Ersetzt die Uhr (`func() -> int`, ms) für das Tempo beim Wischen; nach [method einrichten]. Für Tests.
@@ -349,8 +394,12 @@ func _bauen() -> void:
 	_inhalt.add_theme_constant_override(&"separation", _werte.lb_abstand)
 	_liste.add_child(_inhalt)
 	_zug = BlattZug.new(self, _werte, func() -> float: return _liste.position.y, false)
-	_zug.versatz_geaendert.connect(func(dy: float) -> void: position.y = _werte.lb_oberkante + dy)
-	_zug.ausgeloest.connect(func(_nach_unten: bool) -> void: schliessen())
+	_zug.versatz_geaendert.connect(func(_dy: float) -> void: _lage_setzen())
+	_zug.ausgeloest.connect(func(nach_unten: bool) -> void:
+		if nach_unten:
+			schliessen()
+		else:
+			halb_setzen(false))
 	add_child(_zug)
 	_schalter_faerben()
 
@@ -396,7 +445,6 @@ func _fest_oben() -> int:
 func _anordnen() -> void:
 	var b: float = float(_bild.x)
 	var r: float = float(_werte.hb_rand)
-	var h: int = _bild.y - _werte.lb_oberkante
 	var liste_y: int = _werte.lb_liste_y - _werte.lb_oberkante
 	_kopf.position = Vector2(r, r)
 	_kopf.size = Vector2(b - 2.0 * r, _werte.hb_titel_h)
@@ -407,10 +455,42 @@ func _anordnen() -> void:
 	for k: Button in [_knopf_neu, _knopf_alle]:
 		k.custom_minimum_size = Vector2(_werte.lb_segment_b / 2.0, _werte.lb_segment_h)
 	_liste.position = Vector2(r, liste_y)
-	_liste.size = Vector2(b - 2.0 * r, _werte.lb_liste_unten - _werte.lb_liste_y)
-	position = Vector2(0.0, _werte.lb_oberkante + _zug.versatz())
-	size = Vector2(b, h)
+	_liste.size = Vector2(b - 2.0 * r, maxi(0, _bild.y - _werte.safe_u - oberkante() - liste_y))
+	_rueckfang_setzen()
+	_lage_setzen()
+
+
+# Der Fänger über dem Blatt besteht nur, solange es halb hoch steht.
+func _rueckfang_setzen() -> void:
+	if not _halb:
+		if _rueckfang != null:
+			remove_child(_rueckfang)
+			_rueckfang.queue_free()
+			_rueckfang = null
+		return
+	if _rueckfang == null:
+		_rueckfang = Control.new()
+		_rueckfang.name = &"Rueckfang"
+		_rueckfang.mouse_filter = Control.MOUSE_FILTER_STOP
+		_rueckfang.gui_input.connect(func(event: InputEvent) -> void:
+			if ist_tipp(event):
+				halb_setzen.call_deferred(false))
+		add_child(_rueckfang)
+	_rueckfang.position = Vector2(0.0, -oberkante())
+	_rueckfang.size = Vector2(_bild.x, oberkante())
+
+
+# Lage und Größe samt laufendem Zug; nach oben gezogen wächst das Blatt, damit unten keine Lücke entsteht.
+func _lage_setzen() -> void:
+	var dy: float = _zug.versatz()
+	position = Vector2(0.0, oberkante() + dy)
+	size = Vector2(_bild.x, _bild.y - oberkante() - minf(dy, 0.0))
 	queue_redraw()
+
+
+func _angetippt_zeigen() -> void:
+	if _halb and is_instance_valid(_angetippt) and _liste.is_ancestor_of(_angetippt):
+		_liste.ensure_control_visible(_angetippt)
 
 
 func _liste_bauen() -> void:
@@ -488,7 +568,7 @@ func _fenster_karte(i: int, f: Dictionary) -> Control:
 	if daten is Ergebniskarte.Daten:
 		karte = Ergebniskarte.new(_karte_werte, daten)
 		if (daten as Ergebniskarte.Daten).kerbe:
-			karte.gui_input.connect(_karte_eingabe.bind(f.get("bezug")))
+			karte.gui_input.connect(_karte_eingabe.bind(karte, f.get("bezug")))
 	else:
 		karte = _label(_werte.text(ZeitrafferBildWerte.TEXT_WIRD_GERECHNET), _werte.hb_knochen_zwei,
 				_werte.lb_groesse_text)
@@ -498,10 +578,9 @@ func _fenster_karte(i: int, f: Dictionary) -> Control:
 	return karte
 
 
-func _karte_eingabe(event: InputEvent, bezug: Variant) -> void:
-	# Tipp = Loslassen der linken Taste; Touch kommt im Web als emulierte Maus (sonst doppelt).
-	var taste: InputEventMouseButton = event as InputEventMouseButton
-	if taste != null and taste.button_index == MOUSE_BUTTON_LEFT and not taste.pressed:
+func _karte_eingabe(event: InputEvent, karte: Control, bezug: Variant) -> void:
+	if ist_tipp(event):
+		_angetippt = karte
 		bahn_zeigen_verlangt.emit(bezug)
 
 
