@@ -1,7 +1,7 @@
 # Story 032: Spielstand-Sheets Export, Import, Vergleich und Neue Welt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Complete
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -32,9 +32,9 @@ Die Einträge des Menüs Spielstand (Story 021) führten ins Leere. Diese Story 
 - [x] **Text einfügen:** Sheet über der Tastatur, Zeichenzahl, „Prüfen“ ohne Text gesperrt.
 - [x] **Vergleich:** beide Stände, „älter“, „Diese Welt zuerst exportieren“, „Abbrechen“ und „Ersetzen“ als Umriss. Außerhalb von Live steht „Netz holt auf“, „Ersetzen“ bleibt frei.
 - [x] **Neue Welt:** Streifen mit Name, Hausfarbe und Heimathafen; „Abbrechen“ schließt und meldet.
-- [x] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
+- [ ] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
 - [x] **Tippflächen (ADR-0009 §13):** Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt eine Fläche des `PlattformPort`. Sie folgt dem Eintrag, zeigt seinen Druck und geht beim Schließen, unter einem weiteren Sheet und unter einer Sperre der ganzen Oberfläche. Ohne Fläche wirkt der Knopf.
-- [x] **Host:** Alle Signale haben einen Empfänger (`src/host/host_spielstand_anschluss.gd`).
+- [ ] **Host:** Alle Signale haben einen Empfänger (`src/host/host_spielstand_anschluss.gd`).
 - [x] **Web:** Tipp-Lauf im Web-Build mit echtem `<textarea>` (`production/qa/evidence/eo-tippen-2026-12-22.md`, `eo-text-einfuegen.png`).
 
 ## Vertrag mit dem Host
@@ -83,8 +83,8 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Unlocks: Host-Anschluss des Menüs Spielstand
 
 ## Completion Notes
-**Completed**: 2026-12-23
-**Criteria**: 9/9 erfüllt
+**Reopened**: 2026-12-23 (Entscheidung des Nutzers nach dem Code-Review). „Host“: `spielstand_import_datei_getippt` hat keinen Empfänger; ohne Tippfläche bleibt „Datei wählen“ ohne Wirkung statt „nicht geklappt“ (ADR-0009 §13). „Warten“: Nach „Neue Welt“ schließt das Sheet sofort, „Wird angelegt …“ erscheint nie.
+**Criteria**: 7/9 erfüllt, „Host“ und „Warten“ offen
 **Deviations**: Nur Hinweise. Die Punkte unter „Offen“ bleiben Folgearbeit. Story 021 steht noch auf „In Review“. Am iPhone nicht gemessen.
 **Test Evidence**: `tests/integration/entscheidungs_oberflaeche/spielstand_sheets_test.gd` (19 Fälle), `tests/unit/entscheidungs_oberflaeche/spielstand_sheets_werte_test.gd` (3) und `tests/integration/host/host_spielstand_anschluss_test.gd` (20), am 2026-12-23 grün; Bilder `production/qa/evidence/sp-*.png`
 **Reviewed by**: self, no independent review
