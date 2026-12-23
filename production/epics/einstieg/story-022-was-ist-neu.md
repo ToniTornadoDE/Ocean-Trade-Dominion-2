@@ -56,7 +56,7 @@ Nach einem Update zeigt das Spiel einmal das Sheet „Was ist neu“ mit der Ver
 ## Files
 
 - `assets/data/darstellung/neuigkeiten.json`
-- `src/anzeige/einstieg/`, `src/anzeige/oberflaeche/`, `src/host/`
+- `src/anzeige/oberflaeche/`, `src/host/`
 - `tools/build/version_pruefen.py`, `tools/build/version_pruefen_test.py`
 
 ---
@@ -65,7 +65,7 @@ Nach einem Update zeigt das Spiel einmal das Sheet „Was ist neu“ mit der Ver
 
 **Story Type**: UI
 **Required evidence**:
-- `tests/unit/einstieg/neuigkeiten_test.gd` — must exist and pass
+- `tests/unit/entscheidungs_oberflaeche/neuigkeiten_test.gd` — must exist and pass
 - `tests/integration/host/host_neuigkeiten_test.gd` — must exist and pass
 - `production/qa/evidence/was-ist-neu-390.png`, `was-ist-neu-320.png`, `was-ist-neu-320-200.png`
 
