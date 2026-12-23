@@ -14,6 +14,8 @@ const FELDER_BOGEN: Array[StringName] = [&"schrift_kasse", &"schrift_titel", &"s
 const FELDER_MELDUNGEN: Array[StringName] = [&"titel_groesse", &"text_groesse"]
 ## Felder der [SpielstandSheetsWerte], die mit der Schrift wachsen.
 const FELDER_SPIELSTAND: Array[StringName] = [&"feld_schrift"]
+## Felder der [MessungTeilenWerte], die mit der Schrift wachsen.
+const FELDER_MESSUNG: Array[StringName] = [&"untertitel_groesse", &"vorschau_schrift"]
 
 ## Schmalste Textspalte neben einer Zeitspalte in Vielfachen der Schriftgröße; darunter steht die Zeit über dem Text.
 const SPALTE_MIN_EM: int = 10

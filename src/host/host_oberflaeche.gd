@@ -59,11 +59,13 @@ const SCHIFF_LAGE_AM_HAFEN: Dictionary[int, HafenPanel.SchiffLage] = {
 	SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT: HafenPanel.SchiffLage.WARTET_AUF_ABFAHRT,
 	SchiffeLesesicht.ZUSTAND_UNZUGETEILT: HafenPanel.SchiffLage.FREI,
 }
+## Texte und Maße von „Messung teilen“ ([MessungTeilenWerte]).
+const PFAD_MESSUNG_TEILEN: String = MessungTeilenWerte.DATEI
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
 		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN, PFAD_NACHWEIS_TEXTE,
-		PFAD_ZEITZEILE, PFAD_ZEITTEXTE]
+		PFAD_ZEITZEILE, PFAD_ZEITTEXTE, PFAD_MESSUNG_TEILEN]
 
 # Texte der Oberfläche für [method schluessel_als_text]; gesetzt von [method einrichten] (der Host übergibt die statische
 # Methode als Textquelle).
@@ -90,6 +92,9 @@ var ergebnis_namen: HostZeitrafferNamen = null
 ## Besuchsgrenze des Zeitraffers ([method HostZeitraffer.besuchsgrenze]) für die Folge nach der Rückkehr und den Saldo im
 ## Bogen; vor [method einrichten] zu setzen. Null: Die Folge kennt keinen Stichtag, der Saldo entfällt.
 var besuchsgrenze: Besuchsgrenze = null
+## Läuft die Test-Messung (Test-Messung Regel 2)? Nur dann führt das Menü Spielstand „Messung teilen“; vor
+## [method einrichten] zu setzen.
+var messung_aktiv: bool = false
 ## Wahr, sobald [method einrichten] gelaufen ist.
 var eingerichtet: bool = false
 
@@ -115,6 +120,7 @@ var _zeile_werte: PrognoseZeile.Werte = null
 var _nachweis_satz: NachweisSatz = null
 var _zeitzeile_werte: EoZeitzeile.Werte = null
 var _zeittexte: ZeitrafferBildWerte = null
+var _messung_teilen: MessungTeilenWerte = null
 var _befund: Object = null
 var _kommandos: HostKommandoVerweis = null
 
@@ -171,6 +177,8 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	gueltig.append(a._zeitzeile_werte != null)
 	a._zeittexte = ZeitrafferBildWerte.aus_text(String(roh.get(PFAD_ZEITTEXTE, "")))
 	gueltig.append(a._zeittexte != null)
+	a._messung_teilen = MessungTeilenWerte.aus_text(String(roh.get(PFAD_MESSUNG_TEILEN, "")))
+	gueltig.append(a._messung_teilen != null)
 	for i: int in gueltig.size():
 		if not gueltig[i]:
 			a.fehler_pfad = PFADE[i]
@@ -228,6 +236,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var sicht: SpielstandLesesicht = null
 	if umgebung != null and spielstand != null:
 		sicht = SpielstandLesesicht.new(umgebung, spielstand, kern.kern_status())
+		sicht.messung_aktiv = messung_aktiv
 	_spielstand_sicht = sicht
 	var register: LesesichtRegister = kern.lesesicht_register()
 	var besitzer: int = KommandoDienst.BESITZER_SPIELER
@@ -245,6 +254,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		return bearbeitet.call((liste.call(snapshot) as BrennpunktListe).eintraege)
 	oberflaeche.einrichten(port, _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
+	oberflaeche.messung_werte_setzen(_messung_teilen)
 	eingerichtet = true
 	var zeile: ZeitzeileText.Quellen = zeitzeile_quellen(register, _befund, texte, besitzer, _zeittexte)
 	if zeile != null:

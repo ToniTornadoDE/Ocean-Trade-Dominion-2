@@ -21,6 +21,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `kredit` | Kredit, Tilgen bis 0 |
 | | `neuewelt` | Neue Welt abbrechen und gründen, danach keine Fracht und keine Fahrt der alten Welt |
 | | `dateien` | Export als Datei und Text, Alter der Welt, beide Importe, falscher Text |
+| | `messung` | „Messung teilen“: Menü, Sheet, Text kopieren, Datei teilen (390 × 844, 320 × 568) |
 | | `sperre` | zweites Fenster (390 × 844, 375 × 568), Speicher bestätigt nicht |
 | | `laden` | L6, L8, L12 |
 | | `absturz` | Platzsicherung nach 120 s, danach Absturz des Renderers |

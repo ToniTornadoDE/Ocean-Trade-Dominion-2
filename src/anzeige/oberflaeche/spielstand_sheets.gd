@@ -40,7 +40,9 @@ const TEXT: StringName = &"spielstand_text"
 const VERGLEICH: StringName = &"spielstand_vergleich"
 ## Art des Sheets: Streifen „Neue Welt“ nach dem Gründungsblatt.
 const NEUE_WELT: StringName = &"spielstand_neue_welt"
-const ARTEN: Array[StringName] = [EXPORT, IMPORT, TEXT, VERGLEICH, NEUE_WELT]
+## Art des Sheets: „Messung teilen“ (Test-Messung Story 011).
+const MESSUNG: StringName = &"messung_teilen"
+const ARTEN: Array[StringName] = [EXPORT, IMPORT, TEXT, VERGLEICH, NEUE_WELT, MESSUNG]
 
 ## Ergebnis eines Exports: Datei gesichert oder geteilt.
 const ERGEBNIS_DATEI: StringName = &"datei"
@@ -56,7 +58,7 @@ class Stand extends RefCounted:
 	var art: StringName = &""
 	## Nach einer Bestätigung: Knopf im Senden-Zustand, alle Eingaben gesperrt.
 	var wartet: bool = false
-	## Export: Name der Datei.
+	## Export und „Messung teilen“: Name der Datei.
 	var dateiname: String = ""
 	## Export: nur Rohexport möglich.
 	var roh: bool = false
@@ -66,11 +68,11 @@ class Stand extends RefCounted:
 	var sicherungszeit: int = 0
 	## Export: Spielzeit des Stands in Sekunden.
 	var spielzeit_s: int = 0
-	## Export: letztes gemeldetes Ergebnis (`ERGEBNIS_*`), Import: nur `ERGEBNIS_GESCHEITERT`; leer ohne.
+	## Export und „Messung teilen“: letztes gemeldetes Ergebnis (`ERGEBNIS_*`), Import: nur `ERGEBNIS_GESCHEITERT`; leer ohne.
 	var ergebnis: StringName = &""
 	## Import: Kennung der Grund-Zeile; leer ohne.
 	var grund: StringName = &""
-	## Text einfügen: Inhalt des Felds.
+	## Text einfügen: Inhalt des Felds. „Messung teilen“: der ganze Text, aus dem die Vorschau den Anfang zeigt.
 	var text: String = ""
 	## Vergleich: Prüfergebnis des Hosts.
 	var pruefung: ImportPruefung = null
@@ -133,11 +135,20 @@ func export_zeigen(dateiname: String, roh: bool, zeichen: int, sicherungszeit: i
 
 ## Meldet das Ergebnis des letzten Exports (`ERGEBNIS_*`) im offenen Sheet „Exportieren“; ohne es wirkungslos.
 func export_melden(ergebnis: StringName) -> void:
-	var s: Stand = stand(_oben())
-	if s == null or s.art != EXPORT:
-		return
-	s.ergebnis = ergebnis
-	_wurzel.neu_zeichnen.call()
+	_ergebnis_melden(EXPORT, ergebnis)
+
+
+## Zeigt „Messung teilen“ mit dem Text [param text] für die Datei [param dateiname].
+func messung_zeigen(dateiname: String, text: String) -> void:
+	var s: Stand = _neu(MESSUNG)
+	s.dateiname = dateiname
+	s.text = text
+	_zeigen(s, [])
+
+
+## Meldet das Ergebnis des Kopierens oder Teilens (`ERGEBNIS_*`) im offenen Sheet „Messung teilen“; ohne es wirkungslos.
+func messung_melden(ergebnis: StringName) -> void:
+	_ergebnis_melden(MESSUNG, ergebnis)
 
 
 ## Zeigt „Importieren“ mit dem Grund [param grund] ([method SpielstandLesesicht.import_meldung]); leer ohne Grund. Schließt
@@ -274,6 +285,14 @@ func _neu(art: StringName) -> Stand:
 	return s
 
 
+func _ergebnis_melden(art: StringName, ergebnis: StringName) -> void:
+	var s: Stand = stand(_oben())
+	if s == null or s.art != art:
+		return
+	s.ergebnis = ergebnis
+	_wurzel.neu_zeichnen.call()
+
+
 # Setzt [param s] in den Wartezustand; falsch, wenn schon eines wartet.
 func _warten(s: Stand) -> bool:
 	if wartet():
@@ -326,7 +345,7 @@ func _huelle(s: Stand) -> Sheet:
 		sheet.knoepfe = 2
 	if s.art != TEXT:
 		sheet.liste_eintraege = PackedFloat64Array([_wurzel.eintrag_h])
-		if s.art == IMPORT or (s.art == EXPORT and not s.roh):
+		if s.art == IMPORT or s.art == MESSUNG or (s.art == EXPORT and not s.roh):
 			sheet.liste_eintraege.append(_wurzel.eintrag_h)
 	_staende[sheet] = s
 	return sheet

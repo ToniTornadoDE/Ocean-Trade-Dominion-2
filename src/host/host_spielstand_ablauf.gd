@@ -20,6 +20,8 @@ signal vergleich_zeigen(pruefung: ImportPruefung)
 signal streifen_zeigen(name: String, hausfarbe: StringName, heimathafen: int)
 ## Der Streifen ist abgebrochen: Das Gründungsblatt gilt wieder, mit seinen Eingaben.
 signal blatt_zurueck
+## „Messung teilen“ zeigen: Dateiname und ganzer Text (Test-Messung Story 011).
+signal messung_zeigen(dateiname: String, text: String)
 ## Die offenen Sheets schließen.
 signal schliessen
 
@@ -30,6 +32,9 @@ const BASE64_MUSTER: String = "^[A-Za-z0-9+/]+={0,2}$"
 ## sichert. Die Tippflächen brauchen ihn vor dem Tipp (ADR-0009 §13).
 var angebotener_block: PackedByteArray = PackedByteArray()
 
+## Text des zuletzt gezeigten „Messung teilen“; er bleibt, wie die Vorschau ihn zeigt, auch wenn die Messung weiterschreibt.
+var angebotene_messung: String = ""
+
 var _import: HostImport
 var _merker: HostMerkAdapter
 var _uhr: UhrPort
@@ -39,6 +44,7 @@ var _lesesicht: SpielstandLesesicht = SpielstandLesesicht.new(null, null, null)
 var _blatt_oeffnen: Callable = Callable()
 var _streifen_melden: Callable = Callable()
 var _gruenden: Callable = Callable()
+var _messung: HostMessung = null
 # Geprüfter Block, der auf „Ersetzen“ wartet; null ohne Vergleich.
 var _pruefung: ImportPruefung = null
 # Angaben der neuen Reederei [Name, Hausfarbe, Heimathafen], die auf „Neue Welt“ warten; leer ohne Streifen.
@@ -65,13 +71,20 @@ func neue_welt_binden(blatt_oeffnen: Callable, streifen_melden: Callable, gruend
 	_gruenden = gruenden
 
 
-## Ein Eintrag im Menü Spielstand ohne Rückfrage: „Exportieren“ oder „Importieren“.
+## Bindet die Test-Messung für „Messung teilen“ (GDD `test-messung.md` Regel 12).
+func messung_binden(messung: HostMessung) -> void:
+	_messung = messung
+
+
+## Ein Eintrag im Menü Spielstand ohne Rückfrage: „Exportieren“, „Importieren“ oder „Messung teilen“.
 func eintrag_gewaehlt(eintrag: StringName) -> void:
 	match eintrag:
 		SpielstandLesesicht.EINTRAG_EXPORTIEREN:
 			export_anbieten()
 		SpielstandLesesicht.EINTRAG_IMPORTIEREN, SpielstandLesesicht.EINTRAG_IMPORT_LINK:
 			import_zeigen.emit(&"")
+		SpielstandLesesicht.EINTRAG_MESSUNG_TEILEN:
+			messung_anbieten()
 
 
 ## Ein Eintrag mit Rückfrage: „Neue Welt“ öffnet zuerst das Gründungsblatt; der Streifen folgt nach „Reederei gründen“ (SP3).
@@ -92,6 +105,15 @@ func export_anbieten() -> void:
 			PlatzFormat.weltalter_s(platz.spielzeit, platz.gruendungszeit) if platz != null else -1)
 
 
+## Zeigt „Messung teilen“ mit dem Text von jetzt; ohne gebundene Messung ohne Wirkung.
+func messung_anbieten() -> void:
+	var t: HostMessung.TeilenText = _messung.teilen() if _messung != null else null
+	if t == null:
+		return
+	angebotene_messung = t.text
+	messung_zeigen.emit(t.dateiname, t.text)
+
+
 ## Dateiname des Exports von jetzt.
 func export_dateiname() -> String:
 	return _dateiname(not _merker.lokaler_stand().hat_gueltigen_platz())
@@ -107,13 +129,15 @@ func export_text() -> String:
 	return SpielstandExport.text_aus_block(export_block())
 
 
-## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.
+## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export oder „Messung teilen“; leer für „Datei wählen“.
 func tippflaeche_inhalt(kennung: int) -> PackedByteArray:
 	match kennung:
 		PlattformPort.TIPPFLAECHE_EXPORT_DATEI:
 			return angebotener_block
 		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
 			return SpielstandExport.text_aus_block(angebotener_block).to_utf8_buffer()
+		PlattformPort.TIPPFLAECHE_MESSUNG_TEXT, PlattformPort.TIPPFLAECHE_MESSUNG_DATEI:
+			return angebotene_messung.to_utf8_buffer()
 	return PackedByteArray()
 
 

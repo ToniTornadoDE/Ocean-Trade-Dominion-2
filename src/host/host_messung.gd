@@ -11,6 +11,13 @@
 class_name HostMessung
 extends RefCounted
 
+
+## Inhalt von „Messung teilen“: der `LWME`-Text und der Name der Datei.
+class TeilenText extends RefCounted:
+	var dateiname: String = ""
+	var text: String = ""
+
+
 ## Zustand des Kerns, in dem ein ausstehender Satz geschrieben wird.
 const ZUSTAND_LIVE: StringName = &"live"
 
@@ -23,6 +30,9 @@ var _gruendung: bool = false
 var _kern: Kern = null
 var _nachweis: Nachweis = null
 var _uhr: Callable = Callable()
+# Für [method teilen]: Offset der Ortszeit in Minuten und `test_tage`.
+var _offset_min: Callable = Callable()
+var _test_tage: int = 0
 var _gelesen_s: int = -1
 var _gelesen_zustand: StringName = &""
 
@@ -64,6 +74,8 @@ static func fuer_host(einstellungen: MessungEinstellungen, uhr: HostUhr, eingaen
 	h._kern = kern
 	h._nachweis = nachweis as Nachweis
 	h._uhr = wand
+	h._offset_min = func() -> int: return eingaenge.zeitzone_versatz_s() / 60
+	h._test_tage = einstellungen.test_tage
 	return h
 
 
@@ -105,6 +117,19 @@ func _init(quelle: MessungQuelle, eingaben: Callable, person: Callable, build_ke
 		if b != null:
 			b.besuch_in_stand(s))
 	_eingriffe = MessungEingriffe.new(quelle, build_kennung, vollstaendig, log_lesen)
+
+
+## Text und Dateiname für „Messung teilen“ von jetzt (Story 011; GDD Regel 12). Beide nutzen dieselbe Wanduhrzeit. Nur
+## nach [method fuer_host]; sonst `null`.
+func teilen() -> TeilenText:
+	if not _uhr.is_valid():
+		return null
+	var utc_s: int = _uhr.call()
+	var offset_min: int = _offset_min.call()
+	var t: TeilenText = TeilenText.new()
+	t.dateiname = LwmeText.dateiname(utc_s, offset_min)
+	t.text = LwmeText.bauen(_quelle.stand(), utc_s, offset_min, _test_tage)
+	return t
 
 
 ## Die Quelle des Abschnitts.
