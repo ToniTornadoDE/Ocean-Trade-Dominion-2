@@ -226,10 +226,12 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 		fehler_melden(FEHLER_ZUG_OHNE_BESITZER, ereignis.quelle)
 		return
 	if _lesesichten != null:
-		var lage: KiLage = lage_bauen(b)
+		# Einmal je Zug für Lagebild und Vorprüfung: Bis zum Senden ändert der Zug keinen Zustand (ADR-0005 §3).
+		var investitionen: InvestitionenLesesicht = _lesesichten.sicht(KiLage.SICHT_INVESTITIONEN) as InvestitionenLesesicht
+		var lage: KiLage = lage_bauen(b, investitionen)
 		if lage_beobachter.is_valid():
 			lage_beobachter.call(b, lage)
-		_zug_senden(b, lage, ereignis.zeit)
+		_zug_senden(b, lage, ereignis.zeit, investitionen)
 	if _regeldaten != null:
 		_naechster_zug[b] = KiTakt.naechster_zug(ereignis.zeit, _regeldaten.takt_s())
 
@@ -249,11 +251,11 @@ func geplante_ereignisse() -> Array[Ereignis]:
 
 
 ## Baut das Lagebild von [param besitzer_] frisch aus den Lesesichten des Verlaufs; leer ohne Register. Die KI
-## hält es nicht ab (Regel 11).
-func lage_bauen(besitzer_: int) -> KiLage:
+## hält es nicht ab (Regel 11). [param investitionen]: siehe [method KiLage.bauen].
+func lage_bauen(besitzer_: int, investitionen: InvestitionenLesesicht = null) -> KiLage:
 	if _lesesichten == null:
 		return KiLage.new()
-	var lage: KiLage = KiLage.bauen(_lesesichten, besitzer_, lese_beobachter)
+	var lage: KiLage = KiLage.bauen(_lesesichten, besitzer_, lese_beobachter, investitionen)
 	lage.seit_beim_laden = grundsatz_seit(besitzer_, FACH_BEIM_LADEN)
 	lage.seit_bei_stau = grundsatz_seit(besitzer_, FACH_BEI_STAU)
 	return lage
@@ -265,7 +267,7 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 
 
 # Läuft die Prüfleiter und sendet das angenommene Kommando (höchstens eines, Eingriffs-ID 0, ohne Journal).
-func _zug_senden(b: int, lage: KiLage, zeit: int) -> void:
+func _zug_senden(b: int, lage: KiLage, zeit: int, investitionen: InvestitionenLesesicht) -> void:
 	var port: KommandoPort = _kommandos
 	if port == null and _port_quelle.is_valid():
 		port = _port_quelle.call() as KommandoPort
@@ -273,6 +275,7 @@ func _zug_senden(b: int, lage: KiLage, zeit: int) -> void:
 		return
 	var leiter: KiPruefleiter = KiPruefleiter.new(_welt, _regeldaten, _lesesichten, port)
 	leiter.fehler = fehler_melden
+	leiter.investitionen_setzen(investitionen)
 	leiter.linienregeln_setzen(_linien_max, _start_takt_stufe)
 	leiter.kaisregel_setzen(_kais_max)
 	if aufruf_beobachter.is_valid():

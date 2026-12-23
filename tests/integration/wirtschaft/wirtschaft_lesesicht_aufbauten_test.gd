@@ -1,5 +1,6 @@
 ## Zahl der Aufbauten der Schiffe-Sicht je Snapshot der Darstellung (Wirtschaft Regel 13, ADR-0005 §3): Die Lesesicht der
-## Wirtschaft liest die Schiffe für Flotte und Kreditrahmen aller Konten einmal, die der Fracht das Liniennetz einmal.
+## Wirtschaft liest die Schiffe für Flotte und Kreditrahmen aller Konten einmal, die der Fracht das Liniennetz nur nach
+## einer Änderung der Linien.
 extends GdUnitTestSuite
 
 const SCHIFFE: StringName = &"schiffe"
@@ -41,11 +42,11 @@ func test_die_sicht_der_wirtschaft_baut_die_schiffe_einmal_fuer_alle_konten() ->
 	assert_int(_register.aufbauten.get(SCHIFFE, 0)).is_equal(1)
 
 
-## Je eine für die Karte, für `schiffe_zugeteilt` des Liniennetzes, für den Wegplan der Fracht und für die Wirtschaft.
-func test_ein_snapshot_der_darstellung_baut_die_schiffe_viermal() -> void:
+## Je eine für die Karte, für `schiffe_zugeteilt` des Liniennetzes und für die Wirtschaft.
+func test_ein_snapshot_der_darstellung_baut_die_schiffe_dreimal() -> void:
 	var port: KernLesesichtPort = KernLesesichtPort.new(_aufbau.kern, _register, Host.sichten_der_darstellung())
 	assert_object(port.snapshot().sicht(SCHIFFE)).is_not_null()
-	assert_int(_register.aufbauten.get(SCHIFFE, 0)).is_equal(4)
+	assert_int(_register.aufbauten.get(SCHIFFE, 0)).is_equal(3)
 
 
 ## Kein Wert überdauert den Aufruf: Ein neues Schiff steht in der nächsten Sicht derselben Sekunde.

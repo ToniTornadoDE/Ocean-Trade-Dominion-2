@@ -13,15 +13,27 @@
 ## die Sicht hält ihn darum ohne Kopie und gibt jeden Eintrag als Kopie heraus.
 ##
 ## Die Sicht besteht nur aus Ganzzahlen und hält keine Referenz auf Zustandsobjekte: der Bau zählt aus dem Zustand
-## in eigene Wörterbücher, jeder Zugriff liefert Kopien. Der Bau liest nur: kein Schreiben, kein Fehlerzähler, kein
-## Zufallsindex. Eine Sicht aus dem [LesesichtRegister] trägt `snapshot_id` −1 und gilt nur bis zum Ende des Aufrufs;
-## der Aufrufer legt sie nicht ab. Die Anmeldung beim Register steht aus (ADR-0005 §3, §8).
+## in ein eigenes Wörterbuch, die einzelnen Mengen leitet der erste Zugriff daraus ab, jeder Zugriff liefert
+## Kopien. Der Bau liest nur: kein Schreiben, kein Fehlerzähler, kein Zufallsindex. Eine Sicht aus dem
+## [LesesichtRegister] trägt `snapshot_id` −1 und gilt nur bis zum Ende des Aufrufs; der Aufrufer legt sie nicht
+## ab. Die Anmeldung beim Register steht aus (ADR-0005 §3, §8).
 class_name FrachtLesesicht
 extends Lesesicht
 
 ## Rückgabe von [method erste_linie_kennung], wenn kein Weg besteht.
 const KEIN_WEG: int = 0
 
+# (Hafen, Ziel, Besitzer) -> wartende TEU, beim Bau aus dem Zustand gezählt. Alle Mengen unten entstehen daraus beim
+# ersten Zugriff: Die Werte sind eigene, spätere Änderungen am Zustand erreichen sie nicht, und wer nur eine liest,
+# zahlt nicht für alle.
+var _gruppen: Dictionary[Vector3i, int] = {}
+# (Linie, Besitzer) der Linien, für die `linie_wartend` zählt.
+var _linien: Array[Vector2i] = []
+var _summen_da: bool = false
+var _je_besitzer_da: bool = false
+var _je_ziel_da: bool = false
+var _welt_je_ziel_da: bool = false
+var _linie_teu_da: bool = false
 # Hafen -> TEU wartend gesamt.
 var _gesamt: Dictionary[int, int] = {}
 # Hafen -> TEU Welt-Ladung.
@@ -51,34 +63,20 @@ static func aufbauen(zustand: FrachtZustand, jetzt: int, plaene: Dictionary[int,
 	sicht.gueltig_ab_s = jetzt
 	sicht._plaene = _plaene_kopieren(plaene)
 	for l: Ladung in zustand.wartende():
-		sicht._gesamt[l.hafen] = sicht._gesamt.get(l.hafen, 0) + l.menge
-		if l.besitzer == 0:
-			sicht._welt[l.hafen] = sicht._welt.get(l.hafen, 0) + l.menge
-			_addieren(sicht._welt_je_ziel, l.hafen, l.ziel, l.menge)
-		_addieren(sicht._je_besitzer, l.hafen, l.besitzer, l.menge)
-		_addieren(sicht._je_ziel, l.hafen, l.ziel, l.menge)
+		var g: Vector3i = Vector3i(l.hafen, l.ziel, l.besitzer)
+		sicht._gruppen[g] = sicht._gruppen.get(g, 0) + l.menge
+	sicht._linien = linien.duplicate()
 	for b: int in zustand.abgeliefert_besitzer():
 		sicht._abgeliefert[b] = zustand.abgeliefert_gesamt(b)
 	for b: int in zustand.abgeliefert_heute_besitzer():
 		for z: int in zustand.abgeliefert_heute_ziele(b):
 			_addieren(sicht._heute, b, z, zustand.abgeliefert_heute(b, z))
-	for linie: Vector2i in linien:
-		var plan: Wegplan = sicht._plaene.get(linie.y)
-		if plan == null:
-			continue
-		for l: Ladung in zustand.wartende():
-			if l.besitzer != 0 and l.besitzer != linie.y:
-				continue
-			var e: Wegplan.Eintrag = plan.erste_linie(l.hafen, l.ziel)
-			if e == null or e.linie != linie.x:
-				continue
-			var schluessel: Vector3i = Vector3i(linie.x, e.richtung, l.hafen)
-			sicht._linie_teu[schluessel] = sicht._linie_teu.get(schluessel, 0) + l.menge
 	return sicht
 
 
 ## Häfen mit wartender Ladung, aufsteigend.
 func haefen() -> Array[int]:
+	_summen_zaehlen()
 	var r: Array[int] = []
 	for h: int in _gesamt.keys():
 		r.append(h)
@@ -88,38 +86,45 @@ func haefen() -> Array[int]:
 
 ## Wartende TEU am Hafen, alle Besitzer und die Welt zusammen; 0, wenn keine wartet.
 func wartend_gesamt(hafen: int) -> int:
+	_summen_zaehlen()
 	return _gesamt.get(hafen, 0)
 
 
 ## Wartende Welt-Ladung am Hafen in TEU.
 func wartend_welt(hafen: int) -> int:
+	_summen_zaehlen()
 	return _welt.get(hafen, 0)
 
 
 ## Wartende TEU des Besitzers am Hafen; für Besitzer 0 die Welt-Ladung.
 func wartend_besitzer(hafen: int, besitzer: int) -> int:
+	_je_besitzer_zaehlen()
 	return _wert(_je_besitzer, hafen, besitzer)
 
 
 ## Wartende TEU am Hafen je Besitzer (Welt-Ladung unter 0), als Kopie.
 func wartend_je_besitzer(hafen: int) -> Dictionary[int, int]:
+	_je_besitzer_zaehlen()
 	return _kopie(_je_besitzer, hafen)
 
 
 ## Wartende TEU am Hafen je Zielhafen, als Kopie.
 func wartend_je_ziel(hafen: int) -> Dictionary[int, int]:
+	_je_ziel_zaehlen()
 	return _kopie(_je_ziel, hafen)
 
 
 ## Wartende Welt-Ladung (Besitzer 0) am Hafen je Zielhafen, als Kopie (Story 032). Umzuladende Ladung zählt unter
 ## ihrem Endziel. Die Werte summieren sich zu [method wartend_welt].
 func wartend_welt_je_ziel(hafen: int) -> Dictionary[int, int]:
+	_welt_je_ziel_zaehlen()
 	return _kopie(_welt_je_ziel, hafen)
 
 
 ## Wartende Welt-Ladung (Besitzer 0) an [param hafen] mit Ziel [param ziel] in TEU; 0, wenn keine (Story 032;
 ## `welt_wartend(a, b)` der KI-Reederei).
 func wartend_welt_nach(hafen: int, ziel: int) -> int:
+	_welt_je_ziel_zaehlen()
 	return _wert(_welt_je_ziel, hafen, ziel)
 
 
@@ -156,6 +161,7 @@ func erste_linie_kennung(besitzer: int, hafen: int, ziel: int) -> int:
 ## Wartende TEU am [param hafen], deren Wegplan des Linienbesitzers [param linie] in [param richtung] nennt;
 ## 0, wenn keine.
 func linie_wartend(linie: int, richtung: LiniennetzApi.Richtung, hafen: int) -> int:
+	_linien_teu_zaehlen()
 	return _linie_teu.get(Vector3i(linie, richtung, hafen), 0)
 
 
@@ -164,7 +170,67 @@ func weg_besteht(besitzer: int, von: int, nach: int) -> bool:
 	return erste_linie(besitzer, von, nach) != null
 
 
-# Tiefe Kopie der Wegpläne (ADR-0005 §3): spätere Änderungen an den Plänen erreichen die Sicht nicht.
+# TEU je Hafen, gesamt und Welt-Ladung.
+func _summen_zaehlen() -> void:
+	if _summen_da:
+		return
+	_summen_da = true
+	for g: Vector3i in _gruppen:
+		_gesamt[g.x] = _gesamt.get(g.x, 0) + _gruppen[g]
+		if g.z == 0:
+			_welt[g.x] = _welt.get(g.x, 0) + _gruppen[g]
+
+
+func _je_besitzer_zaehlen() -> void:
+	if _je_besitzer_da:
+		return
+	_je_besitzer_da = true
+	for g: Vector3i in _gruppen:
+		_addieren(_je_besitzer, g.x, g.z, _gruppen[g])
+
+
+func _je_ziel_zaehlen() -> void:
+	if _je_ziel_da:
+		return
+	_je_ziel_da = true
+	for g: Vector3i in _gruppen:
+		_addieren(_je_ziel, g.x, g.y, _gruppen[g])
+
+
+func _welt_je_ziel_zaehlen() -> void:
+	if _welt_je_ziel_da:
+		return
+	_welt_je_ziel_da = true
+	for g: Vector3i in _gruppen:
+		if g.z == 0:
+			_addieren(_welt_je_ziel, g.x, g.y, _gruppen[g])
+
+
+# Zählt je Linie, Richtung und Hafen die wartenden TEU, deren Wegplan des Linienbesitzers die Linie nennt. Ein Durchgang je
+# Besitzer statt je Linie: Der Wegplan nennt je Hafen und Ziel höchstens eine Linie.
+func _linien_teu_zaehlen() -> void:
+	if _linie_teu_da:
+		return
+	_linie_teu_da = true
+	# Besitzer -> (Linie -> true).
+	var je_besitzer: Dictionary[int, Dictionary] = {}
+	for linie: Vector2i in _linien:
+		if _plaene.get(linie.y) != null:
+			(je_besitzer.get_or_add(linie.y, {}) as Dictionary)[linie.x] = true
+	for besitzer: int in je_besitzer:
+		var plan: Wegplan = _plaene[besitzer]
+		var eigene: Dictionary = je_besitzer[besitzer]
+		for g: Vector3i in _gruppen:
+			if g.z != 0 and g.z != besitzer:
+				continue
+			var etappe: Vector2i = plan.erste_etappe(g.x, g.y)
+			if not eigene.has(etappe.x):
+				continue
+			var schluessel: Vector3i = Vector3i(etappe.x, etappe.y, g.x)
+			_linie_teu[schluessel] = _linie_teu.get(schluessel, 0) + _gruppen[g]
+
+
+# Kopie der Wegpläne (ADR-0005 §3): spätere Änderungen an den Plänen erreichen die Sicht nicht.
 static func _plaene_kopieren(plaene: Dictionary[int, Wegplan]) -> Dictionary[int, Wegplan]:
 	var kopie: Dictionary[int, Wegplan] = {}
 	for besitzer: int in plaene:

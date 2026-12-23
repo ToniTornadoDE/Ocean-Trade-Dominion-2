@@ -24,8 +24,11 @@ class KeineQuelle extends UmlaufQuelle:
 ## Register mit der aktuellen Liniennetz-Sicht.
 class Register extends LesesichtRegister:
 	var liniennetz: LiniennetzLesesicht = null
+	var netz_gelesen: int = 0
 
 	func sicht(schluessel: StringName) -> Lesesicht:
+		if schluessel == &"liniennetz":
+			netz_gelesen += 1
 		return liniennetz if schluessel == &"liniennetz" else null
 
 	func laufzeit_s() -> int:
@@ -177,3 +180,31 @@ func test_sicht_bleibt_nach_aenderung_des_wegplans_unveraendert() -> void:
 	plaene.clear()
 	assert_bool(sicht.weg_besteht(1, 2, 3)).is_true()
 	assert_int(sicht.erste_linie(1, 2, 3).linie).is_equal(L)
+
+
+# Der erste Zugriff leitet die Mengen ab (TD-006): Auch dann gelten die Werte vom Bau, nicht die späteren des Zustands.
+func test_spaeter_erster_zugriff_zeigt_den_stand_des_baus() -> void:
+	_ac41_aufbau()
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
+	for l: Ladung in _fracht.zustand().wartende():
+		l.menge = 999
+		l.besitzer = 1
+	_fracht.zustand().ladung_anlegen(2, 3, 500, 0, 2, T0)
+	assert_int(sicht.wartend_gesamt(2)).is_equal(140)
+	assert_int(sicht.wartend_welt(2)).is_equal(90)
+	assert_int(sicht.wartend_besitzer(2, 2)).is_equal(50)
+	assert_dict(sicht.wartend_je_ziel(2)).is_equal({1: 20, 3: 90, 5: 30})
+	assert_int(sicht.wartend_welt_nach(2, 3)).is_equal(40)
+	assert_int(sicht.linie_wartend(L, Linie.Richtung.HIN, 2)).is_equal(70)
+
+
+# Ohne Schmutzmarke liest Fracht das Liniennetz nicht (TD-006): weder für eine Sicht noch im Hook nach jedem Ereignis.
+func test_ohne_schmutzmarke_wird_das_liniennetz_nicht_gelesen() -> void:
+	_ac41_aufbau()
+	_register.netz_gelesen = 0
+	_fracht.lesesicht_aufbauen(T0)
+	_fracht.abschluss_nach_aufruf()
+	assert_int(_register.netz_gelesen).is_equal(0)
+	_sr.bedient_melden(1, false)
+	_fracht.abschluss_nach_aufruf()
+	assert_int(_register.netz_gelesen).is_equal(1)

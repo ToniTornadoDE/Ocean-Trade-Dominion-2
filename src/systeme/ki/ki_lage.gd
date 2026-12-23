@@ -95,7 +95,7 @@ var seit_bei_stau: int = 0
 ## Eigene Engpassliste (schwerste zuerst) und Gesamtzahl.
 var engpaesse: Array[EngpassLage] = []
 var engpass_gesamt: int = 0
-## Kais je Hafen (Hafen der eigenen Linien und Engpässe).
+## Kais je Hafen der eigenen Engpässe mit Grund Kai; nur S2 und S3 lesen sie, und nur dort.
 var kais: Dictionary[int, int] = {}
 ## Eigenes Konto: hat es eins, `kasse`, im Dispo (kasse < 0).
 var hat_konto: bool = false
@@ -132,8 +132,10 @@ func welt_wartend(a: int, b: int) -> int:
 
 
 ## Baut das Lagebild von [param besitzer_] aus [param register]. [param beobachter] hört jeden Lesezugriff
-## (kann ungültig sein). Fehlt eine Sicht, bleibt der Teil leer.
-static func bauen(register: LesesichtRegister, besitzer_: int, beobachter: Callable = Callable()) -> KiLage:
+## (kann ungültig sein). Fehlt eine Sicht, bleibt der Teil leer. [param investitionen] ist die Sicht, die der Aufrufer im
+## selben Aufruf schon las; ohne sie liest das Lagebild die Sicht selbst. Es behält sie nicht.
+static func bauen(register: LesesichtRegister, besitzer_: int, beobachter: Callable = Callable(),
+		investitionen: InvestitionenLesesicht = null) -> KiLage:
 	var l: KiLage = KiLage.new()
 	l.besitzer = besitzer_
 	l.zeit_s = register.laufzeit_s()
@@ -143,7 +145,7 @@ static func bauen(register: LesesichtRegister, besitzer_: int, beobachter: Calla
 	l._fracht_lesen(register, beobachter)
 	l._engpass_lesen(register, beobachter, haefen)
 	l._wirtschaft_lesen(register, beobachter)
-	l._investitionen_lesen(register, beobachter, haefen)
+	l._investitionen_lesen(register, beobachter, haefen, investitionen)
 	l._identitaet_lesen(register, beobachter)
 	return l
 
@@ -180,7 +182,11 @@ func _schiffe_lesen(register: LesesichtRegister, b: Callable) -> void:
 	if sicht == null:
 		return
 	_melden(b, SICHT_SCHIFFE, &"schiffe", besitzer)
+	# Linie -> zugeteilte Schiffe, gezählt wie `schiffe_zugeteilt` der Sicht, die je Linie alle Schiffe durchginge.
+	var zugeteilt: Dictionary[int, int] = {}
 	for s: SchiffeLesesicht.SchiffSicht in sicht.schiffe():
+		if not s.ausscheidend:
+			zugeteilt[s.linie] = zugeteilt.get(s.linie, 0) + 1
 		if s.besitzer != besitzer:
 			continue
 		var n: SchiffLage = SchiffLage.new()
@@ -192,8 +198,7 @@ func _schiffe_lesen(register: LesesichtRegister, b: Callable) -> void:
 		n.ausscheidend = s.ausscheidend
 		schiffe.append(n)
 	for n: LinieLage in linien:
-		_melden(b, SICHT_SCHIFFE, &"schiffe_zugeteilt", besitzer, [n.quelle])
-		n.schiffe_zugeteilt = sicht.schiffe_zugeteilt(n.quelle)
+		n.schiffe_zugeteilt = zugeteilt.get(n.quelle, 0)
 
 
 func _fracht_lesen(register: LesesichtRegister, b: Callable) -> void:
@@ -205,7 +210,7 @@ func _fracht_lesen(register: LesesichtRegister, b: Callable) -> void:
 		_melden(b, SICHT_FRACHT, &"wartend_welt_je_ziel", BESITZER_WELT, [h])
 		var je_ziel: Dictionary[int, int] = sicht.wartend_welt_je_ziel(h)
 		if not je_ziel.is_empty():
-			welt_ladung[h] = je_ziel.duplicate()
+			welt_ladung[h] = je_ziel
 	for n: LinieLage in linien:
 		for h: int in n.haefen:
 			_melden(b, SICHT_FRACHT, &"linie_wartend", besitzer, [n.quelle, RICHTUNG_HIN, h])
@@ -214,32 +219,33 @@ func _fracht_lesen(register: LesesichtRegister, b: Callable) -> void:
 			n.wartend_zurueck += sicht.linie_wartend(n.quelle, RICHTUNG_ZURUECK, h)
 
 
+# Die Kaizahl liest es nur an Häfen mit Kai-Engpass (höchstens drei): Jede `paar_sicht` baut die ganze Fracht-Sicht neu.
 func _engpass_lesen(register: LesesichtRegister, b: Callable, haefen: Dictionary[int, bool]) -> void:
 	var fassade: EngpassRegisterLesesicht = register.sicht(SICHT_ENGPASS) as EngpassRegisterLesesicht
 	if fassade == null:
 		return
 	_melden(b, SICHT_ENGPASS, &"besitzer_sicht", besitzer, [besitzer])
 	var sicht := fassade.besitzer_sicht(besitzer)
-	if sicht != null:
-		grundsatz_am_kai = sicht.am_kai
-		grundsatz_beim_laden = sicht.beim_laden
-		grundsatz_bei_stau = sicht.bei_stau
-		engpass_gesamt = sicht.gesamtzahl
-		for e in sicht.engpaesse:
-			var n: EngpassLage = EngpassLage.new()
-			n.hafen = e.hafen
-			n.schwere_pm = e.schwere_pm
-			for g in e.gruende:
-				n.gruende.append(int(g))
-			engpaesse.append(n)
-			haefen[n.hafen] = true
-	var liste: Array[int] = haefen.keys()
-	liste.sort()
-	for h: int in liste:
-		_melden(b, SICHT_ENGPASS, &"paar_sicht", besitzer, [besitzer, h])
-		var p := fassade.paar_sicht(besitzer, h)
+	if sicht == null:
+		return
+	grundsatz_am_kai = sicht.am_kai
+	grundsatz_beim_laden = sicht.beim_laden
+	grundsatz_bei_stau = sicht.bei_stau
+	engpass_gesamt = sicht.gesamtzahl
+	for e in sicht.engpaesse:
+		var n: EngpassLage = EngpassLage.new()
+		n.hafen = e.hafen
+		n.schwere_pm = e.schwere_pm
+		for g in e.gruende:
+			n.gruende.append(int(g))
+		engpaesse.append(n)
+		haefen[n.hafen] = true
+		if not n.gruende.has(GRUND_KAI):
+			continue
+		_melden(b, SICHT_ENGPASS, &"paar_sicht", besitzer, [besitzer, n.hafen])
+		var p := fassade.paar_sicht(besitzer, n.hafen)
 		if p != null:
-			kais[h] = p.kais
+			kais[n.hafen] = p.kais
 
 
 func _wirtschaft_lesen(register: LesesichtRegister, b: Callable) -> void:
@@ -258,8 +264,11 @@ func _wirtschaft_lesen(register: LesesichtRegister, b: Callable) -> void:
 	im_dispo = hat_konto and (kasse < 0 or zustand_dispo)
 
 
-func _investitionen_lesen(register: LesesichtRegister, b: Callable, haefen: Dictionary[int, bool]) -> void:
-	var sicht: InvestitionenLesesicht = register.sicht(SICHT_INVESTITIONEN) as InvestitionenLesesicht
+func _investitionen_lesen(register: LesesichtRegister, b: Callable, haefen: Dictionary[int, bool],
+		gelesen: InvestitionenLesesicht) -> void:
+	var sicht: InvestitionenLesesicht = gelesen
+	if sicht == null:
+		sicht = register.sicht(SICHT_INVESTITIONEN) as InvestitionenLesesicht
 	if sicht == null:
 		return
 	_melden(b, SICHT_INVESTITIONEN, &"besitzer_sicht", besitzer, [besitzer])

@@ -46,6 +46,17 @@ class ZugZaehler:
 		return n
 
 
+## Register des Laufs, das die Lesezugriffe der KI je Sicht zählt; was eine Sicht beim Bau selbst liest, zählt nicht.
+class ZaehlRegister:
+	extends LesesichtRegister
+	var gelesen: Dictionary[StringName, int] = {}
+
+	func sicht(schluessel: StringName) -> Lesesicht:
+		if _im_bau.is_empty():
+			gelesen[schluessel] = gelesen.get(schluessel, 0) + 1
+		return super.sicht(schluessel)
+
+
 # Obergrenzen eines Laufs; false, wenn ein Zug darüber liegt.
 static func _innerhalb(z: ZugZaehler) -> bool:
 	return z.max_pruefen() <= PRUEFEN_MAX and z.max_vor() <= VORPRUEFEN_MAX
@@ -177,3 +188,21 @@ func test_ac45_zug_genau_c_max_us_faellt_nicht_durch() -> void:
 	var sonde: EreignisKostenSonde = l.a.kern.kosten_sonde()
 	assert_int(sonde.anzahl(ART)).is_equal(48)
 	assert_array(sonde.durchgefallen()).not_contains([ART])
+
+
+# TD-006: Ein Zug mit Kauf liest jede Sicht einmal; die Vorprüfung nutzt die Investitionen-Sicht des Lagebilds.
+func test_ein_zug_mit_kauf_liest_jede_sicht_einmal() -> void:
+	var s: Szenarien.Szenario = Szenarien.ki_kette()
+	var l: Szenarien.Lauf = Szenarien.aufbauen(s)
+	assert_array(l.a.startfehler).is_empty()
+	var ki: KiReederei = l.a.system(&"ki") as KiReederei
+	var z: ZugZaehler = ZugZaehler.new()
+	z.anbinden(ki)
+	var register: ZaehlRegister = ZaehlRegister.new(l.a.kern._spielzeit, l.a.kern._geordnet)
+	ki.nach_laden_ableiten(register)
+	Szenarien.laufen(l, s, 3600)
+	assert_int(z.zuege).is_equal(1)
+	assert_int(z.summe_vor()).is_equal(1)
+	assert_int(register.gelesen.size()).is_equal(7)
+	for schluessel: StringName in register.gelesen:
+		assert_int(register.gelesen[schluessel]).is_equal(1)

@@ -144,3 +144,17 @@ func test_huelle_baut_lagebild_je_zug_ohne_zustand() -> void:
 	var w: AbschnittSchreiber = AbschnittSchreiber.new()
 	huelle.abschnitt_schreiben(w)
 	assert_bool(huelle.besitzer().is_empty()).is_true()
+
+
+# Jede `paar_sicht` baut die ganze Fracht-Sicht neu (TD-006): Das Lagebild liest die Kaizahl nur an Häfen mit Kai-Engpass.
+func test_die_kaizahl_wird_nur_an_haefen_mit_kai_engpass_gelesen() -> void:
+	var p: LeseProtokoll = LeseProtokoll.new()
+	var l: KiLage = KiLage.bauen(_welt(), KI, _beobachter(p))
+	assert_int(p.anzahl(&"engpass", &"paar_sicht")).is_equal(1)
+	assert_dict(l.kais).is_equal({6: 2})
+	var r: Doubles.Register = _welt()
+	(r.sichten[&"engpass"] as Doubles.EngpassFassade).sicht.engpaesse[0].gruende = \
+			[EngpassBesitzerSicht.Grund.UMSTIEG] as Array[EngpassBesitzerSicht.Grund]
+	var ohne: LeseProtokoll = LeseProtokoll.new()
+	KiLage.bauen(r, KI, _beobachter(ohne))
+	assert_int(ohne.anzahl(&"engpass", &"paar_sicht")).is_equal(0)

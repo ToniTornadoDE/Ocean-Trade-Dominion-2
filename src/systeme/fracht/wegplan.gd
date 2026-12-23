@@ -55,7 +55,7 @@ class _Kante:
 	var sm: int = 0
 
 
-# Schlüssel (hafen, ziel) -> Eintrag; fehlt der Schlüssel, gibt es keinen Weg.
+# Schlüssel (hafen, ziel) -> Eintrag; fehlt der Schlüssel, gibt es keinen Weg. Nach [method rechnen] schreibgeschützt.
 var _eintraege: Dictionary[Vector2i, Eintrag] = {}
 
 
@@ -71,6 +71,7 @@ static func rechnen(linien: Array[LiniennetzLesesicht.LinienSicht], welt: WeltLe
 	haefen.sort()
 	for ziel: int in haefen:
 		plan._ziel_rechnen(ziel, kanten)
+	plan._eintraege.make_read_only()
 	return plan
 
 
@@ -83,9 +84,20 @@ func erste_linie(hafen: int, ziel: int) -> Eintrag:
 	return _eintraege[schluessel].kopieren()
 
 
-## Tiefe Kopie: eigene Einträge, ohne Bezug zu diesem Plan.
+## Linie und Richtung der ersten Etappe von [param hafen] nach [param ziel] als (`quelle`, Richtung), ohne den Eintrag zu
+## kopieren; `Vector2i.ZERO` bei „kein Weg“.
+func erste_etappe(hafen: int, ziel: int) -> Vector2i:
+	var e: Eintrag = _eintraege.get(Vector2i(hafen, ziel))
+	return Vector2i(e.linie, e.richtung) if e != null else Vector2i.ZERO
+
+
+## Unabhängige Kopie. Ein gerechneter Plan ist unveränderlich, und Einträge verlassen ihn nur als Kopie: Seine Kopie teilt
+## die Einträge. Jeder andere Plan wird tief kopiert.
 func kopieren() -> Wegplan:
 	var k: Wegplan = Wegplan.new()
+	if _eintraege.is_read_only():
+		k._eintraege = _eintraege
+		return k
 	for schluessel: Vector2i in _eintraege:
 		k._eintraege[schluessel] = _eintraege[schluessel].kopieren()
 	return k

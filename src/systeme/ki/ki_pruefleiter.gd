@@ -84,6 +84,8 @@ var _welt: WeltLeser
 var _regeldaten: KiRegeldaten
 var _register: LesesichtRegister
 var _port: KommandoPort
+# Sicht für `kauf_vorpruefen`, die der Zug schon las; null: die Leiter liest sie aus dem Register.
+var _investitionen: InvestitionenLesesicht
 var _vorpruefungen: int = 0
 var _pruefungen: int = 0
 # Wahr, wenn S6 in diesem Zug ein Ziel fand (auch ohne Kauf): dann greift S7 nicht (GDD Regel 6, kein Rückfall).
@@ -144,6 +146,11 @@ func linienregeln_setzen(linien_max_: int, start_takt_stufe_: int) -> void:
 ## Setzt `kais_max` (Regeldaten von Investitionen, vom Host als Zahl gereicht).
 func kaisregel_setzen(kais_max_: int) -> void:
 	kais_max = kais_max_
+
+
+## Reicht die Lesesicht von Investitionen herein, die derselbe Zug für das Lagebild las; sie gilt nur für diesen Zug.
+func investitionen_setzen(investitionen: InvestitionenLesesicht) -> void:
+	_investitionen = investitionen
 
 
 ## `ki_reserve` der Flotte vor dem Kauf; [constant RESERVE_UNGUELTIG], wenn eine Klasse unlesbar ist (Meldung über [member fehler]).
@@ -556,8 +563,8 @@ func _s8_kredit(lage: KiLage, zeit: int) -> Kommando:
 # Käufe: `kauf_vorpruefen`, dann `kommando_pruefen`; beides muss bestehen.
 func _angenommen(k: Kommando) -> bool:
 	# Ohne Investitionen-Sicht gibt es keine Vorprüfung: Der Zug bleibt in Ruhe (nie ein Kauf ohne `kauf_vorpruefen`).
-	var sicht: InvestitionenLesesicht = null
-	if _register != null:
+	var sicht: InvestitionenLesesicht = _investitionen
+	if sicht == null and _register != null:
 		sicht = _register.sicht(&"investitionen") as InvestitionenLesesicht
 	if sicht == null or _vorpruefungen >= VORPRUEFEN_MAX:
 		return false

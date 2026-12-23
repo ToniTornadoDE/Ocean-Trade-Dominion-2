@@ -107,3 +107,17 @@ func plan(besitzer: int) -> Wegplan:
 	if _plaene.has(besitzer) and _mengen.has(besitzer):
 		return _plaene[besitzer]
 	return Wegplan.new()
+
+
+## Die Besitzer mit gerechnetem Plan, aufsteigend.
+func besitzer() -> Array[int]:
+	var liste: Array[int] = _mengen.keys()
+	liste.sort()
+	return liste
+
+
+## Die `quelle`n der Linien, aus denen der Plan von [param besitzer_] gerechnet wurde, aufsteigend; leer ohne Plan.
+func linien_von(besitzer_: int) -> Array[int]:
+	var liste: Array[int] = []
+	liste.assign(_mengen.get(besitzer_, []))
+	return liste
