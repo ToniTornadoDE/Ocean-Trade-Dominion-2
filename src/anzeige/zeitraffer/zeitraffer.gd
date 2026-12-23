@@ -62,6 +62,12 @@ var _folge_freigeben: Callable = Callable()
 var _bahn_quelle: Callable = Callable()
 var _bahn_gezeigt: bool = false
 var _bahn_ms: int = 0
+# Nahsicht vor dem Zeigen einer Bahn: Mitte (Referenzraum) und Versatz; sie steht danach wieder.
+var _nah_vorher: bool = false
+var _nah_mitte: Vector2 = Vector2.ZERO
+var _nah_versatz: Vector2 = Vector2.ZERO
+# true, solange die Karte die leere Bahnen-Quelle des vollen Logbuchs trägt.
+var _gedeckt: bool = false
 var _halbblatt_offen: bool = false
 # Kennungen der Fenster, deren Kartenfolge bis zum Schließen des Halbblatts wartet (AC-30), in Bereit-Reihenfolge.
 var _zurueckgehalten: Array[int] = []
@@ -207,6 +213,7 @@ func logbuch_oeffnen() -> bool:
 	if _logbuch == null or not _zustand.ereignis(ZeitrafferZustand.E_LOGBUCH_OEFFNEN):
 		return false
 	_logbuch.oeffnen(LogbuchBlatt.Filter.ALLE, false)
+	_oberkante_melden()
 	return true
 
 
@@ -304,11 +311,13 @@ func _bei_logbuch_neu_verlangt(aus_rueckkehr: bool) -> void:
 		return
 	if _zustand.ereignis(ZeitrafferZustand.E_HOCHZIEHEN):
 		_logbuch.oeffnen(LogbuchBlatt.Filter.NEU, aus_rueckkehr)
+		_oberkante_melden()
 
 
 # Das Logbuch schloss (Escape, Schließen). Ein Schließen durch ein neues „Öffnen“ meldet nie (AC-37).
 func _bei_logbuch_geschlossen(aus_rueckkehr: bool) -> void:
 	_bahn_beenden()
+	_oberkante_melden()
 	if _logbuch.zuletzt_durch_oeffnen():
 		return
 	if _zustand.zustand() == _Z.LOGBUCH:
@@ -327,7 +336,7 @@ func _ende_melden() -> void:
 
 
 func _bei_oberkante(y: int) -> void:
-	if _halbblatt_offen:
+	if _halbblatt_offen and not (_logbuch != null and _logbuch.visible):
 		_karte.call(&"halbblatt_oberkante", float(y))
 
 
@@ -346,7 +355,7 @@ func _halbblatt_schliessen() -> void:
 	_halbblatt_offen = false
 	_halbblatt.visible = false
 	_bahn_beenden()
-	_karte.call(&"halbblatt_oberkante", float(_bild_h))
+	_oberkante_melden()
 
 
 # AC-26: Die Karte zeigt die Bahn der angetippten Ergebniskarte im freien Teil über dem Blatt.
@@ -354,6 +363,9 @@ func _bei_bahn_zeigen(bezug: Variant) -> void:
 	if not _bahn_quelle.is_valid():
 		return
 	var quelle: Callable = _bahn_quelle
+	if not _bahn_gezeigt:
+		_nahsicht_merken()
+	_gedeckt = false
 	_karte.call(&"nachweis_bahnen_quelle_setzen", func(snapshot: Snapshot) -> Array[PackedVector2Array]:
 		return quelle.call(snapshot, bezug))
 	_bahn_gezeigt = true
@@ -369,13 +381,49 @@ func _bei_logbuch_halb(an: bool) -> void:
 		_bahn_beenden()
 
 
-# Die Karte richtet sich wieder nach allen Nachweisen; ohne offenes Halbblatt fährt sie zurück.
+# Die Karte richtet sich wieder nach allen Nachweisen; ohne offenes Blatt fährt sie zurück. Stand vor der Bahn die
+# Nahsicht, steht sie danach wieder an derselben Stelle. Ein neues „Öffnen“ beginnt in der Übersicht (Karte Regel 4).
 func _bahn_beenden() -> void:
 	if not _bahn_gezeigt:
 		return
 	_bahn_gezeigt = false
 	_karte.call(&"nachweis_bahnen_quelle_setzen", Callable())
-	_karte.call(&"halbblatt_oberkante", float(_halbblatt.oberkante() if _halbblatt_offen else _bild_h))
+	_oberkante_melden()
+	if _nah_vorher and not _zustand.oeffnen_wartet():
+		_karte.call(&"nah")
+		var a: KarteAusschnitt = _karte.call(&"ausschnitt") as KarteAusschnitt
+		a.mitte = _nah_mitte
+		a.versatz_nah = _nah_versatz
+	_nah_vorher = false
+
+
+func _nahsicht_merken() -> void:
+	var a: KarteAusschnitt = _karte.call(&"ausschnitt") as KarteAusschnitt if _karte.has_method(&"ausschnitt") else null
+	_nah_vorher = a != null and a.nah
+	if _nah_vorher:
+		_nah_mitte = a.mitte
+		_nah_versatz = a.versatz_nah
+
+
+# Meldet der Karte das oberste offene Blatt, ohne eines die Bildhöhe. Auch das volle Logbuch gilt als offenes Blatt: Ein
+# Nachweis, der dahinter Bereit wird, bleibt Bereit, bis es schließt (Nachweis, „Ergebnis wird während eines Besuchs
+# fertig“). Es deckt die Karte, deshalb trägt sie so lange eine leere Bahnen-Quelle und verschiebt sich nicht.
+func _oberkante_melden() -> void:
+	if _bahn_gezeigt:
+		_bahn_oberkante_melden()
+		return
+	var voll: bool = _logbuch != null and _logbuch.visible
+	if voll != _gedeckt:
+		_gedeckt = voll
+		_karte.call(&"nachweis_bahnen_quelle_setzen", _ohne_bahnen if voll else Callable())
+	if voll:
+		_karte.call(&"halbblatt_oberkante", float(_logbuch.oberkante()))
+	else:
+		_karte.call(&"halbblatt_oberkante", float(_halbblatt.oberkante() if _halbblatt_offen else _bild_h))
+
+
+static func _ohne_bahnen(_snapshot: Snapshot) -> Array[PackedVector2Array]:
+	return []
 
 
 func _bahn_oberkante_melden() -> void:

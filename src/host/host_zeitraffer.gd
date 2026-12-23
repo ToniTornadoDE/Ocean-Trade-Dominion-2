@@ -6,7 +6,7 @@
 ## Halbblatt, Logbuch und Eingabe als Kinder des Hosts über der Oberfläche ein ([method anhaengen]). Ladebildschirm und
 ## Gründungsblatt kommen danach und liegen deshalb darüber.
 ##
-## Je Bild ruft ein eigener Taktknoten ([HostZeitraffer.Takt], Priorität 0, nach dem Host und nach der Karte im Baum)
+## Je Bild ruft ein eigener Taktknoten ([HostZeitraffer.Takt], nach dem Host und vor Karte und Oberfläche)
 ## [method bild]: Übernahme der Kern-Zusammenfassungen ins Logbuch, Inhalte von Halbblatt und Logbuch (nur bei
 ## Änderung), [method Zeitraffer.bild_schritt] und der Stand des Streifens. Der Zeitraffer liest einen eigenen Snapshot
 ## über [method LesesichtPort.snapshot]: Die Karte gibt ihren nicht heraus, und weil der Host den Kern vor jedem
@@ -36,14 +36,18 @@ const SICHT_EREIGNISSE: StringName = &"ereignisse"
 const SICHT_FRACHT: StringName = &"fracht"
 
 
-## Ruft je Bild [method HostZeitraffer.bild]. Standardpriorität 0: läuft nach dem Host ([constant Host.HOST_PRIORITAET]),
-## also nach der Kern-Scheibe dieses Bildes.
+## Ruft je Bild [method HostZeitraffer.bild]: nach dem Host ([constant Host.HOST_PRIORITAET]), also nach der Kern-Scheibe
+## dieses Bildes, und vor der Karte (Standardpriorität 0). So gelten Lauf, `t_lauf` und Ende auf der Karte im selben Bild
+## wie am Streifen; sonst stünden im ersten Bild des Laufs noch die Namen der Ruhe-Karte.
 class Takt extends Node:
+	const PRIORITAET: int = -1
+
 	var _anschluss: HostZeitraffer = null
 
 	func _init(anschluss: HostZeitraffer) -> void:
 		_anschluss = anschluss
 		name = &"ZeitrafferTakt"
+		process_priority = PRIORITAET
 
 	func _process(_delta: float) -> void:
 		if _anschluss != null:

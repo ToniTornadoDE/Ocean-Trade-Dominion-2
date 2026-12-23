@@ -324,6 +324,18 @@ func _zustand_nach_zeiger(ort: Vector2, maus: bool) -> int:
 	return danach
 
 
+# Karte „Lauf (Zeitraffer)“ (keine Namen): Der Takt läuft nach dem Host und vor Karte und Oberfläche, damit die Karte den
+# Lauf im selben Bild zeichnet, in dem der Streifen erscheint.
+func test_host_zeitraffer_takt_laeuft_vor_karte_und_oberflaeche() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	var takt: int = e.zeitraffer_anschluss.takt.process_priority
+	assert_int(takt).is_greater(host.process_priority)
+	assert_int(takt).is_less((host.find_child("Karte", true, false) as Karte).process_priority)
+	assert_int(takt).is_less(e.oberflaeche.oberflaeche.process_priority)
+	host.queue_free()
+
+
 # AC-28: Bricht ein neues „Öffnen“ den Lauf ab, beginnen Streifen und Dauer beim letzten `t_lauf` und nicht bei der
 # Spielzeit des Snapshots, die der Kern schon darüber hinaus gerechnet hat.
 func test_host_abbruch_durch_neues_oeffnen_beginnt_beim_letzten_t_lauf() -> void:

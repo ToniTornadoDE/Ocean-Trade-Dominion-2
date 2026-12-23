@@ -1,6 +1,7 @@
 ## Zeitraffer mit der echten Karte: ZR AC-26 (Tipp auf eine Ergebniskarte mit Kerbe zeigt die Bahn; Nachweis, Game Feel
 ## „Liste → Karte“) und ZR AC-30 (Folge eines Fensters, das bei offenem Halbblatt bereit wird, nach dem Schließen und vor
-## dem Abrechnungsbogen). Echt sind Karte, Zeitraffer, Halbblatt, Logbuch, Zustandsmaschine und [FolgeNachZeitraffer];
+## dem Abrechnungsbogen), dazu dasselbe bei offenem Logbuch (Nachweis, „Ergebnis wird während eines Besuchs fertig“: ein
+## offenes Blatt hält die Folge zurück). Echt sind Karte, Zeitraffer, Halbblatt, Logbuch, Zustandsmaschine und [FolgeNachZeitraffer];
 ## Kern, Strom und Lesesichten sind Doubles.
 extends GdUnitTestSuite
 
@@ -145,10 +146,20 @@ func _bilder(n: int) -> void:
 		_karte._process(BILD_MS / 1000.0)
 
 
+# Kurzer Tipp mit Aufsetzen und Loslassen über [Input]; der Weg dazwischen entscheidet, ob es ein Tipp ist.
 func _tipp(blatt: Control, knoten: String) -> void:
-	var los: InputEventMouseButton = InputEventMouseButton.new()
-	los.button_index = MOUSE_BUTTON_LEFT
-	(blatt.find_child(knoten, true, false) as Control).gui_input.emit(los)
+	await get_tree().process_frame
+	var ziel: Control = blatt.find_child(knoten, true, false) as Control
+	var liste: ScrollContainer = blatt.find_child("Liste", true, false) as ScrollContainer
+	if liste.is_ancestor_of(ziel):
+		liste.ensure_control_visible(ziel)
+		await get_tree().process_frame
+	for gedrueckt: bool in [true, false]:
+		var t: InputEventScreenTouch = InputEventScreenTouch.new()
+		t.position = ziel.get_global_rect().get_center()
+		t.pressed = gedrueckt
+		Input.parse_input_event(t)
+		Input.flush_buffered_events()
 
 
 # Unterster Hafen der Bahn im Bild, samt Auto-Versatz.
@@ -182,7 +193,7 @@ func test_ac26_logbuch_tipp_auf_karte_mit_kerbe_halbe_hoehe_und_bahn_im_freien_t
 	_bilder(2)
 	assert_float(_karte.bild().versatz_dy).is_equal(0.0)
 	assert_float(_bahn_unten(SUED_START, SUEDHAFEN)).is_greater(float(HALB_OBEN))
-	_tipp(_lb, "Fenster1")
+	await _tipp(_lb, "Fenster1")
 	assert_bool(_lb.ist_halb()).is_true()
 	assert_int(_lb.oberkante()).is_equal(HALB_OBEN)
 	assert_float(_lb.size.y).is_equal(float(BILD.y - HALB_OBEN))
@@ -194,10 +205,10 @@ func test_ac26_logbuch_tipp_auf_karte_mit_kerbe_halbe_hoehe_und_bahn_im_freien_t
 func test_ac26_die_andere_karte_zeigt_ihre_eigene_bahn() -> void:
 	await _aufbau(_gesehen())
 	_zr.logbuch_oeffnen()
-	_tipp(_lb, "Fenster1")
+	await _tipp(_lb, "Fenster1")
 	_bilder(10)
 	var sued: float = _karte.bild().versatz_dy
-	_tipp(_lb, "Fenster0")
+	await _tipp(_lb, "Fenster0")
 	_bilder(10)
 	assert_float(_karte.bild().versatz_dy).is_equal_approx(0.0, TOL)
 	assert_float(sued).is_less(-TOL)
@@ -209,7 +220,7 @@ func test_ac26_aus_der_nahsicht_faehrt_die_karte_in_die_uebersicht_und_zeigt_die
 	_bilder(10)
 	assert_bool(_karte.ausschnitt().nah).is_true()
 	_zr.logbuch_oeffnen()
-	_tipp(_lb, "Fenster1")
+	await _tipp(_lb, "Fenster1")
 	_bilder(20)
 	assert_bool(_karte.ausschnitt().nah).is_false()
 	assert_float(_bahn_unten(SUED_START, SUEDHAFEN)).is_between(1.0, float(HALB_OBEN))
@@ -218,12 +229,12 @@ func test_ac26_aus_der_nahsicht_faehrt_die_karte_in_die_uebersicht_und_zeigt_die
 func test_ac26_tipp_ueber_dem_blatt_stellt_die_volle_hoehe_her_und_die_karte_faehrt_zurueck() -> void:
 	await _aufbau(_gesehen())
 	_zr.logbuch_oeffnen()
-	_tipp(_lb, "Fenster1")
+	await _tipp(_lb, "Fenster1")
 	_bilder(10)
 	var fang: Control = _lb.find_child("Rueckfang", true, false) as Control
 	assert_int(fang.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
 	assert_that(fang.get_global_rect()).is_equal(Rect2(0, 0, BILD.x, HALB_OBEN))
-	_tipp(_lb, "Rueckfang")
+	await _tipp(_lb, "Rueckfang")
 	await _messen()
 	assert_bool(_lb.ist_halb()).is_false()
 	assert_bool(_lb.visible).is_true()
@@ -235,7 +246,7 @@ func test_ac26_tipp_ueber_dem_blatt_stellt_die_volle_hoehe_her_und_die_karte_fae
 func test_ac26_schliessen_aus_halber_hoehe_raeumt_auf_und_oeffnet_wieder_voll() -> void:
 	await _aufbau(_gesehen())
 	_zr.logbuch_oeffnen()
-	_tipp(_lb, "Fenster1")
+	await _tipp(_lb, "Fenster1")
 	_bilder(10)
 	_lb.schliessen()
 	_bilder(10)
@@ -251,10 +262,10 @@ func test_ac26_halbblatt_tipp_richtet_die_karte_nach_dieser_bahn_ohne_das_blatt_
 	await _rueckkehr_oeffnen()
 	_bilder(10)
 	var y: int = _hb.oberkante()
-	_tipp(_hb, "Fenster0")
+	await _tipp(_hb, "Fenster0")
 	_bilder(10)
 	var nord: float = _karte.bild().versatz_dy
-	_tipp(_hb, "Fenster1")
+	await _tipp(_hb, "Fenster1")
 	_bilder(10)
 	assert_int(_hb.oberkante()).is_equal(y)
 	assert_int(y).is_greater_equal(464)
@@ -297,3 +308,91 @@ func test_ac30_folge_erst_nach_dem_schliessen_und_vor_dem_abrechnungsbogen() -> 
 	assert_array(_begonnen).contains_exactly([F_NORD])
 	assert_int(folge_aus_ms).is_greater(beginn_ms)
 	assert_int(bogen_ms).is_greater_equal(folge_aus_ms)
+
+
+# Nachweis, „Ergebnis wird während eines Besuchs fertig“: Das volle Logbuch deckt die Karte, die Folge wartet auf sein
+# Schließen. Die Karte dahinter verschiebt sich nicht.
+func test_volles_logbuch_haelt_die_folge_zurueck_bis_es_schliesst() -> void:
+	await _aufbau(NachweisLesesicht.new())
+	await _rueckkehr_oeffnen()
+	_hb.logbuch_neu_verlangt.emit(true)
+	assert_bool(_lb.visible).is_true()
+	_port.nachweis = NF.sicht({F_SUED: L_SUED})
+	_bilder(20)
+	assert_array(_begonnen).is_empty()
+	assert_float(_karte.bild().versatz_dy).is_equal(0.0)
+	_lb.schliessen()
+	_bilder(2)
+	assert_array(_begonnen).contains_exactly([F_SUED])
+
+
+func test_logbuch_aus_dem_kontor_haelt_die_folge_zurueck_bis_es_schliesst() -> void:
+	await _aufbau(NachweisLesesicht.new())
+	await _rueckkehr_oeffnen()
+	_hb.schliessen_verlangt.emit()
+	_bilder(5)
+	assert_bool(_zr.logbuch_oeffnen()).is_true()
+	_port.nachweis = NF.sicht({F_NORD: L_NORD})
+	_bilder(20)
+	assert_array(_begonnen).is_empty()
+	_lb.schliessen()
+	_bilder(2)
+	assert_array(_begonnen).contains_exactly([F_NORD])
+
+
+# Auch nach dem Zeigen einer Bahn deckt das wieder volle Logbuch die Karte.
+func test_logbuch_haelt_die_folge_auch_nach_dem_zeigen_einer_bahn_zurueck() -> void:
+	await _aufbau(_gesehen())
+	await _rueckkehr_oeffnen()
+	_hb.logbuch_neu_verlangt.emit(true)
+	await _tipp(_lb, "Fenster0")
+	_bilder(10)
+	_lb.halb_setzen(false)
+	_port.nachweis = NF.sicht({F_SUED: L_SUED})
+	_bilder(20)
+	assert_array(_begonnen).is_empty()
+	_lb.schliessen()
+	_bilder(2)
+	assert_array(_begonnen).contains_exactly([F_SUED])
+
+
+func test_nach_der_bahn_steht_die_nahsicht_wieder_an_derselben_stelle() -> void:
+	await _aufbau(_gesehen())
+	_karte.nah()
+	_bilder(10)
+	_karte.ausschnitt().versatz_nah += Vector2(-40.0, -90.0)
+	_karte.call(&"_versatz_gezogen", _karte.ausschnitt().versatz_nah)
+	_bilder(2)
+	var vorher: Vector2 = _karte.ausschnitt().versatz_nah
+	_zr.logbuch_oeffnen()
+	await _tipp(_lb, "Fenster1")
+	_bilder(10)
+	await _tipp(_lb, "Fenster0")
+	_bilder(10)
+	assert_bool(_karte.ausschnitt().nah).is_false()
+	_lb.halb_setzen(false)
+	_bilder(10)
+	assert_bool(_karte.ausschnitt().nah).is_true()
+	assert_vector(_karte.ausschnitt().versatz_nah).is_equal_approx(vorher, Vector2(TOL, TOL))
+
+
+func test_nach_der_bahn_bleibt_die_uebersicht_wenn_sie_vorher_stand() -> void:
+	await _aufbau(_gesehen())
+	_zr.logbuch_oeffnen()
+	await _tipp(_lb, "Fenster1")
+	_bilder(10)
+	_lb.schliessen()
+	_bilder(10)
+	assert_bool(_karte.ausschnitt().nah).is_false()
+
+
+# Ein neues „Öffnen“ beginnt in der Übersicht, auch wenn die Bahn aus der Nahsicht heraus gezeigt wurde (Karte Regel 4).
+func test_neues_oeffnen_waehrend_der_bahn_beginnt_in_der_uebersicht() -> void:
+	await _aufbau(_gesehen())
+	_karte.nah()
+	_bilder(10)
+	_zr.logbuch_oeffnen()
+	await _tipp(_lb, "Fenster1")
+	_bilder(10)
+	await _rueckkehr_oeffnen()
+	assert_bool(_karte.ausschnitt().nah).is_false()

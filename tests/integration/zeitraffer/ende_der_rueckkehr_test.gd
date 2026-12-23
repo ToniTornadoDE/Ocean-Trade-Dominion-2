@@ -43,6 +43,9 @@ class KarteDouble extends Node:
 	func halbblatt_oberkante(dp: float) -> void:
 		protokoll.append("oberkante:%d" % int(dp))
 
+	func nachweis_bahnen_quelle_setzen(_quelle: Callable) -> void:
+		pass
+
 
 ## EO-Double: verbindet sich wie `Oberflaeche.zeitraffer_verbinden`, protokolliert Meldungen mit Uhrstand und zählt
 ## jeden Ruf ihrer Oberflächen (Fallen), die der Zeitraffer nie selbst rufen darf (AC-20).
