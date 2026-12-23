@@ -51,3 +51,9 @@ das ist nicht gemessen.
 - AC-16 nennt acht Ankünfte und ein Ereignis. Die Welt hatte zwei Ankünfte bis zur Mitte. Acht Ankünfte mit Klammer zeigt die
   Belegszene `story-011-lauf-streifen-und-karte-im-lauf/zr-lauf-web.png`, dort ohne echte Karte.
 - Nicht geprüft: Vorleser, iPhone.
+
+## Nachprüfung der Belege von 013, 014 und 016 (2026-12-23)
+
+Neuer Web-Bau mit dem Stand von `b6472966`, im Browser neben die Bilder dieses Tages gelegt: Rückkehr-Halbblatt, hochgezogenes
+Logbuch, gezeigte Bahn, volles Logbuch und die wiederhergestellte Nahansicht sehen unverändert aus. Die Belege gelten weiter,
+nichts wurde neu aufgenommen.

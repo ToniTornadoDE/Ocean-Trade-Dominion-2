@@ -56,4 +56,9 @@ Das Schwinden beginnt in der Karte etwa ein Bild vor dem ersten gemeldeten Bild 
 - AC-64, mit Abweichung: `tests/integration/karte/karte_fracht_ruhe_tag_test.gd` lässt den echten Kern und die echte Karte laufen und
   prüft je Bild. Ganzer Spieltag (`KARTE_GANZER_TAG=1`): 9 755 Bilder, 45 Stufenwechsel, 12 Häfen, 0 Verstöße. In der Suite läuft ein
   Ausschnitt von 15 000 s. `fn-ruhe.webm` ist eine Aufnahme von 45 s bei echter 10-facher Geschwindigkeit mit einem Schwinden an
-  New York, nicht der ganze Tag (das wären 2,4 h). Das Kästchen bleibt offen, bis die Abweichung angenommen ist.
+  New York, nicht der ganze Tag (das wären 2,4 h). Überholt durch den nächsten Punkt.
+- AC-64 erfüllt, ohne Abweichung: `fn-ruhe.webm` ist jetzt die Aufnahme des ganzen Spieltags bei echter 10-facher Geschwindigkeit
+  (t = 0 bis 86 400 s, Dauer 8 640 s, 390 × 844, 15,8 MB, Testbau, Fall `g_ruhe_tag` mit echtem Kern und echter Karte). Ereignisprotokoll:
+  `karte-020/fn-ruhe-protokoll.txt`, 140 Zeilen mit Änderungen im Kern (Entstehung, 180 TEU abgeliefert), 39 mit Änderungen der
+  Frachtpunkte, 0 Zeilen „VERSTOSS“. Das Wandern der Nachfrage läuft im Kern über 24 bis 34 Tage und hat kein eigenes Zeichen.
+  Stichproben aus dem Video bei 5, 2 400, 5 400 und 8 620 s angesehen: nur Punkte, Zahlen und Schiffe ändern sich.

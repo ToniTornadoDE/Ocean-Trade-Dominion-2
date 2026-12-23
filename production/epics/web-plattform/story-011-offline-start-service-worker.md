@@ -1,12 +1,12 @@
 # Story 011: Offline-Start mit Service Worker und sicherem Update
 
 > **Epic**: Web-Plattform
-> **Status**: Blocked (Nachtrag zu ADR-0010 nötig, siehe „Offene Entscheidungen“)
+> **Status**: In Progress (Änderungen am Bau und an der Shell erst nach dem nächsten Auslieferungs-Commit)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 bis 2 Tage; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-23 (angelegt; Worker der Vorlage mit Attrappen geprüft, nichts umgesetzt)
+> **Last Updated**: 2026-12-23 (angelegt; Worker der Vorlage mit Attrappen geprüft, nichts umgesetzt; Nachtrag zu ADR-0010 freigegeben und eingetragen)
 
 ## Context
 
@@ -28,7 +28,7 @@ Die App startet heute nicht ohne Netz. Der Export kann einen Service Worker mitl
 - [ ] **AC-1 Export.** Alle Web-Presets exportieren mit `progressive_web_app/enabled=true`, Standalone, Hochformat, drei Icons, deutscher Offline-Seite und `ensure_cross_origin_isolation_headers=false`. Manifest-Link in der Shell und handgeschriebenes Manifest entfallen im selben Schritt (Entscheidungen 1 und 2).
 - [ ] **AC-2 Offline.** Nach einem Start mit Netz startet das Spiel bei abgeschaltetem Server und zeigt dieselbe Welt.
 - [ ] **AC-3 Vorladen.** Ein neuer Worker gilt erst als installiert, wenn alle Dateien seines Baus geladen sind. Scheitert eine, startet der alte Bau weiter, auch ohne Netz (Entscheidung 7).
-- [ ] **AC-4 Nie gemischt.** Ein Start mit aktivem Worker verwendet nur Dateien eines Baus. Das gilt auch, wenn der Server während der Installation auf einen dritten Bau wechselt und wenn eine Datei im Cache fehlt. *(Braucht den Nachtrag zu ADR-0010.)*
+- [ ] **AC-4 Nie gemischt.** Ein Start mit aktivem Worker verwendet nur Dateien eines Baus. Das gilt auch, wenn der Server während der Installation auf einen dritten Bau wechselt und wenn eine Datei im Cache fehlt. (ADR-0010 Entscheidung 7, Nachtrag 2026-12-23)
 - [ ] **AC-5 Update ohne Bestätigung.** Bau A läuft, Bau B wird ausgeliefert: kein Neuladen von selbst. Nach dem Schließen aller Fenster startet B, auch ohne Netz (Entscheidung 4, O6).
 - [ ] **AC-6 Update mit Bestätigung.** Der Host meldet ein wartendes Update höchstens einmal, über `pwa_update_available` oder die Abfrage `pwa_needs_update()` im `_ready`. Nach der Bestätigung kommt erst die Sicherung mit `oncomplete`, dann `pwa_update()`. Scheitert die Sicherung, gibt es kein Update.
 - [ ] **AC-7 Spielstand.** Der Stand aus Bau A lädt in Bau B. Der Worker liest und löscht nie IndexedDB oder `localStorage`.
@@ -58,7 +58,7 @@ Mit den zwei Ergänzungen aus dem Vorschlag unten liefen die beiden Mischfälle 
 
 ## Offene Entscheidungen
 
-1. **Nachtrag zu ADR-0010, Entscheidung 7 (blockiert AC-4).** Das Build-Skript ändert zwei weitere Stellen im exportierten Worker und bricht ab, wenn eine nicht genau einmal vorkommt:
+1. **Erledigt: Nachtrag zu ADR-0010, Entscheidung 7**, vom Nutzer am 2026-12-23 freigegeben. Das Build-Skript ändert zwei weitere Stellen im exportierten Worker und bricht ab, wenn eine nicht genau einmal vorkommt:
    - `install` lädt jede Datei mit ihrer SHA-256-Prüfsumme (`new Request(datei, { cache: 'no-cache', integrity: … })`). Passt eine Datei nicht zum Bau, scheitert die Installation, und der alte Bau bleibt.
    - Fehlt beim Start eine Datei im Cache, verwirft der Worker seinen ganzen Cache und lädt alles vom Server. Ohne Netz erscheint wie bisher die Offline-Seite. Danach startet das Spiel erst mit dem nächsten Update wieder offline.
 2. **Hinweis „Neue Version bereit“** (AC-6): Text und Ort entscheidet der Nutzer (ADR-0010 Entscheidung 4). Ohne Hinweis gilt der neue Bau beim nächsten Kaltstart.

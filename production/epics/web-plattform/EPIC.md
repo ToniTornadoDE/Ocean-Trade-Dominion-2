@@ -4,7 +4,7 @@
 > **GDD**: kein eigenes GDD. Abnehmende GDDs: `design/gdd/reederei-identitaet.md` (Namensfeld, AC-17, OQ-1), `design/gdd/entscheidungs-oberflaeche.md` (EO Regel 13, AC-18, Regel 25), `design/gdd/einstieg.md` (Schrift bis 200 %)
 > **Architecture Module**: `src/host/` (Port `PlattformPort`, Wertobjekt `PlattformLage`, Adapter `WebPlattform`, Desktop-Variante) und `web/shell.html` (eigene HTML-Shell mit dem Inline-Skript `otdPlattform`)
 > **Status**: Ready
-> **Stories**: 11 angelegt (Stand 2026-12-23: 5 Complete, 5 In Review mit offenem Gerätelauf, 1 Blocked); Tabelle unter „Stories“
+> **Stories**: 11 angelegt (Stand 2026-12-23: 5 Complete, 5 In Review mit offenem Gerätelauf, 1 In Progress); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-19
 > **Governing ADRs**: ADR-0009, ADR-0003, ADR-0007, ADR-0008, ADR-0010
 > **Engine Risk**: HIGH (ADR-0009: Web-Export und Browser-Verhalten nach dem Wissensstand des Modells; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -56,7 +56,7 @@ Die Registry führt kein System `plattform`. Das Epic deckt deshalb keine eigene
 | 008 | [Geräte-Speicher `otd.geraet.v1`](story-008-geraete-speicher.md) | Integration | In Review | ADR-0009, ADR-0002, ADR-0008 |
 | 009 | [`querformat` in der `PlattformLage`](story-009-querformat.md) | Logic | Complete | ADR-0009, ADR-0008 |
 | 010 | [Tippflächen für Datei sichern, Datei wählen und Text kopieren](story-010-tippflaechen-datei-und-zwischenablage.md) | Integration | In Review | ADR-0009, ADR-0003, ADR-0008 |
-| 011 | [Offline-Start mit Service Worker und sicherem Update](story-011-offline-start-service-worker.md) | Integration | Blocked | ADR-0010, ADR-0012, ADR-0002, ADR-0009 |
+| 011 | [Offline-Start mit Service Worker und sicherem Update](story-011-offline-start-service-worker.md) | Integration | In Progress | ADR-0010, ADR-0012, ADR-0002, ADR-0009 |
 
 QL-STORY-READY und PR-EPIC übersprungen (Lean-Modus).
 

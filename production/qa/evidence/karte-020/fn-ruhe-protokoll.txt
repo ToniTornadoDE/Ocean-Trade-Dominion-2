@@ -1,0 +1,182 @@
+KARTE_BELEG_G fall=ruhe beginn t=0
+KARTE_PROTOKOLL t=0 kern wartend={} abgeliefert=0/0 | karte punkte={}
+KARTE_PROTOKOLL t=4287 kern wartend={3:30} abgeliefert=0/0
+KARTE_PROTOKOLL t=4849 kern wartend={3:30, 9:10} abgeliefert=0/0
+KARTE_PROTOKOLL t=5922 kern wartend={2:10, 3:30, 9:10} abgeliefert=0/0
+KARTE_PROTOKOLL t=6406 kern wartend={2:10, 3:30, 9:10, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=6603 kern wartend={2:10, 3:30, 5:60, 9:10, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=8364 kern wartend={1:30, 2:10, 3:30, 5:60, 9:10, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=8466 kern wartend={1:30, 2:50, 3:30, 5:60, 9:10, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=9008 kern wartend={1:30, 2:50, 3:30, 5:60, 6:60, 9:10, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=9586 kern wartend={1:30, 2:50, 3:30, 5:60, 6:60, 9:70, 10:40} abgeliefert=0/0
+KARTE_PROTOKOLL t=9793 kern wartend={1:30, 2:50, 3:30, 5:60, 6:60, 9:70, 10:70} abgeliefert=0/0
+KARTE_PROTOKOLL t=10952 kern wartend={1:30, 2:50, 3:40, 5:60, 6:60, 9:70, 10:70} abgeliefert=0/0
+KARTE_PROTOKOLL t=11308 kern wartend={1:30, 2:100, 3:40, 5:60, 6:60, 9:70, 10:70} abgeliefert=0/0
+KARTE_PROTOKOLL t=12124 kern wartend={1:30, 2:100, 3:40, 5:90, 6:60, 9:70, 10:70} abgeliefert=0/0
+KARTE_PROTOKOLL t=12610 kern wartend={1:30, 2:100, 3:40, 5:90, 6:60, 9:70, 10:70, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=12727 kern wartend={1:70, 2:100, 3:40, 5:90, 6:60, 9:70, 10:70, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=13105 kern wartend={1:70, 2:100, 3:40, 4:30, 5:90, 6:60, 9:70, 10:70, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=13228 kern wartend={1:70, 2:100, 3:40, 4:30, 5:90, 6:60, 9:70, 10:100, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=13704 kern wartend={1:70, 2:110, 3:40, 4:30, 5:90, 6:60, 9:70, 10:100, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=14969 kern wartend={1:70, 2:110, 3:40, 4:30, 5:90, 6:60, 7:10, 9:70, 10:100, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=15868 kern wartend={1:70, 2:110, 3:40, 4:30, 5:90, 6:60, 7:10, 8:60, 9:70, 10:100, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=15880 kern wartend={1:70, 2:110, 3:40, 4:30, 5:90, 6:60, 7:10, 8:60, 9:90, 10:100, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=16364 kern wartend={1:70, 2:110, 3:40, 4:30, 5:90, 6:60, 7:10, 8:60, 9:90, 10:150, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=16365 karte punkte={10:1}
+KARTE_PROTOKOLL t=18276 kern wartend={1:70, 2:110, 3:50, 4:30, 5:90, 6:60, 7:10, 8:60, 9:90, 10:150, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=19365 kern wartend={1:70, 2:110, 3:50, 4:30, 5:90, 6:60, 7:10, 8:60, 9:140, 10:150, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=19367 karte punkte={9:1, 10:1}
+KARTE_PROTOKOLL t=19445 kern wartend={1:70, 2:110, 3:50, 4:30, 5:90, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=19536 kern wartend={1:70, 2:110, 3:50, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=20396 kern wartend={1:70, 2:140, 3:50, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=20398 karte punkte={2:1, 9:1, 10:1}
+KARTE_PROTOKOLL t=20972 kern wartend={1:90, 2:140, 3:50, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=23069 kern wartend={1:90, 2:140, 3:80, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=24248 kern wartend={1:90, 2:150, 3:80, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=24378 kern wartend={1:140, 2:150, 3:80, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=24380 karte punkte={1:1, 2:1, 9:1, 10:1}
+KARTE_PROTOKOLL t=24536 kern wartend={1:140, 2:150, 3:80, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:190, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=24697 kern wartend={1:140, 2:150, 3:80, 4:30, 5:110, 6:60, 7:10, 8:60, 9:140, 10:200, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=25573 kern wartend={1:140, 2:150, 3:80, 4:30, 5:110, 6:60, 7:40, 8:60, 9:140, 10:200, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=25693 kern wartend={1:140, 2:150, 3:80, 4:30, 5:110, 6:60, 7:40, 8:60, 9:200, 10:200, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=26757 kern wartend={1:140, 2:210, 3:80, 4:30, 5:110, 6:60, 7:40, 8:60, 9:200, 10:200, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=27034 kern wartend={1:140, 2:210, 3:80, 4:80, 5:110, 6:60, 7:40, 8:60, 9:200, 10:200, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=27259 kern wartend={1:140, 2:210, 3:80, 4:80, 5:110, 6:60, 7:40, 8:60, 9:200, 10:240, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=27260 karte punkte={1:1, 2:1, 9:1, 10:2}
+KARTE_PROTOKOLL t=27446 kern wartend={1:140, 2:210, 3:120, 4:80, 5:110, 6:60, 7:40, 8:60, 9:200, 10:240, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=27446 karte punkte={1:1, 2:1, 3:1, 9:1, 10:2}
+KARTE_PROTOKOLL t=27967 kern wartend={1:180, 2:210, 3:120, 4:80, 5:110, 6:60, 7:40, 8:60, 9:200, 10:240, 11:60, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=28101 kern wartend={1:180, 2:210, 3:120, 4:80, 5:110, 6:60, 7:40, 8:60, 9:200, 10:240, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=28414 kern wartend={1:180, 2:210, 3:120, 4:80, 5:110, 6:60, 7:40, 8:60, 9:230, 10:240, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=28449 kern wartend={1:180, 2:210, 3:120, 4:80, 5:110, 6:80, 7:40, 8:60, 9:230, 10:240, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=28650 kern wartend={1:180, 2:210, 3:90, 4:80, 5:110, 6:80, 7:40, 8:60, 9:230, 10:240, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=28655 karte punkte={1:1, 2:1, 3:0-1, 9:1, 10:2}
+KARTE_PROTOKOLL t=28657 karte punkte={1:1, 2:1, 9:1, 10:2}
+KARTE_PROTOKOLL t=30291 kern wartend={1:180, 2:210, 3:90, 4:80, 5:110, 6:80, 7:40, 8:60, 9:230, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=30358 kern wartend={1:180, 2:210, 3:90, 4:80, 5:110, 6:80, 7:40, 8:70, 9:230, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=31200 kern wartend={1:180, 2:210, 3:90, 4:80, 5:80, 6:80, 7:40, 8:70, 9:230, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=31905 kern wartend={1:180, 2:210, 3:90, 4:80, 5:110, 6:80, 7:40, 8:70, 9:230, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=32447 kern wartend={1:180, 2:210, 3:90, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=32449 karte punkte={1:1, 2:1, 9:2, 10:2}
+KARTE_PROTOKOLL t=33307 kern wartend={1:180, 2:230, 3:90, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:280, 11:100, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=33692 kern wartend={1:180, 2:230, 3:90, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:280, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=33693 karte punkte={1:1, 2:1, 9:2, 10:2, 11:1}
+KARTE_PROTOKOLL t=33779 kern wartend={1:180, 2:230, 3:140, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:280, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=33782 karte punkte={1:1, 2:1, 3:1, 9:2, 10:2, 11:1}
+KARTE_PROTOKOLL t=34832 kern wartend={1:240, 2:230, 3:140, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:280, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=34839 karte punkte={1:2, 2:1, 3:1, 9:2, 10:2, 11:1}
+KARTE_PROTOKOLL t=35174 kern wartend={1:240, 2:230, 3:140, 4:80, 5:110, 6:80, 7:40, 8:70, 9:290, 10:330, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=36121 kern wartend={1:240, 2:230, 3:140, 4:120, 5:110, 6:80, 7:40, 8:70, 9:290, 10:330, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=36124 karte punkte={1:2, 2:1, 3:1, 4:1, 9:2, 10:2, 11:1}
+KARTE_PROTOKOLL t=37394 kern wartend={1:240, 2:230, 3:140, 4:120, 5:110, 6:80, 7:40, 8:70, 9:290, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=37399 karte punkte={1:2, 2:1, 3:1, 4:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=38255 kern wartend={1:240, 2:230, 3:170, 4:120, 5:110, 6:80, 7:40, 8:70, 9:290, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=38990 kern wartend={1:240, 2:230, 3:170, 4:120, 5:110, 6:80, 7:40, 8:70, 9:300, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=39220 kern wartend={1:240, 2:240, 3:170, 4:120, 5:110, 6:80, 7:40, 8:70, 9:300, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=39223 karte punkte={1:2, 2:2, 3:1, 4:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=39226 kern wartend={1:280, 2:240, 3:170, 4:120, 5:110, 6:80, 7:40, 8:70, 9:300, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=39345 kern wartend={1:280, 2:240, 3:170, 4:120, 5:110, 6:140, 7:40, 8:70, 9:300, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=39348 karte punkte={1:2, 2:2, 3:1, 4:1, 6:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=42270 kern wartend={1:280, 2:240, 3:170, 4:120, 5:130, 6:140, 7:40, 8:70, 9:300, 10:360, 11:160, 12:20} abgeliefert=0/0
+KARTE_PROTOKOLL t=42270 karte punkte={1:2, 2:2, 3:1, 4:1, 5:1, 6:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=42576 kern wartend={1:280, 2:240, 3:170, 4:120, 5:130, 6:140, 7:40, 8:70, 9:300, 10:360, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=42740 kern wartend={1:280, 2:240, 3:180, 4:120, 5:130, 6:140, 7:40, 8:70, 9:300, 10:360, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=43221 kern wartend={1:280, 2:240, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:300, 10:360, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=43450 kern wartend={1:280, 2:240, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:300, 10:420, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=43460 kern wartend={1:320, 2:240, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:300, 10:420, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=43528 kern wartend={1:320, 2:240, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:320, 10:420, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=45230 kern wartend={1:320, 2:290, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:320, 10:420, 11:160, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=45268 kern wartend={1:320, 2:290, 3:180, 4:120, 5:130, 6:140, 7:40, 8:90, 9:320, 10:420, 11:210, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=45672 kern wartend={1:320, 2:290, 3:180, 4:170, 5:130, 6:140, 7:40, 8:90, 9:320, 10:420, 11:210, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=45875 kern wartend={1:320, 2:290, 3:180, 4:170, 5:130, 6:140, 7:40, 8:90, 9:330, 10:420, 11:210, 12:60} abgeliefert=0/0
+KARTE_PROTOKOLL t=46530 kern wartend={1:320, 2:180, 3:180, 4:170, 5:130, 6:140, 7:40, 8:90, 9:330, 10:420, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=46533 karte punkte={1:2, 2:1-1, 3:1, 4:1, 5:1, 6:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=46534 karte punkte={1:2, 2:1, 3:1, 4:1, 5:1, 6:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=47456 kern wartend={1:320, 2:180, 3:240, 4:170, 5:130, 6:140, 7:40, 8:90, 9:330, 10:420, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=47456 karte punkte={1:2, 2:1, 3:2, 4:1, 5:1, 6:1, 9:2, 10:3, 11:1}
+KARTE_PROTOKOLL t=49272 kern wartend={1:320, 2:180, 3:240, 4:170, 5:130, 6:140, 7:40, 8:90, 9:330, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=49273 karte punkte={1:2, 2:1, 3:2, 4:1, 5:1, 6:1, 9:2, 10:4, 11:1}
+KARTE_PROTOKOLL t=49423 kern wartend={1:320, 2:180, 3:240, 4:170, 5:130, 6:140, 7:40, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=49424 karte punkte={1:2, 2:1, 3:2, 4:1, 5:1, 6:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=49784 kern wartend={1:320, 2:180, 3:240, 4:170, 5:130, 6:140, 7:90, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=50859 kern wartend={1:320, 2:230, 3:240, 4:170, 5:130, 6:140, 7:90, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=51424 kern wartend={1:350, 2:230, 3:240, 4:170, 5:130, 6:140, 7:90, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=51535 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:140, 7:90, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=51690 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:160, 7:90, 8:90, 9:390, 10:480, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=52038 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:160, 7:90, 8:90, 9:390, 10:520, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=52250 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:160, 7:90, 8:90, 9:420, 10:520, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=54316 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:160, 7:90, 8:100, 9:420, 10:520, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=54698 kern wartend={1:350, 2:230, 3:240, 4:170, 5:140, 6:160, 7:90, 8:100, 9:430, 10:520, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=54712 kern wartend={1:350, 2:230, 3:300, 4:170, 5:140, 6:160, 7:90, 8:100, 9:430, 10:520, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=56024 kern wartend={1:350, 2:230, 3:300, 4:170, 5:140, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=56633 kern wartend={1:350, 2:230, 3:300, 4:170, 5:180, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=57141 kern wartend={1:350, 2:240, 3:300, 4:170, 5:180, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=57142 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=57506 kern wartend={1:390, 2:240, 3:300, 4:170, 5:180, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=30/0
+KARTE_PROTOKOLL t=57507 karte punkte={1:3, 2:2, 3:2, 4:1, 5:1, 6:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=58320 kern wartend={1:270, 2:240, 3:300, 4:170, 5:180, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=140/0
+KARTE_PROTOKOLL t=58321 karte punkte={1:2-1, 2:2, 3:2, 4:1, 5:1, 6:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=58323 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=58369 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:100, 9:430, 10:560, 11:210, 12:60} abgeliefert=140/0
+KARTE_PROTOKOLL t=59373 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:100, 9:470, 10:560, 11:210, 12:60} abgeliefert=140/0
+KARTE_PROTOKOLL t=59484 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:100, 9:470, 10:560, 11:210, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=59638 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:100, 9:470, 10:580, 11:210, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=60046 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:100, 9:470, 10:580, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=60639 kern wartend={1:270, 2:240, 3:300, 4:200, 5:180, 6:160, 7:90, 8:160, 9:470, 10:580, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=60639 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 8:1, 9:3, 10:4, 11:1}
+KARTE_PROTOKOLL t=61707 kern wartend={1:270, 2:240, 3:310, 4:200, 5:180, 6:160, 7:90, 8:160, 9:470, 10:580, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=62035 kern wartend={1:330, 2:240, 3:310, 4:200, 5:180, 6:160, 7:90, 8:160, 9:470, 10:580, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=62064 kern wartend={1:330, 2:240, 3:310, 4:200, 5:180, 6:160, 7:90, 8:160, 9:470, 10:600, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=62065 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 8:1, 9:3, 10:5, 11:1}
+KARTE_PROTOKOLL t=62188 kern wartend={1:330, 2:240, 3:310, 4:200, 5:210, 6:160, 7:90, 8:160, 9:470, 10:600, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=62681 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:160, 7:90, 8:160, 9:470, 10:600, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=63083 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:160, 7:90, 8:160, 9:520, 10:600, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=63083 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 8:1, 9:4, 10:5, 11:1}
+KARTE_PROTOKOLL t=64382 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:160, 7:130, 8:160, 9:520, 10:600, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=64382 karte punkte={1:2, 2:2, 3:2, 4:1, 5:1, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1}
+KARTE_PROTOKOLL t=64578 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:160, 7:130, 8:160, 9:520, 10:630, 11:240, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=65797 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:160, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=66101 kern wartend={1:330, 2:290, 3:310, 4:200, 5:210, 6:220, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=67724 kern wartend={1:330, 2:290, 3:320, 4:200, 5:210, 6:220, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=68284 kern wartend={1:380, 2:290, 3:320, 4:200, 5:210, 6:220, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=68284 karte punkte={1:3, 2:2, 3:2, 4:1, 5:1, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1}
+KARTE_PROTOKOLL t=68667 kern wartend={1:380, 2:290, 3:320, 4:250, 5:210, 6:220, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=68667 karte punkte={1:3, 2:2, 3:2, 4:2, 5:1, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1}
+KARTE_PROTOKOLL t=68953 kern wartend={1:380, 2:340, 3:320, 4:250, 5:210, 6:220, 7:130, 8:160, 9:520, 10:630, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=69007 kern wartend={1:380, 2:340, 3:320, 4:250, 5:210, 6:220, 7:130, 8:160, 9:520, 10:670, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=69341 kern wartend={1:380, 2:340, 3:320, 4:250, 5:210, 6:220, 7:130, 8:160, 9:540, 10:670, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=70240 kern wartend={1:380, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:670, 11:280, 12:100} abgeliefert=140/0
+KARTE_PROTOKOLL t=70595 kern wartend={1:380, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:670, 11:280, 12:120} abgeliefert=140/0
+KARTE_PROTOKOLL t=70596 karte punkte={1:3, 2:2, 3:2, 4:2, 5:1, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=70650 kern wartend={1:380, 2:300, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:670, 11:280, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=71442 kern wartend={1:380, 2:300, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:670, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=72991 kern wartend={1:380, 2:300, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:730, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=73294 kern wartend={1:380, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:540, 10:730, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=74232 kern wartend={1:380, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:160, 9:560, 10:730, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=74671 kern wartend={1:380, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:190, 9:560, 10:730, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=75285 kern wartend={1:440, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:190, 9:560, 10:730, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=76702 kern wartend={1:440, 2:340, 3:320, 4:250, 5:230, 6:220, 7:130, 8:190, 9:560, 10:770, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=76954 kern wartend={1:440, 2:340, 3:350, 4:250, 5:230, 6:220, 7:130, 8:190, 9:560, 10:770, 11:330, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=77216 kern wartend={1:440, 2:340, 3:350, 4:250, 5:230, 6:220, 7:130, 8:190, 9:560, 10:770, 11:370, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=78846 kern wartend={1:440, 2:340, 3:350, 4:250, 5:230, 6:220, 7:180, 8:190, 9:560, 10:770, 11:370, 12:120} abgeliefert=180/0
+KARTE_PROTOKOLL t=79890 kern wartend={1:440, 2:340, 3:350, 4:250, 5:230, 6:220, 7:180, 8:190, 9:560, 10:770, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=80002 kern wartend={1:440, 2:370, 3:350, 4:250, 5:230, 6:220, 7:180, 8:190, 9:560, 10:770, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=80002 karte punkte={1:3, 2:3, 3:2, 4:2, 5:1, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=80040 kern wartend={1:440, 2:370, 3:350, 4:250, 5:230, 6:220, 7:180, 8:190, 9:590, 10:770, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=81681 kern wartend={1:440, 2:370, 3:350, 4:250, 5:260, 6:220, 7:180, 8:190, 9:590, 10:770, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=81682 karte punkte={1:3, 2:3, 3:2, 4:2, 5:2, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=82220 kern wartend={1:440, 2:370, 3:350, 4:250, 5:260, 6:220, 7:180, 8:190, 9:590, 10:780, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=82519 kern wartend={1:490, 2:370, 3:350, 4:250, 5:260, 6:220, 7:180, 8:190, 9:590, 10:780, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=82520 karte punkte={1:4, 2:3, 3:2, 4:2, 5:2, 6:1, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=82721 kern wartend={1:490, 2:370, 3:350, 4:250, 5:260, 6:280, 7:180, 8:190, 9:590, 10:780, 11:370, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=82721 karte punkte={1:4, 2:3, 3:2, 4:2, 5:2, 6:2, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=83281 kern wartend={1:490, 2:370, 3:350, 4:250, 5:260, 6:280, 7:180, 8:190, 9:590, 10:780, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=83539 kern wartend={1:490, 2:390, 3:350, 4:250, 5:260, 6:280, 7:180, 8:190, 9:590, 10:780, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=83997 kern wartend={1:490, 2:390, 3:350, 4:270, 5:260, 6:280, 7:180, 8:190, 9:590, 10:780, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=84622 kern wartend={1:490, 2:390, 3:350, 4:270, 5:260, 6:280, 7:180, 8:190, 9:590, 10:830, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=84864 kern wartend={1:490, 2:390, 3:390, 4:270, 5:260, 6:280, 7:180, 8:190, 9:590, 10:830, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=84865 karte punkte={1:4, 2:3, 3:3, 4:2, 5:2, 6:2, 7:1, 8:1, 9:4, 10:5, 11:1, 12:1}
+KARTE_PROTOKOLL t=85640 kern wartend={1:490, 2:390, 3:390, 4:270, 5:260, 6:280, 7:180, 8:190, 9:650, 10:830, 11:400, 12:160} abgeliefert=180/0
+KARTE_PROTOKOLL t=85641 karte punkte={1:4, 2:3, 3:3, 4:2, 5:2, 6:2, 7:1, 8:1, 9:5, 10:5, 11:1, 12:1}
+KARTE_BELEG_G fall=ruhe ende t=86400 ms=8640045
+KARTE_BELEG_G fall=g_ruhe_tag texte=[] knoepfe_im_inhalt=0

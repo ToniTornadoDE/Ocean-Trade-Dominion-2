@@ -16,6 +16,8 @@ Accepted
 
 ## Last Verified
 
+2026-12-23 — Nachtrag Prüfsummen und lückenhafter Cache (Entscheidungen 4 und 7, Rollback plan, Risks; Anlass: Der Worker der Vorlage mischte im Chromium-Test Dateien zweier Builds, Story web-plattform/011). Status bleibt Accepted; vom Nutzer am 2026-12-23 freigegeben („Alle Empfehlungen“ auf die Frage, ob jedes Update per Prüfsumme geprüft wird). Geprüft mit Attrappen in Chromium, nicht mit einem echten Build und nicht am Gerät.
+
 2026-12-23 — Nachtrag Übergang ohne Service Worker (Entscheidung 2, Migration Plan; Anlass: Die Live-Seite braucht App-Name, Symbol und App-Modus, der Service Worker ist noch nicht gebaut). Status bleibt Accepted; vom Nutzer am 2026-12-23 freigegeben („Ja, nachtragen“). Am Gerät nicht geprüft.
 
 2026-12-14 — Überarbeitung nach dem Review (godot-specialist): Service Worker der Vorlage erneut gelesen (`CACHED_FILES` aus `___GODOT_CACHE___`, `CACHEABLE_FILES` aus `___GODOT_OPT_CACHE___`, `install` lädt nur `CACHED_FILES`). Zuvor am selben Tag Entwurf: Export-Optionen im Editor-Binary 4.7.2 und der Service Worker aus `web_nothreads_release.zip` gelesen; Verhalten am Gerät nicht geprüft.
@@ -83,6 +85,7 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
 3. **Alles, was offline gebraucht wird, steht in der Dateiliste des Exports.** Eigenes JavaScript steht inline in der Shell (ADR-0009 §1); zusätzliche Dateien außerhalb des Exports gibt es nicht.
 4. **Update nur an einem sicheren Punkt.** Der Host hört auf `JavaScriptBridge.pwa_update_available`. Er ruft `pwa_update()` nie selbst. Die Oberfläche zeigt einen ruhigen Hinweis („Neue Version bereit“). Erst wenn der Spieler ihn bestätigt, löst der Kern eine Sicherung aus; nach deren `oncomplete` ruft der Host `pwa_update()`. Ohne Bestätigung gilt die neue Version beim nächsten Kaltstart, sofern der Service Worker dann wechselt (O3). Text und Ort des Hinweises sind eine Design-Entscheidung und gehen als GDD-Folge an den Nutzer.
    - **Abfrage beim Start (Review K2):** Der Host fragt zusätzlich im `_ready` einmal `JavaScriptBridge.pwa_needs_update()` ab. `pwa_update_available` meldet einen beim Start schon wartenden Worker asynchron über `getRegistration()`; ist das Signal da noch nicht verbunden, geht die Meldung verloren. Beide Wege führen in denselben Hinweis, und der Hinweis erscheint höchstens einmal.
+   - **Nachtrag 2026-12-23, „Was ist neu“** (Einstieg Regel 14, vom Nutzer freigegeben): „Neue Version bereit“ kommt vor dem Update, „Was ist neu“ nach dem Neustart. Beide sind getrennt.
    - **Zweites Fenster:** `pwa_update()` lädt alle Fenster desselben Ursprungs neu, auch ein zweites Fenster („woanders geöffnet“). Das ist zulässig, weil ein zweites Fenster nach ADR-0002 nie schreibt (nach gescheitertem Beanspruchen kein Schreiben bis zum Neuladen, ADR-0002 §17). Es verliert also keine Sicherung.
 5. **Spielstände über Versionen hinweg** lädt ADR-0002 (Formatversion und Migration). Diese ADR fügt dort nichts hinzu, verlangt aber, dass jeder Release-Build einen Spielstand des Vorgängers lädt (Validierung unten).
 6. **Cache-Name je Build — entfällt.** O1 ist beantwortet: Der Export füllt `CACHE_VERSION` mit einem Wert je Export (zwei Probe-Exporte: `'1797274878|2050022'` und `'1797274882|2117870'`). Das Build-Skript schreibt keinen Cache-Namen. Folge: Jeder Export, auch ohne Änderung, erzeugt ein Update.
@@ -92,6 +95,12 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
    - **Wirkung:** Ein neuer Worker gilt erst als installiert, wenn beide Dateien geladen sind (`cache.addAll` scheitert sonst als Ganzes). Scheitert der Download, bleibt der alte Worker mit vollständigem Cache aktiv.
    - **Kosten:** Das Update lädt den ganzen Build im Hintergrund (etwa 10 MB komprimiert). Während der Installation liegen alter und neuer Cache nebeneinander, kurz etwa 80 MB unkomprimiert im Speicherkontingent.
    - **Bewusster Widerspruch zu ADR-0012 K3:** Dort entfällt die Nachbearbeitung des Cache-Namens. Dieser Schritt ist die einzige verbleibende Nachbearbeitung einer Exportdatei; er ist eng (eine Zeile), prüft sich selbst und ist an O6 gebunden. Scheitert O6, ist der Rückfall Alternative 1 (eigener Service Worker).
+   - **Nachtrag 2026-12-23, Prüfsumme je Datei:** Vorladen allein verhindert keine Mischung. Wechselt der Server während der Installation von Build B auf Build C, legt der Worker der Vorlage Dateien aus B und C in denselben Cache, und der nächste Start läuft damit. Das Build-Skript schreibt deshalb die SHA-256-Summe jeder Datei aus `CACHED_FILES` in den Worker. `install` lädt jede Datei mit `new Request(datei, { cache: 'no-cache', integrity: 'sha256-…' })`. Passt eine Datei nicht zu ihrem Build, scheitert die Installation, und der alte Build läuft weiter. Beim nächsten Update-Abgleich versucht es der Browser neu.
+   - **Nachtrag 2026-12-23, lückenhafter Cache:** Fehlt beim Start eine Datei im Cache, holt der Worker der Vorlage nur die fehlenden Dateien vom Server und mischt sie mit den alten. Stattdessen verwirft der Worker dann seinen ganzen Cache und lädt alles vom Server. Der Spielstand ist davon nicht berührt; er liegt in IndexedDB, nicht im Cache.
+     - **Folge:** Danach startet das Spiel nicht mehr ohne Netz, bis das nächste Update installiert ist. Mit Netz startet es normal.
+     - Fehlt eine Datei und es gibt kein Netz, erscheint wie bisher die Offline-Seite, und der Cache bleibt liegen.
+   - **Umfang der Nachbearbeitung:** Das Build-Skript ändert damit drei Stellen im Worker statt einer: die Liste `CACHED_FILES`, das `addAll` in `install` und den Zweig für fehlende Dateien. Kommt eine Stelle nicht genau einmal vor, bricht es ab.
+   - **Nicht abgedeckt:** Der allererste Start läuft ohne Worker. Wechselt der Server genau während dieses Ladens den Build, kann dieser eine Start gemischt sein. Das ist auch ohne Service Worker so; Neuladen behebt es.
 8. **Startadresse (Review K3).** Der Worker beantwortet eine Navigation nur sicher offline, wenn die URL im Cache liegt; `/` liegt dort nicht. Die App startet über `start_url: ./index.html` aus dem Export und ist damit gedeckt. Für den Tab nennt die Anleitung (Einstieg) die Adresse mit `/index.html`, und der Server leitet `/` auf `/index.html` weiter (ADR-0012 §2).
 
 ## Alternatives Considered
@@ -125,6 +134,8 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
 ## Risks
 
 - **`index.wasm` und `index.pck` fehlen offline nach einem Update** (Review K1). Ohne Vorcache kommen beide erst beim ersten Abruf in den Cache, und `activate` löscht den alten Cache. *Gegenmaßnahme:* Vorcache im Build-Skript (Entscheidung 7); Testfall O6.
+- **Dateien zweier Builds gemischt** (Nachtrag 2026-12-23). *Gegenmaßnahme:* Prüfsumme je Datei und Verwerfen eines lückenhaften Caches (Entscheidung 7).
+- **Zurückschalten auf ein Release ohne Worker-Datei wirkt nicht** (Nachtrag 2026-12-23). Antwortet der Server auf `index.service.worker.js` mit 404, bleibt der installierte Worker aktiv und liefert weiter den neuen Build. *Gegenmaßnahme:* Ersatz-Worker in jedem Build ohne PWA-Option, ausgeliefert vor dem ersten Build mit Worker (Rollback plan).
 - **Update-Meldung geht beim Start verloren** (Review K2). *Gegenmaßnahme:* Abfrage `pwa_needs_update()` im `_ready` (Entscheidung 4).
 - **iOS registriert den Service Worker bei nicht voll vertrautem Zertifikat nicht** (O4). *Gegenmaßnahme:* Zertifikat aus einer lokalen Zertifizierungsstelle, die auf dem iPhone als vertrauenswürdig aktiviert ist (ADR-0012).
 - **`pwa_update()` lädt die Seite neu, bevor der Host weitermachen kann.** *Gegenmaßnahme:* Aufruf erst nach `oncomplete`.
@@ -158,6 +169,12 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
 Kein Bestandscode. Spike-Manifest bleibt im Spike. Seit dem Nachtrag 2026-12-23 gibt es das Übergangs-Manifest `web/pwa/index.manifest.json`; es entfällt mit dem Einschalten der PWA-Option (Entscheidung 2).
 
 **Rollback plan**: `progressive_web_app/enabled=false` und ein Manifest in der Shell (Stand Spike 3). Ein bereits installierter Service Worker muss dann mit einem leeren Ersatz-Worker abgemeldet werden; das Build-Skript hält dafür eine Vorlage bereit.
+
+**Nachtrag 2026-12-23, Ersatz-Worker:**
+
+- Jeder Build ohne PWA-Option liefert den Ersatz-Worker als `index.service.worker.js` aus. Geräte ohne Worker laden die Datei nie, weil dieser Build nichts registriert.
+- Der Ersatz-Worker übernimmt sofort (`skipWaiting`), löscht nur Caches mit dem Namen des Spiels und meldet sich ab. Er hat kein `fetch`, lädt keine Seite neu und greift nicht auf Spielstände zu.
+- Reihenfolge: Ein Build mit Ersatz-Worker und ohne PWA-Option muss live gewesen sein, bevor der erste Build mit Service Worker live geht. Nur auf diesen und spätere Releases wirkt ein Zurückschalten. Der Spieler sieht den alten Build ab dem zweiten Start.
 
 ## Validation Criteria
 

@@ -290,6 +290,25 @@ func test_host_oberflaeche_leser_hafen_fracht_und_wartend_fremd() -> void:
 	assert_bool(d.eigene_linie).is_true()
 
 
+# Fracht AC-65: Ziele aller Besitzer mit Menge und erster Linie des Spielers; ohne Weg bleibt die Linie leer. Gleiche
+# Mengen stehen nach Hafenkennung, damit die Zeilen zwischen zwei Snapshots nicht tauschen.
+func test_host_oberflaeche_leser_hafen_ziele_mit_menge_und_erster_linie() -> void:
+	var f: FrachtLesesicht = _register.sichten[&"fracht"]
+	f._gruppen = {Vector3i(HAFEN_A, 4, 0): 30, Vector3i(HAFEN_A, 3, 0): 30, Vector3i(HAFEN_A, HAFEN_B, 0): 40,
+			Vector3i(HAFEN_A, HAFEN_B, FREMD): 50, Vector3i(HAFEN_B, HAFEN_A, 0): 70}
+	var netz: LiniennetzLesesicht = _register.sichten[&"liniennetz"]
+	var eigene: Array[LiniennetzLesesicht.LinienSicht] = [netz.linie(LINIE)]
+	f._plaene = {SPIELER: Wegplan.rechnen(eigene, _befund.regeln.welt)}
+
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+
+	assert_array(d.ziele.map(func(z: HafenPanel.Ziel) -> Array: return [z.teu, z.linie])).is_equal([
+			[90, "T:hafen.hamburg – T:hafen.rotterdam"], [30, ""], [30, ""]])
+	assert_str(d.ziele[0].name).is_equal("T:hafen.rotterdam")
+	var welt: WeltLeser = _befund.regeln.welt
+	assert_str(d.ziele[1].name).is_equal(HostOberflaeche._name(welt, _texte, WeltLeser.ART_HAFEN, 3))
+
+
 func test_host_oberflaeche_leser_hafen_engpass_stau_und_warteschlange() -> void:
 	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
 	assert_int(d.kais).is_equal(KAIS)
