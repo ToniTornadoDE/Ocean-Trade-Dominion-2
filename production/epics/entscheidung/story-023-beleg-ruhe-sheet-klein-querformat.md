@@ -129,9 +129,24 @@ Lesesicht für Liniennamen und Taktstunden je Stufe).
 
 ## Stand 2026-12-23
 
-Belege vollständig, Status In Review. Zu entscheiden im Review: Die Pille „3 Brennpunkte“ ist 6 dp breiter als die anderen
-(AC-35), `daumen_oben` liegt bei 480 statt 506 (K10 mit der Platzhalter-Schrift, AC-36), und im Querformat scheint die
-Karte abgedunkelt durch (AC-39).
+Belege vollständig, Status In Review.
+
+**Maßabweichung durch die Schrift akzeptiert (Entscheidung des Nutzers, 2026-12-23, am Vergleichsbild: „Heutige behalten“).**
+Das Spiel behält die heutige Schrift. Damit gilt als angenommen: Die Pille „3 Brennpunkte“ misst 118 statt 112 dp (AC-35), und
+`daumen_oben` liegt mit Safe Area bei 446 statt 506 dp (AC-36; in der Belegszene ohne Safe Area 480 statt 540).
+
+Noch im Review zu entscheiden: Im Querformat scheint die Karte abgedunkelt durch (AC-39, „nur der Hinweis“).
+
+| Kriterium | Bild in `production/qa/evidence/story-023-eo-host-web/` |
+|---|---|
+| AC-35 | `eo-ruhe-drei-brennpunkte.png` (Belegszene), `eo-ruhe.png` (Spiel, ohne Brennpunkte) |
+| AC-36 | `eo-brennpunkt.png` mit eingezeichneter Linie bei `daumen_oben` |
+| AC-39 | `eo-querformat.png` (Spiel), `eo-klein.png` |
+| AC-44 | `eo-klein-geteilt.png` |
+
+Screenreader-Teil von Prognose AC-43, geprüft im Web-Build: nicht erfüllt. Der Barrierefreiheitsbaum des Browsers enthält nur
+die Zeichenfläche, keinen Text der Oberfläche; ein Screenreader kann die Prognose-Zeile dort nicht vorlesen. Das betrifft das
+ganze Spiel im Web und ist als OQ-3 im GDD der Entscheidungs-Oberfläche bis Alpha offen (ADR-0009, Abschnitt 10).
 
 ## Ursache der beiden Maße (2026-12-23)
 
@@ -147,7 +162,8 @@ Sans Regular gemessen. Gemessen mit `Font.get_string_size` bei 13 dp:
 | „Plus · mittel · lohnt ab einem halben Tag · vorläufig“ | 293 dp | 318 dp, `zeile_h` 80, `daumen_oben` 446 | 293 dp, `zeile_h` 60, `daumen_oben` 506 |
 
 Ohne Reserve: Die Prognose-Zeile füllt ihren Platz auch in Liberation Sans ganz aus, und „10 Brennpunkte“ passt um 1 dp nicht.
-Vorschlag, noch nicht entschieden: eine Projektschrift mit den Maßen von Liberation Sans. Die Schriftfamilie ist als HB-OQ-3,
+Der Vorschlag, eine Projektschrift mit den Maßen von Liberation Sans einzuführen, ist abgelehnt (Entscheidung des Nutzers,
+2026-12-23: „Heutige behalten“). Die Schriftfamilie ist als HB-OQ-3,
 BP-OQ-4 und PB-OQ-3 offen (`art-director`). An GDD und UX-Specs ist dafür nichts zu ändern.
 
 Probe im Web-Bau mit Liberation Sans Regular als Standardschrift, sonst unverändert: drei gleich breite Pillen, Felder 56 dp
