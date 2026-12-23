@@ -24,6 +24,39 @@ func test_regel10_santos_und_durban_neben_jeder_fremden_linie() -> void:
 					_pruefen("fremd_%d_%d" % [a, b], mass, true, w)
 
 
+# Knoten mit vier Linien und einer breiten Lücke rechts (Lage von Lissabon im Beleg karte/020): Bei 30 dp liegt die Zahl hinter
+# fünf Punkten auf der nächsten Linie. Die Punkte rücken dann bis 10 dp nach außen, statt auf 1 Punkt zurückzufallen (Regel 10).
+func test_regel10_fuenf_punkte_ruecken_nach_aussen_statt_auf_einen_zu_fallen() -> void:
+	var w: KarteWerte = KarteFakes.werte()
+	var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+	e.kennung = 3
+	e.ort = Vector2(195, 383)
+	e.rand = Rect2(0, 47, 390, 690)
+	e.name_breite = 50.0
+	e.name_kurz_breite = 24.0
+	for r: Vector2 in [Vector2(-100, -250), Vector2(110, -230), Vector2(-80, 240)]:
+		e.eigene_routen.append(r)
+		e.eigene_hin.append(true)
+	e.fremde_routen.append(Vector2(110, 220))
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, w)
+	assert_str(String(erg.fracht_form)).is_equal(String(PlatzwahlHafen.FRACHT_FUENF))
+	assert_float(erg.fracht_radius).is_between(EbeneFracht.radius(w), EbeneFracht.radius(w) + 10.0)
+	var plaetze: Array[Rect2] = EbeneFracht.platz(e.ort, erg.fracht_sektor, erg.fracht_form, erg.fracht_radius, w)
+	for r: Vector2 in e.eigene_routen + e.fremde_routen:
+		for platz: Rect2 in plaetze:
+			assert_bool(PlatzwahlHafen._strecke_trifft_rect(e.ort, e.ort + r, platz.grow(w.fremd_strich * 0.5))).is_false()
+
+
+# Das Ausrücken der fünf Punkte kostet keinen Namen seinen Direktplatz: „Perth“ (12, ohne Linie) steht im Ruhebild rechts
+# neben dem Hafen, auf dessen Höhe.
+func test_regel10_ausruecken_nimmt_perth_den_direktplatz_nicht() -> void:
+	var w: KarteWerte = KarteFakes.werte()
+	var karte: Karte = auto_free(SOLL.karte("ruhebild", Vector2(390, 844), w, true))
+	var erg: PlatzwahlHafen.Ergebnis = Platzwahl.lauf(karte.platzwahl_eingaben(), w).ergebnisse[12]
+	assert_float(erg.name_versatz.y).is_equal_approx(0.0, 0.01)
+	assert_float(erg.name_versatz.x).is_between(1.0, 40.0)
+
+
 func _pruefen(fall: String, mass: Vector2, leisten: bool, w: KarteWerte) -> void:
 	var karte: Karte = auto_free(SOLL.karte(fall, mass, w, leisten))
 	var ein: Array[PlatzwahlHafen.Eingabe] = karte.platzwahl_eingaben()

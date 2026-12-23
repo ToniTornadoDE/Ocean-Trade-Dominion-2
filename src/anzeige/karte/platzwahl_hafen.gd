@@ -21,6 +21,8 @@ const RUMPF_LUFT: float = 2.0
 const KORRIDOR_L: float = 3.0 * RUMPF_L_MAX + 2.0 * RUMPF_LUFT
 ## Schritte, die die Marke im Rückfall auf der Winkelhalbierenden nach außen rückt (je `marke_mass`).
 const MARKE_SCHRITTE: int = 6
+## So weit rücken die fünf Frachtpunkte nach außen (dp), bevor 1 Punkt plus Zahl gilt (Regel 10).
+const FRACHT_AUSSEN: float = 10.0
 ## Ab diesen Kosten hat ein Sektor eine Kollision.
 const KOLLISION: float = 1000.0
 ## Kosten je dp Abstand der nächsten Namenskante zum eigenen Kern.
@@ -374,7 +376,7 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 	var wahl_f: Array = []
 	# Sucht den Platz einer Stufe: 0 neben dem Direktplatz, 1 nur vom Namen abgewandt, 2 ohne Vorzug. Liefert die Wahl und ob
 	# sie ohne Kollision steht und dem Reede-Feld einen Platz lässt.
-	var suche_f: Callable = func(stufe: int, formen: Array) -> Array:
+	var suche_f: Callable = func(stufe: int, formen: Array, aussen: float) -> Array:
 		var belegt_f: Array[Rect2] = gewaehlt.duplicate()
 		if stufe == 0:
 			var mass_d: Vector2 = massen[direkt[0] as StringName]
@@ -383,15 +385,18 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 		var wahl: Array = _platz_suchen(e, w, routen, fest, belegt_f, hart_f, formen,
 				func(form: StringName, s: int, r: float) -> Array[Rect2]: return EbeneFracht.platz(e.ort, s, form, r, w),
 				func(_form: StringName, _s: int) -> float: return r0_f,
-				func(s: int) -> int: return 0 if ohne_vorzug else SEKTOREN / 2 - _schritte_zu(s, vorzug_name))
+				func(s: int) -> int: return 0 if ohne_vorzug else SEKTOREN / 2 - _schritte_zu(s, vorzug_name), false,
+				aussen)
 		if int(wahl[3]) > 0:
 			return [wahl, false]
 		belegt_f.append_array(EbeneFracht.platz(e.ort, int(wahl[1]), wahl[0] as StringName, float(wahl[2]), w))
 		return [wahl, _reede_bleibt(e, w, routen, fest, belegt_f, erg.marke_sektor)]
 	var stufen_f: Array = range(1 if direkt.is_empty() else 0, 3)
 	var reede_frei: bool = false
+	var stufe_f: int = 0
 	for stufe: int in stufen_f:
-		var fund: Array = suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS])
+		var fund: Array = suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS], 0.0)
+		stufe_f = stufe
 		wahl_f = fund[0]
 		reede_frei = fund[1]
 		if reede_frei:
@@ -399,12 +404,19 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 	if not reede_frei and wahl_f[0] == FRACHT_FUENF:
 		# Kostet erst der Abstand zu den Linien das Reede-Feld seinen Platz, gilt 1 Punkt plus Zahl (Platzmangel).
 		e._fracht_auf_linie = true
-		var vorher: bool = stufen_f.any(func(stufe: int) -> bool: return suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS])[1])
+		var vorher: bool = stufen_f.any(func(stufe: int) -> bool: return suche_f.call(stufe, [FRACHT_FUENF, FRACHT_EINS], 0.0)[1])
 		e._fracht_auf_linie = false
 		if vorher:
-			var fund: Array = suche_f.call(1, [FRACHT_EINS])
+			var fund: Array = suche_f.call(1, [FRACHT_EINS], 0.0)
 			if fund[1]:
+				stufe_f = 1
 				wahl_f = fund[0]
+				reede_frei = true
+	if wahl_f[0] == FRACHT_EINS:
+		# Bevor 1 Punkt gilt, rücken die fünf Punkte nach außen, wenn das weder den Direktplatz noch das Reede-Feld kostet.
+		var weiter: Array = suche_f.call(stufe_f, [FRACHT_FUENF, FRACHT_EINS], FRACHT_AUSSEN)
+		if weiter[0][0] == FRACHT_FUENF and int(weiter[0][3]) == 0 and (weiter[1] or not reede_frei):
+			wahl_f = weiter[0]
 	erg.fracht_form = wahl_f[0] as StringName
 	erg.fracht_sektor = int(wahl_f[1])
 	erg.fracht_radius = float(wahl_f[2])
@@ -796,10 +808,11 @@ static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
 # Kollisionen. Ein Kandidat, der [param hart] (Marken mit `marke_luft_platz`) berührt, wird nie gewählt, solange es einen
 # anderen gibt. Beim Namen ([param strahlen]) scheiden Lagen außerhalb des eigenen Gebiets aus ([method _mitte_im_gebiet],
 # [method _kante_im_gebiet]); der erste Frachtpunkt rückt nur im eigenen Gebiet nach außen.
+# Mit [param erste_aussen] rückt schon die erste Form in freien Sektoren bis zu diesem Weg nach außen, bevor die nächste gilt.
 # Liefert `[form, sektor, abstand, kollisionen]`.
 static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
 		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
-		strahlen: bool = false) -> Array:
+		strahlen: bool = false, erste_aussen: float = 0.0) -> Array:
 	# Grundradius je Form und Sektor nur einmal rechnen (der des Namens sucht selbst nach außen).
 	var r_cache: Dictionary[StringName, PackedFloat64Array] = {}
 	for form: StringName in formen:
@@ -850,6 +863,10 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 			if not zurueck.is_empty() and (form != NAME_UMBRUCH or wert + NAME_UMBRUCH_KOSTEN >= zurueck_wert):
 				return zurueck
 			return [form, wahl, basis.call(form, wahl), 0]
+		if form == formen[0] and erste_aussen > 0.0:
+			var weiter: Array = _weiter_aussen(e, w, routen, fest, gewaehlt, hart, form, kandidat, basis, weg, erste_aussen)
+			if not weiter.is_empty():
+				return weiter
 	if not zurueck.is_empty():
 		return zurueck
 	# Kein Sektor frei (am vollen Knoten zählt jeder Sektor eine Route): geometrisch prüfen, zuerst jede Form am Grundradius,
@@ -897,6 +914,31 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 	var s_n: int = _beste(func(s: int) -> float: return platz_kosten(_kollisionen_rects(e, w, routen, fest, gewaehlt,
 			kandidat.call(letzte, s, basis.call(letzte, s)), s), weg[s], s))
 	return [letzte, s_n, basis.call(letzte, s_n), 1]
+
+
+# Freie Sektoren in 2-dp-Schritten nach außen, höchstens [param grenze] über dem Grundradius; der innerste freie Platz
+# gewinnt, bei Gleichstand `platz_kosten`. Wie beim Direktplatz des Namens liegt jeder andere Hafen mindestens doppelt so weit
+# entfernt wie der eigene, damit die Punkte keinem Nachbarn den Namensplatz nehmen. Leer ohne Platz.
+static func _weiter_aussen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
+		hart: Array[Rect2], form: StringName, kandidat: Callable, basis: Callable, weg: PackedInt32Array,
+		grenze: float) -> Array:
+	for i: int in range(1, int(grenze / 2.0) + 1):
+		var wahl: int = -1
+		var wert: float = INF
+		for s: int in SEKTOREN:
+			var k: float = platz_kosten(0, weg[s], s)
+			if routen[s] + fest[s] > 0 or k >= wert:
+				continue
+			var rects: Array[Rect2] = kandidat.call(form, s, float(basis.call(form, s)) + 2.0 * i)
+			if _trifft(rects, hart) or not rects.all(
+					func(r: Rect2) -> bool: return _kante_im_gebiet(e, r, NAME_DIREKT_FERN)):
+				continue
+			if _kollisionen_rects(e, w, routen, fest, gewaehlt, rects, s, false, 0) == 0:
+				wert = k
+				wahl = s
+		if wahl >= 0:
+			return [form, wahl, float(basis.call(form, wahl)) + 2.0 * i, 0]
+	return []
 
 
 # Letzter Ausweg des Namens (Regel 10, Entscheidung des Nutzers 2026-12-22): gekürzt auf dem Bahnenband, wenn keine Form
