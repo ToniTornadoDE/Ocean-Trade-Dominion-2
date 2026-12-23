@@ -1,7 +1,7 @@
 # Story 024: Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -70,7 +70,7 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` und der Sign-off in `production/qa/evidence/eo-bogen-evidence.md`.
 
-**Status**: [~] Teilweise: `production/qa/evidence/story-024-eo-bogen-kaeufe/evidence.md` (AC-37 offen)
+**Status**: [x] `production/qa/evidence/story-024-eo-bogen-kaeufe/evidence.md`; Bildabnahme `production/qa/evidence/eo-bogen-evidence.md`
 
 ---
 
@@ -83,6 +83,8 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 
 ## Stand 2026-12-23
 
-AC-38, Investitionen AC-36 und AC-37 belegt (3ab327d0: Preis und „fehlen N“ für Linie, Kai und Region). **AC-37 nicht
-erfüllt:** Der Bogen hat weder Petrol-Kopf noch feste Oberkante `bogen_oben` noch Petrol-Pille (`design/ux/kontor.md`,
-Bogen-Kopf, Bogen-Zeilen, Bogen-Einträge, „Weiter“). Erst bauen, dann `eo-bogen.png` aufnehmen und `art-director` fragen.
+Alle vier Kriterien sind belegt. Der Bogen hat jetzt den Petrol-Kopf mit Kennung, die feste Oberkante `bogen_oben`, die
+Petrol-Pille „Weiter“ und seine Einträge ab `daumen_oben` (04f5455c). `art-director` (Agent) gibt AC-37 mit Auflagen frei;
+alle fünf Punkte sind danach behoben (Druckzustand, Flucht neben dem Scrollbalken, Hinweis „scrollt“, Nulllinie in
+Küstenlinie, Abstand unter dem Dispo-Band). AC-38: Das Blatt der Hafenwahl war 201 statt 240 dp hoch, während die Karte mit
+240 rechnete; es ist jetzt fest `sheet_min` hoch. Die Freigabe durch den Nutzer steht aus.

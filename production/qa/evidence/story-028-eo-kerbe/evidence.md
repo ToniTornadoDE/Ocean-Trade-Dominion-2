@@ -7,4 +7,10 @@ Stand 2026-12-23, Web-Export „Spieler“, echter Host und echte Karte, Chromiu
 
 Die Grenze 21 und 23 dp, auch über einem Rumpf, prüft `test_ac72_kerbe_trifft_bei_21_dp_nicht_bei_23` (`tests/unit/karte/karte_bahnen_test.gd`), nicht dieses Bild.
 
-Offen: „Liste → Karte“. `ErgebniskartenSheet.karte_angetippt` hat keinen Empfänger. Für Rückkehr-Blatt und Logbuch gibt es den Weg seit 63b9adeb (`zeitraffer.gd`, `_bei_bahn_zeigen`).
+„Liste → Karte“, gleicher Weg, aus der Nahsicht:
+
+- `liste-karte-1-nah.png`: Das Sheet liegt über der Nahsicht.
+- `liste-karte-2-bahn.png`: Nach dem Tipp auf die Ergebniskarte zeigt die Karte die Übersicht, die Bahn liegt im freien Teil.
+- `liste-karte-3-danach.png`: Nach dem Schließen steht die Nahsicht an derselben Stelle.
+
+Das Sheet ist hier schon niedriger als das halbe Bild; dass ein höheres auf die Hälfte geht, prüft `test_liste_karte_tipp_zeigt_bahn_des_eingriffs_ueber_dem_halben_sheet` (320 × 568, zwei Karten).

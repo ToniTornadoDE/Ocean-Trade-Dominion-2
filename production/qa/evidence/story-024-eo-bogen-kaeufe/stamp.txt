@@ -1,5 +1,10 @@
+Reviewed-Content-Hash: eo-bogen-320.png 6eadb80f447eeeacc6d63b6140f91d8c3e2e9da6
+Reviewed-Content-Hash: eo-bogen-druck.png abf8d8d54fa611c07954264f28b4ccb6d5ab06f4
+Reviewed-Content-Hash: eo-bogen-ebene-2.png 7906e795570a75dc8561d8d4e551c1fd5b036d63
 Reviewed-Content-Hash: eo-bogen-ist.png fadfe60dc4041a943cafa9008f47c25bd9f2dd3c
-Reviewed-Content-Hash: eo-hafenwahl.png 59c77469310e220a85915bea7ef21a8e9b1a4885
+Reviewed-Content-Hash: eo-bogen.png 214e8d0d1e8a64e65587ad9049cc335551e5bdcc
+Reviewed-Content-Hash: eo-bogen-schuld.png 572545458624dc5f9745e2ffcaa2e5119073c9a7
+Reviewed-Content-Hash: eo-hafenwahl.png 73af7c2c9b91aacbf7bd83d20f4e5548f044d06b
 Reviewed-Content-Hash: in-haefen-hohl.png 0c1ef4216fb88cdf55decc7f0eca8e01f4392e67
 Reviewed-Content-Hash: in-kasse-deckt-nicht.png 1fd79ef690063f21440237515cd077b2e1057b3d
 Reviewed-Content-Hash: in-kauf-gesperrt-nachholen.png 3ce8eea859571379b2dc28befedadb239a44fbe6

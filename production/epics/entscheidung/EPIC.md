@@ -102,11 +102,11 @@ None.
 | 021 | [Hinweisband und Menü Spielstand](story-021-hinweisband-und-menue-spielstand.md) | Integration | In Review | ADR-0007, ADR-0009 |
 | 022 | [Brennpunkt-Sheet mit echter Karte: Fokus über der Oberkante](story-022-sheet-mit-echter-karte.md) | Integration | In Review | ADR-0007 |
 | 023 | [Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat](story-023-beleg-ruhe-sheet-klein-querformat.md) | UI | In Review | ADR-0007, ADR-0009 |
-| 024 | [Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe](story-024-beleg-bogen-hafenwahl-kaeufe.md) | Visual/Feel | In Progress (Bogen nach UX-Spec fehlt, AC-37) | ADR-0007 |
+| 024 | [Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe](story-024-beleg-bogen-hafenwahl-kaeufe.md) | Visual/Feel | In Review | ADR-0007 |
 | 025 | [Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile](story-025-beleg-brennpunkte-und-prognose.md) | UI | In Review | ADR-0007, ADR-0006 |
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
 | 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
-| 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | In Progress („Liste → Karte“ offen) | ADR-0007, ADR-0006 |
+| 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | In Review | ADR-0007, ADR-0006 |
 | 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 031 | [Brennpunkt-Sheet als Ebene 2 der Liste und Rückmeldung nach dem Kauf](story-031-liste-ebene-2-und-nach-dem-kauf.md) | Integration | In Review | ADR-0007, ADR-0005 |

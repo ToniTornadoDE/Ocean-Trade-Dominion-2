@@ -1,7 +1,7 @@
 # Story 028: Sheet mit den Ergebniskarten auf den Treffer Kerbe
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -72,7 +72,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd`, grün; AC-72 mit echter Karte zusätzlich als Screenshot `nw-kerbe-sheet.png` in `production/qa/evidence/`.
 
-**Status**: [~] Teilweise: `production/qa/evidence/story-028-eo-kerbe/evidence.md` („Liste → Karte“ offen)
+**Status**: [x] `production/qa/evidence/story-028-eo-kerbe/evidence.md` 
 
 ---
 
@@ -85,8 +85,8 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 
 ## Completion Notes
 
-**Stand**: 2026-12-22
-**Verdict**: bleibt In Progress. ACs 1/3 voll (Regel 17, Kerbe), AC 2 bis auf „Liste → Karte“, AC-72 (Sheet-Teil) ohne Bild.
+**Stand**: 2026-12-23
+**Verdict**: In Review. Alle Kriterien umgesetzt; die Antwortzeit von 100 ms am Gerät misst Story 026.
 - `ErgebniskartenSheet` (`src/anzeige/oberflaeche/ergebniskarten_sheet.gd`): je gemeldeter Log-Position eine Ergebniskarte,
   beim ersten Bild gebaut, danach unverändert (kein Hochzählen, kein Tween, kein Ton); nur Karten mit Kerbe melden einen Tipp
   (`karte_angetippt`).
@@ -94,8 +94,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
   `log_lesen` mit der Eingriffs-ID ab und baut die Karte aus der Zeile der Nachweis-Lesesicht
   (`ErgebniskarteDatenAusFenster.zeile_daten`). Die Texte des Nachweises liest `HostOberflaeche` jetzt mit den übrigen
   Wertedateien (`PFAD_NACHWEIS_TEXTE`).
-- Offen: „Liste → Karte“ (Nachweis Regel 4: Sheet auf halbe Höhe, Bahn des Eingriffs in 250 ms in den freien Teil) braucht
-  einen Ruf der Karte, den es nicht gibt; an die Karte-Session gemeldet. `fenster_max_s` erreicht die Quelle seit
-  2026-12-23 über `HostOberflaeche.fenster_max_s`. AC-72 mit echter Karte im Bild belegt (2026-12-23).
-  Den Ruf der Karte gibt es seit 63b9adeb; im Kerbe-Sheet ist er noch nicht angeschlossen.
-- Tests: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (7); EO- und Host-Suiten 848 grün.
+- „Liste → Karte“ (f1935095): Ein Tipp auf eine Karte mit Kerbe setzt das Sheet auf höchstens halbe Höhe, die Karte zeigt
+  die Bahn im freien Teil. Schließen, „Zur Linie“, ein anderer Treffer und ein neuer Besuch geben die Karte zurück, auch
+  die Nahsicht. Wischen ab `zug_ab` (8 dp) ist kein Tipp. AC-72 mit echter Karte im Bild belegt (2026-12-23).
+- Tests: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (19).
