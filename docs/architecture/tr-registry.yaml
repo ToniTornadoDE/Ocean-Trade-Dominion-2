@@ -1777,6 +1777,14 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-einstieg-011
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Nach einem Update zeigt das Spiel beim ersten Eintritt in Ruhe einmal „Was ist neu“ mit Version und Text; die gesehene Version liegt im Geräte-Speicher, nicht im Spielstand (Regel 14)."
+  created: 2026-12-23
+  revised: ""
+  status: active
+
 - id: TR-messung-001
   system: messung
   gdd: design/gdd/test-messung.md

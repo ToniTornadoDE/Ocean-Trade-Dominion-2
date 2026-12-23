@@ -4,11 +4,11 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: In Progress
-> **Stories**: 21 angelegt (001 bis 018 und 020 Complete; 019 und 021 In Progress; Stand 2026-12-22)
+> **Stories**: 22 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; Stand 2026-12-23)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
-> **Requirements**: TR-einstieg-001 bis TR-einstieg-010 (`docs/architecture/tr-registry.yaml`, beim Anlegen der Stories frisch lesen)
+> **Requirements**: TR-einstieg-001 bis TR-einstieg-011 (`docs/architecture/tr-registry.yaml`, beim Anlegen der Stories frisch lesen)
 > **Angelegt**: 2026-12-16 durch producer (Aufgabe S21-A1, Vorschlag `production/sprints/sprint-020-vorschlag-epic-einstieg.md`; Befunde B2, B23, B32 und B10/B29)
 
 ## Overview
@@ -36,6 +36,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | AC-18, AC-19 | 018 |
 | AC-21, AC-25 | 017 |
 | AC-22 bis AC-24 | 021 |
+| AC-26 bis AC-29 | 022 |
 
 ## Governing ADRs
 
@@ -65,6 +66,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | TR-einstieg-008 | Zentrale Eingabe-Sperre während eines Schritts | ADR-0007 §7 ✅ |
 | TR-einstieg-009 | Startbedingung Teil 2; Wartezeit aus `schliessen_halten_ms`, `schliessen_max_ms` des Nachweises | ADR-0013 ✅ (seit 2026-12-19) |
 | TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ADR-0009 ✅ |
+| TR-einstieg-011 | „Was ist neu“ einmal nach einem Update, Version im Geräte-Speicher | ADR-0009 §8, ADR-0012 §1 ✅ |
 
 **Untraced Requirements**: Schrittfolge, Textkarte, Schritte von Teil 2 und Wiederholen (GDD Regeln 5, 7, 8, 10, 11, 13) haben keine TR-ID; der Nachtrag im Register steht aus (Befund 2026-12-22). TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
 
@@ -93,6 +95,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 019 | Teil 2: Prognose-Schritt und Ende | Integration | In Progress | ADR-0007 |
 | 020 | Einstieg wiederholen | Integration | Complete | ADR-0007 |
 | 021 | Gleichheit und Belege der Führung | Integration | In Progress | ADR-0008, ADR-0005 |
+| 022 | Was ist neu und Version des Spiels | UI | In Progress | ADR-0009, ADR-0012, ADR-0007 |
 
 ## Definition of Done
 
