@@ -14,6 +14,12 @@ var nachweis: bool = false:
 		nachweis = wert
 		_zeichen.queue_redraw()
 
+## Wahr: das Zeichen ist „!“ statt „i“ (Dispo-Band, KO6).
+var warnung: bool = false:
+	set(wert):
+		warnung = wert
+		_zeichen.queue_redraw()
+
 var _zeichen: Control
 var _label: Label
 var _farbe: Color = Color.WHITE
@@ -52,7 +58,7 @@ func text() -> String:
 	return _label.text if visible else ""
 
 
-# Kreis mit „i“, mittig zur ersten Textzeile.
+# Kreis mit „i“ oder „!“, mittig zur ersten Textzeile.
 func _zeichnen() -> void:
 	var zeile: float = _label.get_theme_font(&"font").get_height(_label.get_theme_font_size(&"font_size"))
 	var m := Vector2(ZEICHEN / 2.0, maxf(zeile, ZEICHEN) / 2.0)
@@ -63,5 +69,7 @@ func _zeichnen() -> void:
 				_farbe, STRICH, true)
 		return
 	_zeichen.draw_arc(m, (ZEICHEN - STRICH) / 2.0, 0.0, TAU, 32, _farbe, STRICH, true)
-	_zeichen.draw_line(m + Vector2(0.0, -ZEICHEN * 0.06), m + Vector2(0.0, ZEICHEN * 0.25), _farbe, STRICH, true)
-	_zeichen.draw_circle(m + Vector2(0.0, -ZEICHEN * 0.22), STRICH * 0.7, _farbe)
+	# „!“ ist das umgedrehte „i“.
+	var ab: float = -1.0 if warnung else 1.0
+	_zeichen.draw_line(m + Vector2(0.0, -ZEICHEN * 0.06 * ab), m + Vector2(0.0, ZEICHEN * 0.25 * ab), _farbe, STRICH, true)
+	_zeichen.draw_circle(m + Vector2(0.0, -ZEICHEN * 0.22 * ab), STRICH * 0.7, _farbe)

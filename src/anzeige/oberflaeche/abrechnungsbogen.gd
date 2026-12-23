@@ -34,7 +34,7 @@ class Werte:
 			"betrieb_mehr", "zinsen", "tilgung", "schuld", "dispo", "dispo_grund", "reicht", "fehlen", "weiter",
 			"abrechnung", "logbuch", "investieren", "grundsaetze", "kredit", "tilgen", "darstellung", "einstieg",
 			"spielstand"]
-	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b", "knopf_h"]
+	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b", "knopf_h", "band_luecke"]
 
 	## Teiler von Rohzahl zu ganzem Geld (Wirtschaft `skala`).
 	var geld_skala: int = 0
@@ -60,6 +60,8 @@ class Werte:
 	var balken_b: float = 0.0
 	## Abstand der Balken in dp.
 	var balken_luecke: float = 0.0
+	## Abstand in dp im Dispo-Band.
+	var band_luecke: float = 0.0
 	## Petrol (Text und Balken auf dem Bogen, Fläche des Kontors).
 	var petrol: Color = Color.BLACK
 	## Knochenweiß (Fläche des Bogens, Text des Kontors).
@@ -91,6 +93,7 @@ class Werte:
 		w.verlauf_h = float(d["verlauf_h"])
 		w.balken_b = float(d["balken_b"])
 		w.balken_luecke = float(d["balken_luecke"])
+		w.band_luecke = float(d["band_luecke"])
 		for feld: String in ["tausender_trenner", "minus", "plus"]:
 			if not (d.get(feld) is String):
 				return null
@@ -285,6 +288,7 @@ var _werte: Werte = null
 var _in_folge: bool = false
 var _weiter: Callable = Callable()
 var _knoepfe: Dictionary[StringName, Button] = {}
+var _band: EoDispoBand = null
 var _weiter_knopf: Button = null
 var _verlauf: Verlauf = null
 var _kopf_farbe: Color = Color.BLACK
@@ -334,6 +338,11 @@ func kopf_farbe() -> Color:
 	return _kopf_farbe
 
 
+## Das Dispo-Band; `null` ohne.
+func band() -> EoDispoBand:
+	return _band
+
+
 ## Der Periodenverlauf.
 func verlauf() -> Verlauf:
 	return _verlauf
@@ -345,6 +354,7 @@ func _aufbauen() -> void:
 		k.queue_free()
 	_knoepfe.clear()
 	_weiter_knopf = null
+	_band = null
 	var kennung := ColorRect.new()
 	kennung.color = _kopf_farbe
 	kennung.custom_minimum_size = Vector2(0.0, _werte.lesezeile_h / 3.0)
@@ -356,7 +366,8 @@ func _aufbauen() -> void:
 	add_child(rolle)
 	var spalte: VBoxContainer = rolle.inhalt()
 	if _inhalt.dispo:
-		_zeile(spalte, _inhalt.dispo_satz)
+		_band = EoDispoBand.new(_inhalt.dispo_satz, _werte.petrol, _werte.band_luecke)
+		spalte.add_child(_band)
 	_zeile(spalte, _inhalt.kasse)
 	if not _inhalt.saldo.is_empty():
 		_zeile(spalte, _inhalt.saldo)

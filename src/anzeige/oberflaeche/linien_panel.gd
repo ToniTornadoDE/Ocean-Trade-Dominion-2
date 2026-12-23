@@ -50,8 +50,7 @@ const PFEIL_ARM_ANTEIL: float = 0.17
 const PFEIL_STRICH: float = 1.5
 ## Ab diesem Vielfachen von `bedarf_breite` bricht „Auf Bedarf“ um.
 const BEDARF_UEBERHANG: float = 1.25
-## Luft in dp neben dem längsten Wort: Im Browser läuft die Schrift etwas breiter als gemessen, und ohne Luft fehlt der
-## letzte Buchstabe.
+## Luft in dp neben dem längsten Wort: Ist der Knopf genau so breit wie das Wort, fehlt im Browser der letzte Buchstabe.
 const BEDARF_LUFT: float = 8.0
 
 

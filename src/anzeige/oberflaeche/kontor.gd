@@ -122,7 +122,7 @@ static func an_oberflaeche(o: Oberflaeche, eintrag: StringName, bogen: Sheet = n
 var _inhalt: Inhalt = null
 var _werte: Abrechnungsbogen.Werte = null
 var _knoepfe: Dictionary[StringName, Button] = {}
-var _band: PanelContainer = null
+var _band: EoDispoBand = null
 
 
 ## Richtet das Kontor ein: [param i] aus [method inhalt], [param werte] geprüft.
@@ -144,7 +144,7 @@ func knopf(eintrag: StringName) -> Button:
 
 
 ## Das Dispo-Band; `null` ohne.
-func band() -> PanelContainer:
+func band() -> EoDispoBand:
 	return _band
 
 
@@ -163,17 +163,7 @@ func _aufbauen() -> void:
 	_zeile(_inhalt.kasse)
 	_zeile(_inhalt.stichtag)
 	if _inhalt.dispo:
-		_band = PanelContainer.new()
-		var rahmen := StyleBoxFlat.new()
-		rahmen.draw_center = false
-		rahmen.border_color = _werte.knochenweiss
-		rahmen.set_border_width_all(1)
-		_band.add_theme_stylebox_override(&"panel", rahmen)
-		var l := Label.new()
-		l.text = _inhalt.dispo_satz
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_color_override(&"font_color", _werte.knochenweiss)
-		_band.add_child(l)
+		_band = EoDispoBand.new(_inhalt.dispo_satz, _werte.knochenweiss, _werte.band_luecke)
 		add_child(_band)
 	# Kein Eintrag steht über `daumen_oben`: Die Liste scrollt, Titel und Lesezeilen stehen fest (KO-1).
 	var rolle := RollBereich.new()

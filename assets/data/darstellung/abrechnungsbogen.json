@@ -10,6 +10,7 @@
 	"verlauf_h": 64,
 	"balken_b": 10,
 	"balken_luecke": 4,
+	"band_luecke": 8,
 	"farben": {
 		"petrol": "#0C3440",
 		"knochenweiss": "#ECE4D4"

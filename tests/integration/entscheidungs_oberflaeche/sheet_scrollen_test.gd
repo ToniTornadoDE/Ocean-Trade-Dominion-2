@@ -366,6 +366,23 @@ func test_textgroesse_200_schiffszahl_bricht_nicht_im_wort_um() -> void:
 	assert_float(a.size.x).is_greater_equal(laengstes)
 
 
+# „Auf Bedarf“ bricht bei 200 % um; genau auf Wortbreite schneidet der Browser den letzten Buchstaben ab.
+func test_textgroesse_200_auf_bedarf_ist_breiter_als_sein_laengstes_wort() -> void:
+	# Arrange
+	_aufbauen(BILDER[3], 200)
+
+	# Act
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+
+	# Assert
+	var b: Button = _o.inhalt_knoten().find_children("Bedarf", "Button", true, false)[0] as Button
+	var wort: float = b.get_theme_font(&"font").get_string_size("Bedarf", HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			b.get_theme_font_size(&"font_size")).x
+	assert_float(b.size.x).is_greater_equal(
+			wort + b.get_theme_stylebox(&"normal").get_minimum_size().x + LinienPanel.BEDARF_LUFT)
+
+
 # Wird die Größe im offenen Sheet kleiner, stehen die Felder wieder fest.
 func test_textgroesse_zurueck_auf_100_stellt_die_felder_wieder_fest() -> void:
 	_lange_namen = true

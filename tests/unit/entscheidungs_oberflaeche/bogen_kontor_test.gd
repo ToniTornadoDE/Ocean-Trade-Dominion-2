@@ -139,6 +139,21 @@ func test_bogen_ac51_dispo_band_kasse_und_grund() -> void:
 	assert_bool(i.unterzeilen.has(Abrechnungsbogen.EINTRAG_INVESTIEREN)).is_true()
 
 
+func test_bogen_ac51_dispo_band_mit_zeichen_in_petrol() -> void:
+	# Arrange
+	var bogen: Abrechnungsbogen = auto_free(Abrechnungsbogen.new())
+
+	# Act
+	bogen.einrichten(Abrechnungsbogen.inhalt(_ls_dispo(), BESITZER, null, _werte), _werte, false, HAUSFARBE, Callable())
+
+	# Assert
+	var rahmen: StyleBoxFlat = bogen.band().get_theme_stylebox(&"panel")
+	assert_bool(rahmen.draw_center).is_false()
+	assert_that(rahmen.border_color).is_equal(_werte.petrol)
+	assert_str(bogen.band().zeile().text()).is_equal(DISPO_SATZ)
+	assert_bool(bogen.band().zeile().warnung).is_true()
+
+
 func test_kontor_ac51_dispo_band_in_knochenweiss() -> void:
 	var i := Kontor.inhalt(_ls_dispo(), BESITZER, _werte)
 	assert_str(i.dispo_satz).is_equal(DISPO_SATZ)
@@ -147,7 +162,8 @@ func test_kontor_ac51_dispo_band_in_knochenweiss() -> void:
 	var rahmen: StyleBoxFlat = k.band().get_theme_stylebox(&"panel")
 	assert_bool(rahmen.draw_center).is_false()
 	assert_that(rahmen.border_color).is_equal(_werte.knochenweiss)
-	assert_str((k.band().get_child(0) as Label).text).is_equal(DISPO_SATZ)
+	assert_str(k.band().zeile().text()).is_equal(DISPO_SATZ)
+	assert_bool(k.band().zeile().warnung).is_true()
 	assert_str(k.knopf(Kontor.EINTRAG_INVESTIEREN).text).contains(_werte.f("dispo_grund"))
 
 
