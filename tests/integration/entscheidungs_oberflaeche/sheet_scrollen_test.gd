@@ -801,6 +801,61 @@ func test_bogen_auf_320_fluchtet_nennt_den_rest_und_zeigt_den_druck() -> void:
 	assert_bool(b.weiter_knopf().get_theme_color(&"font_pressed_color").is_equal_approx(druck.bg_color)).is_false()
 
 
+# Regel 25: Bei 200 % auf 320 × 568 bleiben unter dem Kopf die Kasse und die folgende Zeile lesbar, nichts liegt darüber.
+# Der Titel steht fest; der Stichtag scrollt dort als Lesezeile mit.
+func test_bogen_zeigt_bei_200_prozent_auf_kleinem_bild_die_kasse_ganz() -> void:
+	for bild: Dictionary in BILDER_KNAPP:
+		# Arrange
+		_aufbauen(bild, 200)
+		_o.kartenrand_setzen(24.0, 44.0)
+		_o.stichtage_quelle_setzen(func(_s: Snapshot) -> int: return 4)
+		# Ohne Dispo-Band; mit ihm steht zuerst die Warnung.
+		_wls.kassen = {BESITZER: 5_000}
+		_wls.naechster_stichtag_s = 64_800
+		var z := HauptbuchZeile.new()
+		z.besitzer = BESITZER
+		_wls.hauptbuch = [z]
+		_o._process(0.0)
+
+		# Act
+		_o.call(&"_folge_oeffnen", Oberflaeche.ABRECHNUNGSBOGEN)
+		await _layout()
+
+		# Assert
+		var b := _o.inhalt_knoten() as Abrechnungsbogen
+		var wo: String = "%d × %d" % [bild["b"], bild["h"]]
+		var kasse: Label = b.zeilen().find_children("*", "Label", true, false).filter(
+				func(l: Label) -> bool: return l.text == b.inhalt_lesen().kasse.name)[0]
+		var zeile_h: float = b.kopf().get_theme_default_font().get_height(26)
+		assert_float(b.zeilen().get_global_rect().end.y - kasse.get_global_rect().end.y).override_failure_message(
+				wo + ": Platz unter der Kasse").is_greater_equal(zeile_h)
+		assert_str(b.zeilen().hinweis_text()).override_failure_message(wo + ": Hinweis über den Zeilen").is_empty()
+		assert_object(b.kopf().find_child("Titel", true, false)).is_not_null()
+		var stichtag: Label = b.find_child("Stichtag", true, false)
+		assert_str(stichtag.text).is_equal(b.inhalt_lesen().kopf_stichtag).starts_with("4")
+		b.zeilen().ensure_control_visible(stichtag)
+		await _layout()
+		assert_bool(b.zeilen().get_global_rect().grow(1.0).encloses(stichtag.get_global_rect())).override_failure_message(
+				wo + ": Stichtag nicht erreichbar").is_true()
+		_o.free()
+
+
+# Reicht der Platz, bleibt der Stichtag auch bei 200 % rechts im Kopf (KO-5).
+func test_bogen_laesst_den_stichtag_bei_genug_platz_im_kopf() -> void:
+	for fall: Array in [[BILDER_KNAPP[1], 100], [BILDER[3], 200]]:
+		_aufbauen(fall[0], fall[1])
+		_o.kartenrand_setzen(24.0, 44.0)
+		_o.stichtage_quelle_setzen(func(_s: Snapshot) -> int: return 4)
+		var z := HauptbuchZeile.new()
+		z.besitzer = BESITZER
+		_wls.hauptbuch = [z]
+		_o._process(0.0)
+		_o.call(&"_folge_oeffnen", Oberflaeche.ABRECHNUNGSBOGEN)
+		await _layout()
+		assert_object((_o.inhalt_knoten() as Abrechnungsbogen).kopf().find_child("Stichtag", true, false)).is_not_null()
+		_o.free()
+
+
 func test_bogen_kopf_nennt_die_zahl_der_stichtage() -> void:
 	for fall: Array in [[0, "Stichtag 06:00"], [1, "Stichtag 06:00"], [3, "3 Stichtage · zuletzt 06:00"]]:
 		# Arrange
