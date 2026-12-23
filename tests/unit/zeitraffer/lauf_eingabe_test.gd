@@ -171,6 +171,35 @@ func test_tipp_auf_streifen_beendet_lauf_tipp_daneben_nicht() -> void:
 	assert_int(a.zustand.zustand()).is_equal(Z.AUFHOLEN)
 
 
+func _beruehrung(ort: Vector2, gedrueckt: bool, index: int = 0) -> InputEventScreenTouch:
+	var t: InputEventScreenTouch = InputEventScreenTouch.new()
+	t.position = ort
+	t.pressed = gedrueckt
+	t.index = index
+	return t
+
+
+# Regel 8: Ziehen im Lauf bleibt wirkungslos; nur ein Tipp außerhalb der Kartenfläche beendet ihn (Regel 7).
+func test_rand_tipp_beendet_lauf_ziehen_und_karte_nicht() -> void:
+	# Arrange
+	var a: Aufbau = _aufbau()
+	a.eingabe.rand_anbinden(func() -> Rect2: return Rect2(0, 84, 390, 640))
+	_oeffnen(a)
+	var weg: float = LaufEingabeWerte.laden().tipp_weg
+	# Act / Assert: Ziehen ab dem Rand
+	a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 774), true))
+	assert_bool(a.eingabe.rand_zeiger(_beruehrung(Vector2(195 + weg, 774), false))).is_false()
+	# Tipp auf die Kartenfläche gehört der Karte
+	a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 400), true))
+	assert_bool(a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 400), false))).is_false()
+	# Ein anderer Finger löst nicht aus
+	a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 774), true, 1))
+	assert_bool(a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 774), false, 2))).is_false()
+	assert_int(a.zustand.zustand()).is_equal(Z.LAUF)
+	assert_bool(a.eingabe.rand_zeiger(_beruehrung(Vector2(195, 774), false, 1))).is_true()
+	assert_int(a.zustand.zustand()).is_equal(Z.AUFHOLEN)
+
+
 # --- AC-34: Ansage genau einmal ---
 
 func test_lauf_satz_einmal_ueber_host_auch_nach_warten() -> void:

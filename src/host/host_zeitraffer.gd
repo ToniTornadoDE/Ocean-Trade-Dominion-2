@@ -284,6 +284,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 		eingabe.einrichten(_zustand, plattform, EingabeSperre.new(), _eingabe_werte, live)
 	eingabe.streifen_anbinden(streifen)
 	eingabe.karte_anbinden(karte.tipp_im_lauf)
+	eingabe.rand_anbinden(karte.kartenflaeche)
 	var t0: Array[int] = _t0_s
 	var ids: Dictionary = befund.regeln.ereignisart_ids() if befund != null and befund.regeln != null else {}
 	var nummern: Dictionary = befund.regeln.kommandoart_nummern() if befund != null and befund.regeln != null else {}

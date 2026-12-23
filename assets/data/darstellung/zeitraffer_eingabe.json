@@ -2,6 +2,7 @@
 	"tasten": ["Space", "Escape"],
 	"stunde_ab_s": 3600,
 	"tag_ab_s": 86400,
+	"tipp_weg": 12,
 	"texte": {
 		"zr.lauf_satz": "Zeitraffer, {dauer}. Tippen zum Beenden.",
 		"zr.dauer_minute": "{n} Minute",

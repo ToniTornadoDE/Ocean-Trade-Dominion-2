@@ -18,6 +18,8 @@ var stunde_ab_s: int = 0
 var tag_ab_s: int = 0
 ## Texte nach Schlüssel.
 var texte: Dictionary = {}
+## Ein Tipp außerhalb der Kartenfläche bewegt sich weniger als `tipp_weg` dp (wie `tipp_weg` der Karte).
+var tipp_weg: float = 0.0
 
 
 ## Liest die Datei unter [param pfad]; `null`, wenn sie fehlt oder ungültig ist.
@@ -27,7 +29,7 @@ static func laden(pfad: String = PFAD) -> LaufEingabeWerte:
 	return aus_text(FileAccess.get_file_as_string(pfad))
 
 
-## Liest [param roh]; `null` bei ungültigem JSON, unbekannter Taste, fehlendem Text oder Schwellen mit
+## Liest [param roh]; `null` bei ungültigem JSON, unbekannter Taste, fehlendem Text oder Werten mit `tipp_weg` ≤ 0,
 ## `stunde_ab_s` ≤ 0 oder `tag_ab_s` ≤ `stunde_ab_s`.
 static func aus_text(roh: String) -> LaufEingabeWerte:
 	var daten: Variant = JSON.parse_string(roh)
@@ -52,6 +54,10 @@ static func aus_text(roh: String) -> LaufEingabeWerte:
 		w.set(feld, int(roundf(float(wert))))
 	if w.stunde_ab_s <= 0 or w.tag_ab_s <= w.stunde_ab_s:
 		return null
+	var weg: Variant = d.get("tipp_weg")
+	if not (weg is float or weg is int) or float(weg) <= 0.0:
+		return null
+	w.tipp_weg = float(weg)
 	var t: Variant = d.get("texte")
 	if not (t is Dictionary):
 		return null

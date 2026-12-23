@@ -279,6 +279,12 @@ func test_host_tipp_auf_streifen_und_karte_beendet_den_lauf() -> void:
 	assert_int(await _zustand_nach_zeiger(Vector2(250.0, 400.0), false)).is_not_equal(_Z.LAUF)
 
 
+# Regel 7: Auch über und unter der Kartenfläche beendet ein Tipp den Lauf. Unten steht sonst die Leiste, im Lauf ist sie aus.
+func test_host_tipp_ausserhalb_der_kartenflaeche_beendet_den_lauf() -> void:
+	assert_int(await _zustand_nach_zeiger(Vector2(195.0, 774.0), false)).is_not_equal(_Z.LAUF)
+	assert_int(await _zustand_nach_zeiger(Vector2(195.0, 10.0), false)).is_not_equal(_Z.LAUF)
+
+
 # Zustand nach Druck und Loslassen bei [param ort] in einem Lauf des echten Hosts.
 func _zustand_nach_zeiger(ort: Vector2, maus: bool) -> int:
 	var bild: SubViewport = auto_free(SubViewport.new())

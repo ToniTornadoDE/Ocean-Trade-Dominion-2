@@ -2,7 +2,7 @@
 ## Map, Accessibility; ADR-0009 §7/§10, ADR-0007 §7).
 ##
 ## - Tipp-Quellen im Lauf und Warten: Meldung „Tipp im Lauf“ der Karte ([method karte_tipp]), Tipp oder Klick auf den
-##   Streifen, Leertaste, Escape. Alle rufen [method ZeitrafferZustand.tipp] und damit denselben Übergang wie
+##   Streifen, Tipp außerhalb der Kartenfläche ([method rand_zeiger]), Leertaste, Escape. Alle rufen [method ZeitrafferZustand.tipp] und damit denselben Übergang wie
 ##   [method ZeitrafferAbnehmer.tipp] (Story 005: Abmelden beim Zustandswechsel, dann Aufholen bzw. Einsetzen).
 ##   Escape im Aufholen bleibt wirkungslos (ZR-UX-E6).
 ## - Sperre: In Lauf, Warten und Aufholen ist [constant EingabeSperre.Grund.LAUF] gesetzt; die EO besitzt den Knoten.
@@ -31,6 +31,11 @@ var _streifen: Logstreifen
 # Tippfläche über dem Streifen ([method streifen_anbinden]); nimmt nur in Lauf und Warten Zeiger an.
 var _tippflaeche: Control
 var _leiste: Control
+# Kartenfläche (`func() -> Rect2`); was außerhalb liegt, wertet die Karte nicht aus.
+var _karten_flaeche: Callable = Callable()
+# Finger, der im Lauf außerhalb der Kartenfläche aufsetzte (-1: keiner), und sein Ort.
+var _rand_finger: int = -1
+var _rand_start: Vector2
 var _reduziert: bool = false
 var _ansagen: int = 0
 
@@ -82,6 +87,12 @@ func karte_anbinden(tipp_im_lauf: Signal) -> void:
 	tipp_im_lauf.connect(karte_tipp)
 
 
+## Bindet die Kartenfläche an (`func() -> Rect2`, [method Karte.kartenflaeche]): Die Karte nimmt nur in ihr Zeiger an. Ein
+## Tipp darüber oder darunter, auch auf den Ort der ausgeblendeten Leiste, beendet den Lauf hier (Regel 7).
+func rand_anbinden(flaeche: Callable) -> void:
+	_karten_flaeche = flaeche
+
+
 ## Tipp auf die Karte im Lauf. true, wenn der Lauf endete.
 func karte_tipp() -> bool:
 	return _tipp_im_lauf()
@@ -123,9 +134,34 @@ func zeiger(event: InputEvent) -> bool:
 	return _tipp_im_lauf()
 
 
+## Wertet eine Berührung außerhalb der Kartenfläche aus: Aufsetzen und Loslassen desselben Fingers mit weniger als `tipp_weg`
+## dazwischen beendet den Lauf; Ziehen und weitere Finger nicht (Regel 8). true, wenn der Lauf endete.
+func rand_zeiger(event: InputEvent) -> bool:
+	var t: InputEventScreenTouch = event as InputEventScreenTouch
+	if t == null or not _karten_flaeche.is_valid():
+		return false
+	if t.pressed:
+		if _rand_finger < 0 and _im_lauf(_zustand.zustand()) \
+				and not (_karten_flaeche.call() as Rect2).has_point(t.position):
+			_rand_finger = t.index
+			_rand_start = t.position
+		return false
+	if t.index != _rand_finger:
+		return false
+	_rand_finger = -1
+	if t.canceled or t.position.distance_to(_rand_start) >= _werte.tipp_weg:
+		return false
+	return _tipp_im_lauf()
+
+
 ## Zahl der Ansagen des Lauf-Satzes seit [method einrichten] (Teilbeleg AC-34).
 func ansagen() -> int:
 	return _ansagen
+
+
+func _input(event: InputEvent) -> void:
+	if _zustand != null:
+		rand_zeiger(event)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
