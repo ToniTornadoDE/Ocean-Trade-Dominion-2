@@ -153,6 +153,25 @@ class Geraet {
     }, [roh, punkte]);
   }
   async farbe(x, y) { return (await this.farben([[x, y]]))[0]; }
+  /** Bild der Karte ohne Zeitzeile und Leiste, für [kartenUnterschied]. */
+  async kartenBild() {
+    const y = this.oben + 26;
+    return (await this.p.screenshot({ scale: 'css', clip: { x: 0, y, width: this.W, height: this.u(74) - y } })).toString('base64');
+  }
+  /** Zahl der Bildpunkte, in denen sich zwei Bilder aus [kartenBild] deutlich unterscheiden. */
+  async kartenUnterschied(a, b) {
+    if (!this.werkbank) this.werkbank = await this.browser.newPage();
+    return this.werkbank.evaluate(async (bilder) => {
+      const [p, q] = await Promise.all(bilder.map(async (roh) => {
+        const bild = await createImageBitmap(await (await fetch(`data:image/png;base64,${roh}`)).blob());
+        const c = new OffscreenCanvas(bild.width, bild.height).getContext('2d'); c.drawImage(bild, 0, 0);
+        return c.getImageData(0, 0, bild.width, bild.height).data;
+      }));
+      let n = 0;
+      for (let i = 0; i < p.length; i += 4) if ([0, 1, 2].some((d) => Math.abs(p[i + d] - q[i + d]) > 40)) n++;
+      return n;
+    }, [a, b]);
+  }
   /** Steht unten ein Sheet? Gemessen am linken Rand knapp über der Safe Area. */
   async sheetOffen(abstand = 40) { return (await this.farbe(3, this.u(abstand))) === FARBE.sheet; }
   /** Steht die Sperre? Zwei Knöpfe übereinander auf einem durchgehenden Grund, der kein Sheet und keine Leiste ist. */
