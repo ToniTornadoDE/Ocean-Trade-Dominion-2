@@ -222,6 +222,43 @@ func test_getrennte_verwaltung_hoert_nicht_mehr() -> void:
 	assert_bool(_speicher.geschrieben.is_connected(_verwaltung._auf_geschrieben)).is_false()
 
 
+# Lädt eine Verwaltung aus einem Platz ohne Aufträge mit der Marke [param marke] und legt danach Zwischenstand und Auftrag neu an,
+# wie es die Wiedergabe des Journals tut (Auftrag T, Eingriff 1).
+func _nach_wiedergabe(marke: Array[int]) -> KontrollAuftrag:
+	_verwaltung.verwaltung_laden({}, {}, marke)
+	_verwaltung.gestartet_nach_laden_melden()
+	assert_int(_nachweis.gestartet_aufrufe.size()).is_equal(0)
+	return _auftrag_anlegen()
+
+
+# Regeln 4 und 8 für einen Auftrag, den erst die Wiedergabe anlegt: Die Marke zählt, und der Nachweis erfährt den Start.
+func test_marke_gilt_fuer_auftrag_aus_der_wiedergabe() -> void:
+	var auftrag: KontrollAuftrag = _nach_wiedergabe([T, 1, 2])
+	assert_int(auftrag.versuche).is_equal(2)
+	assert_int(_nachweis.gestartet_aufrufe.size()).is_equal(1)
+	assert_int(_nachweis.gestartet_aufrufe[0]["versuch"]).is_equal(2)
+	assert_object(_verwaltung.versuch_starten(T, 1, _log)).is_not_null()
+	assert_array(_speicher.kontroll_marke()).is_equal([T, 1, VERSUCHE_MAX])
+
+
+# Mit verbrauchten Versuchen startet nach der Wiedergabe keiner mehr.
+func test_erschoepfte_marke_gilt_fuer_auftrag_aus_der_wiedergabe() -> void:
+	var auftrag: KontrollAuftrag = _nach_wiedergabe([T, 1, VERSUCHE_MAX])
+	assert_object(_verwaltung.versuch_starten(T, 1, _log)).is_null()
+	assert_str(String(auftrag.status)).is_equal(String(KontrollVerwaltung.STATUS_NICHT_ERMITTELT))
+	assert_int(_speicher.aufrufe(FakeSpeicher.Aufruf.MARKE)).is_equal(0)
+
+
+# Eine Marke für ein anderes Fenster oder einen anderen Eingriff, und keine Marke, ändern den Zähler nicht.
+func test_fremde_marke_gilt_nicht_fuer_auftrag_aus_der_wiedergabe(marke: Array,
+		_test_parameters := [[[T + 1, 1, 2]], [[T, 2, 2]], [[]]]) -> void:
+	var werte: Array[int] = []
+	werte.assign(marke)
+	var auftrag: KontrollAuftrag = _nach_wiedergabe(werte)
+	assert_int(auftrag.versuche).is_equal(0)
+	assert_int(_nachweis.gestartet_aufrufe.size()).is_equal(0)
+
+
 # AC-3: Ohne SpeicherPort startet der Versuch sofort und ohne Marke.
 func test_ac3_ohne_speicher_wie_heute() -> void:
 	_verwaltung = KontrollVerwaltung.new(2, VERSUCHE_MAX, _nachweis, null)

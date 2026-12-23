@@ -72,25 +72,29 @@ Schließt der Spieler den Tab während eines Kontrollverlaufs, soll der Verlauf 
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_neuladen_test.gd` — must exist and pass
 
-**Status**: [x] Erstellt, grün: 11 Fälle Integration, 1 Fall Unit
+**Status**: [x] Erstellt, grün: 12 Fälle Integration, 1 Fall Unit, 5 Fälle in `simulationskern_versuch_marke_test.gd`
 
 | AC | Test in `nachweis_neuladen_test.gd` |
 |---|---|
 | AC-1 | `test_ac1_tab_vor_dem_naechsten_platz_geschlossen` (letzter Platz mit und ohne Fensterende), `test_ac1_gestartet_steht_schon_im_platz` |
-| AC-2 | `test_ac2_drei_abgebrochene_versuche_ergeben_versuche_erschoepft` |
+| AC-2 | `test_ac2_drei_abgebrochene_versuche_ergeben_versuche_erschoepft`, `test_ac2_versuche_erschoepft_ohne_platz_seit_dem_eingriff`; Zählung an der Verwaltung in `simulationskern_versuch_marke_test.gd` |
 | AC-3 | `test_ac3_zwischenstand_fehlt_bei_unbrauchbarem_datensatz` (fehlt, beschädigt, Abdruck, `log_beginn`, Platz Version 2), `test_ac3_import_auf_anderem_geraet_ergibt_zwischenstand_fehlt`, `test_ac3_import_auf_demselben_geraet_behaelt_das_ergebnis`; gleiches Ergebnis wie ohne Neuladen in AC-1; Verdrängung in `nachweis_besuch_verdraengung_test.gd` |
 
 Die Tests laufen mit echtem Host, Kern und Platzformat; ersetzt sind Speicher und Uhren. Ein Abbruch heißt: Die Versuchsmarke ist bestätigt, der Host endet vor dem Ergebnis.
 
 Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite.
 
+Nachtrag Versuchsgrenze: Regression am 2026-12-23 auf 524c1c9d plus Nachtrag 023 und AC-3, in zwei Läufen: `nachweis`, `simulationskern`, `spielstand` und `host` (unit und integration) sowie `tests/integration/web` mit `golden_run_headless_test.gd`. Der erste Lauf endete am eigenen Zeitlimit; der zweite holte die fehlenden Dateien und die drei roten Dateien nach (338 Fälle, 337 grün). Rot blieb `test_ac51_nachholen_48h_…` (Zeitgrenze 2 s). Er ist auch ohne die Änderung rot (7 Läufe, 6 über der Grenze), die CPU-Zeit ist mit und ohne Änderung gleich, und bei geringerer Last lief er mit der Änderung in 2 von 3 Läufen grün. Die eigenen Testdateien sind auf 41dc25a7 erneut grün.
+
 ## Completion Notes
 
 - Gefundener Fehler: Lag der letzte Platz vor dem Fensterende, meldete der Kern den begonnenen Versuch vor dem wiedergegebenen Fensterende. Der Eintrag stand danach auf „Wartet“. `fensterende_erreicht` rückt ein Fenster mit `gestartet` jetzt bis „Wird gerechnet“ vor. Ohne die Änderung sind der Fall AC-1 „ohne Fensterende“ und der Unit-Fall rot.
 
+- Versuchsgrenze ohne Platz (Nachtrag 2026-12-23): Entstand zwischen Eingriff und Absturz kein Platz, kannte der geladene Platz den Auftrag nicht, und der Kern verwarf die Versuchsmarke. `KontrollVerwaltung` merkt sie sich jetzt und wendet sie an, sobald die Wiedergabe den Auftrag ablegt (`auftrag_ablegen`); sie meldet dann auch `kontrolle_gestartet` (ADR-0015 Lücke 4, Regeln 4 und 8). Speicherformat und ADR sind unverändert.
+
 ## Offen
 
-- Entsteht zwischen Eingriff und Absturz kein Platz, kennt der geladene Platz den Auftrag nicht, und der Kern verwirft die Versuchsmarke (`KontrollVerwaltung.verwaltung_laden`). Der Eintrag steht nach dem Laden auf „Wartet“, und die Zählung beginnt jedes Mal bei 0; „Versuche erschöpft“ tritt nie ein. Am 2026-12-23 mit einem Probelauf über vier Neustarts bestätigt. Die Behebung liegt in `src/kern/` und ist nicht Teil dieser Story.
+- Zwei Aufträge, die beide in jedem Versuch abstürzen, ohne dass je ein neuer Platz entsteht: Die Marke in `klein` hält nur den zuletzt begonnenen Auftrag. Sind die Versuche des ersten erschöpft, überschreibt der erste Versuch des zweiten seine Marke, und nach dem nächsten Laden zählt der erste wieder ab 0. Am 2026-12-23 mit einem Probelauf bestätigt (Folge 1:1, 1:2, 1:3, 2:1, 1:1, …). Das Speicherformat aus ADR-0015 (ein Satz mit drei Werten) reicht dafür nicht; eine Änderung braucht eine Entscheidung.
 - ADR-0015 Regel 7 sagt, nach einem Import enden offene Aufträge mit `zwischenstand_fehlt`. Auf demselben Gerät liegt der Datensatz aber noch und passt zum Abdruck; dann entsteht das richtige Ergebnis. Der Text der ADR ist unverändert.
 - Im Browser und auf dem iPhone nicht geprüft.
 

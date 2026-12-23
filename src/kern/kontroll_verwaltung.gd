@@ -73,6 +73,9 @@ var _dekoder: Callable = Callable()
 var _vorlage: KernFork.Verlauf = null
 var _fehler: FehlerPort = null
 var _log_beginn: int = 0
+# Versuchsmarke aus `klein`, deren Auftrag der geladene Platz nicht kennt: [t_z, eingriff_id, versuche], sonst leer. Der Eingriff
+# ist dann jünger als der Platz; die Wiedergabe des Journals legt den Auftrag erst nach dem Laden ab.
+var _marke_ohne_auftrag: Array[int] = []
 # Fenster (t_z), deren Datensatz schon gelöscht ist: Vector t_z -> true.
 var _datensatz_geloescht: Dictionary = {}
 # Fertige Fenster (t_z), deren Datensatz noch liegt: t_z -> Zahl der bestätigten Plätze, die das fertige Fenster enthalten.
@@ -148,7 +151,9 @@ func verdraengt_bei_naechstem_eingriff() -> int:
 
 
 ## Legt [param auftrag] ab (Rückgabe von [method NachweisPort.kommando_angenommen]). Fehlt der
-## Zwischenstand seines Fensters, endet er sofort mit [constant GRUND_ZWISCHENSTAND_FEHLT].
+## Zwischenstand seines Fensters, endet er sofort mit [constant GRUND_ZWISCHENSTAND_FEHLT]. Nennt die beim Laden gelesene
+## Versuchsmarke diesen Auftrag und kannte der Platz ihn nicht (die Wiedergabe legt ihn neu an), zählen ihre Versuche weiter,
+## und der Nachweis erhält [method NachweisPort.kontrolle_gestartet] (ADR-0015 Lücke 4, Regeln 4 und 8).
 func auftrag_ablegen(auftrag: KontrollAuftrag) -> void:
 	_auftraege.append(auftrag)
 	# Legt der Nachweis den Auftrag erst nach dem Ende seines Fensters ab (Kontingent frei geworden), erhält er den
@@ -158,8 +163,15 @@ func auftrag_ablegen(auftrag: KontrollAuftrag) -> void:
 		auftrag.halt = HaltMarke.new()
 		auftrag.halt.t_s = ende.t_s
 		auftrag.halt.vor_log_index = ende.vor_log_index
-	if auftrag.status == STATUS_OFFEN and _zwischenstand(auftrag.t_z) == null:
+	var aus_marke: bool = _marke_anwenden(auftrag, _marke_ohne_auftrag)
+	if aus_marke:
+		_marke_ohne_auftrag = []
+	if auftrag.status != STATUS_OFFEN:
+		return
+	if _zwischenstand(auftrag.t_z) == null:
 		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
+	elif aus_marke and auftrag.versuche > 0 and _nachweis != null:
+		_nachweis.kontrolle_gestartet(auftrag.t_z, auftrag.eingriff_id, auftrag.versuche)
 
 
 ## Der Auftrag zu Fenster und Eingriff, null wenn unbekannt.
@@ -355,7 +367,8 @@ func laden_vorbereiten(dekoder: Callable, vorlage: KernFork.Verlauf, fehler: Feh
 ## Fälligkeit als Bytes aus [param zwischenstaende] (t_z -> PackedByteArray). Ein Zwischenstand ohne Datensatz oder mit
 ## [code]log_beginn[/code] über seinem Log-Index (Regel 4) wird nicht gehalten; seine offenen Aufträge enden mit
 ## [constant GRUND_ZWISCHENSTAND_FEHLT]. [member KontrollAuftrag.versuche] ist das Maximum aus Platz und
-## [param versuch_marke] ([code][t_z, eingriff_id, versuche][/code]), wenn die Marke denselben Auftrag nennt.
+## [param versuch_marke] ([code][t_z, eingriff_id, versuche][/code]), wenn die Marke denselben Auftrag nennt. Steht dieser
+## Auftrag nicht im Platz, gilt die Marke für ihn, sobald die Wiedergabe ihn ablegt ([method auftrag_ablegen]).
 ## Ein unlesbarer Wert lädt nichts. Zuvor muss der Nachweis zurückgesetzt sein.
 func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_marke: Array[int]) -> void:
 	_zwischenstaende.clear()
@@ -364,6 +377,7 @@ func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_mar
 	_datensatz_geloescht.clear()
 	_fertig_gesichert.clear()
 	_fertig_im_platz.clear()
+	_marke_ohne_auftrag = versuch_marke.duplicate()
 	for eintrag: Variant in wert.get("zwischenstaende", []) as Array:
 		if not _ganzzahlen(eintrag, 4):
 			_melden(&"kontrolle_eintrag_unlesbar", 0)
@@ -403,8 +417,8 @@ func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_mar
 			a.halt = HaltMarke.new()
 			a.halt.t_s = e[4]
 			a.halt.vor_log_index = e[5]
-		if versuch_marke.size() == 3 and versuch_marke[0] == a.t_z and versuch_marke[1] == a.eingriff_id:
-			a.versuche = maxi(a.versuche, versuch_marke[2])
+		if _marke_anwenden(a, versuch_marke):
+			_marke_ohne_auftrag = []
 		_auftraege.append(a)
 		if a.status == STATUS_OFFEN and _zwischenstand(a.t_z) == null:
 			_nicht_ermittelt(a, GRUND_ZWISCHENSTAND_FEHLT)
@@ -453,6 +467,14 @@ func platz_beantwortet(ok: bool) -> void:
 func datensaetze_loeschen() -> void:
 	for z: Zwischenstand in _zwischenstaende:
 		_datensatz_loeschen(z.t_z)
+
+
+# Hebt die Versuche des Auftrags auf die Marke [t_z, eingriff_id, versuche]; false, wenn sie leer ist oder einen anderen nennt.
+func _marke_anwenden(auftrag: KontrollAuftrag, marke: Array[int]) -> bool:
+	if marke.size() != 3 or marke[0] != auftrag.t_z or marke[1] != auftrag.eingriff_id:
+		return false
+	auftrag.versuche = maxi(auftrag.versuche, marke[2])
+	return true
 
 
 func _ganzzahlen(eintrag: Variant, anzahl: int) -> bool:

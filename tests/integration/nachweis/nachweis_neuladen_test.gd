@@ -364,6 +364,36 @@ func test_ac2_drei_abgebrochene_versuche_ergeben_versuche_erschoepft() -> void:
 	assert_int(_zustand(letzter, id)).is_equal(Z.BEREIT)
 
 
+# AC-2 ohne Platz: Zwischen Eingriff und Absturz entsteht nie ein Platz. Der geladene Platz kennt den Auftrag nicht, erst die
+# Wiedergabe des Journals legt ihn an; die Versuchsmarke zählt auch dann weiter. Nach drei Versuchen und vier Neustarts ist Schluss.
+func test_ac2_versuche_erschoepft_ohne_platz_seit_dem_eingriff() -> void:
+	var host: Host = await _gegruendet()
+	_adapter.plaetze_gesperrt = true
+	var le: LogEintrag = await _schiffszahl_null(host)
+	var t_z: int = le.zeit
+	var id: int = le.eingriff_id
+	_speicher_warten()
+	_uhr_s += host.start_ergebnis().fenster_max_s + 2
+	_bis_versuch(host, t_z, id, 1)
+	await _schliessen(host)
+	for versuch: int in range(2, VERSUCHE_MAX + 1):
+		host = await _host_nach_neuladen()
+		_bis_fensterende_ohne_speicher(host, t_z)
+		assert_int(_versuche(host, t_z, id)).is_equal(versuch - 1)
+		assert_int(_zustand(host, id)).is_equal(Z.WIRD_GERECHNET)
+		_bis_versuch(host, t_z, id, versuch)
+		await _schliessen(host)
+
+	for _neustart: int in 2:
+		host = await _host_nach_neuladen()
+		_fertig_rechnen(host)
+		var e: NachweisEintrag = _nachweis(host).eintrag_finden(id)
+		assert_str(String(e.grund)).is_equal(String(NachweisEintrag.GRUND_VERSUCHE_ERSCHOEPFT))
+		assert_int(_versuche(host, t_z, id)).is_equal(VERSUCHE_MAX)
+		assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+		await _schliessen(host)
+
+
 # AC-3. Jeder Fall aus ADR-0015 Regel 4 und der Platz der Version 2; den gültigen Datensatz prüft AC-1 mit demselben Aufbau.
 func test_ac3_zwischenstand_fehlt_bei_unbrauchbarem_datensatz(fall: String, _test_parameters := [["fehlt"], ["beschaedigt"],
 		["abdruck_weicht_ab"], ["log_gekuerzt"], ["platz_version_2"]]) -> void:
