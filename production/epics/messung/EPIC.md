@@ -67,7 +67,7 @@ Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Spe
 | 004 | [Build-Liste und Listengrenzen](story-004-build-liste-und-listengrenzen.md) | Logic | Complete | ADR-0002, ADR-0004 |
 | 005 | [Eingriffssätze bei Bereit](story-005-eingriffssaetze-bei-bereit.md) | Logic | Complete | ADR-0007, ADR-0005 |
 | 006 | [Status 3 bei Kauf im Fenster](story-006-status-3-kauf-im-fenster.md) | Logic | Complete | ADR-0007, ADR-0005 |
-| 007 | [Besuchsauslöser im Host und Sicherung](story-007-besuchsausloeser-und-sicherung.md) | Integration | In Progress | ADR-0005, ADR-0002, ADR-0003 |
+| 007 | [Besuchsauslöser im Host und Sicherung](story-007-besuchsausloeser-und-sicherung.md) | Integration | In Review | ADR-0005, ADR-0002, ADR-0003 |
 | 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | Complete | ADR-0002, ADR-0005, ADR-0007 |
 | 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Complete | ADR-0005, ADR-0008, ADR-0007 |
 | 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Complete | ADR-0004, ADR-0002 |

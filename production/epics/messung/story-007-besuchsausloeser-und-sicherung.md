@@ -1,12 +1,12 @@
 # Story 007: Besuchsauslöser im Host und Sicherung vor dem Sicherungspunkt
 
 > **Epic**: Test-Messung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Baustein f2d65ce5, Fabrik decb277a, Host-Anschluss dfae7100)
+> **Last Updated**: 2026-12-23 (`vollstaendig` aus der Prognose-Ablage; In Review)
 
 ## Context
 
@@ -74,7 +74,16 @@
 **Required evidence**:
 - Integration: `tests/integration/messung/messung_besuchsausloeser_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün
+
+| AC | Test in `tests/integration/messung/` |
+|---|---|
+| AC-26 | `messung_sicherung_test.gd` |
+| AC-27 Teil 1 | `messung_host_produktion_test.gd` |
+| AC-27 Teile 2 und 3 | `messung_import_ausloeser_test.gd` |
+| Werte des Hosts | `messung_host_werte_test.gd`, `messung_besuchsausloeser_test.gd` |
+
+Regression am 2026-12-23 auf 41dc25a7 plus dieser Änderung und nachweis/023: `tests/unit/messung`, `tests/integration/messung` und `host_prognose_nachweis_test.gd`, 126 von 126 Fällen grün.
 
 ---
 
@@ -88,7 +97,15 @@
 - Baustein `src/host/host_messung.gd` (`HostMessung`): Öffnen, Live nach neuer Welt, geladener Import; höchstens ein Satz je Laden oder Weltstart. Test `tests/unit/messung/messung_host_ausloeser_test.gd` 7 Fälle grün.
 - `HostMessung.fuer_host` (decb277a): Quelle aus Klasse B, Wanduhr, Offset und Build aus `HostEingaenge`, `hub_pm` und Regionen aus der Investitionen-Lesesicht, `person` aus dem Zufall des Hosts. Die Nachweis-Lesesicht wird höchstens einmal je Wanduhrsekunde oder bei Zustandswechsel gelesen. Test `tests/integration/messung/messung_besuchsausloeser_test.gd` 3 Fälle grün.
 - Host-Anschluss in `src/host/host.gd` (dfae7100): `_messung_bauen` vor `_anmelden`, Quelle im Ladeweg, `welt_angelegt` bei `ok`, `_messung_bild` nach jedem Bild und direkt nach jedem Sichtbarkeitswechsel. Damit steht der Satz eines Öffnens vor dem nächsten Bild und damit vor dem Sicherungspunkt. `tests/unit/host` 199 und `tests/integration/host` 157 Fälle grün.
-- `vollstaendig` liefert im Host vorläufig 1 (Prognose-Ablage nicht angebunden).
+- `vollstaendig` lieferte im Host zunächst fest 1; behoben am 2026-12-23, siehe unten.
 - AC-27 Teil 1 über den Produktionsstart belegt: `tests/integration/messung/messung_host_produktion_test.gd` (Hauptszene, leerer `FakeAdapter`, `Host.gruendung_bestaetigen`, Live): genau ein Besuchssatz, `start_utc_s` = Wanduhr. Gegenprobe rot (Host verbindet `welt_angelegt` nicht).
 - AC-26 belegt: `tests/integration/messung/messung_sicherung_test.gd` (Produktweg wie `host_laden_bis_live_test.gd`: Sitzung 1 gründet, Sitzung 2 einen Tag später holt nach bis Live und bleibt 30 Bilder sichtbar, Sitzung 3 lädt 30 s später). Der frühere Hänger in Laden kam vom Fixture-Platz mit Spielzeit 0 (Testaufbau). Der Produktweg deckte zwei Fehler im Spielstand auf, beide behoben: gesicherte Plätze trugen keine Eigenabschnitte (ADR-0002 §15, `SpeicherBruecke` zog `eigenabschnitte_ziehen` nie), und `SpeicherBruecke.klein_schreiben` lehnte ab, sodass `zuletzt_aktiv` nie im Speicher stand. Gegenprobe rot ohne den Kleinschreiber. Der Gründungsbesuch steht seit dem Nachtrag ADR-0002 §15 vom 2026-12-22 schon im Gründungsplatz: `MessungQuelle.neue_welt_wert()` hängt ihn nach dem Weltwechsel an (Werte über die Callable aus `HostMessung`), und ein Öffnen beim Übergang der neuen Welt nach Live zählt nicht. Der AC-26-Test prüft beide Sätze (T und T+1 Tag); Gegenprobe rot ohne den Satz im Gründungswert.
 - AC-27 Teile 2 und 3 belegt (ADR-0002 §19, Marke `import_geladen`, spielstand/050): `tests/integration/messung/messung_import_ausloeser_test.gd`. Sitzung 1 gründet auf Speicher A; ihr Platz wird Importblock. Sitzung 2 importiert auf Speicher B über `Host.import_pruefen`/`import_ersetzen`, die Neulade-Callable kommt genau einmal. Sitzung 3 lädt L1 mit `import_geladen`. Teil 2 (`zuletzt_aktiv` 10 s zurück, kein Öffnen) und Teil 3 (ein Tag zurück, Öffnen) ergeben je genau einen Satz zum Gründungssatz. Kontrollfall ohne Import: kein neuer Satz. Gegenprobe rot ohne den L1-Aufruf im Host.
+
+## Prüfung am Code (2026-12-23)
+
+- **Lücke behoben:** `HostMessung.fuer_host` gab für `vollstaendig` immer 1 zurück. Jetzt kommt das Flag aus dem Ablage-Eintrag der Prognose (GDD Regel 5); ohne Prognose oder Eintrag steht 0. Der Host liest die Ablage je Aufruf, weil er sie beim Laden ersetzt. Vor der Änderung waren die Fälle „unvollständig“ und „ohne Eintrag“ rot.
+- **Herkunft aller Werte im Host:** Wanduhr aus `HostUhr`; Offset und Build aus `HostEingaenge`; `hub_pm` und Regionen aus der Investitionen-Lesesicht des Spielers; `person` aus dem Zufall des Hosts; Status, Stufen, Vergleich und Abstand aus der Nachweis-Lesesicht; Käufe aus `LesesichtPort.log_lesen`; `vollstaendig` aus der Prognose-Ablage.
+- **`hub_pm` ungleich 0:** Bisher prüften die Tests über den Host nur kleine Netze mit Stilmaß 0. `test_oeffnen_traegt_das_stilmass_des_netzes` prüft ein Netz mit 1000; die Gegenprobe mit festem Wert 0 ist rot.
+- Sätze, die vor dieser Änderung entstanden sind, tragen weiter `vollstaendig` = 1. Eine Korrektur gibt es nicht.
+- Im Browser und auf dem iPhone nicht geprüft.

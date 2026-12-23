@@ -50,7 +50,12 @@ static func fuer_host(einstellungen: MessungEinstellungen, uhr: HostUhr, eingaen
 		var z: RandomNumberGenerator = RandomNumberGenerator.new()
 		z.randomize()
 		return z.randi()
-	var vollstaendig: Callable = func(_id: int) -> int: return 1
+	# Regel 5: Flag des Ablage-Eintrags der Prognose; ohne Prognose oder Eintrag 0. Je Aufruf gelesen, weil der Host die
+	# Prognose anmeldet und ihre Ablage beim Laden ersetzt.
+	var vollstaendig: Callable = func(id: int) -> int:
+		var p: Prognose = kern.prognose as Prognose if kern != null else null
+		var e: PrognoseAblage.Eintrag = p.ablage().eintrag(id) if p != null else null
+		return 1 if e != null and e.vollstaendig else 0
 	# Der Kern hält seinen Port nicht; die Lambda holt ihn je Aufruf.
 	var log_lesen: Callable = Callable()
 	if kern != null:

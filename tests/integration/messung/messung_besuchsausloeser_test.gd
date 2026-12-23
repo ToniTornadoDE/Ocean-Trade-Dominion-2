@@ -58,6 +58,27 @@ func test_oeffnen_schreibt_einen_satz_mit_den_host_werten() -> void:
 	assert_int(s.start_utc_s).is_equal(WAND_S + 3_600)
 
 
+# Regel 3: `hub_pm` ist das Stilmaß des Spielers, nicht der Rückfall 0: vier Linien über einen gemeinsamen Hafen ergeben 1000.
+func test_oeffnen_traegt_das_stilmass_des_netzes() -> void:
+	# Arrange
+	var netz: Liniennetz = _a.system(&"liniennetz") as Liniennetz
+	var mitte: int = EchterKernAufbau.HAEFEN[0]
+	var nr: int = EchterKernAufbau.LINIE
+	for hafen: int in range(1, 6):
+		if hafen != mitte and hafen != EchterKernAufbau.HAEFEN[1]:
+			nr += 1
+			var haefen: Array[int] = [mitte, hafen]
+			netz.zustand().setzen(Linie.new(nr, EchterKernAufbau.BESITZER, haefen, 1))
+			(_a.system(&"fracht") as Fracht).api().linie_angelegt(nr)
+	var m: HostMessung = _messung()
+
+	# Act
+	_oeffnen(m)
+
+	# Assert
+	assert_int(m.quelle().stand().besuch(0).hub_pm).is_equal(1000)
+
+
 func test_welt_angelegt_schreibt_beim_live_einen_satz_und_der_weltwechsel_traegt_die_wanduhr() -> void:
 	var m: HostMessung = _messung()
 	m.quelle().laden(m.quelle().neue_welt_wert())
