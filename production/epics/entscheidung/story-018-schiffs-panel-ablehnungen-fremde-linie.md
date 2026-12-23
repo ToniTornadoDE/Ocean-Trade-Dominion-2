@@ -71,7 +71,7 @@ Das Schiffs-Panel (Ebene 2, keine Kommandos, nur „Zur Linie“), die Ablehnung
 **Story Type**: UI
 **Required evidence**: Screenshots `sr-ablehnung-[grund].png`, `sr-schiffs-panel-[fall].png`, `ki-reederei-infokarte-[datum].png` in `production/qa/evidence/`.
 
-**Status**: [x] Vorhanden, 2026-12-23. Die Infokarte nennt „Südkreuz“ seit 4484bc4b (KI AC-47). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
+**Status**: [ ] Teilweise, 2026-12-23: alle Bilder vorhanden. Offen: die Hafenaufteilung „Schiffe je Zustand“ (AC-57) fehlt noch im Hafen-Panel. Die Infokarte nennt „Südkreuz“ seit 4484bc4b (KI AC-47). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

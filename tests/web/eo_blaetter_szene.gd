@@ -25,6 +25,8 @@ const KASSE: int = 10_000_000
 const KASSE_UNTER_NULL: int = -101_000
 const SCHULD: int = 1_000_000
 const RAHMEN: int = 3_600_000
+## Geltende Grundsätze der Reederei (Engpass AC-43: „gilt jetzt“).
+const GELTENDE: Dictionary = {"am_kai": "zuerst_da", "beim_laden": "aelteste", "bei_stau": "voll_laden"}
 ## Verzug, der länger dauert als das Bild.
 const VERZUG_MS: int = 3_600_000
 const RAHMEN_FARBE: Color = Color(1.0, 0.0, 1.0, 0.9)
@@ -60,6 +62,7 @@ func _einrichten() -> void:
 	_o.zeit_quelle_setzen(func() -> int: return T0_MS + _bilder * MS_JE_BILD)
 	_o.kontor_quellen_setzen(func(_s: Snapshot) -> WirtschaftLesesicht: return _wls, BESITZER, func() -> String: return "",
 			Callable(), REGELN)
+	_o.grundsaetze_quelle_setzen(func(_s: Snapshot) -> Dictionary: return GELTENDE)
 	_o.karte_zweig_quellen_setzen(_liste, _linie_daten, _schiff_daten, _hafen_daten, Callable())
 	_o.grund_quelle_voranstellen(HostOberflaeche.schiffs_gruende_quelle(_schiffs_texte()))
 	var stufen: PackedInt32Array = DarstellungSheet.Werte.aus_text(
