@@ -35,7 +35,7 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
 - [x] **AC-27** (UI, Regel 20) GIVEN der Spielstand meldet „nicht gesichert“, THEN steht über Halbblatt und Logbuch das Hinweisband „Nicht gesichert“ von 17, und im Kopf von Halbblatt und Logbuch steht keine Pille und kein Zinnober (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
-- [ ] **AC-33** (UI, Verbote) GIVEN eine Welt mit 10 Besuchen, WHEN Lauf, Aufholen, Halbblatt und Logbuch aufgenommen werden, THEN zeigt kein Bild ein Prozentzeichen, einen Tageszähler, eine Quote oder eine Serie (Test-Messung AC-23).
+- [x] **AC-33** (UI, Verbote) GIVEN eine Welt mit 10 Besuchen, WHEN Lauf, Aufholen, Halbblatt und Logbuch aufgenommen werden, THEN zeigt kein Bild ein Prozentzeichen, einen Tageszähler, eine Quote oder eine Serie (Test-Messung AC-23).
 - [ ] **AC-36** (Visual, Abnahme durch den Lead) GIVEN `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, THEN sind alle Glyphen ohne Farbe unterscheidbar.
 
 ---

@@ -7,9 +7,9 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 78 stories (73 Complete, 3 In Review, 2 In Progress) | Ready |
+| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 78 stories (73 Complete, 5 In Review) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (30 Complete) | Ready |
-| [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 54 stories (49 Complete, 1 Ready, 4 In Progress) | Ready |
+| [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 54 stories (49 Complete, 5 In Review) | Ready |
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 28 stories (28 Complete) | Ready |
 | [Liniennetz und Takt](liniennetz/EPIC.md) | Core | liniennetz | design/gdd/liniennetz-und-takt.md | 30 stories (30 Complete) | Ready |
 | [Fracht und Nachfrage](fracht/EPIC.md) | Core | fracht | design/gdd/fracht-und-nachfrage.md | 32 stories (32 Complete) | Ready |
@@ -26,7 +26,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | 14 stories (11 Complete, 1 In Progress, 2 Blocked) | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 21 stories (19 Complete, 2 In Progress: 019 AC-2 teilweise, 021 wartet auf iPhone und Playtest; Manifest 2026-12-21) | In Progress |
 | [Karte und Netzdarstellung](karte/EPIC.md) | Presentation | karte | design/gdd/karte-und-netzdarstellung.md | 26 stories (26 Ready; Manifest 2026-12-20) | Ready |
-| [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 19 stories (12 Complete, 7 In Progress, 0 Ready) | Ready |
+| [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 19 stories (12 Complete, 7 In Review) | Ready |
 | [Entscheidungs-Oberfläche](entscheidung/EPIC.md) | Presentation | oberflaeche | design/gdd/entscheidungs-oberflaeche.md | 38 stories (12 Complete, 20 In Review, 2 In Progress, 4 Ready; Manifest 2026-12-21) | Ready |
 | [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 10 stories (5 Complete, 5 In Review mit offenem Gerätelauf; Manifest 2026-12-21, 005 bis 009 angelegt 2026-12-21, 010 am 2026-12-22) | Ready |
 
