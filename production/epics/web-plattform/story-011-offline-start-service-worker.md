@@ -64,6 +64,8 @@ Mit den zwei Ergänzungen aus dem Vorschlag unten liefen die beiden Mischfälle 
 2. **Hinweis „Neue Version bereit“** (AC-6): Text und Ort entscheidet der Nutzer (ADR-0010 Entscheidung 4). Ohne Hinweis gilt der neue Bau beim nächsten Kaltstart.
 3. **Reihenfolge der Auslieferung** (AC-9): Zuerst geht ein Bau ohne PWA-Option mit Ersatz-Worker live. Nur auf ihn und spätere Baue lässt sich zurückschalten; ältere Releases ohne diese Datei holen Geräte mit Worker nicht zurück.
 
+4. **Offen: Prüfsumme der `index.html`** (AC-3, AC-4, Befund 2026-12-23). Cloudflare fügt bei jedem Abruf ein eigenes Skript in die `index.html` ein. Vier Abrufe über die öffentliche Adresse hatten vier verschiedene Summen (22 268 statt 21 154 Byte), auch mit den Kopfzeilen eines Worker-Abrufs; `index.js`, Manifest und Icon kamen unverändert an. Mit einer Prüfsumme über die ganze Datei schlüge die Installation live jedes Mal fehl, und das Spiel startete nie ohne Netz. Lokale Läufe zeigen das nicht. Entscheidung 7 aus ADR-0010 passt hier nicht. Vorschlag: `index.html` und Offline-Seite tragen eine Bau-Marke, die der Worker prüft; alle übrigen Dateien behalten ihre Prüfsumme. Der lokale Prüfserver ahmt den Einschub nach. Nicht umgesetzt, wartet auf Entscheidung.
+
 ## Out of Scope
 
 - Erster Start ohne Worker während eines Release-Wechsels: besteht schon heute, ein Neuladen behebt ihn.
