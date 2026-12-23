@@ -243,6 +243,22 @@ func test_wischen_auf_ergebniskarte_scrollt_und_meldet_keinen_tipp() -> void:
 	assert_int(getippt.size()).is_equal(1)
 
 
+# --- Schiffsliste im Hafen-Panel (Schiffe und Reisen AC-54) ----------------------------------------------------------
+
+func test_tipp_auf_schiff_im_hafen_panel_oeffnet_schiffs_panel_und_zurueck() -> void:
+	_aufbauen(BILDER[3])
+	(_wege()["Hafen"] as Callable).call()
+	await _layout()
+	var b: Button = _o.inhalt_knoten().find_child("SchiffEintrag0", true, false)
+	(_o.inhalt_knoten().get_node(^"Linien") as ScrollContainer).ensure_control_visible(b)
+	await _layout()
+	await _tippen(b)
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.SCHIFF)
+	assert_int(_o.stapel().tiefe()).is_equal(2)
+	_o.zurueck()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.HAFEN)
+
+
 # --- Textgröße (GDD Regel 25, AC-48) --------------------------------------------------------------------------------
 
 # Eine gespeicherte Stufe gilt ab dem Start in jedem Blatt, für jede Schriftrolle.
@@ -643,6 +659,10 @@ func _hafen(_s: Snapshot, _kennung: int) -> HafenPanel.Daten:
 		l.id = i + 1
 		l.linie = LANG
 		d.linien.append(l)
+	var schiff := HafenPanel.SchiffEintrag.new()
+	schiff.id = ID
+	schiff.klasse = "Feeder"
+	d.schiffe.append(schiff)
 	return d
 
 

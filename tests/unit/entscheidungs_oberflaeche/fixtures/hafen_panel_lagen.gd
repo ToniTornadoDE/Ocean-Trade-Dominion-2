@@ -36,6 +36,12 @@ const TEXTE: Dictionary = {
 	"ziel": "{ziel}: {teu} TEU · {weg}",
 	"ueber": "über {linie}",
 	"kein_weg": "kein Weg",
+	"schiff_eintrag": "{klasse} · {zustand}, {teu} von {kap} TEU ›",
+	"schiff_eintrag_frei": "{klasse} · {zustand} ›",
+	"schiff_am_kai": "Am Kai",
+	"schiff_wartet_kai": "Wartet auf Kai",
+	"schiff_wartet_abfahrt": "Wartet auf Abfahrt",
+	"schiff_frei": "Frei auf Reede",
 	"rest": "{n} weitere Ziele: {teu} TEU",
 	"rest_eins": "1 weiteres Ziel: {teu} TEU",
 	"fuss": "Heute abgeliefert: {teu} TEU",
@@ -132,4 +138,19 @@ static func mit_linien() -> HafenPanel.Daten:
 		l.linie = w[1]
 		l.lage = w[2]
 		d.linien.append(l)
+	return d
+
+
+## Wie [method mit_linien], dazu drei eigene Schiffe am Hafen: am Kai (Kennung 31), auf einen Kai wartend (32), frei (33).
+static func mit_schiffen() -> HafenPanel.Daten:
+	var d: HafenPanel.Daten = mit_linien()
+	for w: Array in [[31, HafenPanel.SchiffLage.AM_KAI, 180], [32, HafenPanel.SchiffLage.WARTET_AUF_KAI, 0],
+			[33, HafenPanel.SchiffLage.FREI, 0]]:
+		var s: HafenPanel.SchiffEintrag = HafenPanel.SchiffEintrag.new()
+		s.id = w[0]
+		s.klasse = "Feeder"
+		s.lage = w[1]
+		s.ladung_teu = w[2]
+		s.kapazitaet_teu = 300
+		d.schiffe.append(s)
 	return d

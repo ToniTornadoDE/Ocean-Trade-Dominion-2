@@ -52,6 +52,13 @@ const PFAD_ZEITZEILE: String = "res://assets/data/darstellung/zeitzeile.json"
 const PFAD_ZEITTEXTE: String = ZeitrafferBildWerte.PFAD
 ## Sekunden je Stunde, für Taktstufen in Stunden.
 const SEKUNDEN_JE_STUNDE: int = 3600
+## Lage im Hafen-Panel je Zustand eines Schiffs, das an einem Hafen liegt.
+const SCHIFF_LAGE_AM_HAFEN: Dictionary[int, HafenPanel.SchiffLage] = {
+	SchiffeLesesicht.ZUSTAND_AM_KAI: HafenPanel.SchiffLage.AM_KAI,
+	SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI: HafenPanel.SchiffLage.WARTET_AUF_KAI,
+	SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT: HafenPanel.SchiffLage.WARTET_AUF_ABFAHRT,
+	SchiffeLesesicht.ZUSTAND_UNZUGETEILT: HafenPanel.SchiffLage.FREI,
+}
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
@@ -685,7 +692,7 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 ## Warteschlange mit Vorgehen, Stau, Umsteiger, Bremse), die Gründe in der Reihenfolge der Engpassliste
 ## ([EngpassBesitzerSicht]), sonst aus Lage und Bremse (Kai zuerst, GDD Engpass Regel 13); Alterssicherung und Grenze der
 ## Umsteiger aus den Regeldaten von Engpass. `wartend_fremd` ist `wartend_gesamt − wartend_welt − wartend_eigen`
-## (nicht unter 0). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten und
+## (nicht unter 0). Eigene Schiffe am Hafen aus `schiffe` ([method _schiffe_am_hafen]). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten und
 ## bei den Zielen bleiben sie leer. Ungültig ohne Register oder Befund.
 static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		besitzer: int = KommandoDienst.BESITZER_SPIELER, linien_texte: LinienPanel.Texte = null) -> Callable:
@@ -701,6 +708,7 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 			d.grenze_b = er.umstieg_grenze_teu
 		_engpass_eintragen(d, register.sicht(&"engpass") as EngpassRegisterLesesicht, besitzer, hafen)
 		_warteschiffe_benennen(d, register, welt, texte)
+		_schiffe_am_hafen(d, register, welt, texte, besitzer, hafen)
 		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
 		if fracht != null:
 			d.jetzt = fracht.gueltig_ab_s
@@ -771,6 +779,26 @@ static func _warteschiffe_benennen(d: HafenPanel.Daten, register: LesesichtRegis
 		w.klasse = _name(welt, texte, WeltLeser.ART_KLASSE, String(s.klasse).to_int())
 		if netz != null:
 			w.linie = _linien_name(netz.linie(s.linie), welt, texte)
+
+
+# Schiffe des [param besitzer], die an [param hafen] liegen, in [param d] (Schiffe und Reisen AC-54); Schiffe auf Fahrt oder
+# Überführung liegen an keinem Hafen.
+static func _schiffe_am_hafen(d: HafenPanel.Daten, register: LesesichtRegister, welt: WeltLeser, texte: Callable,
+		besitzer: int, hafen: int) -> void:
+	var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+	if schiffe == null:
+		return
+	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+		if s.besitzer != besitzer or s.hafen != hafen or not SCHIFF_LAGE_AM_HAFEN.has(s.zustand):
+			continue
+		var werte: SchiffsPanel.Daten = _schiff_daten(s, schiffe, welt, texte)
+		var e: HafenPanel.SchiffEintrag = HafenPanel.SchiffEintrag.new()
+		e.id = s.quelle
+		e.klasse = werte.klasse
+		e.lage = SCHIFF_LAGE_AM_HAFEN[s.zustand]
+		e.ladung_teu = werte.ladung_teu
+		e.kapazitaet_teu = werte.kapazitaet_teu
+		d.schiffe.append(e)
 
 
 ## Quellen der Zeitzeile (EO Story 033): Schiffe aus der Sicht `schiffe` im [param register], Namen aus den Weltdaten über

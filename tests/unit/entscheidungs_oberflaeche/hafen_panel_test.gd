@@ -199,3 +199,26 @@ func test_hafen_panel_viele_linien_scrollen_in_sich() -> void:
 	var viele: Control = _panel(d).get_node("Linien")
 	assert_float(viele.custom_minimum_size.y).is_equal(150.0)
 	assert_int(viele.get_node("Eintraege").get_child_count()).is_equal(12)
+
+
+# --- Schiffsliste im Hafen-Panel (Schiffe und Reisen AC-54; UX `panels.md`, Schiffs-Eintrag: Name · Zustand, Ladung) ---
+
+func test_hafen_panel_schiffe_stehen_nach_den_linien_mit_zustand_und_ladung() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_schiffen())
+	var texte: Array = p.get_node("Linien/Eintraege").get_children().map(func(b: Button) -> String: return b.text)
+	assert_array(texte).is_equal(["Nord · hinkt ›", "Süd ›", "Feeder · Am Kai, 180 von 300 TEU ›",
+			"Feeder · Wartet auf Kai, 0 von 300 TEU ›", "Feeder · Frei auf Reede ›"])
+
+
+func test_hafen_panel_tipp_auf_schiff_meldet_kennung() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_schiffen())
+	var gemeldet: Array[int] = []
+	p.schiff_gewaehlt.connect(func(id: int) -> void: gemeldet.append(id))
+	(p.get_node("Linien/Eintraege/SchiffEintrag1") as Button).pressed.emit()
+	assert_array(gemeldet).is_equal([32])
+
+
+func test_hafen_panel_nur_schiffe_ohne_linie_zeigt_die_liste() -> void:
+	var d: HafenPanel.Daten = Lagen.mit_schiffen()
+	d.linien.clear()
+	assert_int(_panel(d).get_node("Linien/Eintraege").get_child_count()).is_equal(3)

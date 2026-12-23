@@ -1683,6 +1683,8 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 			if _ek_werte != null and _hafen_texte != null:
 				var hp := HafenPanel.new(_ek_werte, _hafen_texte, _gebunden(_hafen_leser, kennung))
 				hp.linie_gewaehlt.connect(_linie_als_ebene_2_oeffnen)
+				hp.schiff_gewaehlt.connect(func(id: int) -> void:
+					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
 				knoten = hp
 		INFOKARTE_FREMDE_LINIE:
 			if _ek_werte != null and _info_texte != null:

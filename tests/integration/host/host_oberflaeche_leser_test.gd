@@ -302,6 +302,27 @@ func test_host_oberflaeche_leser_hafen_engpass_stau_und_warteschlange() -> void:
 	assert_int(d.stau_dauer_s).is_greater(0)
 
 
+# Schiffe und Reisen AC-54: eigene Schiffe, die am Hafen liegen; fahrende, fremde und Schiffe anderer Häfen fehlen.
+func test_host_oberflaeche_leser_hafen_nennt_eigene_schiffe_am_hafen() -> void:
+	var f: FakeSchiffe = _register.sichten[&"schiffe"]
+	f.liste.append(_schiff(104, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_AM_KAI))
+	f.liste.append(_schiff(105, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI))
+	f.liste.append(_schiff(106, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT))
+	f.liste.append(_schiff(107, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG))
+	f.liste.append(_schiff(202, FREMD, FREMDE_LINIE, SchiffeLesesicht.ZUSTAND_AM_KAI))
+	var anderswo: SchiffeLesesicht.SchiffSicht = _schiff(108, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_AM_KAI)
+	anderswo.hafen = HAFEN_B
+	f.liste.append(anderswo)
+	f.liste[4].ladung_teu = 40
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_array(d.schiffe.map(func(s: HafenPanel.SchiffEintrag) -> Array: return [s.id, s.lage])).is_equal([
+			[103, HafenPanel.SchiffLage.FREI], [104, HafenPanel.SchiffLage.AM_KAI],
+			[105, HafenPanel.SchiffLage.WARTET_AUF_KAI], [106, HafenPanel.SchiffLage.WARTET_AUF_ABFAHRT]])
+	assert_str(d.schiffe[1].klasse).is_equal("T:klasse.kuestenfrachter")
+	assert_int(d.schiffe[1].ladung_teu).is_equal(40)
+	assert_int(d.schiffe[1].kapazitaet_teu).is_equal(_befund.regeln.welt.feld(WeltLeser.ART_KLASSE, 1, &"kapazitaet"))
+
+
 # EO Regel 8 „Linien je Hafen“: nur eigene Linien, mit Name und Lagewort wie im Linien-Panel.
 func test_host_oberflaeche_leser_hafen_nennt_eigene_linien_mit_lage() -> void:
 	(_register.sichten[&"liniennetz"] as LiniennetzLesesicht)._linien[LINIE].lage = LageUrteil.Lage.HINKT

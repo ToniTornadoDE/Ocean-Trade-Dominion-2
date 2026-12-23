@@ -26,5 +26,11 @@
   "fuss": "Heute abgeliefert: {teu} TEU",
   "linie": "{linie} ›",
   "linie_lage": "{linie} · {lage} ›",
+  "schiff_eintrag": "{klasse} · {zustand}, {teu} von {kap} TEU ›",
+  "schiff_eintrag_frei": "{klasse} · {zustand} ›",
+  "schiff_am_kai": "Am Kai",
+  "schiff_wartet_kai": "Wartet auf Kai",
+  "schiff_wartet_abfahrt": "Wartet auf Abfahrt",
+  "schiff_frei": "Frei auf Reede",
   "masse": {"eintrag_h": 60, "liste_max_h": 150, "zieh_ab": 12}
 }

@@ -13,16 +13,21 @@
 ##
 ## Knotennamen für Oberfläche und Tests: `Titel`, `KaiZeile`, `LastZeile`, `RuhigZeile`, `WartenZeile`, `Schiff0` …
 ## `SchiffN`, `StauZeile`, `UmsteigerZeile`, `Gesamt`, `Balken`, `Teile` mit `Eigen`, `Welt`, `Fremd`, `Ziel0` …
-## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`, `Linien` mit `Eintraege` und darin `Linie0` … `LinieN`.
+## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`, `Linien` mit `Eintraege` und darin `Linie0` … `LinieN` und
+## `SchiffEintrag0` … `SchiffEintragN`.
 ## Entfällt eine Zeile, fehlt ihr Knoten.
 ##
 ## „Linien je Hafen“ (GDD Regel 8; UX-Spec `panels.md`, Linien-Eintrag) ist die Liste unter den Lesezeilen: je eigener
-## Linie ein Knopf mit Name und Lage, ein Tipp meldet [signal linie_gewaehlt]. Passt sie nicht, scrollt sie in sich.
+## Linie ein Knopf mit Name und Lage, ein Tipp meldet [signal linie_gewaehlt]. Darunter
+## folgt je eigenem Schiff am Hafen ein Knopf mit Klasse, Zustand und Ladung (Schiffe und Reisen AC-54); ein Tipp meldet
+## [signal schiff_gewaehlt]. Passt die Liste nicht, scrollt sie in sich.
 class_name HafenPanel
 extends VBoxContainer
 
 ## Tipp auf den Eintrag der Linie [param linie_id] in „Linien je Hafen“.
 signal linie_gewaehlt(linie_id: int)
+## Tipp auf den Eintrag des Schiffs [param schiff_id].
+signal schiff_gewaehlt(schiff_id: int)
 
 ## Grund eines Engpasses (Engpass und Grundsätze, UI Requirements „Engpass, Gründe“).
 enum Grund {
@@ -30,6 +35,26 @@ enum Grund {
 	KAI,
 	## Umstieg-Engpass.
 	UMSTIEG,
+}
+
+## Lage eines Schiffs am Hafen (Schiffe und Reisen, UI Requirements „je Hafen“).
+enum SchiffLage {
+	## Am Kai.
+	AM_KAI,
+	## Wartet auf einen Kai.
+	WARTET_AUF_KAI,
+	## Wartet auf die Abfahrt.
+	WARTET_AUF_ABFAHRT,
+	## Unzugeteilt auf Reede; ohne Ladung.
+	FREI,
+}
+
+## Textschlüssel je [enum SchiffLage].
+const SCHIFF_LAGE_TEXT: Dictionary[SchiffLage, String] = {
+	SchiffLage.AM_KAI: "schiff_am_kai",
+	SchiffLage.WARTET_AUF_KAI: "schiff_wartet_kai",
+	SchiffLage.WARTET_AUF_ABFAHRT: "schiff_wartet_abfahrt",
+	SchiffLage.FREI: "schiff_frei",
 }
 
 ## Höchstzahl der Zielzeilen vor der Restzeile (Fracht und Nachfrage, UI Requirements „Hafen-Panel, Ziele“).
@@ -72,6 +97,20 @@ class LinienEintrag extends RefCounted:
 	var linie: String = ""
 	## Lage als Wort; leer lässt den Zusatz entfallen.
 	var lage: String = ""
+
+
+## Ein eigenes Schiff, das am Hafen liegt (Lesesicht `schiffe`).
+class SchiffEintrag extends RefCounted:
+	## Kennung des Schiffs (`quelle`).
+	var id: int = 0
+	## Klasse des Schiffs als Anzeigetext.
+	var klasse: String = ""
+	## Lage am Hafen.
+	var lage: SchiffLage = SchiffLage.AM_KAI
+	## Ladung in TEU.
+	var ladung_teu: int = 0
+	## Kapazität der Klasse in TEU.
+	var kapazitaet_teu: int = 0
 
 
 ## Werte eines Bildes aus den Lesesichten. Alle Fachwerte stehen hier fertig; das Panel leitet keine ab.
@@ -120,6 +159,8 @@ class Daten extends RefCounted:
 	var abgeliefert_heute: int = 0
 	## Eigene Linien des Hafens in der Reihenfolge der Lesesicht.
 	var linien: Array[LinienEintrag] = []
+	## Eigene Schiffe am Hafen in der Reihenfolge der Lesesicht.
+	var schiffe: Array[SchiffEintrag] = []
 
 
 ## Wortlaute der Fachsysteme Engpass und Fracht für das Panel. Platzhalter in geschweiften Klammern.
@@ -128,14 +169,16 @@ class Texte extends RefCounted:
 	const SCHLUESSEL: Array[String] = ["titel_zusatz", "grund_kai", "grund_umstieg", "gruende_beide", "kais",
 			"kai_last", "ruhig", "warten_eins", "warten_viele", "schiff", "vorgehend", "stau", "stau_kurz",
 			"umsteiger", "umsteiger_gebremst", "gesamt", "teil_eigen", "teil_welt", "teil_fremd", "ziel", "ueber",
-			"kein_weg", "rest", "rest_eins", "fuss", "linie", "linie_lage"]
+			"kein_weg", "rest", "rest_eins", "fuss", "linie", "linie_lage",
+			"schiff_eintrag", "schiff_eintrag_frei", "schiff_am_kai", "schiff_wartet_kai", "schiff_wartet_abfahrt",
+			"schiff_frei"]
 	## Pflichtfelder des Blocks `masse`, Zahlen in dp größer 0.
 	const MASSE: Array[String] = ["eintrag_h", "liste_max_h", "zieh_ab"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
-	## Höhe eines Linien-Eintrags in dp (UX-Spec `panels.md`: 60).
+	## Höhe eines Eintrags der Liste in dp (UX-Spec `panels.md`: 60).
 	var eintrag_h: float = 0.0
-	## Größte Höhe der Linien-Liste in dp; darüber scrollt sie. Kein Vielfaches des Eintrags: Der angeschnittene Eintrag
+	## Größte Höhe der Liste in dp; darüber scrollt sie. Kein Vielfaches des Eintrags: Der angeschnittene Eintrag
 	## zeigt, dass mehr kommt (GDD Edge Cases).
 	var liste_max_h: float = 0.0
 	## Weg des Fingers in dp, ab dem die Liste scrollt statt den Eintrag zu tippen.
@@ -329,9 +372,10 @@ func _ziel_zeile(i: int, z: Ziel) -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
-# „Linien je Hafen“ als letztes Kind; ohne eigene Linie entfällt die Liste.
+# „Linien je Hafen“ und darunter die eigenen Schiffe als letztes Kind; ohne beide entfällt die Liste.
 func _linien(d: Daten) -> void:
-	if d.linien.is_empty():
+	var n: int = d.linien.size() + d.schiffe.size()
+	if n == 0:
 		if _liste != null:
 			remove_child(_liste)
 			_liste.queue_free()
@@ -349,21 +393,32 @@ func _linien(d: Daten) -> void:
 		kasten.add_theme_constant_override(&"separation", _werte.spalt)
 		_liste.add_child(kasten)
 	move_child(_liste, -1)
-	var n: int = d.linien.size()
 	_liste.custom_minimum_size.y = minf(n * _texte.eintrag_h + (n - 1) * _werte.spalt, _texte.liste_max_h)
 	var ab := KnotenAbgleich.new(_liste.get_node(^"Eintraege"))
-	for i: int in n:
+	for i: int in d.linien.size():
 		var l: LinienEintrag = d.linien[i]
 		var id: int = l.id
-		var b: Button = ab.knopf("Linie%d" % i, func() -> void: linie_gewaehlt.emit(id))
-		b.text = _texte.f("linie" if l.lage.is_empty() else "linie_lage", {"linie": l.linie, "lage": l.lage})
-		b.custom_minimum_size.y = _texte.eintrag_h
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		# Der Knopf reicht das Ziehen an die Liste weiter.
-		b.mouse_filter = Control.MOUSE_FILTER_PASS
-		b.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
+		_eintrag(ab, "Linie%d" % i, _texte.f("linie" if l.lage.is_empty() else "linie_lage",
+				{"linie": l.linie, "lage": l.lage}), func() -> void: linie_gewaehlt.emit(id))
+	for i: int in d.schiffe.size():
+		var s: SchiffEintrag = d.schiffe[i]
+		var id: int = s.id
+		_eintrag(ab, "SchiffEintrag%d" % i, _texte.f(
+				"schiff_eintrag_frei" if s.lage == SchiffLage.FREI else "schiff_eintrag",
+				{"klasse": s.klasse, "zustand": _texte.f(SCHIFF_LAGE_TEXT[s.lage]), "teu": s.ladung_teu,
+				"kap": s.kapazitaet_teu}), func() -> void: schiff_gewaehlt.emit(id))
 	ab.fertig()
+
+
+func _eintrag(ab: KnotenAbgleich, knoten: String, text: String, ruf: Callable) -> void:
+	var b: Button = ab.knopf(knoten, ruf)
+	b.text = text
+	b.custom_minimum_size.y = _texte.eintrag_h
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Der Knopf reicht das Ziehen an die Liste weiter.
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.add_theme_font_size_override(&"font_size", _werte.groesse_satz)
 
 
 func _lese(knoten: String, text: String) -> void:
