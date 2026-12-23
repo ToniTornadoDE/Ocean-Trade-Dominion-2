@@ -103,3 +103,13 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 - `ziel_hafen` fahrender Schiffe folgt der Regel von `SchiffeAnkunft`; ohne Linie in der Liniennetz-Sicht ist er 0 (unbekannt). · kept 2026-12-14
 - `flotte(besitzer)` zählt alle Zustände je Klasse, auch ausscheidende. · kept 2026-12-14
 - Ziel- und Reiseregel steht einmal in `ZuteilungZiel`; `ZuteilungVorschau.FEHLER` entfällt (Marken `ZuteilungZiel.KEIN_ZIEL`, `FEHLER`). · kept 2026-12-14
+
+## Nachtrag 2026-12-23: Zielhafen im echten Kern
+
+**Befund:** Fahrende Schiffe lagen auf der Karte still neben dem Starthafen. `SchiffeSystem.lesesicht` baute die Sicht ohne Liniennetz (simulationskern/057), deshalb war `ziel_hafen` fahrender Schiffe im Snapshot immer 0, gegen AC-46. Die Tests der Karte und dieser Story übergeben die Liniennetz-Sicht oder den Zielhafen selbst und sahen das nicht.
+
+**Behebung:** Die Sicht liest das Liniennetz über das Register des Verlaufs. Fragt das Liniennetz seinerseits nach den Schiffen, greift die vorhandene Zyklus-Sperre des Registers. Damit stimmt am Wendehafen auch `t_abfahrt` nach dem Takt der neuen Richtung.
+
+**Kosten** (Desktop unter Last, keine Gerätemessung): eine Sicht meist 0,17 bis 0,25 ms statt 0,02 ms, höchstens 0,68 ms. Ein Fork über 7 Tage lag mit und ohne Behebung im selben Bereich (4,3 bis 8,1 s gegen 4,3 bis 6,9 s).
+
+**Belege:** `schiffe_lesesicht_zielhafen_test.gd` (Snapshot und Fork) und `host_schiff_faehrt_test.gd` (echte Hauptszene: Rumpf rückt in acht Schritten nach der Formel `rumpf_ort` vor, mit Heckwelle), beide ohne die Behebung rot. Browser: Tipplauf-Teil `fahrt`, Uhr der Seite vorgestellt, `production/qa/evidence/karte-schiff-faehrt-*-2026-12-23.png` (start, nach 67 und nach 133 Minuten); Einstieg Schritt 3: `einstieg-schritt-3-fahrendes-schiff-2026-12-23.png`.

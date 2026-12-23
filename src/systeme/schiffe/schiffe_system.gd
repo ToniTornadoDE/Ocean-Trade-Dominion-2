@@ -94,10 +94,12 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
 
 
-## Lesesicht der Schiffe (ADR-0005 §3): baut ausschließlich aus dem eigenen Zustand, ohne Sicht des Liniennetzes
-## (sonst entstünde ein Zyklus mit der Liniennetz-Sicht; `ziel_hafen` fahrender Schiffe bleibt dann 0).
+## Lesesicht der Schiffe (ADR-0005 §3): baut aus dem eigenen Zustand und der Liniennetz-Sicht des [param register]
+## (Hafenfolge für `ziel_hafen`, freie Abfahrten für `t_abfahrt`). Fragt das Liniennetz selbst nach den Schiffen, liefert die
+## Zyklus-Sperre des Registers hier null; dann bleibt `ziel_hafen` fahrender Schiffe 0, das Liniennetz liest ihn nicht.
 func lesesicht(register: LesesichtRegister) -> Lesesicht:
-	return SchiffeLesesicht.aufbauen(_abschnitt, _welt, _regeldaten, null, register.laufzeit_s())
+	var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+	return SchiffeLesesicht.aufbauen(_abschnitt, _welt, _regeldaten, netz, register.laufzeit_s())
 
 
 ## Zustandsschlüssel `schiffe`.

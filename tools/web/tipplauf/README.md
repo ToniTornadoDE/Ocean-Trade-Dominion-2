@@ -34,6 +34,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `bogen` | Abrechnungsbogen nach der Rückkehr mit „Weiter“; „‹ Zurück“ auf Ebene 2 (390 × 844, 320 × 568) |
 | | `takt` | Takt im Linien-Panel wählen und setzen; „Ohne eigenen Nachweis“ nach drei Maßnahmen (390 × 844, 320 × 568) |
 | | `umzug` | „Spielstand importieren“ auf dem Gründungsblatt: abbrechen, Stand einfügen, Karte (390 × 844, 320 × 568) |
+| | `fahrt` | ein Schiff rückt auf der Karte weiter: drei Aufnahmen derselben Reise, dazu der Ausschnitt um die Linie |
 | | `amkai` | Grundsatz „Am Kai“ auf alle drei Werte |
 | | `prognose` | Ergebniskarte mit Prognose („wie prognostiziert“) |
 | 2, allein | `bremse` | Rückkehr nach 48 h bei 6-fach gebremster CPU |
