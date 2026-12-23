@@ -873,6 +873,7 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return st
 	q.schiffe = func() -> Array[Dictionary]:
 		return _schiffsklassen(investitionen.call(), welt, texte, bogen)
+	q.kaufarten = func() -> Dictionary: return _kaufarten(investitionen.call(), bogen)
 	q.schiff_kommando = func(hafen: int, klasse: int) -> Kommando:
 		var k: Kommando = Kommando.new()
 		k.besitzer = besitzer
@@ -965,8 +966,34 @@ static func _schiffsklassen(sicht: InvestitionenLesesicht.BesitzerSicht, welt: W
 		var preis: int = sicht.preis_schiff[klasse]
 		var fehlt: bool = sicht.kasse_bekannt and not sicht.schiff_gedeckt(klasse)
 		aus.append({"klasse": klasse, "name": _name(welt, texte, WeltLeser.ART_KLASSE, klasse),
-				"preis": _betrag(preis, bogen), "fehlt": _betrag(preis - sicht.kasse, bogen) if fehlt else ""})
+				"preis": _betrag(preis, bogen), "fehlt": _fehlbetrag(preis - sicht.kasse, bogen) if fehlt else ""})
 	return aus
+
+
+# Preis und Fehlbetrag von Linie, Kai und nächster Region ([member InvestierenBlatt.Quellen.kaufarten]).
+static func _kaufarten(sicht: InvestitionenLesesicht.BesitzerSicht, bogen: Abrechnungsbogen.Werte) -> Dictionary:
+	if sicht == null:
+		return {}
+	var aus: Dictionary = {
+		Investitionen.ART_LINIE_KAUFEN: _kaufart(sicht, sicht.preis_linie, sicht.gedeckt_linie, bogen),
+		Investitionen.ART_KAI_KAUFEN: _kaufart(sicht, sicht.preis_kai, sicht.gedeckt_kai, bogen)}
+	if sicht.preis_naechste_region != InvestitionenLesesicht.KEIN_PREIS:
+		aus[Investitionen.ART_REGION_ERSCHLIESSEN] = _kaufart(sicht, sicht.preis_naechste_region, sicht.gedeckt_region,
+				bogen)
+	return aus
+
+
+static func _kaufart(sicht: InvestitionenLesesicht.BesitzerSicht, preis: int, gedeckt: bool,
+		bogen: Abrechnungsbogen.Werte) -> Dictionary:
+	return {"preis": _betrag(preis, bogen),
+			"fehlt": _fehlbetrag(preis - sicht.kasse, bogen) if sicht.kasse_bekannt and not gedeckt else ""}
+
+
+# Fehlbetrag auf ganzes Geld aufgerundet: Fehlt ein Bruchteil, stünde sonst „fehlen 0“ an einem gesperrten Kauf.
+static func _fehlbetrag(roh: int, bogen: Abrechnungsbogen.Werte) -> String:
+	if bogen == null or bogen.geld_skala <= 1:
+		return _betrag(roh, bogen)
+	return _betrag(roh + posmod(-roh, bogen.geld_skala), bogen)
 
 
 # Eigene Linien für ein Schiff in [param hafen] (UX-Spec `investieren.md`, NS A): größter Fehlbedarf zuerst, dann nach

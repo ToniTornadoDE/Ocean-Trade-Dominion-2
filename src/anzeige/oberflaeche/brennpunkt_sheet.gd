@@ -46,6 +46,8 @@ var _texte: Callable
 var _brennpunkt: Brennpunkt = null
 var _kandidaten: Array[Kommando] = []
 var _namen: Callable = Callable()
+# Namen der Felder vom Öffnen: „Takt 12 h statt 24 h“ gilt auch, wenn 12 h inzwischen gesetzt ist.
+var _feldnamen: Array[String] = []
 var _offen: bool = false
 var _geloest: bool = false
 var _ablehnung: String = ""
@@ -80,6 +82,10 @@ static func gleich(a: Brennpunkt, b: Brennpunkt) -> bool:
 func oeffnen(snapshot: Snapshot, brennpunkt: Brennpunkt, kandidaten: Array[Kommando], jetzt_ms: int) -> void:
 	_brennpunkt = brennpunkt
 	_kandidaten = kandidaten.duplicate()
+	_feldnamen.clear()
+	if _namen.is_valid():
+		for k: Kommando in _kandidaten:
+			_feldnamen.append(String(_namen.call(k)))
 	_offen = true
 	_geloest = false
 	_ablehnung = ""
@@ -200,11 +206,9 @@ func namen_setzen(quelle: Callable) -> void:
 	_namen = quelle
 
 
-## Name der Maßnahme in Feld [param index] (Zeile 1); "" ohne Namensquelle oder außerhalb der Felder.
+## Name der Maßnahme in Feld [param index] (Zeile 1), wie er beim Öffnen galt; "" ohne Namensquelle oder außerhalb der Felder.
 func feld_name(index: int) -> String:
-	if not _namen.is_valid() or index < 0 or index >= _kandidaten.size():
-		return ""
-	return String(_namen.call(_kandidaten[index]))
+	return _feldnamen[index] if index >= 0 and index < _feldnamen.size() else ""
 
 
 ## Wahr, wenn Feld [param index] „Maßnahme gesetzt“ trägt.

@@ -39,6 +39,14 @@ const T_VERWEIS_PREIS: StringName = &"eo_inv_verweis_preis"
 ## Der Knoten hat seine Ansicht neu aufgebaut; die Wurzel gibt dem scrollenden Teil dann wieder seine Höhe.
 signal gezeichnet
 
+## Name des Listeneintrags je Kaufart ohne Klasse.
+const NAME_ART: Dictionary[StringName, StringName] = {Investitionen.ART_LINIE_KAUFEN: T_NEUE_LINIE,
+		Investitionen.ART_KAI_KAUFEN: T_KAI_KAUFEN, Investitionen.ART_REGION_ERSCHLIESSEN: T_NAECHSTE_REGION}
+## Unterzeile „Gruppe · Preis“ je Kaufart ohne Klasse (UX `investieren.md`, Kauf-Eintrag).
+const PREIS_ART: Dictionary[StringName, StringName] = {Investitionen.ART_LINIE_KAUFEN: &"eo_inv_linie_preis",
+		Investitionen.ART_KAI_KAUFEN: &"eo_inv_kai_preis",
+		Investitionen.ART_REGION_ERSCHLIESSEN: &"eo_inv_region_preis"}
+
 var _blatt: InvestierenBlatt
 var _zeit_ms: Callable
 var _texte: Callable
@@ -55,6 +63,8 @@ var _vorschau_teile: int = 2
 var _linien_eintrag: EoZweiZeilenEintrag = null
 ## Einträge der Liste je Schiffsklasse.
 var _schiffe: Dictionary[int, EoZweiZeilenEintrag] = {}
+# Einträge „Neue Linie“, „Kai kaufen“ und „Nächste Region“ mit Preis, je Kaufart.
+var _arten: Dictionary[StringName, EoZweiZeilenEintrag] = {}
 ## Verweis-Einträge über der Liste je Kennung.
 var _verweise: Dictionary[StringName, EoZweiZeilenEintrag] = {}
 var _marke: KarteWerte
@@ -103,6 +113,7 @@ func _neu_zeichnen() -> void:
 	if not _blatt.takt_aktiv():
 		_vorschau_teile = 2
 	_schiffe.clear()
+	_arten.clear()
 	_verweise.clear()
 	_hafen_eintrag = null
 	_grund_zeile = null
@@ -165,8 +176,7 @@ func _neu_zeichnen() -> void:
 		b.pressed.connect(_blatt.schiff_tippen.bind(int(s["klasse"])))
 		rolle.inhalt().add_child(b)
 		_schiffe[int(s["klasse"])] = b
-	_schiffe_abgleichen()
-	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, rolle.inhalt(), _eintrag_h())
+	_kaufart(Investitionen.ART_LINIE_KAUFEN, T_NEUE_LINIE, _blatt.neue_linie_tippen, rolle.inhalt())
 	if gekauft.get("art") == Investitionen.ART_LINIE_KAUFEN:
 		# Der neue Linien-Eintrag ist nur Anzeige; die Linie selbst öffnet die Karte.
 		_linien_eintrag = _gekauft_eintrag(gekauft["eintrag"], gekauft["unterzeile"], rolle.inhalt())
@@ -177,10 +187,24 @@ func _neu_zeichnen() -> void:
 		kai.pressed.connect(_blatt.kai_eintrag_tippen)
 		_knoepfe[T_KAI_KAUFEN] = kai
 	else:
-		_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, rolle.inhalt(), _eintrag_h())
-	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, rolle.inhalt(), _eintrag_h())
+		_kaufart(Investitionen.ART_KAI_KAUFEN, T_KAI_KAUFEN, _blatt.kai_eintrag_tippen, rolle.inhalt())
+	var r: Button = _kaufart(Investitionen.ART_REGION_ERSCHLIESSEN, T_NAECHSTE_REGION, _blatt.region_eintrag_tippen,
+			rolle.inhalt())
 	var e: Dictionary = _blatt.eintraege()
 	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
+	_schiffe_abgleichen()
+
+
+# Eintrag einer Kaufart ohne Klasse: mit Preis zweizeilig, ohne Preis (keine Quelle, keine offene Region) nur der Name.
+func _kaufart(art: StringName, schluessel: StringName, ruf: Callable, eltern: Node) -> Button:
+	if not _blatt.kaufarten().has(art):
+		return _knopf(schluessel, "", ruf, eltern, _eintrag_h())
+	var b := EoZweiZeilenEintrag.new(_eintrag_h(), _werte)
+	b.pressed.connect(func() -> void: ruf.call())
+	eltern.add_child(b)
+	_knoepfe[schluessel] = b
+	_arten[art] = b
+	return b
 
 
 ## Je Bild: gleicht den Kaufknopf mit der Eingabesperre und die Schiffseinträge mit der Kasse ab, die sich ohne Signal
@@ -191,9 +215,9 @@ func aktualisieren(_snapshot: Snapshot) -> void:
 	_schiffe_abgleichen()
 
 
-# Name, Preis und „fehlen N“ der stehenden Schiffseinträge (IV5).
+# Name, Preis und „fehlen N“ der stehenden Einträge (IV5).
 func _schiffe_abgleichen() -> void:
-	if _schiffe.is_empty() and _verweise.is_empty():
+	if _schiffe.is_empty() and _verweise.is_empty() and _arten.is_empty():
 		return
 	for v: Dictionary in _blatt.verweise():
 		if _verweise.has(v["art"]):
@@ -203,6 +227,10 @@ func _schiffe_abgleichen() -> void:
 		if b == null:
 			continue
 		_eintrag_setzen(b, String(s["name"]), T_SCHIFF_PREIS, s)
+	var preise: Dictionary = _blatt.kaufarten()
+	for art: StringName in _arten:
+		if preise.has(art):
+			_eintrag_setzen(_arten[art], _text(NAME_ART[art]), PREIS_ART[art], preise[art])
 
 
 func _eintrag_setzen(b: EoZweiZeilenEintrag, titel: String, preis_schluessel: StringName, e: Dictionary) -> void:

@@ -14,6 +14,8 @@
 ##   Prognose und vor dem ersten Messpunkt.
 ## - `nichts_mehr`, `keine_massnahme`, `netz_holt_auf`: die drei Sonderlagen.
 ## - `prognose`: Plus, Minus und „kaum Wirkung“ zugleich; `folge`: Grundsatz gewählt, Satz zur Folge und N18-Warnung.
+## Fälle der Story 024 (Investitionen AC-36): `kauf_nachholen`, `kauf_pausiert`: Streifen „Kai kaufen“, während der Kern
+## nachholt beziehungsweise pausiert ist. `gesendet` zählt die Kommandos am Kern.
 ## Je Fall eine Konsolenzeile `EO_BELEG_023 …` für Playwright. Headless beendet `--quit-nach=<Bilder>` den Lauf;
 ## im Web bleibt die Szene für den Screenshot offen. Nur Testgerüst, kein Spielcode.
 extends Control
@@ -36,6 +38,15 @@ const FALL_KEINE_MASSNAHME: String = "keine_massnahme"
 const FALL_NETZ_HOLT_AUF: String = "netz_holt_auf"
 const FALL_PROGNOSE: String = "prognose"
 const FALL_FOLGE: String = "folge"
+const FALL_KAUF_NACHHOLEN: String = "kauf_nachholen"
+const FALL_KAUF_PAUSIERT: String = "kauf_pausiert"
+const FALL_KASSE_KNAPP: String = "kasse_knapp"
+## Kasse und Preise des Falls `kasse_knapp` (Investitionen AC-37), in Hundertsteln.
+const KASSE_KNAPP: int = 2_999_999
+const PREIS_LINIE: int = 2_000_000
+const PREIS_KAI: int = 3_000_000
+const PREIS_REGION: int = 6_000_000
+const PREISE_SCHIFF: Dictionary[int, int] = {1: 7_200_000, 2: 24_000_000}
 ## Fälle, die nur die Liste zeigen.
 const FAELLE_LISTE: Array[String] = [FALL_LISTE, FALL_LISTE_BEARBEITET, FALL_LISTE_AKTUALISIERT]
 ## Fälle mit dem Frachtberg `FB(1, A)` statt des Engpasses.
@@ -102,6 +113,15 @@ func _ready() -> void:
 	_einrichten()
 	if _fall in FAELLE_LISTE:
 		_o.leiste().brennpunkte_getippt.emit()
+	elif _fall in [FALL_KAUF_NACHHOLEN, FALL_KAUF_PAUSIERT]:
+		_kern.zustand = KernZustand.NACHHOLEN if _fall == FALL_KAUF_NACHHOLEN else KernZustand.PAUSIERT
+		_kern.live = false
+		_o.leiste().kontor_getippt.emit()
+		_o.investieren_blatt().oeffnen()
+		_o.investieren_blatt().kauf_oeffnen(_kommando(Investitionen.ART_KAI_KAUFEN, {Investitionen.NUTZ_HAFEN: HAFEN_R}))
+	elif _fall == FALL_KASSE_KNAPP:
+		_o.leiste().kontor_getippt.emit()
+		_o.investieren_blatt().oeffnen()
 	elif _fall != FALL_RUHE:
 		_sheet_oeffnen()
 
@@ -205,6 +225,26 @@ func _einrichten() -> void:
 	if _fall in [FALL_SHEET, FALL_SHEET_RECHNET, FALL_GETEILT, FALL_NICHTS_MEHR, FALL_KEINE_MASSNAHME]:
 		verweise.append(BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN)
 	var kauf := InvestierenBlatt.Quellen.new()
+	kauf.vorpruefen = func(_k: Kommando) -> StringName: return InvestierenBlatt.VORPRUEFUNG_OK
+	kauf.eintraege = func() -> Dictionary: return {"region": 2} if _fall == FALL_KASSE_KNAPP else {}
+	if _fall == FALL_KASSE_KNAPP:
+		var sicht: InvestitionenLesesicht.BesitzerSicht = _kasse_knapp()
+		var bogen: Abrechnungsbogen.Werte = Abrechnungsbogen.Werte.aus_text(
+				FileAccess.get_file_as_string(HostOberflaeche.PFAD_BOGEN))
+		kauf.kaufarten = func() -> Dictionary: return HostOberflaeche._kaufarten(sicht, bogen)
+		kauf.schiffe = func() -> Array[Dictionary]:
+			var klassen: Array[Dictionary] = HostOberflaeche._schiffsklassen(sicht, null, Callable(), bogen)
+			klassen[0]["name"] = "Küstenfrachter"
+			klassen[1]["name"] = "Hochseefrachter"
+			return klassen
+	kauf.grund_text = func(g: StringName) -> String: return _text(g)
+	kauf.streifen_zu = func(k: Kommando) -> Bestaetigungsstreifen:
+		var st := Bestaetigungsstreifen.new()
+		st.art = k.art
+		st.kommando = k
+		st.zeilen = PackedStringArray(["Kai in Rotterdam kaufen?", "Preis 30 000"])
+		st.ausfuehren_text = "Kaufen"
+		return st
 	_o.investieren_quellen_setzen(kauf, _text, func(_b: int) -> int: return Hafenwahl.KEIN_HAFEN)
 	_o.brennpunkt_verweise_setzen(func(_bp: Brennpunkt) -> Array[StringName]: return verweise,
 			KarteWerte.aus_text(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json")))
@@ -313,6 +353,9 @@ func _sicht_liefern() -> void:
 
 
 func _melden() -> void:
+	if _fall in [FALL_KAUF_NACHHOLEN, FALL_KAUF_PAUSIERT, FALL_KASSE_KNAPP]:
+		_kauf_melden()
+		return
 	var groesse: Vector2 = get_viewport_rect().size
 	var daumen: float = -1.0
 	var quelle: String = "keine"
@@ -337,6 +380,27 @@ func _melden() -> void:
 			ZEILE, _fall, int(groesse.x), int(groesse.y), str(daumen), quelle, knopf_text.replace("\n", "\\n"), zeilen,
 			schrift, str(knopf_h), str(_o.brennpunkt_sheet() != null),
 			str(leiste.is_visible_in_tree() if leiste != null else false), feld_text.replace("\n", "\\n")])
+
+
+func _kasse_knapp() -> InvestitionenLesesicht.BesitzerSicht:
+	var b := InvestitionenLesesicht.BesitzerSicht.new()
+	b.kasse_bekannt = true
+	b.kasse = KASSE_KNAPP
+	b.preis_schiff = PREISE_SCHIFF
+	b.preis_linie = PREIS_LINIE
+	b.gedeckt_linie = true
+	b.preis_kai = PREIS_KAI
+	b.preis_naechste_region = PREIS_REGION
+	return b
+
+
+# Meldet die Knöpfe des Blatts mit Sperre und die Kommandos am Kern.
+func _kauf_melden() -> void:
+	var knoepfe := PackedStringArray()
+	for b: Button in _o.inhalt_knoten().find_children("*", "Button", true, false):
+		if b.is_visible_in_tree():
+			knoepfe.append("%s:%s" % [b.text, "gesperrt" if b.disabled else "frei"])
+	print("%s fall=%s knoepfe=%s gesendet=%d" % [ZEILE, _fall, ",".join(knoepfe), _kern.gesendet.size()])
 
 
 # `daumen_oben` nach GDD-Formel für ein Brennpunkt-Sheet mit 3 Feldern (`zeile_h` der Prognose-Zeile), Knopfzeile und

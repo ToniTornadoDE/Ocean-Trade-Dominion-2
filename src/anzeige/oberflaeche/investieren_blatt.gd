@@ -94,6 +94,9 @@ class Quellen:
 	## `func() -> Array[Dictionary]`: je Schiffsklasse `klasse` (int), `name`, `preis` (Anzeigetext) und `fehlt`
 	## (Anzeigetext des Betrags, der der Kasse fehlt; leer, wenn gedeckt).
 	var schiffe: Callable
+	## `func() -> Dictionary` je Kaufart ohne Klasse ([constant Investitionen.ART_LINIE_KAUFEN], `ART_KAI_KAUFEN`,
+	## `ART_REGION_ERSCHLIESSEN`): Dictionary mit `preis` und `fehlt` wie in [member schiffe]. Eine Art ohne Preis fehlt.
+	var kaufarten: Callable
 	## `func(hafen: int, klasse: int) -> Kommando`: `schiff_kaufen`.
 	var schiff_kommando: Callable
 	## `func(hafen: int) -> Array[Dictionary]`: eigene Linien für ein Schiff in [param hafen], Fehlbedarf zuerst, dann nach
@@ -201,6 +204,11 @@ func schiffe() -> Array[Dictionary]:
 	if _quellen.schiffe.is_valid():
 		aus.assign(_quellen.schiffe.call())
 	return aus
+
+
+## Preis und Fehlbetrag der Kaufarten Linie, Kai und Region ([member Quellen.kaufarten]); leer ohne Quelle.
+func kaufarten() -> Dictionary:
+	return _quellen.kaufarten.call() if _quellen.kaufarten.is_valid() else {}
 
 
 ## Listeneintrag der Schiffsklasse [param klasse]: Hafenwahl „ein Hafen“ mit allen erschlossenen Häfen (IV-5), auch wenn

@@ -20,6 +20,7 @@ const NAME_0: String = "Linie 2: 1 Schiff mehr"
 var _ls: EoFakeLs
 var _kern: EoFakeKernJournal
 var _sheet: BrennpunktSheet
+var _namen: Dictionary[StringName, String] = {}
 var _knoten: EoBrennpunktSheetKnoten
 
 
@@ -29,7 +30,8 @@ func before_test() -> void:
 	var weg: KommandoWeg = KommandoWeg.new(_kern, KommandoWeg.Werte.aus_text(WEG_JSON), null, _text)
 	_sheet = BrennpunktSheet.new(weg, PrognoseSteuerung.new(EoFakePrognose.new(), N),
 			PrognoseZeile.new(PrognoseZeile.Werte.aus_text(ZEILE_JSON)), _liste, _text)
-	_sheet.namen_setzen(func(k: Kommando) -> String: return NAME_0 if k.art == &"a0" else String(k.art))
+	_namen = {&"a0": NAME_0}
+	_sheet.namen_setzen(func(k: Kommando) -> String: return _namen.get(k.art, String(k.art)))
 	_sheet.oeffnen(_ls.snapshot(), _bm_r(), _kandidaten(), 0)
 	_knoten = auto_free(EoBrennpunktSheetKnoten.new(_sheet, Callable(), func() -> int: return 0, _text))
 	add_child(_knoten)
@@ -252,3 +254,14 @@ func test_n18_warnung_nimmt_hafen_ansehen_hoechstens_eine_lesezeile_ab() -> void
 	# Assert
 	assert_float(mit).is_equal(LISTE_H - 24.0)
 	assert_float(_knoten.find_child("HafenAnsehen", false, false).get_combined_minimum_size().y).is_equal(LISTE_H)
+
+
+# Beobachtet im Web-Bau am 2026-12-23: Nach dem Setzen stand „Takt 12 h statt 12 h“ im Feld.
+func test_feldname_bleibt_nach_der_massnahme_der_vom_oeffnen() -> void:
+	# Arrange
+	_knoten.aktualisieren(_ls.snapshot())
+	# Act
+	_namen[&"a0"] = "Takt 12 h statt 12 h"
+	_knoten.aktualisieren(_ls.snapshot())
+	# Assert
+	assert_str(_feld(0).inhalt_text().split("\n")[0]).is_equal(NAME_0)
