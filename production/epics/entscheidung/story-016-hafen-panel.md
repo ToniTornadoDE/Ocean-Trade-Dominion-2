@@ -1,12 +1,12 @@
 # Story 016: Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -32,9 +32,9 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 
 ## Acceptance Criteria
 
-- [ ] **Engpass AC-41** (UI) **GIVEN** die Lage aus AC-25, **WHEN** `eg-hafen-panel.png` entsteht, **THEN** stehen „Kais: 1, belegt 1“, „Kai-Last 18 %“, „Warten auf Kai: 2 Schiffe“ mit „wartet seit mindestens 6 h, geht vor“ an S1, „Stau seit 9 h“, „Umsteiger gebremst: 780 von 600 TEU“ und „Kai und Umstieg“; „Für ruhigen Betrieb“ entfällt. Bei 1067 ‰ stehen „Kai-Last 107 %“ und „Für ruhigen Betrieb: 2 Kais“, bei 3599 s „Stau seit unter 1 h“, bei 5400 s „Stau seit 2 h“.
-- [ ] **Fracht AC-65** (UI) **GIVEN** an Hafen 2 eigene 124 TEU, Welt 236 TEU, fremd 45 TEU und Ziele mit 6 verschiedenen Mengen, eines davon ohne Weg, **WHEN** der Screenshot `fn-hafen-panel.png` entsteht, **THEN** zeigt der Kopf 410 TEU gesamt, einen Balken in drei Stufen und darunter 120, 240 und 50 (Rundung auf 10; die Teilsummen müssen nicht die gerundete Gesamtsumme ergeben). Die Ziele stehen nach Menge absteigend, höchstens 4 Zeilen und eine Restzeile; jede Zeile trägt „über L…“ mit der ersten Linie oder das Wort „kein Weg“ und das gefüllte beziehungsweise Umriss-Zeichen.
-- [ ] **Fracht AC-66** (UI) **GIVEN** Besitzer 1 liefert an Hafen 3 an zwei aufeinanderfolgenden Tagen ab: 30 TEU um 23:59 Weltzeit des ersten Tages und 120 TEU um 00:01 des zweiten, **WHEN** die Screenshots `fn-hafen-fuss-vor.png` (23:59:30) und `fn-hafen-fuss-nach.png` (00:01:30) entstehen, **THEN** zeigt der Fuß zuerst 30 und dann 120 TEU.
+- [x] **Engpass AC-41** (UI) **GIVEN** die Lage aus AC-25, **WHEN** `eg-hafen-panel.png` entsteht, **THEN** stehen „Kais: 1, belegt 1“, „Kai-Last 18 %“, „Warten auf Kai: 2 Schiffe“ mit „wartet seit mindestens 6 h, geht vor“ an S1, „Stau seit 9 h“, „Umsteiger gebremst: 780 von 600 TEU“ und „Kai und Umstieg“; „Für ruhigen Betrieb“ entfällt. Bei 1067 ‰ stehen „Kai-Last 107 %“ und „Für ruhigen Betrieb: 2 Kais“, bei 3599 s „Stau seit unter 1 h“, bei 5400 s „Stau seit 2 h“.
+- [x] **Fracht AC-65** (UI) **GIVEN** an Hafen 2 eigene 124 TEU, Welt 236 TEU, fremd 45 TEU und Ziele mit 6 verschiedenen Mengen, eines davon ohne Weg, **WHEN** der Screenshot `fn-hafen-panel.png` entsteht, **THEN** zeigt der Kopf 410 TEU gesamt, einen Balken in drei Stufen und darunter 120, 240 und 50 (Rundung auf 10; die Teilsummen müssen nicht die gerundete Gesamtsumme ergeben). Die Ziele stehen nach Menge absteigend, höchstens 4 Zeilen und eine Restzeile; jede Zeile trägt „über L…“ mit der ersten Linie oder das Wort „kein Weg“ und das gefüllte beziehungsweise Umriss-Zeichen.
+- [x] **Fracht AC-66** (UI) **GIVEN** Besitzer 1 liefert an Hafen 3 an zwei aufeinanderfolgenden Tagen ab: 30 TEU um 23:59 Weltzeit des ersten Tages und 120 TEU um 00:01 des zweiten, **WHEN** die Screenshots `fn-hafen-fuss-vor.png` (23:59:30) und `fn-hafen-fuss-nach.png` (00:01:30) entstehen, **THEN** zeigt der Fuß zuerst 30 und dann 120 TEU.
 
 ---
 
@@ -72,7 +72,7 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 **Story Type**: UI
 **Required evidence**: Screenshots `eg-hafen-panel.png`, `fn-hafen-panel.png`, `fn-hafen-fuss-vor.png`, `fn-hafen-fuss-nach.png` in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden: alle vier Bilder in `production/qa/evidence/story-016-hafen-panel/`, aus der Belegszene `tests/web/hafen_panel_szene.tscn`, nicht aus dem Spiel.
 
 ---
 
@@ -100,3 +100,13 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 - **Beleg** (Web-Bau Spieler, Chromium, 390 × 844, Touch, 48 h nach Schiffszahl 1 auf 0; Uhr der Seite vorgestellt): `production/qa/evidence/story-016-hafen-panel/linien-je-hafen-1` bis `-4`. Bild 1: Tipp auf die Linienmitte öffnet die Ergebniskarte. Bilder 2 bis 4: Rotterdam, Eintrag, Schiffszahl wieder auf 1 gesetzt, während die Marke steht.
 - **„Nah“:** Die Marke fängt den Tipp auf der Linienmitte weiter; drei Punkte daneben trafen die Linie. „Nah“ hilft also, ist aber nicht nötig.
 - **Offen:** Verweise, Schiffsliste und Ereigniszeile des Hafen-Panels; „scrollt · N weitere“ (PN-4); sichtbares „‹ Zurück“ auf Ebene 2 (die Systemgeste wirkt); Lage der Liste nach `daumen_oben` (PN-2). Am Gerät nicht geprüft.
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 3/3 erfüllt
+**Deviations**: Nur Hinweise. Die Bilder zeigen eine Belegszene, nicht das Spiel, und entstanden vor der Schiffsliste (`78422e5f`, Story 017). „Stau seit 2 h“ ist im Bild abgeschnitten und nur durch den Test belegt. Verweise und Ereigniszeile bleiben Folgearbeit.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/hafen_panel_test.gd` (23 Fälle, am 2026-12-23 grün); Bilder `production/qa/evidence/story-016-hafen-panel/`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Wortlaute „Wartend … TEU“, „… weitere Ziele: … TEU“, „1 weiteres Ziel: … TEU“, „Heute abgeliefert: … TEU“ und „Warten auf Kai: 1 Schiff“ (`assets/data/darstellung/hafen_panel.json`) · kept 2026-12-23

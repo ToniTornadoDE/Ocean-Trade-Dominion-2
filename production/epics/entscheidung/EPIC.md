@@ -94,7 +94,7 @@ None.
 | 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | In Review | ADR-0007 |
 | 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | In Review | ADR-0007 |
 | 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | In Review | ADR-0007 |
-| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | In Review | ADR-0007, ADR-0005 |
+| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | Complete | ADR-0007, ADR-0005 |
 | 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | In Review | ADR-0007 |
 | 018 | [Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie](story-018-schiffs-panel-ablehnungen-fremde-linie.md) | UI | In Review | ADR-0007 |
 | 019 | [Querformat-Hinweis und Systemgeste Zurück](story-019-querformat-und-systemgeste.md) | Integration | In Review | ADR-0009 |
@@ -110,13 +110,13 @@ None.
 | 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 031 | [Brennpunkt-Sheet als Ebene 2 der Liste und Rückmeldung nach dem Kauf](story-031-liste-ebene-2-und-nach-dem-kauf.md) | Integration | In Review | ADR-0007, ADR-0005 |
-| 032 | [Spielstand-Sheets Export, Import, Vergleich und Neue Welt](story-032-spielstand-sheets.md) | Integration | In Review | ADR-0007, ADR-0009 |
-| 033 | [Zeitzeile oben auf der Karte](story-033-zeitzeile-oben.md) | UI | In Review | ADR-0007, ADR-0005 |
+| 032 | [Spielstand-Sheets Export, Import, Vergleich und Neue Welt](story-032-spielstand-sheets.md) | Integration | Complete | ADR-0007, ADR-0009 |
+| 033 | [Zeitzeile oben auf der Karte](story-033-zeitzeile-oben.md) | UI | Complete | ADR-0007, ADR-0005 |
 | 034 | [Abrechnungsbogen nach der Rückkehr mit echten Quellen](story-034-folge-mit-echten-quellen.md) | Integration | In Review | ADR-0007, ADR-0013 |
 | 035 | [Sichtbares „‹ Zurück“ auf Ebene 2](story-035-zurueck-auf-ebene-2.md) | UI | In Review | ADR-0007 |
 | 036 | [Hinweis „Ohne eigenen Nachweis“](story-036-hinweis-ohne-eigenen-nachweis.md) | UI | In Review | ADR-0007 |
 | 037 | [Takt-Feld im Linien-Panel](story-037-takt-feld-im-linien-panel.md) | UI | In Review | ADR-0007 |
-| 038 | [Link „Spielstand importieren“ auf dem Gründungsblatt](story-038-import-link-gruendungsblatt.md) | Integration | In Review | ADR-0002, ADR-0009 |
+| 038 | [Link „Spielstand importieren“ auf dem Gründungsblatt](story-038-import-link-gruendungsblatt.md) | Integration | Complete | ADR-0002, ADR-0009 |
 
 **Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 

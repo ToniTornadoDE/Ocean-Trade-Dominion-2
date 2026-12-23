@@ -1,12 +1,12 @@
 # Story 038: Link „Spielstand importieren“ auf dem Gründungsblatt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-23 (angelegt und umgesetzt)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -49,3 +49,13 @@ Das Gründungsblatt hielt nur den Platz frei. Wer seinen Stand aus dem Tab in di
 
 - Depends on: `production/epics/entscheidung/story-032-spielstand-sheets.md`, `production/epics/identitaet/story-010-gruendungsblatt-an-host-und-einstieg.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 5/5 erfüllt
+**Deviations**: None. Am iPhone nicht gemessen.
+**Test Evidence**: `tests/integration/host/host_spielstand_anschluss_test.gd` (20 Fälle) und `tests/integration/identitaet/gruendungsblatt_szene_test.gd` (10), am 2026-12-23 grün; Bilder `production/qa/evidence/eo-import-link-*-2026-12-23.png`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- none beyond the design

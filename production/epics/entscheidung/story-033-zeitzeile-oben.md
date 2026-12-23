@@ -1,12 +1,12 @@
 # Story 033: Zeitzeile oben auf der Karte
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; Variante A, Entscheidung des Nutzers 2026-12-22)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -54,3 +54,13 @@
 
 - Depends on: `production/epics/zeitraffer/story-019-ortszeit-der-anzeige.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 6/6 erfüllt
+**Deviations**: Nur Hinweise. Dass die Zeile unter der Sperre des Spielstands verschwindet (HB-17), steht im Code, hat aber keinen eigenen Test. Zeitraffer-Story 019 steht noch auf „In Review“. Die Frage unter „Offen“ (Zeile auch im Browser-Tab) ist weiter unbeantwortet. Am iPhone nicht gemessen.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/zeitzeile_test.gd` (12 Fälle), `tests/unit/schiffe/schiffe_lesesicht_test.gd` (13) und `tests/integration/entscheidungs_oberflaeche/zeitzeile_eingehaengt_test.gd` (4), am 2026-12-23 grün; Bilder `production/qa/evidence/eo-zeitzeile-*.png`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- none beyond the design

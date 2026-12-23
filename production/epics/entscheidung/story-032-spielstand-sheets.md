@@ -1,12 +1,12 @@
 # Story 032: Spielstand-Sheets Export, Import, Vergleich und Neue Welt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Tippflächen angebunden und im Web geprüft; Web-Lauf des Textfelds offen)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Einträge des Menüs Spielstand (Story 021) führten ins Leere. Diese Story 
 - [x] **Neue Welt:** Streifen mit Name, Hausfarbe und Heimathafen; „Abbrechen“ schließt und meldet.
 - [x] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
 - [x] **Tippflächen (ADR-0009 §13):** Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt eine Fläche des `PlattformPort`. Sie folgt dem Eintrag, zeigt seinen Druck und geht beim Schließen, unter einem weiteren Sheet und unter einer Sperre der ganzen Oberfläche. Ohne Fläche wirkt der Knopf.
-- [ ] **Host:** Alle Signale haben einen Empfänger (`src/host`, andere Session).
-- [ ] **Web:** Tipp-Lauf im Web-Build mit echtem `<textarea>`.
+- [x] **Host:** Alle Signale haben einen Empfänger (`src/host/host_spielstand_anschluss.gd`).
+- [x] **Web:** Tipp-Lauf im Web-Build mit echtem `<textarea>` (`production/qa/evidence/eo-tippen-2026-12-22.md`, `eo-text-einfuegen.png`).
 
 ## Vertrag mit dem Host
 
@@ -81,3 +81,15 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 
 - Depends on: Story 021, Spielstand-Story 039
 - Unlocks: Host-Anschluss des Menüs Spielstand
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 9/9 erfüllt
+**Deviations**: Nur Hinweise. Die Punkte unter „Offen“ bleiben Folgearbeit. Story 021 steht noch auf „In Review“. Am iPhone nicht gemessen.
+**Test Evidence**: `tests/integration/entscheidungs_oberflaeche/spielstand_sheets_test.gd` (19 Fälle), `tests/unit/entscheidungs_oberflaeche/spielstand_sheets_werte_test.gd` (3) und `tests/integration/host/host_spielstand_anschluss_test.gd` (20), am 2026-12-23 grün; Bilder `production/qa/evidence/sp-*.png`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Eine zu große Importdatei meldet „Datei beschädigt“. · kept 2026-12-23
+- Rohexport-Grund „Kein gültiger Stand gefunden. Gesichert werden die Rohdaten.“ (`assets/data/darstellung/spielstand_sheets.json`) · kept 2026-12-23
+- Wartetexte „Wird geprüft …“, „Wird ersetzt …“, „Wird angelegt …“ (gleiche Datei) · kept 2026-12-23
