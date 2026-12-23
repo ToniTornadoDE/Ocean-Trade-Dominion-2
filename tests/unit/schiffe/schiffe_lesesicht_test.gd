@@ -161,6 +161,20 @@ func test_ausscheidende_zaehlen_nicht_zu_schiffe_zugeteilt() -> void:
 	assert_int(sicht.schiffe_zugeteilt(999)).is_equal(0)
 
 
+# TD-006: Der eine Durchgang zählt je Linie wie die einzelne Frage; freie und ausscheidende Schiffe zählen nicht.
+func test_zugeteilt_je_linie_gleicht_der_einzelnen_frage() -> void:
+	var a: Aufbau = _bauen()
+	_schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.FAEHRT)
+	_schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.FAEHRT)
+	_schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.FAEHRT).ausscheidend = true
+	_schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.FAEHRT).linie = Schiff.KEINE_LINIE
+	_schiff(a, SPIELER, KLASSE_K, 2, SchiffZustand.Wert.FAEHRT).linie = L + 1
+	var sicht: SchiffeLesesicht = _lesen(a)
+	assert_dict(sicht.zugeteilt_je_linie()).is_equal({L: 2, L + 1: 1})
+	assert_int(sicht.schiffe_zugeteilt(L)).is_equal(2)
+	assert_int(sicht.schiffe_zugeteilt(L + 1)).is_equal(1)
+
+
 # Die Vorschau ist Methode der Sicht und liefert dasselbe wie ZuteilungVorschau.lesen (Story 014).
 func test_zuteilung_vorschau_als_methode_der_sicht() -> void:
 	var a: Aufbau = _bauen()

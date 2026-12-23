@@ -137,14 +137,14 @@ static func aufbauen(zustand: LiniennetzZustand, regeldaten: LiniennetzRegeldate
 	sicht.snapshot_id = snapshot_id_
 	sicht.gueltig_ab_s = t_jetzt
 	var stufen: Taktstufen = Taktstufen.new(regeldaten)
-	var bedarf: SchiffeBedarf = SchiffeBedarf.new(stufen, umlauf_quelle)
+	var stufen_s: Array[int] = regeldaten.takt_stufen_s()
 	var laengster: int = 0
-	for s: int in regeldaten.takt_stufen_s():
+	for s: int in stufen_s:
 		laengster = maxi(laengster, s)
 	# Wegwerfzähler: die Divisoren sind Konstanten ungleich 0, der Zähler des Kerns bleibt unberührt.
 	var wegwerf: Fehlerzaehler = Fehlerzaehler.new()
 	for l: Linie in zustand.linien():
-		var ls: LinienSicht = _linie_bauen(l, regeldaten, stufen, bedarf, umlauf_quelle, laengster,
+		var ls: LinienSicht = _linie_bauen(l, regeldaten, stufen, stufen_s, umlauf_quelle, laengster,
 				schiffe_zugeteilt.get(l.quelle, 0), bezugsklassen.get(l.quelle, UmlaufQuelle.OHNE_KLASSE),
 				t_jetzt, wegwerf)
 		sicht._linien[l.quelle] = ls
@@ -197,7 +197,7 @@ func linien_je_hafen(hafen: int) -> Array[int]:
 
 # Rechnet alle Felder einer Linie; nur lesend.
 static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Taktstufen,
-		bedarf: SchiffeBedarf, umlauf_quelle: UmlaufQuelle, laengster: int, zugeteilt: int, bezugsklasse: int, t_jetzt: int,
+		stufen_s: Array[int], umlauf_quelle: UmlaufQuelle, laengster: int, zugeteilt: int, bezugsklasse: int, t_jetzt: int,
 		fehler: Fehlerzaehler) -> LinienSicht:
 	var ls: LinienSicht = LinienSicht.new()
 	ls.quelle = l.quelle
@@ -212,7 +212,7 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 		return ls
 	ls.takt_s = takt.wert
 	ls.takt_stufe = l.takt_stufe
-	ls.stufenzahl = stufen.stufenzahl()
+	ls.stufenzahl = stufen_s.size()
 	ls.takt_h = _stunden(takt.wert, fehler)
 	ls.abfahrten_je_tag = stufen.abfahrten_je_tag(l.takt_stufe).wert
 	ls.frei_ab_hin = _frei_ab(l.hin.letzte_abfahrt, takt.wert, t_jetzt)
@@ -223,10 +223,11 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 		ls.lage = urteil
 		ls.lage_grund = LageGrund.grund(urteil, l.hin, l.zurueck, takt.wert,
 				regeldaten.abstaende_fenster(), regeldaten.lage_schwelle_pm())
-	var umlauf: int = umlauf_quelle.umlauf_s(l.haefen.duplicate(), bezugsklasse)
+	var umlauf: int = umlauf_quelle.umlauf_s(ls.haefen, bezugsklasse)
 	if umlauf != UmlaufQuelle.KEINE:
 		ls.umlauf_s = umlauf
-		ls.schiffe_bedarf_je_stufe = bedarf.schiffe_bedarf_je_stufe(umlauf)
+		for s: int in stufen_s:
+			ls.schiffe_bedarf_je_stufe.append(SchiffeBedarf.bedarf(umlauf, s))
 		ls.schiffe_bedarf = SchiffeBedarf.bedarf(umlauf, takt.wert)
 	return ls
 
