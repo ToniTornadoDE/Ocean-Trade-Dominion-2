@@ -129,8 +129,10 @@ func lesesichten_setzen(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
 
 
-## Der Kern gibt hier die Lesesichten des Verlaufs; Engpass merkt sie sich für die Laufzeit.
+## Beginnt mit einem leeren Zustand (ADR-0005 §1; über einer laufenden Welt blieben sonst deren Kais, Warteschlangen und
+## Grundsätze). Der Kern gibt hier die Lesesichten des Verlaufs; Engpass merkt sie sich für die Laufzeit.
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_zustand = EngpassZustand.new()
 	lesesichten_setzen(lesesichten)
 
 

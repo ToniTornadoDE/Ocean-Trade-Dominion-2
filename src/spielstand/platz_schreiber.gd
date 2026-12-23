@@ -97,6 +97,11 @@ func nummern() -> Array[int]:
 	return _nummern.duplicate()
 
 
+## Die Generation, unter der dieser Schreiber schreibt.
+func generation() -> int:
+	return _generation
+
+
 ## Die Auftrags-ID, die der nächste Schreibauftrag erhält.
 func naechste_auftrag_id() -> int:
 	return _zaehler.vorschau()

@@ -225,9 +225,11 @@ func schreibt() -> bool:
 	return schreiber != null and schreiber.schreibt()
 
 
-## Die beanspruchte Generation dieser Sitzung.
+## Die Generation, unter der diese Sitzung schreibt: die des Platzschreibers, denn Laden und Gründung beanspruchen je eine
+## neue und bauen ihn neu. Ohne Schreiber der Wert aus dem Konstruktor.
 func generation() -> int:
-	return _generation
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	return schreiber.generation() if schreiber != null else _generation
 
 
 ## Gründet eine Welt; die Abschnitte tragen ihre Versionen aus [method PlatzVersionen.platz_bauen]. -1 ohne Gründung.

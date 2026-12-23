@@ -164,14 +164,16 @@ func test_host_gibt_frist_bild_max_an_kern_spielstand_und_gruendung() -> void:
 	gruendung.binden(adapter, StFixture.uhr())
 	var ergebnisse: Array[StringName] = []
 	gruendung.welt_angelegt.connect(func(_id: int, r: StringName) -> void: ergebnisse.append(r))
-	adapter.plan_setzen(3, FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
-	var kopf: PlatzKopf = PlatzKopf.new()
-	kopf.schema_version = 1
-	assert_int(gruendung.welt_anlegen({"kern": StFixture.kern_abschnitt()}, kopf)).is_greater(0)
+	# Erst der Platz der laufenden Welt: Ab der Gründung beginnt ihr Schreiber nichts mehr.
 	var adapter_2: FakeAdapter = FakeAdapter.new()
 	var s: PlatzSchreiber = stand.platz_schreiber_bauen(adapter_2, StFixture.uhr(), 5000, 1, -1, -1)
 	adapter_2.plan_setzen(s.naechste_auftrag_id(), FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
 	assert_int(s.schreiben({"x": PlatzFormat.Abschnitt.new(1, {"a": 1})}, PlatzKopf.new())).is_greater(0)
+	# Die Gründung vergibt drei IDs: ihre eigene, das Beanspruchen und den ersten Platz, der schweigt.
+	adapter.plan_setzen(stand.auftraege().vorschau() + 2, FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.schema_version = 1
+	assert_int(gruendung.welt_anlegen({"kern": StFixture.kern_abschnitt()}, kopf)).is_greater(0)
 	for i: int in range(1, 20):
 		gruendung.sichtbare_zeit_setzen(i * 900)
 		stand.sichtbare_zeit_setzen(i * 900)

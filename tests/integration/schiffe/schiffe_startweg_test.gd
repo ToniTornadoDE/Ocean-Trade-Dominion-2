@@ -9,11 +9,20 @@ const SCHIFF: int = 1000
 const PHASEN: Dictionary = {&"ankunft": 40}
 
 
+# Legt das Schiff bei der Gründung an, wie sonst Investitionen: Was vorher im Abschnitt stand, gehört zur alten Welt.
+class SchiffeMitStartschiff extends SchiffeSystem:
+	var startschiff: Schiff = null
+
+	func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+		super.startzustand_anlegen(gruendung, lesesichten)
+		zustand().schiff_setzen(startschiff)
+
+
 func _gruenden(mit_startweg: bool, regeln: Regeldaten = null) -> Array[Ereignis]:
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	var p: SchiffeRegeldaten.Pruefung = SchiffeRegeldaten.pruefen(500, 1200, 6, 500, 10, 600)
 	assert_bool(p.ok()).is_true()
-	var haus: SchiffeSystem = SchiffeSystem.new(KernEinstellungen.new(), p.regeldaten,
+	var haus: SchiffeMitStartschiff = SchiffeMitStartschiff.new(KernEinstellungen.new(), p.regeldaten,
 			WeltLeser.aus_abschnitt(WeltMini.daten()))
 	var s: Schiff = Schiff.new(SCHIFF, 0, &"1", 4)
 	s.linie = 100
@@ -21,7 +30,7 @@ func _gruenden(mit_startweg: bool, regeln: Regeldaten = null) -> Array[Ereignis]
 	s.t_start = T_ANKUNFT - 100
 	s.t_ankunft = T_ANKUNFT
 	s.reise_vergeben()
-	haus.zustand().schiff_setzen(s)
+	haus.startschiff = s
 	var kern: Kern = Kern.new(sz.uhr, sz.scheibe, sz.speicher, regeln if regeln != null else Regeldaten.new(1, null, PHASEN), null, KernEinstellungen.new())
 	kern.api_anmelden(&"liniennetz", &"LiniennetzApi", LiniennetzFake.new())
 	kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())

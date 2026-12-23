@@ -79,8 +79,10 @@ func umlauf_quelle() -> UmlaufQuelle:
 	return _umlauf_quelle
 
 
-## Merkt das Register für die Lesesicht des Liniennetzes.
+## Beginnt mit einem leeren Abschnitt (ADR-0005 §1; über einer laufenden Welt blieben sonst deren Schiffe) und merkt das
+## Register für die Lesesicht des Liniennetzes. Die Startschiffe legt danach Investitionen an.
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_abschnitt = SchiffeAbschnitt.new()
 	_lesesichten = lesesichten
 
 

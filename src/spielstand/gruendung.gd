@@ -120,6 +120,9 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if _offene_id < 0:
 		_schritt = _Schritt.RUHT
 		return -1
+	# Platz und Journal der alten Welt beginnen nichts mehr: Nach dem Beanspruchen trügen sie die alte Generation, und der
+	# Speicher meldete der neuen Welt „woanders geöffnet“. Nach einem Scheitern bleibt die Sperre bis zum Neuladen.
+	_spielstand.ersetzen_sperren()
 	_adapter.fertig.connect(_on_fertig)
 	_adapter.beanspruchen(_offene_id, false)
 	return _gruendungs_id
@@ -168,6 +171,7 @@ func _on_platz_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:
 # unter dem neuen Schreiber bestätigt sind (Regel 9).
 func _schreiber_uebergeben() -> void:
 	var nummern: Array[int] = _schreiber.nummern()
+	_spielstand.ersetzen_freigeben()
 	_spielstand.platz_schreiber_bauen(_adapter, _uhr, _platz_frist_ms, _generation, nummern[0], nummern[1])
 	_spielstand.journal_bauen(_adapter, _generation, SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG)
 

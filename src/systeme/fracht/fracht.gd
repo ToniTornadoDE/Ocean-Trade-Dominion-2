@@ -196,12 +196,17 @@ func zufall_rein_setzen(zufall: Callable) -> void:
 	_zufall_rein = zufall
 
 
-## Legt die Welt an (GDD Regel 3, Story 013): Lesesichten, Startwerte, Phase je Paar, n = 0 und das
+## Legt die Welt an (GDD Regel 3, Story 013), ab einem leeren Zustand und ohne gemerkte Wegpläne (ADR-0005 §1; über einer
+## laufenden Welt blieben sonst deren Ladungen und Zähler): Lesesichten, Startwerte, Phase je Paar, n = 0 und das
 ## erste `fracht_entsteht` je Hafen mit `aufkommen` > 0 zu `jetzt + abstand_s` (`w2` aus `fracht_start`
 ## Index 0), das erste `nachfrage_wandel` auf den nächsten 00:00-Zeitpunkt. Ohne Zufallsquelle
 ## bleiben Phasen und Einplanung leer. Regionen setzt der Host vorher über [method regionen_setzen].
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
+	_zustand = FrachtZustand.new()
+	_zustand.fehler_port_setzen(_fehler_port)
+	# Der Cache erkennt eine Linie an ihrer Kennung, und die Kennungen der neuen Welt beginnen von vorn.
+	_wegplan.welt_setzen(_wegplan.welt())
 	_entsteht_s.clear()
 	_regeln.startwerte_laden(_zustand)
 	for h: int in _regeln.haefen():
