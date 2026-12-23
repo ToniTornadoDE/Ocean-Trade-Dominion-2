@@ -729,6 +729,83 @@ func _aktionen() -> Dictionary[String, Callable]:
 
 
 # [param stufe]: Textgröße in Prozent, die schon im Geräte-Speicher liegt; 0 ohne Eintrag.
+# --- Abrechnungsbogen (UX `kontor.md`, Layout Zones; KO-3, KO-4, KO-11) ----------------------------------------------
+
+# Feste Oberkante `bogen_oben`, Zeilen bis `daumen_oben`, darunter die Einträge; „Weiter“ steht fest am unteren Rand.
+func test_bogen_oberkante_fest_und_eintraege_ab_daumen_oben() -> void:
+	for fall: Array in [[BILDER[3], 231.0, 555.7], [BILDER[2], 204.0, 451.3], [BILDER_KNAPP[1], 204.0, 385.3]]:
+		for in_folge: bool in [true, false]:
+			# Arrange
+			var bild: Dictionary = fall[0]
+			_aufbauen(bild)
+			_o.kartenrand_setzen(24.0, 44.0)
+
+			# Act
+			_bogen_oeffnen(in_folge)
+			await _layout()
+
+			# Assert
+			var wo: String = "%d × %d, Folge %s" % [bild["b"], bild["h"], in_folge]
+			var b: Abrechnungsbogen = _o.inhalt_knoten() as Abrechnungsbogen
+			assert_float(_o.sheet().global_position.y).override_failure_message(wo).is_equal_approx(fall[1], 1.0)
+			assert_float(_gemeldet()).override_failure_message(wo).is_equal_approx(fall[1], 1.0)
+			assert_float(b.kopf().get_global_rect().position.y).is_equal_approx(fall[1], 1.0)
+			assert_float(b.kopf().size.x).is_equal_approx(bild["b"], TOLERANZ)
+			assert_float(b.kopf().size.y).override_failure_message(wo).is_equal_approx(44.0, 1.0)
+			assert_float(b.liste().global_position.y).override_failure_message(wo).is_equal_approx(fall[2], 1.0)
+			assert_bool(b.weiter_knopf() != null).is_equal(in_folge)
+			if in_folge:
+				assert_float(b.weiter_knopf().get_global_rect().end.y).override_failure_message(wo) \
+						.is_equal_approx(bild["h"] - bild["safe_u"] - 16.0, 1.0)
+				assert_float(b.liste().get_global_rect().end.y).is_less_equal(b.weiter_knopf().global_position.y)
+			_o.free()
+
+
+# KO11: Auf 320 × 568 passen drei Einträge und „Weiter“ nicht zusammen; die Liste scrollt und nennt den Rest.
+func test_bogen_liste_scrollt_auf_320_und_nennt_den_rest() -> void:
+	# Arrange
+	_aufbauen(BILDER_KNAPP[1])
+	_o.kartenrand_setzen(24.0, 44.0)
+
+	# Act
+	_bogen_oeffnen(true)
+	await _layout()
+
+	# Assert
+	var b: Abrechnungsbogen = _o.inhalt_knoten() as Abrechnungsbogen
+	assert_int(b.liste().verdeckte()).is_equal(1)
+	assert_str(b.liste().hinweis_text()).is_not_empty()
+
+
+# KO-5: Mehrere Stichtage seit dem letzten Besuch stehen mit Zahl und letzter Uhrzeit rechts im Kopf.
+func test_bogen_kopf_nennt_die_zahl_der_stichtage() -> void:
+	for fall: Array in [[0, "Stichtag 06:00"], [1, "Stichtag 06:00"], [3, "3 Stichtage · zuletzt 06:00"]]:
+		# Arrange
+		_aufbauen(BILDER[3])
+		_o.stichtage_quelle_setzen(func(_s: Snapshot) -> int: return fall[0])
+		_wls.naechster_stichtag_s = 64_800
+		var z := HauptbuchZeile.new()
+		z.besitzer = BESITZER
+		_wls.hauptbuch = [z]
+		_o._process(0.0)
+
+		# Act
+		_bogen_oeffnen(true)
+
+		# Assert
+		var text: Label = (_o.inhalt_knoten() as Abrechnungsbogen).kopf().find_child("Stichtag", true, false)
+		assert_str(text.text).is_equal(fall[1])
+		_o.free()
+
+
+func _bogen_oeffnen(in_folge: bool) -> void:
+	if in_folge:
+		_o.call(&"_folge_oeffnen", Oberflaeche.ABRECHNUNGSBOGEN)
+		return
+	_o.call(&"_kontor_oeffnen")
+	(_o.inhalt_knoten() as Kontor).tippen(Kontor.EINTRAG_ABRECHNUNG)
+
+
 func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 	# Je Bild ein eigenes Gerät, sonst gilt die gewählte Textgröße weiter.
 	_plattform = FestePlattform.new()

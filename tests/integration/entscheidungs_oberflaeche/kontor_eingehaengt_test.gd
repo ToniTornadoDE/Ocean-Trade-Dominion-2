@@ -204,7 +204,7 @@ func _ebenen_kopf() -> EoEbenenKopf:
 # Regel 5, R2: Auf Ebene 1 steht kein „‹ Zurück“, auf Ebene 2 steht es mit Titel in der Titelzeile und führt zurück.
 func test_kontor_eingehaengt_zurueck_steht_nur_auf_ebene_2_und_fuehrt_zum_kontor() -> void:
 	var masse: OberflaecheMasse = Fx.masse()
-	for e: Array in [[Kontor.EINTRAG_ABRECHNUNG, "Abrechnung"], [Kontor.EINTRAG_KREDIT, "Kredit"],
+	for e: Array in [[Kontor.EINTRAG_KREDIT, "Kredit"],
 			[Kontor.EINTRAG_GRUNDSAETZE, "Grundsätze der Reederei"], [Kontor.EINTRAG_DARSTELLUNG, "Darstellung"],
 			[Kontor.EINTRAG_SPIELSTAND, "Spielstand"]]:
 		var k: Kontor = _kontor()
@@ -227,6 +227,26 @@ func test_kontor_eingehaengt_zurueck_steht_nur_auf_ebene_2_und_fuehrt_zum_kontor
 		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
 		assert_bool(_ebenen_kopf().visible).is_false()
 		_o.schliessen()
+
+
+# UX `kontor.md`, Bogen-Kopf: Der Bogen trägt „‹ Zurück“ in seinem Petrol-Kopf, nicht in einer Zeile darüber.
+func test_kontor_eingehaengt_bogen_auf_ebene_2_traegt_zurueck_im_eigenen_kopf() -> void:
+	# Arrange
+	_kontor().tippen(Kontor.EINTRAG_ABRECHNUNG)
+	await get_tree().process_frame
+
+	# Assert
+	var b: Abrechnungsbogen = _o.inhalt_knoten() as Abrechnungsbogen
+	assert_bool(_ebenen_kopf().visible).is_false()
+	assert_str(b.zurueck_knopf().text).is_equal("‹ Zurück")
+	assert_float(b.zurueck_knopf().size.y).is_greater_equal(Fx.masse().bedien_min)
+	assert_object(b.weiter_knopf()).is_null()
+
+	# Act
+	b.zurueck_knopf().pressed.emit()
+
+	# Assert
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
 
 
 # Der Titel steht einmal: Der Kopf übernimmt ihn, die eigene Titelzeile des Blatts weicht.

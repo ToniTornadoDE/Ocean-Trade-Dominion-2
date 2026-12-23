@@ -46,6 +46,8 @@ var feld_hoehen: PackedFloat64Array = PackedFloat64Array()
 var mit_knopfzeile: bool = false
 ## Anzahl der Knöpfe in der Knopfzeile: 1 volle Breite, 2 halbe Breite.
 var knoepfe: int = 0
+## Ob die Oberkante fest bei `bogen_oben` liegt statt dem Inhalt zu folgen (Abrechnungsbogen, GDD Formel `bogen_oben`).
+var oben_fest: bool = false
 ## Höhen der Listeneinträge von oben nach unten.
 var liste_eintraege: PackedFloat64Array = PackedFloat64Array()
 ## Anzahl der Reiter (Grundsätze-Blatt); 0 ohne Reiterzeile.
@@ -121,8 +123,11 @@ func bedien_oben(masse: OberflaecheMasse, bild: Dictionary) -> float:
 	return masse.bedien_oben(bild["h"], bild["safe_u"], bedien_h(masse))
 
 
-## Oberkante `sheet_oben` im Bild [param bild]; [param kf_oben] ist die Oberkante der Kartenfläche.
+## Oberkante `sheet_oben` im Bild [param bild], bei [member oben_fest] `bogen_oben`; [param kf_oben] ist die Oberkante
+## der Kartenfläche.
 func oberkante(masse: OberflaecheMasse, bild: Dictionary, kf_oben: float) -> float:
+	if oben_fest:
+		return masse.bogen_oben(kf_oben)
 	var h: float = bild["h"]
 	var safe_u: float = bild["safe_u"]
 	var inhalt: float = masse.inhalt_h(masse.kopf_h(kopf_zeilen()), unten_h(masse, bild))
@@ -170,7 +175,7 @@ func bedienelemente(masse: OberflaecheMasse, bild: Dictionary, kf_oben: float, s
 	var liste: Array[Dictionary] = []
 	liste.append(_element(ELEMENT_GRIFF, Rect2(0.0, oben, b, masse.griff_h + masse.titel_h), true))
 	if ebene_2:
-		var zurueck := Rect2(masse.rand_ui, oben + masse.griff_h, masse.bedien_min, masse.titel_h)
+		var zurueck := Rect2(masse.rand_ui, oben + (0.0 if oben_fest else masse.griff_h), masse.bedien_min, masse.titel_h)
 		liste.append(_element(ELEMENT_ZURUECK, zurueck, true))
 	var bereich: Vector2 = liste_bereich(masse, bild, kf_oben)
 	var y: float = bereich.x - clampf(scroll, 0.0, scroll_max(masse, bild, kf_oben))

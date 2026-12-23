@@ -287,6 +287,8 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.kontor_quellen_setzen(wirtschaft, besitzer, hausfarbe, kasse_neu_ab, _regeln)
 	oberflaeche.grundsaetze_quelle_setzen(grundsaetze_quelle(register, besitzer))
 	var stichtag: Callable = stichtag_quelle(register, besuchsgrenze.neu_ab_s) if besuchsgrenze != null else Callable()
+	if besuchsgrenze != null:
+		oberflaeche.stichtage_quelle_setzen(stichtage_quelle(register, besuchsgrenze.neu_ab_s))
 	var nachweis: Callable = nachweis_stand_quelle(lesesicht if lesesicht != null else kern.lesesicht_port())
 	oberflaeche.folge_quellen_setzen(nachweis, stichtag, dispo, Callable())
 	if plattform != null:
@@ -312,6 +314,18 @@ static func stichtag_quelle(register: LesesichtRegister, neu_ab: Callable) -> Ca
 	return func(_snapshot: Snapshot) -> bool:
 		var ls: WirtschaftLesesicht = register.sicht(&"wirtschaft") as WirtschaftLesesicht
 		return ls != null and ls.naechster_stichtag_s - WirtschaftFormeln.STICHTAG_ABSTAND_S > int(neu_ab.call())
+
+
+## Quelle der Zahl der Stichtage seit dem letzten Besuch `func(snapshot: Snapshot) -> int` für den Kopf des
+## Abrechnungsbogens (UX `kontor.md` KO-5): alle Stichtage nach [param neu_ab] bis zum vorigen der Sicht `wirtschaft` im
+## [param register]. 0 ohne Sicht.
+static func stichtage_quelle(register: LesesichtRegister, neu_ab: Callable) -> Callable:
+	return func(_snapshot: Snapshot) -> int:
+		var ls: WirtschaftLesesicht = register.sicht(&"wirtschaft") as WirtschaftLesesicht
+		if ls == null:
+			return 0
+		var spanne: int = ls.naechster_stichtag_s - WirtschaftFormeln.STICHTAG_ABSTAND_S - int(neu_ab.call())
+		return maxi(ceili(float(spanne) / float(WirtschaftFormeln.STICHTAG_ABSTAND_S)), 0)
 
 
 ## Quelle des Nachweis-Zustands `func(snapshot: Snapshot) -> FolgeNachZeitraffer.NachweisStand` für die Folge (Regel 18).

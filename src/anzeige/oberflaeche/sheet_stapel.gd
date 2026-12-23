@@ -83,6 +83,8 @@ func grenzen() -> Vector2:
 		return Vector2.ZERO
 	var unten: float = float(_bild["h"]) - float(_bild["safe_u"])
 	var daumen_oben: float = _ebenen.back().daumen_oben(_masse, _bild)
+	if _ebenen.back().oben_fest:
+		return Vector2(unten - oberkante(), unten - daumen_oben)
 	return Vector2(unten - _masse.sheet_oben_min(_kf_oben, daumen_oben), unten - daumen_oben)
 
 

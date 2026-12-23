@@ -187,6 +187,7 @@ var _zeitraffer: Object = null
 var _im_lauf: bool = false
 var _nachweis_quelle: Callable = Callable()
 var _stichtag_quelle: Callable = Callable()
+var _stichtage_quelle: Callable = Callable()
 var _dispo_quelle: Callable = Callable()
 var _bewegung_reduziert: Callable = Callable()
 # Kontor-Zweig (Story 023 Teil A): Werte und Quellen; ohne Wirtschafts-Quelle gilt das alte Verhalten (leere Hüllen).
@@ -351,7 +352,12 @@ func _sheet_stil_setzen() -> void:
 	stil.corner_radius_top_right = int(_masse.sheet_radius)
 	stil.content_margin_left = _masse.rand_ui
 	stil.content_margin_right = _masse.rand_ui
-	stil.content_margin_top = _masse.griff_h + _ebenen_kopf.hoehe()
+	stil.content_margin_top = _kopf_rand()
+	if _ist_bogen():
+		# Der Petrol-Kopf des Bogens reicht bis an die Ränder; die Seitenränder setzt der Bogen selbst.
+		stil.set_corner_radius_all(0)
+		stil.content_margin_left = 0.0
+		stil.content_margin_right = 0.0
 	# Die Sheets des Spielstands halten ihren unteren Rand selbst, weil er über der Tastatur ohne Safe Area gilt.
 	stil.content_margin_bottom = 0.0 if _inhalt_fuer != null and _inhalt_fuer.art in SPIELSTAND_SHEETS \
 			else _masse.rand_unten + _zug.safe_u
@@ -359,6 +365,11 @@ func _sheet_stil_setzen() -> void:
 	if not _sheet.draw.is_connected(_griff_zeichnen):
 		_sheet.draw.connect(_griff_zeichnen)
 	_sheet.queue_redraw()
+
+
+# Platz über dem Inhalt des Sheets: Griffzone und Titelzeile der Ebene 2; der Bogen beginnt mit seinem eigenen Kopf.
+func _kopf_rand() -> float:
+	return 0.0 if _ist_bogen() else _masse.griff_h + _ebenen_kopf.hoehe()
 
 
 ## Rechteck des Griffs im Sheet (lokal): mittig in der Griffzone oben; leer ohne Maße.
@@ -375,7 +386,9 @@ func _ist_bogen() -> bool:
 
 
 func _griff_zeichnen() -> void:
-	_sheet.draw_rect(griff_rechteck(), _bogen_werte.petrol if _ist_bogen() else _masse.griff_farbe)
+	# Der Kopf des Bogens ist selbst die Griffzone (UX `kontor.md`, Bogen-Kopf); ein Strich stünde auf Titel und Kennung.
+	if not _ist_bogen():
+		_sheet.draw_rect(griff_rechteck(), _masse.griff_farbe)
 
 
 # Escape bzw. Zurück-Geste des Systems (`ui_cancel`): eine Ebene zurück, auf Ebene 1 schließen. Nur bei offenem Stapel.
@@ -767,6 +780,12 @@ func folge_quellen_setzen(nachweis: Callable, stichtag: Callable, dispo: Callabl
 	_stichtag_quelle = stichtag
 	_dispo_quelle = dispo
 	_bewegung_reduziert = bewegung_reduziert
+
+
+## Setzt die Zahl der Stichtage seit dem letzten Besuch für den Kopf des Abrechnungsbogens: [param stichtage]
+## `func(snapshot: Snapshot) -> int`. Ohne Quelle nennt der Kopf nur den letzten Stichtag.
+func stichtage_quelle_setzen(stichtage: Callable) -> void:
+	_stichtage_quelle = stichtage
 
 
 ## Verbindet die Oberfläche mit 16 ([param zeitraffer]): Sein Signal `ende_der_rueckkehr` startet die Folge, der
@@ -1376,8 +1395,12 @@ func _bogen_huelle(in_folge: bool) -> Sheet:
 	var ls: WirtschaftLesesicht = _wirtschaft()
 	if ls == null or _bogen_werte == null:
 		return null
-	return Abrechnungsbogen.huelle(Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte), in_folge,
-			_bogen_werte)
+	return Abrechnungsbogen.huelle(_bogen_inhalt(ls), in_folge, _bogen_werte)
+
+
+func _bogen_inhalt(ls: WirtschaftLesesicht) -> Abrechnungsbogen.Inhalt:
+	var stichtage: int = _stichtage_quelle.call(_snapshot) if _stichtage_quelle.is_valid() and _snapshot != null else 0
+	return Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte, stichtage)
 
 
 # Baut den Inhaltsknoten neu, wenn das oberste Sheet wechselt; das Grundsätze-Blatt schließt, sobald es nicht oben liegt.
@@ -1435,8 +1458,8 @@ func _inhalt_abgleichen() -> void:
 				var b := Abrechnungsbogen.new()
 				_sheet.add_child(b)
 				var farbe: String = _hausfarbe_quelle.call() if _hausfarbe_quelle.is_valid() else ""
-				b.einrichten(Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte), _bogen_werte,
-						oben.mit_knopfzeile, farbe, folge_weiter)
+				b.einrichten(_bogen_inhalt(ls), EoSchrift.skaliert(_bogen_werte, EoSchrift.FELDER_BOGEN, _schrift_pm),
+						oben.mit_knopfzeile, farbe, folge_weiter, zurueck if _stapel.tiefe() >= 2 else Callable())
 				# Investieren, Kredit und Tilgen heißen wie die Einträge des Kontors und führen denselben Weg (Ebene 2).
 				b.eintrag_getippt.connect(_kontor_eintrag)
 				_inhalt_knoten = b
@@ -1499,6 +1522,9 @@ func _platz_setzen() -> void:
 	if _inhalt_knoten is LinienPanel:
 		_platz_linie(_inhalt_knoten as LinienPanel)
 		return
+	if _inhalt_knoten is Abrechnungsbogen:
+		_platz_bogen(_inhalt_knoten as Abrechnungsbogen)
+		return
 	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
 	var investieren := _inhalt_knoten as EoInvestierenBlattKnoten
 	if investieren != null and _masse != null:
@@ -1511,6 +1537,20 @@ func _platz_setzen() -> void:
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.mindest = _masse.kopf_min - _masse.titel_h
 	rolle.platz = grenzen.x - _masse.griff_h - _ebenen_kopf.hoehe() - unten
+	if _inhalt_knoten is Kontor and _ek_werte != null:
+		rolle.hinweis_setzen(_weitere_text, _ek_werte.groesse_klein, _ek_werte.schrift_leise, _masse.sheet_grund)
+
+
+# Abrechnungsbogen: feste Oberkante `bogen_oben`, die Einträge beginnen bei `daumen_oben` (UX `kontor.md`, Layout Zones).
+func _platz_bogen(b: Abrechnungsbogen) -> void:
+	if _zug.masse == null:
+		return
+	var grenzen: Vector2 = _stapel.grenzen()
+	b.lage_setzen(grenzen.x - _masse.rand_unten, grenzen.y - _masse.rand_unten, _masse.rand_ui)
+	for rolle: RollBereich in [b.zeilen(), b.liste()]:
+		rolle.scroll_deadzone = int(_masse.zug_ab)
+	if _ek_werte != null:
+		b.liste().hinweis_setzen(_weitere_text, _ek_werte.groesse_klein, _bogen_werte.petrol, _bogen_werte.knochenweiss)
 
 
 # Linien-Panel: Hülle und Bereiche nach GDD „Aufbau jeder Oberfläche“. Die Liste reicht von `daumen_oben` bis zu den
@@ -1577,9 +1617,10 @@ func _weitere_text(n: int) -> String:
 			else String(_texte.call(&"eo_liste_weitere")).format({"n": n})
 
 
-# „‹ Zurück“ und Titel über dem Blatt der Ebene 2 (Regel 5). Die Sheets des Spielstands zeichnen ihren Kopf selbst.
+# „‹ Zurück“ und Titel über dem Blatt der Ebene 2 (Regel 5). Die Sheets des Spielstands und der
+# Abrechnungsbogen zeichnen ihren Kopf selbst.
 func _ebenen_kopf_setzen() -> void:
-	if _masse == null or _stapel.tiefe() < 2 or _stapel.oben().art in SPIELSTAND_SHEETS:
+	if _masse == null or _stapel.tiefe() < 2 or _stapel.oben().art in SPIELSTAND_SHEETS or _ist_bogen():
 		_ebenen_kopf.verbergen()
 	else:
 		var werte: SpielstandSheetsWerte = _spielstand_werte_holen()
@@ -1587,8 +1628,7 @@ func _ebenen_kopf_setzen() -> void:
 		var schluessel: String = _TITEL_OHNE_ZEILE.get(_stapel.oben().art, "")
 		if _bogen_werte != null and schluessel != "":
 			ersatz = _bogen_werte.f(schluessel)
-		var farbe: Color = _bogen_werte.petrol if _ist_bogen() \
-				else (_bogen_werte.knochenweiss if _bogen_werte != null else _masse.griff_farbe)
+		var farbe: Color = _bogen_werte.knochenweiss if _bogen_werte != null else _masse.griff_farbe
 		_ebenen_kopf.zeigen(_inhalt_knoten, ersatz, werte.text(&"zurueck") if werte != null else "", farbe, _masse)
 	_kopf_platz_geben()
 
@@ -1596,7 +1636,7 @@ func _ebenen_kopf_setzen() -> void:
 # Rückt den Inhalt unter die Titelzeile; nur bei geänderter Höhe, weil ein langer Titel umbrechen kann.
 func _kopf_platz_geben() -> void:
 	var stil: StyleBox = _sheet.get_theme_stylebox(&"panel")
-	if _masse == null or is_equal_approx(stil.content_margin_top, _masse.griff_h + _ebenen_kopf.hoehe()):
+	if _masse == null or is_equal_approx(stil.content_margin_top, _kopf_rand()):
 		return
 	_sheet_stil_setzen()
 	_platz_setzen()

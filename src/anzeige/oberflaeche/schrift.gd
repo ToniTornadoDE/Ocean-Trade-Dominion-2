@@ -8,6 +8,8 @@ const NORMAL_PM: int = 1000
 ## Felder der [ErgebniskarteWerte], die mit der Schrift wachsen: die Schriftrollen und die Pille um ihren Text.
 const FELDER_KARTE: Array[StringName] = [&"groesse_satz", &"groesse_pille", &"groesse_klein", &"pille_hoehe",
 		&"pille_klein_hoehe"]
+## Felder der [Abrechnungsbogen.Werte], die mit der Schrift wachsen.
+const FELDER_BOGEN: Array[StringName] = [&"schrift_kasse", &"schrift_titel", &"schrift_zeile"]
 ## Felder der [SpielstandMeldungenWerte], die mit der Schrift wachsen.
 const FELDER_MELDUNGEN: Array[StringName] = [&"titel_groesse", &"text_groesse"]
 ## Felder der [SpielstandSheetsWerte], die mit der Schrift wachsen.

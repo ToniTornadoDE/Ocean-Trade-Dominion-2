@@ -60,18 +60,28 @@ func setzen(titel: String, unterzeile: String, gedimmt: bool = false) -> void:
 
 
 ## Stellt den Eintrag als Listeneintrag dar (Muster E1; UX `brennpunkt.md`): Text links mit Einzug für die Raute,
-## [param pfeil] rechts, darunter eine Trennlinie in [param linie]; kein Knopfgrund.
-func listenform_setzen(werte: EoFeldWerte, pfeil: String, linie: Color) -> void:
+## [param pfeil] rechts, darunter eine Trennlinie in [param linie]; kein Knopfgrund. [param einzug] in dp ersetzt den
+## Einzug links, wenn die Liste keine Raute kennt; unter 0 gilt der aus [param werte].
+func listenform_setzen(werte: EoFeldWerte, pfeil: String, linie: Color, einzug: float = -1.0) -> void:
 	_liste = werte
 	_pfeil = pfeil
 	_linie = Color(linie, werte.trennlinie_alpha)
 	for zustand: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(zustand, StyleBoxEmpty.new())
-	_spalte.offset_left = werte.einzug
+	_spalte.offset_left = werte.einzug if einzug < 0.0 else einzug
 	_spalte.offset_right = -werte.einzug
 	for l: Label in [_name, _unter]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_unter.visible = _unter.text != ""
+	queue_redraw()
+
+
+## Setzt Farbe [param farbe] für Name und Pfeil sowie Größe [param unter_groesse] und Farbe [param unter_farbe] der
+## Unterzeile (heller Grund des Abrechnungsbogens).
+func schrift_setzen(farbe: Color, unter_groesse: int, unter_farbe: Color) -> void:
+	_name.add_theme_color_override(&"font_color", farbe)
+	_unter.add_theme_font_size_override(&"font_size", unter_groesse)
+	_unter.add_theme_color_override(&"font_color", unter_farbe)
 	queue_redraw()
 
 

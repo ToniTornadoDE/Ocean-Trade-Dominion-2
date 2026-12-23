@@ -62,23 +62,25 @@ func test_werte_datei_gueltig() -> void:
 
 func test_bogen_ac48_kasse_saldo_stichtag() -> void:
 	var i := Abrechnungsbogen.inhalt(_ls_ac20(), BESITZER, 13600000, _werte)
-	assert_str(i.kasse).contains("141 002")
-	assert_str(i.saldo).contains("+ 5 002")
-	assert_str(i.stichtag).contains("06:00")
+	assert_str(i.kasse.wert).is_equal("141 002")
+	assert_str(i.saldo.wert).is_equal("+ 5 002")
+	assert_str(i.stichtag.wert).is_equal("06:00")
 
 
 func test_bogen_ac48_posten_der_letzten_periode() -> void:
 	var i := Abrechnungsbogen.inhalt(_ls_ac20(), BESITZER, 13600000, _werte)
-	assert_str(i.posten[0]).contains("11 660").contains("158 TEU")
-	assert_str(i.posten[1]).contains("4 000").contains("1 Schiff")
-	assert_str(i.posten[2]).contains("360")
-	assert_str(i.posten[3]).contains("2 298")
-	assert_str(i.posten[4]).contains("33 702")
+	assert_str(i.posten[0].wert).is_equal("11 660")
+	assert_str(i.posten[0].name).contains("158 TEU")
+	assert_str(i.posten[1].wert).is_equal("4 000")
+	assert_str(i.posten[1].name).contains("1 Schiff")
+	assert_str(i.posten[2].wert).is_equal("360")
+	assert_str(i.posten[3].wert).is_equal("2 298")
+	assert_str(i.posten[4].wert).is_equal("33 702")
 
 
 func test_bogen_ac48_ohne_kasse_neu_ab_entfaellt_saldo() -> void:
 	var i := Abrechnungsbogen.inhalt(_ls_ac20(), BESITZER, null, _werte)
-	assert_str(i.saldo).is_empty()
+	assert_object(i.saldo).is_null()
 
 
 func test_bogen_ac48_verlauf_positiv_gefuellt_negativ_umriss() -> void:
@@ -123,6 +125,25 @@ func test_bogen_ac48_aus_kontor_ohne_knopfzeile() -> void:
 	assert_bool(Abrechnungsbogen.huelle(i, false, _werte).mit_knopfzeile).is_false()
 
 
+# UX `kontor.md`, Bogen-Einträge: Kredit nennt den freien Rahmen, Tilgen die offene Schuld.
+func test_bogen_eintraege_nennen_freien_rahmen_und_offene_schuld() -> void:
+	# Arrange
+	var ls: WirtschaftLesesicht = _ls_ac20()
+	ls.rahmen_je_besitzer = {BESITZER: 6970200}
+	var bogen: Abrechnungsbogen = auto_free(Abrechnungsbogen.new())
+
+	# Act
+	bogen.einrichten(Abrechnungsbogen.inhalt(ls, BESITZER, null, _werte), _werte, true, "", Callable())
+
+	# Assert
+	var kredit: EoZweiZeilenEintrag = bogen.knopf(Abrechnungsbogen.EINTRAG_KREDIT)
+	var tilgen: EoZweiZeilenEintrag = bogen.knopf(Abrechnungsbogen.EINTRAG_TILGEN)
+	assert_str(kredit.unterzeile_text()).is_equal("frei 36 000")
+	assert_str(tilgen.unterzeile_text()).is_equal("offen 33 702")
+	# Ohne Hausfarbe gilt Minze, nicht Petrol auf Petrol.
+	assert_that(bogen.kopf_farbe()).is_equal(Color.html("#40D0B0"))
+
+
 func test_bogen_ac48_ohne_schuld_kein_tilgen() -> void:
 	var i := Abrechnungsbogen.inhalt(_ls_dispo(), BESITZER, null, _werte)
 	assert_bool(i.eintraege.has(Abrechnungsbogen.EINTRAG_TILGEN)).is_false()
@@ -134,8 +155,7 @@ func test_bogen_ac51_dispo_band_kasse_und_grund() -> void:
 	var i := Abrechnungsbogen.inhalt(_ls_dispo(), BESITZER, null, _werte)
 	assert_bool(i.dispo).is_true()
 	assert_str(i.dispo_satz).is_equal(DISPO_SATZ)
-	assert_str(i.kasse).contains("−1 010")
-	assert_str(i.kasse).not_contains("-")
+	assert_str(i.kasse.wert).is_equal("−1 010")
 	assert_bool(i.unterzeilen.has(Abrechnungsbogen.EINTRAG_INVESTIEREN)).is_true()
 
 

@@ -102,6 +102,26 @@ func test_stichtag_zaehlt_nur_nach_der_besuchsgrenze() -> void:
 	assert_bool(quelle.call(Snapshot.new())).is_false()
 
 
+# UX `kontor.md` KO-5: Der Kopf des Bogens nennt alle Stichtage seit der Besuchsgrenze; der auf der Grenze zählt nicht.
+func test_zahl_der_stichtage_zaehlt_ab_der_besuchsgrenze() -> void:
+	# Arrange
+	var register: FakeRegister = FakeRegister.new()
+	var ls: WirtschaftLesesicht = WirtschaftLesesicht.new()
+	ls.naechster_stichtag_s = NAECHSTER_STICHTAG_S
+	register.sichten[&"wirtschaft"] = ls
+	var grenze: Array[int] = [0]
+	var quelle: Callable = HostOberflaeche.stichtage_quelle(register, func() -> int: return grenze[0])
+	var abstand_s: int = WirtschaftFormeln.STICHTAG_ABSTAND_S
+
+	# Act und Assert
+	for fall: Array in [[LETZTER_STICHTAG_S, 0], [LETZTER_STICHTAG_S - 1, 1], [LETZTER_STICHTAG_S - abstand_s, 1],
+			[LETZTER_STICHTAG_S - 2 * abstand_s - 1, 3]]:
+		grenze[0] = fall[0]
+		assert_int(quelle.call(Snapshot.new())).is_equal(fall[1])
+	register.sichten.clear()
+	assert_int(quelle.call(Snapshot.new())).is_equal(0)
+
+
 func test_nachweis_haelt_nur_auf_wenn_er_beim_ende_bereit_war() -> void:
 	var port: EoFakeLs = EoFakeLs.new()
 	var nachweis: NachweisLesesicht = NachweisLesesicht.new()
