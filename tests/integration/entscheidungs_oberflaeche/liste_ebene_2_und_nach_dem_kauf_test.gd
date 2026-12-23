@@ -142,7 +142,8 @@ func test_liste_zurueck_zeigt_die_liste_neu_gelesen_und_loest_den_fokus() -> voi
 	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKTLISTE)
 	assert_object(_o.brennpunktliste()).is_same(liste)
 	assert_int(_o.brennpunktliste().eintraege().size()).is_equal(1)
-	assert_int(_o.inhalt_knoten().get_child_count()).is_equal(2)
+	assert_object(_o.inhalt_knoten().find_child("Eintrag0", false, false)).is_not_null()
+	assert_object(_o.inhalt_knoten().find_child("Eintrag1", false, false)).is_null()
 	assert_array(_fokusse().back()).is_empty()
 
 

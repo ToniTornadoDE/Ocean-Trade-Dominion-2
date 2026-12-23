@@ -225,14 +225,18 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var register: LesesichtRegister = kern.lesesicht_register()
 	var besitzer: int = KommandoDienst.BESITZER_SPIELER
 	var liste: Callable = brennpunkt_liste_quelle(register, _befund, besitzer)
+	var port: LesesichtPort = lesesicht if lesesicht != null else kern.lesesicht_port()
+	var linien: Callable = linien_leser(register, _befund, texte, _schiffs_texte, besitzer, _linien_texte)
+	var haefen: Callable = hafen_leser(register, _befund, texte, besitzer, _linien_texte)
+	var bq: HostBrennpunktTexte.Quellen = brennpunkt_text_quellen(register, _befund, texte, haefen, linien, _hafen_texte)
+	var besuch: HostBrennpunktTexte.BesuchsLog = HostBrennpunktTexte.BesuchsLog.new(port)
+	var bearbeitet: Callable = HostBrennpunktTexte.bearbeitet_quelle(bq, besuch) if bq.sichten != null else Callable()
 	var brennpunkte: Callable = func(snapshot: Snapshot) -> Array[bool]:
-		# „Bearbeitet“ (Brennpunkte Story 011, Besuchslog) kommt noch nicht hierher: jeder gemeldete gilt als offen.
-		var offen: Array[bool] = []
-		if liste.is_valid():
-			for _bp: Brennpunkt in (liste.call(snapshot) as BrennpunktListe).eintraege:
-				offen.append(false)
-		return offen
-	oberflaeche.einrichten(lesesicht if lesesicht != null else kern.lesesicht_port(), _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
+		var keine: Array[bool] = []
+		if not liste.is_valid() or not bearbeitet.is_valid():
+			return keine
+		return bearbeitet.call((liste.call(snapshot) as BrennpunktListe).eintraege)
+	oberflaeche.einrichten(port, _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
 	eingerichtet = true
 	var zeile: ZeitzeileText.Quellen = zeitzeile_quellen(register, _befund, texte, besitzer, _zeittexte)
@@ -241,13 +245,13 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
 	oberflaeche.karte_zweig_quellen_setzen(liste,
-			linien_leser(register, _befund, texte, _schiffs_texte, besitzer, _linien_texte),
+			linien,
 			schiff_leser(register, _befund, texte),
-			hafen_leser(register, _befund, texte, besitzer, _linien_texte),
+			haefen,
 			fremde_linie_leser(register, _befund, texte))
 	var kauf: InvestierenBlatt.Quellen = investieren_quellen(register, _befund, texte, besitzer, _bogen_werte)
 	if kauf != null and _nachweis_satz != null and _zeittexte != null:
-		kauf.nachweis = nachweis_vor_kauf_quelle(lesesicht if lesesicht != null else kern.lesesicht_port(),
+		kauf.nachweis = nachweis_vor_kauf_quelle(port,
 				kern.kontroll_planer, _nachweis_satz, _zeittexte.zeit_text, texte)
 	oberflaeche.investieren_quellen_setzen(kauf, texte, brennpunkt_hafen_quelle(liste))
 	var je_bp: int = 0
@@ -255,6 +259,10 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
 	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, _kommandos_zu(kern)), je_bp)
 	oberflaeche.ohne_nachweis_quelle_setzen(ohne_nachweis_quelle(kern))
+	oberflaeche.brennpunkt_texte_quellen_setzen(HostBrennpunktTexte.text_quelle(bq),
+			HostBrennpunktTexte.zustand_quelle(bq, besuch, _kommandos_zu(kern)),
+			verdraengt_quelle(port, _nachweis_satz, _zeittexte.zeit_text) if _nachweis_satz != null and _zeittexte != null
+			else Callable())
 	oberflaeche.brennpunkt_verweise_setzen(verweise_quelle(register, _befund, _kommandos_zu(kern)), _marke_werte)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
@@ -1164,11 +1172,37 @@ static func _name(welt: WeltLeser, texte: Callable, art: StringName, id: int) ->
 	return "" if schluessel == &"" else String(texte.call(schluessel))
 
 
-## Kandidaten des Brennpunkt-Sheets `func(brennpunkt: Brennpunkt) -> Array[Kommando]` über
-## [method BrennpunkteLesesicht.kandidaten] mit den Katalog-Sichten der Brennpunkte-Adapter, den Regeln aus
+## Felder des Brennpunkt-Sheets `func(brennpunkt: Brennpunkt) -> Array[Kommando]` über
+## [method HostBrennpunktTexte.felder] (auch die mangels Schiff gesperrten) mit den Katalog-Sichten der Brennpunkte-Adapter, den Regeln aus
 ## [param befund] und [param kommandos] (wirkungsfreies Prüfen). Ungültig ohne Register, Befund oder Regeln.
 static func kandidaten_quelle(register: LesesichtRegister, befund: Object, kommandos: KommandoPort) -> Callable:
-	return _katalog_quelle(register, befund, kommandos, BrennpunkteLesesicht.kandidaten)
+	return _katalog_quelle(register, befund, kommandos, HostBrennpunktTexte.felder)
+
+
+## Quellen der Wortlaute in Brennpunktliste und Brennpunkt-Sheet ([HostBrennpunktTexte]); [param haefen] und
+## [param linien] sind die Leser der Panels. Ohne Register, Befund oder Regeln bleiben die Sichten `null`.
+static func brennpunkt_text_quellen(register: LesesichtRegister, befund: Object, texte: Callable, haefen: Callable,
+		linien: Callable, hafen_texte: HafenPanel.Texte) -> HostBrennpunktTexte.Quellen:
+	var q := HostBrennpunktTexte.Quellen.new()
+	q.texte = texte
+	q.hafen = haefen
+	q.linie = linien
+	q.hafen_texte = hafen_texte
+	if register != null and befund is LadeBefund:
+		var adapter: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, befund as LadeBefund)
+		if adapter != null:
+			q.quellen = adapter.quellen
+			q.sichten = adapter.sichten
+		q.regeln = (befund as LadeBefund).brennpunkte_regeln
+	return q
+
+
+## N18-Hinweis einer Maßnahme `func() -> String`: das Fenster, dessen Nachweis der nächste Eingriff verdrängt; leer ohne
+## (Nachweis, TR-nachweis-017). [param zeit_text] liefert die Uhrzeit des Fensterbeginns.
+static func verdraengt_quelle(port: LesesichtPort, satz: NachweisSatz, zeit_text: Callable) -> Callable:
+	return func() -> String:
+		return Bestaetigungsstreifen.nachweis_zeile(port,
+				func(beginn_s: int) -> String: return satz.hinweis_verdraengt(zeit_text.call(beginn_s)))
 
 
 ## Verweise des Brennpunkt-Sheets auf Investitionen `func(brennpunkt: Brennpunkt) -> Array[StringName]` über

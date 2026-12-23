@@ -345,6 +345,11 @@ func feld_gesperrt(index: int) -> bool:
 	return not _ergebnisse[index].angenommen
 
 
+## Grund, aus dem Feld [param index] bei der letzten Prüfung abgelehnt wurde; `&""`, wenn es frei ist.
+func feld_grund(index: int) -> StringName:
+	return _ergebnisse[index].grund if feld_gesperrt(index) else &""
+
+
 ## Satz am Feld [param index]: Grund der Sperre, „Maßnahme gesetzt“ nach der Annahme, sonst leer.
 func feld_text(index: int) -> String:
 	if _gesetzt.get(index, false):

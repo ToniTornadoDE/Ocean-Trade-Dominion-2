@@ -60,6 +60,10 @@ const HAFEN: StringName = &"hafen"
 const LINIE: StringName = &"linie"
 ## Textschlüssel des Hinweises „Ohne eigenen Nachweis: …“.
 const S_OHNE_NACHWEIS: StringName = &"bm_ohne_nachweis"
+## Textschlüssel der Titelzeile der Brennpunktliste.
+const S_TITEL_LISTE: StringName = &"bm_titel_liste"
+## Textschlüssel eines bearbeiteten Eintrags der Brennpunktliste.
+const S_GESETZT: StringName = &"bm_gesetzt"
 ## Oberfläche: Infokarte der fremden Linie (ohne Knöpfe).
 const INFOKARTE_FREMDE_LINIE: StringName = &"infokarte_fremde_linie"
 ## Oberfläche: Brennpunktliste.
@@ -229,6 +233,10 @@ var _bp_liste: EoBrennpunktliste = null
 # Sheet der offenen Liste und ihr Zeichenkasten; der Kasten fehlt, solange ein Brennpunkt-Sheet darüber liegt.
 var _bp_liste_fuer: Sheet = null
 var _bp_kasten: VBoxContainer = null
+# Wortlaute und Zustand der Brennpunkte, N18-Hinweis (Quellen des Hosts, [method brennpunkt_texte_quellen_setzen]).
+var _bp_text_quelle: Callable = Callable()
+var _bp_zustand_quelle: Callable = Callable()
+var _bp_warnung_quelle: Callable = Callable()
 # Brennpunkt-Sheet (Story 023 Teil C): Kandidaten-Quelle `func(brennpunkt: Brennpunkt) -> Array[Kommando]`, Zahl der
 # Felder und offene Logik.
 var _kandidaten_quelle: Callable = Callable()
@@ -1579,6 +1587,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 			if _liste_quelle.is_valid():
 				_bp_kasten = VBoxContainer.new()
 				_bp_kasten.name = "Brennpunktliste"
+				_bp_kasten.add_theme_constant_override(&"separation", 0)
 				_sheet.add_child(_bp_kasten)
 				_inhalt_knoten = _bp_kasten
 				var s: Snapshot = _snapshot if _snapshot != null else _lesesicht.snapshot()
@@ -1660,8 +1669,9 @@ func _gebunden(leser: Callable, kennung: int) -> Callable:
 	return func(s: Snapshot) -> Object: return leser.call(s, kennung)
 
 
-# Zeichnet die übernommene Kopie der Brennpunktliste als Zeilen (ein Label je Eintrag, „und N weitere“ oder die
-# Leerzeile); die Reihenfolge kommt unverändert aus der Liste.
+# Zeichnet die übernommene Kopie der Brennpunktliste (UX `brennpunkt.md`, Component Inventory): Titel, „Alles bearbeitet.
+# Das Netz läuft.“ beim natürlichen Stopp, je Eintrag „Ort · Art“ mit Beleg, Kerbe oder „Hier hilft gerade keine
+# Maßnahme.“, dann „und N weitere“; die Reihenfolge kommt unverändert aus der Liste.
 func _bp_liste_zeichnen() -> void:
 	var kasten: VBoxContainer = _bp_kasten
 	if _bp_liste == null or kasten == null:
@@ -1669,29 +1679,134 @@ func _bp_liste_zeichnen() -> void:
 	for kind: Node in kasten.get_children():
 		kasten.remove_child(kind)
 		kind.queue_free()
-	if _bp_liste.leer():
-		var l := Label.new()
-		l.name = "Leer"
-		l.text = _bp_liste.leer_text()
-		kasten.add_child(l)
-		return
+	var werte: EoFeldWerte = EoFeldWerte.laden()
+	var eintraege: Array[Brennpunkt] = _bp_liste.eintraege()
+	var zustaende: Array[StringName] = _bp_zustaende(eintraege)
+	var titel := EoTitelLabel.new()
+	titel.name = "Titel"
+	titel.text = _texte.call(S_TITEL_LISTE)
+	titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titel.custom_minimum_size.y = _masse.titel_h if _masse != null else 0.0
+	if _ek_werte != null:
+		titel.add_theme_font_size_override(&"font_size", _ek_werte.groesse_satz)
+		titel.add_theme_color_override(&"font_color", _ek_werte.schrift)
+	kasten.add_child(titel)
+	var fertig: bool = not zustaende.has(EoBrennpunktText.OFFEN)
+	if fertig:
+		kasten.add_child(_bp_lesezeile("Leer", String(_texte.call(EoBrennpunktliste.S_ALLES_BEARBEITET)), werte, 0.0))
+	_bp_liste_masse(eintraege.size(), fertig, werte)
+	var s: Snapshot = _snapshot if _snapshot != null else _lesesicht.snapshot()
 	var i: int = 0
-	for bp: Brennpunkt in _bp_liste.eintraege():
-		var b := Button.new()
-		b.name = "Eintrag%d" % i
+	for bp: Brennpunkt in eintraege:
 		# Listeneinträge haben die Feldhöhe 60 dp (UX `brennpunkt.md`, Layout Zones).
-		if _zeile_werte != null:
-			b.custom_minimum_size.y = _zeile_werte.zeile_h
-		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
+		var b := EoZweiZeilenEintrag.new(_zeile_werte.zeile_h if _zeile_werte != null else 0.0, _ek_werte)
+		b.name = "Eintrag%d" % i
+		b.listenform_setzen(werte, String(_texte.call(EoBrennpunktSheetKnoten.S_PFEIL)),
+				_ek_werte.schrift_leise if _ek_werte != null else Color.WHITE)
+		var t: EoBrennpunktText = _bp_text(bp, s)
+		var zeile2: String = t.beleg
+		if zustaende[i] == EoBrennpunktText.BEARBEITET:
+			zeile2 = _texte.call(S_GESETZT)
+		elif zustaende[i] == EoBrennpunktText.OHNE_MASSNAHME:
+			zeile2 = _texte.call(EoBrennpunktSheetKnoten.S_KEINE_MASSNAHME)
+		b.setzen(t.eintrag, zeile2)
+		b.kerbe_setzen(zustaende[i] == EoBrennpunktText.BEARBEITET)
+		if bp.art == Brennpunkt.Art.ENGPASS and _verweis_marke != null:
+			b.marke_setzen(_verweis_marke)
 		var gewaehlt: Brennpunkt = bp
 		b.pressed.connect(func() -> void: _bp_aus_liste_oeffnen(gewaehlt))
 		kasten.add_child(b)
 		i += 1
 	if _bp_liste.weitere() > 0:
-		var w := Label.new()
-		w.name = "Weitere"
-		w.text = _bp_liste.weitere_text()
-		kasten.add_child(w)
+		kasten.add_child(_bp_lesezeile("Weitere", _bp_liste.weitere_text(), werte, werte.einzug))
+
+
+# Lesezeile der Brennpunktliste, 24 dp, Knochen-Zwei; [param einzug] rückt sie unter den Text der Einträge.
+func _bp_lesezeile(knoten: String, text: String, werte: EoFeldWerte, einzug: float) -> Label:
+	var l := Label.new()
+	l.name = knoten
+	l.text = text
+	l.custom_minimum_size.y = werte.lesezeile_h
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var stil := StyleBoxEmpty.new()
+	stil.content_margin_left = einzug
+	l.add_theme_stylebox_override(&"normal", stil)
+	if _ek_werte != null:
+		l.add_theme_font_size_override(&"font_size", _ek_werte.groesse_klein)
+		l.add_theme_color_override(&"font_color", _ek_werte.schrift_leise)
+	return l
+
+
+# Maße der Liste für `sheet_oben` und den Fokus der Karte (UX `brennpunkt.md`, Layout Zones: Einträge 60, Folgezeile 24).
+func _bp_liste_masse(n: int, stopp: bool, werte: EoFeldWerte) -> void:
+	if _bp_liste_fuer == null or _zeile_werte == null:
+		return
+	var hoehen := PackedFloat64Array()
+	for _i: int in n:
+		hoehen.append(_zeile_werte.zeile_h)
+	if _bp_liste.weitere() > 0:
+		hoehen.append(werte.lesezeile_h)
+	_bp_liste_fuer.liste_eintraege = hoehen
+	_bp_liste_fuer.kopf_lesezeilen = PackedFloat64Array([werte.lesezeile_h]) if stopp else PackedFloat64Array()
+	if _masse != null and not _stapel.leer() and is_same(_stapel.oben(), _bp_liste_fuer):
+		_karte.sheet_oberkante(_stapel.oberkante())
+
+
+# Zustand je Eintrag; ohne Quelle gilt jeder als offen.
+func _bp_zustaende(eintraege: Array[Brennpunkt]) -> Array[StringName]:
+	var aus: Array[StringName] = []
+	if _bp_zustand_quelle.is_valid():
+		aus.assign(_bp_zustand_quelle.call(eintraege))
+	else:
+		aus.resize(eintraege.size())
+		aus.fill(EoBrennpunktText.OFFEN)
+	return aus
+
+
+# Wortlaute von [param bp]; ohne Quelle nur die Art.
+func _bp_text(bp: Brennpunkt, s: Snapshot) -> EoBrennpunktText:
+	if _bp_text_quelle.is_valid():
+		return _bp_text_quelle.call(bp, s)
+	var t := EoBrennpunktText.new()
+	t.titel = _texte.call(StringName("bm_art_%d" % bp.art))
+	t.eintrag = t.titel
+	return t
+
+
+## Übergibt die Wortlaute der Brennpunkte: [param texte] ist
+## `func(brennpunkt: Brennpunkt, snapshot: Snapshot) -> EoBrennpunktText`; [param zustaende]
+## `func(brennpunkte: Array[Brennpunkt]) -> Array[StringName]` liefert je Eintrag [constant EoBrennpunktText.OFFEN],
+## [constant EoBrennpunktText.BEARBEITET] oder [constant EoBrennpunktText.OHNE_MASSNAHME]; [param warnung]
+## `func() -> String` den N18-Hinweis des Nachweises („“ ohne). Ohne Quelle steht nur die Art, und jeder gilt als offen.
+func brennpunkt_texte_quellen_setzen(texte: Callable, zustaende: Callable, warnung: Callable) -> void:
+	_bp_text_quelle = texte
+	_bp_zustand_quelle = zustaende
+	_bp_warnung_quelle = warnung
+
+
+# Satz zur Folge einer Grundsatz-Maßnahme (UR9; Wortlaute von Engpass und Grundsätze); sonst leer.
+func _bp_folge(k: Kommando) -> String:
+	if k.art != EngpassApi.ART_GRUNDSATZ_SETZEN or _grundsaetze_werte == null:
+		return ""
+	return _grundsaetze_werte.folge(String(k.nutzdaten.get(EngpassApi.NUTZ_WAHL, "")), int(_regeln.get("kurz_teu", 0)))
+
+
+# Feldhöhe `zeile_h` für die Maßnahmen [param kandidaten] beim Öffnen (K10, K11): 80 statt 60, wenn ein Name oder die
+# längste mögliche Prognose-Zeile auf der Breite des Sheets nicht in ihre Zeile passt.
+func _bp_zeile_h(kandidaten: Array[Kommando], s: Snapshot) -> float:
+	if _masse == null or _ek_werte == null or size.x <= 0.0:
+		return _zeile_werte.zeile_h
+	var werte: EoFeldWerte = EoFeldWerte.laden()
+	var namen: Array[String] = []
+	for k: Kommando in kandidaten:
+		namen.append(_bp_feld_name(k, s))
+	var schrift: Font = get_theme_default_font()
+	var messen: Callable = func(text: String, groesse: int) -> float:
+		return schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, groesse).x
+	var b: float = size.x - 2.0 * _masse.rand_ui
+	return PrognoseZeile.new(_zeile_werte).feld_h(namen, b - werte.neben_name(), b - werte.neben_zeile2(),
+			messen.bind(_ek_werte.groesse_satz), messen.bind(_ek_werte.groesse_klein))
 
 
 # Tipp auf einen Eintrag der Brennpunktliste: Brennpunkt-Sheet als Ebene 2 mit Fokus auf der Karte (UX `brennpunkt.md`,
@@ -1778,9 +1893,10 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var n: int = _massnahmen_je_bp if _massnahmen_je_bp > 0 else kandidaten.size()
 	# Maße des Sheets (GDD Formeln `bedien_h`, `daumen_oben`): N Felder in `zeile_h`, Knopfzeile, und bei einem Hafen
 	# „Hafen ansehen“ als Listeneintrag; `liste_min` ist 60 dp, auch bei `zeile_h` 80 (UX `brennpunkt.md`, UR17), also
-	# der Grundwert `zeile_h` der Prognose-Zeile. K10 (`zeile_h` 80 auf schmalen Bildern) ist hier noch nicht umgesetzt.
+	# der Grundwert `zeile_h` der Prognose-Zeile.
 	oben.n_felder = kandidaten.size()
-	oben.zeile_h = _zeile_werte.zeile_h
+	oben.zeile_h = _bp_zeile_h(kandidaten, s)
+	oben.kopf_lesezeilen = PackedFloat64Array([EoFeldWerte.laden().lesezeile_h])
 	oben.mit_knopfzeile = true
 	oben.liste_eintraege = PackedFloat64Array([_zeile_werte.zeile_h]) if bp.hafen != 0 else PackedFloat64Array()
 	if _karte != null and _stapel != null:
@@ -1795,9 +1911,11 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var ls: LesesichtPort = _lesesicht
 	var prognose: Callable = func(snap: Snapshot) -> PrognoseLesesicht:
 		return ls.prognose_lesen(snap) as PrognoseLesesicht if ls != null else null
-	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
+	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte, _ek_werte)
+	k.kopf_setzen(func(snap: Snapshot) -> EoBrennpunktText: return _bp_text(bp, snap), _bp_warnung_quelle, _bp_folge,
+			_verweis_marke)
 	if _masse != null:
-		k.masse_setzen(_masse.knopf_h, _zeile_werte.zeile_h, _zeile_werte.zeile_h)
+		k.masse_setzen(_masse.knopf_h, oben.zeile_h, _zeile_werte.zeile_h, _masse.titel_h)
 	if _investieren != null and _verweise_quelle.is_valid():
 		var arten: Array[StringName] = []
 		arten.assign(_verweise_quelle.call(bp))
@@ -1816,7 +1934,6 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 
 # Name einer Maßnahme (Zeile 1 des Felds; GDD Brennpunkte und Maßnahmen, UI-Texte). Den Liniennamen und die Zahlen liest
 # der Linien-Leser des Panels aus [param s]; ohne ihn steht vorläufig „Linie {kennung}“ (`bm_linie_vorlaeufig`).
-# Vorläufig: Die Stunden des neuen Takts liefert keine Lesesicht; `bm_feld_takt` nennt nur den bisherigen Takt.
 func _bp_feld_name(k: Kommando, s: Snapshot) -> String:
 	var art: StringName = k.art
 	if art == EngpassApi.ART_GRUNDSATZ_SETZEN:
@@ -1836,8 +1953,11 @@ func _bp_feld_name(k: Kommando, s: Snapshot) -> String:
 		var schluessel: StringName = &"bm_feld_schiff_mehr" if soll > d.aktuell else &"bm_feld_schiff_weniger"
 		return String(_texte.call(schluessel)).format({"linie": linie})
 	if art == LiniennetzApi.ART_TAKT_SETZEN:
-		var alt: int = d.takt_soll_h if d != null else 0
-		return String(_texte.call(&"bm_feld_takt")).format({"linie": linie, "alt": alt})
+		var stufe: int = int(k.nutzdaten.get(LiniennetzApi.NUTZ_STUFE, -1))
+		if d == null or stufe < 0 or stufe >= d.takt_stufen.size():
+			return String(_texte.call(&"bm_feld_takt_ohne")).format({"linie": linie})
+		return String(_texte.call(&"bm_feld_takt")).format({"linie": linie, "neu": int(d.takt_stufen[stufe]["h"]),
+				"alt": d.takt_soll_h})
 	return String(art)
 
 

@@ -100,8 +100,8 @@ func test_brennpunkt_sheet_tipp_in_brennpunktliste_oeffnet_getippten_eintrag() -
 func test_brennpunkt_sheet_zeichnet_feld_hafen_ansehen_und_knopf() -> void:
 	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
 	var k: EoBrennpunktSheetKnoten = _knoten()
-	var hafen: Button = k.find_child("HafenAnsehen", false, false) as Button
-	assert_str(hafen.text).is_equal(EoFakeLs.schluessel_als_text(EoBrennpunktSheetKnoten.S_HAFEN_ANSEHEN))
+	assert_str((k.find_child("HafenAnsehen", false, false) as EoZweiZeilenEintrag).titel_text()).is_equal(
+			EoFakeLs.schluessel_als_text(EoBrennpunktSheetKnoten.S_HAFEN_ANSEHEN))
 	assert_object(k.find_child("Feld0", false, false)).is_not_null()
 	var knopf: Button = k.find_child("Bestaetigen", false, false) as Button
 	assert_bool(knopf.disabled).is_true()
@@ -132,7 +132,7 @@ func test_brennpunkt_sheet_verschwundener_brennpunkt_zeigt_sonderlage() -> void:
 	_liste.eintraege.clear()
 	_knoten().aktualisieren(_ls.snapshot())
 	assert_bool(_o.brennpunkt_sheet().geloest()).is_true()
-	assert_str((_knoten().find_child("Hinweis", false, false) as Label).text).is_equal(EoFakeLs.schluessel_als_text(BrennpunktSheet.S_GELOEST))
+	assert_str((_knoten().find_child("Hinweis", true, false) as Label).text).is_equal(EoFakeLs.schluessel_als_text(BrennpunktSheet.S_GELOEST))
 
 
 func test_brennpunkt_sheet_schliessen_verwirft_den_lauf() -> void:
@@ -246,5 +246,6 @@ func test_hinweis_ohne_eigenen_nachweis_steht_nur_an_der_grenze_und_sperrt_nicht
 	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
 	zeile = _knoten().nachweis_hinweis()
 	assert_str(zeile.text()).is_equal("bm_ohne_nachweis")
-	assert_int(zeile.get_index()).is_equal(1)
+	assert_int(zeile.get_index()).is_equal(zeile.get_parent().get_child_count() - 1)
+	assert_bool(_knoten().find_child("Rolle", false, false).is_ancestor_of(zeile)).is_true()
 	assert_bool((_knoten().get_node("Feld0") as Button).disabled).is_false()

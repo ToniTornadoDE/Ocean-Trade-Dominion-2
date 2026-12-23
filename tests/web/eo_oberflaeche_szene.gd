@@ -6,6 +6,14 @@
 ## - `brennpunkt`: Brennpunkt-Sheet von `BM_R` offen, eine Maßnahme gewählt, Prognose geliefert; dünne Linie bei
 ##   `daumen_oben` als Beleg-Overlay (AC-36).
 ## - `klein`: wie `brennpunkt`; die kleine Fenstergröße (320 × 568) setzt der Browser (AC-39, AC-44).
+## - `geteilt`: wie `klein`, dazu der Verweis „Schiff kaufen ›“ in der Knopfzeile (AC-44).
+## Fälle der Story 025 (Brennpunkte AC-31 bis AC-34, Prognose AC-42):
+## - `liste`, `liste_bearbeitet`, `liste_aktualisiert`: Brennpunktliste mit fünf Brennpunkten, davon drei gezeigt; mit
+##   einem bearbeiteten Eintrag; nach der Maßnahme am ersten Eintrag neu gelesen.
+## - `sheet`, `sheet_rechnet`: Frachtberg mit gesperrtem Schiffs-Feld, gewähltem Takt und „Ohne eigenen Nachweis“; mit
+##   Prognose und vor dem ersten Messpunkt.
+## - `nichts_mehr`, `keine_massnahme`, `netz_holt_auf`: die drei Sonderlagen.
+## - `prognose`: Plus, Minus und „kaum Wirkung“ zugleich; `folge`: Grundsatz gewählt, Satz zur Folge und N18-Warnung.
 ## Je Fall eine Konsolenzeile `EO_BELEG_023 …` für Playwright. Headless beendet `--quit-nach=<Bilder>` den Lauf;
 ## im Web bleibt die Szene für den Screenshot offen. Nur Testgerüst, kein Spielcode.
 extends Control
@@ -17,8 +25,31 @@ const WEB_SCHLUESSEL: String = "eo_oberflaeche"
 const FALL_RUHE: String = "ruhe"
 const FALL_BRENNPUNKT: String = "brennpunkt"
 const FALL_KLEIN: String = "klein"
+const FALL_GETEILT: String = "geteilt"
+const FALL_LISTE: String = "liste"
+const FALL_LISTE_BEARBEITET: String = "liste_bearbeitet"
+const FALL_LISTE_AKTUALISIERT: String = "liste_aktualisiert"
+const FALL_SHEET: String = "sheet"
+const FALL_SHEET_RECHNET: String = "sheet_rechnet"
+const FALL_NICHTS_MEHR: String = "nichts_mehr"
+const FALL_KEINE_MASSNAHME: String = "keine_massnahme"
+const FALL_NETZ_HOLT_AUF: String = "netz_holt_auf"
+const FALL_PROGNOSE: String = "prognose"
+const FALL_FOLGE: String = "folge"
+## Fälle, die nur die Liste zeigen.
+const FAELLE_LISTE: Array[String] = [FALL_LISTE, FALL_LISTE_BEARBEITET, FALL_LISTE_AKTUALISIERT]
+## Fälle mit dem Frachtberg `FB(1, A)` statt des Engpasses.
+const FAELLE_FRACHTBERG: Array[String] = [FALL_SHEET, FALL_SHEET_RECHNET, FALL_NICHTS_MEHR, FALL_KEINE_MASSNAHME]
+## Fälle mit der Beleg-Linie bei `daumen_oben`.
+const FAELLE_LINIE: Array[String] = [FALL_BRENNPUNKT, FALL_KLEIN]
 ## Fester Zeitpunkt der injizierten Zeitquelle (ms); die Szene ist deterministisch.
 const T0_MS: int = 10000
+## N18-Hinweis im Fall `folge` (Wortlaut von `NachweisSatz.hinweis_verdraengt`).
+const WARNUNG: String = "Damit bleibt der Nachweis ab 14:20 ohne Ergebnis."
+## Regelwert im Satz zur Folge von „Kurz laden“ (wie `regeldaten.json`).
+const KURZ_TEU: int = 60
+## Zeit je Bild im Fall `sheet_rechnet` (ms).
+const MS_JE_BILD: int = 50
 ## Bilder bis zur Konsolenzeile: Oberfläche hat Snapshot gelesen, Layout ist gesetzt.
 const BILDER_BIS_ZEILE: int = 6
 ## Hafen und Linien der Fixtures wie in `brennpunktliste_sheet_test.gd`; `HAFEN_T` ist der dritte offene Brennpunkt.
@@ -30,10 +61,10 @@ const SCHWERE: int = 1000
 const HEIMATHAFEN: int = 5
 ## Gewählte Maßnahme von `BM_R` (Takt der Linie Süd).
 const FELD_GEWAEHLT: int = 0
-## Stufen der Prognose je Maßnahme (Index in die Stufen-Wörter) und Messpunkt mit Sprachschlüssel „lohnt bald“.
-const STUFEN: Array = [[2], [1], [-1]]
-const MESSPUNKT_S: int = 60
-const LOHNT: StringName = &"prognose.lohnt.bald"
+## Stufen der Prognose je Maßnahme (Index in die Stufen-Wörter) und Messpunkt mit Sprachschlüssel „lohnt ab morgen“.
+const STUFEN: Array = [[3], [-2], [0]]
+const MESSPUNKT_S: int = 86400
+const LOHNT: StringName = &"prognose.lohnt.morgen"
 ## Farbe und Dicke der Beleg-Linie bei `daumen_oben` (nur Overlay des Belegs, kein UI-Element).
 const LINIE_FARBE: Color = Color(1.0, 0.0, 1.0, 0.9)
 const LINIE_DICKE: float = 1.0
@@ -54,19 +85,48 @@ var _eintraege: Array[Brennpunkt] = []
 
 func _ready() -> void:
 	_parameter_lesen()
+	if OS.has_feature("web"):
+		# Wie im Produkt: 1 dp sind `devicePixelRatio` Bildpunkte.
+		get_window().content_scale_factor = float(JavaScriptBridge.eval("window.devicePixelRatio", true))
 	_host = HostOberflaeche.aus_roh(HostOberflaeche.dateien_lesen())
 	if _host.fehler_pfad != "":
 		print(ZEILE, " fall=", _fall, " fehler=wertedatei ", _host.fehler_pfad)
 		return
 	_texte = _host.texte()
 	_eintraege = [_bm_r(), _bm_s(), _bm_t()]
+	if _fall in FAELLE_LISTE:
+		_eintraege = [_bm_r(), _bm_s(), _bm_leer()]
+		if _fall == FALL_LISTE_AKTUALISIERT:
+			_eintraege.remove_at(0)
+			_eintraege.append(_bm_t())
 	_einrichten()
-	if _fall != FALL_RUHE:
-		_o.brennpunkt_sheet_oeffnen(HAFEN_R)
-		var bp_sheet: BrennpunktSheet = _o.brennpunkt_sheet()
-		if bp_sheet != null:
-			bp_sheet.tippen(FELD_GEWAEHLT)
-			_sicht_liefern()
+	if _fall in FAELLE_LISTE:
+		_o.leiste().brennpunkte_getippt.emit()
+	elif _fall != FALL_RUHE:
+		_sheet_oeffnen()
+
+
+# Öffnet das Sheet des Falls, wählt eine Maßnahme und stellt die Sonderlage her.
+func _sheet_oeffnen() -> void:
+	if _fall in [FALL_SHEET, FALL_SHEET_RECHNET]:
+		_kern.pruef_gruende[SchiffeApi.ART_SCHIFFSZAHL_SETZEN] = BrennpunktKatalog.GRUND_ZU_WENIG_SCHIFFE
+	if _fall == FALL_NETZ_HOLT_AUF:
+		_kern.live = false
+	_o.brennpunkt_sheet_oeffnen(HAFEN_S if _fall in FAELLE_FRACHTBERG else HAFEN_R)
+	var bp_sheet: BrennpunktSheet = _o.brennpunkt_sheet()
+	if bp_sheet == null:
+		return
+	var wahl: int = FELD_GEWAEHLT
+	if _fall == FALL_FOLGE:
+		wahl = 2
+	elif _fall in [FALL_SHEET, FALL_SHEET_RECHNET]:
+		wahl = 1
+	if not _fall in [FALL_KEINE_MASSNAHME, FALL_PROGNOSE]:
+		bp_sheet.tippen(wahl)
+	if _fall != FALL_SHEET_RECHNET:
+		_sicht_liefern()
+	if _fall == FALL_NICHTS_MEHR:
+		_eintraege.remove_at(1)
 
 
 func _process(_delta: float) -> void:
@@ -107,6 +167,7 @@ static func _web_fall() -> String:
 func _einrichten() -> void:
 	_kern = EoFakeKernJournal.new()
 	_ls = EoFakeLs.new()
+	_ls.kern = _kern
 	_ls.identitaet = IdentitaetLesesicht.new()
 	_ls.identitaet.heimathafen = HEIMATHAFEN
 	_ls.brennpunkte_gesetzt = [false, false, false]
@@ -119,7 +180,13 @@ func _einrichten() -> void:
 	var masse: OberflaecheMasse = OberflaecheMasse.aus_text(String(roh[HostOberflaeche.PFAD_MASSE]))
 	var weg: KommandoWeg.Werte = KommandoWeg.Werte.aus_text(String(roh[HostOberflaeche.PFAD_KOMMANDO_WEG]))
 	_o.einrichten(_ls, _kern, _prognose, _karte, _text, EoFakeLs.brennpunkte_lesen, masse, null, null, null, weg)
-	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
+	# Der Fall `sheet_rechnet` braucht laufende Zeit bis „wird gerechnet“.
+	_o.zeit_quelle_setzen(func() -> int: return T0_MS + (_bilder * MS_JE_BILD if _fall == FALL_SHEET_RECHNET else 0))
+	var darstellung: DarstellungSheet.Werte = DarstellungSheet.Werte.aus_text(String(roh[HostOberflaeche.PFAD_DARSTELLUNG]))
+	_o.kontor_werte_setzen(Abrechnungsbogen.Werte.aus_text(String(roh[HostOberflaeche.PFAD_BOGEN])),
+			GrundsaetzeBlatt.Werte.aus_text(String(roh[HostOberflaeche.PFAD_GRUNDSAETZE])),
+			KreditSheet.Werte.aus_text(String(roh[HostOberflaeche.PFAD_KREDIT])),
+			KreditSheet.Gruende.aus_text(String(roh[HostOberflaeche.PFAD_GRUENDE])), darstellung, darstellung.feld_h)
 	var schiffs_roh: String = String(roh[HostOberflaeche.PFAD_SCHIFFS_PANEL])
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(String(roh[HostOberflaeche.PFAD_ERGEBNISKARTE])),
 			LinienPanel.Texte.aus_text(String(roh[HostOberflaeche.PFAD_LINIEN_PANEL])),
@@ -127,8 +194,60 @@ func _einrichten() -> void:
 			HafenPanel.Texte.aus_text(String(roh[HostOberflaeche.PFAD_HAFEN_PANEL])),
 			InfokarteFremdeLinie.Texte.aus_text(schiffs_roh),
 			PrognoseZeile.Werte.aus_text(String(roh[HostOberflaeche.PFAD_PROGNOSE_ZEILE])))
-	_o.karte_zweig_quellen_setzen(_liste, Callable(), Callable(), Callable(), Callable())
-	_o.brennpunkt_quellen_setzen(func(_bp: Brennpunkt) -> Array[Kommando]: return _massnahmen(), _massnahmen().size())
+	_o.kontor_quellen_setzen(func(_s: Snapshot) -> WirtschaftLesesicht: return null, 1, func() -> String: return "",
+			Callable(), {"kurz_teu": KURZ_TEU})
+	_o.karte_zweig_quellen_setzen(_liste, _linie, Callable(), Callable(), Callable())
+	_o.brennpunkt_quellen_setzen(func(_bp: Brennpunkt) -> Array[Kommando]: return _massnahmen(), 3)
+	_o.brennpunkt_texte_quellen_setzen(_bp_text, _zustaende, func() -> String:
+			return WARNUNG if _fall == FALL_FOLGE else "")
+	_o.ohne_nachweis_quelle_setzen(func() -> int: return 3 if _fall in [FALL_SHEET, FALL_SHEET_RECHNET, FALL_FOLGE] else 0)
+	var verweise: Array[StringName] = []
+	if _fall in [FALL_SHEET, FALL_SHEET_RECHNET, FALL_GETEILT, FALL_NICHTS_MEHR, FALL_KEINE_MASSNAHME]:
+		verweise.append(BrennpunktKatalog.VERWEIS_SCHIFF_KAUFEN)
+	var kauf := InvestierenBlatt.Quellen.new()
+	_o.investieren_quellen_setzen(kauf, _text, func(_b: int) -> int: return Hafenwahl.KEIN_HAFEN)
+	_o.brennpunkt_verweise_setzen(func(_bp: Brennpunkt) -> Array[StringName]: return verweise,
+			KarteWerte.aus_text(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json")))
+
+
+# Linie Süd wie in der Lesesicht: Name, Soll-Takt und Stufen.
+func _linie(_s: Snapshot, linie: int) -> LinienPanel.Daten:
+	var d := LinienPanel.Daten.new()
+	d.linie_id = linie
+	d.linie = "Hamburg – Rotterdam"
+	d.takt_soll_h = 12
+	d.takt_stufen = [{"h": 12, "bedarf": 2}, {"h": 6, "bedarf": 4}]
+	d.takt_stufe = 0
+	d.aktuell = 4
+	return d
+
+
+# Wortlaute wie [HostBrennpunktTexte] sie aus den Lesesichten baut.
+func _bp_text(bp: Brennpunkt, _s: Snapshot) -> EoBrennpunktText:
+	var t := EoBrennpunktText.new()
+	match bp.art:
+		Brennpunkt.Art.ENGPASS:
+			t.titel = "Rotterdam · Engpass · Kai" if bp.hafen == HAFEN_R else "Antwerpen · Engpass · Umstieg"
+			t.eintrag = t.titel
+			t.beleg = "Stau seit 9 h · 4 Schiffe warten am Kai" if bp.hafen == HAFEN_R else \
+					"Eigene Umsteiger hier: 420 TEU, Grenze 400"
+		Brennpunkt.Art.FRACHTBERG:
+			t.titel = "Hamburg · Frachtberg · Linie Hamburg – Rotterdam"
+			t.eintrag = "Hamburg · Frachtberg"
+			t.beleg = "Für Linie Hamburg – Rotterdam warten 210 TEU"
+		_:
+			t.titel = "Linie Hamburg – London · Fährt fast leer"
+			t.eintrag = t.titel
+			t.beleg = "Schiffe in Fahrt zu 10 % gefüllt"
+	return t
+
+
+func _zustaende(brennpunkte: Array[Brennpunkt]) -> Array[StringName]:
+	var aus: Array[StringName] = []
+	for bp: Brennpunkt in brennpunkte:
+		aus.append(EoBrennpunktText.BEARBEITET if _fall == FALL_LISTE_BEARBEITET and bp.art == Brennpunkt.Art.FRACHTBERG
+				else EoBrennpunktText.OFFEN)
+	return aus
 
 
 func _text(schluessel: StringName) -> String:
@@ -138,7 +257,7 @@ func _text(schluessel: StringName) -> String:
 func _liste(_s: Snapshot) -> BrennpunktListe:
 	var l: BrennpunktListe = BrennpunktListe.new()
 	l.eintraege.assign(_eintraege)
-	l.gesamt = _eintraege.size()
+	l.gesamt = _eintraege.size() + (0 if not _fall in FAELLE_LISTE else 1 if _fall == FALL_LISTE_AKTUALISIERT else 2)
 	return l
 
 
@@ -154,6 +273,10 @@ func _bm_t() -> Brennpunkt:
 	return Brennpunkt.neu(Brennpunkt.Art.ENGPASS, HAFEN_T, 0, SCHWERE, [] as Array[StringName])
 
 
+func _bm_leer() -> Brennpunkt:
+	return Brennpunkt.neu(Brennpunkt.Art.LEER, 0, LINIE_SUED + 1, SCHWERE, [] as Array[StringName])
+
+
 func _kommando(art: StringName, nutzdaten: Dictionary) -> Kommando:
 	var k: Kommando = Kommando.new()
 	k.besitzer = 1
@@ -164,6 +287,13 @@ func _kommando(art: StringName, nutzdaten: Dictionary) -> Kommando:
 
 # Die drei Maßnahmen von `BM_R` (Fixture wie `brennpunktliste_sheet_test.gd`).
 func _massnahmen() -> Array[Kommando]:
+	if _fall == FALL_KEINE_MASSNAHME:
+		return []
+	if _fall in FAELLE_FRACHTBERG:
+		return [
+			_kommando(SchiffeApi.ART_SCHIFFSZAHL_SETZEN, {SchiffeApi.NUTZ_LINIE: LINIE_SUED, SchiffeApi.NUTZ_SOLL: 5}),
+			_kommando(LiniennetzApi.ART_TAKT_SETZEN, {LiniennetzApi.NUTZ_LINIE: LINIE_SUED, LiniennetzApi.NUTZ_STUFE: 1}),
+		]
 	return [
 		_kommando(LiniennetzApi.ART_TAKT_SETZEN, {LiniennetzApi.NUTZ_LINIE: LINIE_SUED, LiniennetzApi.NUTZ_STUFE: 1}),
 		_kommando(SchiffeApi.ART_SCHIFFSZAHL_SETZEN, {SchiffeApi.NUTZ_LINIE: LINIE_SUED, SchiffeApi.NUTZ_SOLL: 5}),
@@ -174,8 +304,9 @@ func _massnahmen() -> Array[Kommando]:
 # Liefert dem zuletzt angeforderten Lauf eine fertige Sicht mit einer Stufe je Maßnahme.
 func _sicht_liefern() -> void:
 	var stufen: Array[Array] = []
-	for s: Array in STUFEN:
-		stufen.append(s)
+	# Eine Stufe je freier Maßnahme: Gesperrte Felder rechnet die Prognose nicht.
+	for i: int in (1 if _fall == FALL_SHEET else STUFEN.size()):
+		stufen.append(STUFEN[i])
 	var messpunkte: Array[int] = [MESSPUNKT_S]
 	var schluessel: Array[StringName] = [LOHNT]
 	_ls.prognose_sicht = PrognoseLesesicht.aus_lauf(_prognose.anforderungen.size(), stufen, messpunkte, schluessel)
@@ -189,10 +320,10 @@ func _melden() -> void:
 	if oben != null and oben.n_felder > 0:
 		daumen = oben.daumen_oben(_masse(), {"b": groesse.x, "h": groesse.y, "safe_o": 0.0, "safe_u": 0.0})
 		quelle = "sheet"
-	elif _fall != FALL_RUHE:
+	elif _fall in FAELLE_LINIE:
 		daumen = _daumen_formel(groesse)
 		quelle = "formel"
-	if _fall != FALL_RUHE and daumen >= 0.0:
+	if _fall in FAELLE_LINIE and daumen >= 0.0:
 		_linie_zeichnen(daumen, groesse.x)
 	var knopf: Button = _knopf()
 	var knopf_text: String = knopf.text if knopf != null else ""
@@ -200,8 +331,8 @@ func _melden() -> void:
 	var schrift: int = knopf.get_theme_font_size(&"font_size") if knopf != null else 0
 	var knopf_h: float = knopf.size.y if knopf != null else 0.0
 	var leiste: Leiste = _o.leiste()
-	var feld: Button = _o.find_child("Feld%d" % FELD_GEWAEHLT, true, false) as Button
-	var feld_text: String = feld.text if feld != null else ""
+	var feld: EoMassnahmenFeld = _o.find_child("Feld%d" % FELD_GEWAEHLT, true, false) as EoMassnahmenFeld
+	var feld_text: String = feld.inhalt_text() if feld != null else ""
 	print("%s fall=%s fenster=%dx%d daumen_oben=%s daumen_quelle=%s knopf_text=\"%s\" knopf_zeilen=%d schrift=%d knopf_h=%s sheet_offen=%s leiste_sichtbar=%s feld=\"%s\"" % [
 			ZEILE, _fall, int(groesse.x), int(groesse.y), str(daumen), quelle, knopf_text.replace("\n", "\\n"), zeilen,
 			schrift, str(knopf_h), str(_o.brennpunkt_sheet() != null),

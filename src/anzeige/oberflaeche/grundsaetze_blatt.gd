@@ -66,6 +66,10 @@ class Werte:
 	## Ablehnungstext je Grund (`{n}` steht für `kais_max` bzw. die Kaizahl).
 	var ablehnungen: Dictionary[String, String] = {}
 
+	## Satz zur Folge der Wahl [param wahl] mit [param kurz_teu]; leer ohne Satz.
+	func folge(wahl: String, kurz_teu: int) -> String:
+		return folgen.get(wahl, "").replace(PLATZHALTER, str(kurz_teu))
+
 	## Liest [param roh]; `null` bei ungültigem JSON, fehlendem Text, Namen oder Satz zur Folge.
 	static func aus_text(roh: String) -> Werte:
 		var daten: Variant = JSON.parse_string(roh)
@@ -350,7 +354,7 @@ func kopf_zeilen() -> PackedStringArray:
 	else:
 		wahl = StringName(_geltende.get(String(_werte.faecher[_reiter]), &""))
 	if _werte.folgen.has(String(wahl)):
-		zeilen.append(_werte.folgen[String(wahl)].replace(PLATZHALTER, str(_kurz_teu)))
+		zeilen.append(_werte.folge(String(wahl), _kurz_teu))
 	if _gilt_ab:
 		zeilen.append(_werte.texte["eg_gilt_ab"])
 	zeilen.append(_werte.texte["eg_feste_regeln"])

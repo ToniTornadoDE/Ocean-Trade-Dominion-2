@@ -16,7 +16,7 @@ const TITEL: String = "Titel"
 
 var _zeile: Control
 var _knopf: Button
-var _titel: Label
+var _titel: EoTitelLabel
 var _eigener: Label = null
 var _ersatz: String = ""
 var _titel_h: float = 0.0
@@ -37,7 +37,7 @@ func _init() -> void:
 	_knopf.flat = true
 	_knopf.pressed.connect(zurueck_getippt.emit)
 	_zeile.add_child(_knopf)
-	_titel = Label.new()
+	_titel = EoTitelLabel.new()
 	_titel.name = "Titelzeile"
 	_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -77,9 +77,15 @@ func aktualisieren() -> void:
 	if not visible:
 		return
 	var text: String = _ersatz
+	var marke: KarteWerte = null
 	if is_instance_valid(_eigener):
 		_eigener.visible = false
 		text = _eigener.text
+		if _eigener is EoTitelLabel:
+			marke = (_eigener as EoTitelLabel).marke
+	if marke != _titel.marke:
+		_titel.marke = marke
+		_legen()
 	if text != _titel.text:
 		_titel.text = text
 		_legen()

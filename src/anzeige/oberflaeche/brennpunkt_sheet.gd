@@ -22,6 +22,12 @@ extends RefCounted
 
 ## Sprachschlüssel „Hier klemmt nichts mehr.“ (GDD Entscheidungs-Oberfläche, Edge Cases).
 const S_GELOEST: StringName = &"bm_geloest"
+## Textschlüssel des Grunds im gesperrten Feld ohne freies Schiff (K6).
+const S_KEIN_SCHIFF: StringName = &"bm_kein_schiff"
+## Gründe des Kerns; sie stehen am Primärknopf, jeder andere Grund steht am Feld (GDD Regel 11).
+const GRUENDE_KERN: Array[StringName] = [KommandoDienst.GRUND_NICHT_GESICHERT, KommandoDienst.GRUND_WARTET,
+		JournalWeg.GRUND_HAENGT, KommandoDienst.GRUND_NICHT_LIVE, KommandoDienst.GRUND_BESITZER_UNGUELTIG,
+		KommandoDienst.GRUND_QUELLE_ERSCHOEPFT]
 
 ## Eine Maßnahme dieses Sheets ist angenommen; die Wurzel meldet es der Brennpunktliste
 ## ([method EoBrennpunktliste.massnahme_angenommen]).
@@ -42,6 +48,7 @@ var _kandidaten: Array[Kommando] = []
 var _namen: Callable = Callable()
 var _offen: bool = false
 var _geloest: bool = false
+var _ablehnung: String = ""
 var _anforderung_ms: int = 0
 var _bestaetigt_ms: int = 0
 var _mindest_nummer: int = PrognoseSteuerung.KEINE_NUMMER
@@ -58,6 +65,7 @@ func _init(weg: KommandoWeg, steuerung: PrognoseSteuerung, zeile: PrognoseZeile,
 	_quelle = quelle
 	_texte = texte
 	_weg.angenommen.connect(_auf_angenommen)
+	_weg.abgelehnt.connect(_auf_abgelehnt)
 	_weg.geaendert.connect(geaendert.emit)
 
 
@@ -74,6 +82,7 @@ func oeffnen(snapshot: Snapshot, brennpunkt: Brennpunkt, kandidaten: Array[Komma
 	_kandidaten = kandidaten.duplicate()
 	_offen = true
 	_geloest = false
+	_ablehnung = ""
 	_mindest_nummer = PrognoseSteuerung.KEINE_NUMMER
 	_weg.oeffnen(snapshot.snapshot_id, _kandidaten)
 	_steuerung.oeffnen(PrognoseSteuerung.QUELLE_BRENNPUNKT, _weg.offene_kandidaten())
@@ -103,7 +112,10 @@ func snapshot(snapshot: Snapshot, jetzt_ms: int) -> void:
 func tippen(index: int) -> bool:
 	if _geloest or not _offen:
 		return false
-	return _weg.tippen(index)
+	var geaendert_hat: bool = _weg.tippen(index)
+	if geaendert_hat:
+		_ablehnung = ""
+	return geaendert_hat
 
 
 ## Tipp auf den Primärknopf zur Zeit [param jetzt_ms]; null, wenn der Knopf gesperrt ist.
@@ -111,6 +123,7 @@ func bestaetigen(jetzt_ms: int) -> PruefErgebnis:
 	if knopf() != KommandoWeg.Knopf.FREI:
 		return null
 	_bestaetigt_ms = jetzt_ms
+	_ablehnung = ""
 	return _weg.bestaetigen(jetzt_ms)
 
 
@@ -160,7 +173,25 @@ func feld_gesperrt(index: int) -> bool:
 
 ## Satz am Feld [param index] (Grund der Sperre oder „Maßnahme gesetzt“, siehe [method KommandoWeg.feld_text]).
 func feld_text(index: int) -> String:
+	if not _weg.feld_gesetzt(index) and _weg.feld_grund(index) == BrennpunktKatalog.GRUND_ZU_WENIG_SCHIFFE:
+		return String(_texte.call(S_KEIN_SCHIFF))
 	return _weg.feld_text(index)
+
+
+## Grund, aus dem das besitzende System die gewählte Maßnahme in Feld [param index] zuletzt abgelehnt hat (UX
+## `brennpunkt.md`, Zustand 5); leer ohne Ablehnung oder ohne Wahl dieses Felds. Gründe des Kerns stehen am Knopf.
+func ablehnung(index: int) -> String:
+	return _ablehnung if _weg.gewaehlt(index) else ""
+
+
+## Die gewählte Maßnahme; `null` ohne Wahl und in der Sonderlage.
+func gewaehltes_kommando() -> Kommando:
+	return null if _geloest else _weg.gewaehltes_kommando()
+
+
+## Wahr, solange der Kern in Live ist (Primärknopf nicht wegen „Netz holt auf“ gesperrt).
+func kern_live() -> bool:
+	return _weg.kern_live()
 
 
 ## Setzt die Quelle der Feldnamen: [param quelle] ist `func(kandidat: Kommando) -> String` (Zeile 1 des Felds, GDD
@@ -200,7 +231,7 @@ func knopf() -> KommandoWeg.Knopf:
 
 ## Text am Primärknopf ([method KommandoWeg.knopf_text]); leer in der Sonderlage.
 func knopf_text() -> String:
-	return "" if _geloest else _weg.knopf_text()
+	return "" if _geloest or _ablehnung != "" and _weg.kern_live() and not _weg.wartet() else _weg.knopf_text()
 
 
 ## Zeile 2 des Felds [param index] aus der Prognose-Sicht [param sicht] zur Zeit [param jetzt_ms]. Leer in der
@@ -261,3 +292,8 @@ func _auf_angenommen(kommando: Kommando, _ergebnis: PruefErgebnis) -> void:
 	_mindest_nummer = _steuerung.anforderungsnummer() + 1
 	_anforderung_ms = _bestaetigt_ms
 	massnahme_angenommen.emit(kommando)
+
+
+# Grund des besitzenden Systems: Er steht im Feld statt am Knopf und bleibt bis zur nächsten Wahl oder Bestätigung.
+func _auf_abgelehnt(_kommando: Kommando, ergebnis: PruefErgebnis) -> void:
+	_ablehnung = "" if ergebnis.grund in GRUENDE_KERN else _weg.knopf_text()

@@ -79,6 +79,12 @@ class Inhalt:
 	var muster: bool = false
 	## Das Muster ist Dekoration und wird nicht vorgelesen (Prognose AC-43).
 	var muster_dekoration: bool = true
+	## Stufe des Kandidaten (Vorzeichen: Plus oder Minus; 0: „kaum Wirkung“); gilt nur mit [member muster].
+	var stufe_idx: int = 0
+	## „ · vorläufig“ am Ende von [member text], solange der Lauf reift; sonst leer.
+	var zusatz: String = ""
+	## Wahr, solange noch kein Messpunkt da ist (auch bevor „wird gerechnet“ steht).
+	var rechnet: bool = false
 
 
 var _werte: Werte
@@ -97,6 +103,7 @@ func inhalt(kandidat: PrognoseLesesicht.Kandidat, seit_anforderung_ms: int) -> I
 		aus.text = _t(S_KEINE)
 		return aus
 	if kandidat == null or not kandidat.erreicht:
+		aus.rechnet = true
 		aus.text = _t(S_GERECHNET) if seit_anforderung_ms >= _werte.rechnet_ab_ms else ""
 		return aus
 	var lohnt: String = ""
@@ -104,6 +111,9 @@ func inhalt(kandidat: PrognoseLesesicht.Kandidat, seit_anforderung_ms: int) -> I
 		lohnt = _t(String(kandidat.lohnt_ab_schluessel))
 	aus.text = _zusammen(kandidat.stufe_idx, lohnt, kandidat.vorlaeufig)
 	aus.muster = true
+	aus.stufe_idx = kandidat.stufe_idx
+	if kandidat.vorlaeufig:
+		aus.zusatz = _t(S_TRENNER) + _t(S_VORLAEUFIG)
 	return aus
 
 
@@ -127,13 +137,15 @@ func moegliche_zeilen() -> Array[String]:
 ## Feldhöhe aller Felder des Sheets, einmal beim Öffnen bestimmt (K10, K11): [member Werte.zeile_h], wenn jeder Name aus
 ## [param namen] in Zeile 1 ([param zeile1_b] dp) und jede mögliche Zeile in Zeile 2 ([param zeile2_b] dp, ohne Muster)
 ## passt; sonst eine Zeile mehr. Namen werden nie gekürzt. [param messen]: `func(text: String) -> float` liefert die
-## Textbreite in dp in der Schrift des Felds.
-func feld_h(namen: Array[String], zeile1_b: float, zeile2_b: float, messen: Callable) -> float:
+## Textbreite in dp in der Schrift des Felds; [param messen_zeile2] misst Zeile 2, wenn sie eine andere Schriftgröße hat.
+func feld_h(namen: Array[String], zeile1_b: float, zeile2_b: float, messen: Callable,
+		messen_zeile2: Callable = Callable()) -> float:
+	var messen_2: Callable = messen_zeile2 if messen_zeile2.is_valid() else messen
 	for name: String in namen:
 		if float(messen.call(name)) > zeile1_b:
 			return _werte.zeile_h + _werte.zeile_zuwachs
 	for zeile: String in moegliche_zeilen():
-		if float(messen.call(zeile)) > zeile2_b:
+		if float(messen_2.call(zeile)) > zeile2_b:
 			return _werte.zeile_h + _werte.zeile_zuwachs
 	return _werte.zeile_h
 

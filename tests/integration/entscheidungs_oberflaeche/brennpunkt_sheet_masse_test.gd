@@ -38,6 +38,17 @@ func before_test() -> void:
 	_o.brennpunkt_quellen_setzen(func(_bp: Brennpunkt) -> Array[Kommando]: return _kandidaten(), 3)
 
 
+# Schrift, deren Zeichen um [param dp] enger stehen: Die Messung der GDD-Beispiele gilt für eine schmalere Schrift als die
+# vorläufige der Engine (UX `brennpunkt.md`, BP-OQ-4).
+func _schrift_enger(dp: int) -> void:
+	var schmal := FontVariation.new()
+	schmal.base_font = ThemeDB.fallback_font
+	schmal.spacing_glyph = -dp
+	var thema := Theme.new()
+	thema.default_font = schmal
+	_o.theme = thema
+
+
 func _liste(_s: Snapshot) -> BrennpunktListe:
 	var l := BrennpunktListe.new()
 	l.eintraege.assign([Brennpunkt.neu(Brennpunkt.Art.ENGPASS, HAFEN_R, 0, SCHWERE, [] as Array[StringName])])
@@ -65,7 +76,17 @@ func test_brennpunkt_sheet_eines_hafens_traegt_felder_knopfzeile_und_liste_min()
 	assert_float(s.liste_min()).is_equal(60.0)
 
 
+func test_k10_felder_werden_80_hoch_wenn_die_laengste_prognose_zeile_nicht_passt() -> void:
+	# Arrange: Die Schrift der Engine braucht für die längste Zeile 318 dp, Platz sind 293 dp.
+	# Act
+	_o.brennpunkt_sheet_oeffnen(HAFEN_R)
+	# Assert
+	assert_float(_o.stapel().oben().zeile_h).is_equal(80.0)
+	assert_float(_o.stapel().oben().liste_min()).is_equal(60.0)
+
+
 func test_daumen_oben_folgt_dem_gdd_beispiel_der_referenz() -> void:
+	_schrift_enger(1)
 	_o.brennpunkt_sheet_oeffnen(HAFEN_R)
 	var m: OberflaecheMasse = OberflaecheMasse.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_MASSE))
 	var s: Sheet = _o.stapel().oben()

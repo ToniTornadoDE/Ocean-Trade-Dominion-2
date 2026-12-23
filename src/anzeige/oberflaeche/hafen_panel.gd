@@ -236,13 +236,34 @@ static func ziele_ordnen(ziele: Array[Ziel]) -> Array[Ziel]:
 func _titel(d: Daten) -> String:
 	if d.gruende.is_empty():
 		return d.hafen
+	return _texte.f("titel_zusatz", {"hafen": d.hafen, "zusatz": gruende_text(d.gruende, _texte)})
+
+
+## Die Gründe eines Engpasses als Wort, der erste zuerst („Kai und Umstieg“); leer ohne Grund.
+static func gruende_text(gruende: Array[Grund], texte: Texte) -> String:
 	var namen: Array[String] = []
-	for g: Grund in d.gruende:
-		namen.append(_texte.f("grund_kai" if g == Grund.KAI else "grund_umstieg"))
-	var zusatz: String = namen[0]
+	for g: Grund in gruende:
+		namen.append(texte.f("grund_kai" if g == Grund.KAI else "grund_umstieg"))
 	if namen.size() > 1:
-		zusatz = _texte.f("gruende_beide", {"erster": namen[0], "zweiter": namen[1]})
-	return _texte.f("titel_zusatz", {"hafen": d.hafen, "zusatz": zusatz})
+		return texte.f("gruende_beide", {"erster": namen[0], "zweiter": namen[1]})
+	return namen[0] if namen.size() == 1 else ""
+
+
+## „Stau seit N h“ zum Stand [param d]; leer ohne Stau.
+static func stau_text(d: Daten, texte: Texte) -> String:
+	if not d.stau:
+		return ""
+	var dauer_s: int = d.jetzt - d.stau_seit
+	if dauer_s < SEKUNDEN_JE_STUNDE:
+		return texte.f("stau_kurz")
+	return texte.f("stau", {"stunden": rund_div(dauer_s, SEKUNDEN_JE_STUNDE)})
+
+
+## „Eigene Umsteiger hier: …“ beziehungsweise „Umsteiger gebremst: …“ zum Stand [param d]; leer ohne eigene Umsteiger.
+static func umsteiger_text(d: Daten, texte: Texte) -> String:
+	if d.wartend_b <= 0:
+		return ""
+	return texte.f("umsteiger_gebremst" if d.bremse_greift else "umsteiger", {"teu": d.wartend_b, "grenze": d.grenze_b})
 
 
 func _kai(d: Daten) -> void:
@@ -265,14 +286,9 @@ func _kai(d: Daten) -> void:
 				text += _texte.f("vorgehend", {"stunden": rund_div(d.stau_dauer_s, SEKUNDEN_JE_STUNDE)})
 			_zeile("Schiff%d" % i, text, _werte.groesse_klein, _werte.schrift_leise)
 	if d.stau:
-		var dauer_s: int = d.jetzt - d.stau_seit
-		if dauer_s < SEKUNDEN_JE_STUNDE:
-			_lese("StauZeile", _texte.f("stau_kurz"))
-		else:
-			_lese("StauZeile", _texte.f("stau", {"stunden": rund_div(dauer_s, SEKUNDEN_JE_STUNDE)}))
+		_lese("StauZeile", stau_text(d, _texte))
 	if d.wartend_b > 0:
-		_lese("UmsteigerZeile", _texte.f("umsteiger_gebremst" if d.bremse_greift else "umsteiger",
-				{"teu": d.wartend_b, "grenze": d.grenze_b}))
+		_lese("UmsteigerZeile", umsteiger_text(d, _texte))
 
 
 func _fracht(d: Daten) -> void:
