@@ -41,7 +41,7 @@ Das Kommando `takt_setzen` war fertig, aber der Spieler konnte den Takt nur übe
 
 **Required evidence**: Bild in `production/qa/evidence/`; `tests/unit/entscheidungs_oberflaeche/linien_panel_test.gd`, `tests/integration/host/host_oberflaeche_leser_test.gd`.
 
-**Status**: [x] Vorhanden, 2026-12-23. Bilder aus dem Web-Bau „Spieler“: `eo-takt-gewaehlt-390-2026-12-23.png`, `eo-takt-gewaehlt-320-2026-12-23.png`, `eo-takt-gesetzt-390-2026-12-23.png`. Wiederholbar mit `node tools/web/tipplauf/lauf.cjs <Bau> --teil takt`. Nicht am Telefon geprüft.
+**Status**: [x] Vorhanden, 2026-12-23. Bilder aus dem Web-Bau „Spieler“: `eo-takt-gewaehlt-390-2026-12-23.png`, `eo-takt-gewaehlt-320-2026-12-23.png`, `eo-takt-gesetzt-390-2026-12-23.png`. Wiederholbar mit `node tools/web/tipplauf/lauf.cjs <Bau> --teil takt`. Nicht am Telefon geprüft. Bilder am Abend des 2026-12-23 mit dem heutigen Aufbau neu aufgenommen.
 
 ---
 

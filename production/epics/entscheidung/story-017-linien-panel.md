@@ -72,7 +72,7 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 **Story Type**: UI
 **Required evidence**: Screenshots `sr-schiff-ansehen.png`, `sr-tippflaechen.png`, `fn-linien-panel.png` in `production/qa/evidence/`; Unit-Test oben für die Regeln der Schiffszahl.
 
-**Status**: [x] Vorhanden, 2026-12-23. Die Schiffsliste im Hafen-Panel (AC-54) steht seit 78422e5f; Bild `sr-hafen-schiffsliste-2026-12-23.png`. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
+**Status**: [x] Vorhanden, 2026-12-23. Die Schiffsliste im Hafen-Panel (AC-54) steht seit 78422e5f; Bild `sr-hafen-schiffsliste-2026-12-23.png`. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`. `fn-linien-panel.png` und `sr-tippflaechen.png` am Abend des 2026-12-23 mit Takt-Feld und Daumenzone neu aufgenommen. Abweichung: Die Einträge unter „Schiffe dieser Linie“ zeigen nur die Ladung, `panels.md` nennt „Name · Zustand, Ladung“.
 Der Vorschau-Satz der Schiffszahl fehlte bis 2026-12-23 im Spiel, weil der Host ihn nie lieferte. Er kommt jetzt aus `zuteilung_vorschau`; Test `test_host_oberflaeche_leser_linie_vorschau_nennt_schiffe_und_ankunft_zur_wahl`, Bild aus dem Spiel `production/qa/evidence/sr-linien-panel-vorschau-spiel-320.png` (Minus) und `sr-linien-panel-vorschau-spiel-390.png` (Plus).
 
 ---

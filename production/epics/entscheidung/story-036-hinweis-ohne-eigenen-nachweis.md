@@ -39,7 +39,7 @@ Der Text `bm_ohne_nachweis` und das Flag in `BrennpunkteBearbeitet` standen bere
 
 **Required evidence**: Bild in `production/qa/evidence/`; `tests/integration/entscheidungs_oberflaeche/brennpunkt_sheet_eingehaengt_test.gd`.
 
-**Status**: [x] Vorhanden, 2026-12-23. Bilder aus dem Web-Bau „Spieler“: `eo-ohne-nachweis-390-2026-12-23.png`. Wiederholbar mit `node tools/web/tipplauf/lauf.cjs <Bau> --teil takt`. Auf kleinen Bildschirmen kann der Hinweis aus dem Bild gescrollt sein; die UX-Spec legt dafür keinen Sprung fest. Nicht am Telefon geprüft. Brennpunkt-Sheet: `eo-ohne-nachweis-brennpunkt-390-2026-12-23.png` (Testszene).
+**Status**: [x] Vorhanden, 2026-12-23. Bilder aus dem Web-Bau „Spieler“: `eo-ohne-nachweis-390-2026-12-23.png`. Wiederholbar mit `node tools/web/tipplauf/lauf.cjs <Bau> --teil takt`. Seit `2f2cedc6` steht der Satz auf 390 × 844 vor der Annahme ganz ohne Rollen im Bild; nach der Annahme kommt „Gilt ab der nächsten Zuweisung.“ dazu, dann ist seine erste Zeile sichtbar (Bild). Auf kleinen Bildschirmen kann der Hinweis aus dem Bild gescrollt sein; die UX-Spec legt dafür keinen Sprung fest. Nicht am Telefon geprüft. Brennpunkt-Sheet: `eo-ohne-nachweis-brennpunkt-390-2026-12-23.png` (Testszene).
 
 ---
 
