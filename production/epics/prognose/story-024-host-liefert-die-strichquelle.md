@@ -1,12 +1,12 @@
 # Story 024: Der Host liefert die Quelle der stehenden Strichelung
 
 > **Epic**: Prognose
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -45,6 +45,8 @@ Story 017 hat die Strichelung gebaut, aber der Host rief `Prognose.strich_quelle
 Ohne die Bindung schlägt der Test zu AC-1 fehl. Web-Bau: Rückkehr nach 26 h, Chromium mit Software-Grafik, Bilder von 450 ms, ein Lauf. Während „Nachweis wird gerechnet“ steht die Messing-Strichelung neben der Linie, im Zeitraffer davor nicht: [Bild](../../qa/evidence/prognose-024-strichelung.png).
 
 Regression: `host`, `prognose`, `nachweis` und `spielstand` (unit) vollständig, dazu 14 Dateien aus `tests/integration/host`, darunter `host_prognose_nachweis_test.gd`: 1261 Fälle bestanden, keiner nicht bestanden. Der Lauf wurde dann abgebrochen; die übrigen Integrationsordner sind nicht gelaufen. Er lief auf Basis 2d502e08, der Stand mit c841c909 und ac6a3209 zusammen ist nicht getestet.
+
+Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite.
 
 ## Files
 

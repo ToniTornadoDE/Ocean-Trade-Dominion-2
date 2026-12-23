@@ -1,12 +1,12 @@
 # Story 023: Der Host verdrahtet die Prognose mit dem Nachweis
 
 > **Epic**: Prognose
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -74,6 +74,8 @@ Story 013 hat den Abschluss gebaut, den Aufruf `Prognose.nachweis_verdrahten` ab
 - Integration: `tests/integration/host/host_prognose_nachweis_test.gd` — must exist and pass
 
 **Status**: [x] Erstellt, grün: 4 Fälle Integration, 4 Fälle Unit
+
+Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite.
 
 ---
 

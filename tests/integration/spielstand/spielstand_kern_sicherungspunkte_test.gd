@@ -114,12 +114,14 @@ func _in_nachholen(abwesend_s: int) -> void:
 	assert_str(_kern.zustand()).is_equal(&"nachholen")
 
 
-# AC-17
-func test_ac17_nachholen_schreibt_alle_30s_und_einmal_am_ende() -> void:
+# AC-17. Mit `frist_bild_max_ms` 100 gleich (Story simulationskern/076, AC-5): Die Kürzung gilt nur für die Speicherfristen, die
+# Sicherung im Nachholen zählt die volle sichtbare Zeit.
+func test_ac17_nachholen_schreibt_alle_30s_und_einmal_am_ende(bild_max_ms: int, _test_parameters := [[-1], [100]]) -> void:
 	var zeiten: Array[int] = []
 	for i: int in 10:
 		zeiten.append(10 + i)
 	_bauen(zeiten, SICHERUNG_S)
+	_kern.frist_bild_max_setzen(bild_max_ms)
 	_in_nachholen(10 * SICHERUNG_S + 15)
 	assert_object(_kern.warteschlange()).is_not_null()
 	_ereignisse_planen(zeiten)

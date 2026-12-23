@@ -432,7 +432,8 @@ func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtReg
 			if eintrag.t_z == ziel.t_z:
 				_linie_lesen(eintrag, sichten, true)
 		ziel.sichern(_messen(sichten, t_ende))
-		ziel.zustand_anheben(NachweisZustand.Wert.WARTET)
+		# Nach dem Laden kann der Kern den Beginn eines Versuchs melden, bevor die Wiedergabe das Fensterende erreicht (Story 023).
+		ziel.zustand_anheben(NachweisZustand.Wert.WIRD_GERECHNET if ziel.gestartet else NachweisZustand.Wert.WARTET)
 		_freigabe_pruefen(ziel)
 
 
@@ -540,7 +541,8 @@ func hat_eigenen_nachweis(kommando: Kommando) -> bool:
 
 ## Der Kern meldet den ersten gezählten Versuch eines Kontrollverlaufs (ADR-0015 Lücke 2a): Das Fenster [param t_z] rückt mit allen
 ## Einträgen auf Wird gerechnet vor, aber erst ab Wartet (vorher, vor dem gesicherten Hauptwert, rückt der Zustand nicht vor).
-## `gestartet` (Story 022, wird mit den Fensterdaten gesichert) setzt jeder Aufruf für ein bekanntes Fenster, auch vor Wartet.
+## `gestartet` (Story 022, wird mit den Fensterdaten gesichert) setzt jeder Aufruf für ein bekanntes Fenster, auch vor Wartet;
+## [method fensterende_erreicht] rückt das Fenster dann gleich bis Wird gerechnet vor (Story 023).
 ## Spätere Aufrufe (weitere Aufträge, neue Versuche) und ein schon weiter gerücktes Fenster ändern den Zustand nicht, ein
 ## unbekanntes Fenster ändert nichts; die Drosselung meldet nichts und lässt den Zustand daher stehen.
 func kontrolle_gestartet(t_z: int, _ohne_eingriff: int, _versuch: int) -> void:

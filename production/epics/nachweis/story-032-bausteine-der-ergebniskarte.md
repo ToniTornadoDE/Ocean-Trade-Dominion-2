@@ -1,12 +1,12 @@
 # Story 032: Bausteine der Ergebniskarte (Umlauf, ohne Schiff, Warum-Wert, Fensterdaten v2)
 
 > **Epic**: Nachweis
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa ein Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-22 (angelegt aus dem ADR-0015-Nachtrag 2026-12-22, a89f8866)
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -45,7 +45,7 @@ Die Ergebniskarte braucht für ihre Felder 3 bis 5 Werte, die die Lesesicht bish
 
 - `aus_text(text, version)`; die Version reichen `Nachweis.zuruecksetzen` und `NachweisFenster.aus_wertbaum` durch.
 - Den Umlauf liest der Nachweis aus `LinienSicht` der Liniennetz-Lesesicht (Register-Schlüssel `liniennetz`); die Lage „ohne Schiffe“ ist `LageUrteil.Lage.OHNE_SCHIFFE`.
-- `Zeile.satz` bleibt vorerst bestehen (der Adapter der Ergebniskarte liest ihn noch); er entfällt, wenn der Adapter die Bausteine nutzt.
+- `Zeile.satz` ist seit dem 2026-12-23 entfernt: Der Adapter der Ergebniskarte nutzt die Bausteine, niemand las das Feld mehr.
 
 ---
 
@@ -73,3 +73,4 @@ Die Ergebniskarte braucht für ihre Felder 3 bis 5 Werte, die die Lesesicht bish
 - Der Umlauf kommt aus `LiniennetzLesesicht.LinienSicht.umlauf_s` (eigener Commit 0f6b9f15). Der Nachweis liest das Liniennetz nur über die Lesesicht (Architektur-Scan); die Werte `Linie.Status.AKTIV` und `LageUrteil.Lage.OHNE_SCHIFFE` spiegelt er als `Nachweis.LINIE_AKTIV` und `LAGE_OHNE_SCHIFFE`, ein Test hält sie gleich.
 - Gegenprobe: ohne Lesen am Fensterende und ohne `ergebnis_v_setzen` 6 Fälle rot.
 - Läufe: unit/nachweis 303, integration/nachweis 109 (Scan nach der Spiegelung grün), unit/zeitraffer 176, unit/liniennetz 154, integration/liniennetz 112 grün. integration/simulationskern 430 mit 1 Rot im Zeitbudget `test_ac51_nachholen_48h_echter_kern_unter_budget_mit_tempo_ueber_eins` unter Last (Load ca. 6); einzeln zweimal grün.
+- Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite. Nach dem Entfernen von `Zeile.satz` liefen die Leser der Lesesicht noch einmal: `nachweis`, `zeitraffer`, `entscheidungs_oberflaeche` und `host` (unit und integration), 2001 Fälle, 0 nicht bestanden.

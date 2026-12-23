@@ -1,12 +1,12 @@
 # Story 076: Ein langes Bild zählt höchstens 100 ms auf die Speicherfristen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -45,8 +45,11 @@ Eine Bestätigung des Speichers braucht mehrere Bilder, weil der Browser die Sch
 | AC-1, AC-4 | `tests/unit/simulationskern/simulationskern_journal_frist_bild_test.gd`, `tests/integration/simulationskern/simulationskern_kern_gruendung_journal_test.gd` |
 | AC-2, AC-4 | `tests/unit/spielstand/spielstand_platz_frist_bild_test.gd` |
 | AC-3 | `tests/integration/host/host_klasse_b_test.gd` |
+| AC-5 | `tests/integration/spielstand/spielstand_kern_sicherungspunkte_test.gd` (`test_ac17_…`, ohne und mit Höchstwert 100) |
 
 Regression: `simulationskern` und `spielstand` (unit und integration) sowie `host` (unit und integration), 2144 Fälle, 0 Fehler, 0 nicht bestanden. Auf dem Stand des Commits noch einmal die Fristtests und `host`: 619 Fälle, 0 nicht bestanden. Keine volle Suite.
+
+Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite. Den Fall zu AC-5 trägt der Test seit dem 2026-12-23; er lief danach einzeln, grün.
 
 ### Messung im Browser
 

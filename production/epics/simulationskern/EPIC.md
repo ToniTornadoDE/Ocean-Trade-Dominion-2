@@ -129,9 +129,9 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 071 | [Kontrollverwaltung im Platz und Zwischenstand-Datensätze](story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md) | Integration | Complete | ADR-0015, ADR-0002, ADR-0001 |
 | 072 | [Ein Kontrollversuch zählt erst mit bestätigter Marke](story-072-versuch-bestaetigt-zaehlen.md) | Logic | Complete | ADR-0015, ADR-0006, ADR-0001 |
 | 073 | [`Snapshot.sicht` für die Darstellung](story-073-snapshot-sicht.md) | Integration | Complete | ADR-0007, ADR-0005 |
-| 074 | [Zwischenstand und Fenster für Eingriffe aus der Oberfläche](story-074-zwischenstand-bei-spaeter-journal-antwort.md) | Integration | In Progress | ADR-0001, ADR-0006 |
-| 075 | [Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit eigenen Systemen](story-075-kontrollverlauf-eigene-systeme.md) | Integration | In Progress | ADR-0015, ADR-0005, ADR-0001 |
-| 076 | [Ein langes Bild zählt höchstens 100 ms auf die Speicherfristen](story-076-frist-bei-langen-bildern.md) | Integration | In Progress | ADR-0003 |
+| 074 | [Zwischenstand und Fenster für Eingriffe aus der Oberfläche](story-074-zwischenstand-bei-spaeter-journal-antwort.md) | Integration | In Review | ADR-0001, ADR-0006 |
+| 075 | [Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit eigenen Systemen](story-075-kontrollverlauf-eigene-systeme.md) | Integration | In Review | ADR-0015, ADR-0005, ADR-0001 |
+| 076 | [Ein langes Bild zählt höchstens 100 ms auf die Speicherfristen](story-076-frist-bei-langen-bildern.md) | Integration | In Review | ADR-0003 |
 | 077 | [Offene Ereignisse der Sekunde laufen vor der Vergabe des Log-Index](story-077-log-index-bei-offenen-ereignissen.md) | Integration | In Progress | ADR-0001, ADR-0002 |
 | 078 | [Nachholen auf langsamen Geräten braucht weniger Bilder](story-078-nachholen-langsame-geraete.md) | Integration | In Progress | ADR-0003 |
 

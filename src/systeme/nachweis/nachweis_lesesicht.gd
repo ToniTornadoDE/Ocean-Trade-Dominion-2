@@ -6,8 +6,8 @@
 ## Fenster stehen nach ihrem Beginn (`t_z`), das ältere zuerst. Ein Fenster, dessen Ergebnisse nicht freiliegen (es rechnet
 ## noch, oder die Festwerte fehlen noch), erscheint nur mit Beginn und Zustand ([member FensterSicht.ergebnisse_da] falsch,
 ## keine Zeilen, keine Länge): Teilergebnisse gibt es nicht. Liegen sie frei, stehen alle Zeilen im selben Lesevorgang da, der
-## Rest immer zuletzt. Texte gibt es nicht; Satz und Bausteine kommen als Werte ([member Zeile.satz] bleibt leer, bis Story 016
-## die Texte liefert). Der Betrag ist die Rohzahl [member Zeile.betrag] zu [member skala_geld].
+## Rest immer zuletzt. Texte gibt es nicht: Die Sicht liefert die Bausteine, den Satz baut die Darstellung mit
+## [NachweisSatz]. Der Betrag ist die Rohzahl [member Zeile.betrag] zu [member skala_geld].
 ## `snapshot_id` und `gueltig_ab_s` setzt der Zugang am [LesesichtPort].
 class_name NachweisLesesicht
 extends Lesesicht
@@ -84,8 +84,6 @@ class Zeile extends RefCounted:
 	var neuer_wert: int = 0
 	var ursache: int = 0
 	var beitraege: Array[int] = []
-	## Fertiger Satz; leer, solange der Host keine Texte lädt.
-	var satz: String = ""
 	## Zustand des Eintrags ([enum NachweisZustand.Wert]).
 	var zustand: int = NachweisZustand.Wert.OFFEN
 	## Wahr, wenn ein Ergebnis vorliegt; falsch bei „nicht ermittelt“.

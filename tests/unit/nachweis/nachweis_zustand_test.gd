@@ -234,6 +234,16 @@ func test_ac3_kontrolle_gestartet_vor_gesichertem_hauptwert_wird_ignoriert() -> 
 	assert_int(_nachweis.eintrag_zustand(id)).is_equal(Z.OFFEN)
 
 
+# Story 023: Nach dem Laden kommt die Meldung vor dem wiedergegebenen Fensterende (ADR-0015 Lücke 4, Regel 8).
+func test_gestartet_vor_dem_fensterende_ergibt_am_ende_wird_gerechnet() -> void:
+	var id: int = _oeffnen(100)
+	_nachweis.kontrolle_gestartet(100, id, 1)
+	_ende_festlegen(100)
+	_ende(100)
+	assert_int(_nachweis.eintrag_zustand(id)).is_equal(Z.WIRD_GERECHNET)
+	assert_array(_nachweis.fenster_zu(100).zustandsfolge).is_equal([Z.OFFEN, Z.WARTET, Z.WIRD_GERECHNET])
+
+
 func test_ac3_zurueckstellen_wegen_drosselung_laesst_wartet_und_wird_gerechnet_stehen() -> void:
 	# Die Drosselung meldet dem Nachweis nichts; andere Aufrufe (anderes Fenster, Grenzen, Begrenzen) ändern die Zustände nicht.
 	var id1: int = _oeffnen(100)

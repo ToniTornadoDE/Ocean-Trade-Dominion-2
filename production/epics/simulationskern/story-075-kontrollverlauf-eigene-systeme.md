@@ -1,12 +1,12 @@
 # Story 075: Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit eigenen Systemen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -41,6 +41,8 @@ Im Tipplauf vom 2026-12-22 (`production/qa/evidence/eo-tippen-2026-12-22.md`, zw
 Ohne die Änderung weichen bei AC-1 und AC-2 das Ergebnis sowie `kern`, `liniennetz` und `engpass` ab. Bei AC-4 ändert dann jede Kommandoart im Kontrollverlauf auch `wirtschaft` und den Fehlerzähler der echten Welt. Prognosen bestehen AC-3 und AC-4 auch ohne die Änderung.
 
 AC-3 und AC-4 lesen Systeme und Kommandoarten aus dem Kern. Ein neues System ist damit erfasst. Eine neue Kommandoart ohne Nutzdaten im Test lässt ihn scheitern.
+
+Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite.
 
 ---
 

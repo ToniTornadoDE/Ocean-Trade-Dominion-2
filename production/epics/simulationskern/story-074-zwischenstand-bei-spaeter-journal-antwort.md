@@ -1,12 +1,12 @@
 # Story 074: Zwischenstand und Fenster für Eingriffe aus der Oberfläche
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
 
 ## Context
 
@@ -42,6 +42,8 @@ Die Oberfläche sendete direkt an den `KommandoDienst`. Kein Eingriff bekam desh
 | AC | Test |
 |---|---|
 | AC-1 bis AC-4 | `tests/integration/host/host_eingriff_zwischenstand_test.gd` (4 Fälle, Hauptszene, Kauf über die Knöpfe des Investieren-Blatts, `FakeAdapter` mit Verzug) |
+
+Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite.
 
 ## Files
 
