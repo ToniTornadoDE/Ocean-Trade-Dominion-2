@@ -324,7 +324,8 @@ func kai_frei(besitzer: int, hafen: int) -> bool:
 
 ## Setzt die Quelle für wartende Ladung und Linien der Lesesicht je Paar (Story 019). Ohne gesetzte Quelle
 ## liest `wartend_b` aus der Lesesicht `fracht` des Registers (Story 036); fehlt sie, meldet Engpass
-## [constant FEHLER_FRACHT_SICHT_FEHLT]. Die Linien bleiben 0, bis Liniennetz angebunden ist (ADR-0005 §7).
+## [constant FEHLER_FRACHT_SICHT_FEHLT]. Die Linien am Hafen kommen aus den Lesesichten `liniennetz` und `schiffe`; ohne
+## diese Sichten gibt es keine Linien (Story entscheidung/016, ADR-0005 §7).
 func sicht_quelle_setzen(quelle: EngpassPaarSicht.Quelle) -> void:
 	_sicht_quelle = quelle
 
@@ -341,10 +342,15 @@ func _quelle_waehlen() -> EngpassPaarSicht.Quelle:
 ## Quelle aus dem [LesesichtRegister]: `wartend_b` aus der Lesesicht `fracht` (Story 036, ADR-0005 §3 und §7).
 ## Fehlt die Sicht, steigt E um 1 und der Wert ist 0. Die Quelle lebt nur für den Aufruf, der sie wählt; darin liest sie
 ## die Sicht einmal, denn ihr Bau durchläuft die ganze wartende Ladung und die Sicht je Besitzer fragt jeden Hafen ab.
+## Die Linien am Hafen (GDD Formel `kai_last_pm`) nimmt sie aus der Lesesicht `liniennetz`, die geplante Liegezeit und
+## die Linie eines Schiffs aus der Lesesicht `schiffe`; beide liest sie höchstens einmal und erst bei Bedarf. Fehlt eine
+## davon, gibt es keine Linien: Das sind reine Anzeigewerte, die Ordnung am Kai meldet eine fehlende Sicht selbst.
 class RegisterQuelle extends EngpassPaarSicht.Quelle:
 	var _haus: Engpass
 	var _register: LesesichtRegister
 	var _fracht: FrachtLesesicht = null
+	var _liniennetz: LiniennetzLesesicht = null
+	var _schiffe: SchiffeLesesicht = null
 
 	func _init(haus: Engpass, register: LesesichtRegister) -> void:
 		_haus = haus
@@ -357,6 +363,32 @@ class RegisterQuelle extends EngpassPaarSicht.Quelle:
 			_haus.fehler_melden(FEHLER_FRACHT_SICHT_FEHLT, hafen)
 			return 0
 		return _fracht.wartend_besitzer(hafen, besitzer)
+
+	func linien_am_hafen(besitzer: int, hafen: int) -> Array[EngpassPaarSicht.LinienAnlauf]:
+		var anlaeufe: Array[EngpassPaarSicht.LinienAnlauf] = []
+		if _liniennetz == null:
+			_liniennetz = _register.sicht(LINIENNETZ_SICHT) as LiniennetzLesesicht
+		if _liniennetz == null:
+			return anlaeufe
+		for quelle: int in _liniennetz.linien_je_hafen(hafen):
+			var linie: LiniennetzLesesicht.LinienSicht = _liniennetz.linie(quelle)
+			if linie.besitzer != besitzer or not _schiffe_lesen():
+				continue
+			var wendehafen: bool = linie.haefen[0] == hafen or linie.haefen[-1] == hafen
+			anlaeufe.append(EngpassPaarSicht.LinienAnlauf.neu(
+					EngpassPaarSicht.BESUCHE_WENDEHAFEN if wendehafen else EngpassPaarSicht.BESUCHE_ZWISCHENHAFEN,
+					linie.takt_s, _schiffe.halt_plan_s(quelle)))
+		return anlaeufe
+
+	func linie_von(schiff: int) -> int:
+		var s: SchiffeLesesicht.SchiffSicht = _schiffe.schiff(schiff) if _schiffe_lesen() else null
+		return s.linie if s != null else 0
+
+	# Wahr, wenn die Sicht von Schiffe da ist.
+	func _schiffe_lesen() -> bool:
+		if _schiffe == null:
+			_schiffe = _register.sicht(SCHIFFE_SICHT) as SchiffeLesesicht
+		return _schiffe != null
 
 
 ## Die gesetzte Quelle eines Tests, sonst eine neue Quelle aus dem Register des Verlaufs; null ohne Register (Story 038).

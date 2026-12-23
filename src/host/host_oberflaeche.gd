@@ -920,11 +920,11 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return ls.kauf_vorpruefen(besitzer, kommando) if ls != null else &""
 	q.kai_kommando = func(hafen: int) -> Kommando:
 		var engpass: EngpassRegisterLesesicht = register.sicht(&"engpass") as EngpassRegisterLesesicht
-		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, hafen) if engpass != null else null
+		var kais: int = engpass.kais(besitzer, hafen) if engpass != null else 0
 		var k: Kommando = Kommando.new()
 		k.besitzer = besitzer
 		k.art = Investitionen.ART_KAI_KAUFEN
-		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, (p.kais if p != null else 0) + 1, kai_preis)
+		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, kais + 1, kai_preis)
 		return k
 	q.kai_preis = func() -> String: return _betrag(kai_preis, bogen)
 	q.region_kommando = func(region: int) -> Kommando:
@@ -1239,8 +1239,7 @@ static func _investieren_eintraege(register: LesesichtRegister, welt: WeltLeser,
 			nicht.append(h)
 			continue
 		waehlbar.append(h)
-		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, h) if engpass != null else null
-		if p != null and kais_max > 0 and p.kais >= kais_max:
+		if engpass != null and kais_max > 0 and engpass.kais(besitzer, h) >= kais_max:
 			hohl.append(h)
 	var region: int = 0
 	var b: InvestitionenLesesicht.BesitzerSicht = ls.besitzer_sicht(besitzer)

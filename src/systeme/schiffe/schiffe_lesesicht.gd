@@ -99,6 +99,19 @@ func schiffe_zugeteilt(linie: int) -> int:
 	return SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
 
 
+## Geplante Liegezeit `halt_s` der Bezugsklasse von [param linie] in Sekunden (GDD Formulas `halt_s`, „Bezugsklasse“);
+## ohne zugeteilte Schiffe die des Küstenfrachters, 0 ohne Klasse in den Weltdaten. Engpass rechnet damit `kai_last_pm`.
+func halt_plan_s(linie: int) -> int:
+	var zugeteilt: Dictionary[int, int] = Bezugsklasse.zaehlen(_abschnitt.schiffe(), linie,
+			func(klasse: StringName) -> int: return int(String(klasse)))
+	var klasse: int = Bezugsklasse.bestimmen(_welt, zugeteilt)
+	if klasse == Bezugsklasse.KEINE:
+		return 0
+	# Wegwerfzähler: Lesen ändert den Fehlerzähler des Kerns nicht.
+	return SchiffeFormeln.halt_s(_welt.feld(WeltLeser.ART_KLASSE, klasse, &"kapazitaet"), _regeldaten.fuell_plan_pm,
+			_regeldaten.grund_s, _regeldaten.je_teu_s, Fehlerzaehler.new())
+
+
 ## Flotte von [param besitzer]: `klasse` (StringName) auf Zahl der Schiffe, alle Zustände. Neue Kopie.
 func flotte(besitzer: int) -> Dictionary:
 	var r: Dictionary = {}

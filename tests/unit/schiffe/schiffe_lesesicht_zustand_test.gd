@@ -43,3 +43,26 @@ func test_ac1_sicht_zustand_gleich_konstante() -> void:
 	var zustaende: Array[SchiffZustand.Wert] = [SchiffZustand.Wert.AM_KAI]
 	var s: SchiffeLesesicht.SchiffSicht = _sicht(zustaende).schiff(1000)
 	assert_int(int(s.zustand)).is_equal(SchiffeLesesicht.ZUSTAND_AM_KAI)
+
+
+# GDD Formulas `halt_s` und Bezugsklasse: Küstenfrachter 1920 s, Hochseefrachter 3000 s; ohne Schiffe, bei Gleichstand
+# und bei ausscheidenden Schiffen gilt die langsamere Klasse.
+func test_halt_plan_s_folgt_der_bezugsklasse(klassen: Array, ausscheidend: int, erwartet: int,
+		_test_parameters := [[[], 0, 1920], [["2"], 0, 3000], [["1", "2"], 0, 1920], [["2", "2", "1"], 0, 3000],
+		[["2", "2"], 2, 1920]]) -> void:
+	# Arrange
+	var linie: int = 77
+	var abschnitt: SchiffeAbschnitt = SchiffeAbschnitt.new()
+	for i: int in klassen.size():
+		var s: Schiff = Schiff.new(1000 + i, SPIELER, StringName(klassen[i]), 1)
+		s.linie = linie
+		s.ausscheidend = i < ausscheidend
+		abschnitt.schiff_setzen(s)
+	var sicht: SchiffeLesesicht = SchiffeLesesicht.aufbauen(abschnitt, SchiffeFixture.welt_leser(),
+			SchiffeFixture.regeldaten(), null, T, 7)
+
+	# Act
+	var halt: int = sicht.halt_plan_s(linie)
+
+	# Assert
+	assert_int(halt).is_equal(erwartet)

@@ -80,6 +80,9 @@ class FakeEngpass:
 	func paar_sicht(_besitzer: int, hafen: int) -> EngpassPaarSicht:
 		return paar if hafen == HAFEN_A else null
 
+	func kais(_besitzer: int, hafen: int) -> int:
+		return paar.kais if paar != null and hafen == HAFEN_A else 0
+
 	func besitzer_sicht(_besitzer: int) -> EngpassBesitzerSicht:
 		return besitzer
 

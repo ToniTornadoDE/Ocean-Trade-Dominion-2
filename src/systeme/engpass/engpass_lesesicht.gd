@@ -15,6 +15,11 @@ extends Lesesicht
 ## Wert für „keine Angabe“ in `stau_seit` (gleich `KEINE` des Zustands).
 const KEINE: int = EngpassZustand.KEINE
 
+## Besuche einer Linie je Takt an einem Hafen am Ende ihrer Folge (GDD Formel `kai_last_pm`, `besuche_je_umlauf`).
+const BESUCHE_WENDEHAFEN: int = 1
+## Besuche einer Linie je Takt an einem Hafen in der Mitte ihrer Folge: auf der Hin- und auf der Rückfahrt.
+const BESUCHE_ZWISCHENHAFEN: int = 2
+
 ## Lage am Kai (GDD States and Transitions), gelesen, nicht gespeichert.
 enum Lage { FREI, VOLL, STAU, KAI_ENGPASS }
 ## Bremse am Hafen (GDD States and Transitions).
@@ -42,8 +47,8 @@ class LinienAnlauf extends RefCounted:
 
 ## Woher die Sicht die Werte fremder Systeme liest: wartende Ladung von b (Lesesicht von Fracht)
 ## und die Linien am Hafen (Lesesicht des Liniennetzes, `halt_s` aus Schiffe und Reisen). Der
-## Standard kennt nichts (0, keine Linien). `Engpass` setzt im Kern eine Quelle, die `wartend_b` aus der
-## Fracht-Lesesicht des Registers liest (Story 036); die Linien bleiben 0, bis Liniennetz angebunden ist.
+## Standard kennt nichts (0, keine Linien). `Engpass` setzt im Kern eine Quelle, die alle drei
+## Werte aus den Lesesichten des Registers liest (Story 036, Story entscheidung/016).
 class Quelle extends RefCounted:
 	## Wartende Ladung von [param besitzer] am Hafen in TEU.
 	func wartend_b(_besitzer: int, _hafen: int) -> int:

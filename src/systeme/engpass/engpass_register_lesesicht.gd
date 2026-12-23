@@ -24,3 +24,9 @@ func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
 ## Sicht je (Besitzer, Hafen): Kai, Stau, Bremse und Last, zum Stand des Verlaufs, neu gebaut.
 func paar_sicht(besitzer: int, hafen: int) -> EngpassPaarSicht:
 	return _haus.paar_sicht(besitzer, hafen)
+
+
+## Nur die Kaizahl von [param besitzer] an [param hafen], gleich `paar_sicht(…).kais`. Sie liest keine fremde Lesesicht;
+## wer viele Häfen abfragt und nur die Kais braucht, nimmt sie statt [method paar_sicht].
+func kais(besitzer: int, hafen: int) -> int:
+	return _haus.kais_von(besitzer, hafen)
