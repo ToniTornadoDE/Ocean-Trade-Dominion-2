@@ -37,8 +37,8 @@ Dieses Epic baut unter `src/systeme/messung/` die Messschicht für den Echtzeit-
 | TR-messung-004 | Der Abschnitt `messung` (v1) hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme, reist mit `LWEX` und wird bei neuer Welt übernommen (L206). | ADR-0005 §7 (Schreibweg); ADR-0002 §15 und §16 Schritt 4 (`EigenabschnittQuelle`; nach der Gründung `laden(wert)` mit dem Wert aus `neue_welt_wert()` vor `welt_angelegt`, Commit 24e22d57, I4 im Re-Review 2026-12-11 bestätigt). Altmessdaten aus L4 bis L6 bleiben die bekannte Lücke K2 ✅ |
 | TR-messung-005 | Die Schalter (`messung_aktiv`, `*_max`, `test_tage`) sind Klasse-B-Daten außerhalb der Regeldaten-Version. Ein Umschalten ändert weder Version noch Zwischenstände. | ADR-0004 §1 L86–87 ✅ |
 | TR-messung-006 | Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage („vollständig“ je Eingriffs-ID), Investitionen (`hub_pm`, Regionen) und Käufe nach `t_i` für Status 3 über `LesesichtPort.log_lesen(ab_index, max_n)`, die Kopien der Log-Einträge mit Spielzeit liefert (ADR-0007 Abschnitt 4). | ADR-0007 ✅ |
-| TR-messung-007 | „Messung teilen“ erzeugt kompaktes JSON `LWME` v1 (≤ 37 612 B beim Start), mit „Als Text kopieren“ (Zwischenablage) und „Datei teilen“ (`.json`). Große Ganzzahlen dürfen dabei nicht als Float verloren gehen (Spike 1 L32). | ADR-0002 §13 (`download_buffer` aus Tipp); ADR-0004 §2 — Datei-Download-Muster vorhanden; Zwischenablage, Teilen-API und int64-sichere `LWME`-Kodierung nicht entschieden. ⚠️ teilweise, kein Accepted-ADR deckt sie ganz |
-| TR-messung-008 | Budget auf dem Referenzgerät: Teilen ≤ 100 ms, Übernahme eines Fensters mit 3 Eingriffen ≤ 1 ms (Maximum aus 20 Läufen). | ADR-0008 §7/§8 (Sonden, Messung in der Story) — Messwerkzeug vorhanden; Budget 100 ms/1 ms in keiner ADR, Teilen im Hauptthread ohne Scheibenplanung. ⚠️ teilweise, kein Accepted-ADR deckt sie ganz |
+| TR-messung-007 | „Messung teilen“ erzeugt kompaktes JSON `LWME` v1 (≤ 37 612 B beim Start), mit „Als Text kopieren“ (Zwischenablage) und „Datei teilen“ (`.json`). Große Ganzzahlen dürfen dabei nicht als Float verloren gehen (Spike 1 L32). | ADR-0009 §13 (Kopieren und Teilen aus dem Tipp); ADR-0004 §2; `LWME`-Kodierung als Ganzzahl-Text in Story 010 umgesetzt (Stand 2026-12-23) |
+| TR-messung-008 | Budget auf dem Referenzgerät: Teilen ≤ 100 ms, Übernahme eines Fensters mit 3 Eingriffen ≤ 1 ms (Maximum aus 20 Läufen). | ADR-0008 §7 (Budget und Messverfahren, Nachtrag 2026-12-23); Messung auf dem Referenzgerät offen (Story 014) |
 | TR-messung-009 | Der Export-Build muss eine Versionskennung (≤ 32 B) setzen, die das Spiel zur Laufzeit lesen kann. | ADR-0003 L273 → ADR-0008 L138 — Build-Kennung als Host-Eingang benannt; wie der Export sie setzt, regelt keine ADR, „Build und Auslieferung“ nennt sie nicht. ⚠️ teilweise, kein Accepted-ADR deckt sie ganz |
 | TR-messung-010 | Das Spiel zeigt aus der Messung nichts an: keinen Tageszähler, keine Quote, kein Prozent, keine Serie. Ein Schlüssel-Scan der Texttabelle prüft das. | ADR-0007 §4; ADR-0008 §4 Scans ✅ |
 | TR-messung-011 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie kleiner, laufen die Migrationen der Messung. | ADR-0002 §8 (zu neue Abschnittsversion) ✅ |
@@ -47,8 +47,8 @@ Abdeckung: 8 von 11 aktiven Anforderungen dieses Epics sind durch Accepted-ADRs 
 
 ## Untraced Requirements
 
-- **TR-messung-007** („Messung teilen“, `LWME`, teilweise gedeckt): ADR-0002 §13 und ADR-0004 §2 liefern das Muster für den Datei-Download. Zwischenablage, Teilen-API und eine int64-sichere Kodierung von `LWME` entscheidet keine ADR.
-- **TR-messung-008** (Budget Teilen ≤ 100 ms, Übernahme ≤ 1 ms, teilweise gedeckt): ADR-0008 §7 und §8 liefern Sonden und Messwerkzeug; das Budget selbst steht in keiner ADR, und Teilen läuft im Hauptthread ohne Scheibenplanung.
+- **TR-messung-007** („Messung teilen“, `LWME`, erledigt 2026-12-23): ADR-0009 §13 deckt Zwischenablage und Teilen; die Zahlen schreibt Story 010 als Ganzzahl-Text.
+- **TR-messung-008** (Budget Teilen ≤ 100 ms, Übernahme ≤ 1 ms, erledigt 2026-12-23): Budget und Messverfahren stehen in ADR-0008 §7. Offen bleibt die Messung auf dem iPhone (Story 014).
 - **TR-messung-009** (Versionskennung im Export-Build, teilweise gedeckt): ADR-0003 und ADR-0008 nennen die Build-Kennung als Host-Eingang; wie der Export sie setzt, regelt keine ADR. `docs/architecture/architecture.md` sieht für „Build und Auslieferung“ eine spätere ADR vor, nennt die Kennung dort aber nicht.
 
 Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Sperre. Die betroffenen Stories werden ohne governing ADR für diesen Teil geschrieben; vor ihnen kann `/architecture-decision` die Lücke schließen.
@@ -71,10 +71,10 @@ Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Spe
 | 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | Complete | ADR-0002, ADR-0005, ADR-0007 |
 | 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Complete | ADR-0005, ADR-0008, ADR-0007 |
 | 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Complete | ADR-0004, ADR-0002 |
-| 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | Blocked (TR-messung-007: Zwischenablage und Teilen-API ohne ADR) | ADR-0007, ADR-0008, ADR-0002 |
+| 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | Ready | ADR-0007, ADR-0008, ADR-0009 |
 | 012 | [Auswertungswerkzeug: Testtag und Rückkehr-Tage](story-012-auswertung-rueckkehr-tage.md) | Logic | Complete | ADR-0008, ADR-0004 |
 | 013 | [Auswertungswerkzeug: Trefferquote und Runden je Build](story-013-auswertung-trefferquote-und-runden.md) | Logic | Complete | ADR-0008, ADR-0004 |
-| 014 | [Budget auf dem Referenzgerät](story-014-budget-auf-dem-referenzgeraet.md) | Integration | Blocked (TR-messung-008: Budget ohne ADR) | ADR-0008 |
+| 014 | [Budget auf dem Referenzgerät](story-014-budget-auf-dem-referenzgeraet.md) | Integration | Blocked (Messung auf dem iPhone, Story 011) | ADR-0008 |
 
 TR-messung-009 (Versionskennung im Export) ist schon mit `production/epics/host/story-003-build-kennung-im-export.md` umgesetzt (Complete); TR-messung-002 liefert `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`. Testpfade folgen dem Modul-Kürzel: `tests/unit/messung/` und `tests/integration/messung/` (das GDD nennt `test-messung/`).
 

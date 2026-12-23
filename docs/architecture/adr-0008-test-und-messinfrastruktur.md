@@ -14,6 +14,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-23 — Nachtrag Budget der Test-Messung (§7; Anlass: messung/story-014, TR-messung-008). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-23.
+
 2026-12-12 — Befund R3: Web-Testbauten laufen im Preset `testbau` mit Testgerüst-Szene unter `tests/web/` (§6, ADR-0003 §1). Status bleibt Accepted.
 
 2026-12-11, zweiter Nachtrag — Befunde R2 und R4 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): `KernEinstellungen` ist in ADR-0001 Key Interfaces festgelegt und Parameter von `Kern._init`, das Testgerüst übergibt es (Abschnitt 3); die Messbau-Steuerung hat Klasse und Pfad `src/host/messbau_steuerung.gd`, der Scan nimmt genau diesen Pfad aus (Abschnitt 6); Sonden außerhalb des Kerns hängen an der Messbau-Steuerung, das Testgerüst darf `messbau` nur mit `testbau = false` setzen (Abschnitt 7). Status bleibt Proposed.
@@ -177,6 +179,7 @@ Messungen laufen nur im Messbau und ändern keinen Zustand. Die Sonden hängen a
 - **Antwortzeit auf Tippen.** Die Sonde misst je Tipp die Zeit vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort (FN AC-68), im Web-Build auf dem iPhone 18 Pro. Die Grenze ist 100 ms (ADR-0007 Abschnitt 5; LN AC-74, FN AC-68, Schiffe AC-58, EG AC-39, WA Z.786, BM AC Z.625). Berichtet wird das Maximum über die Tipps der jeweiligen AC (FN AC-68 und EG AC-39: 20 Tipps); die Werte liegen als JSON in `production/qa/evidence/` (FN: `fn-antwortzeit.json`). 100 ms liegen über der Schwelle von 10 ms, ein Einzelwert ist bei 1 000 µs Auflösung also „gemessen“. Wo die Sonde im Web den Zeitpunkt des Touch-Ereignisses abgreift und woran sie das erste Bild mit sichtbarer Antwort erkennt, legen weder GDD noch ADR fest; das ist **zu prüfen**.
 - **Kosten je Ereignisart.** Der Messbau führt je Ereignisart Anzahl, Summe und Maximum. Die Zahlen dienen der Messung „Ereignisbudget je System“ (ADR-0005, Abschnitt 12); die Story, die `flotte_max` festlegt, misst es damit über ihre Abnahmekriterien.
 - **Headless-Zeiten sind Hinweise.** Laufzeiten auf Linux-Headless gelten als Regressionshinweis, nicht als Nachweis gegen die Budgets; die Budgets des Referenzgeräts misst nur der Lauf auf dem iPhone (Kern AC-51 bis AC-54). Ein Performance-Test nennt seine Schwelle und scheitert bei Überschreitung (`.claude/rules/test-standards.md`), und seine Schwelle kommt aus der Klasse-B-Datei.
+- **Test-Messung (Nachtrag 2026-12-23).** Den Text „Messung teilen“ bauen und die Eingriffe eines fertigen Fensters übernehmen laufen im Hauptthread des Hosts, ohne Scheibenplanung. Budget auf dem Referenzgerät im Messbau: Der Text aus vollen Listen steht in höchstens 100 ms; die Übernahme eines Fensters mit 3 Eingriffen kostet höchstens 1 ms. Messverfahren: 3 Warmläufe, danach 20 Läufe; die Grenze gilt für das Maximum der 20 Läufe, der Median wird mit berichtet. Weil 1 ms unter der Messschwelle von 10 ms liegt, umfasst ein Lauf der Übernahme 100 Übernahmen auf je frischem Stand, und es zählt die Laufdauer geteilt durch 100. Die Grenzen stehen in der Klasse-B-Datei der Test-Messung. Wird ein Budget verfehlt, entscheidet eine neue Fassung dieses Punkts über Blöcke oder Scheiben.
 
 ### 8. Messungen: nur verweisen
 

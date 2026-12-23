@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-12-22 (Nachtrag Regel 3: Besuchssatz der Gründung im ersten Platz der neuen Welt, ADR-0002 §15, vom Nutzer freigegeben); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
+> **Last Updated**: 2026-12-23 (Sheet „Messung teilen“ in der Form des Export-Sheets, Variante A; AC-25 Messung der Übernahme in Paketen, ADR-0008 §7; beides vom Nutzer freigegeben); zuvor 2026-12-22 (Nachtrag Regel 3: Besuchssatz der Gründung im ersten Platz der neuen Welt, ADR-0002 §15, vom Nutzer freigegeben); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -282,7 +282,7 @@ Alle Werte sind Klasse B (Regel 2) und stehen in der Klasse-B-Datei außerhalb d
 
 ## Visual/Audio Requirements
 
-Die Test-Messung hat kein eigenes Bild auf der Karte und keinen Ton. Sie braucht ein Umriss-Icon für „Messung teilen“, Stil nach Art Bible Abschnitt 7, der noch nicht ausgearbeitet ist. Menüpunkt und Sheet folgen den Spielstand-Hinweisen: Petrol-Hoch `#184C58`, Knochenweiß-Text `#ECE4D4`, primärer Button Knochenweiß gefüllt, nie Zinnober. Die Vorschau steht in Monospace auf Petrol-Tief `#0F3640`. „Kopiert“ erscheint 2 s als Pille in Knochenweiß, ohne Ton und ohne Haptik.
+Die Test-Messung hat kein eigenes Bild auf der Karte und keinen Ton. Sie braucht ein Umriss-Icon für „Messung teilen“, Stil nach Art Bible Abschnitt 7, der noch nicht ausgearbeitet ist. Menüpunkt und Sheet folgen den Spielstand-Hinweisen: Petrol-Hoch `#184C58`, Knochenweiß-Text `#ECE4D4`, Einträge wie im Sheet „Exportieren“, nie Zinnober. Die Vorschau steht in Monospace auf Petrol-Tief `#0F3640`. „Kopiert“ erscheint wie beim Export in der Unterzeile des Eintrags, ohne Ton und ohne Haptik.
 
 `art-director` nicht konsultiert (Lean-Modus, Meta-System ohne Kartenbild); vor der Produktion manuell prüfen.
 
@@ -300,7 +300,7 @@ Die Bedienelemente liegen im unteren Drittel (Säule 2). Die Texte sind vorläuf
 | Ort | Inhalt | Aktionen |
 | ---- | ---- | ---- |
 | Menü Spielstand | Punkt „Messung teilen“, Untertitel „Für die Testauswertung“, zwischen Importieren und Neue Welt; nur bei `messung_aktiv` | öffnet das Sheet |
-| Sheet „Messung teilen“ | Satz „Für die Testauswertung. Enthält Besuchszeiten und Prognose-Vergleiche, keinen Spielstand.“, Vorschau der ersten Zeilen in Monospace | „Als Text kopieren“ (primär), „Datei teilen“ (`otd-messung-JJJJ-MM-TT.json`), „Schließen“ |
+| Sheet „Messung teilen“ | Satz „Für die Testauswertung. Enthält Besuchszeiten und Prognose-Vergleiche, keinen Spielstand.“, Vorschau der ersten Zeilen in Monospace | zwei Einträge wie im Sheet „Exportieren“: zuerst „Als Text kopieren“, darunter „Datei teilen“ (`otd-messung-JJJJ-MM-TT.json`); zurück über „‹ Zurück“ oder Wischen, kein Knopf „Schließen“ |
 
 **Format `LWME` Version 1** (kompaktes JSON ohne Leerzeichen, UTF-8, ganze Zahlen, Felder in dieser Reihenfolge, Schlüssel nicht sortiert; Größe nach Formel `lwme_groesse`):
 
@@ -382,7 +382,7 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 
 ### Messung auf dem Referenzgerät iPhone 18 Pro
 
-- **AC-25** (Budget) **GIVEN** volle Listen, **WHEN** „Messung teilen“ geöffnet wird, **THEN** steht der Text in höchstens 100 ms, und die Übernahme eines Fensters mit 3 Eingriffen kostet höchstens 1 ms. Messverfahren: Build-Profiler, 3 Warmläufe, danach 20 Läufe; die Grenze gilt für das Maximum der 20 Läufe, der Median wird mit berichtet.
+- **AC-25** (Budget) **GIVEN** volle Listen, **WHEN** „Messung teilen“ geöffnet wird, **THEN** steht der Text in höchstens 100 ms, und die Übernahme eines Fensters mit 3 Eingriffen kostet höchstens 1 ms. Messverfahren: Build-Profiler, 3 Warmläufe, danach 20 Läufe; die Grenze gilt für das Maximum der 20 Läufe, der Median wird mit berichtet. Ein Lauf der Übernahme umfasst 100 Übernahmen auf je frischem Stand; es zählt die Laufdauer geteilt durch 100, weil 1 ms unter der Messschwelle liegt (ADR-0008 §7).
 - **AC-28** (Regel 7, Cross-Review S3-b) **GIVEN** ein Fenster mit E1 `takt_setzen` bei `t_i` = T, einem `kai_kaufen` bei T + 600 und E2 `grundsatz_setzen` bei T + 1 200, beide mit vollständigem Abschluss, **WHEN** das Fenster Bereit wird, **THEN** hat E1 Status 3 mit `sp`, `se`, `vergleich` und `abstand` wie der Nachweis, E2 Status 0, der Kauf Status 1, und `trefferquote_pm` zählt nur E2. Ein `schiff_kaufen` bei T − 60 ändert nichts.
 
 **Abdeckung (qa-lead-Lens, in dieser Session angewendet):** Jede Regel 1 bis 13 und jede Formel hat mindestens ein AC; Regel 3 zusätzlich AC-26 für die Sicherung. Die Edge Cases Safari-Löschung und absichtliches Öffnen sind nicht automatisierbar; sie gehören ins Testprotokoll (Open Questions).

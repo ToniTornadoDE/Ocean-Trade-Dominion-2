@@ -1,12 +1,12 @@
 # Story 011: Menüpunkt und Sheet „Messung teilen“
 
 > **Epic**: Test-Messung
-> **Status**: Blocked — BLOCKED: TR-messung-007 nur teilweise gedeckt; Zwischenablage („Als Text kopieren“) und Teilen-API („Datei teilen“) im Web-Build entscheidet keine Accepted-ADR. Vor dem Bau `/architecture-decision` (oder Nachtrag zu ADR-0002 §13 / ADR-0003) und eine UX-Spezifikation für Menü Spielstand und Sheet.
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-23 (entblockt: ADR-0009 §13; Variante A vom Nutzer entschieden)
 
 ## Context
 
@@ -14,12 +14,12 @@
 **Requirement**: `TR-messung-007`, `TR-messung-010`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand (§4); ADR-0008 §4 (Scans); ADR-0002 §13 (Download-Muster, nur teilweise)
-**ADR Decision Summary**: Die Darstellung liest nur über Lesesichten und sendet nie Kommandos; Scans prüfen die Texttabelle. ADR-0002 §13 liefert den Datei-Download über `download_buffer`, nicht Zwischenablage oder Teilen-API.
-**ADR Version**: ADR-0007 2026-12-11; ADR-0008 2026-12-07; ADR-0002 2026-12-20
+**ADR Governing Implementation**: ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand (§4); ADR-0008 §4 (Scans); ADR-0009 §13 (Tippflächen `text_kopieren` und `datei_sichern`)
+**ADR Decision Summary**: Die Darstellung liest nur über Lesesichten und sendet nie Kommandos; Scans prüfen die Texttabelle. ADR-0009 §13 legt ein HTML-Element über den Eintrag; Kopieren und Teilen laufen im Tipp, der Inhalt liegt vorher bereit.
+**ADR Version**: ADR-0007 2026-12-11; ADR-0008 2026-12-07; ADR-0009 Nachtrag 2026-12-22
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: Zwischenablage und `navigator.share` im Web-Export ungeprüft (Gesten-Pflicht in Safari); erst nach der ADR-Entscheidung festlegen.
+**Engine Notes**: Auf dem iPhone nicht gemessen: Teilen-Menü (P11, dort nur für `.otd` gefragt, hier `.json`), langer Text in der Zwischenablage (P12), Download in der App (P14).
 
 **Control Manifest Rules (this layer)**:
 - Forbidden: Darstellung und Test-Messung senden nie über `KommandoPort` (Presentation).
@@ -40,7 +40,7 @@
 ## Implementation Notes
 
 - Menü Spielstand: Punkt zwischen Importieren und Neue Welt, Untertitel „Für die Testauswertung“, nur bei `messung_aktiv`.
-- Sheet: Satz aus den UI Requirements, Vorschau der ersten Zeilen in Monospace, „Als Text kopieren“ (primär), „Datei teilen“, „Schließen“; keine Zusammenfassung, keine Zahl außerhalb der Vorschau.
+- Sheet: Satz aus den UI Requirements, Vorschau der ersten Zeilen in Monospace, zwei Einträge wie im Sheet „Exportieren“ (Variante A, Entscheidung des Nutzers vom 2026-12-23): zuerst „Als Text kopieren“, darunter „Datei teilen“; Rückmeldung „Kopiert“ in der Unterzeile, kein Knopf „Schließen“; keine Zusammenfassung, keine Zahl außerhalb der Vorschau.
 - Bedienelemente im unteren Drittel (Säule 2). Texte vorläufig, endgültig aus der UX-Spezifikation.
 - Teile der Karte, Rückkehr-Ansicht und Logbuch stammen aus den Presentation-Epics Karte und Zeitraffer; AC-23 prüft dort nur das Fehlen von Messwerten.
 
@@ -80,5 +80,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/messung/story-010-lwme-text-bauen.md`; eine ADR für Zwischenablage und Teilen-API; UX-Spezifikation Menü Spielstand
+- Depends on: `production/epics/messung/story-010-lwme-text-bauen.md`; `design/ux/spielstand.md`; entscheidung/story-032 (ändert dieselben Dateien)
 - Unlocks: `production/epics/messung/story-014-budget-auf-dem-referenzgeraet.md`
