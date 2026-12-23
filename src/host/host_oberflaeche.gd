@@ -277,6 +277,8 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var dispo: Callable = func(snapshot: Snapshot) -> bool:
 		var ls: WirtschaftLesesicht = wirtschaft.call(snapshot)
 		return ls != null and ls.kasse_von(besitzer) < 0
+	if _marke_werte != null:
+		oberflaeche.kartenrand_setzen(_marke_werte.rand_oben, _marke_werte.rand_oben_band)
 	oberflaeche.kontor_werte_setzen(_bogen_werte, _grundsaetze_werte, _kredit_werte, _gruende, _darstellung_werte,
 			_darstellung_werte.feld_h)
 	if _schiffs_texte != null:

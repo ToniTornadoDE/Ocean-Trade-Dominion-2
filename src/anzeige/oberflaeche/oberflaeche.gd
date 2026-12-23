@@ -211,8 +211,9 @@ var _grundsaetze: GrundsaetzeBlatt = null
 var _grundsaetze_fuer: Sheet = null
 var _grundsaetze_snapshot: int = -1
 var _grundsaetze_quelle: Callable = Callable()
-# Oberkante der Kartenfläche für [method bild_setzen] aus der Plattformlage.
-var _kf_oben: float = 0.0
+# Rand der Karte unter der Safe Area ohne und mit Hinweisband ([method kartenrand_setzen]).
+var _kartenrand: float = 0.0
+var _kartenrand_band: float = 0.0
 # Karte-Zweig (Story 023 Teil B): Werte und Leser; Leser sind `func(snapshot: Snapshot, kennung: int) -> Daten`.
 var _ek_werte: ErgebniskarteWerte = null
 # Schriftfaktor der Geräte-Einstellungen (Regel 25) und die unskalierten Werte, aus denen jede Stufe neu entsteht.
@@ -428,6 +429,7 @@ func _process(_delta: float) -> void:
 		if _hinweisband.steht() != _band_steht:
 			_band_steht = _hinweisband.steht()
 			_karte.hinweisband_steht(_band_steht)
+			_auf_groesse()
 	if _snapshot != null:
 		# Band und Zeitzeile teilen sich den Rand oben (Regel 26).
 		_zeitzeile.aktualisieren(_snapshot, _snapshot.spielzeit_s,
@@ -580,6 +582,14 @@ func plattform_verbinden(plattform: PlattformPort, texte: Callable) -> void:
 	_plattform.lage_geaendert.connect(_auf_lage)
 	_plattform.zurueck_geste.connect(systemgeste_zurueck)
 	_auf_lage(_plattform.lage())
+
+
+## Setzt den Rand der Karte unter der Safe Area in dp: [param ohne_band] und [param mit_band], solange das Hinweisband
+## steht (`rand_oben`, `rand_oben_band` der Karte). Daraus folgt `kf_oben` für `sheet_oben` und `bogen_oben`.
+func kartenrand_setzen(ohne_band: float, mit_band: float) -> void:
+	_kartenrand = ohne_band
+	_kartenrand_band = mit_band
+	_auf_groesse()
 
 
 ## Systemgeste Zurück (Edge Cases; AC-30; TR-oberflaeche-008): in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in
@@ -1112,7 +1122,8 @@ func _auf_groesse() -> void:
 func _bild_aus_lage(lage: PlattformLage) -> void:
 	if _stapel != null:
 		var groesse: Vector2 = get_viewport_rect().size
-		bild_setzen({"b": groesse.x, "h": groesse.y, "safe_o": lage.safe_o, "safe_u": lage.safe_u}, _kf_oben)
+		bild_setzen({"b": groesse.x, "h": groesse.y, "safe_o": lage.safe_o, "safe_u": lage.safe_u},
+				lage.safe_o + (_kartenrand_band if _band_steht else _kartenrand))
 
 
 # Löst die Kommandowege der Sheets, die den Stapel verlassen haben.

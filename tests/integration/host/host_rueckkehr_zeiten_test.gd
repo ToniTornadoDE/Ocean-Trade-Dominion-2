@@ -153,6 +153,20 @@ func test_host_zeigt_ortszeit_und_rechnet_in_weltzeit() -> void:
 	assert_object(a.ortszeit).is_same(host.start_ergebnis().ortszeit)
 
 
+# GDD Entscheidungs-Oberfläche, `kf_oben`: Der Host gibt den Rand der Karte weiter; ohne ihn lägen alle Sheets zu hoch.
+func test_host_gibt_der_oberflaeche_den_rand_der_karte() -> void:
+	# Arrange
+	var werte: KarteWerte = KarteWerte.aus_text(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
+	await _gruenden_und_schliessen()
+	_uhr_s += ABWESEND_S
+	# Act
+	var host: Host = await _bis_blatt()
+	# Assert
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	assert_float(o.get(&"_kartenrand")).is_equal(werte.rand_oben)
+	assert_float(o.get(&"_kartenrand_band")).is_equal(werte.rand_oben_band)
+
+
 func test_host_liest_den_versatz_bei_jedem_oeffnen_neu() -> void:
 	# Arrange
 	await _gruenden_und_schliessen()
