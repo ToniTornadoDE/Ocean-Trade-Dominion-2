@@ -4,9 +4,9 @@
 > **GDD**: kein eigenes GDD. Abnehmende GDDs: `design/gdd/reederei-identitaet.md` (Namensfeld, AC-17, OQ-1), `design/gdd/entscheidungs-oberflaeche.md` (EO Regel 13, AC-18, Regel 25), `design/gdd/einstieg.md` (Schrift bis 200 %)
 > **Architecture Module**: `src/host/` (Port `PlattformPort`, Wertobjekt `PlattformLage`, Adapter `WebPlattform`, Desktop-Variante) und `web/shell.html` (eigene HTML-Shell mit dem Inline-Skript `otdPlattform`)
 > **Status**: Ready
-> **Stories**: 10 angelegt (Stand 2026-12-22: 5 Complete, 5 In Review mit offenem Gerätelauf); Tabelle unter „Stories“
+> **Stories**: 11 angelegt (Stand 2026-12-23: 5 Complete, 5 In Review mit offenem Gerätelauf, 1 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-19
-> **Governing ADRs**: ADR-0009, ADR-0003, ADR-0007, ADR-0008
+> **Governing ADRs**: ADR-0009, ADR-0003, ADR-0007, ADR-0008, ADR-0010
 > **Engine Risk**: HIGH (ADR-0009: Web-Export und Browser-Verhalten nach dem Wissensstand des Modells; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
 > **Requirements**: kein eigenes System in `docs/architecture/tr-registry.yaml`; das Epic liefert den Plattform-Teil für TR-identitaet-005, TR-identitaet-009, TR-oberflaeche-009 und TR-einstieg-010 (siehe „GDD Requirements“)
 > **Angelegt**: 2026-12-20 durch technical-director (Entscheidung des Nutzers am 2026-12-20, Option A für identitaet/014: eigenes Epic Web-Plattform statt Bau im Epic Reederei-Identität)
@@ -27,6 +27,7 @@ Seit 2026-12-21 gehören auch Safe Area (§4, Story 005), Systemgeste Zurück (�
 | ADR-0003: Host, Hauptschleife und Web-Plattform | Der Host ist der einzige Ort für `OS` und `JavaScriptBridge`; er besitzt die Export-Presets und bietet der Darstellung Dienste an. | HIGH |
 | ADR-0007: Darstellung, Lesesichten und Ereignisstrom | Die Darstellung liest Host-Dienste und nutzt nie `JavaScriptBridge` direkt. | HIGH |
 | ADR-0008: Test- und Messinfrastruktur | gdUnit4 headless; Fakes als konkrete Unterklassen der Ports in `tests/support/fakes/`, jeder Fake selbst getestet; Browser-Prüfungen über das Playwright-Plugin. | HIGH |
+| ADR-0010: Offline-Start, Service Worker und PWA-Manifest | Godots PWA-Option mit Cache-first; Update nur nach Bestätigung und bestätigter Sicherung oder beim nächsten Kaltstart. | HIGH |
 
 ## GDD Requirements
 
@@ -55,6 +56,7 @@ Die Registry führt kein System `plattform`. Das Epic deckt deshalb keine eigene
 | 008 | [Geräte-Speicher `otd.geraet.v1`](story-008-geraete-speicher.md) | Integration | In Review | ADR-0009, ADR-0002, ADR-0008 |
 | 009 | [`querformat` in der `PlattformLage`](story-009-querformat.md) | Logic | Complete | ADR-0009, ADR-0008 |
 | 010 | [Tippflächen für Datei sichern, Datei wählen und Text kopieren](story-010-tippflaechen-datei-und-zwischenablage.md) | Integration | In Review | ADR-0009, ADR-0003, ADR-0008 |
+| 011 | [Offline-Start mit Service Worker und sicherem Update](story-011-offline-start-service-worker.md) | Integration | Blocked | ADR-0010, ADR-0012, ADR-0002, ADR-0009 |
 
 QL-STORY-READY und PR-EPIC übersprungen (Lean-Modus).
 
