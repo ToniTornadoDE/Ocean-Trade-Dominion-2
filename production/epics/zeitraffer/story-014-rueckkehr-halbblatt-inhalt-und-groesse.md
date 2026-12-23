@@ -1,12 +1,12 @@
 # Story 014: Rückkehr-Halbblatt: Inhalt und Größe
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -35,8 +35,8 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-18** (UI, Regel 12) GIVEN der Spielstand aus Nachweis AC-54, WHEN die Rückkehr-Ansicht erscheint, THEN steht der Kopf „Seit {Zeit}“ mit Unterzeile, unter NACHWEIS steht F1 mit „Nachweis wird gerechnet“ über F2, und VERLAUF ist chronologisch.
-- [ ] **AC-21** (UI, Regel 14; Auto-Versatz (Karte Regel 7)) GIVEN 30 Einträge, THEN ist das Halbblatt höchstens 380 dp hoch (bei 844 dp), die Liste scrollt, der Knopf bleibt stehen, Ziehen über 30 % Zusatzhöhe öffnet das Logbuch mit „Neu“, und die Nachweisbahn liegt über der Oberkante.
+- [x] **AC-18** (UI, Regel 12) GIVEN der Spielstand aus Nachweis AC-54, WHEN die Rückkehr-Ansicht erscheint, THEN steht der Kopf „Seit {Zeit}“ mit Unterzeile, unter NACHWEIS steht F1 mit „Nachweis wird gerechnet“ über F2, und VERLAUF ist chronologisch.
+- [x] **AC-21** (UI, Regel 14; Auto-Versatz (Karte Regel 7)) GIVEN 30 Einträge, THEN ist das Halbblatt höchstens 380 dp hoch (bei 844 dp), die Liste scrollt, der Knopf bleibt stehen, Ziehen über 30 % Zusatzhöhe öffnet das Logbuch mit „Neu“, und die Nachweisbahn liegt über der Oberkante.
 
 ---
 
@@ -79,7 +79,7 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 **Required evidence**:
 - UI: Screenshot der Rückkehr-Ansicht (AC-18) und mit 30 Einträgen (AC-21) in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Belege liegen vor
 
 ---
 
@@ -103,3 +103,4 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 - 2026-12-22: Namen statt Kennungen in allen Zeilenarten und Ergebniskarten (78cff454, `HostZeitrafferNamen`, `ki_name` als Klasse B). Beleg `production/qa/evidence/zeitraffer-namen-2026-12-22.md`. Offen: Ereignisse nach `nachlauf_s` heißen nur „Ereignis“; Richtung, Zeit und Dauer der Ereigniszeilen fehlen.
 - 2026-12-22: Gesten gebaut (`BlattZug`). Griff, Kopf und die ganz oben stehende Liste nach unten gewischt wirken wie „Weiter“, Hochziehen über 30 % oder Wischen nach oben öffnet das Logbuch „Neu“, sonst federt das Blatt in 200 ms zurück; Escape wirkt wie „Weiter“. Werte im Unterobjekt `zug` von `zeitraffer_bild.json`. Test `blatt_wischen_test.gd` mit Touch-Ereignissen. AC-21 offen nur noch für die Nachweisbahn über der Oberkante. Beleg `production/qa/evidence/zeitraffer-gesten-zeiten-2026-12-22.md`.
 - 2026-12-22 (Nachtrag 2): Block NACHWEIS und Filter „Neu“ zeigen nur Fenster, die seit dem letzten Besuch fertig wurden oder noch rechnen (Regeln 12, 16, 18a; `LogbuchListe.fenster_neu`); „Alle“ zeigt weiter alle. Vorher standen alle gehaltenen Fenster im Halbblatt, und „Neu“ prüfte den Fensterbeginn. Tests: `host_rueckkehr_zeiten_test.gd`, `host_zeitraffer_fenster_test.gd`. Offen: Wird neu geladen, ohne dass das Verstecken gesichert hat, erscheint das Fenster erneut, weil in Live kein Platz geschrieben wird (Spielstand Regel 7, `platz_takt_s`).
+- 2026-12-23: Halbblatt mit dem echten Nachweis und Hochziehen zum Logbuch „Neu“ belegt ([zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md)). AC-18: F1 rechnend über F2 zeigt die Belegszene (`zr-rueckkehr-web.png`) und prüft `test_reihenfolge_fenster_und_eintraege`; der Host behält die Reihenfolge der Lesesicht. AC-21: Die Bahn über der Oberkante prüft `bahn_zeigen_test.gd` mit der echten Karte.

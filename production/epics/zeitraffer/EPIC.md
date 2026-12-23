@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 19 stories (12 Complete, 7 In Progress, 0 Ready), angelegt 2026-12-21, 019 am 2026-12-22 — siehe Abschnitt „Stories“
+> **Stories**: 19 stories (12 Complete, 7 In Review), angelegt 2026-12-21, 019 am 2026-12-22 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -76,15 +76,15 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Complete | ADR-0002, ADR-0005 |
 | 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Complete | ADR-0007, ADR-0002 |
 | 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Complete | ADR-0007, ADR-0002, ADR-0001 |
-| 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | In Progress (Streifen fertig; Karte, AC-35, Sign-off offen) | ADR-0007 |
-| 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | In Progress (Eingabe fertig; Karte, Halbblatt, Gerät offen) | ADR-0009, ADR-0007 |
-| 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | In Progress (Knoten fertig; Web-Beleg, echte Karte offen) | ADR-0007 |
-| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | In Progress (Halbblatt fertig; Geste, Karte, Logbuch offen) | ADR-0007, ADR-0005 |
+| 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | In Review (Sign-off, AC-35 am Gerät offen) | ADR-0007 |
+| 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | In Review (Vorleser am Gerät offen) | ADR-0009, ADR-0007 |
+| 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | In Review | ADR-0007 |
+| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | In Review | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Complete | ADR-0007 |
-| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | In Progress (Blatt fertig; echter KI-Lauf, Kerbe offen) | ADR-0007 |
-| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | In Progress (Belege fertig; Sign-off Lead, EO-Einhängung offen) | ADR-0007 |
+| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | In Review | ADR-0007 |
+| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | In Review (Sign-off Lead offen) | ADR-0007 |
 | 018 | [Kern-Ring der Logbuch-Zusammenfassungen und Hook `logbuch_werte`](story-018-kern-ring-logbuch-zusammenfassungen-und-hook.md) | Integration | Complete | ADR-0007, ADR-0005, ADR-0001 |
-| 019 | [Alle gezeigten Zeiten in Ortszeit](story-019-ortszeit-der-anzeige.md) | Logic | In Progress | ADR-0003 |
+| 019 | [Alle gezeigten Zeiten in Ortszeit](story-019-ortszeit-der-anzeige.md) | Logic | In Review | ADR-0003 |
 
 Abdeckung: GDD AC-1 bis AC-38 je genau einer Story, AC-39 in Story 019; KI-Reederei AC-48 in Story 016 (mit AC-24), AC-B1 aus simulationskern/story-024 in Story 018 (seit 2026-12-21; AC-13 bleibt in Story 010). Story 007 trägt zusätzlich die Kriterien L-1 bis L-3 aus ADR-0002 §15/§16 (Host-Anmeldung der Quelle), Story 010 L-4 und Story 018 R-1 und R-2 aus ADR-0007 §3a. QL-STORY-READY übersprungen (Lean-Modus).
 

@@ -1,12 +1,12 @@
 # Story 013: Ende des Laufs und Einsetz-Folge
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -33,8 +33,8 @@ Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Da
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-17** (Integration, Regeln 10 und 11, Game Feel) GIVEN ein bereites Fenster, WHEN der Lauf endet, THEN zeigen die Playwright-Zeitstempel: Streifen nach 150 ms draußen, Marken danach, Beginn des Halbblatts erst nach dem Ende der Nachweis-Folge, Halbblatt steht höchstens 2 000 ms nach Lauf-Ende; der Screenshot bei 3 000 ms zeigt Kerbe, Eintrag und Knopf (Nachweis AC-71).
-- [ ] **AC-30** GIVEN ein offenes Halbblatt und ein Fenster, das Bereit wird, THEN wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft nach dem Schließen und vor dem Abrechnungsbogen der Entscheidungs-Oberfläche.
+- [x] **AC-17** (Integration, Regeln 10 und 11, Game Feel) GIVEN ein bereites Fenster, WHEN der Lauf endet, THEN zeigen die Playwright-Zeitstempel: Streifen nach 150 ms draußen, Marken danach, Beginn des Halbblatts erst nach dem Ende der Nachweis-Folge, Halbblatt steht höchstens 2 000 ms nach Lauf-Ende; der Screenshot bei 3 000 ms zeigt Kerbe, Eintrag und Knopf (Nachweis AC-71).
+- [x] **AC-30** GIVEN ein offenes Halbblatt und ein Fenster, das Bereit wird, THEN wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft nach dem Schließen und vor dem Abrechnungsbogen der Entscheidungs-Oberfläche.
 
 ---
 
@@ -77,7 +77,7 @@ Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Da
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/ende_und_einsetzen_test.gd` — must exist and pass; dazu Playwright-Zeitstempel und Screenshot für AC-17
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/zeitraffer/zeitraffer_ende_einsetz_test.gd`, `bahn_zeigen_test.gd`; Zeitstempel und Bild in `zeitraffer-host-2026-12-23.md`
 
 ---
 
@@ -96,3 +96,4 @@ Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Da
 
 - Nachtrag 2026-12-22: Der Host legt den Wurzelknoten an und verbindet ihn mit der Oberfläche (ade0ac2c, `oberflaeche.zeitraffer_verbinden`); ein gemeinsamer Snapshot je Bild für Karte, Oberfläche und Zeitraffer (c2b81698). Offen bleiben die Playwright-Zeitstempel mit echter Karte (AC-17), „Marken danach“ und der Empfänger von `folge_freigeben` in der Karten-API (Karte-Epic, AC-30).
 - 2026-12-22: GDD Regel 10 ergänzt (Entscheidung des Nutzers): Erreicht `t_lauf` die Zielzeit und steht der Kern in Nachholen, geht `Zeitraffer.bild_schritt` mit `E_ZIEL_VOR_LIVE` nach Aufholen und meldet den Abnehmer ab. Vor dem Ziel wartet der Läufer weiter. Tests: `tests/integration/host/host_lauf_rueckfall_test.gd` (echter Host, Uhrsprung 6 s) und drei Fälle in `zeitraffer_ende_einsetz_test.gd`.
+- 2026-12-23: AC-17 im echten Spiel gemessen ([zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md)): Streifen nach höchstens 133 und 150 ms weg, Halbblatt nach 1 983 und 1 817 ms, etwa 3 s nach dem Ende stehen Kerbe, Eintrag und Knopf. Auf dem überlasteten Rechner (Last 11) dauerte es 3 100 ms. AC-30 braucht `folge_freigeben` nicht: Die Karte gilt bei offenem Halbblatt nicht als frei und hält die Folge selbst zurück. Test mit echter Karte: `bahn_zeigen_test.gd` (`test_ac30_folge_erst_nach_dem_schliessen_und_vor_dem_abrechnungsbogen`). Grenze: Steht das aus der Rückkehr geöffnete Logbuch in voller Höhe, läuft die Folge eines dann fertigen Fensters ungesehen dahinter.

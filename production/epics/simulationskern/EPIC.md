@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: 78 stories created (78 Story-Dateien im Ordner, Stand 2026-12-22: 73 Complete, 5 In Progress; 074 bis 078 am 2026-12-22 angelegt; 073 am 2026-12-21 aus der Zeitraffer-Session angelegt; 069 bis 072 am 2026-12-20 nach ADR-0015 angelegt; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
+> **Stories**: 78 stories created (78 Story-Dateien im Ordner, Stand 2026-12-23: 73 Complete, 5 In Review; 074 bis 078 am 2026-12-22 angelegt; 073 am 2026-12-21 aus der Zeitraffer-Session angelegt; 069 bis 072 am 2026-12-20 nach ADR-0015 angelegt; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
 
 ## Overview
 
@@ -132,8 +132,8 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 074 | [Zwischenstand und Fenster für Eingriffe aus der Oberfläche](story-074-zwischenstand-bei-spaeter-journal-antwort.md) | Integration | In Review | ADR-0001, ADR-0006 |
 | 075 | [Der Kontrollverlauf aus dem geladenen Datensatz rechnet mit eigenen Systemen](story-075-kontrollverlauf-eigene-systeme.md) | Integration | In Review | ADR-0015, ADR-0005, ADR-0001 |
 | 076 | [Ein langes Bild zählt höchstens 100 ms auf die Speicherfristen](story-076-frist-bei-langen-bildern.md) | Integration | In Review | ADR-0003 |
-| 077 | [Offene Ereignisse der Sekunde laufen vor der Vergabe des Log-Index](story-077-log-index-bei-offenen-ereignissen.md) | Integration | In Progress | ADR-0001, ADR-0002 |
-| 078 | [Nachholen auf langsamen Geräten braucht weniger Bilder](story-078-nachholen-langsame-geraete.md) | Integration | In Progress | ADR-0003 |
+| 077 | [Offene Ereignisse der Sekunde laufen vor der Vergabe des Log-Index](story-077-log-index-bei-offenen-ereignissen.md) | Integration | In Review | ADR-0001, ADR-0002 |
+| 078 | [Nachholen auf langsamen Geräten braucht weniger Bilder](story-078-nachholen-langsame-geraete.md) | Integration | In Review | ADR-0003 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 

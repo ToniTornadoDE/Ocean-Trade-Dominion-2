@@ -1,12 +1,12 @@
 # Story 052: Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (einige Stunden)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -54,3 +54,5 @@ Nach zwei Tagen Abwesenheit zeigte die Rückkehr bei allen Einträgen „Der Aus
 - Der Spieler-Bau hat weiterhin keinen Wert `c_max_us`, weil `host_klasse_b.gd` ihn zusammen mit `messschwelle_us` entfernt. Platz und Zwischenstand kodieren dort deshalb in einem Zug statt in Scheiben (ADR-0002 §10, Kern AC-52). Wie lange das auf dem Gerät dauert, ist nicht gemessen.
 - Wird `c_max_us` im Spieler-Bau wieder gesetzt, bleibt ein Fenster: Stürzt der Tab ohne Verstecken ab, während ein Datensatz noch in Scheiben entsteht, fehlt er.
 - Im Browser und auf dem iPhone nicht geprüft.
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.

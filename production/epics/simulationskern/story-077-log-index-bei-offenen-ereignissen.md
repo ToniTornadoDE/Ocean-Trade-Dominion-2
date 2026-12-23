@@ -1,12 +1,12 @@
 # Story 077: Offene Ereignisse der Sekunde laufen vor der Vergabe des Log-Index
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -61,3 +61,5 @@ Häufigkeit: In einem Lauf über 30 000 s Spielzeit nach der Gründung mit nur e
 - Die Warnung steht nur in der Konsole und in `Kern.wiedergabe_abbruch()`; der Host liest sie nicht, der Spieler sieht nichts.
 - Bricht die Wiedergabe an einem Eintrag mit Marke ab, sind Zwischenstand und Fenster dieses Eingriffs schon angelegt, obwohl er nicht wirkt. Das war schon vorher so.
 - Beschädigte Einträge werden nach AC-61 ohne Meldung an den Spieler gelöscht.
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.

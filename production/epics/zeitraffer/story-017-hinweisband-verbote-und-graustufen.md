@@ -1,12 +1,12 @@
 # Story 017: Hinweisband, Verbote und Graustufen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -93,3 +93,4 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 
 - Nachtrag 2026-12-22: Halbblatt und Logbuch hängt der Host jetzt ein (ade0ac2c), als Kinder des Hosts über der Oberfläche. AC-36 offen: Abnahme durch den Lead.
 - Nachtrag 2026-12-22 (später): AC-27 erfüllt. Im echten Host im Web-Testbau (Playwright, 390 × 844) bleibt das Hinweisband „Nicht gesichert“ über Halbblatt und Logbuch sichtbar und wird nicht überdeckt; beide Köpfe zeigen keine Pille und kein Zinnober. Belege: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png`, `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.
+- 2026-12-23: Status „In Review“. Offen ist nur der Sign-off des Leads zu AC-36 und AC-27.

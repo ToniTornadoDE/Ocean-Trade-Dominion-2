@@ -1,12 +1,12 @@
 # Story 011: Logstreifen und Karte im Lauf
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L (mehrere Tage)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -36,7 +36,7 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-16** (Visual, Regeln 6 und 10) GIVEN 14 h mit 8 Ankünften, einem Ereignis und einem Stichtag, WHEN bei 50 % des Laufs `zr-lauf.png` entsteht, THEN ist der Streifen 56 dp breit und zeigt „14 h“ und das Läufer-Etikett, Ankunftspunkte stehen nur über dem Läufer, und die Karte zeigt keine Namen, Marken, Frachtpunkte oder Prognose. *(Die Darstellung Lauf der Karte baut `production/epics/karte/`; dieser Beleg entsteht mit der echten Karte.)*
+- [x] **AC-16** (Visual, Regeln 6 und 10) GIVEN 14 h mit 8 Ankünften, einem Ereignis und einem Stichtag, WHEN bei 50 % des Laufs `zr-lauf.png` entsteht, THEN ist der Streifen 56 dp breit und zeigt „14 h“ und das Läufer-Etikett, Ankunftspunkte stehen nur über dem Läufer, und die Karte zeigt keine Namen, Marken, Frachtpunkte oder Prognose. *(Die Darstellung Lauf der Karte baut `production/epics/karte/`; dieser Beleg entsteht mit der echten Karte.)*
 - [ ] **AC-35** (Performance, **vorläufig: Spike**) GIVEN das Referenzgerät im Web-Build und 14 h Abwesenheit, THEN dauert kein Bild des Laufs länger als 33 ms. *Vorläufig bis zum Zeitraffer-Spike (ZR OQ-8, `wand_pct`); bis dahin Messung im Web-Build am Desktop als Teilbeleg, Gerätemessung offen.*
 - [x] **AC-12, Teil Darstellung** (Regel 7; aus Story 005 übernommen 2026-12-21) GIVEN der Zustand Aufholen, THEN liegt die Aufholen-Decke über der Fläche und die Pille zeigt beide Weltzeiten (gerechnet und Ziel) wie im Mockup `zeitraffer-3-aufholen.png`.
 
@@ -83,7 +83,7 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 **Required evidence**:
 - Visual/Feel: `production/qa/evidence/zr-lauf.png` + sign-off in `production/qa/evidence/story-011-lauf-streifen-und-karte-im-lauf-evidence.md`; Bildzeiten als JSON in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Belege liegen vor; Sign-off und AC-35 am Gerät offen
 
 ---
 
@@ -101,3 +101,4 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 - AC-16 offen: Beleg bei 50 % mit der echten Darstellung Lauf der Karte (Karte-Epic); bisher Belegszene mit Kartenfläche.
 - AC-35 offen: Messung am Referenzgerät (Spike, ZR OQ-8).
 - Evidence-Datei mit Sign-off (`story-011-…-evidence.md`) steht aus; Sign-off durch den Lead.
+- 2026-12-23: AC-16 mit der echten Karte belegt (`zr-lauf.png`, [zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md)). Die Welt hatte zwei Ankünfte bis zur Mitte; acht Ankünfte und eine Klammer zeigt nur die Belegszene. AC-35 bleibt offen: Teilbeleg am Desktop mit Software-Grafik und fremder Last, kein Lauf hielt 33 ms; Referenzgerät nicht gemessen. Evidence-Datei `story-011-lauf-streifen-und-karte-im-lauf-evidence.md` angelegt, Sign-off des Leads offen.

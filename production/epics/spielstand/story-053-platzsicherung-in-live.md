@@ -1,12 +1,12 @@
 # Story 053: Platzsicherung in Live und Kürzen des Journals
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (einige Stunden)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -80,3 +80,5 @@ In einem Zug liegt der Platz über dem Maßstab von 2 ms (`c_max_us`). Auf schwa
 
 - **TD-001:** Der Spieler-Bau schreibt den Platz weiter in einem Zug. Bloß auf Scheiben umzustellen reicht nicht: Ein überlastetes Gerät gibt dem Kodieren nur 500 µs je Bild (`budget_min_us` × `kodier_anteil`). Aus den gedrosselten Werten folgen geschätzt 10 bis 20 s je Platz, `platz_frist_ms` sind 5 s. Das Spiel meldete dann fälschlich „nicht gesichert“.
 - Auf dem iPhone nicht gemessen.
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.

@@ -1,12 +1,12 @@
 # Story 078: Nachholen auf langsamen Geräten braucht weniger Bilder
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -73,3 +73,5 @@ Chromium mit Software-Grafik, 390 × 844, Faktor 1, neue Welt mit der ersten Lin
 - Echtes Telefon: nicht gemessen. Beide Werte sind vorläufig.
 - Die Lücke bleibt möglich, wenn übrige Bildzeit und letztes Ereignis zusammen über 850 ms liegen; gemessen waren höchstens 715 ms je Bild.
 - Der langsame KI-Zug steht als TD-006 im Tech-Debt-Register.
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.

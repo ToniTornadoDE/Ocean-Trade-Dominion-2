@@ -1,12 +1,12 @@
 # Story 016: Logbuch: Filter, Eintragsarten und nur lesen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -35,10 +35,10 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md` und `design/gdd/ki-reederei.md`, scoped to this story:*
 
-- [ ] **AC-23** (UI, Regel 16) GIVEN Einträge über 5 Tage, WHEN „Alle“ geöffnet wird, THEN stehen Tagesköpfe und chronologische Zeilen, der neueste Eintrag ist ohne Scrollen sichtbar, und Fenster stehen an ihrem Beginn.
-- [ ] **AC-24** (UI, Regel 17, Cross-System; deckt KI-Reederei **AC-48**) GIVEN in einer Periode der Lauf aus KI-Reederei AC-48, ein Ereignis mit Ankündigung, Beginn und Ende, ein Stichtag und eine eigene Maßnahme mit Nachweis, WHEN das Logbuch geöffnet wird, THEN zeigt es genau 1 Abrechnungszeile, 3 Ereigniszeilen, die 2 KI-Zeilen „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“, 1 Ergebniskarte, keine Zeile für den Kredit und keine eigene Zeile für die Maßnahme.
-- [ ] **AC-26** (UI, Regel 19) WHEN auf eine Abrechnungszeile getippt wird, THEN geschieht nichts; WHEN auf eine Ergebniskarte mit Kerbe getippt wird, THEN zeigt die Karte die Bahn (Nachweis, Game Feel).
-- [ ] **AC-31** GIVEN ein offenes Logbuch, WHEN „Öffnen“ kommt, THEN schließt es ohne Übergang, und der Lauf beginnt.
+- [x] **AC-23** (UI, Regel 16) GIVEN Einträge über 5 Tage, WHEN „Alle“ geöffnet wird, THEN stehen Tagesköpfe und chronologische Zeilen, der neueste Eintrag ist ohne Scrollen sichtbar, und Fenster stehen an ihrem Beginn.
+- [x] **AC-24** (UI, Regel 17, Cross-System; deckt KI-Reederei **AC-48**) GIVEN in einer Periode der Lauf aus KI-Reederei AC-48, ein Ereignis mit Ankündigung, Beginn und Ende, ein Stichtag und eine eigene Maßnahme mit Nachweis, WHEN das Logbuch geöffnet wird, THEN zeigt es genau 1 Abrechnungszeile, 3 Ereigniszeilen, die 2 KI-Zeilen „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“, 1 Ergebniskarte, keine Zeile für den Kredit und keine eigene Zeile für die Maßnahme.
+- [x] **AC-26** (UI, Regel 19) WHEN auf eine Abrechnungszeile getippt wird, THEN geschieht nichts; WHEN auf eine Ergebniskarte mit Kerbe getippt wird, THEN zeigt die Karte die Bahn (Nachweis, Game Feel).
+- [x] **AC-31** GIVEN ein offenes Logbuch, WHEN „Öffnen“ kommt, THEN schließt es ohne Übergang, und der Lauf beginnt.
 
 ---
 
@@ -79,7 +79,7 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 **Required evidence**:
 - UI: Screenshot „Alle“ über 5 Tage (AC-23) und der Eintragsarten (AC-24, KI AC-48) in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Belege liegen vor
 
 ---
 
@@ -105,3 +105,6 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 - 2026-12-22: Namen statt Kennungen in allen Zeilenarten und Ergebniskarten (78cff454, `HostZeitrafferNamen`, `ki_name` als Klasse B). Beleg `production/qa/evidence/zeitraffer-namen-2026-12-22.md`. Offen: Ereignisse nach `nachlauf_s` heißen nur „Ereignis“; Richtung, Zeit und Dauer der Ereigniszeilen fehlen.
 - 2026-12-22: Das Logbuch schließt per Touch an Griff und Kopf (Wischen nach unten oder Ziehen über 30 % der Blatthöhe, `BlattZug`); vorher ging nur Escape. Wischen in der Liste scrollt weiter. Beleg `production/qa/evidence/zeitraffer-gesten-zeiten-2026-12-22.md`.
 - 2026-12-22 (Nachtrag 2): Block NACHWEIS und Filter „Neu“ zeigen nur Fenster, die seit dem letzten Besuch fertig wurden oder noch rechnen (Regeln 12, 16, 18a; `LogbuchListe.fenster_neu`); „Alle“ zeigt weiter alle. Vorher standen alle gehaltenen Fenster im Halbblatt, und „Neu“ prüfte den Fensterbeginn. Tests: `host_rueckkehr_zeiten_test.gd`, `host_zeitraffer_fenster_test.gd`. Offen: Wird neu geladen, ohne dass das Verstecken gesichert hat, erscheint das Fenster erneut, weil in Live kein Platz geschrieben wird (Spielstand Regel 7, `platz_takt_s`).
+- 2026-12-23: AC-26 gebaut (63b9adeb). Tipp auf eine Ergebniskarte mit Kerbe, im Logbuch und im Halbblatt: Die Karte fährt in die Übersicht und legt die Bahn in den freien Teil über dem Blatt; das Logbuch geht dafür auf halbe Höhe, ein Tipp darüber oder Hochziehen stellt die volle Höhe her. Tests: `bahn_zeigen_test.gd` (echte Karte); Bilder in [zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md). Nach der Bahn bleibt die Karte in der Übersicht, auch wenn vorher die Nahsicht stand.
+- 2026-12-23: AC-24 mit echtem KI-Lauf geprüft: `logbuch_ki_lauf_test.gd` (Region, Kredit, Linie, Stichtag über den Ring des Kerns; Gegenprobe ohne Regionszeile rot). Ereignisphasen und Ergebniskarte prüft weiter `logbuch_blatt_test.gd`. AC-31: Der Zeitraffer ruft `oeffnen_kam` bei jedem neuen Öffnen.
+- 2026-12-23: Die Liste endete fest bei 810 dp. Auf 568 dp hohen Bildern lagen die neuesten Einträge unter dem Bildrand. Jetzt endet sie über der Safe Area (`test_liste_endet_auf_jeder_bildhoehe_ueber_der_safe_area`, vorher rot).

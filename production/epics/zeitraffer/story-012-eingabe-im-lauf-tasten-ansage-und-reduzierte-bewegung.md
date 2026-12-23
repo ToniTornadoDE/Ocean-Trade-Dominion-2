@@ -1,12 +1,12 @@
 # Story 012: Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -36,8 +36,8 @@ Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entsche
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-14** (UI, Regel 8) GIVEN ein Lauf, WHEN gezogen, gezoomt und auf den Ort der Leiste getippt wird, THEN ist die Leiste der Entscheidungs-Oberfläche nicht sichtbar, der Ausschnitt bleibt Übersicht, und „Maßnahme bestätigen“ ist bis Live gesperrt (Brennpunkte und Maßnahmen AC-26).
-- [ ] **AC-15** (UI, Regel 9) GIVEN reduzierte Bewegung, WHEN die App nach 14 h geöffnet wird und alle 100 ms ein Screenshot entsteht, THEN zeigt kein Bild den Streifen, und das Halbblatt erscheint.
+- [x] **AC-14** (UI, Regel 8) GIVEN ein Lauf, WHEN gezogen, gezoomt und auf den Ort der Leiste getippt wird, THEN ist die Leiste der Entscheidungs-Oberfläche nicht sichtbar, der Ausschnitt bleibt Übersicht, und „Maßnahme bestätigen“ ist bis Live gesperrt (Brennpunkte und Maßnahmen AC-26).
+- [x] **AC-15** (UI, Regel 9) GIVEN reduzierte Bewegung, WHEN die App nach 14 h geöffnet wird und alle 100 ms ein Screenshot entsteht, THEN zeigt kein Bild den Streifen, und das Halbblatt erscheint.
 - [ ] **AC-34** (UI, Zugänglichkeit) GIVEN ein aktiver Vorleser, THEN wird der Lauf-Satz genau einmal angesagt; Leertaste und Escape beenden den Lauf.
 
 ---
@@ -81,7 +81,7 @@ Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entsche
 **Required evidence**:
 - UI: je ein Screenshot von Lauf mit Sperre und Öffnen bei reduzierter Bewegung in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Belege liegen vor; Vorleser am Gerät (AC-34) nicht gemessen
 
 ---
 
@@ -101,3 +101,4 @@ Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entsche
 
 - Nachtrag 2026-12-22: Host-Anschluss steht. `HostZeitraffer.geraete_anbinden` reicht reduzierte Bewegung aus den Geräte-Einstellungen an `LaufEingabe` weiter (97e6c145); Leiste und Lauf-Sperre hängen an der echten Oberfläche (ade0ac2c). Offen bleiben: „Ausschnitt bleibt Übersicht“ (Karte, `Karte.lauf`), Halbblatt bei reduzierter Bewegung im echten Lauf (AC-15, mit Story 014 im Host prüfbar, Beleg fehlt), Vorleser-Prüfung am Gerät (AC-34).
 - Nachtrag 2026-12-22 (später): Im echten Host beendete ein Tipp den Lauf nicht (Regel 7). Behoben in f4dd3f9d: `Zeitraffer` ruft `Karte.lauf(true)` einmal je Lauf und meldet `t_lauf` je Bild; der Streifen hat eine eigene Tippfläche statt `_unhandled_input`, weil die Karte vollflächig darunter liegt. Test `test_host_tipp_auf_streifen_und_karte_beendet_den_lauf`. Belege aus dem Web-Testbau (Playwright, Mausklick auf den Streifen, 390 × 844): `zr-012-tipp-1-lauf-host-web.png`, `zr-012-tipp-2-aufholen-host-web.png` (derselbe Lauf, 0,7 s nach dem Klick) und `zr-012-tipp-3-rueckkehr-host-web.png` (zweiter Lauf, nach dem Aufholen). Für AC-14 ist `Karte.lauf` damit angeschlossen; Zoomen und Ziehen im Lauf sind im Web-Testbau noch nicht geprüft.
+- 2026-12-23: AC-14 und AC-15 im echten Spiel belegt ([zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md)). Dabei gefunden: Ein Tipp über oder unter der Kartenfläche, auch auf den Ort der ausgeblendeten Leiste, beendete den Lauf nicht (Regel 7), weil die Karte nur in ihrer Fläche Zeiger annimmt. Behoben in 0d2bd4e2 (`LaufEingabe.rand_zeiger`; Ziehen bleibt wirkungslos). Tests vorher rot: `host_zeitraffer_test.gd` (`test_host_tipp_ausserhalb_der_kartenflaeche_beendet_den_lauf`); dazu `lauf_eingabe_test.gd` (`test_rand_tipp_beendet_lauf_ziehen_und_karte_nicht`). AC-34: Ansage einmal, Leertaste und Escape sind getestet; mit einem Vorleser am Gerät nicht gemessen.

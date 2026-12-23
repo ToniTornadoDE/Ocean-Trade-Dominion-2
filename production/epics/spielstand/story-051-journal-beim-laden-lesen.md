@@ -1,12 +1,12 @@
 # Story 051: Journal beim Laden lesen und bestätigte Kommandos wiedergeben
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-22 (angelegt; umgesetzt, Abschluss mit `/story-done` steht aus)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -67,3 +67,5 @@
 - Kern AC-61 verlangt, dass die abgeschnittenen Einträge gelöscht werden. Der `SpeicherAdapter` hat dafür keine Operation (ADR-0002 Key Interfaces). Bis dahin hält die Generationsregel den Rest vom Laden und vom Export fern.
 - `SpeicherBruecke.journal_kuerzen` warnt bei jedem Aufruf des Kerns, obwohl das Journal selbst kürzt.
 - iPhone: nicht gemessen.
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.

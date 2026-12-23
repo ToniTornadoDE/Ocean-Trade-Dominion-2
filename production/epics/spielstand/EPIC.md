@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/spielstand.md
 > **Architecture Module**: `src/spielstand/` (Spielstand)
 > **Status**: Ready
-> **Stories**: 51 Stories (49 Complete, 1 Ready, 1 In Progress), siehe Tabelle „Stories“ unten (Stand 2026-12-22)
+> **Stories**: 54 Stories (49 Complete, 5 In Review), siehe Tabelle „Stories“ unten (Stand 2026-12-23)
 
 ## Overview
 
@@ -95,11 +95,11 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 043 | Messung: Export und Import auf dem iPhone | Integration | Complete | ADR-0002 |
 | 048 | Kern wählt das Kodieren in Scheiben | Integration | Complete | ADR-0002 |
 | 049 | `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke | Integration | Complete | ADR-0015, ADR-0002 |
-| 050 | Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen | Integration | Ready | ADR-0002 §19 |
-| 051 | Journal beim Laden lesen und bestätigte Kommandos wiedergeben | Integration | In Progress | ADR-0002 §9 |
-| 052 | Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt | Integration | In Progress | ADR-0015, ADR-0002 §10 |
-| 053 | Platzsicherung in Live und Kürzen des Journals | Integration | In Progress | ADR-0002 §10, ADR-0001 |
-| 054 | Gründungszeit im Platzkopf | Integration | In Progress | ADR-0002 §7, §9 |
+| 050 | Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen | Integration | In Review | ADR-0002 §19 |
+| 051 | Journal beim Laden lesen und bestätigte Kommandos wiedergeben | Integration | In Review | ADR-0002 §9 |
+| 052 | Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt | Integration | In Review | ADR-0015, ADR-0002 §10 |
+| 053 | Platzsicherung in Live und Kürzen des Journals | Integration | In Review | ADR-0002 §10, ADR-0001 |
+| 054 | Gründungszeit im Platzkopf | Integration | In Review | ADR-0002 §7, §9 |
 
 ## Offene Punkte vor Stories
 

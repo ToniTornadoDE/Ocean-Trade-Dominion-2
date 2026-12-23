@@ -1,12 +1,12 @@
 # Story 050: Import-Weg im Produkt, Marke `import_geladen` und Neuladen nach dem Ersetzen
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19 (der Nachtrag ADR-0002 §19 vom 2026-12-22 ist jünger als dieses Manifest; die Regeln unten stammen deshalb direkt aus der ADR)
-> **Last Updated**: 2026-12-22 (angelegt nach ADR-0002 §19, Nachtrag 2026-12-22)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -80,3 +80,5 @@ Bisher baut außerhalb von `src/spielstand/` kein Produktionscode `SpielstandErs
 - AC-6 belegt im Web-Testbau (Chrome 159, Playwright): Prüfung `import_marke` in `tests/web/idb_adapter_smoke.gd`, 10 Schritte, IndexedDB und Fake antworten gleich. Beleg: `production/qa/evidence/spielstand-050-import-marke.md`. iPhone nicht gemessen.
 - Hinweis: Produktiv merkt bisher niemand den lokalen Stand in einem `SpielstandExport`. Der Vergleich in `pruefen` läuft deshalb gegen einen leeren Stand. Der Export-Weg im Host ist nicht Teil dieser Story.
 - Nachtrag 2026-12-22: Der Hinweis zum leeren Vergleichsstand gilt nicht mehr. `HostMerkAdapter` merkt den lokalen Stand, `HostImport` vergleicht dagegen (40a8d1d5, im Host angeschlossen mit `host_spielstand_anschluss.gd`).
+
+- Nachprüfung 2026-12-23: `tests/unit` und `tests/integration` von spielstand, simulationskern und host liefen zusammen grün (2375 Fälle mit karte-Integration und zwei Einzelsuiten; 5 Prüfungen der Build-Kennung brauchen ein Git-Repository und liefen einzeln grün). Status „In Review“; iPhone nicht gemessen.
