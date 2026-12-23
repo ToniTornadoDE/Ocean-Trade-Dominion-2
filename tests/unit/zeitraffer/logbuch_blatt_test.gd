@@ -258,10 +258,16 @@ func test_ac26_zeilen_nicht_antippbar_karte_mit_kerbe_zeigt_bahn() -> void:
 	var mit: Ergebniskarte = lb.find_child("Fenster0", true, false) as Ergebniskarte
 	var ohne: Ergebniskarte = lb.find_child("Fenster1", true, false) as Ergebniskarte
 	assert_bool(ohne.ist_antippbar()).is_false()
-	var los: InputEventMouseButton = InputEventMouseButton.new()
-	los.button_index = MOUSE_BUTTON_LEFT
-	los.pressed = false
-	mit.gui_input.emit(los)
+	await _warten()
+	for karte: Ergebniskarte in [mit, ohne]:
+		(lb.find_child("Liste", true, false) as ScrollContainer).ensure_control_visible(karte)
+		await _warten()
+		for gedrueckt: bool in [true, false]:
+			var t: InputEventScreenTouch = InputEventScreenTouch.new()
+			t.position = karte.get_global_rect().get_center()
+			t.pressed = gedrueckt
+			Input.parse_input_event(t)
+			Input.flush_buffered_events()
 	assert_array(bahnen).is_equal([7])
 
 

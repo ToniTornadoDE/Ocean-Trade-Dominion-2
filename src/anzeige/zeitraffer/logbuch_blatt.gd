@@ -341,12 +341,6 @@ func oberkante() -> int:
 	return _bild.y - floori(_bild.y * _halb_pct / 100.0) if _halb else _werte.lb_oberkante
 
 
-## true, wenn [param event] ein Tipp ist: Loslassen der linken Taste. Touch kommt im Web als nachgebildete Maus.
-static func ist_tipp(event: InputEvent) -> bool:
-	var taste: InputEventMouseButton = event as InputEventMouseButton
-	return taste != null and taste.button_index == MOUSE_BUTTON_LEFT and not taste.pressed
-
-
 ## Ersetzt die Uhr (`func() -> int`, ms) für das Tempo beim Wischen; nach [method einrichten]. Für Tests.
 func uhr_setzen(uhr: Callable) -> void:
 	_zug.uhr_setzen(uhr)
@@ -473,7 +467,7 @@ func _rueckfang_setzen() -> void:
 		_rueckfang.name = &"Rueckfang"
 		_rueckfang.mouse_filter = Control.MOUSE_FILTER_STOP
 		_rueckfang.gui_input.connect(func(event: InputEvent) -> void:
-			if ist_tipp(event):
+			if _zug.ist_tipp(event):
 				halb_setzen.call_deferred(false))
 		add_child(_rueckfang)
 	_rueckfang.position = Vector2(0.0, -oberkante())
@@ -579,7 +573,7 @@ func _fenster_karte(i: int, f: Dictionary) -> Control:
 
 
 func _karte_eingabe(event: InputEvent, karte: Control, bezug: Variant) -> void:
-	if ist_tipp(event):
+	if _zug.ist_tipp(event):
 		_angetippt = karte
 		bahn_zeigen_verlangt.emit(bezug)
 

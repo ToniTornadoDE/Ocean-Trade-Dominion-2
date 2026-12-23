@@ -1,6 +1,7 @@
 ## Gesten der Blätter des Zeitraffers mit Touch-Ereignissen über [Input] (GDD `zeitraffer-rueckkehr-logbuch.md`
 ## Regeln 13 und 14, Game Feel „Halbblatt ziehen“, UI Requirements „Logbuch“; UX-Spec `design/ux/zeitraffer.md`,
-## Interaction Map): Griff oder Kopf nach unten schließt, das Halbblatt öffnet nach oben das Logbuch.
+## Interaction Map): Griff oder Kopf nach unten schließt, das Halbblatt öffnet nach oben das Logbuch. Dazu die Grenze zum
+## Tipp auf eine Ergebniskarte (AC-26): Scrollen und Ziehen zeigen keine Bahn.
 extends GdUnitTestSuite
 
 const PFAD_KARTE: String = "res://assets/data/darstellung/ergebniskarte.json"
@@ -12,6 +13,7 @@ const BLATT_PCT: int = 45
 const X: float = 195.0
 const SCHRITTE: int = 8
 const ZEILEN: int = 30
+const BEZUG: int = 7
 const LANGES_BILD_MS: int = 150
 ## Wartezeit über der Rückfederung (200 ms).
 const FEDER_WARTEN_S: float = 0.4
@@ -21,6 +23,7 @@ var _x: float = X
 var _geschlossen: Array[bool] = []
 var _verlangt: int = 0
 var _hoch: Array[bool] = []
+var _bahnen: Array = []
 
 
 func before_test() -> void:
@@ -29,6 +32,7 @@ func before_test() -> void:
 	_geschlossen = []
 	_verlangt = 0
 	_hoch = []
+	_bahnen = []
 
 
 func _verlauf() -> Array[LogbuchListe.Eintrag]:
@@ -44,24 +48,40 @@ func _karte_werte() -> ErgebniskarteWerte:
 	return ErgebniskarteWerte.aus_text(FileAccess.get_file_as_string(PFAD_KARTE))
 
 
-func _logbuch() -> LogbuchBlatt:
+# Ein fertiges Fenster mit Kerbe; im Logbuch steht seine Karte am Ende der Liste.
+func _fenster() -> Array:
+	var d: Ergebniskarte.Daten = Ergebniskarte.Daten.new()
+	d.stufe_text = "Plus · mittel"
+	d.satz = "Satz"
+	d.betrag_text = "+1"
+	d.kerbe = true
+	return [{"daten": d, "rechnet": false, "beginn_s": T_S + ZEILEN, "bezug": BEZUG, "neu": true}]
+
+
+func _karte_mitte(b: Control) -> float:
+	return (b.find_child("Fenster0", true, false) as Control).get_global_rect().get_center().y
+
+
+func _logbuch(fenster: Array = []) -> LogbuchBlatt:
 	var b: LogbuchBlatt = (load(SZENE_LB) as PackedScene).instantiate()
 	add_child(auto_free(b))
 	b.einrichten(ZeitrafferBildWerte.laden(), _karte_werte(), BILD)
 	b.uhr_setzen(func() -> int: return _ms)
-	b.inhalt_setzen(_verlauf(), [], T_S - 1, T_S + ZEILEN)
+	b.inhalt_setzen(_verlauf(), fenster, T_S - 1, T_S + ZEILEN)
+	b.bahn_zeigen_verlangt.connect(func(bezug: Variant) -> void: _bahnen.append(bezug))
 	b.geschlossen.connect(func(aus: bool) -> void: _geschlossen.append(aus))
 	b.oeffnen(LogbuchBlatt.Filter.ALLE, true)
 	await _bilder(4)
 	return b
 
 
-func _halbblatt() -> RueckkehrHalbblatt:
+func _halbblatt(fenster: Array = []) -> RueckkehrHalbblatt:
 	var b: RueckkehrHalbblatt = (load(SZENE_HB) as PackedScene).instantiate()
 	add_child(auto_free(b))
 	b.einrichten(ZeitrafferBildWerte.laden(), _karte_werte(), BLATT_PCT, BILD)
 	b.uhr_setzen(func() -> int: return _ms)
-	b.inhalt_setzen(T_S, 1200, [], _verlauf())
+	b.inhalt_setzen(T_S, 1200, fenster, _verlauf())
+	b.bahn_zeigen_verlangt.connect(func(bezug: Variant) -> void: _bahnen.append(bezug))
 	b.schliessen_verlangt.connect(func() -> void: _verlangt += 1)
 	b.logbuch_neu_verlangt.connect(func(aus: bool) -> void: _hoch.append(aus))
 	await _bilder(4)
@@ -266,3 +286,47 @@ func test_halbblatt_escape_verlangt_schliessen() -> void:
 	Input.flush_buffered_events()
 	await _bilder(1)
 	assert_int(_verlangt).is_equal(1)
+
+
+# Befund 2026-12-23: Das Loslassen nach dem Scrollen zählte als Tipp, das Logbuch sprang auf halbe Höhe. Ohne Touchscreen
+# (headless) scrollt der [ScrollContainer] nicht mit; das echte Scrollen prüft der Browserlauf.
+func test_logbuch_scrollen_ab_einer_ergebniskarte_zeigt_keine_bahn() -> void:
+	var b: LogbuchBlatt = await _logbuch(_fenster())
+	await _wischen(_karte_mitte(b), 120.0, 200)
+	assert_array(_bahnen).is_empty()
+
+
+func test_logbuch_scrollen_und_zurueck_zum_aufsetzpunkt_zeigt_keine_bahn() -> void:
+	var b: LogbuchBlatt = await _logbuch(_fenster())
+	var y: float = _karte_mitte(b)
+	await _ziehen(y, 60.0, 200)
+	_bewegen(y)
+	_finger(y, false)
+	await _bilder(1)
+	assert_array(_bahnen).is_empty()
+
+
+func test_halbblatt_kurz_gezogen_und_gehalten_zeigt_keine_bahn_und_bleibt_offen() -> void:
+	var b: RueckkehrHalbblatt = await _halbblatt(_fenster())
+	var y: float = _karte_mitte(b)
+	await _ziehen(y, 24.0, 200)
+	_ms += 500
+	await _bilder(2)
+	_finger(y + 24.0, false)
+	await _bilder(1)
+	assert_int(_verlangt).is_equal(0)
+	assert_array(_bahnen).is_empty()
+
+
+# Unter der Schwelle `ab` (8 dp) wackelt der Finger nur; ab ihr zieht er.
+func test_tipp_auf_eine_ergebniskarte_gilt_bis_zur_ziehschwelle() -> void:
+	var lb: LogbuchBlatt = await _logbuch(_fenster())
+	await _wischen(_karte_mitte(lb), 0.0, 80)
+	await _wischen(_karte_mitte(lb), -7.0, 80)
+	assert_array(_bahnen).is_equal([BEZUG, BEZUG])
+	await _wischen(_karte_mitte(lb), -8.0, 80)
+	assert_array(_bahnen).is_equal([BEZUG, BEZUG])
+	lb.visible = false
+	var hb: RueckkehrHalbblatt = await _halbblatt(_fenster())
+	await _wischen(_karte_mitte(hb), 5.0, 80)
+	assert_array(_bahnen).is_equal([BEZUG, BEZUG, BEZUG])

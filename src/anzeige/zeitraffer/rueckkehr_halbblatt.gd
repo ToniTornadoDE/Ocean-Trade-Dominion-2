@@ -294,7 +294,7 @@ func _fenster_zeile(i: int, f: Dictionary) -> Control:
 		if (daten as Ergebniskarte.Daten).kerbe:
 			var bezug: Variant = f.get("bezug")
 			zeile.gui_input.connect(func(event: InputEvent) -> void:
-				if LogbuchBlatt.ist_tipp(event):
+				if _zug.ist_tipp(event):
 					bahn_zeigen_verlangt.emit(bezug))
 	zeile.name = StringName("Fenster%d" % i)
 	return zeile

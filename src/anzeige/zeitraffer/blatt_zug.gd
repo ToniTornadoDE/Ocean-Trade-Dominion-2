@@ -5,7 +5,10 @@
 ##
 ## Der Kopf nimmt den Zug über die ganze Breite an; beginnt er auf einem Knopf, bleibt ein Tipp ein Tipp, bis `ab`
 ## überschritten ist. In einer übergebenen Liste zählt nur ein Zug nach unten, wenn sie beim Aufsetzen ganz oben steht.
-## Die Klasse hört auf Touch und auf die echte Maus; aus Touch nachgebildete Mausereignisse überspringt sie.
+## Für den Zug hört die Klasse auf Touch und auf die echte Maus; aus Touch nachgebildete Mausereignisse überspringt sie.
+##
+## Hier steht auch, was auf dem Blatt ein Tipp ist ([method ist_tipp]): Ab `ab` Weg seit dem Aufsetzen ist es Ziehen oder
+## Scrollen. Dafür zählt sie die Mausereignisse, auch die nachgebildeten, weil `gui_input` nur diese liefert.
 class_name BlattZug
 extends Node
 
@@ -34,6 +37,9 @@ var _in_liste: bool = false
 var _knopf: BaseButton = null
 var _versatz: float = 0.0
 var _feder: Tween = null
+# Aufsetzpunkt der linken Taste und größter Abstand davon bis zum Loslassen; ohne Aufsetzen gibt es keinen Tipp.
+var _tipp_start: Vector2 = Vector2.ZERO
+var _tipp_weg: float = INF
 # Letzte Lagen des Fingers als [ms, y], für das Tempo beim Loslassen.
 var _spur: Array = []
 # Uhrzeit des letzten Bilds und Dauer des Bilds davor in ms.
@@ -67,6 +73,14 @@ func hoch_setzen(an: bool) -> void:
 	_hoch = an
 
 
+## true, wenn [param event] (aus `gui_input` eines Teils des Blatts) einen Tipp beendet: Loslassen der linken Taste, ohne
+## dass der Finger seit dem Aufsetzen `ab` dp oder weiter vom Aufsetzpunkt weg war.
+func ist_tipp(event: InputEvent) -> bool:
+	var taste: InputEventMouseButton = event as InputEventMouseButton
+	return taste != null and taste.button_index == MOUSE_BUTTON_LEFT and not taste.pressed and not taste.canceled \
+			and _tipp_weg < _werte.zg_ab
+
+
 ## Bricht einen Zug ohne Wirkung ab und setzt das Blatt sofort in die Ruhelage.
 func abbrechen() -> void:
 	_finger = _KEIN_FINGER
@@ -83,6 +97,7 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	_tipp_verfolgen(event)
 	if not _blatt.is_visible_in_tree():
 		if _finger != _KEIN_FINGER or _versatz != 0.0:
 			abbrechen()
@@ -101,6 +116,21 @@ func _input(event: InputEvent) -> void:
 		_druck(_MAUS, m.pressed, m.canceled, m.position)
 	elif event is InputEventMouseMotion:
 		_bewegung(_MAUS, (event as InputEventMouseMotion).position.y)
+
+
+# Läuft vor `gui_input` desselben Ereignisses, der Weg gilt dort also schon samt dem Loslassen.
+func _tipp_verfolgen(event: InputEvent) -> void:
+	var maus: InputEventMouse = event as InputEventMouse
+	if maus == null:
+		return
+	var taste: InputEventMouseButton = event as InputEventMouseButton
+	if taste != null and taste.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if taste != null and taste.pressed:
+		_tipp_start = maus.position
+		_tipp_weg = 0.0
+	else:
+		_tipp_weg = maxf(_tipp_weg, _tipp_start.distance_to(maus.position))
 
 
 func _druck(finger: int, gedrueckt: bool, verworfen: bool, ort: Vector2) -> void:

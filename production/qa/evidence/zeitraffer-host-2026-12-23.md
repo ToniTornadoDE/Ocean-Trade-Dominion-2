@@ -15,6 +15,19 @@ Während der Aufnahmen liefen fremde Testläufe auf demselben Rechner (Last 4 bi
 | `zr-014-hochgezogen-logbuch-neu.png` | 014, AC-21 | Halbblatt hochgezogen: Logbuch mit „Neu“ |
 | `zr-016-logbuch-alle.png`, `zr-016-logbuch-karte-getippt.png` | 016, AC-26 | Aus der Nahsicht geöffnetes Logbuch; nach dem Tipp auf die Ergebniskarte steht es halb hoch, die Karte zeigt die Bahn in der Übersicht |
 
+## Nachtrag vom selben Tag: Tippen und Scrollen, Nahsicht, erstes Bild
+
+Web-Bau „Spieler“ aus Commit 6214c030 mit den Änderungen, die den Commits dieses Nachtrags entsprechen; Last 20 bis 24.
+
+| Datei in `zeitraffer-host-2026-12-23/` | Story, Kriterium | Inhalt |
+|---|---|---|
+| `zr-016-scrollen-ab-der-karte.png` | 016, AC-26 | 390 × 568, Touch: Beide Wischer beginnen auf der Ergebniskarte. Die Liste scrollt, das Logbuch bleibt in voller Höhe (Griff bei 98). Ein kurzer Tipp stellt es halb hoch (Griff bei 320) |
+| `zr-016-nahsicht-nach-der-bahn.png` | 016, AC-26 | Nahsicht, Bahn, volles Logbuch, nach dem Schließen wieder dieselbe Nahsicht |
+| `zr-011-erstes-bild-des-laufs.png` | 011, AC-16 | Zwei Aufnahmen vom Laden bis in den Lauf: Schon das erste Bild des Laufs hat keine Hafennamen |
+
+Nur im Test belegt (`blatt_wischen_test.gd`, `bahn_zeigen_test.gd`): Ziehen am Halbblatt meldet keine Bahn, und ein Fenster, das
+hinter dem vollen Logbuch fertig wird, zeigt seine Folge erst nach dem Schließen.
+
 ## Zeiten am Ende des Laufs (AC-17)
 
 | Lauf | Streifen weg, spätestens | Halbblatt steht |
@@ -37,5 +50,4 @@ das ist nicht gemessen.
 
 - AC-16 nennt acht Ankünfte und ein Ereignis. Die Welt hatte zwei Ankünfte bis zur Mitte. Acht Ankünfte mit Klammer zeigt die
   Belegszene `story-011-lauf-streifen-und-karte-im-lauf/zr-lauf-web.png`, dort ohne echte Karte.
-- Im ersten Bild des Laufs zeigt die Karte manchmal noch die Hafennamen.
 - Nicht geprüft: Vorleser, iPhone.
