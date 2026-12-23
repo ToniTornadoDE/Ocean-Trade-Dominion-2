@@ -575,7 +575,6 @@ static func schiff_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			leer.schiff_id = schiff
 			return leer
 		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
-		_ziel_ergaenzen(s, netz)
 		var d: SchiffsPanel.Daten = _schiff_daten(s, schiffe, welt, texte)
 		if netz != null and d.linie_id != SchiffsPanel.LINIE_KEINE:
 			d.linie = _linien_name(netz.linie(d.linie_id), welt, texte)
@@ -605,26 +604,6 @@ static func _lage_wort(linie: LiniennetzLesesicht.LinienSicht, linien_texte: Lin
 	if linien_texte == null or linie.lage < 0 or linie.lage >= BrennpunkteQuellenRegister.LAGEN.size():
 		return ""
 	return linien_texte.f("lage_" + BrennpunkteQuellenRegister.LAGEN[linie.lage])
-
-
-# Setzt den Zielhafen eines fahrenden Schiffs aus seiner Linie. Die Schiffe-Sicht des Kerns baut ohne Liniennetz-Sicht
-# (sonst ein Zyklus, [method SchiffeSystem.lesesicht]) und lässt ihn auf 0. Regel wie dort: Überführung zum Wendehafen in
-# Fahrtrichtung, Fahrt zum nächsten Hafen der Folge; Häfen einer Linie wiederholen sich nicht. Ohne Linie bleibt er 0.
-static func _ziel_ergaenzen(s: SchiffeLesesicht.SchiffSicht, netz: LiniennetzLesesicht) -> void:
-	if s.ziel_hafen != 0 or netz == null or (s.zustand != SchiffeLesesicht.ZUSTAND_FAEHRT
-			and s.zustand != SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG):
-		return
-	var ls: LiniennetzLesesicht.LinienSicht = netz.linie(s.linie)
-	if ls == null or ls.haefen.is_empty():
-		return
-	var hin: bool = s.richtung == Linie.Richtung.HIN
-	if s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG:
-		s.ziel_hafen = ls.haefen.back() if hin else ls.haefen.front()
-		return
-	var start: int = ls.haefen.find(s.hafen)
-	var ziel: int = start + (1 if hin else -1)
-	if start >= 0 and ziel >= 0 and ziel < ls.haefen.size():
-		s.ziel_hafen = ls.haefen[ziel]
 
 
 ## Panel-Werte eines Schiffs aus [param s]; die Restzeit ist `t_ankunft − gueltig_ab_s` der Sicht [param schiffe].
@@ -762,13 +741,7 @@ static func zeitzeile_quellen(register: LesesichtRegister, befund: Object, texte
 	q.schiffe = func(_snapshot: Snapshot) -> Array[SchiffeLesesicht.SchiffSicht]:
 		var sicht: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
 		var leer: Array[SchiffeLesesicht.SchiffSicht] = []
-		if sicht == null:
-			return leer
-		var liste: Array[SchiffeLesesicht.SchiffSicht] = sicht.schiffe()
-		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
-		for s: SchiffeLesesicht.SchiffSicht in liste:
-			_ziel_ergaenzen(s, netz)
-		return liste
+		return sicht.schiffe() if sicht != null else leer
 	q.besitzer = besitzer
 	q.zeiten = zeiten
 	q.texte = texte

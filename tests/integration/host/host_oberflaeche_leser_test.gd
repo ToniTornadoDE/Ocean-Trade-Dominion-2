@@ -118,8 +118,7 @@ func _schiff(quelle: int, besitzer: int, linie: int, zustand: int) -> SchiffeLes
 	s.linie = linie
 	s.zustand = zustand
 	s.hafen = HAFEN_A
-	# Wie im Spiel: Die Schiffe-Sicht des Kerns kennt den Zielhafen fahrender Schiffe nicht (SchiffeSystem.lesesicht).
-	s.ziel_hafen = 0 if zustand == SchiffeLesesicht.ZUSTAND_FAEHRT else HAFEN_A
+	s.ziel_hafen = HAFEN_B
 	return s
 
 
@@ -615,22 +614,24 @@ func test_zeitzeile_hoehe_gleicht_rand_oben_der_karte() -> void:
 	assert_int(werte.hoehe).is_equal(int(karte["rand_oben"]))
 
 
-# Zielhafen fahrender Schiffe aus Linie, Richtung und Zustand; die Sicht des Kerns liefert ihn als 0.
-func test_host_oberflaeche_leser_ziel_folgt_richtung_und_ueberfuehrung() -> void:
-	var netz: LiniennetzLesesicht = _register.sichten[&"liniennetz"]
-	netz._linien[LINIE].haefen = [HAFEN_A, HAFEN_B, 3] as Array[int]
-	var hin: Linie.Richtung = Linie.Richtung.HIN
-	var zurueck: Linie.Richtung = Linie.Richtung.ZURUECK
-	for fall: Array in [
-		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_A, hin, HAFEN_B],
-		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_B, hin, 3],
-		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_B, zurueck, HAFEN_A],
-		[SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG, HAFEN_B, hin, 3],
-		[SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG, HAFEN_B, zurueck, HAFEN_A],
-	]:
-		var s: SchiffeLesesicht.SchiffSicht = _schiff(500, SPIELER, LINIE, fall[0])
-		s.ziel_hafen = 0
-		s.hafen = fall[1]
-		s.richtung = fall[2]
-		HostOberflaeche._ziel_ergaenzen(s, netz)
-		assert_int(s.ziel_hafen).is_equal(fall[3])
+# Der echte Kern liefert den Zielhafen des fahrenden Startschiffs (SchiffeSystem.lesesicht); Zeitzeile und Schiffs-Panel
+# nennen ihn ohne eigene Ergänzung im Host.
+func test_zeitzeile_und_panel_nennen_den_zielhafen_aus_dem_echten_kern() -> void:
+	# Arrange
+	var e: EchterKernAufbau = EchterKernAufbau.bauen()
+	assert_bool(e.gruenden()).is_true()
+	var register: LesesichtRegister = e.kern.lesesicht_register()
+	var texte: Dictionary = HostOberflaeche.aus_roh(HostOberflaeche.dateien_lesen()).texte()
+	var texte_quelle: Callable = func(k: StringName) -> String: return String(texte.get(String(k), "?"))
+	var zeiten: ZeitrafferBildWerte = ZeitrafferBildWerte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_ZEITTEXTE))
+	var eigene: Array = (register.sicht(&"schiffe") as SchiffeLesesicht).schiffe().filter(
+			func(s: SchiffeLesesicht.SchiffSicht) -> bool: return s.besitzer == SPIELER)
+	# Act
+	var q: ZeitzeileText.Quellen = HostOberflaeche.zeitzeile_quellen(register, e.befund, texte_quelle, SPIELER, zeiten)
+	var t: ZeitzeileText = ZeitzeileText.bilden(q, null, e.kern.spielzeit_s())
+	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(register, e.befund, texte_quelle).call(null, eigene[0].quelle)
+	# Assert
+	assert_str(t.hafen).is_equal("Rotterdam")
+	assert_str(t.lang).starts_with("Küstenfrachter in Rotterdam")
+	assert_str(d.ziel_hafen).is_equal("Rotterdam")
