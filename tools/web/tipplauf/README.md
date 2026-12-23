@@ -32,6 +32,8 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `rollen` | Kontor rollt so weit wie der Finger (375 × 568 und 390 × 844, Faktor 1, 2, 3) |
 | | `zeitzeile` | Zeitzeile oben bei 390 × 844 und 320 × 568, Nahsicht, Kontor; im Tab steht dafür das Band |
 | | `bogen` | Abrechnungsbogen nach der Rückkehr mit „Weiter“; „‹ Zurück“ auf Ebene 2 (390 × 844, 320 × 568) |
+| | `takt` | Takt im Linien-Panel wählen und setzen; „Ohne eigenen Nachweis“ nach drei Maßnahmen (390 × 844, 320 × 568) |
+| | `umzug` | „Spielstand importieren“ auf dem Gründungsblatt: abbrechen, Stand einfügen, Karte (390 × 844, 320 × 568) |
 | | `amkai` | Grundsatz „Am Kai“ auf alle drei Werte |
 | | `prognose` | Ergebniskarte mit Prognose („wie prognostiziert“) |
 | 2, allein | `bremse` | Rückkehr nach 48 h bei 6-fach gebremster CPU |

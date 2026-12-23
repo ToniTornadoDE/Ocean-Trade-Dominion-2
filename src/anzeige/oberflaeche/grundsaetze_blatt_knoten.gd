@@ -15,6 +15,7 @@ var _masse: OberflaecheMasse
 var _zeile_h: float
 var _prognose_text: String = ""
 var _gewaehlt_ms: int = 0
+var _nachweis: EoHinweisZeile = null
 
 
 ## [param blatt]: geöffnete Logik. [param zeit_ms]: `func() -> int`. [param masse] gibt Reitern `pille_h` und dem
@@ -33,6 +34,17 @@ func _init(blatt: GrundsaetzeBlatt, zeit_ms: Callable, masse: OberflaecheMasse, 
 ## Je Bild: zeichnet den Stand der Logik.
 func aktualisieren(_snapshot: Snapshot) -> void:
 	zeichnen()
+
+
+## Hängt [param zeile] („Ohne eigenen Nachweis“) als unterste Lesezeile des Kopfs ein (UX `kontor.md`, „Grenze erreicht“).
+func nachweis_hinweis_setzen(zeile: EoHinweisZeile) -> void:
+	_nachweis = zeile
+	zeichnen()
+
+
+## Die Zeile „Ohne eigenen Nachweis“; `null`, wenn keine eingehängt ist.
+func nachweis_hinweis() -> EoHinweisZeile:
+	return _nachweis
 
 
 ## Zeit der letzten Wahl in ms, für „wird gerechnet“ der Prognose-Zeile.
@@ -54,6 +66,8 @@ func zeichnen() -> void:
 	var rolle := KnotenAbgleich.new(ab.rolle(int(_masse.luecke)).inhalt())
 	for i: int in kopf.size():
 		_label(rolle, "Kopf%d" % i, kopf[i])
+	if _nachweis != null:
+		rolle.eigener("OhneNachweis", func() -> Node: return _nachweis)
 	rolle.fertig()
 	var eingabe: bool = _blatt.weg().nimmt_eingabe()
 	var reihe: BoxContainer = ab.kasten("Reiter", false)

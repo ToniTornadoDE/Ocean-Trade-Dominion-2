@@ -468,6 +468,8 @@ func _linie(_s: Snapshot, kennung: int) -> LinienPanel.Daten:
 	d.frei = 2
 	d.bedarf = 9
 	d.flotte_max = 12
+	d.takt_stufen.assign([{"h": 24, "bedarf": 3}, {"h": 12, "bedarf": 5}, {"h": 8, "bedarf": 7}, {"h": 6, "bedarf": 9}])
+	d.takt_stufe = 3
 	for i: int in 2:
 		var r := LinienPanel.Richtung.new()
 		r.richtung = "Richtung Rotterdam"

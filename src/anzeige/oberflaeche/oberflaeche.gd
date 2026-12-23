@@ -58,6 +58,8 @@ const BRENNPUNKT: StringName = &"brennpunkt"
 const HAFEN: StringName = &"hafen"
 ## Oberfläche: Linien-Panel.
 const LINIE: StringName = &"linie"
+## Textschlüssel des Hinweises „Ohne eigenen Nachweis: …“.
+const S_OHNE_NACHWEIS: StringName = &"bm_ohne_nachweis"
 ## Oberfläche: Infokarte der fremden Linie (ohne Knöpfe).
 const INFOKARTE_FREMDE_LINIE: StringName = &"infokarte_fremde_linie"
 ## Oberfläche: Brennpunktliste.
@@ -229,6 +231,10 @@ var _bp_liste: EoBrennpunktliste = null
 var _kandidaten_quelle: Callable = Callable()
 var _massnahmen_je_bp: int = 0
 var _bp_sheet: BrennpunktSheet = null
+# Quelle und Stand des Hinweises „Ohne eigenen Nachweis“; je Snapshot einmal gelesen, weil die Quelle das Log liest.
+var _ohne_nachweis_quelle: Callable = Callable()
+var _ohne_nachweis_id: int = -1
+var _ohne_nachweis_n: int = 0
 # Investieren-Zweig (Story 023 Teil E, EO Story 011): das Blatt mit seiner Hafenwahl, sobald der Host Quellen setzt.
 var _investieren: InvestierenBlatt = null
 var _verweise_quelle: Callable = Callable()
@@ -442,6 +448,7 @@ func _leiste_frei() -> bool:
 # Je Bild: gewählte Prognose von Linien-Panel oder Grundsätze-Blatt an die Karte (nur bei Änderung). Das Brennpunkt-Sheet
 # meldet über seinen Knoten selbst.
 func _panel_wahl_abgleichen() -> void:
+	_ohne_nachweis_zeigen()
 	var sicht: PrognoseLesesicht = null
 	if _lesesicht != null and _snapshot != null:
 		sicht = _lesesicht.prognose_lesen(_snapshot) as PrognoseLesesicht
@@ -1364,6 +1371,8 @@ func _inhalt_abgleichen() -> void:
 				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h)
 				_sheet.add_child(g)
 				_inhalt_knoten = g
+				g.nachweis_hinweis_setzen(_neue_nachweis_zeile())
+				_ohne_nachweis_zeigen()
 		INVESTIEREN:
 			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
 			if _investieren != null and is_same(oben, _investieren.sheet()):
@@ -1685,6 +1694,33 @@ func brennpunkt_verweise_setzen(quelle: Callable, marke: KarteWerte) -> void:
 	_verweis_marke = marke
 
 
+## Übergibt die Quelle des Hinweises „Ohne eigenen Nachweis“ in Brennpunkt-Sheet und Grundsätze-Blatt: [param quelle] ist
+## `func() -> int` und liefert die Zahl der Maßnahmen im Fenster, sobald die Grenze erreicht ist, sonst 0 (Brennpunkte und
+## Maßnahmen Regel 4). Ohne Quelle fehlt der Hinweis. Er sperrt nichts.
+func ohne_nachweis_quelle_setzen(quelle: Callable) -> void:
+	_ohne_nachweis_quelle = quelle
+	_ohne_nachweis_id = -1
+
+
+func _neue_nachweis_zeile() -> EoHinweisZeile:
+	return EoHinweisZeile.new(_ek_werte.schrift_leise if _ek_werte != null else Color.WHITE,
+			_masse.luecke if _masse != null else 0.0, _ek_werte.groesse_klein if _ek_werte != null else 0)
+
+
+# Schreibt den Hinweis in das offene Sheet; liest die Quelle nur bei neuer Snapshot-ID.
+func _ohne_nachweis_zeigen() -> void:
+	if _inhalt_knoten == null or not _inhalt_knoten.has_method(&"nachweis_hinweis"):
+		return
+	var zeile: EoHinweisZeile = _inhalt_knoten.call(&"nachweis_hinweis")
+	if zeile == null:
+		return
+	var id: int = _aktuelle_snapshot_id()
+	if id != _ohne_nachweis_id or id < 0:
+		_ohne_nachweis_id = id
+		_ohne_nachweis_n = int(_ohne_nachweis_quelle.call()) if _ohne_nachweis_quelle.is_valid() else 0
+	zeile.text_setzen(String(_texte.call(S_OHNE_NACHWEIS)).format({"n": _ohne_nachweis_n}) if _ohne_nachweis_n > 0 else "")
+
+
 ## Die Logik des offenen Brennpunkt-Sheets; `null`, wenn es nicht oben liegt.
 func brennpunkt_sheet() -> BrennpunktSheet:
 	return _bp_sheet
@@ -1744,9 +1780,11 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	k.heimathafen_quelle_setzen(_heimathafen_aus)
 	if _karte != null:
 		k.prognose_wahl_geaendert.connect(_karte.prognose_wahl)
+	k.nachweis_hinweis_setzen(_neue_nachweis_zeile())
 	_sheet.add_child(k)
 	_inhalt_knoten = k
 	k.aktualisieren(s)
+	_ohne_nachweis_zeigen()
 
 
 # Name einer Maßnahme (Zeile 1 des Felds; GDD Brennpunkte und Maßnahmen, UI-Texte). Den Liniennamen und die Zahlen liest

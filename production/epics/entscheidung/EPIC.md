@@ -114,6 +114,9 @@ None.
 | 033 | [Zeitzeile oben auf der Karte](story-033-zeitzeile-oben.md) | UI | In Review | ADR-0007, ADR-0005 |
 | 034 | [Abrechnungsbogen nach der Rückkehr mit echten Quellen](story-034-folge-mit-echten-quellen.md) | Integration | In Review | ADR-0007, ADR-0013 |
 | 035 | [Sichtbares „‹ Zurück“ auf Ebene 2](story-035-zurueck-auf-ebene-2.md) | UI | In Review | ADR-0007 |
+| 036 | [Hinweis „Ohne eigenen Nachweis“](story-036-hinweis-ohne-eigenen-nachweis.md) | UI | In Review | ADR-0007 |
+| 037 | [Takt-Feld im Linien-Panel](story-037-takt-feld-im-linien-panel.md) | UI | In Review | ADR-0007 |
+| 038 | [Link „Spielstand importieren“ auf dem Gründungsblatt](story-038-import-link-gruendungsblatt.md) | Integration | In Review | ADR-0002, ADR-0009 |
 
 **Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 

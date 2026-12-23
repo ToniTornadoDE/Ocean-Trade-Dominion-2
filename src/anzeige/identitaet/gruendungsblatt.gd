@@ -17,6 +17,8 @@ extends Control
 signal gruenden_getippt(parameter: GruendungsblattZustand.Parameter)
 ## Der Spieler tippte „Abbrechen“; der Zustand hat Name, Hinweisstand und Wahl verworfen.
 signal abbrechen_getippt
+## Der Spieler tippte den Link „Spielstand importieren“ ([method import_link_setzen]); die Eingaben bleiben stehen.
+signal import_getippt
 ## Ein Tupfen wurde gewählt (nur wenn der Zustand die Wahl annahm).
 signal tupfen_gewaehlt(schluessel: StringName)
 ## Das Blatt ist nach [method oeffnen] ganz eingeglitten.
@@ -93,6 +95,7 @@ var _scroll: ScrollContainer = null
 var _spalte: VBoxContainer = null
 # Platz unter der Knopfzeile und seine Höhe ohne Safe Area.
 var _platz_unten: Control = null
+var _import_link: GruendungsblattImportLink = null
 var _rand_unten: int = 0
 # Aktuelle Hebung des Blatts durch die Tastatur in Bildeinheiten.
 var _hub: float = 0.0
@@ -212,8 +215,8 @@ func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte, pl
 	spalte.add_child(satz)
 	spalte.add_child(_abstand(ABSTAND_KNOPF))
 	spalte.add_child(_knopfzeile())
-	# Unter dem Knopf: Link-Zeile („Spielstand importieren“) nur als Platz, ohne Bedienelement (Story 009, Implementation
-	# Notes); mit „Abbrechen“ entfällt sie, dann gilt `rand_unten` (UX, Layout Zones).
+	# Unter dem Knopf: Platz der Link-Zeile „Spielstand importieren“ ([method import_link_setzen]); mit „Abbrechen“
+	# entfällt sie, dann gilt `rand_unten` (UX, Layout Zones).
 	var unten: int = RAND_UNTEN if _zustand.abbrechen_sichtbar() else ABSTAND_LINK + H_LINK
 	_rand_unten = unten
 	_platz_unten = _abstand(unten)
@@ -342,6 +345,34 @@ func gruenden_zuruecknehmen() -> void:
 	_zustand.gruenden_zuruecknehmen()
 	_gegruendet = false
 	_aktualisieren()
+
+
+## Setzt den Link „Spielstand importieren“ in die Zeile unter „Reederei gründen“; nach [method einrichten]. Mit
+## [param grund] (ohne Speicher, UR15) steht er gesperrt mit diesem Satz. Mit „Abbrechen“ gibt es ihn nicht (GDD Regel 2:
+## nur bei leerem Speicher), der Aufruf bleibt dann ohne Wirkung.
+func import_link_setzen(text: String, grund: String = "") -> void:
+	if _platz_unten == null or _import_link != null or _zustand.abbrechen_sichtbar():
+		return
+	_import_link = GruendungsblattImportLink.new(text, grund, PETROL, SCHRIFT_FELD, SCHRIFT_NEBEN, KNOPF_GESPERRT_ALPHA)
+	_import_link.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_import_link.offset_top = ABSTAND_LINK
+	_import_link.offset_bottom = ABSTAND_LINK + H_LINK
+	_import_link.pressed.connect(import_tippen)
+	_platz_unten.add_child(_import_link)
+
+
+## Der Link „Spielstand importieren“; `null`, wenn es ihn nicht gibt.
+func import_link() -> GruendungsblattImportLink:
+	return _import_link
+
+
+## Ein Tipp auf den Link: schließt die Tastatur und meldet [signal import_getippt]. Gesperrt und nach „Reederei gründen“
+## ohne Wirkung.
+func import_tippen() -> void:
+	if _import_link == null or _import_link.disabled or _gegruendet:
+		return
+	_eingabe_schliessen()
+	import_getippt.emit()
 
 
 ## Ein Tipp auf „Abbrechen“.

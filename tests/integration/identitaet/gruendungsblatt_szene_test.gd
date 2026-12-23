@@ -133,3 +133,48 @@ func _bedienbereich(link: bool) -> float:
 	var unten: int = (Gruendungsblatt.ABSTAND_LINK + Gruendungsblatt.H_LINK) if link else Gruendungsblatt.RAND_UNTEN
 	return Gruendungsblatt.TUPFEN_TREFFER + Gruendungsblatt.H_ZEILE + Gruendungsblatt.H_SATZ \
 			+ Gruendungsblatt.ABSTAND_KNOPF + Gruendungsblatt.H_KNOPF + unten
+
+
+# Link „Spielstand importieren“ (GDD Regel 2; UX, Layout Zones): 44 dp, 8 dp unter dem Knopf, ohne das Blatt zu ändern.
+func test_import_link_steht_44_dp_hoch_unter_gruenden_und_meldet_den_tipp() -> void:
+	for groesse: Vector2i in [Vector2i(390, 844), Vector2i(320, 568)]:
+		var szene: Node = await _oeffnen(groesse)
+		var blatt: Gruendungsblatt = szene.blatt()
+		var vorher: Rect2 = blatt.lage()["blatt"]
+		var gezaehlt: Array[int] = [0]
+		blatt.import_getippt.connect(func() -> void: gezaehlt[0] += 1)
+
+		blatt.import_link_setzen("Spielstand importieren")
+		await get_tree().process_frame
+		blatt.import_link().pressed.emit()
+
+		var link: Rect2 = blatt.import_link().get_global_rect()
+		var knopf: Rect2 = blatt.gruenden_knopf().get_global_rect()
+		assert_float(link.size.y).is_equal(float(Gruendungsblatt.H_LINK))
+		assert_float(link.size.x).is_equal(knopf.size.x)
+		assert_float(link.position.y - knopf.end.y).is_equal(float(Gruendungsblatt.ABSTAND_LINK))
+		assert_that(blatt.lage()["blatt"]).is_equal(vorher)
+		assert_int(gezaehlt[0]).is_equal(1)
+
+
+func test_import_link_mit_grund_passt_in_die_zeile_und_meldet_nichts() -> void:
+	var szene: Node = await _oeffnen(Vector2i(320, 568))
+	var blatt: Gruendungsblatt = szene.blatt()
+	var gezaehlt: Array[int] = [0]
+	blatt.import_getippt.connect(func() -> void: gezaehlt[0] += 1)
+
+	blatt.import_link_setzen("Spielstand importieren", "In diesem Fenster wird nichts gesichert.")
+	await get_tree().process_frame
+	blatt.import_tippen()
+
+	var spalte: Control = blatt.import_link().get_child(0)
+	assert_float(spalte.get_combined_minimum_size().y).is_less_equal(float(Gruendungsblatt.H_LINK))
+	assert_float(spalte.get_combined_minimum_size().x).is_less_equal(blatt.import_link().size.x)
+	assert_int(gezaehlt[0]).is_equal(0)
+
+
+func test_import_link_fehlt_mit_abbrechen() -> void:
+	var szene: Node = await _oeffnen(Vector2i(390, 844), GruendungsblattZustand.Fall.BESTEHENDE_WELT)
+	var blatt: Gruendungsblatt = szene.blatt()
+	blatt.import_link_setzen("Spielstand importieren")
+	assert_object(blatt.import_link()).is_null()

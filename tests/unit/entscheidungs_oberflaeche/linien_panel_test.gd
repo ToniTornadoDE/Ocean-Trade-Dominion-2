@@ -8,7 +8,7 @@ const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 ## Kopie von `assets/data/darstellung/linien_panel.json`.
 const PANEL: Dictionary = {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt", "lage_unterbesetzt": "unterbesetzt",
 		"lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe", "takt": "Soll {soll} h, Ist {ist} h",
 		"takt_ohne_ist": "Soll {soll} h, Ist wird gemessen",
@@ -19,7 +19,8 @@ const PANEL: Dictionary = {
 		"aufloesen_reise": "Sie beenden ihre laufende Reise und liegen dann frei auf Reede.",
 		"aufloesen_reise_eins": "Es beendet seine laufende Reise und liegt dann frei auf Reede.",
 		"aufloesen_abbrechen": "Abbrechen", "aufloesen_ausfuehren": "Auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen",
+		"takt_stufe": "{h} h", "takt_schiffe": "{n} Sch.", "takt_gilt": "gilt", "takt_waehlen": "Takt wählen", "takt_setzen": "Takt setzen"},
 }
 ## Tippfläche Mindestmaß (Schiffe AC-55), dp.
 const TIPP_MIN_DP: float = 44.0
@@ -280,3 +281,79 @@ func test_linien_panel_ist_ohne_messwert_wird_gemessen() -> void:
 	assert_str((_panel(d).get_node("Rolle/Inhalt/TaktZeile") as Label).text).is_equal("Soll 6 h, Ist 12 h")
 	d.takt_ist_h = LinienPanel.OHNE_MESSWERT
 	assert_str((_panel(d).get_node("Rolle/Inhalt/TaktZeile") as Label).text).is_equal("Soll 6 h, Ist wird gemessen")
+
+
+# --- Feld Takt (Liniennetz AC-69, AC-72; UX `panels.md` PN-5, PN-7, PN-8) ---
+
+const STUFE_8_H: int = 2
+const STUFE_6_H: int = 3
+
+
+func _daten_mit_takt() -> LinienPanel.Daten:
+	var d: LinienPanel.Daten = _daten()
+	d.takt_stufen.assign([{"h": 24, "bedarf": 1}, {"h": 12, "bedarf": 2}, {"h": 8, "bedarf": 3}, {"h": 6, "bedarf": 4}])
+	d.takt_stufe = STUFE_6_H
+	return d
+
+
+func _chip(p: LinienPanel, index: int) -> EoTaktChip:
+	return p.get_node("Takt/Stufen/Stufe%d" % index) as EoTaktChip
+
+
+func test_linien_panel_ac69_vier_chips_nennen_abstand_ringe_und_bedarf() -> void:
+	var p: LinienPanel = _panel(_daten_mit_takt())
+	for fall: Array in [[0, "24 h", 1, "1 Sch."], [1, "12 h", 2, "2 Sch."], [2, "8 h", 3, "3 Sch."], [3, "6 h", 0, "gilt"]]:
+		var c: EoTaktChip = _chip(p, fall[0])
+		assert_str((c.get_node("Spalte/Stunden") as Label).text).is_equal(fall[1])
+		assert_int(c.ringe()).is_equal(fall[2])
+		assert_str(c.bedarf_text()).is_equal(fall[3])
+		assert_float(c.get_combined_minimum_size().y).is_greater_equal(TIPP_MIN_DP)
+	assert_bool(_chip(p, STUFE_6_H).disabled).is_true()
+	assert_str(_text(p, "Takt/TaktText")).is_equal("Takt wählen")
+	assert_str(_text(p, "Setzen")).is_equal("Takt setzen")
+	assert_bool((p.get_node("Setzen") as Button).disabled).is_true()
+
+
+func test_linien_panel_ac72_stufe_waehlen_sendet_nichts_und_zweiter_tipp_hebt_auf() -> void:
+	var p: LinienPanel = _panel(_daten_mit_takt())
+	_chip(p, STUFE_8_H).pressed.emit()
+	assert_int(p.takt_gewaehlt()).is_equal(STUFE_8_H)
+	assert_bool(_chip(p, STUFE_8_H).button_pressed).is_true()
+	assert_bool((p.get_node("Setzen") as Button).disabled).is_false()
+	_chip(p, STUFE_8_H).pressed.emit()
+	assert_int(p.takt_gewaehlt()).is_equal(KommandoWeg.KEINE_WAHL)
+	assert_bool((p.get_node("Setzen") as Button).disabled).is_true()
+	assert_array(_kern.gesendet).is_empty()
+
+
+func test_linien_panel_geltende_stufe_waehlt_nichts() -> void:
+	var p: LinienPanel = _panel(_daten_mit_takt())
+	assert_bool(p.takt_tippen(STUFE_6_H)).is_false()
+	assert_int(p.takt_gewaehlt()).is_equal(KommandoWeg.KEINE_WAHL)
+
+
+func test_linien_panel_takt_und_schiffszahl_verwerfen_einander() -> void:
+	var p: LinienPanel = _panel(_daten_mit_takt())
+	p.plus()
+	assert_str(_text(p, "Setzen")).is_equal("Schiffszahl setzen")
+	p.takt_tippen(STUFE_8_H)
+	assert_bool(p.gewaehlt()).is_false()
+	assert_int(p.ziel()).is_equal(4)
+	assert_str(_text(p, "Setzen")).is_equal("Takt setzen")
+	p.plus()
+	assert_int(p.takt_gewaehlt()).is_equal(KommandoWeg.KEINE_WAHL)
+	assert_int(p.ziel()).is_equal(5)
+
+
+func test_linien_panel_takt_setzen_sendet_takt_und_neue_stufe_gilt() -> void:
+	var p: LinienPanel = _panel(_daten_mit_takt())
+	p.takt_tippen(STUFE_8_H)
+	var kandidaten: Array = _prognose.anforderungen.back()[1]
+	assert_int(kandidaten.size()).is_equal(1)
+	(p.get_node("Setzen") as Button).pressed.emit()
+	assert_int(_kern.gesendet.size()).is_equal(1)
+	assert_str(String(_kern.gesendet[0].art)).is_equal(String(LiniennetzApi.ART_TAKT_SETZEN))
+	assert_int(int(_kern.gesendet[0].nutzdaten[LiniennetzApi.NUTZ_LINIE])).is_equal(LINIE_NORD)
+	assert_int(int(_kern.gesendet[0].nutzdaten[LiniennetzApi.NUTZ_STUFE])).is_equal(STUFE_8_H)
+	assert_str(_chip(p, STUFE_8_H).bedarf_text()).is_equal("gilt")
+	assert_str(_text(p, "Takt/TaktText")).is_equal("Maßnahme gesetzt")

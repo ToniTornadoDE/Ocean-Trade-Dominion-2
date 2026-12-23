@@ -87,6 +87,7 @@ var _masse: OberflaecheMasse = null
 var _weg_werte: KommandoWeg.Werte = null
 var _band_werte: HinweisbandWerte = null
 var _meldungen_werte: SpielstandMeldungenWerte = null
+var _spielstand_sicht: SpielstandLesesicht = null
 var _darstellung_werte: DarstellungSheet.Werte = null
 var _texte: Dictionary = {}
 var _bogen_werte: Abrechnungsbogen.Werte = null
@@ -193,6 +194,18 @@ func anhaengen(host: Node, karte: Karte) -> void:
 		host.move_child(oberflaeche, karte.get_index() + 1)
 
 
+## Text des Links „Spielstand importieren“ auf dem Gründungsblatt.
+func import_link_text() -> String:
+	return _meldungen_werte.eintrag_text(SpielstandLesesicht.EINTRAG_IMPORT_LINK) if _meldungen_werte != null else ""
+
+
+## Satz, mit dem der Link ohne Speicher gesperrt ist (UR15); leer, wenn er frei ist.
+func import_link_grund() -> String:
+	if _meldungen_werte == null or _spielstand_sicht == null:
+		return ""
+	return _meldungen_werte.grund_text(_spielstand_sicht.eintrag_grund(SpielstandLesesicht.EINTRAG_IMPORT_LINK))
+
+
 ## Richtet die eingehängte Oberfläche ein: Ports des Kerns, Karte, Maße, Lesesicht des Spielstands (nur mit
 ## [param umgebung] und [param spielstand]), Band- und Menüwerte, Kommandowege; danach Plattform, Schließzeiten des
 ## Nachweises (dasselbe Objekt wie für Einstieg und Karte) und die Geräte-Einstellungen. [param texte] ist
@@ -205,6 +218,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var sicht: SpielstandLesesicht = null
 	if umgebung != null and spielstand != null:
 		sicht = SpielstandLesesicht.new(umgebung, spielstand, kern.kern_status())
+	_spielstand_sicht = sicht
 	var register: LesesichtRegister = kern.lesesicht_register()
 	var besitzer: int = KommandoDienst.BESITZER_SPIELER
 	var liste: Callable = brennpunkt_liste_quelle(register, _befund, besitzer)
@@ -234,6 +248,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
 	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, _kommandos_zu(kern)), je_bp)
+	oberflaeche.ohne_nachweis_quelle_setzen(ohne_nachweis_quelle(kern))
 	oberflaeche.brennpunkt_verweise_setzen(verweise_quelle(register, _befund, _kommandos_zu(kern)), _marke_werte)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
@@ -458,9 +473,19 @@ static func brennpunkt_liste_quelle(register: LesesichtRegister, befund: Object,
 		return bl
 
 
+## Quelle des Hinweises „Ohne eigenen Nachweis“ `func() -> int`: `eingriffe_nachweis_max` des Kerns, sobald das laufende
+## Fenster so viele Maßnahmen hat, sonst 0 (Brennpunkte und Maßnahmen Regel 4).
+static func ohne_nachweis_quelle(kern: Kern) -> Callable:
+	return func() -> int:
+		var planer: KontrollPlaner = kern.kontroll_planer()
+		if planer == null or not BrennpunkteBearbeitet.ohne_eigenen_nachweis(kern.lesesicht_port(), planer.eingriffe_nachweis_max):
+			return 0
+		return planer.eingriffe_nachweis_max
+
+
 ## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten` (Story 023 Teil D). Liest bei
 ## jedem Aufruf neu aus [param register]: Schiffszahl und Bedarf aus den Katalog-Sichten von Brennpunkte; Takt soll/ist
-## aus `liniennetz`; Schiffsliste und freie Schiffe des [param besitzer] (unzugeteilte eigene plus ausscheidende dieser
+## und die Taktstufen mit Schiffsbedarf aus `liniennetz` und den Regeldaten; Schiffsliste und freie Schiffe des [param besitzer] (unzugeteilte eigene plus ausscheidende dieser
 ## Linie, wie [method SchiffsPanel.ablehnung_text] sie meint) aus `schiffe`; wartende TEU je Richtung und Hafen aus
 ## `fracht`; `flotte_max` aus den Regeldaten von Schiffe und Reisen. Mit [param schiffs_texte] kommen die Sätze zu
 ## `zu_wenig_schiffe` und `flotte_max` und die Richtungswörter dazu; [param texte] (`func(schluessel) -> String`)
@@ -479,6 +504,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 	var sichten: BrennpunktKatalogSichtenRegister = a.sichten
 	var welt: WeltLeser = lb.regeln.welt
 	var flotte_max: int = lb.schiffe_regeldaten.flotte_max if lb.schiffe_regeldaten != null else 0
+	# Je Hafenfolge einmal gerechnet: Stufen und Bedarf hängen nur an Regel- und Weltdaten.
+	var stufen_zu: Dictionary[PackedInt64Array, Array] = {}
 	return func(_snapshot: Snapshot, linie: int) -> LinienPanel.Daten:
 		var d: LinienPanel.Daten = LinienPanel.Daten.new()
 		d.linie_id = linie
@@ -491,6 +518,13 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			d.linie = _linien_name(ls, welt, texte)
 			d.lage = _lage_wort(ls, linien_texte)
 			d.takt_soll_h = maxi(ls.takt_h, 0)
+			var haefen := PackedInt64Array(ls.haefen)
+			if not stufen_zu.has(haefen):
+				stufen_zu[haefen] = _takt_stufen(lb, haefen)
+			d.takt_stufen.assign(stufen_zu[haefen])
+			for i: int in d.takt_stufen.size():
+				if int(d.takt_stufen[i]["h"]) == ls.takt_h:
+					d.takt_stufe = i
 			# `KEINE` ist kleiner als jeder Messwert; fehlen beide, bleibt es bei `OHNE_MESSWERT`.
 			d.takt_ist_h = maxi(ls.ist_abstand_h_hin, ls.ist_abstand_h_zurueck)
 		var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht

@@ -37,6 +37,7 @@ var _prognose: Callable
 var _zeit_ms: Callable
 var _texte: Callable
 var _hinweis: Label
+var _nachweis: EoHinweisZeile = null
 var _hafen: Button = null
 var _felder: Array[Button] = []
 var _knopf: Button
@@ -107,6 +108,19 @@ func verweise_setzen(arten: Array[StringName], luecke: float) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		reihe.add_child(b)
 	zeichnen()
+
+
+## Hängt [param zeile] („Ohne eigenen Nachweis“) als unterste Lesezeile über Liste und Felder ein (UX `brennpunkt.md`, K5).
+func nachweis_hinweis_setzen(zeile: EoHinweisZeile) -> void:
+	_nachweis = zeile
+	_nachweis.name = "OhneNachweis"
+	add_child(_nachweis)
+	move_child(_nachweis, _hinweis.get_index() + 1)
+
+
+## Die Zeile „Ohne eigenen Nachweis“; `null`, wenn keine eingehängt ist.
+func nachweis_hinweis() -> EoHinweisZeile:
+	return _nachweis
 
 
 ## Setzt die Maße (GDD Formel `bedien_h`, `liste_min`): Felder [param zeile_h] hoch, „Hafen ansehen“ als Listeneintrag

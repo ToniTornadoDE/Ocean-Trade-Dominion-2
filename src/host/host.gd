@@ -1752,6 +1752,10 @@ func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
 	else:
 		blatt.gruenden_getippt.connect(func(p: GruendungsblattZustand.Parameter) -> void:
 			gruendung_bestaetigen(p.name, p.hausfarbe, p.heimathafen))
+		# Leerer Speicher: Der Spieler kann einen Stand mitbringen (GDD Einstieg, Edge Case Umzug; AC-14).
+		if e.spielstand_anschluss != null and e.oberflaeche != null:
+			blatt.import_link_setzen(e.oberflaeche.import_link_text(), e.oberflaeche.import_link_grund())
+			e.spielstand_anschluss.import_link_verbinden(blatt, abdeckung)
 	# Abbrechen ruft nie einen Dienst: der Einstieg stellt den Zustand davor wieder her (identitaet/011).
 	blatt.abbrechen_getippt.connect(e.einstieg.gruendung_abbrechen)
 	blatt.abgeglitten.connect(e.einstieg.gruendung_blatt_abgeglitten)

@@ -231,3 +231,20 @@ func test_verweis_knopf_bleibt_ohne_massnahme_frei_und_ist_bei_geloestem_brennpu
 	_knoten().aktualisieren(_ls.snapshot())
 	assert_str(hinweis.text).is_equal("bm_geloest")
 	assert_bool(_verweis().disabled).is_true()
+
+
+# „Ohne eigenen Nachweis“ (Brennpunkte Regel 4; UX `brennpunkt.md` K5): direkt über Liste und Feldern, nur an der Grenze.
+func test_hinweis_ohne_eigenen_nachweis_steht_nur_an_der_grenze_und_sperrt_nichts() -> void:
+	var massnahmen: Array[int] = [0]
+	_o.ohne_nachweis_quelle_setzen(func() -> int: return massnahmen[0])
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	var zeile: EoHinweisZeile = _knoten().nachweis_hinweis()
+	assert_str(zeile.text()).is_empty()
+	_o.schliessen()
+	massnahmen[0] = 3
+	_o.ohne_nachweis_quelle_setzen(func() -> int: return massnahmen[0])
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	zeile = _knoten().nachweis_hinweis()
+	assert_str(zeile.text()).is_equal("bm_ohne_nachweis")
+	assert_int(zeile.get_index()).is_equal(1)
+	assert_bool((_knoten().get_node("Feld0") as Button).disabled).is_false()

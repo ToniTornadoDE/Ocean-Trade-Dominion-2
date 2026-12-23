@@ -21,6 +21,8 @@ var _einstieg: Einstieg
 var _blatt: Gruendungsblatt = null
 var _abdeckung: CanvasItem = null
 var _zustand: GruendungsblattZustand = null
+# Wahr, solange das Import-Sheet über den Link des Gründungsblatts offen ist.
+var _import_vom_blatt: bool = false
 # Teile des Zeitraffers, die die Sperre verdeckt, mit ihrer Sichtbarkeit davor.
 var _verdeckt: Dictionary[CanvasItem, bool] = {}
 
@@ -52,6 +54,7 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_oberflaeche.spielstand_export_text_getippt.connect(_export_nicht_moeglich)
 	_oberflaeche.spielstand_inhalt = tippflaeche_inhalt
 	plattform.tippflaeche_ergebnis.connect(_auf_tippflaeche)
+	_oberflaeche.oberflaeche_gewechselt.connect(_auf_oberflaeche_gewechselt)
 
 
 ## Verbindet die Sperre über der Karte (GDD Spielstand AC-40): „Neu laden“ ruft [param neu_laden]; solange die Sperre steht,
@@ -88,6 +91,27 @@ func blatt_setzen(blatt: Gruendungsblatt, abdeckung: CanvasItem, zustand: Gruend
 	_blatt = blatt
 	_abdeckung = abdeckung
 	_zustand = zustand
+
+
+## Das Gründungsblatt bei leerem Speicher: Sein Link „Spielstand importieren“ öffnet das Import-Sheet, das unter dem Blatt
+## liegt; das Blatt weicht so lange. Schließt der Spieler die Sheets, steht es wieder da (GDD Einstieg, Edge Case Umzug).
+func import_link_verbinden(blatt: Gruendungsblatt, abdeckung: CanvasItem) -> void:
+	_blatt = blatt
+	_abdeckung = abdeckung
+	blatt.import_getippt.connect(_auf_import_link)
+
+
+func _auf_import_link() -> void:
+	_ablauf.eintrag_gewaehlt(SpielstandLesesicht.EINTRAG_IMPORT_LINK)
+	# Öffnet die Oberfläche nichts (etwa im Querformat), bleibt das Blatt stehen.
+	_import_vom_blatt = _oberflaeche.offene_oberflaeche() == EoSpielstandSheets.IMPORT
+	_blatt_sichtbar(not _import_vom_blatt)
+
+
+func _auf_oberflaeche_gewechselt(art: StringName, _kennung: int) -> void:
+	if _import_vom_blatt and art == Oberflaeche.KEINE:
+		_import_vom_blatt = false
+		_blatt_sichtbar(true)
 
 
 ## „Reederei gründen“ im gesetzten Blatt.

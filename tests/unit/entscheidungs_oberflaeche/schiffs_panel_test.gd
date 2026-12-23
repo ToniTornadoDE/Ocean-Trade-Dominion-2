@@ -8,7 +8,7 @@ const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klass
 const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 const LP: Dictionary = {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt",
 		"lage_unterbesetzt": "unterbesetzt", "lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe",
 		"takt": "Soll {soll} h, Ist {ist} h",
@@ -20,7 +20,8 @@ const LP: Dictionary = {
 		"aufloesen_reise": "Sie beenden ihre laufende Reise und liegen dann frei auf Reede.",
 		"aufloesen_reise_eins": "Es beendet seine laufende Reise und liegt dann frei auf Reede.",
 		"aufloesen_abbrechen": "Abbrechen", "aufloesen_ausfuehren": "Auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe", "anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff", "setzen": "Schiffszahl setzen",
+		"takt_stufe": "{h} h", "takt_schiffe": "{n} Sch.", "takt_gilt": "gilt", "takt_waehlen": "Takt wählen", "takt_setzen": "Takt setzen"},
 }
 ## Zinnober der Hausfarben (darf bei Ablehnungen nirgends erscheinen).
 const ZINNOBER: Color = Color("#E2532D")

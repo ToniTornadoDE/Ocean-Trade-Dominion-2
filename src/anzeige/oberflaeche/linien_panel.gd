@@ -1,8 +1,9 @@
 ## Linien-Panel (Entscheidungs-Oberfläche Story 017; GDD Regel 8, Zeile „Linien-Panel“, Regel 10; Schiffe und Reisen
 ## AC-54, AC-55, AC-58; Fracht und Nachfrage AC-67; UX-Spec `panels.md`, Wireframe „Linien-Panel“, P8, Z2;
 ## TR-oberflaeche-002, TR-schiffe-012, TR-liniennetz-012). Titel mit Lage, Takt-Zeile, wartende TEU je Richtung, Liste
-## „Schiffe dieser Linie“ mit „Linie auflösen“ als letztem Eintrag, Feld Schiffszahl mit −, +, „Auf Bedarf“, Vorschau-Satz
-## und Prognose-Zeile, Primärknopf „Schiffszahl setzen“.
+## „Schiffe dieser Linie“ mit „Linie auflösen“ als letztem Eintrag, Feld Takt mit vier Stufen-Chips (Story 037;
+## Liniennetz und Takt AC-69, AC-72), Feld Schiffszahl mit −, +, „Auf Bedarf“, Vorschau-Satz
+## und Prognose-Zeile, Primärknopf „Takt setzen“ oder „Schiffszahl setzen“ je nach Wahl; höchstens eine Wahl je Panel.
 ##
 ## Wählen und Senden laufen über den injizierten [KommandoWeg] des Sheets (`Oberflaeche.kommando_weg(sheet)`): −, + und
 ## „Auf Bedarf“ ändern nur die Zielzahl des Zählers (sichtbar im nächsten Bild, ohne Kommando); erst
@@ -15,7 +16,8 @@
 ## Zählers nach Z2 (`mini(aktuell + frei, flotte_max)`) und rundet TEU auf 10 wie das Hafen-Panel. Keine Animation,
 ## also auch bei reduzierter Bewegung nur das Schlussbild; kein `_process`, kein Ton.
 ##
-## Knotennamen: `Titel`, `TaktZeile`, `Wartend0` …, `SchiffeKopf`, `Schiff0` … (Buttons), `Aufloesen`, `Feld` mit
+## Knotennamen: `Titel`, `TaktZeile`, `Wartend0` …, `SchiffeKopf`, `Schiff0` … (Buttons), `Aufloesen`, `Takt` mit
+## `Stufen` (`Stufe0` …) und `TaktText`; `Feld` mit
 ## `Zaehler` (`Minus`, `Anzeige`, `Plus`, `Bedarf`), `Grund`, `Vorschau`, `Prognose`; `Setzen`. Bei offenem
 ## Bestätigungsstreifen ([method streifen_zeigen]) stehen statt Liste, Feld und `Setzen` `StreifenTitel`, `StreifenGrund`,
 ## `StreifenZeile0` … und `Streifen` mit `Abbrechen` und `Ausfuehren` (UX `panels.md`, Z3).
@@ -35,6 +37,8 @@ const TEU_SCHRITT: int = 10
 const OHNE_MESSWERT: int = -1
 ## Alpha eines gesperrten Zähler-Knopfs (UX-Spec `panels.md`, Zustand 3: „mit 40 %“).
 const GESPERRT_ALPHA: float = 0.4
+## Stunden eines Tags; ein Ring je Abfahrt am Tag.
+const STUNDEN_JE_TAG: int = 24
 ## Lücke im Text der gewählten Schiffszahl, in die der Pfeil gezeichnet wird: Die eingebaute Schrift kennt „→“ nicht, der
 ## Web-Bau zeigte ein Kästchen. Geschützte Leerzeichen, damit die Lücke nicht umbricht.
 const PFEIL_PLATZ: String = "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0"
@@ -76,6 +80,10 @@ class Daten extends RefCounted:
 	var takt_soll_h: int = 0
 	## Ist-Abstand in Stunden, der größere Wert der beiden Richtungen; [constant OHNE_MESSWERT] ohne Messwert.
 	var takt_ist_h: int = OHNE_MESSWERT
+	## Taktstufen in der Reihenfolge ihres Index: `h` (Stunden) und `bedarf` (Schiffe; unter 0 unbekannt). Leer: kein Feld.
+	var takt_stufen: Array[Dictionary] = []
+	## Index der geltenden Stufe in [member takt_stufen]; -1 unbekannt.
+	var takt_stufe: int = -1
 	## Wartende TEU je Richtung.
 	var wartend: Array[Richtung] = []
 	## Schiffe der Linie in Anzeigereihenfolge.
@@ -105,9 +113,10 @@ class Texte extends RefCounted:
 			"lage_wird_gemessen", "lage_ohne_schiffe", "takt", "takt_ohne_ist", "wartend", "schiffe_kopf", "aufloesen", "aufloesen_titel",
 			"aufloesen_titel_ohne", "aufloesen_schiffe", "aufloesen_schiffe_eins", "aufloesen_reise",
 			"aufloesen_reise_eins", "aufloesen_abbrechen", "aufloesen_ausfuehren", "minus", "plus",
-			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "anzeige_wahl_eins", "setzen"]
+			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "anzeige_wahl_eins", "setzen",
+			"takt_stufe", "takt_schiffe", "takt_gilt", "takt_waehlen", "takt_setzen"]
 	## Pflichtschlüssel unter `masse` (dp).
-	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h"]
+	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h", "stufe_h", "stufe_umriss"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
 	## Mindestseite einer Tippfläche (−, +), dp.
@@ -118,6 +127,10 @@ class Texte extends RefCounted:
 	var eintrag_h: int = 0
 	## Höhe des Primärknopfs, dp.
 	var knopf_h: int = 0
+	## Höhe eines Stufen-Chips, dp.
+	var stufe_h: int = 0
+	## Umriss des gewählten Stufen-Chips, dp.
+	var stufe_umriss: int = 0
 
 	## Liest die Werte aus JSON; `null` bei fehlendem Schlüssel oder ungültigem Inhalt.
 	static func aus_text(roh: String) -> Texte:
@@ -143,6 +156,8 @@ class Texte extends RefCounted:
 		w.bedarf_breite = int(d["masse"]["bedarf_breite"])
 		w.eintrag_h = int(d["masse"]["eintrag_h"])
 		w.knopf_h = int(d["masse"]["knopf_h"])
+		w.stufe_h = int(d["masse"]["stufe_h"])
+		w.stufe_umriss = int(d["masse"]["stufe_umriss"])
 		return w
 
 	## Setzt [param werte] in den Text des Schlüssels [param s] ein.
@@ -179,6 +194,7 @@ func _init(werte: ErgebniskarteWerte, texte: Texte, weg: KommandoWeg, prognose: 
 	name = "LinienPanel"
 	add_theme_constant_override(&"separation", werte.spalt)
 	_weg.geaendert.connect(_neu_aufbauen)
+	_weg.angenommen.connect(_auf_angenommen)
 
 
 ## Öffnet das Panel zum Snapshot [param snapshot_id] mit [param d]: Zähler auf aktuell, keine Wahl, kein Prognose-Lauf.
@@ -186,7 +202,10 @@ func oeffnen(snapshot_id: int, d: Daten) -> void:
 	_d = d
 	_snapshot_id = snapshot_id
 	var keine: Array[Kommando] = []
-	_weg.oeffnen(snapshot_id, keine)
+	var stufen: Array[Kommando] = []
+	for i: int in d.takt_stufen.size():
+		stufen.append(kommando_takt(i))
+	_weg.oeffnen(snapshot_id, stufen)
 	_zaehler_einrichten()
 	if _prognose != null:
 		_prognose.oeffnen(QUELLE, keine)
@@ -234,7 +253,7 @@ func schliessen() -> void:
 ## dem Schließen `[Karte.WAHL_KEINE, -1, 0]`.
 func prognose_wahl(sicht: PrognoseLesesicht) -> Array:
 	var keine: Array = [Karte.WAHL_KEINE, -1, 0]
-	if _prognose == null or _weg.wartet() or not gewaehlt():
+	if _prognose == null or _weg.wartet() or _weg.wahl() == KommandoWeg.KEINE_WAHL:
 		return keine
 	var k: Kommando = _weg.gewaehltes_kommando()
 	if k == null:
@@ -242,7 +261,8 @@ func prognose_wahl(sicht: PrognoseLesesicht) -> Array:
 	var kandidat: PrognoseLesesicht.Kandidat = _prognose.kandidat_zu(sicht, k)
 	if kandidat == null or not kandidat.erreicht:
 		return keine
-	var linie: Variant = k.nutzdaten.get(SchiffeApi.NUTZ_LINIE)
+	var takt: bool = k.art == LiniennetzApi.ART_TAKT_SETZEN
+	var linie: Variant = k.nutzdaten.get(LiniennetzApi.NUTZ_LINIE if takt else SchiffeApi.NUTZ_LINIE)
 	if (linie is int or linie is float) and int(linie) > 0:
 		return [Karte.WAHL_LINIE, int(linie), kandidat.stufe_idx]
 	return keine
@@ -280,7 +300,22 @@ func auf_bedarf() -> bool:
 	return _schritt(bedarf_ziel(_d) - _weg.zaehler_ziel())
 
 
-## Tipp auf „Schiffszahl setzen“ zur Zeit [param jetzt_ms]: sendet über den Kommandoweg; null bei gesperrtem Knopf.
+## Tipp auf den Chip der Taktstufe [param index]: wählt sie, ein zweiter Tipp hebt die Wahl auf; eine Wahl der Schiffszahl
+## fällt weg. Ohne Wirkung auf der geltenden Stufe. Liefert true, wenn sich die Wahl geändert hat. Sendet nie.
+func takt_tippen(index: int) -> bool:
+	if index == _d.takt_stufe or not _weg.tippen(index):
+		return false
+	if _weg.gewaehlt(index):
+		_wahl_vorhersagen()
+	return true
+
+
+## Index der gewählten Taktstufe; [constant KommandoWeg.KEINE_WAHL] ohne.
+func takt_gewaehlt() -> int:
+	return maxi(_weg.wahl(), KommandoWeg.KEINE_WAHL)
+
+
+## Tipp auf den Primärknopf zur Zeit [param jetzt_ms]: sendet über den Kommandoweg; null bei gesperrtem Knopf.
 func setzen(jetzt_ms: int) -> PruefErgebnis:
 	var k: Kommando = _weg.gewaehltes_kommando()
 	var e: PruefErgebnis = _weg.bestaetigen(jetzt_ms)
@@ -293,7 +328,7 @@ func setzen(jetzt_ms: int) -> PruefErgebnis:
 ## [param jetzt_ms] (EO Regel 14 und 16): Stufe des gewählten Zielwerts; vor dem ersten Messpunkt ab `rechnet_ab_ms`
 ## seit der Wahl „wird gerechnet“. Leer ohne Prognose-Steuerung, ohne Wahl und beim Warten auf das Journal.
 func prognose_inhalt(sicht: PrognoseLesesicht, zeile: PrognoseZeile, jetzt_ms: int) -> PrognoseZeile.Inhalt:
-	if _prognose == null or zeile == null or _weg.wartet() or not gewaehlt():
+	if _prognose == null or zeile == null or _weg.wartet() or _weg.wahl() == KommandoWeg.KEINE_WAHL:
 		return PrognoseZeile.Inhalt.new()
 	var k: Kommando = _weg.gewaehltes_kommando()
 	if k == null:
@@ -346,6 +381,15 @@ func grund_text() -> String:
 	return _d.text_flotte_max if _d.aktuell + _d.frei > _d.flotte_max else _d.text_zu_wenig
 
 
+## Kommando `takt_setzen` auf die Stufe [param stufe] für diese Linie.
+func kommando_takt(stufe: int) -> Kommando:
+	var k: Kommando = Kommando.new()
+	k.besitzer = _besitzer
+	k.art = LiniennetzApi.ART_TAKT_SETZEN
+	k.nutzdaten = {LiniennetzApi.NUTZ_LINIE: _d.linie_id, LiniennetzApi.NUTZ_STUFE: stufe}
+	return k
+
+
 ## Kommando `schiffszahl_setzen` auf [param soll] für diese Linie.
 func kommando_zu(soll: int) -> Kommando:
 	var k: Kommando = Kommando.new()
@@ -395,10 +439,24 @@ func _zaehler_einrichten() -> void:
 func _schritt(schritt: int) -> bool:
 	if schritt == 0 or not _weg.zaehler_tippen(schritt):
 		return false
-	if _prognose != null and gewaehlt():
-		_prognose.waehlen(_weg.gewaehltes_kommando())
-		_anforderung_ms = int(_uhr.call())
+	if gewaehlt():
+		_wahl_vorhersagen()
 	return true
+
+
+# Fordert den Lauf für die neue Wahl an (Regel 14); die Zeile der vorigen Wahl verschwindet sofort.
+func _wahl_vorhersagen() -> void:
+	if _prognose == null:
+		return
+	_prognose.waehlen(_weg.gewaehltes_kommando())
+	_anforderung_ms = int(_uhr.call())
+	prognose_text_setzen("")
+
+
+# Nach der Annahme ist die gesetzte Stufe die geltende, schon vor dem nächsten Snapshot (UX `panels.md`, Zustand 2).
+func _auf_angenommen(k: Kommando, _ergebnis: PruefErgebnis) -> void:
+	if _d != null and k.art == LiniennetzApi.ART_TAKT_SETZEN:
+		_d.takt_stufe = int(k.nutzdaten[LiniennetzApi.NUTZ_STUFE])
 
 
 # Gleicht die Knoten mit dem Bild ab; bestehende Knöpfe bleiben, damit ein Tipp über mehrere Snapshots ankommt.
@@ -434,6 +492,8 @@ func _neu_aufbauen() -> void:
 			func() -> void: aufloesen_gewaehlt.emit(d.linie_id))
 	auf.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	rolle.fertig()
+	if not d.takt_stufen.is_empty():
+		_takt_feld(ab, d)
 	_feld(ab, d)
 	_knopf(ab, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h), _weg.knopf() != KommandoWeg.Knopf.FREI,
 			func() -> void: setzen(_uhr.call()))
@@ -475,6 +535,52 @@ func _umriss(b: Button) -> void:
 	stil.set_corner_radius_all(_werte.radius)
 	for zustand: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		b.add_theme_stylebox_override(zustand, stil)
+
+
+# Feld Takt: vier Chips und darunter „Takt wählen“, die Prognose der Wahl oder „Maßnahme gesetzt“.
+func _takt_feld(oben: KnotenAbgleich, d: Daten) -> void:
+	var ab := KnotenAbgleich.new(oben.kasten("Takt", true))
+	var reihe: BoxContainer = ab.kasten("Stufen", false)
+	reihe.add_theme_constant_override(&"separation", _werte.abstand)
+	var z := KnotenAbgleich.new(reihe)
+	for i: int in d.takt_stufen.size():
+		var c := z.eigener("Stufe%d" % i, _neuer_chip.bind(i)) as EoTaktChip
+		var h: int = int(d.takt_stufen[i]["h"])
+		var n: int = int(d.takt_stufen[i]["bedarf"])
+		var gilt: bool = i == d.takt_stufe
+		@warning_ignore("integer_division")
+		var ringe: int = 0 if gilt or h <= 0 else STUNDEN_JE_TAG / h
+		var zeile2: String = _texte.f("takt_gilt") if gilt else (_texte.f("takt_schiffe", {"n": n}) if n >= 0 else "")
+		c.zeigen(_texte.f("takt_stufe", {"h": h}), ringe, zeile2, _werte.schrift, _texte.stufe_h, _werte.groesse_satz,
+				_werte.groesse_klein)
+		c.disabled = gilt or not _weg.nimmt_eingabe() or _weg.feld_gesperrt(i)
+		c.modulate.a = GESPERRT_ALPHA if c.disabled else 1.0
+		c.set_pressed_no_signal(_weg.gewaehlt(i))
+	z.fertig()
+	var satz: String = _texte.f("takt_waehlen")
+	if takt_gewaehlt() != KommandoWeg.KEINE_WAHL:
+		satz = _prognose_text
+	elif d.takt_stufe >= 0 and _weg.feld_gesetzt(d.takt_stufe):
+		satz = _weg.feld_text(d.takt_stufe)
+	_label(ab, "TaktText", satz, _werte.groesse_klein, _werte.schrift)
+	ab.fertig()
+
+
+func _neuer_chip(index: int) -> EoTaktChip:
+	var c := EoTaktChip.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.pressed.connect(func() -> void:
+		if not takt_tippen(index):
+			_neu_aufbauen())
+	for zustand: StringName in [&"normal", &"hover", &"disabled", &"pressed", &"hover_pressed"]:
+		var an: bool = zustand == &"pressed" or zustand == &"hover_pressed"
+		var stil := StyleBoxFlat.new()
+		stil.draw_center = false
+		stil.border_color = _werte.schrift if an else _werte.schrift_leise
+		stil.set_border_width_all(_texte.stufe_umriss if an else 1)
+		stil.set_corner_radius_all(_werte.radius)
+		c.add_theme_stylebox_override(zustand, stil)
+	return c
 
 
 func _feld(oben: KnotenAbgleich, d: Daten) -> void:
@@ -536,7 +642,9 @@ static func pfeil_in(a: Label, farbe: Color) -> void:
 
 func _knopf_beschriftung() -> String:
 	var ersatz: String = _weg.knopf_text()
-	return ersatz if not ersatz.is_empty() else _texte.f("setzen")
+	if not ersatz.is_empty():
+		return ersatz
+	return _texte.f("setzen" if gewaehlt() or _d.takt_stufen.is_empty() else "takt_setzen")
 
 
 func _knopf(ab: KnotenAbgleich, knoten: String, text: String, mindest: Vector2, gesperrt: bool,

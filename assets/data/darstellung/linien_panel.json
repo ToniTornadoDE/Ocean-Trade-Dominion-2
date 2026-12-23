@@ -1,5 +1,5 @@
 {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
 	"texte": {
 		"titel_lage": "{linie} · {lage}",
 		"lage_im_takt": "im Takt",
@@ -28,6 +28,11 @@
 		"anzeige_eins": "1 Schiff",
 		"anzeige_wahl": "{aktuell}{pfeil}{ziel} Schiffe",
 		"anzeige_wahl_eins": "{aktuell}{pfeil}1 Schiff",
-		"setzen": "Schiffszahl setzen"
+		"setzen": "Schiffszahl setzen",
+		"takt_stufe": "{h} h",
+		"takt_schiffe": "{n} Sch.",
+		"takt_gilt": "gilt",
+		"takt_waehlen": "Takt wählen",
+		"takt_setzen": "Takt setzen"
 	}
 }

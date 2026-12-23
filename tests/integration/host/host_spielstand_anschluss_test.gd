@@ -29,8 +29,8 @@ func after_test() -> void:
 	Engine.max_fps = _max_fps_vorher
 
 
-func _aufbauen(gruenden: bool = true, plaetze: Array[PackedByteArray] = []) -> Host:
-	_fake = FakeAdapter.new()
+func _aufbauen(gruenden: bool = true, plaetze: Array[PackedByteArray] = [], speicher: bool = true) -> Host:
+	_fake = FakeAdapter.new() if speicher else FakeAdapter.ohne_datenbank()
 	_fake.ist_app = true
 	for i: int in plaetze.size():
 		_fake.schreiben(5000 + i, AdapterFormat.STORE_PLAETZE, ["A", "B"][i].to_utf8_buffer(), plaetze[i], 0)
@@ -349,3 +349,85 @@ func test_sichern_haengt_im_kern_zeigt_die_sperre() -> void:
 
 	assert_bool(_o(host).sperre_ueber_der_karte().is_visible_in_tree()).is_true()
 	assert_bool(_zeitraffer_verdeckt(host)).is_true()
+
+
+# --- Link „Spielstand importieren“ auf dem Gründungsblatt (GDD Einstieg, Edge Case Umzug, AC-14; UX EI-UX-AC-4, -18) ---
+
+func test_import_link_abbrechen_bringt_das_blatt_mit_eingaben_zurueck() -> void:
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	var blatt: Gruendungsblatt = host.start_ergebnis().gruendungsblatt
+	blatt.namensfeld().text = NEUER_NAME
+	blatt.namensfeld().text_changed.emit(NEUER_NAME)
+	assert_str(blatt.import_link().link_text()).is_equal("Spielstand importieren")
+	assert_bool(blatt.import_link().disabled).is_false()
+
+	blatt.import_link().pressed.emit()
+	await get_tree().process_frame
+	assert_bool(blatt.visible).is_false()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+	_o(host).abbruch_geste()
+	await get_tree().process_frame
+
+	assert_bool(blatt.visible).is_true()
+	assert_bool(host.start_ergebnis().gruendungsblatt_abdeckung.visible).is_true()
+	assert_str(blatt.namensfeld().text).is_equal(NEUER_NAME)
+	assert_int(_neu_geladen).is_equal(0)
+
+
+func test_import_link_gueltiger_stand_schreibt_bei_leerem_speicher_und_laedt_neu() -> void:
+	var quelle: Host = await _aufbauen()
+	var text: String = quelle.start_ergebnis().spielstand_ablauf.export_text()
+	remove_child(quelle)
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+
+	_o(host).spielstand_import_text_geprueft.emit(text)
+	for _i: int in MAX_SCHRITTE:
+		await get_tree().process_frame
+
+	assert_int(_neu_geladen).is_equal(1)
+	assert_int(_nummern().max()).is_greater(SicherungRegeln.UNGUELTIG)
+	assert_bool(host.start_ergebnis().gruendungsblatt.visible).is_false()
+
+
+func test_import_link_beschaedigter_stand_nennt_den_grund_und_schreibt_nichts() -> void:
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+
+	_o(host).spielstand_import_text_geprueft.emit("kein Spielstand")
+	await get_tree().process_frame
+
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+	assert_int(_neu_geladen).is_equal(0)
+	assert_array(_plaetze()[0]).is_empty()
+
+
+func test_import_link_fehlt_auf_dem_blatt_ueber_einer_bestehenden_welt() -> void:
+	var host: Host = await _aufbauen()
+	_o(host).spielstand_bestaetigung_gewuenscht.emit(SpielstandLesesicht.EINTRAG_NEUE_WELT)
+	await get_tree().process_frame
+	assert_object(host.start_ergebnis().gruendungsblatt.import_link()).is_null()
+
+
+func test_import_link_ohne_speicher_ist_gesperrt_und_nennt_den_grund() -> void:
+	var host: Host = await _aufbauen(false, [], false)
+	var e: Einstieg = host.start_ergebnis().einstieg
+	for _i: int in MAX_SCHRITTE:
+		await get_tree().process_frame
+	e.sheet_schliessen()
+	await get_tree().process_frame
+	var blatt: Gruendungsblatt = host.start_ergebnis().gruendungsblatt
+	assert_object(blatt).is_not_null()
+
+	blatt.import_tippen()
+	await get_tree().process_frame
+
+	assert_bool(blatt.import_link().disabled).is_true()
+	assert_str(blatt.import_link().grund_text()).is_equal("In diesem Fenster wird nichts gesichert.")
+	assert_bool(blatt.visible).is_true()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(Oberflaeche.KEINE)

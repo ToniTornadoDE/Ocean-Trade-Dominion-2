@@ -242,8 +242,12 @@ class Geraet {
   async rueckkehrBlatt() { const [a, b] = await this.farben([[3, this.u(40)], [60, this.H - 66]]); return a === FARBE.sheet && b === FARBE.blatt; }
   /** Wartet das Nachholen ab, liefert die Dauer in Sekunden. Nach [ms] scheitert es. */
   async rueckkehr(ms = 90000) { const t = Date.now(); await this.bis('Rückkehr-Blatt', () => this.rueckkehrBlatt(), ms, 700); await this.w(1000); return Math.round((Date.now() - t) / 1000); }
-  /** „Weiter“ im Rückkehr-Blatt und zurück zur Karte; danach öffnet das Spiel oft von selbst die Brennpunktliste. */
-  async weiter() { await this.tipp(this.W / 2, this.H - 66, 1800); await this.zurKarte(); }
+  /** „Weiter“ im Rückkehr-Blatt und zurück zur Karte; danach öffnet das Spiel oft von selbst Bogen und Brennpunktliste. Nach
+   *  der ersten Rückkehr mit Brennpunkt folgt die Textkarte „Dein erster Brennpunkt“: „Überspringen“ links. */
+  async weiter() {
+    await this.tipp(this.W / 2, this.H - 66, 1800); await this.zurKarte(); await this.w(1000);
+    if ((await this.farbe(24, this.u(120))) === FARBE.blatt) await this.tipp(113, this.u(120), 1500);
+  }
   async zurKarte() { for (let i = 0; i < 5 && !(await this.leisteDa()); i++) await this.escape(1); await this.w(300); }
 
   /** y des Griffs am offenen Sheet: der oberste Balken von 36 px Breite in einer Farbe, in der Bildmitte. */

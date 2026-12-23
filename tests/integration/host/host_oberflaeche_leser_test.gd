@@ -221,6 +221,16 @@ func test_host_oberflaeche_leser_linie_ist_abstand_groesserer_wert_oder_keine() 
 		assert_int(leser.call(null, LINIE).takt_ist_h).is_equal(fall[2])
 
 
+# Feld Takt (Liniennetz AC-69): vier Stufen mit dem Bedarf der Hafenfolge; die geltende trägt den Soll-Takt.
+func test_host_oberflaeche_leser_linie_nennt_taktstufen_mit_bedarf_und_geltende() -> void:
+	var d: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte).call(null, LINIE)
+	assert_array(d.takt_stufen.map(func(s: Dictionary) -> int: return s["h"])).contains_exactly([24, 12, 8, 6])
+	assert_int(d.takt_stufen[d.takt_stufe]["h"]).is_equal(TAKT_SOLL_H)
+	for i: int in range(1, d.takt_stufen.size()):
+		assert_int(d.takt_stufen[i]["bedarf"]).is_greater_equal(d.takt_stufen[i - 1]["bedarf"])
+	assert_int(d.takt_stufen[0]["bedarf"]).is_greater(0)
+
+
 func test_host_oberflaeche_leser_schiff_nennt_seine_linie() -> void:
 	var leser: Callable = HostOberflaeche.schiff_leser(_register, _befund, _texte)
 	assert_str(leser.call(null, 101).linie).is_equal("T:hafen.hamburg – T:hafen.rotterdam")
