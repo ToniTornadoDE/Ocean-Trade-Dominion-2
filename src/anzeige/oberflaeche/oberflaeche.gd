@@ -1544,7 +1544,9 @@ func _platz_setzen() -> void:
 	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
 	var investieren := _inhalt_knoten as EoInvestierenBlattKnoten
 	if investieren != null and _masse != null:
-		investieren.platz = _stapel.grenzen().x - _masse.griff_h - _ebenen_kopf.hoehe() - _masse.rand_unten
+		var fest: float = _masse.griff_h + _ebenen_kopf.hoehe() + _masse.rand_unten
+		investieren.platz = _stapel.grenzen().x - fest
+		investieren.hafenwahl_h = maxf(_masse.sheet_min - fest, 0.0)
 	if rolle == null or _zug.masse == null:
 		return
 	var grenzen: Vector2 = _stapel.grenzen()
@@ -1890,7 +1892,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 				var quelle: Callable = _ergebniskarten_quelle
 				var positionen: PackedInt64Array = oben.kennungen
 				var es := ErgebniskartenSheet.new(_ek_werte, func(s: Snapshot) -> Array: return quelle.call(s, positionen),
-						_schiffs_texte)
+						_schiffs_texte, _masse.zug_ab)
 				es.zur_linie.connect(_linie_als_ebene_2_oeffnen)
 				es.karte_angetippt.connect(func(i: int) -> void: _bahn_zeigen(es.karten()[i]))
 				knoten = es

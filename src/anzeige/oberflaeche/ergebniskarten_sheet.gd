@@ -27,12 +27,18 @@ var _leser: Callable
 var _texte: SchiffsPanel.Texte
 var _karten: Array[Ergebniskarte] = []
 var _gebaut: bool = false
+# Weg in dp, ab dem ein Druck auf eine Karte Wischen ist, sein Aufsetzpunkt im Bild und der größte Abstand davon.
+var _wisch_ab: float
+var _druck_ort: Vector2 = Vector2.ZERO
+var _druck_weg: float = INF
 
 
 ## Baut das leere Sheet mit [param werte] (Farben und Größen der Ergebniskarte) und dem Leser [param leser]
 ## (`func(snapshot: Snapshot) -> Array[Ergebniskarte.Daten]`); ungültig: das Sheet bleibt leer.
 ## [param texte] gibt Wort und Höhe von „Zur Linie“ (dieselben wie im Schiffs-Panel); null: ohne den Knopf.
-func _init(werte: ErgebniskarteWerte, leser: Callable, texte: SchiffsPanel.Texte = null) -> void:
+## [param wisch_ab] (`zug_ab`): Ab so viel Weg in dp ist ein Druck auf eine Karte kein Tipp mehr.
+func _init(werte: ErgebniskarteWerte, leser: Callable, texte: SchiffsPanel.Texte = null, wisch_ab: float = INF) -> void:
+	_wisch_ab = wisch_ab
 	_werte = werte
 	_leser = leser
 	_texte = texte
@@ -83,9 +89,21 @@ func _linien_knopf(linie: int, index: int) -> Button:
 	return b
 
 
-# Meldet einen Tipp auf die Karte [param index] beim Loslassen, damit ein Wischer keiner ist. Berührungen kommen als
+# Meldet einen Tipp auf die Karte [param index] beim Loslassen, wenn der Finger nicht gewischt hat. Berührungen kommen als
 # nachgebildete Maus (ADR-0007 §7); `InputEventScreenTouch` zählt nicht, sonst wäre es ein zweiter Tipp.
 func _auf_eingabe(ereignis: InputEvent, index: int) -> void:
+	var maus: InputEventMouse = ereignis as InputEventMouse
+	if maus == null:
+		return
+	# Im Bild gemessen: Beim Scrollen wandert die Karte mit dem Finger.
+	var ort: Vector2 = _karten[index].get_global_transform() * maus.position
 	var m: InputEventMouseButton = ereignis as InputEventMouseButton
-	if m != null and not m.pressed and m.button_index == MOUSE_BUTTON_LEFT:
-		karte_angetippt.emit(index)
+	if m != null and m.pressed and m.button_index == MOUSE_BUTTON_LEFT:
+		_druck_ort = ort
+		_druck_weg = 0.0
+		return
+	_druck_weg = maxf(_druck_weg, _druck_ort.distance_to(ort))
+	if m != null and m.button_index == MOUSE_BUTTON_LEFT:
+		if _druck_weg < _wisch_ab and not m.canceled:
+			karte_angetippt.emit(index)
+		_druck_weg = INF

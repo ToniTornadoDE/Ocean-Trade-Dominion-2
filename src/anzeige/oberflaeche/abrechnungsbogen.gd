@@ -34,7 +34,7 @@ class Werte:
 			"betrieb_mehr", "zinsen", "tilgung", "schuld", "dispo", "dispo_grund", "reicht", "fehlen", "weiter",
 			"abrechnung", "logbuch", "investieren", "grundsaetze", "kredit", "tilgen", "darstellung", "einstieg",
 			"spielstand", "kopf_stichtag", "kopf_stichtage", "zeile_kasse", "zeile_stichtag", "verlauf", "frei", "offen",
-			"zurueck", "pfeil"]
+			"zurueck", "pfeil", "scrollt"]
 	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b", "knopf_h", "band_luecke",
 			"kopf_h", "kennung_b", "kopf_einzug", "kopf_luecke", "zeilen_rand", "nulllinie", "halbfett", "leise_alpha",
 			"schrift_kasse", "schrift_titel", "schrift_zeile"]
@@ -89,6 +89,10 @@ class Werte:
 	var schrift_zeile: int = 0
 	## Farbe der Kennung ohne Hausfarbe aus der Lesesicht (Minze, Control Manifest).
 	var kennung_ersatz: Color = Color.WHITE
+	## Knochen-Zwei: Fläche gedrückter Knöpfe und Einträge.
+	var knochen_zwei: Color = Color.WHITE
+	## Küstenlinie: Nulllinie des Verlaufs.
+	var kueste: Color = Color.WHITE
 	## Petrol (Text und Balken auf dem Bogen, Fläche des Kontors).
 	var petrol: Color = Color.BLACK
 	## Knochenweiß (Fläche des Bogens, Text des Kontors).
@@ -125,12 +129,14 @@ class Werte:
 		if not (d.get("farben") is Dictionary):
 			return null
 		var f: Dictionary = d["farben"]
-		for feld: String in ["petrol", "knochenweiss", "kennung_ersatz"]:
+		for feld: String in ["petrol", "knochenweiss", "kennung_ersatz", "knochen_zwei", "kueste"]:
 			if not (f.get(feld) is String) or not Color.html_is_valid(f[feld]):
 				return null
 		w.petrol = Color.html(f["petrol"])
 		w.knochenweiss = Color.html(f["knochenweiss"])
 		w.kennung_ersatz = Color.html(f["kennung_ersatz"])
+		w.knochen_zwei = Color.html(f["knochen_zwei"])
+		w.kueste = Color.html(f["kueste"])
 		if not (d.get("texte") is Dictionary):
 			return null
 		var t: Dictionary = d["texte"]
@@ -302,10 +308,14 @@ class Verlauf:
 	var _b: float = 0.0
 	var _luecke: float = 0.0
 	var _linie: float = 0.0
+	var _linie_farbe: Color = Color.BLACK
 
-	## Setzt die Ergebnisse [param werte] (Rohzahlen), Farbe, Balkenmaße und Dicke der Nulllinie [param linie].
-	func setzen(werte: Array[int], farbe: Color, balken_b: float, luecke: float, h: float, linie: float = 1.0) -> void:
+	## Setzt die Ergebnisse [param werte] (Rohzahlen), Farbe, Balkenmaße sowie Dicke [param linie] und Farbe
+	## [param linie_farbe] der Nulllinie.
+	func setzen(werte: Array[int], farbe: Color, balken_b: float, luecke: float, h: float,
+			linie: float = 1.0, linie_farbe: Color = Color.BLACK) -> void:
 		_linie = linie
+		_linie_farbe = linie_farbe
 		_werte = werte
 		_farbe = farbe
 		_b = balken_b
@@ -329,7 +339,7 @@ class Verlauf:
 		return aus
 
 	func _draw() -> void:
-		draw_line(Vector2(0.0, size.y / 2.0), Vector2(size.x, size.y / 2.0), _farbe, _linie)
+		draw_line(Vector2(0.0, size.y / 2.0), Vector2(size.x, size.y / 2.0), _linie_farbe, _linie)
 		for e: Dictionary in balken(size.y):
 			draw_rect(e["rect"], _farbe, e["gefuellt"], -1.0 if e["gefuellt"] else 1.0)
 
@@ -346,6 +356,7 @@ var _kopf_farbe: Color = Color.BLACK
 var _kopf: PanelContainer = null
 # Gesamthöhe (`x`) und Höhe unter `daumen_oben` (`y`) in dp; null vor [method lage_setzen].
 var _lage: Vector2 = Vector2.ZERO
+var _rand: float = 0.0
 var _oben: Control = null
 var _rolle: RollBereich = null
 var _liste: RollBereich = null
@@ -389,6 +400,8 @@ func lage_setzen(gesamt: float, daumen: float, rand: float) -> void:
 		m.add_theme_constant_override(&"margin_left", int(rand))
 		m.add_theme_constant_override(&"margin_right", int(rand))
 	(_kopf.get_theme_stylebox(&"panel") as StyleBoxFlat).content_margin_right = rand
+	_rand = rand
+	_rollrand_setzen()
 	_lage_anwenden()
 
 
@@ -401,6 +414,13 @@ func _lage_anwenden() -> void:
 	_rolle.deckel = oben_h
 	var weiter_h: float = _weiter_knopf.get_combined_minimum_size().y + _werte.band_luecke if _weiter_knopf != null else 0.0
 	_liste.deckel = maxf(_lage.y - weiter_h, _werte.eintrag_h)
+
+
+# Der Scrollbalken der Zeilen liegt im Seitenrand, damit die Beträge mit Stichtag und Pfeilen fluchten.
+func _rollrand_setzen() -> void:
+	var leiste: VScrollBar = _rolle.get_v_scroll_bar()
+	var breite: float = leiste.get_combined_minimum_size().x if leiste.visible else 0.0
+	_raender[0].add_theme_constant_override(&"margin_right", int(maxf(_rand - breite, 0.0)))
 
 
 ## Der Petrol-Kopf mit Kennung, Titel und Stichtag.
@@ -524,6 +544,10 @@ func _zeilen_bauen() -> void:
 	_rolle = RollBereich.new(0)
 	_rolle.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_oben.add_child(_rolle)
+	_rolle.get_v_scroll_bar().visibility_changed.connect(_rollrand_setzen, CONNECT_DEFERRED)
+	_balken_faerben(_rolle)
+	_rolle.hinweis_setzen(func(_n: int) -> String: return _werte.f("scrollt"), _werte.schrift_zeile, _werte.petrol,
+			_werte.knochenweiss)
 	var spalte := VBoxContainer.new()
 	spalte.add_theme_constant_override(&"separation", 0)
 	spalte.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -532,7 +556,11 @@ func _zeilen_bauen() -> void:
 	_rolle.inhalt().add_child(rand)
 	if _inhalt.dispo:
 		_band = EoDispoBand.new(_inhalt.dispo_satz, _werte.petrol, _werte.band_luecke)
-		spalte.add_child(_band)
+		var luft: MarginContainer = MarginContainer.new()
+		luft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		luft.add_theme_constant_override(&"margin_bottom", int(_werte.band_luecke))
+		luft.add_child(_band)
+		spalte.add_child(luft)
 	_zeile(spalte, _inhalt.kasse, _werte.petrol, true)
 	if _inhalt.saldo != null:
 		_zeile(spalte, _inhalt.saldo, _werte.petrol)
@@ -545,7 +573,7 @@ func _zeilen_bauen() -> void:
 	_verlauf = Verlauf.new()
 	_verlauf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_verlauf.setzen(_inhalt.verlauf, _werte.petrol, _werte.balken_b, _werte.balken_luecke, _werte.verlauf_h,
-			_werte.nulllinie)
+			_werte.nulllinie, _werte.kueste)
 	reihe.add_child(_verlauf)
 	reihe.add_child(_label(_werte.f("verlauf"), _werte.schrift_zeile, _werte.petrol))
 
@@ -553,11 +581,16 @@ func _zeilen_bauen() -> void:
 func _liste_bauen() -> void:
 	_liste = RollBereich.new(0)
 	_liste.name = "Liste"
+	_balken_faerben(_liste)
 	add_child(_mit_rand(_liste))
 	for e: StringName in _inhalt.eintraege:
 		var b := EoZweiZeilenEintrag.new(_werte.eintrag_h)
 		b.listenform_setzen(EoFeldWerte.laden(), _werte.f("pfeil"), _werte.petrol, 0.0)
 		b.schrift_setzen(_werte.petrol, _werte.schrift_zeile, _leise())
+		var druck := StyleBoxFlat.new()
+		druck.bg_color = _werte.knochen_zwei
+		for zustand: StringName in [&"pressed", &"hover_pressed"]:
+			b.add_theme_stylebox_override(zustand, druck)
 		b.setzen(_werte.f(String(e)), _inhalt.unterzeilen.get(e, ""))
 		b.pressed.connect(tippen.bind(e))
 		_liste.inhalt().add_child(b)
@@ -576,9 +609,14 @@ func _weiter_bauen() -> void:
 	var pille := StyleBoxFlat.new()
 	pille.bg_color = _werte.petrol
 	pille.set_corner_radius_all(int(_werte.knopf_h / 2.0))
-	for zustand: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
+	for zustand: StringName in [&"normal", &"hover", &"focus"]:
 		_weiter_knopf.add_theme_stylebox_override(zustand, pille)
 	_knopf_farbe(_weiter_knopf, _werte.knochenweiss)
+	var druck: StyleBoxFlat = pille.duplicate()
+	druck.bg_color = _werte.knochen_zwei
+	for zustand: StringName in [&"pressed", &"hover_pressed"]:
+		_weiter_knopf.add_theme_stylebox_override(zustand, druck)
+		_weiter_knopf.add_theme_color_override(StringName("font_%s_color" % zustand), _werte.petrol)
 	_weiter_knopf.add_theme_font_override(&"font", _fett())
 	_weiter_knopf.pressed.connect(weiter_tippen)
 	add_child(_mit_rand(_weiter_knopf))
@@ -624,6 +662,16 @@ func _knopf_farbe(b: Button, farbe: Color) -> void:
 	for zustand: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color",
 			&"font_hover_pressed_color"]:
 		b.add_theme_color_override(zustand, farbe)
+
+
+# Scrollbalken in den Tönen des Bogens statt im Grau des Standard-Themes.
+func _balken_faerben(rolle: RollBereich) -> void:
+	var leiste: VScrollBar = rolle.get_v_scroll_bar()
+	for teil: StringName in [&"scroll", &"grabber", &"grabber_highlight", &"grabber_pressed"]:
+		var vorlage := leiste.get_theme_stylebox(teil) as StyleBoxFlat
+		var stil: StyleBoxFlat = vorlage.duplicate() if vorlage != null else StyleBoxFlat.new()
+		stil.bg_color = _werte.knochen_zwei if teil == &"scroll" else _werte.kueste
+		leiste.add_theme_stylebox_override(teil, stil)
 
 
 func _mit_rand(kind: Control) -> MarginContainer:

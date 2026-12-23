@@ -778,6 +778,29 @@ func test_bogen_liste_scrollt_auf_320_und_nennt_den_rest() -> void:
 
 
 # KO-5: Mehrere Stichtage seit dem letzten Besuch stehen mit Zahl und letzter Uhrzeit rechts im Kopf.
+# Auflagen der Bildabnahme 2026-12-23: Beträge fluchten auch neben dem Scrollbalken mit den Pfeilen, der Kopf nennt den
+# verdeckten Rest (UR6), „Weiter“ hat einen Druckzustand (KO-15).
+func test_bogen_auf_320_fluchtet_nennt_den_rest_und_zeigt_den_druck() -> void:
+	# Arrange
+	_aufbauen({"b": 320.0, "h": 568.0, "safe_o": 20.0, "safe_u": 0.0})
+
+	# Act
+	_bogen_oeffnen(true)
+	for _i: int in 3:
+		await get_tree().process_frame
+	var b := _o.inhalt_knoten() as Abrechnungsbogen
+
+	# Assert
+	assert_bool(b.zeilen().get_v_scroll_bar().visible).is_true()
+	var betrag: Control = b.verlauf().get_parent()
+	assert_float(betrag.get_global_rect().end.x).is_equal_approx(b.weiter_knopf().get_global_rect().end.x, 1.0)
+	assert_str(b.zeilen().hinweis_text()).is_equal("scrollt")
+	var ruhe := b.weiter_knopf().get_theme_stylebox(&"normal") as StyleBoxFlat
+	var druck := b.weiter_knopf().get_theme_stylebox(&"pressed") as StyleBoxFlat
+	assert_bool(ruhe.bg_color.is_equal_approx(druck.bg_color)).is_false()
+	assert_bool(b.weiter_knopf().get_theme_color(&"font_pressed_color").is_equal_approx(druck.bg_color)).is_false()
+
+
 func test_bogen_kopf_nennt_die_zahl_der_stichtage() -> void:
 	for fall: Array in [[0, "Stichtag 06:00"], [1, "Stichtag 06:00"], [3, "3 Stichtage · zuletzt 06:00"]]:
 		# Arrange

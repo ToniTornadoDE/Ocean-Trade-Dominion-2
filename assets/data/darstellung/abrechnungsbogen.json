@@ -25,7 +25,9 @@
 	"farben": {
 		"petrol": "#0C3440",
 		"knochenweiss": "#ECE4D4",
-		"kennung_ersatz": "#40D0B0"
+		"kennung_ersatz": "#40D0B0",
+		"knochen_zwei": "#C8C0B0",
+		"kueste": "#648084"
 	},
 	"texte": {
 		"titel_bogen": "Abrechnung",
@@ -44,6 +46,7 @@
 		"tilgung": "Tilgung",
 		"schuld": "Offene Schuld",
 		"verlauf": "Verlauf",
+		"scrollt": "scrollt",
 		"frei": "frei {betrag}",
 		"offen": "offen {betrag}",
 		"zurueck": "‹ Zurück",

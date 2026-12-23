@@ -171,6 +171,35 @@ func test_neue_linie_schliessen_im_streifen_beendet_die_hafenwahl() -> void:
 	assert_bool(_o.stapel().leer()).is_true()
 
 
+# AC-38 und Regel 19: In der Hafenwahl ist das Blatt fest `sheet_min` hoch, ohne und mit gewählten Häfen; danach nicht mehr.
+func test_hafenwahl_haelt_das_blatt_auf_sheet_min_und_der_takt_schritt_nicht() -> void:
+	for bild: Vector2i in [EO_REF_BILD, BILD_320]:
+		# Arrange
+		_bild.size = bild
+		var fest: float = OberflaecheMasse.aus_text(_lesen(HostOberflaeche.PFAD_MASSE)).sheet_min
+
+		# Act
+		await _tippen_text(EoInvestierenBlattKnoten.T_NEUE_LINIE)
+		await _naechstes_bild()
+		var leer: float = _o.sheet().size.y
+		_karte.melden(Karte.TREFFER_HAFEN, HAMBURG)
+		_karte.melden(Karte.TREFFER_HAFEN, ROTTERDAM)
+		await _naechstes_bild()
+		await _naechstes_bild()
+		var gewaehlt: float = _o.sheet().size.y
+		var mit_wahl: float = _blattknoten().custom_minimum_size.y
+		await _tippen_text(EoInvestierenBlattKnoten.T_WEITER_TAKT)
+
+		# Assert
+		assert_float(leer).is_equal_approx(fest, 1.0)
+		assert_float(gewaehlt).is_equal_approx(fest, 1.0)
+		assert_float(mit_wahl).is_greater(0.0)
+		assert_float(_blattknoten().custom_minimum_size.y).is_equal(0.0)
+		_o.schliessen()
+		_o.leiste().kontor_getippt.emit()
+		_o._kontor_eintrag(Kontor.EINTRAG_INVESTIEREN)
+
+
 func test_neue_linie_auf_320_bleiben_alle_knoepfe_im_bild() -> void:
 	_bild.size = BILD_320
 	await _bis_streifen()

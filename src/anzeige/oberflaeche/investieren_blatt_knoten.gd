@@ -56,6 +56,13 @@ var _knoepfe: Dictionary[StringName, Button] = {}
 var _stufen: Array[EoTaktChip] = []
 ## Größte Höhe des Blatts in dp; darüber entfällt die Linien-Vorschau (unendlich ohne Vorgabe).
 var platz: float = INF
+## Feste Höhe des Blatts in dp, solange die Karte Häfen annimmt (GDD Regel 19, `sheet_min`); 0 ohne Vorgabe.
+var hafenwahl_h: float = 0.0:
+	set(wert):
+		hafenwahl_h = wert
+		_hafenwahl_h_anwenden()
+# Leerer Raum über den Knöpfen der Hafenwahl; `null` in jedem anderen Schritt.
+var _fuellung: Control = null
 # Linien-Vorschau im Takt-Schritt, ihre Bedarf-Zeile und wie viel davon Platz hat (2 alles, 1 ohne Bedarf, 0 nichts).
 var _vorschau: VBoxContainer = null
 var _vorschau_bedarf: Label = null
@@ -102,6 +109,8 @@ func zeichnen() -> void:
 
 
 func _neu_zeichnen() -> void:
+	_fuellung = null
+	custom_minimum_size.y = 0.0
 	for kind: Node in get_children():
 		remove_child(kind)
 		kind.queue_free()
@@ -150,6 +159,7 @@ func _neu_zeichnen() -> void:
 		# Form „ein Hafen“: Der gewählte Hafen steht als Text im Kopf (`interaction-patterns.md` E8).
 		if _blatt.hafenwahl().gewaehlt() != Hafenwahl.KEIN_HAFEN:
 			_label(_blatt.hafen_name(_blatt.hafenwahl().gewaehlt()))
+		_fuellen()
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
 		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())
@@ -367,6 +377,7 @@ func _haefen_zeichnen() -> void:
 		_label(hw.kopf_hinweis())
 	if hw.satz() != "":
 		_label(hw.satz())
+	_fuellen()
 	var reihe: HBoxContainer = _reihe()
 	_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())
 	_knopf(T_WEITER_TAKT, "", _blatt.weiter, reihe, _knopf_h()).disabled = not _blatt.weiter_frei()
@@ -413,6 +424,20 @@ func _folge_text() -> String:
 	for h: int in _blatt.hafenwahl().folge():
 		teile.append("%d %s" % [teile.size() + 1, _blatt.hafen_name(h)])
 	return " · ".join(teile)
+
+
+# Hält das Blatt der Hafenwahl auf fester Höhe; die Knöpfe stehen unten.
+func _fuellen() -> void:
+	_fuellung = Control.new()
+	_fuellung.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_fuellung.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fuellung)
+	_hafenwahl_h_anwenden()
+
+
+func _hafenwahl_h_anwenden() -> void:
+	if _fuellung != null:
+		custom_minimum_size.y = hafenwahl_h
 
 
 func _reihe() -> HBoxContainer:

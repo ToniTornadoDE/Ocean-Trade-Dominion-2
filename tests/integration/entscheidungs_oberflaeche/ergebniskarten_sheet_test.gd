@@ -142,10 +142,10 @@ func _saetze(sheet: ErgebniskartenSheet) -> Array[String]:
 
 
 # Ein Tipp zählt beim Loslassen, damit ein Wischer keiner ist.
-func _tipp() -> InputEventMouseButton:
+func _tipp(gedrueckt: bool) -> InputEventMouseButton:
 	var e: InputEventMouseButton = InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = false
+	e.pressed = gedrueckt
 	return e
 
 
@@ -208,8 +208,9 @@ func test_karte_mit_kerbe_meldet_tipp_karte_ohne_kerbe_nicht() -> void:
 	sheet.karte_angetippt.connect(func(i: int) -> void: getippt.append(i))
 	_karte.rufe.clear()
 
-	sheet.karten()[0].gui_input.emit(_tipp())
-	sheet.karten()[1].gui_input.emit(_tipp())
+	for i: int in 2:
+		sheet.karten()[i].gui_input.emit(_tipp(true))
+		sheet.karten()[i].gui_input.emit(_tipp(false))
 
 	assert_bool(sheet.karten()[0].ist_antippbar()).is_true()
 	assert_bool(sheet.karten()[1].ist_antippbar()).is_false()
@@ -323,10 +324,7 @@ const BAHN: Array[Vector2] = [Vector2(10.0, 20.0), Vector2(30.0, 40.0)]
 
 func _tippen(index: int) -> void:
 	for gedrueckt: bool in [true, false]:
-		var m := InputEventMouseButton.new()
-		m.button_index = MOUSE_BUTTON_LEFT
-		m.pressed = gedrueckt
-		_sheet().karten()[index].gui_input.emit(m)
+		_sheet().karten()[index].gui_input.emit(_tipp(gedrueckt))
 
 
 # Bahnen, die die Karte jetzt zeigen soll; `null`, wenn sie sich nach allen Nachweisen richtet.
@@ -391,3 +389,28 @@ func test_liste_karte_ohne_quelle_bleibt_ohne_wirkung() -> void:
 
 	assert_that(_bahnen()).is_null()
 	assert_float(_karte.get(&"_halbblatt_oben")).is_equal(INF)
+
+
+# Zieht den Finger auf der ersten Karte um [param weg] dp nach oben, durch den Viewport.
+func _wischen(weg: float) -> void:
+	var ort: Vector2 = _sheet().karten()[0].get_global_rect().get_center()
+	for schritt: Array in [[true, 0.0], [false, weg]]:
+		var e: InputEventMouseButton = _tipp(schritt[0])
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if schritt[0] else 0
+		e.position = ort - Vector2(0.0, schritt[1])
+		e.global_position = e.position
+		_bild.push_input(e, true)
+
+
+func test_liste_karte_wischen_auf_der_karte_ist_kein_tipp() -> void:
+	# Arrange
+	_bahn_quelle_legen()
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# Act + Assert: 20 dp sind Wischen, 2 dp ein Tipp.
+	_wischen(20.0)
+	assert_that(_bahnen()).is_null()
+	_wischen(2.0)
+	assert_that(_bahnen()).is_not_null()
