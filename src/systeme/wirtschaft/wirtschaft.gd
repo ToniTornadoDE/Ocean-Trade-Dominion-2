@@ -621,6 +621,11 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 		k.stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: kein Konto.
+func startzustand_verwerfen() -> void:
+	konten.clear()
+
+
 ## Invariante „je Konto und Klasse höchstens so viele Kaufmarken wie Schiffe“ (Story 016; GDD Core
 ## Rule 11, ADR-0005 §9). Die Prüfung liest nur die Lesesicht der Flotte und den eigenen Zustand und
 ## ändert nichts; ein Verstoß ist eine Meldung je Konto und Klasse.

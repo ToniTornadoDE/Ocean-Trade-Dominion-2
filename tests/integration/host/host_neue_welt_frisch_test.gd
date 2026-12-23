@@ -257,3 +257,51 @@ func test_neue_welt_gleicht_einer_frischen_gruendung() -> void:
 	frisch = _hauptszene(frischer_speicher)
 	await _bis_uhr(frisch)
 	_gleich(geladen, _stand(frisch), "nach dem Neuladen")
+
+
+# Nur die Fachsysteme: ihr Abschnitt und ihre Lesesicht. Den Kern sperrt die gescheiterte Gründung bis zum Neuladen.
+func _fachstand(host: Host) -> Dictionary[String, String]:
+	var r: Dictionary[String, String] = {}
+	var register: LesesichtRegister = _kern(host).lesesicht_register()
+	for m: Fachsystem in _kern(host).module_in_ordnung():
+		var a: AbschnittSchreiber = AbschnittSchreiber.new()
+		m.abschnitt_schreiben(a)
+		r["abschnitt " + String(m.schluessel())] = str(a.werte())
+		r["lesesicht " + String(m.schluessel())] = _abbild(register.sicht(m.schluessel()), [])
+	return r
+
+
+func _scheitern_lassen(host: Host) -> void:
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.ONABORT, VERZUG_MS)
+	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	for _i: int in 20:
+		await _bild()
+	assert_str(String(_kern(host).kern_status().grund)).is_equal(String(GruendungAblauf.GRUND_GESCHEITERT))
+
+
+# ADR-0001 Entscheidung 7 Punkt 4: Der Kern verwirft den neuen Startzustand; die Lesesichten bleiben bis zum Neuladen leer.
+func test_gescheiterte_gruendung_laesst_keinen_startzustand_stehen() -> void:
+	# Arrange: Stand eines Hosts ohne Welt
+	var host: Host = _hauptszene(FakeAdapter.new())
+	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
+	await _bild()
+	# Die Uhr behält der Kern auch nach dem Scheitern; hier zählt nur der Stand der Fachsysteme.
+	_kern(host)._spielzeit.zuruecksetzen(_uhr_s)
+	var leer: Dictionary[String, String] = _fachstand(host)
+
+	# Act + Assert: erste Gründung scheitert
+	await _scheitern_lassen(host)
+	_gleich(_fachstand(host), leer, "nach gescheiterter erster Gründung")
+	await _schliessen(host)
+
+	# Act + Assert: „Neue Welt“ über einer laufenden Welt scheitert
+	host = await _alte_welt()
+	assert_bool(host.start_ergebnis().einstieg.neue_welt_bei_bestehender_welt()).is_true()
+	assert_bool(host.start_ergebnis().einstieg.neue_welt_streifen_bestaetigt()).is_true()
+	await _scheitern_lassen(host)
+	var ist: Dictionary[String, String] = _fachstand(host)
+	for teil: String in leer:
+		if teil.begins_with("abschnitt "):
+			assert_str(ist[teil]).override_failure_message("Rest: " + teil + " " + ist[teil].left(200)).is_equal(leer[teil])
+	# Im selben Kern gibt es keinen zweiten Versuch; der nächste beginnt nach dem Neuladen der Seite mit neuen Systemen.
+	assert_int(_kern(host).welt_gruenden(Gruendung.new())).is_equal(-1)

@@ -224,6 +224,16 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 			entsteht_planen(h, jetzt + AbstandRechnung.abstand_s(auf_eff, w2, _regeln, zaehler))
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: keine Fracht, keine Grundwerte, keine Termine, kein Wegplan.
+func startzustand_verwerfen() -> void:
+	_zustand = FrachtZustand.new()
+	_zustand.fehler_port_setzen(_fehler_port)
+	_wegplan.welt_setzen(_wegplan.welt())
+	_entsteht_s.clear()
+	_phasen.clear()
+	_wandel_s = 0
+
+
 ## Nach Laden und Fork (Story 013): Lesesichten, Phasen je Paar (rein neu gezogen) und das nächste
 ## `nachfrage_wandel` auf 00:00 des folgenden Spieltags. Die geplanten `fracht_entsteht` stehen in der
 ## Warteschlange des Kerns, nicht im Abschnitt; sie stellt [method nach_laden] wieder her.

@@ -317,3 +317,9 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 			_seit[b] = [0, 0]
 			if _regeldaten != null:
 				_naechster_zug[b] = KiTakt.erster_zug(lesesichten.laufzeit_s())
+
+
+## Verwirft den Startzustand einer gescheiterten Gründung: kein KI-Besitzer, kein geplanter Zug.
+func startzustand_verwerfen() -> void:
+	_seit.clear()
+	_naechster_zug.clear()
