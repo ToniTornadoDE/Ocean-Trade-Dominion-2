@@ -1,12 +1,12 @@
 # Story 026: Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -32,9 +32,9 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 
 *Übertragen aus `design/gdd/engpass-und-grundsaetze.md`, Wortlaut unverändert:*
 
-- [ ] **Engpass AC-36** **GIVEN** drei Engpässe, **WHEN** `eg-zeitraffer-ohne-marke.png` im Nachholen und `eg-rueckkehr-einsetzen.png` 100 ms nach dem Einsetzen entstehen, **THEN** zeigt das erste keine Marke; laut Playwright-Zeitstempeln setzen alle Marken mit den Frachtpunkten nach den 150 ms des Logstreifens ein und erreichen nach 200 ms 100 % Deckkraft und Größe ohne Überschwingen. Ein neuer Engpass im Besuch bekommt keine Marke, ein endender blendet in 200 ms aus, bei reduzierter Bewegung nur das Schlussbild, kein Ton.
-- [ ] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
-- [ ] **Engpass AC-38** **GIVEN** die Szene aus AC-35, **WHEN** `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png` entstehen, **THEN** sind Marke, Rand und Kerbe erkennbar, und die Zinnober-Grenzwerte der Art Bible Abschnitt 4 gelten. Lesbarkeit im Freien beurteilt der Spieltest.
+- [x] **Engpass AC-36** **GIVEN** drei Engpässe, **WHEN** `eg-zeitraffer-ohne-marke.png` im Nachholen und `eg-rueckkehr-einsetzen.png` 100 ms nach dem Einsetzen entstehen, **THEN** zeigt das erste keine Marke; laut Playwright-Zeitstempeln setzen alle Marken mit den Frachtpunkten nach den 150 ms des Logstreifens ein und erreichen nach 200 ms 100 % Deckkraft und Größe ohne Überschwingen. Ein neuer Engpass im Besuch bekommt keine Marke, ein endender blendet in 200 ms aus, bei reduzierter Bewegung nur das Schlussbild, kein Ton.
+- [x] **Engpass AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
+- [x] **Engpass AC-38** **GIVEN** die Szene aus AC-35, **WHEN** `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png` entstehen, **THEN** sind Marke, Rand und Kerbe erkennbar, und die Zinnober-Grenzwerte der Art Bible Abschnitt 4 gelten. Lesbarkeit im Freien beurteilt der Spieltest.
 
 ---
 
@@ -70,7 +70,7 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-026-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-026-evidence.md`; Sign-off und Grenzwert-Messung offen)
+**Status**: [~] `production/qa/evidence/karte-026-evidence.md`; nur Bildabnahme offen
 
 ---
 
@@ -117,3 +117,5 @@ das Bahnenband für Name und Marke (0c91fe39, 15520ad1, Story 018); Land und fre
 Story 005). Der AC-4-Rückfalltest „wenigste Kollisionen“ erwartet jetzt Sektor 8 statt 5, und das AC-4-Beispiel gilt nur
 mit einer eigenen Route: Regel 10 (geometrisch) widerspricht dem rein sektoriellen GDD-Beispiel; gemeldet. Neu
 aufgenommen: `eg-platzwahl-bildrand.png` samt Lupe; `eg-platzwahl-knoten.png` und `fn-platzmangel.png` unverändert.
+
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): AC-37 mit Abständen im Bild, Dichte-Stufe 2, Prognose-Bahn und Randhafen belegt; Marke am Bildrand korrigiert, Test ergänzt. AC-38 aus Bildpixeln gemessen. Status „In Review“.

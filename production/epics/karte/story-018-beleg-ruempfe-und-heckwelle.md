@@ -1,12 +1,12 @@
 # Story 018: Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -72,7 +72,7 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben + Sign-off in `production/qa/evidence/karte-018-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-018-evidence.md`; Sign-off offen)
+**Status**: [~] `production/qa/evidence/karte-018-evidence.md`; nur Bildabnahme offen
 
 ---
 
@@ -177,3 +177,5 @@ Direktplatz neben dem Hafen (GDD Karte Regel 10 und `platz_kosten`, Art Bible �
 Die Landfläche blieb bei manchen Maßstäben ungefüllt (die Zerlegung läuft jetzt einmal im Referenzraum), und in der Nahsicht
 zog der Bildschirmrand Namen ferner Häfen ins Bild (jetzt gilt der Weltrand). AC-4 ohne Engpass: Name in Sektor 6 statt 2.
 Offen: „Perth“ auf 320 × 568. Bilder: `production/qa/evidence/karte-018-evidence.md`.
+
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder neu aufgenommen, keine Abweichung. Status „In Review“.

@@ -297,8 +297,10 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 
 	if e.engpass:
 		var vorzug: int = groesste_freie_mitte(belegt)
+		# Bewertet dort, wo die Marke steht: Sie beginnt erst bei `marke_r_min`, sonst läuft sie am Bildrand hinaus (AC-37).
+		var r_marke: float = maxf(w.platz_abstand, marke_r_min(w))
 		var kosten: Callable = func(s: int) -> float:
-			return platz_kosten(_kollisionen(e, w, routen, fest, gewaehlt, s, w.platz_abstand, marke_mass), \
+			return platz_kosten(_kollisionen(e, w, routen, fest, gewaehlt, s, r_marke, marke_mass), \
 					0 if vorzug < 0 else schritte(s, vorzug), s)
 		var s_m: int = _beste(kosten)
 		erg.marke_sektor = s_m
@@ -593,7 +595,9 @@ static func _marke_abstaende(e: Eingabe, w: KarteWerte, erg: Ergebnis, alle_bele
 		if frei:
 			erg.marke_abstand = r
 			return
-		if luft > beste_luft + 0.5:
+		# Auch ohne freien Platz rückt sie nie über den Bildrand hinaus.
+		var im_bild: bool = not e.rand.has_area() or e.innen(w.platz_rand).encloses(rect)
+		if im_bild and luft > beste_luft + 0.5:
 			beste_luft = luft
 			beste_r = r
 		r += 2.0
@@ -733,7 +737,7 @@ static func r_aussen(s: int, mass: Vector2, w: KarteWerte) -> float:
 # in 2-dp-Schritten nach außen bis `MARKE_SCHRITTE · marke_mass`. Ohne freien Platz gewinnt der Kandidat mit den wenigsten
 # Kollisionen. Ein Kandidat, der [param hart] (Marken mit `marke_luft_platz`) berührt, wird nie gewählt, solange es einen
 # anderen gibt. Beim Namen ([param strahlen]) scheiden Lagen außerhalb des eigenen Gebiets aus ([method _mitte_im_gebiet],
-# [method _kante_im_gebiet]).
+# [method _kante_im_gebiet]); der erste Frachtpunkt rückt nur im eigenen Gebiet nach außen.
 # Liefert `[form, sektor, abstand, kollisionen]`.
 static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],
 		hart: Array[Rect2], formen: Array, kandidat: Callable, basis_r: Callable, vorzug: Callable,
@@ -813,6 +817,9 @@ static func _platz_suchen(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 				continue
 			var rects: Array[Rect2] = kandidat.call(form, s, r)
 			if strahlen and not _kante_im_gebiet(e, rects[0]):
+				continue
+			# Der Frachtpunkt rückt nie näher an einen Nachbarhafen als an den eigenen (Fracht AC-60).
+			if not strahlen and aussen > 0.0 and not _mitte_im_gebiet(e, rects[0].get_center()):
 				continue
 			if _trifft(rects, hart):
 				continue

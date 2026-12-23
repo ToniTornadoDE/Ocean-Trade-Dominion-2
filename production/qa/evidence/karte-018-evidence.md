@@ -189,3 +189,6 @@ zeigt Übersicht, Nah und Nah nach dem Ziehen. Die Umrisse sind selbst gezeichne
 
 Kontrast der Namen (`#C8C0B0`): auf Meer 7,35:1, auf Land 5,25:1. Wo die 1 dp breite Küstenlinie einen Buchstaben kreuzt, sind
 es dort 2,34:1.
+
+**Nachtrag 2026-12-23:** Alle `sr-*`-Bilder und der Vergleich in `karte-018/` neu aufgenommen und angesehen; Rümpfe, Dichte-Stufen
+und Heckwelle wie beschrieben. Offen ist nur die Bildabnahme.

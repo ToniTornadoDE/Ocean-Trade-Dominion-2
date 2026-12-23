@@ -14,6 +14,11 @@
 ## Zusatz `_halt<ms>` (nur `r26_einsetzen`) hält das Bild `ms` nach Beginn des Einsetzens an. Zusatz `_lupe<h>` vergrößert dreifach um Hafen `h`. Konsolenzeilen `KARTE_BELEG_025`. Nur Testgerüst.
 extends RefCounted
 
+## Referenz-x des Randhafens in `r26_bildrand`: in der Übersicht 20 dp vom Bildrand (Konsole `kern=20`).
+const RANDHAFEN_X: float = -25.8
+## Eingeblendete Werte aus der Prüfzeile und ihre Beschriftung im Bild.
+const ABSTAENDE: Array = [["stufe", "Dichte-Stufe"], ["kern_rand", "Hafen zum Rand"], ["route", "Route"], ["ring", "Ring"],
+		["name", "Name"], ["punkte", "Frachtpunkte"], ["bildrand", "Rand"]]
 const SPIELER: int = 1
 const F1: int = 2
 const LUPE: float = 3.0
@@ -21,7 +26,7 @@ const E0: String = "res://tests/fixtures/engpass_und_grundsaetze/regeldaten_e0.j
 
 
 ## Baut die Karte in [param wurzel], ruft den Fall [param fall] und meldet nach dem Bild die Prüfwerte.
-static func zeigen(wurzel: Control, fall: String) -> void:
+static func zeigen(wurzel: Control, fall: String) -> Karte:
 	var lupe: int = 0
 	var halt_ms: int = -1
 	var basis: String = fall
@@ -45,6 +50,12 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 	var regeln: EngpassRegeldaten = _regeldaten()
 	var fehler: Fehlerzaehler = Fehlerzaehler.new()
 	var reduziert: bool = true
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
+	if basis in ["r25_stau", "r25_kai", "r25_beide"]:
+		# Die Kette vor dem Kai (Engpass AC-33): zwei eigene Schiffe „Wartet auf Kai“ in Lissabon.
+		for q: int in [71, 72]:
+			schiffe.liste.append(_wartend(q))
 	match basis:
 		"r25_stau", "r25_kai", "r25_beide", "r25_umstieg", "r25_frachtberg":
 			var stau: int = {"r25_stau": 21599, "r25_kai": 21600, "r25_beide": 32400}.get(basis, 0)
@@ -71,11 +82,15 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 				lagen[h] = (lagen[3] as Vector2) + Vector2.from_angle(winkel) * 150.0
 				namen[h] = ""
 				netz.linie_dazu(40 + i, F1, [3, h])
+			# Reservierte Prognose-Bahn an der eigenen Route Hamburg – Lissabon – Dakar (Engpass AC-37).
+			port.log_dazu(5, &"takt_setzen", {"linie": 10})
+			var striche: Array[PrognoseLesesicht.Strich] = [PrognoseLesesicht.Strich.neu(5, 2, 2)]
+			port.prognose = PrognoseLesesicht.mit_strichen(PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_RUHT, 0), striche)
 		"r26_bildrand":
-			lagen[1] = Vector2(40, 300)
+			# In der Übersicht 20 dp vom Bildrand (Konsole: `kern_rand`).
+			lagen[1] = Vector2(RANDHAFEN_X, 300)
 			engpass.je_besitzer = {SPIELER: [1]}
-	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
-	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: KarteFakes.FakeSchiffe.new(),
+	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: schiffe,
 			Karte.SICHT_FRACHT: fracht, Karte.SICHT_ENGPASS: engpass}
 	var karte: Karte = Karte.new()
 	karte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -125,6 +140,38 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 		karte.position = karte.size * 0.5 - kern
 	for zeile: String in _pruefen(karte):
 		print("KARTE_BELEG_025 fall=%s %s" % [fall, zeile])
+	if lupe == 0 and basis in ["r26_knoten", "r26_bildrand"]:
+		_abstaende_zeigen(wurzel, _pruefen(karte))
+	return karte
+
+
+# Blendet die gemessenen Abstände der Marke unten links ein (Engpass AC-37, „mit eingeblendeten Abständen“).
+static func _abstaende_zeigen(wurzel: Control, zeilen: Array[String]) -> void:
+	var text: String = ""
+	for zeile: String in zeilen:
+		for teil: String in zeile.split(" "):
+			for paar: Array in ABSTAENDE:
+				if teil.begins_with(String(paar[0]) + "="):
+					text += "%s %s\n" % [paar[1], teil.get_slice("=", 1)]
+	var l: Label = Label.new()
+	l.text = "Marke, Abstand in dp\n" + text.strip_edges()
+	l.add_theme_font_size_override(&"font_size", 13)
+	l.add_theme_color_override(&"font_color", Color("#ECE4D4"))
+	l.position = Vector2(12, float(wurzel.size.y) - 200.0)
+	wurzel.add_child(l)
+
+
+# Ein eigenes Schiff der Linie 11, das in Lissabon auf den Kai wartet.
+static func _wartend(quelle: int) -> SchiffeLesesicht.SchiffSicht:
+	var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+	s.quelle = quelle
+	s.besitzer = SPIELER
+	s.klasse = &"1"
+	s.linie = 11
+	s.zustand = SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI
+	s.richtung = Linie.Richtung.HIN
+	s.hafen = 3
+	return s
 
 
 static func _regeldaten() -> EngpassRegeldaten:
@@ -172,7 +219,9 @@ static func _pruefen(karte: Karte) -> Array[String]:
 					punkte = minf(punkte, p.distance_to(e.punkte[0]) - e.groesse * 0.5 - halb_rand)
 		var ring: float = INF
 		var rand: float = INF
-		var flaeche: Rect2 = karte.bild().kartenflaeche
+		# Bildrand wie in der Platzwahl: seitlich der Bildschirm, oben und unten die Kartenfläche.
+		var kf: Rect2 = karte.bild().kartenflaeche
+		var flaeche: Rect2 = Rect2(0.0, kf.position.y, karte.size.x, kf.size.y)
 		for p: Vector2 in poly:
 			ring = minf(ring, p.distance_to(kern) - KarteFormeln.R_STAPEL - halb_rand)
 			rand = minf(rand, minf(minf(p.x - flaeche.position.x, flaeche.end.x - p.x),
@@ -180,7 +229,7 @@ static func _pruefen(karte: Karte) -> Array[String]:
 		var erg: PlatzwahlHafen.Ergebnis = karte.platzwahl().ergebnisse.get(m.quelle)
 		var kern_rand: float = minf(minf(kern.x - flaeche.position.x, flaeche.end.x - kern.x),
 				minf(kern.y - flaeche.position.y, flaeche.end.y - kern.y))
-		aus.append("kern_rand=%.1f kern=%d,%d name_form=%s fracht_form=%s fracht_r=%.1f" % [kern_rand, kern.x, kern.y,
+		aus.append("stufe=%d kern_rand=%.1f kern=%d,%d name_form=%s fracht_form=%s fracht_r=%.1f" % [erg.stufe if erg else 0, kern_rand, kern.x, kern.y,
 				erg.name_form if erg else "", erg.fracht_form if erg else "", erg.fracht_radius if erg else 0.0])
 		aus.append("marke=%d farbe=%s deckkraft=%.2f diagonale=%.1f rand_strich=%.1f sektor=%d rueckfall=%s route=%.1f ring=%.1f name=%s punkte=%s bildrand=%.1f" % [
 				m.quelle, m.farbe.to_html(false), m.farbe.a, poly[1].distance_to(poly[5]), m.strich,

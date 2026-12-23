@@ -87,3 +87,11 @@ als vorher, ehrlich vermerkt.
 
 **Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10):** Bilder dieser Story neu aufgenommen; Liste und Zahl der
 gekürzten Namen in `karte-018-evidence.md`.
+
+**Nachtrag 2026-12-23:** `kn-nah.png`, `kn-klein.png`, `kn-stufe1.png` und `karte-017/kn-ringe.png` neu aufgenommen. Gekürzt in
+`kn-stufe1`: 8 von 25 (`2 Rotterdam`, `3 Antwerpen`, `5 Bilbao`, `9 Marseille`, `15 Port Said`, `19 Colombo`, `21 Hongkong`,
+`22 Shanghai`); in `kn-klein`: `2 Rotterdam`, `5 Bilbao`.
+
+KI AC-47 bleibt offen. `karte-017/ki-reederei-infokarte-ist.png` zeigt den Ist-Stand nach einem Tipp auf die KI-Linie: Hafenfolge,
+Takt, Schiffszahl und der feste Satz stehen da, der Name der Reederei („Südkreuz“) fehlt. Ursache: Der Leser der fremden Linie in
+`src/host/host_oberflaeche.gd` füllt `ki_name` nicht. Gehört dem Host, hier nicht geändert.

@@ -48,3 +48,12 @@ Das Schwinden beginnt in der Karte etwa ein Bild vor dem ersten gemeldeten Bild 
 - Ladebeginn: Die Karte nimmt „eigenes Schiff am Kai“ (Lesesicht Schiffe) als Ladebeginn; ein eigenes Ladeereignis gibt es
   in der Lesesicht nicht.
 - Sign-off `art-director`: offen (Lean-Lauf).
+
+**Nachtrag 2026-12-23:** Alle Bilder neu aufgenommen.
+
+- AC-63 erfüllt: `fn-rueckkehr-ansicht-echtes-spiel.png` (Spieler-Bau, 26 h Abwesenheit) zeigt „abgeliefert 160 TEU“ in der
+  Rückkehr-Ansicht und die Frachtpunkte mit dem Endstand auf der Karte.
+- AC-64, mit Abweichung: `tests/integration/karte/karte_fracht_ruhe_tag_test.gd` lässt den echten Kern und die echte Karte laufen und
+  prüft je Bild. Ganzer Spieltag (`KARTE_GANZER_TAG=1`): 9 755 Bilder, 45 Stufenwechsel, 12 Häfen, 0 Verstöße. In der Suite läuft ein
+  Ausschnitt von 15 000 s. `fn-ruhe.webm` ist eine Aufnahme von 45 s bei echter 10-facher Geschwindigkeit mit einem Schwinden an
+  New York, nicht der ganze Tag (das wären 2,4 h). Das Kästchen bleibt offen, bis die Abweichung angenommen ist.

@@ -6,7 +6,7 @@
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -70,7 +70,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-017-evidence.md`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-017-evidence.md`; KI AC-47 und Sign-off offen)
+**Status**: [~] `production/qa/evidence/karte-017-evidence.md`; KI AC-47 und Bildabnahme offen
 
 ---
 
@@ -106,3 +106,5 @@ werden in ihrer Form gezeichnet, früher gerechnete Häfen belegen ihre Plätze.
   Die Infokarte steht in der EO, ein Web-Beleg mit Karte, EO und KI-Linie fehlt: offen.
 - Offen: AC-32 (Namen über Routen und Stapeln in `KN_S1`), Sign-off
   `art-director`. Keine Code-Änderung am Spiel in dieser Story; Karte-Suiten 199 Tests, Exit 0.
+
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder neu aufgenommen. KI AC-47 offen: Die Infokarte nennt die Reederei nicht, `ki_name` bleibt in `src/host/host_oberflaeche.gd` leer. Status „In Progress“.

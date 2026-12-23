@@ -1,12 +1,12 @@
 # Story 016: Beleg Ruhebild, Graustufen, Fokus und KI-Linie
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22 (AC-35 an GDD 55a39666 angeglichen und erfüllt; `/story-done` BLOCKED: Sign-off, iPhone, KI AC-46 offen)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -76,7 +76,7 @@ Die erste Bildprüfung der Karte im Web-Build: Ruhebild mit Freihaltezone und R�
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-016-evidence.md`.
 
-**Status**: [~] Screenshots vollständig (Chromium); Sign-off `art-director` und iPhone-Lauf offen (siehe `production/qa/evidence/karte-016-evidence.md`)
+**Status**: [~] `production/qa/evidence/karte-016-evidence.md`; nur Bildabnahme offen, iPhone nicht gemessen
 
 ---
 
@@ -114,3 +114,5 @@ Lead-Freigabe.
 **Tests**: Karte (unit + integration) und Weltdaten-unit: 425 Tests, 1 fremder Fehlschlag
 (`karte_platzwahl_lauf_test` erwartete 8000 nach ebc9e32b; inzwischen von anderer Session in 1483ef71 behoben);
 Weltdaten-Bau und -Bestand 22 Tests, Exit 0; Host-Durchreichen 2 Tests, Exit 0.
+
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder mit den neuen Küsten neu aufgenommen; KI AC-46 aus einem echten KI-Lauf belegt und gemessen, das Kästchen wartet nur auf die verlangte Freigabe. iPhone nicht gemessen. Status „In Review“.

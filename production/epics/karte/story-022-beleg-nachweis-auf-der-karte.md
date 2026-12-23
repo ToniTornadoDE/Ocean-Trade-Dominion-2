@@ -1,12 +1,12 @@
 # Story 022: Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-22 (Umsetzung und Beleg, Karte-Session)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -34,10 +34,10 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 
 *Übertragen aus `design/gdd/nachweis.md`, Wortlaut unverändert:*
 
-- [ ] **Nachweis AC-65** (UI, Regeln 13 und 14) **GIVEN** ein `grundsatz_setzen` aus dem Grundsätze-Blatt und ein `kai_kaufen` über 3 000 000 (`kai_preis`), **WHEN** Karte und Liste nach dem Nachweis geöffnet werden, **THEN** zeigt die Karte um den Heimathafen einen knochenweißen Bogen mit Kerbe, der Kaikauf hat keine Bahn, und die Kaikauf-Karte zeigt unter dem Betrag klein „Einmalig gezahlt: 30 000,00 Geld“.
-- [ ] **Nachweis AC-70** (UI, Graustufen) **GIVEN** eine Liste mit je einer Karte Plus, Minus, „kaum Wirkung“, Rest und „nicht ermittelt“ sowie eine Karte mit Strichelung und Nachweislinie, **WHEN** Screenshots in Graustufen umgerechnet werden, **THEN** unterscheiden sich alle fünf Karten über Text und Form (gefüllt, Umriss, gestrichelter Rand, Wort), und Strichelung und Nachweislinie über gestrichelt gegen durchgezogen mit V-Kerbe.
-- [ ] **Nachweis AC-71** (UI, Drei-Sekunden-Blick) **GIVEN** ein Spielstand mit einem bereiten Fenster, **WHEN** die App geöffnet wird und ein Screenshot 3 000 ms nach Ende des Zeitraffers entsteht, **THEN** zeigt er die Nachweislinie mit Kerbe im Schlussbild und den Eintrag des Fensters in der Rückkehr-Ansicht.
-- [ ] **Nachweis AC-72** (UI, Trefferfläche) **GIVEN** eine Kerbe auf der Karte, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
+- [x] **Nachweis AC-65** (UI, Regeln 13 und 14) **GIVEN** ein `grundsatz_setzen` aus dem Grundsätze-Blatt und ein `kai_kaufen` über 3 000 000 (`kai_preis`), **WHEN** Karte und Liste nach dem Nachweis geöffnet werden, **THEN** zeigt die Karte um den Heimathafen einen knochenweißen Bogen mit Kerbe, der Kaikauf hat keine Bahn, und die Kaikauf-Karte zeigt unter dem Betrag klein „Einmalig gezahlt: 30 000,00 Geld“.
+- [x] **Nachweis AC-70** (UI, Graustufen) **GIVEN** eine Liste mit je einer Karte Plus, Minus, „kaum Wirkung“, Rest und „nicht ermittelt“ sowie eine Karte mit Strichelung und Nachweislinie, **WHEN** Screenshots in Graustufen umgerechnet werden, **THEN** unterscheiden sich alle fünf Karten über Text und Form (gefüllt, Umriss, gestrichelter Rand, Wort), und Strichelung und Nachweislinie über gestrichelt gegen durchgezogen mit V-Kerbe.
+- [x] **Nachweis AC-71** (UI, Drei-Sekunden-Blick) **GIVEN** ein Spielstand mit einem bereiten Fenster, **WHEN** die App geöffnet wird und ein Screenshot 3 000 ms nach Ende des Zeitraffers entsteht, **THEN** zeigt er die Nachweislinie mit Kerbe im Schlussbild und den Eintrag des Fensters in der Rückkehr-Ansicht.
+- [x] **Nachweis AC-72** (UI, Trefferfläche) **GIVEN** eine Kerbe auf der Karte, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
 
 ---
 
@@ -74,7 +74,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 **Story Type**: UI
 **Required evidence**: ein Retained Screenshot je Fall in `production/qa/evidence/`.
 
-**Status**: [~] Teilweise (`production/qa/evidence/karte-022-evidence.md`; EO- und Rückkehr-Anteile offen)
+**Status**: [~] `production/qa/evidence/karte-022-evidence.md`; nur Bildabnahme offen
 
 ---
 
@@ -100,3 +100,5 @@ alle vier im Karten-Anteil belegt.
 - AC-71: Schlussbild mit Kerbe 3 019 ms nach `ende()` (`nw-drei-sekunden.png`); offen Rückkehr-Ansicht (System 16).
 - AC-72: 21 dp → Kerbe über dem Rumpf, 23 dp → Linie (`nw-kerbe-treffer.png`, Unit-Test in `karte_bahnen_test.gd`);
   offen Sheet (EO Story 028).
+
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): AC-65, AC-70, AC-71 und AC-72 mit den Gegenstücken aus Oberfläche und Rückkehr-Ansicht belegt. Status „In Review“.

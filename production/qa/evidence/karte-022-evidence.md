@@ -30,3 +30,15 @@ Unit-Test: `tests/unit/karte/karte_bahnen_test.gd` (`test_ac72_kerbe_trifft_bei_
 - EO: Liste und Ergebniskarten (AC-65 Kaikauf-Text, AC-70 fünf Karten), Sheet auf Treffer Kerbe (AC-72, EO Story 028).
 - Zeitraffer: Rückkehr-Ansicht mit dem Eintrag des Fensters (AC-71).
 - Sign-off: nicht verlangt (UI), Bilder retained.
+
+**Nachtrag 2026-12-23 (Gegenstücke belegt, Karten-Bilder neu aufgenommen):**
+
+| Bild | Kriterium | Inhalt |
+|---|---|---|
+| `nw-kaikauf-echtes-spiel.png`, `nw-karte-echtes-spiel.png` | AC-65 | Spieler-Bau. Kaikauf-Karte: „Einmalig gezahlt: 30 000,00 Geld“ klein unter dem Betrag. Karte (eigener Lauf mit Grundsatz und Takt): Bogen mit Kerbe um Hamburg. `nw-kaikauf-einmalig.png` zeigt dieselbe Karte einzeln. |
+| `nw-fuenf-karten.png`, `nw-fuenf-karten-graustufen.png` | AC-70 | Plus gefüllt, Minus Umriss, „kaum Wirkung“ Umriss mit Wort, Rest mit gestricheltem Rand, „nicht ermittelt“ nur Wort; in Graustufen unterscheidbar. Strichelung gegen Nachweislinie: `nw-graustufen.png`. |
+| `nw-rueckkehr-3000ms-echtes-spiel.png` | AC-71 | Spieler-Bau, Spielstand mit bereitem Fenster geöffnet, Aufnahme 2 900 ms nach Erscheinen der Rückkehr-Ansicht ausgelöst: Nachweislinie und Bogen mit Kerbe im Schlussbild, Eintrag „Fenster ab Mi 08:43 · 26 h“. |
+| `karte-022/nw-tipp-21dp.png`, `karte-022/nw-tipp-23dp.png` | AC-72 | Kerbe über einem Rumpf: 21 dp öffnet das Sheet mit der Ergebniskarte, 23 dp nicht (dort öffnet sich das Linien-Panel). |
+
+Beobachtung zu AC-71: Ist das Fenster beim Öffnen noch nicht gerechnet, steht zuerst „Nachweis wird gerechnet“, und die
+Nachweislinie erscheint erst nach „Weiter“. Das Kriterium setzt ein bereites Fenster voraus. Offen ist nur die Bildabnahme.

@@ -58,3 +58,11 @@ Ränder, Land) unverändert.
 
 **Nachtrag 2026-12-22 (Name am eigenen Hafen, GDD Regel 10):** Bilder dieser Story neu aufgenommen; Liste und Zahl der
 gekürzten Namen in `karte-018-evidence.md`.
+
+**Nachtrag 2026-12-23 (neue Küsten, KI-Zustand aus echtem Lauf):** Alle Bilder dieser Story mit den Küsten aus 225609fd neu
+aufgenommen (5 Umrisse, 10 Land-Einträge in der Zeichenliste; die Zahlen „kuesten=6“ und „land_eintraege=12“ oben gelten für den alten Stand).
+`ki-reederei-fremd1-2026-12-23.png` ersetzt `ki-reederei-fremd1-2026-12-22.png`: echter Kern, KI-Kette aus KI AC-15 bis +18 000 s
+(Fall `g_ki`, `tests/web/karte/karte_gegenstuecke_beleg.gd`), KI-Linien 5–6 und 5–7, eine Linie von Besitzer 1. Gemessen im
+dreifach aufgelösten Bild: beide KI-Linien `#9c9888`, 2,0 dp breit; eigene Route 3 dp. KI-Rümpfe in der Fremdfarbe, keine Bahn und
+keine Kerbe an KI-Linien. Die Häfen heißen dort „Hafen n“, weil die Testwelt keine Namen trägt. Damit ist der offene Punkt „Zustand
+nach KI AC-15“ erledigt. Offen bleiben die Bildabnahme und der iPhone-Lauf (nicht gemessen).

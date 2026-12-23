@@ -95,8 +95,54 @@ func test_frachtplatz_ist_bogen_von_etwa_54_grad_wie_gezeichnet() -> void:
 		assert_bool(huelle.encloses(p)).is_true()
 
 
+# Fracht AC-60: Am vollen Knoten rückt der Frachtpunkt (die Zahl steht direkt dahinter) höchstens so weit nach außen, dass er
+# näher am eigenen Hafen liegt als an jedem anderen; sonst liest man die Menge beim Nachbarn ab (vorher 116 dp).
+func test_ac60_frachtpunkt_bleibt_beim_eigenen_hafen() -> void:
+	for eigene: int in [0, 1, 12]:
+		for abstand: float in [80.0, 110.0, 150.0]:
+			var e: PlatzwahlHafen.Eingabe = _knoten(eigene)
+			for r: Vector2 in e.eigene_routen + e.fremde_routen:
+				e.andere_kerne.append(ORT + r.normalized() * abstand)
+			var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+			var punkt: Vector2 = EbeneFracht.platz(ORT, erg.fracht_sektor, erg.fracht_form, erg.fracht_radius, _w)[0].get_center()
+			for k: Vector2 in e.andere_kerne:
+				assert_float(punkt.distance_to(ORT)).override_failure_message(
+						"eigene=%d abstand=%.0f r=%.0f" % [eigene, abstand, erg.fracht_radius]).is_less(punkt.distance_to(k))
+
+
 func test_name_zeilen_je_form() -> void:
 	assert_array(Array(PlatzwahlHafen.name_zeilen("Port Said", PlatzwahlHafen.NAME_UMBRUCH))).is_equal(["Port", "Said"])
 	assert_array(Array(PlatzwahlHafen.name_zeilen("Hongkong", PlatzwahlHafen.NAME_UMBRUCH))).is_equal(["Hong-", "kong"])
 	assert_array(Array(PlatzwahlHafen.name_zeilen("Hongkong", PlatzwahlHafen.NAME_GEKUERZT))).is_equal(["Hon."])
 	assert_array(Array(PlatzwahlHafen.name_zeilen("Hongkong", PlatzwahlHafen.NAME_VOLL))).is_equal(["Hongkong"])
+
+
+# AC-37, Hafen nah am Bildrand (20 dp und Umgebung): Die Marke bleibt an jedem Rand und bei jedem Routenwinkel 12 dp
+# (`platz_rand`) im Bild, 4 dp vom Ringstapel und von der Route. Vorher galt der Sektor bei `platz_abstand` (30 dp) als
+# frei, die Marke stand aber erst ab [method PlatzwahlHafen.marke_r_min] (32 dp) und lief nach außen aus dem Bild.
+func test_ac37_marke_bleibt_am_bildrand_im_bild() -> void:
+	var fehler: Array[String] = []
+	for abstand: float in [14.0, 20.0, 24.0, 28.0, 34.0, 40.0]:
+		for ort: Vector2 in [Vector2(abstand, 400), Vector2(BILD.end.x - abstand, 400), Vector2(200, abstand),
+				Vector2(200, BILD.end.y - abstand)]:
+			for grad: int in range(0, 360, 15):
+				var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+				e.kennung = 1
+				e.ort = ort
+				e.rand = BILD
+				e.engpass = true
+				e.name_breite = 60.0
+				e.name_kurz_breite = 24.0
+				var route: Vector2 = Vector2.from_angle(deg_to_rad(float(grad)))
+				if not BILD.has_point(ort + route * 100.0):
+					continue
+				e.eigene_routen.append(route)
+				e.eigene_hin.append(true)
+				var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+				var marke: Rect2 = PlatzwahlHafen.marke_rechteck(erg, ort, _w)
+				var mitte: Vector2 = marke.get_center()
+				if not BILD.grow(-_w.platz_rand + 0.001).encloses(marke) \
+						or mitte.distance_to(ort) < PlatzwahlHafen.marke_r_min(_w) - 0.001 \
+						or PlatzwahlHafen.marke_routen_luft(ort, mitte, e.eigene_routen, _w) < _w.marke_luft - 0.001:
+					fehler.append("ort=%s grad=%d marke=%s" % [ort, grad, marke])
+	assert_array(fehler).is_empty()

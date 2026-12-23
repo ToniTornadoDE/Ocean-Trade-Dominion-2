@@ -17,6 +17,7 @@ const BELEG_016: GDScript = preload("res://tests/web/karte/karte_ruhebild_beleg.
 const BELEG_018: GDScript = preload("res://tests/web/karte/karte_ruempfe_beleg.gd")
 const BELEG_019: GDScript = preload("res://tests/web/karte/karte_fracht_beleg.gd")
 const BELEG_021: GDScript = preload("res://tests/web/karte/karte_bahnen_beleg.gd")
+const BELEG_G: GDScript = preload("res://tests/web/karte/karte_gegenstuecke_beleg.gd")
 const BELEG_025: GDScript = preload("res://tests/web/karte/karte_engpass_beleg.gd")
 const BELEG_020: GDScript = preload("res://tests/web/karte/karte_fracht_bewegung_beleg.gd")
 const BELEG_KN: GDScript = preload("res://tests/web/karte/karte_kn_beleg.gd")
@@ -63,6 +64,10 @@ func _ready() -> void:
 	if str(argumente.get("fall", "")).begins_with("r21_") or str(argumente.get("fall", "")).begins_with("r22_"):
 		# Beleg der Stories 021 und 022 (Bahnen, Nachweislinie, Kerbe).
 		BELEG_021.zeigen(self, str(argumente["fall"]))
+		return
+	if str(argumente.get("fall", "")).begins_with("g_"):
+		# Belege mit Karte und Entscheidungs-Oberfläche in einem Bild (Stories 016, 017, 022, 025).
+		BELEG_G.zeigen(self, str(argumente["fall"]))
 		return
 	if str(argumente.get("fall", "")).begins_with("r19_"):
 		# Beleg der Story 019 (Frachtpunkte).

@@ -78,17 +78,17 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 013 | [Einstieg: Element-Rechtecke, Führungsring und Ruf „Welt“ von System 19](story-013-einstieg-rechtecke-und-fuehrungsring.md) | Integration | Done | ADR-0007 |
 | 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Done | ADR-0007 |
 | 015 | [Rückkehr-Einsetzen und Nachweis-Folge im Besuch](story-015-rueckkehr-einsetzen-und-nachweis-folge.md) | Integration | Done | ADR-0013, ADR-0007 |
-| 016 | [Beleg Ruhebild, Graustufen, Fokus und KI-Linie](story-016-beleg-ruhebild-und-fokus.md) | Visual/Feel | In Progress | ADR-0007 |
+| 016 | [Beleg Ruhebild, Graustufen, Fokus und KI-Linie](story-016-beleg-ruhebild-und-fokus.md) | Visual/Feel | In Review | ADR-0007 |
 | 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | In Progress | ADR-0007 |
-| 018 | [Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle](story-018-beleg-ruempfe-und-heckwelle.md) | Visual/Feel | In Progress | ADR-0007 |
-| 019 | [Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel](story-019-beleg-frachtpunkte-stufen.md) | Visual/Feel | In Progress | ADR-0007, ADR-0005 |
+| 018 | [Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle](story-018-beleg-ruempfe-und-heckwelle.md) | Visual/Feel | In Review | ADR-0007 |
+| 019 | [Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel](story-019-beleg-frachtpunkte-stufen.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
 | 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
 | 021 | [Beleg Bahnen: Prognose-Strichelung und Nachweislinie](story-021-beleg-bahnen-prognose-und-nachweis.md) | Visual/Feel | Done with Notes | ADR-0007 |
-| 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | In Progress | ADR-0007 |
+| 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | In Review | ADR-0007 |
 | 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | In Progress | ADR-0007, ADR-0008, ADR-0003 |
 | 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | In Progress | ADR-0009 |
-| 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Progress | ADR-0007, ADR-0005 |
-| 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
+| 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
+| 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Review | ADR-0007, ADR-0009 |
 
 **Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-45 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
 

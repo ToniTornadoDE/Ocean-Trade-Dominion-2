@@ -46,3 +46,9 @@ Befund, AC-60 damit **nicht erfüllt**: Punkt und Zahl stehen 116 dp vom Kern, e
 wirken diesem zugehörig. Headless gegengeprüft: ohne Engpass-Liste ebenso `eins`, Sektor 5, 116 dp. Ursache ist die Suche
 nach außen der Platzwahl (Story 026, Frachtbogen; Grenze `MARKE_SCHRITTE · marke_mass`, keine Obergrenze gegen den Abstand
 der Nachbarhäfen), nicht die Marke. Keine Änderung an der Platzwahl in diesem Auftrag.
+
+**Nachtrag 2026-12-23 (AC-60 erfüllt):** Der Befund oben ist behoben. Die Suche der Platzwahl nach außen nimmt jetzt nur Plätze im
+Gebiet des eigenen Hafens (`PlatzwahlHafen._platz_suchen`); Test `test_ac60_frachtpunkt_bleibt_beim_eigenen_hafen`, ohne die
+Korrektur rot. `fn-platzmangel.png` und Lupe neu: Marke, 1 Punkt und „720“ stehen bei Rotterdam, der Name ist auf „Rot.“ gekürzt.
+Nebenwirkung im Kunstnetz `kn_m` auf 320 × 568: Die Häfen 3 und 4 verlieren ihr Reede-Feld, Hafen 3 geht von Dichte-Stufe 1 auf 3.
+Die übrigen `fn-*`-Bilder dieser Story neu aufgenommen. Offen ist nur die Bildabnahme.

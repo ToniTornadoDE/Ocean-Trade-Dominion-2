@@ -69,3 +69,15 @@ name=36.0 bildrand=14.6` (Name vorher 53,5 dp von der Marke); Marke unverändert
 
 **Nachtrag 2026-12-22 (Name am eigenen Hafen):** `eg-platzwahl-knoten.png` und Lupe neu: „Lis.“ (gekürzt statt umgebrochen)
 steht 8,3 dp neben der Marke; Marke und Frachtpunkt unverändert. Übersicht in `karte-018-evidence.md`.
+
+**Nachtrag 2026-12-23 (AC-37 vollständig, AC-38 gemessen, alle Bilder neu aufgenommen):**
+
+- AC-37, Abstände stehen jetzt im Bild. Knoten mit 12 Linien, Dichte-Stufe 2 und Prognose-Bahn: Route 5,5, Ring 10,0, Name 16,7,
+  Frachtpunkte 9,1, Bildrand 155,2 dp. Hafen 20 dp vom Bildrand: Route 21,5, Ring 4,0, Name 59,6, Bildrand 20,1 dp.
+- Dabei gefundener Fehler, behoben: Bei einem Hafen 28 bis 34 dp vom Bildrand setzte die Platzwahl die Marke außerhalb des Bilds,
+  weil sie den Platz bei 30 dp bewertete und bei 32 dp setzte. Test `test_ac37_marke_bleibt_am_bildrand_im_bild`, ohne die Korrektur
+  rot. Auf der Weltkarte liegt kein Hafen so nah am Rand.
+- AC-38, aus den Bildpixeln: Zinnober `#ec4c20` auf Petrol 3,56:1, auf Petrol-Hoch 2,54:1, gegen den Rand 2,96:1; Werte wie in der Art
+  Bible, Abschnitt 4. Wo Zinnober unter 3:1 liegt, trägt der verlangte 2-dp-Rand (`#ece4d4`: 10,51:1 auf Petrol, 7,51:1 auf
+  Petrol-Hoch). Rand und Einschnitt sind in Graustufen, Protanopie und Deuteranopie erkennbar.
+- Offen ist nur die Bildabnahme.

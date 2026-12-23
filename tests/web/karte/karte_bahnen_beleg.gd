@@ -29,7 +29,7 @@ const LUPE: float = 3.0
 
 
 ## Baut die Karte in [param wurzel], ruft den Fall [param fall] und meldet nach dem Bild die Prüfwerte.
-static func zeigen(wurzel: Control, fall: String) -> void:
+static func zeigen(wurzel: Control, fall: String) -> Karte:
 	var lupe: String = ""
 	var basis: String = fall
 	var stelle: int = fall.find("_lupe")
@@ -146,6 +146,7 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 	if basis == "r21_band8b":
 		for zeile: String in _seiten(karte, lupe):
 			print("KARTE_BELEG_021 fall=%s %s" % [fall, zeile])
+	return karte
 
 
 # Tipps 21 und 23 dp entlang der Bahn neben die Mitte der ersten Kerbe: meldet das Ergebnis und setzt zwei kleine Marken

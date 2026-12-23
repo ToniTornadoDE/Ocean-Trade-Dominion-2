@@ -39,3 +39,10 @@ Unit-Tests: `tests/unit/karte/karte_engpass_test.gd` (Umriss, Sektor der Platzwa
 - EO: Panel „Kai und Umstieg“ bzw. „Umstieg“ (AC-33, AC-34) und die Liste mit „und 2 weitere“ in Knochen-Zwei (AC-35).
 - Die Taktringe (Ringstapel) sind noch nicht gezeichnet; die Platzwahl rechnet ihren Platz mit vier Ringen mit.
 - Sign-off `art-director`: offen (Lean-Lauf).
+
+**Nachtrag 2026-12-23 (Panel und Liste belegt, alle Bilder neu aufgenommen):** `eg-stau-ohne-marke.png`, `eg-kai-engpass.png` und
+`eg-beide-gruende.png` zeigen jetzt die Kette aus zwei wartenden Schiffen. `eg-hafen-panel-kai-und-umstieg.png`: Titel „Lissabon ·
+Kai und Umstieg“ (AC-33). `eg-hafen-panel-umstieg.png`: „Lissabon · Umstieg“ (AC-34). `eg-liste-und-2-weitere.png`: „und 2 weitere“
+ohne Marke, gemessen `#c8c0b0` (Knochen-Zwei), auf dem Stand mit der neuen Liste aus 8a562cd7 (AC-35). Fälle `g_panel_beide`,
+`g_panel_umstieg`, `g_liste` in `tests/web/karte/karte_gegenstuecke_beleg.gd`, Wortlaute aus `HostBrennpunktTexte`. Offen ist nur die
+Bildabnahme.
