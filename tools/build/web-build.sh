@@ -12,7 +12,7 @@
 #
 # Ergebnis:
 #   build/web/<preset>/            exportierte Dateien, dazu .br und .gz neben dem Original
-#   build/web/<preset>.info        Kennung, Git-Stand, Quelle, Groessen (liegt ausserhalb des
+#   build/web/<preset>.info        Kennung, Version, Git-Stand, Quelle, Groessen (liegt ausserhalb des
 #                                  ausgelieferten Ordners; tools/deploy/deploy.sh liest sie)
 #
 # Umgebung: GODOT (Programm, Standard .godot-sdk/...), SOURCE_DATE_EPOCH (Datum der Kennung).
@@ -89,6 +89,13 @@ else
     echo "         der Export enthaelt aber die Arbeitskopie. Fuer oeffentliche Builds --sauber nutzen." >&2
   fi
 fi
+
+# --- Version pruefen (ADR-0012 §1, einstieg/022) ---------------------------------------------
+# Vor dem Leeren des Ausgabeordners: Ein abgelehnter Bau laesst den vorigen stehen.
+version_optionen=()
+[[ "$sauber" -eq 1 && "$preset_klein" == "spieler" ]] && version_optionen=(--oeffentlich)
+version="$(python3 "$root/tools/build/version_pruefen.py" --repo "$root" --quelle "${auszug:-$root}" "${version_optionen[@]}")" \
+  || fehler "Version des Spiels ungueltig oder schon ausgeliefert; Bau abgebrochen."
 
 # --- Ausgabeordner (ADR-0012 §1 Schritt 2) --------------------------------------------------
 aus="$root/build/web/$preset_klein"
@@ -176,6 +183,7 @@ summe_g=$((wg + pg)); summe_b=$((wb + pb))
 gesamt=$(du -sb "$aus" | cut -f1)
 {
   echo "kennung=$kennung"
+  echo "version=$version"
   echo "git_head=$kopf"
   echo "preset=$preset"
   echo "modus=$modus"

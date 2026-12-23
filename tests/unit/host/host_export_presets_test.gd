@@ -44,6 +44,16 @@ func test_beide_web_presets_vorhanden() -> void:
 		assert_str(str(cfg.get_value(sektion, "platform", ""))).is_equal("Web")
 
 
+# einstieg/022: Ohne die Datei im Paket gibt es kein „Was ist neu“.
+func test_alle_presets_nehmen_neuigkeiten_auf() -> void:
+	var cfg: ConfigFile = _lade(PRESETS_PFAD)
+	for preset_name: String in ["Spieler", "Messbau", "Testbau"]:
+		var sektion: String = _abschnitt(cfg, preset_name)
+		assert_bool(_muster(cfg, sektion, "include_filter").has(Neuigkeiten.DATEI.trim_prefix("res://"))).is_true()
+		for muster: String in _muster(cfg, sektion, "exclude_filter"):
+			assert_bool(Neuigkeiten.DATEI.trim_prefix("res://").match(muster)).is_false()
+
+
 func test_presets_sind_single_thread_ohne_erweiterungen() -> void:
 	var cfg: ConfigFile = _lade(PRESETS_PFAD)
 	for preset_name: String in ["Spieler", "Messbau"]:
