@@ -27,6 +27,7 @@ Erzeugt mit der Belegszene `tests/web/zeitraffer_beleg_017_szene.tscn`:
 - Test: `tests/unit/zeitraffer/hinweisband_platz_test.gd` (6 Fälle, grün).
 - Echter Host (2026-12-22, Web-Testbau, Szene `einstieg_produkt`, Playwright, 390 x 844): Das Band bleibt über Halbblatt und Logbuch sichtbar, ohne Überdeckung. Die Köpfe zeigen keine Pille und kein Zinnober. Belege im Unterordner: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png` und `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.
 - Herstellung: Die Abwesenheit entsteht durch eine verschobene `Date`-Uhr im Browser. „Nicht gesichert“ entsteht durch einen `UnknownError` beim Schreiben in die IndexedDB `otd_spielstand`. Das Logbuch ist über das Kontor geöffnet, nicht durch Hochziehen.
+- Neu aufgenommen am 2026-12-23 nach TD-004 (65aab594): Die Pille liegt bei 47 bis 79 dp statt 53 bis 85. Web-Bau „Spieler“ aus diesem Stand, Playwright, 390 x 844. Das Schreiben in die IndexedDB scheitert hier erst nach dem Laden. Die Bilder `zr-nicht-gesichert.png` und `zr-nicht-gesichert-web.png` zeigen noch die alte Lage.
 
 ## AC-33: Verbote
 
