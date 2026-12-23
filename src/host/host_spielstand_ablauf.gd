@@ -164,7 +164,8 @@ func gruenden_gewuenscht(name: String, hausfarbe: StringName, heimathafen: int) 
 	streifen_zeigen.emit(name, hausfarbe, heimathafen)
 
 
-## „Neue Welt“ im Streifen. Falsch, wenn keine Gründung wartet; ein zweiter Tipp gründet nicht noch einmal.
+## „Neue Welt“ im Streifen. Er bleibt mit „Wird angelegt …“ stehen, bis der Einstieg den Bildschirm wechselt
+## ([HostSpielstandAnschluss]). Falsch, wenn keine Gründung wartet; ein zweiter Tipp gründet nicht noch einmal.
 func neue_welt_bestaetigen() -> bool:
 	if _neue_welt.is_empty():
 		return false
@@ -174,7 +175,6 @@ func neue_welt_bestaetigen() -> bool:
 		schliessen.emit()
 		blatt_zurueck.emit()
 		return false
-	schliessen.emit()
 	return true
 
 

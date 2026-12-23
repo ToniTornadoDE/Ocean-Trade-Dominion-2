@@ -12,7 +12,8 @@ extends RefCounted
 const DATEI: String = "res://assets/data/darstellung/spielstand_sheets.json"
 const _TEXTE: Array[String] = ["zurueck", "stand", "spielzeit", "zeit", "gesichert", "zeichen", "export_datei",
 		"export_datei_unterzeile", "export_text", "export_text_unterzeile", "export_roh", "export_roh_grund",
-		"export_als_datei", "export_kopiert", "export_gescheitert", "import_datei_unterzeile", "import_text_unterzeile",
+		"export_als_datei", "export_kopiert", "export_gescheitert", "import_gescheitert",
+		"import_datei_unterzeile", "import_text_unterzeile",
 		"text_hinweis", "pruefen", "wird_geprueft", "wird_ersetzt", "wird_angelegt"]
 const _ZAHLEN: Array[String] = ["feld_h", "feld_schrift", "vorschau_zeichen", "umriss", "kerbe_b", "kerbe_h"]
 

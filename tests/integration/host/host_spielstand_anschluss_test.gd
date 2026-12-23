@@ -151,6 +151,33 @@ func test_neue_welt_bestaetigt_ersetzt_die_welt_und_zaehlt_die_nummern_weiter() 
 	assert_int(_nummern().min()).is_greater(hoechste)
 
 
+# UX `spielstand.md`, „Wird angelegt“: Bis die neue Welt da ist, bleibt der Streifen mit dem Wartetext stehen, und Abbrechen,
+# Karte und Systemgeste wirken nicht. Danach geht er von selbst.
+func test_neue_welt_wartet_mit_wird_angelegt_bis_die_karte_der_neuen_welt_steht() -> void:
+	var host: Host = await _aufbauen()
+	await _neue_welt_bis_streifen(host)
+
+	_knopf(host, "Ausfuehren").pressed.emit()
+
+	assert_str(_knopf(host, "Ausfuehren").text).is_equal("Wird angelegt …")
+	assert_bool(_o(host).eingabe_frei()).is_false()
+	_o(host).zurueck()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.NEUE_WELT)
+	await _bis_karte(host)
+	assert_that(_o(host).offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+	assert_bool(_o(host).eingabe_frei()).is_true()
+
+
+func test_neue_welt_scheitert_schliesst_den_wartenden_streifen() -> void:
+	var host: Host = await _aufbauen()
+	await _neue_welt_bis_streifen(host)
+	_knopf(host, "Ausfuehren").pressed.emit()
+
+	host.start_ergebnis().einstieg.welt_angelegt(&"gescheitert")
+
+	assert_that(_o(host).offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+
+
 func test_import_schreibt_erst_nach_ersetzen_und_laedt_neu() -> void:
 	var quelle: Host = await _aufbauen()
 	var text: String = quelle.start_ergebnis().spielstand_ablauf.export_text()
@@ -275,6 +302,19 @@ func test_tipp_am_html_element_vorbei_meldet_nicht_geklappt() -> void:
 	await get_tree().process_frame
 
 	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
+
+
+# ADR-0009 §13: Fehlt die Tippfläche über „Datei wählen“, meldet auch der Import „nicht geklappt“.
+func test_datei_waehlen_am_html_element_vorbei_meldet_nicht_geklappt() -> void:
+	var host: Host = await _aufbauen()
+	await _import_oeffnen(host)
+
+	_knopf(host, "Datei").pressed.emit()
+	await get_tree().process_frame
+
+	var texte: Array = _o(host).find_children("Zeile*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_str("\n".join(PackedStringArray(texte))).contains("nicht geklappt")
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
 
 
 func test_gewaehlte_datei_fuehrt_zum_vergleich_und_schreibt_nichts() -> void:

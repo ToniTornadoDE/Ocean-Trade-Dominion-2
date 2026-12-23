@@ -52,9 +52,11 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_oberflaeche.spielstand_zuerst_exportieren_getippt.connect(_ablauf.export_anbieten)
 	_oberflaeche.spielstand_export_datei_getippt.connect(_export_nicht_moeglich)
 	_oberflaeche.spielstand_export_text_getippt.connect(_export_nicht_moeglich)
+	_oberflaeche.spielstand_import_datei_getippt.connect(_oberflaeche.spielstand_import_gescheitert)
 	_oberflaeche.spielstand_inhalt = tippflaeche_inhalt
 	plattform.tippflaeche_ergebnis.connect(_auf_tippflaeche)
 	_oberflaeche.oberflaeche_gewechselt.connect(_auf_oberflaeche_gewechselt)
+	_einstieg.bildschirm_gewechselt.connect(_auf_bildschirm)
 
 
 ## Verbindet die Sperre über der Karte (GDD Spielstand AC-40): „Neu laden“ ruft [param neu_laden]; solange die Sperre steht,
@@ -122,6 +124,13 @@ func gruenden_getippt(p: GruendungsblattZustand.Parameter) -> void:
 func _auf_streifen(name: String, _hausfarbe: StringName, _heimathafen: int) -> void:
 	_blatt_sichtbar(false)
 	_oberflaeche.spielstand_neue_welt_streifen_zeigen(name, _zustand.hausfarbe_name(), _zustand.heimathafen_text())
+
+
+# Die neue Welt steht (Karte) oder ihr Anlegen ist gescheitert (Sheet „Speichern nicht möglich“): Der wartende Streifen geht.
+func _auf_bildschirm(bildschirm: Verteilung.Bildschirm) -> void:
+	if bildschirm != Verteilung.Bildschirm.GRUENDUNGSBLATT \
+			and _oberflaeche.offene_oberflaeche() == EoSpielstandSheets.NEUE_WELT:
+		_oberflaeche.spielstand_sheet_schliessen()
 
 
 func _auf_blatt_zurueck() -> void:

@@ -681,6 +681,11 @@ func spielstand_import_zeigen(grund: StringName = &"") -> void:
 	_spielstand.import_zeigen(grund)
 
 
+## Meldet im offenen Sheet „Importieren“, dass „Datei wählen“ nicht geklappt hat (ADR-0009 §13).
+func spielstand_import_gescheitert() -> void:
+	_spielstand.import_gescheitert()
+
+
 ## Zeigt den Vergleich beider Stände mit „Ersetzen“.
 func spielstand_vergleich_zeigen(pruefung: ImportPruefung) -> void:
 	_spielstand.vergleich_zeigen(pruefung)

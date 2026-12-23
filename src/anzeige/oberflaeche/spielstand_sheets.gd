@@ -66,7 +66,7 @@ class Stand extends RefCounted:
 	var sicherungszeit: int = 0
 	## Export: Spielzeit des Stands in Sekunden.
 	var spielzeit_s: int = 0
-	## Export: letztes gemeldetes Ergebnis (`ERGEBNIS_*`); leer ohne.
+	## Export: letztes gemeldetes Ergebnis (`ERGEBNIS_*`), Import: nur `ERGEBNIS_GESCHEITERT`; leer ohne.
 	var ergebnis: StringName = &""
 	## Import: Kennung der Grund-Zeile; leer ohne.
 	var grund: StringName = &""
@@ -146,6 +146,17 @@ func import_zeigen(grund: StringName) -> void:
 	var s: Stand = _neu(IMPORT)
 	s.grund = grund
 	_zeigen(s, [TEXT, VERGLEICH])
+
+
+## „Datei wählen“ hat nicht geklappt: Der Satz steht als erste Kopfzeile im offenen Sheet „Importieren“ und ersetzt einen
+## früheren Grund; ohne das Sheet wirkungslos.
+func import_gescheitert() -> void:
+	var s: Stand = stand(_oben())
+	if s == null or s.art != IMPORT:
+		return
+	s.grund = &""
+	s.ergebnis = ERGEBNIS_GESCHEITERT
+	_wurzel.neu_zeichnen.call()
 
 
 ## Zeigt den Vergleich beider Stände aus [param pruefung]; ersetzt „Text einfügen“.

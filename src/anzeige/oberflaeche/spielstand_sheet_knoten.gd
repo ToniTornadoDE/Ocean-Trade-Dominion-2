@@ -187,6 +187,8 @@ func _import_zeichnen() -> void:
 	_kopf(_meldungen.vergleich_text(&"import_titel"))
 	if _stand.grund != &"":
 		_zeile(_meldungen.grund_text(_stand.grund))
+	if _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_GESCHEITERT:
+		_zeile(_werte.text(&"import_gescheitert"))
 	_zeile(_meldungen.vergleich_text(&"import_hinweis"), true)
 	_eintrag("Datei", _meldungen.vergleich_text(&"import_datei"), _werte.text(&"import_datei_unterzeile"), false,
 			_ablauf.import_datei_getippt.emit)
