@@ -228,8 +228,9 @@ class Geraet {
 
   /** Öffnet einen Eintrag des Kontors, von der Karte aus. Die unteren vier stehen erst nach dem Wischen da. */
   async kontor(eintrag) {
-    const oben = { abrechnung: 227, logbuch: 167, investieren: 107, grundsaetze: 47 };
-    const unten = { kredit: 224, darstellung: 164, einstieg: 104, spielstand: 44 };
+    // Einträge 48 dp mit 4 dp Lücke; oben ab `daumen_oben` (unteres Drittel), nach dem Wischen von unten gezählt.
+    const oben = { abrechnung: 230, logbuch: 178, investieren: 126, grundsaetze: 74 };
+    const unten = { kredit: 196, darstellung: 144, einstieg: 92, spielstand: 40 };
     await this.tipp(this.W / 2, this.u(36), 1200);
     if (eintrag in unten) await this.zieh(this.W / 2, this.u(70), -400);
     await this.tipp(this.W / 2, this.u(oben[eintrag] || unten[eintrag]), 1500);
@@ -269,6 +270,8 @@ class Geraet {
   }
   async zurKarte() { for (let i = 0; i < 5 && !(await this.leisteDa()); i++) await this.escape(1); await this.w(300); }
 
+  /** Griffzone des Abrechnungsbogens: sein Kopf ab `bogen_oben`, ohne Strich. -1, wenn der Bogen nicht steht. */
+  async bogenKopf() { return (await this.farbe(3, this.u(40))) === FARBE.blatt ? this.oben + 24 + 160 + 10 : -1; }
   /** y des Griffs am offenen Sheet: der oberste Balken von 36 px Breite in einer Farbe, in der Bildmitte. */
   async griff() {
     const m = this.W / 2; const spalten = [m - 14, m, m + 14, m - 26, m + 26];

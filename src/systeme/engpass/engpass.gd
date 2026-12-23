@@ -136,6 +136,11 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 	lesesichten_setzen(lesesichten)
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: der Zustand ist wieder leer (keine Kais, keine Grundsätze).
+func startzustand_verwerfen() -> void:
+	_zustand = EngpassZustand.new()
+
+
 ## Nach dem Laden merkt sich Engpass die Lesesichten; es leitet nichts ab.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)

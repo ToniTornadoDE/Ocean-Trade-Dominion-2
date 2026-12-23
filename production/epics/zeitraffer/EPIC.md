@@ -82,7 +82,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | In Review | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Complete | ADR-0007 |
 | 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | In Review | ADR-0007 |
-| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | In Review (Sign-off Lead offen) | ADR-0007 |
+| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Complete | ADR-0007 |
 | 018 | [Kern-Ring der Logbuch-Zusammenfassungen und Hook `logbuch_werte`](story-018-kern-ring-logbuch-zusammenfassungen-und-hook.md) | Integration | Complete | ADR-0007, ADR-0005, ADR-0001 |
 | 019 | [Alle gezeigten Zeiten in Ortszeit](story-019-ortszeit-der-anzeige.md) | Logic | In Review | ADR-0003 |
 

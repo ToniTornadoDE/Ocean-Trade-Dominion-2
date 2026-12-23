@@ -149,26 +149,32 @@ func test_startzustand_ausserhalb_der_gruendung_vergibt_keine_quelle_und_meldet_
 	assert_int(a.zaehler.wert).is_greater(0)
 
 
-func test_gescheiterte_gruendung_verwirft_schiffe_und_liniennetz_wieder() -> void:
+func test_gescheiterte_gruendung_verwirft_schiffe_liniennetz_und_engpass_wieder() -> void:
 	var befund: LadeBefund = _befund(Szenario.PFAD_IN_WELT)
 	var einstellungen: KernEinstellungen = KernEinstellungen.new()
 	var systeme: Array[Fachsystem] = HostSysteme.bauen(befund, einstellungen)
 	var liniennetz: Liniennetz = null
 	var schiffe: SchiffeSystem = null
+	var engpass: Engpass = null
 	for sys: Fachsystem in systeme:
 		if sys is Liniennetz:
 			liniennetz = sys as Liniennetz
 		elif sys is SchiffeSystem:
 			schiffe = sys as SchiffeSystem
+		elif sys is Engpass:
+			engpass = sys as Engpass
 	var leer_linien: int = liniennetz.zustand().linien().size()
 	var leer_schiffe: int = schiffe.zustand().schiffe().size()
 	liniennetz.zustand().setzen(Linie.new(LINIE_1, 1, [1, 2] as Array[int], 0))
 	schiffe.zustand().schiff_setzen(Schiff.new(SCHIFF_1, 1, &"1", 1))
+	engpass.zustand().grundsaetze_setzen(1, EngpassZustand.EngpassGrundsaetze.new())
+	assert_array(engpass.zustand().grundsatz_besitzer()).is_equal([1])
 	assert_int(liniennetz.zustand().linien().size()).is_equal(leer_linien + 1)
 	for sys: Fachsystem in systeme:
 		sys.startzustand_verwerfen()
 	assert_int(liniennetz.zustand().linien().size()).is_equal(leer_linien)
 	assert_int(schiffe.zustand().schiffe().size()).is_equal(leer_schiffe)
+	assert_array(engpass.zustand().grundsatz_besitzer()).is_empty()
 
 
 ## Reederei-Identität für den Aufbau: meldet einen festen Heimathafen über `identitaet_lesen()` (ADR-0005 §8,

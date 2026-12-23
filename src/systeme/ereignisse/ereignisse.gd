@@ -73,6 +73,12 @@ func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) 
 	EreignisPlanung.anlegen(_zustand, quelle_w, jetzt)
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: kein Weltplan, keine Planung.
+func startzustand_verwerfen() -> void:
+	_zustand = EreignisseZustand.new()
+	_fehler = 0
+
+
 ## Gründungszeit aus Welt-Seed und Weltplan ([method EreignisPlanung.gruendungszeit]), ohne den Zufall des Verlaufs zu
 ## ändern; 0 ohne eindeutiges Ergebnis.
 func gruendungszeit_zurueckrechnen(spielzeit_s: int) -> int:
