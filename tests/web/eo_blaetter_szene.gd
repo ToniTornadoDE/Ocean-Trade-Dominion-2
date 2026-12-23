@@ -209,7 +209,7 @@ func _linie_daten(s: Snapshot, linie: int) -> LinienPanel.Daten:
 	for i: int in 4:
 		var e := LinienPanel.SchiffEintrag.new()
 		e.id = i + 1
-		e.text = "%d von 300 TEU" % (60 * i)
+		e.text = "Küstenfrachter · hin, %d TEU ›" % (60 * i)
 		d.schiffe.append(e)
 	return d
 

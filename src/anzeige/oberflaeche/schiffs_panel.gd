@@ -84,6 +84,8 @@ class Texte extends RefCounted:
 	## Pflichtschlüssel unter `texte`.
 	const SCHLUESSEL: Array[String] = ["titel", "faehrt", "frei", "ausscheidend", "danach_frei", "ladung_zurueck",
 			"ziel", "ankunft", "ankunft_kurz", "ladung", "leer", "hin", "zurueck", "zur_linie",
+			"eintrag", "eintrag_ladung", "eintrag_am_kai", "eintrag_wartet_kai", "eintrag_wartet_abfahrt",
+			"eintrag_ueberfuehrung", "eintrag_ausscheidend",
 			"vorschau_dazu", "vorschau_dazu_kurz", "vorschau_dazu_ohne", "vorschau_weg", "vorschau_dazu_eins",
 			"vorschau_dazu_kurz_eins", "vorschau_dazu_ohne_eins", "vorschau_weg_eins", "zu_wenig_schiffe",
 			"zu_wenig_schiffe_eins", "soll_unveraendert", "flotte_max", "linie_weg", "geht_nicht"]
@@ -214,6 +216,15 @@ static func ladung_text(texte: Texte, d: Daten) -> String:
 	if d.ueberfuehrung:
 		return texte.f("leer")
 	return texte.f("ladung", {"teu": d.ladung_teu, "kap": d.kapazitaet_teu})
+
+
+## Eintrag „Name · Zustand, Ladung ›“ für „Schiffe dieser Linie“ (UX `panels.md`, Schiffs-Eintrag). Ladung ohne
+## Kapazität wie im Wireframe, damit der Eintrag auf 320 dp einzeilig bleibt; die Kapazität nennt das Schiffs-Panel.
+## [param zustand] ist der Textschlüssel des Zustands; leer heißt in Fahrt, dann steht die Richtung.
+static func eintrag_text(texte: Texte, d: Daten, zustand: String = "") -> String:
+	var ladung: String = texte.f("leer") if d.ueberfuehrung else texte.f("eintrag_ladung", {"teu": d.ladung_teu})
+	return texte.f("eintrag", {"klasse": d.klasse, "ladung": ladung,
+			"zustand": richtung_text(texte, d) if zustand.is_empty() else texte.f(zustand)})
 
 
 ## Vorschau-Satz zu `zuteilung_vorschau(linie, soll)`: [param aenderung] Schiffe mehr (> 0) oder weniger (< 0),

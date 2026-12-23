@@ -250,8 +250,9 @@ func zeigen(d: Daten) -> void:
 	var aussen := KnotenAbgleich.new(self)
 	_label(aussen, "Titel", _titel(d), _werte.groesse_satz, _werte.schrift)
 	_ab = KnotenAbgleich.new(aussen.rolle(_werte.spalt).inhalt())
-	_kai(d)
+	# Reihenfolge nach UX `panels.md`, Information Hierarchy (UR7): Fracht und Ziele vor Kai, Warteschlange, Umsteigern.
 	_fracht(d)
+	_kai(d)
 	_aufteilung(d)
 	_zeile("Fuss", _texte.f("fuss", {"teu": teu_runden(d.abgeliefert_heute)}), _werte.groesse_klein,
 			_werte.schrift_leise)

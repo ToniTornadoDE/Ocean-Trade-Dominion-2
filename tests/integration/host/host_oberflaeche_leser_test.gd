@@ -276,7 +276,32 @@ func test_host_oberflaeche_leser_schiff_nennt_klasse_und_kapazitaet() -> void:
 	var schiffs_texte: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(
 			FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL))
 	var linie: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte, schiffs_texte).call(null, LINIE)
-	assert_str(linie.schiffe[0].text).is_equal("0 von %d TEU" % kap)
+	assert_str(linie.schiffe[0].text).is_equal("T:klasse.kuestenfrachter · hin, 0 TEU ›")
+
+
+# UX `panels.md`, Schiffs-Eintrag: „Name · Zustand, Ladung“; fahrende Schiffe nennen die Richtung, Überführung fährt leer.
+func test_host_oberflaeche_leser_linie_schiffseintrag_nennt_name_zustand_und_ladung(zustand: int, ausscheidend: bool,
+		erwartet: String, _test_parameters := [
+		[SchiffeLesesicht.ZUSTAND_FAEHRT, false, "zurück, 40 TEU"],
+		[SchiffeLesesicht.ZUSTAND_AM_KAI, false, "Am Kai, 40 TEU"],
+		[SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI, false, "Wartet auf Kai, 40 TEU"],
+		[SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT, false, "Wartet auf Abfahrt, 40 TEU"],
+		[SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG, false, "Überführung, leer"],
+		[SchiffeLesesicht.ZUSTAND_FAEHRT, true, "scheidet aus, 40 TEU"]]) -> void:
+	# Arrange
+	var s: SchiffeLesesicht.SchiffSicht = (_register.sichten[&"schiffe"] as FakeSchiffe).liste[0]
+	s.zustand = zustand as SchiffZustand.Wert
+	s.ausscheidend = ausscheidend
+	s.richtung = Linie.Richtung.ZURUECK
+	s.ladung_teu = 40
+	var texte: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL))
+
+	# Act
+	var d: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte, texte).call(null, LINIE)
+
+	# Assert
+	assert_str(d.schiffe[0].text).is_equal("T:klasse.kuestenfrachter · %s ›" % erwartet)
 
 
 # Schiffe und Reisen, UI „zuteilung_vorschau(linie, soll)“: Der Satz folgt der gewählten Zahl.

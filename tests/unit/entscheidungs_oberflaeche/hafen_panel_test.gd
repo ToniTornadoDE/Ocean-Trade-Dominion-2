@@ -256,3 +256,24 @@ func test_hafen_panel_ac57_aufteilung_steht_direkt_vor_dem_fuss() -> void:
 	var namen: Array = _panel(Lagen.mit_schiffen()).get_node("Rolle/Inhalt").get_children().map(
 			func(k: Node) -> String: return k.name)
 	assert_array(namen.slice(-5)).is_equal(["Zustand0", "Zustand1", "Zustand3", "FreiKlasse0", "Fuss"])
+
+
+# UX `panels.md`, Information Hierarchy (UR7): Fracht und Ziele vor Kai und Warteschlange, danach Umsteiger und Fuß.
+func test_hafen_panel_lesezeilen_stehen_in_der_reihenfolge_der_spec() -> void:
+	# Arrange
+	var d: HafenPanel.Daten = Lagen.ac25()
+	var fracht: HafenPanel.Daten = Lagen.ac65()
+	d.wartend_gesamt = fracht.wartend_gesamt
+	d.ziele = fracht.ziele
+
+	# Act
+	var inhalt: Node = _panel(d).get_node("Rolle/Inhalt")
+
+	# Assert
+	var folge: Array[int] = []
+	for knoten: String in ["Gesamt", "Balken", "Teile", "Ziel0", "ZielRest", "KaiZeile", "LastZeile", "WartenZeile",
+			"StauZeile", "UmsteigerZeile", "Fuss"]:
+		folge.append(inhalt.get_node(knoten).get_index())
+	var sortiert: Array[int] = folge.duplicate()
+	sortiert.sort()
+	assert_array(folge).is_equal(sortiert)

@@ -59,6 +59,13 @@ const SCHIFF_LAGE_AM_HAFEN: Dictionary[int, HafenPanel.SchiffLage] = {
 	SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT: HafenPanel.SchiffLage.WARTET_AUF_ABFAHRT,
 	SchiffeLesesicht.ZUSTAND_UNZUGETEILT: HafenPanel.SchiffLage.FREI,
 }
+## Textschlüssel des Zustands im Schiffs-Eintrag des Linien-Panels; ein fahrendes Schiff nennt dort seine Richtung.
+const SCHIFF_ZUSTAND_TEXT: Dictionary[int, String] = {
+	SchiffeLesesicht.ZUSTAND_AM_KAI: "eintrag_am_kai",
+	SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI: "eintrag_wartet_kai",
+	SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT: "eintrag_wartet_abfahrt",
+	SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG: "eintrag_ueberfuehrung",
+}
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
@@ -611,7 +618,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 					var e: LinienPanel.SchiffEintrag = LinienPanel.SchiffEintrag.new()
 					e.id = s.quelle
 					if schiffs_texte != null:
-						e.text = SchiffsPanel.ladung_text(schiffs_texte, _schiff_daten(s, schiffe, welt, texte))
+						e.text = SchiffsPanel.eintrag_text(schiffs_texte, _schiff_daten(s, schiffe, welt, texte),
+								"eintrag_ausscheidend" if s.ausscheidend else SCHIFF_ZUSTAND_TEXT.get(s.zustand, ""))
 					d.schiffe.append(e)
 			if schiffs_texte != null:
 				d.vorschau_zu = _vorschau_zu(schiffe, linie, schiffs_texte)
