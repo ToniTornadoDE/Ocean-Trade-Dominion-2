@@ -48,6 +48,8 @@ const PFEIL_RAND_ANTEIL: float = 0.18
 const PFEIL_ARM_ANTEIL: float = 0.17
 ## Strichstärke des Pfeils, dp.
 const PFEIL_STRICH: float = 1.5
+## Ab diesem Vielfachen von `bedarf_breite` bricht „Auf Bedarf“ um.
+const BEDARF_UEBERHANG: float = 1.25
 
 
 ## Wartende TEU einer Richtung an einem Hafen (Fracht, Wegplan nennt die Linie).
@@ -381,6 +383,11 @@ func grund_text() -> String:
 	return _d.text_flotte_max if _d.aktuell + _d.frei > _d.flotte_max else _d.text_zu_wenig
 
 
+## Satz zu `zu_wenig_schiffe` mit der Zahl freier Schiffe aus dem letzten Bild.
+func text_zu_wenig() -> String:
+	return _d.text_zu_wenig
+
+
 ## Kommando `takt_setzen` auf die Stufe [param stufe] für diese Linie.
 func kommando_takt(stufe: int) -> Kommando:
 	var k: Kommando = Kommando.new()
@@ -602,8 +609,8 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 	if not a.draw.is_connected(_pfeil_zeichnen):
 		a.draw.connect(_pfeil_zeichnen)
 	_knopf(z, "Plus", _texte.f("plus"), seite, plus_gesperrt(), plus)
-	_knopf(z, "Bedarf", _texte.f("auf_bedarf"), Vector2(_texte.bedarf_breite, _texte.tipp_min), auf_bedarf_gesperrt(),
-			auf_bedarf)
+	_bedarf_umbrechen(_knopf(z, "Bedarf", _texte.f("auf_bedarf"), Vector2(_texte.bedarf_breite, _texte.tipp_min),
+			auf_bedarf_gesperrt(), auf_bedarf))
 	z.fertig()
 	var grund: String = grund_text()
 	if not grund.is_empty():
@@ -613,6 +620,20 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 	if gewaehlt() and not _prognose_text.is_empty():
 		_label(ab, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
 	ab.fertig()
+
+
+# Vergrößerte Schrift (EO Regel 25): Braucht „Auf Bedarf“ deutlich mehr als `bedarf_breite`, bricht es zwischen den Wörtern
+# um und ist nur so breit wie sein längstes Wort. So bleibt der Schiffszahl daneben Platz für ganze Wörter.
+func _bedarf_umbrechen(b: Button) -> void:
+	var schrift: Font = b.get_theme_font(&"font")
+	var rand: float = b.get_theme_stylebox(&"normal").get_minimum_size().x
+	var breite: Callable = func(text: String) -> float:
+		return ceilf(schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _werte.groesse_satz).x) + rand
+	var eng: bool = breite.call(b.text) > _texte.bedarf_breite * BEDARF_UEBERHANG
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD if eng else TextServer.AUTOWRAP_OFF
+	if eng:
+		for wort: String in b.text.split(" "):
+			b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, breite.call(wort))
 
 
 # Text der gewählten Schiffszahl; [param pfeil] steht zwischen der geltenden und der gewählten Zahl.

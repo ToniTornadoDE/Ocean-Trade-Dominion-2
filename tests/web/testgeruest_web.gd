@@ -127,6 +127,10 @@ const ZR_SZENEN: Dictionary = {
 const EO_OBERFLAECHE_SZENE: String = "res://tests/web/eo_oberflaeche_szene.tscn"
 ## Startparameter der Oberflächen-Belegszene.
 const PARAMETER_EO_OBERFLAECHE: String = "szene=eo_oberflaeche"
+## Belegszene der Blätter in Sonderlagen (EO-Stories 013 bis 020), erreichbar über `?szene=eo_blaetter&fall=…`.
+const EO_BLAETTER_SZENE: String = "res://tests/web/eo_blaetter_szene.tscn"
+## Startparameter der Blätter-Szene.
+const PARAMETER_EO_BLAETTER: String = "szene=eo_blaetter"
 
 ## Startparameter der Belegszene der Zeichenliste.
 const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
@@ -201,6 +205,8 @@ static func waehle_szene(suche: String) -> String:
 			return EO_GRUNDSAETZE_SZENE
 		if teil == PARAMETER_EO_OBERFLAECHE:
 			return EO_OBERFLAECHE_SZENE
+		if teil == PARAMETER_EO_BLAETTER:
+			return EO_BLAETTER_SZENE
 		if ZR_SZENEN.has(teil):
 			return ZR_SZENEN[teil]
 	return ""

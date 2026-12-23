@@ -170,6 +170,17 @@ func nachweis_hinweis() -> EoHinweisZeile:
 	return _nachweis
 
 
+## Legt „Hafen ansehen“ und die Felder in den Scrollbereich unter die Lesezeilen (GDD Regel 25, AC-48). Bei vergrößerter
+## Schrift können drei Felder höher sein als das Bild; Titel und Knopfzeile bleiben stehen.
+func felder_rollen() -> void:
+	var teile: Array[Control] = []
+	teile.assign(_felder)
+	if _hafen != null:
+		teile.push_front(_hafen)
+	for c: Control in teile:
+		c.reparent(_rolle.inhalt(), false)
+
+
 ## Setzt die Maße (GDD Formel `bedien_h`, `liste_min`): Felder [param zeile_h] hoch, „Hafen ansehen“ als Listeneintrag
 ## [param liste_h] hoch, der Primärknopf [param knopf_h] hoch, die Titelzeile [param titel_h]; der Inhalt steht unten im
 ## Sheet (Knopfzeile zuletzt).

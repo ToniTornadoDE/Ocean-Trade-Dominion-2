@@ -86,6 +86,17 @@ func grenzen() -> Vector2:
 	return Vector2(unten - _masse.sheet_oben_min(_kf_oben, daumen_oben), unten - daumen_oben)
 
 
+## Feldhöhe des obersten Sheets in dp, höchstens so groß, dass über ihm `karte_rest` von der Karte sichtbar bleibt
+## (GDD `sheet_oben`); für Felder, die bei vergrößerter Schrift scrollen (Regel 25). Ohne Sheet oder Felder 0.
+func feld_h_im_bild() -> float:
+	if _ebenen.is_empty() or _ebenen.back().n_felder <= 0:
+		return 0.0
+	var sheet: Sheet = _ebenen.back()
+	var frei: float = _kf_oben + _masse.karte_rest
+	var zu_hoch: float = frei - _masse.sheet_oben_min(_kf_oben, sheet.daumen_oben(_masse, _bild))
+	return maxf(sheet.zeile_h - maxf(zu_hoch, 0.0) / float(sheet.n_felder), 0.0)
+
+
 ## Das oberste Sheet; `null` bei leerem Stapel.
 func oben() -> Sheet:
 	return null if _ebenen.is_empty() else _ebenen.back()

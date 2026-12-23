@@ -14,6 +14,8 @@ const TOLERANZ: float = 0.5
 const BEDIEN_MIN: float = 44.0
 const REGELN: Dictionary = {"zins_bp": 100, "zinsdeckel_pm": 150, "tilgung_pm": 300, "kurz_teu": 60, "kais_max": 4}
 const LANG: String = "Nordatlantik Rundlauf"
+const LANGER_NAME: String = "Buenos Aires – Rotterdam: Takt 6 h statt 12 h"
+const ZU_WENIG: String = "Nur 2 freie Schiffe."
 
 ## Bilder: 568 dp hoch ohne Safe Area (iPhone SE im Browser), die Referenz mit 47/34, dazu SE und das schmalste Bild.
 const BILDER: Array[Dictionary] = [
@@ -39,11 +41,15 @@ var _o: Oberflaeche
 var _geraete: GeraeteEinstellungen
 var _schiffe: int = 8
 var _kerbe: bool = false
+## Maßnahmen mit Liniennamen statt kurzer Grundsätze.
+var _lange_namen: bool = false
+var _kern: EoFakeKernJournal
 var _touch_vorher: bool = false
 
 
 func before_test() -> void:
 	_schiffe = 8
+	_lange_namen = false
 	_kerbe = false
 	_plattform = FestePlattform.new()
 	_wls = WirtschaftLesesicht.new()
@@ -317,12 +323,85 @@ func test_neue_textgroesse_zeichnet_das_offene_panel_neu() -> void:
 func test_textgroesse_200_brennpunkt_sheet_bedient_nur_unter_daumen_oben() -> void:
 	var bild: Dictionary = BILDER[3]
 	_aufbauen(bild, 200)
+	# Wie im Spiel steht über den Einträgen immer eine Lesezeile.
+	_o.brennpunkt_texte_quellen_setzen(func(_bp: Brennpunkt, _s: Snapshot) -> EoBrennpunktText:
+		var t := EoBrennpunktText.new()
+		t.titel = "Rotterdam · Engpass · Kai"
+		t.beleg = "Stau seit 9 h"
+		return t, Callable(), Callable())
 	_o.brennpunkt_sheet_oeffnen(ID)
 	await _layout()
 	var daumen: float = _o.stapel().oben().daumen_oben(Fx.masse(), bild)
 	for b: Node in _o.inhalt_knoten().find_children("*", "Button", true, false):
 		assert_float((b as Button).get_global_rect().position.y).override_failure_message(
 				"„%s“ über daumen_oben %.0f" % [b.name, daumen]).is_greater_equal(daumen - TOLERANZ)
+
+
+# Drei Maßnahmen mit langen Liniennamen sind bei 200 % höher als das Bild: Titel und Knopf bleiben stehen, die Felder
+# scrollen dazwischen.
+func test_textgroesse_200_brennpunkt_sheet_mit_langen_namen_bleibt_im_bild() -> void:
+	# Arrange
+	var bild: Dictionary = BILDER[3]
+	_lange_namen = true
+	_aufbauen(bild, 200)
+	# Act
+	_o.brennpunkt_sheet_oeffnen(ID)
+	await _layout()
+	# Assert
+	var titel: Control = _o.inhalt_knoten().find_child("Titel", true, false) as Control
+	assert_float(titel.get_global_rect().position.y).is_greater_equal(bild["safe_o"])
+	await _pruefen("Brennpunkt mit langen Namen bei 200 %", bild)
+
+
+# Am Schiffszahl-Zähler bricht bei 200 % kein Wort mitten im Wort um.
+func test_textgroesse_200_schiffszahl_bricht_nicht_im_wort_um() -> void:
+	_aufbauen(BILDER[3], 200)
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+	var a: Label = _o.inhalt_knoten().find_child("Anzeige", true, false) as Label
+	var laengstes: float = 0.0
+	for wort: String in a.text.split(" "):
+		laengstes = maxf(laengstes, a.get_theme_font(&"font").get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+				a.get_theme_font_size(&"font_size")).x)
+	assert_float(a.size.x).is_greater_equal(laengstes)
+
+
+# Wird die Größe im offenen Sheet kleiner, stehen die Felder wieder fest.
+func test_textgroesse_zurueck_auf_100_stellt_die_felder_wieder_fest() -> void:
+	_lange_namen = true
+	_aufbauen(BILDER[3], 200)
+	_o.brennpunkt_sheet_oeffnen(ID)
+	_geraete.textgroesse_waehlen(100)
+	await _layout()
+	assert_object(_o.inhalt_knoten().find_child("Feld0", false, false)).is_not_null()
+
+
+# Schiffe und Reisen AC-56: Lehnt erst der Kern die Schiffszahl ab, steht der Satz mit der Zahl freier Schiffe am Knopf.
+func test_schiffszahl_abgelehnt_vom_kern_nennt_die_freien_schiffe() -> void:
+	# Arrange
+	_aufbauen(BILDER[3])
+	_kern.journal_grund = SchiffsPanel.GRUND_ZU_WENIG
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	# Act
+	(_o.inhalt_knoten().find_child("Plus", true, false) as Button).pressed.emit()
+	(_o.inhalt_knoten().find_child("Setzen", true, false) as Button).pressed.emit()
+	# Assert
+	assert_str((_o.inhalt_knoten().find_child("Setzen", true, false) as Button).text).is_equal(ZU_WENIG)
+
+
+# Dieselbe Ablehnung im Brennpunkt-Sheet nennt den Satz des gesperrten Felds statt des Kürzels.
+func test_schiffsmassnahme_abgelehnt_vom_kern_nennt_kein_freies_schiff() -> void:
+	# Arrange
+	_lange_namen = true
+	_aufbauen(BILDER[3])
+	_kern.journal_grund = SchiffsPanel.GRUND_ZU_WENIG
+	_o.brennpunkt_sheet_oeffnen(ID)
+	# Act
+	_o.brennpunkt_sheet().tippen(0)
+	(_o.inhalt_knoten().find_child("Bestaetigen", true, false) as Button).pressed.emit()
+	# Assert
+	assert_str(_o.brennpunkt_sheet().ablehnung(0)).is_equal(String(HostOberflaeche.schluessel_als_text(
+			BrennpunktSheet.S_KEIN_SCHIFF)))
 
 
 # Die Karte erfährt die Oberkante, die das gewachsene Blatt wirklich hat.
@@ -536,7 +615,8 @@ func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 	_karte = auto_free(EoFakeKarte.new())
 	var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(FakeAdapter.new(), AuftragsZaehler.new())
 	umgebung.pruefen()
-	_o.einrichten(EoFakeLs.new(), EoFakeKernJournal.new(), EoFakePrognose.new(), _karte, HostOberflaeche.schluessel_als_text,
+	_kern = EoFakeKernJournal.new()
+	_o.einrichten(EoFakeLs.new(), _kern, EoFakePrognose.new(), _karte, _text,
 			EoFakeLs.brennpunkte_lesen, OberflaecheMasse.aus_text(_lesen(HostOberflaeche.PFAD_MASSE)),
 			FesteSicht.new(umgebung, null, KernStatus.new()), null, SpielstandMeldungenWerte.aus_text(_lesen(MELDUNGEN)))
 	_o.zeit_quelle_setzen(func() -> int: return 0)
@@ -565,6 +645,12 @@ func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 	_o.plattform_verbinden(_plattform, HostOberflaeche.schluessel_als_text)
 
 
+func _text(schluessel: StringName) -> String:
+	if _lange_namen and String(schluessel).begins_with("bm_feld_"):
+		return LANGER_NAME
+	return HostOberflaeche.schluessel_als_text(schluessel)
+
+
 func _lesen(pfad: String) -> String:
 	return FileAccess.get_file_as_string(pfad)
 
@@ -581,6 +667,12 @@ func _kandidaten() -> Array[Kommando]:
 	var r: Array[Kommando] = []
 	for i: int in 3:
 		var k := Kommando.new()
+		if _lange_namen:
+			k.art = LiniennetzApi.ART_TAKT_SETZEN if i > 0 else SchiffeApi.ART_SCHIFFSZAHL_SETZEN
+			k.nutzdaten = {LiniennetzApi.NUTZ_LINIE: ID, LiniennetzApi.NUTZ_STUFE: i} if i > 0 \
+					else {SchiffeApi.NUTZ_LINIE: ID, SchiffeApi.NUTZ_SOLL: 9}
+			r.append(k)
+			continue
 		k.art = EngpassApi.ART_GRUNDSATZ_SETZEN
 		k.nutzdaten = {EngpassApi.NUTZ_WAHL: &"kurz_laden"}
 		r.append(k)
@@ -596,6 +688,7 @@ func _linie(_s: Snapshot, kennung: int) -> LinienPanel.Daten:
 	d.frei = 2
 	d.bedarf = 9
 	d.flotte_max = 12
+	d.text_zu_wenig = ZU_WENIG
 	d.takt_stufen.assign([{"h": 24, "bedarf": 3}, {"h": 12, "bedarf": 5}, {"h": 8, "bedarf": 7}, {"h": 6, "bedarf": 9}])
 	d.takt_stufe = 3
 	for i: int in 2:

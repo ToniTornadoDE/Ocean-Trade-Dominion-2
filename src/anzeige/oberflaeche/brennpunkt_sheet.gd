@@ -299,5 +299,9 @@ func _auf_angenommen(kommando: Kommando, _ergebnis: PruefErgebnis) -> void:
 
 
 # Grund des besitzenden Systems: Er steht im Feld statt am Knopf und bleibt bis zur nächsten Wahl oder Bestätigung.
+# `zu_wenig_schiffe` heißt hier wie am gesperrten Feld „Kein freies Schiff“.
 func _auf_abgelehnt(_kommando: Kommando, ergebnis: PruefErgebnis) -> void:
+	if ergebnis.grund == BrennpunktKatalog.GRUND_ZU_WENIG_SCHIFFE:
+		_ablehnung = String(_texte.call(S_KEIN_SCHIFF))
+		return
 	_ablehnung = "" if ergebnis.grund in GRUENDE_KERN else _weg.knopf_text()

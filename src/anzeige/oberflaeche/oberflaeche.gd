@@ -1125,7 +1125,11 @@ func _wege_aufraeumen() -> void:
 
 
 # Satz zum Ablehnungsgrund [param grund]: eigene Quelle oder Textschlüssel; `nicht_live` ist „Netz holt auf“ (Regel 12).
+# `zu_wenig_schiffe` nennt am Linien-Panel die Zahl freier Schiffe aus dessen Daten.
 func _grund_satz(grund: StringName) -> String:
+	var panel := _inhalt_knoten as LinienPanel
+	if panel != null and grund == SchiffsPanel.GRUND_ZU_WENIG and not panel.text_zu_wenig().is_empty():
+		return panel.text_zu_wenig()
 	if _grund_text.is_valid():
 		return _grund_text.call(grund)
 	return _grund_fallback(grund)
@@ -1972,10 +1976,14 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	# „Hafen ansehen“ als Listeneintrag; `liste_min` ist 60 dp, auch bei `zeile_h` 80 (UX `brennpunkt.md`, UR17), also
 	# der Grundwert `zeile_h` der Prognose-Zeile.
 	oben.n_felder = kandidaten.size()
-	oben.zeile_h = _bp_zeile_h(kandidaten, s)
+	var zeile_h: float = _bp_zeile_h(kandidaten, s)
+	oben.zeile_h = zeile_h
 	oben.kopf_lesezeilen = PackedFloat64Array([EoFeldWerte.laden().lesezeile_h])
 	oben.mit_knopfzeile = true
 	oben.liste_eintraege = PackedFloat64Array([_zeile_werte.zeile_h]) if bp.hafen != 0 else PackedFloat64Array()
+	if _schrift_pm != EoSchrift.NORMAL_PM:
+		# Die Felder scrollen: Das Sheet rechnet nur mit der Höhe, die über ihm `karte_rest` von der Karte frei lässt.
+		oben.zeile_h = _stapel.feld_h_im_bild()
 	if _karte != null and _stapel != null:
 		_oberkante_melden(_stapel.oberkante())
 	_bp_sheet = BrennpunktSheet.new(kommando_weg(oben), PrognoseSteuerung.new(_prognose, n),
@@ -1992,7 +2000,7 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	k.kopf_setzen(func(snap: Snapshot) -> EoBrennpunktText: return _bp_text(bp, snap), _bp_warnung_quelle, _bp_folge,
 			_verweis_marke)
 	if _masse != null:
-		k.masse_setzen(_masse.knopf_h, oben.zeile_h, _zeile_werte.zeile_h, _masse.titel_h)
+		k.masse_setzen(_masse.knopf_h, zeile_h, _zeile_werte.zeile_h, _masse.titel_h)
 	if _investieren != null and _verweise_quelle.is_valid():
 		var arten: Array[StringName] = []
 		arten.assign(_verweise_quelle.call(bp))
@@ -2003,6 +2011,8 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	if _karte != null:
 		k.prognose_wahl_geaendert.connect(_karte.prognose_wahl)
 	k.nachweis_hinweis_setzen(_neue_nachweis_zeile())
+	if _schrift_pm != EoSchrift.NORMAL_PM:
+		k.felder_rollen()
 	_sheet.add_child(k)
 	_inhalt_knoten = k
 	k.aktualisieren(s)
