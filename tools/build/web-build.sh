@@ -130,24 +130,11 @@ fi
 if [[ "$pwa" -eq 1 ]]; then
   sw="$aus/index.service.worker.js"
   [[ -f "$sw" ]] || fehler "PWA-Preset, aber index.service.worker.js fehlt."
-  python3 - "$sw" <<'PY' || fehler "Vorcache-Schritt gescheitert (Zeile CACHED_FILES nicht genau einmal oder unerwartet)."
-import re, sys
-p = sys.argv[1]
-s = open(p, encoding="utf-8").read()
-muster = re.compile(r'const CACHED_FILES = \[([^\]]*)\];')
-treffer = muster.findall(s)
-if len(treffer) != 1:
-    sys.exit(1)
-eintraege = [e.strip() for e in treffer[0].split(",") if e.strip()]
-for datei in ('"index.wasm"', '"index.pck"'):
-    if datei not in eintraege and datei.replace('"', "'") not in eintraege:
-        eintraege.append(datei)
-s = muster.sub(lambda m: "const CACHED_FILES = [" + ",".join(eintraege) + "];", s, count=1)
-open(p, "w", encoding="utf-8").write(s)
-PY
-  echo "Vorcache: index.wasm und index.pck in CACHED_FILES eingetragen."
+  python3 "${auszug:-$root}/tools/build/service_worker.py" "$aus" "$kennung" || fehler "Vorcache-Schritt gescheitert."
 else
-  echo "Vorcache-Schritt uebersprungen: Preset $preset hat progressive_web_app/enabled=false (ADR-0010 Entscheidung 7 greift erst mit PWA)."
+  # Schaltet einen Worker aus einem anderen Release ab, falls auf diesen Build zurueckgeschaltet wird (ADR-0010, Rollback plan).
+  cp -- "${auszug:-$root}/web/pwa/abschalten.service.worker.js" "$aus/index.service.worker.js"
+  echo "Ohne PWA-Option: Ersatz-Worker als index.service.worker.js abgelegt, kein Vorcache-Schritt (ADR-0010 Entscheidung 7 greift erst mit PWA)."
 fi
 
 # --- Vorkomprimieren (Schritt 5) ------------------------------------------------------------
