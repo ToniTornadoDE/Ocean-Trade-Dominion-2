@@ -265,3 +265,17 @@ func _tippen(ziel: Control) -> void:
 		e.global_position = e.position
 		_bild.push_input(e)
 	await get_tree().process_frame
+
+
+# Textgröße (Regel 25, AC-48): Das Band folgt den Geräte-Einstellungen; der gesperrte Rand der Karte bleibt.
+func test_band_waechst_mit_der_textgroesse_und_der_kartenrand_bleibt() -> void:
+	_sicht.status = SpeicherStatus.Wert.SPEICHER_VOLL
+	_o._process(0.016)
+	var band: Hinweisband = _o.get_node("Hinweisband")
+	var unten: float = band.unterkante()
+	assert_bool(band.steht()).is_true()
+	_o._schrift_setzen(2000)
+	assert_int(band.schrift_groesse()).is_equal(26)
+	assert_float(band.unterkante()).is_equal(unten)
+	_o._schrift_setzen(1000)
+	assert_int(band.schrift_groesse()).is_equal(13)

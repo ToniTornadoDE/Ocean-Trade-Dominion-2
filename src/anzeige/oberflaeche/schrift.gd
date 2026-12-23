@@ -15,6 +15,9 @@ const FELDER_MELDUNGEN: Array[StringName] = [&"titel_groesse", &"text_groesse"]
 ## Felder der [SpielstandSheetsWerte], die mit der Schrift wachsen.
 const FELDER_SPIELSTAND: Array[StringName] = [&"feld_schrift"]
 
+## Schmalste Textspalte neben einer Zeitspalte in Vielfachen der Schriftgröße; darunter steht die Zeit über dem Text.
+const SPALTE_MIN_EM: int = 10
+
 
 ## [param groesse] mal [param faktor_pm] Promille, auf ganze dp gerundet.
 static func dp(groesse: float, faktor_pm: int) -> int:
@@ -43,3 +46,17 @@ static func thema(faktor_pm: int) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = dp(ThemeDB.fallback_font_size, faktor_pm)
 	return t
+
+
+## Höhe einer einzeiligen Fläche in dp: [param basis] ohne Skalierung, sonst mindestens die Zeilenhöhe von
+## [param schrift] in der mit [param faktor_pm] skalierten Größe [param groesse].
+static func zeilenhoehe(basis: int, groesse: int, faktor_pm: int, schrift: Font) -> int:
+	if faktor_pm == NORMAL_PM or schrift == null:
+		return basis
+	return maxi(basis, ceili(schrift.get_height(dp(groesse, faktor_pm))))
+
+
+## true, wenn neben den übrigen Spalten nur [param text_b] dp für Text der Größe [param text_groesse] bleiben und die
+## Zeit deshalb über dem Text steht ([constant SPALTE_MIN_EM]).
+static func zeit_ueber_text(text_b: float, text_groesse: int) -> bool:
+	return text_b < float(text_groesse * SPALTE_MIN_EM)

@@ -1286,8 +1286,8 @@ func grundsaetze_quelle_setzen(quelle: Callable) -> void:
 
 
 ## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet. Ihre
-## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, die Sperre des Spielstands und den Querformat-Hinweis
-## (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
+## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, das Hinweisband, die Sperre des Spielstands und den
+## Querformat-Hinweis (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
 func geraete_setzen(geraete: GeraeteEinstellungen) -> void:
 	if _geraete != null:
 		_geraete.schrift_geaendert.disconnect(_schrift_setzen)
@@ -1302,6 +1302,7 @@ func _schrift_setzen(faktor_pm: int) -> void:
 	if faktor_pm == _schrift_pm:
 		return
 	_schrift_pm = faktor_pm
+	_hinweisband.schrift_setzen(faktor_pm)
 	_ek_werte = EoSchrift.skaliert(_ek_grund, EoSchrift.FELDER_KARTE, faktor_pm)
 	_spielstand_werte = null
 	_meldungen_skalieren()

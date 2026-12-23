@@ -137,6 +137,22 @@ func test_host_zeitraffer_bewegung_reduziert_folgt_den_geraete_einstellungen() -
 	host.queue_free()
 
 
+# Textgröße (EO Regel 25, AC-48): Halbblatt und Logbuch folgen dem Schriftfaktor der Geräte-Einstellungen, beim Start und
+# nach jeder Änderung.
+func test_host_zeitraffer_textgroesse_folgt_den_geraete_einstellungen() -> void:
+	var host: Host = _host()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	assert_str(String(e.fehler)).is_empty()
+	var a: HostZeitraffer = e.zeitraffer_anschluss
+	var titel: Callable = func(blatt: Control) -> int:
+		return (blatt.get_node("Kopf") as Control).get_theme_font_size(&"font_size")
+	var vorher: int = titel.call(a.halbblatt)
+	e.oberflaeche.geraete.schrift_geaendert.emit(2000)
+	assert_int(titel.call(a.halbblatt)).is_equal(2 * vorher)
+	assert_int(titel.call(a.logbuch)).is_equal(2 * vorher)
+	host.queue_free()
+
+
 # Bildgröße bei Resize: Meldet der Viewport `size_changed`, lesen Halbblatt, Logbuch und Zeitraffer (Bildhöhe für
 # „Halbblatt zu“ an die Karte) das neue Maß.
 func test_host_zeitraffer_liest_die_bildgroesse_bei_resize_neu() -> void:
