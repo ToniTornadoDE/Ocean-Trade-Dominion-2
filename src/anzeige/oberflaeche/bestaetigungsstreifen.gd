@@ -32,6 +32,8 @@ enum Stil {
 	UMRISS,
 }
 
+## Ablehnung, nach der der Streifen den neuen Preis zeigt und frei bleibt.
+const GRUND_PREIS_ABWEICHEND: StringName = &"preis_abweichend"
 ## Kommandoart: Linie auflösen.
 const ART_LINIE_AUFLOESEN: StringName = &"linie_aufloesen"
 ## Kommandoart: Kredit aufnehmen.
@@ -68,6 +70,12 @@ var zeilen: PackedStringArray = PackedStringArray()
 var schluss_zeile: String = ""
 ## Nachweis-Hinweis (N18) aus [method nachweis_zeile]; leer ohne.
 var nachweis_hinweis: String = ""
+## Nachweis-Zeile „Nachweis: ja“ oder „Ohne eigenen Nachweis“ unter dem Hinweis (UR8); leer bei Käufen ohne Eingriffs-ID.
+var nachweis_stand: String = ""
+## `func(kommando: Kommando) -> Bestaetigungsstreifen`: Streifen mit neuem Preis nach einer Ablehnung mit
+## [constant GRUND_PREIS_ABWEICHEND] (`investieren.md` IV-6), dessen Kommando und Zeilen dieser übernimmt; `null` ohne.
+## Ungültig: die Ablehnung sperrt den Knopf wie jede andere.
+var neuer_preis: Callable = Callable()
 ## Höhe einer Lesezeile des Streifentexts.
 var lesezeile_h: float = 0.0
 ## Text des Eintrags über dem Streifen (etwa „Hafen: Rotterdam · ändern ›“); leer ohne.
@@ -88,6 +96,8 @@ var hoehe_gemeldet: Callable = Callable()
 var _sheet: Sheet = null
 var _weg: KommandoWeg = null
 var _grund: String = ""
+# Der Grund steht nur als Satz da und sperrt nicht (neuer Preis übernommen).
+var _grund_sperrt: bool = true
 
 
 ## Öffnet den Streifen in [param sheet] mit dem Kommandoweg [param weg] des Sheets: verwirft eine bestehende Wahl (Z3) und
@@ -138,7 +148,7 @@ func knopf() -> KommandoWeg.Knopf:
 		return KommandoWeg.Knopf.GESPERRT
 	if _weg != null and _weg.wartet():
 		return _weg.knopf()
-	if not grund().is_empty() or (kommando != null and _weg != null and not _weg.senden_frei()):
+	if gesperrt_mit_grund() or (kommando != null and _weg != null and not _weg.senden_frei()):
 		return KommandoWeg.Knopf.GESPERRT
 	return KommandoWeg.Knopf.FREI
 
@@ -166,16 +176,26 @@ func grund() -> String:
 	return _grund
 
 
+## Wahr, wenn [method grund] den Ausführen-Knopf sperrt; nach „Der Preis hat sich geändert.“ steht der Satz ohne Sperre.
+func gesperrt_mit_grund() -> bool:
+	if _grund.is_empty():
+		return not grund().is_empty()
+	return _grund_sperrt
+
+
 ## Wahr, wenn über dem Streifen ein Eintrag steht.
 func hat_eintrag() -> bool:
 	return not eintrag_text.is_empty()
 
 
-## Zeilen des Streifentexts in Reihenfolge: [member zeilen], Nachweis-Hinweis (falls gesetzt), [member schluss_zeile].
+## Zeilen des Streifentexts in Reihenfolge: [member zeilen], Nachweis-Hinweis, [member nachweis_stand] (falls gesetzt),
+## [member schluss_zeile].
 func text_zeilen() -> PackedStringArray:
 	var aus: PackedStringArray = zeilen.duplicate()
 	if not nachweis_hinweis.is_empty():
 		aus.append(nachweis_hinweis)
+	if not nachweis_stand.is_empty():
+		aus.append(nachweis_stand)
 	if not schluss_zeile.is_empty():
 		aus.append(schluss_zeile)
 	return aus
@@ -271,11 +291,26 @@ func _auf_angenommen(k: Kommando, _ergebnis: PruefErgebnis) -> void:
 	beendet.emit(folge)
 
 
-func _auf_abgelehnt(k: Kommando, _ergebnis: PruefErgebnis) -> void:
+func _auf_abgelehnt(k: Kommando, ergebnis: PruefErgebnis) -> void:
 	if k != kommando or _sheet == null:
 		return
 	_grund = _weg.knopf_text()
+	_grund_sperrt = not (ergebnis.grund == GRUND_PREIS_ABWEICHEND and _preis_uebernehmen())
 	geaendert.emit()
+
+
+# Übernimmt Kommando und Zeilen mit dem neuen Preis aus [member neuer_preis]; falsch, wenn es keinen gibt.
+func _preis_uebernehmen() -> bool:
+	var neu: Bestaetigungsstreifen = neuer_preis.call(kommando) if neuer_preis.is_valid() else null
+	if neu == null or neu.kommando == null:
+		return false
+	kommando = neu.kommando
+	zeilen = neu.zeilen
+	nachweis_hinweis = neu.nachweis_hinweis
+	nachweis_stand = neu.nachweis_stand
+	schluss_zeile = neu.schluss_zeile
+	_hoehe_melden()
+	return true
 
 
 func _schliessen() -> void:

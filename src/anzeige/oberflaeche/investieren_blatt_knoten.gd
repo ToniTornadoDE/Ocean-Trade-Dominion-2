@@ -27,6 +27,10 @@ const T_TAKT_FEHLT: StringName = &"eo_inv_takt_fehlt"
 const T_PREIS_FEST: StringName = &"eo_inv_preis_fest"
 
 const T_SCHIFF_PREIS: StringName = &"eo_inv_schiff_preis"
+const T_VORSCHAU: StringName = &"eo_inv_vorschau"
+const T_VORSCHAU_WAEHLEN: StringName = &"eo_inv_vorschau_waehlen"
+const T_VORSCHAU_BEDARF: StringName = &"eo_inv_vorschau_bedarf"
+const T_VORSCHAU_BEDARF_EINS: StringName = &"eo_inv_vorschau_bedarf_eins"
 const T_FEHLEN: StringName = &"eo_inv_fehlen"
 const T_VERWEIS_KAI: StringName = &"eo_inv_verweis_kai"
 const T_VERWEIS_LINIE: StringName = &"eo_inv_verweis_linie"
@@ -41,7 +45,14 @@ var _texte: Callable
 var _masse: OberflaecheMasse
 ## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
 var _knoepfe: Dictionary[StringName, Button] = {}
-var _stufen: Array[Button] = []
+var _stufen: Array[EoTaktChip] = []
+## Größte Höhe des Blatts in dp; darüber entfällt die Linien-Vorschau (unendlich ohne Vorgabe).
+var platz: float = INF
+# Linien-Vorschau im Takt-Schritt, ihre Bedarf-Zeile und wie viel davon Platz hat (2 alles, 1 ohne Bedarf, 0 nichts).
+var _vorschau: VBoxContainer = null
+var _vorschau_bedarf: Label = null
+var _vorschau_teile: int = 2
+var _linien_eintrag: EoZweiZeilenEintrag = null
 ## Einträge der Liste je Schiffsklasse.
 var _schiffe: Dictionary[int, EoZweiZeilenEintrag] = {}
 ## Verweis-Einträge über der Liste je Kennung.
@@ -51,6 +62,8 @@ var _hafen_eintrag: Button = null
 var _werte: ErgebniskarteWerte
 # Streifen, dessen Änderungen der Knoten hört, und die Zeile für den Grund einer Ablehnung.
 var _streifen: Bestaetigungsstreifen = null
+# Kommando, dessen Zeilen gezeichnet sind.
+var _gezeichnet: Kommando = null
 var _grund_zeile: Label = null
 
 
@@ -84,12 +97,18 @@ func _neu_zeichnen() -> void:
 		kind.queue_free()
 	_knoepfe.clear()
 	_stufen.clear()
+	_vorschau = null
+	_vorschau_bedarf = null
+	_linien_eintrag = null
+	if not _blatt.takt_aktiv():
+		_vorschau_teile = 2
 	_schiffe.clear()
 	_verweise.clear()
 	_hafen_eintrag = null
 	_grund_zeile = null
 	var st: Bestaetigungsstreifen = _blatt.streifen()
 	_streifen_hoeren(st)
+	_gezeichnet = st.kommando if st != null else null
 	if st != null:
 		if st.hat_eintrag():
 			_hafen_eintrag = Button.new()
@@ -99,7 +118,10 @@ func _neu_zeichnen() -> void:
 			add_child(_hafen_eintrag)
 		_grund_zeile = _label("")
 		for zeile: String in st.text_zeilen():
-			_label(zeile)
+			if zeile == st.nachweis_hinweis:
+				_warnung(zeile)
+			else:
+				_label(zeile)
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
 		_knopf(T_ABBRECHEN, st.abbrechen_text, func() -> void: st.abbrechen(), reihe, _knopf_h())
@@ -124,6 +146,9 @@ func _neu_zeichnen() -> void:
 			var w: Button = _knopf(T_WEITER, "", _blatt.weiter, reihe, _knopf_h())
 			w.disabled = not _blatt.hafenwahl().weiter_frei()
 		return
+	var gekauft: Dictionary = _blatt.gekauft()
+	if not gekauft.is_empty():
+		_label(gekauft["zeile"])
 	if _blatt.satz() != "":
 		_label(_blatt.satz())
 	# Reihenfolge Schiffe, Linien, Kais, Regionen (Investitionen und Netzstile, UI-1); was nicht passt, scrollt.
@@ -142,7 +167,17 @@ func _neu_zeichnen() -> void:
 		_schiffe[int(s["klasse"])] = b
 	_schiffe_abgleichen()
 	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, rolle.inhalt(), _eintrag_h())
-	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, rolle.inhalt(), _eintrag_h())
+	if gekauft.get("art") == Investitionen.ART_LINIE_KAUFEN:
+		# Der neue Linien-Eintrag ist nur Anzeige; die Linie selbst öffnet die Karte.
+		_linien_eintrag = _gekauft_eintrag(gekauft["eintrag"], gekauft["unterzeile"], rolle.inhalt())
+		_linien_eintrag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_linien_eintrag.focus_mode = Control.FOCUS_NONE
+	if gekauft.get("art") == Investitionen.ART_KAI_KAUFEN:
+		var kai: EoZweiZeilenEintrag = _gekauft_eintrag(_text(T_KAI_KAUFEN), gekauft["unterzeile"], rolle.inhalt())
+		kai.pressed.connect(_blatt.kai_eintrag_tippen)
+		_knoepfe[T_KAI_KAUFEN] = kai
+	else:
+		_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, rolle.inhalt(), _eintrag_h())
 	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, rolle.inhalt(), _eintrag_h())
 	var e: Dictionary = _blatt.eintraege()
 	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
@@ -151,6 +186,7 @@ func _neu_zeichnen() -> void:
 ## Je Bild: gleicht den Kaufknopf mit der Eingabesperre und die Schiffseinträge mit der Kasse ab, die sich ohne Signal
 ## des Blatts ändern.
 func aktualisieren(_snapshot: Snapshot) -> void:
+	_vorschau_anpassen()
 	_streifen_zustand()
 	_schiffe_abgleichen()
 
@@ -199,6 +235,10 @@ func _streifen_hoeren(st: Bestaetigungsstreifen) -> void:
 func _streifen_zustand() -> void:
 	if _streifen == null or not _knoepfe.has(T_KAUFEN):
 		return
+	if _streifen.kommando != _gezeichnet:
+		# Neuer Preis (IV-6): Zeilen und Kommando haben gewechselt.
+		zeichnen()
+		return
 	_grund_zeile.text = _streifen.grund()
 	_grund_zeile.visible = not _streifen.grund().is_empty()
 	var kaufen: Button = _knoepfe[T_KAUFEN]
@@ -207,6 +247,84 @@ func _streifen_zustand() -> void:
 	kaufen.text = text if not text.is_empty() else _text(T_KAUFEN)
 	if _blatt.streifen_fuehrt_zu_haefen():
 		_knoepfe[T_ABBRECHEN].text = _text(T_HAEFEN)
+
+
+# Listeneintrag mit Kerbe nach einem Kauf.
+func _gekauft_eintrag(titel: String, unterzeile: String, eltern: Node) -> EoZweiZeilenEintrag:
+	var b := EoZweiZeilenEintrag.new(_eintrag_h(), _werte)
+	b.setzen(titel, unterzeile)
+	b.kerbe_setzen(true)
+	eltern.add_child(b)
+	return b
+
+
+# N18-Warnung im Streifen: Nachweis-Zeichen und Hinweistext in Knochenweiß (L7).
+func _warnung(text: String) -> void:
+	var z := EoHinweisZeile.new(_farbe(), _masse.luecke if _masse != null else 0.0)
+	z.name = "Warnung"
+	z.nachweis = true
+	z.text_setzen(text)
+	add_child(z)
+
+
+func _farbe() -> Color:
+	return _werte.schrift if _werte != null else Color.WHITE
+
+
+# Linien-Vorschau (UX `investieren.md`, Takt-Schritt): Strich, Häfenfolge und Takt, darunter der Bedarf der Wahl; nur lesen.
+func _vorschau_zeichnen(stufen: Array[Dictionary]) -> void:
+	_vorschau = VBoxContainer.new()
+	_vorschau.name = "Vorschau"
+	_vorschau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_vorschau)
+	var gewaehlt: Dictionary = stufen[_blatt.stufe()] if _blatt.stufe() >= 0 and _blatt.stufe() < stufen.size() else {}
+	var namen: PackedStringArray = PackedStringArray()
+	for h: int in _blatt.hafenwahl().folge():
+		namen.append(_blatt.hafen_name(h))
+	var takt: String = _text(T_VORSCHAU_WAEHLEN) if gewaehlt.is_empty() else _text(T_TAKT_STUFE).format({"h": gewaehlt["h"]})
+	var zeile := HBoxContainer.new()
+	zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vorschau.add_child(zeile)
+	var strich := Control.new()
+	strich.name = "Linienzeichen"
+	strich.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strich.custom_minimum_size = Vector2(EoHinweisZeile.ZEICHEN, 0.0)
+	zeile.add_child(strich)
+	var l := Label.new()
+	l.name = "Linie"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.text = _text(T_VORSCHAU).format({"haefen": LinienPanel.PFEIL_PLATZ.join(namen), "takt": takt})
+	l.accessibility_name = _text(T_VORSCHAU).format({"haefen": " → ".join(namen), "takt": takt})
+	l.draw.connect(func() -> void: LinienPanel.pfeil_in(l, _farbe()))
+	zeile.add_child(l)
+	# Knochenweiß, solange kein Linienzeichen einer künftigen Linie festliegt (IV-OQ-12).
+	strich.draw.connect(func() -> void:
+		var y: float = l.get_character_bounds(0).get_center().y
+		strich.draw_line(Vector2(0.0, y), Vector2(strich.size.x, y), _farbe(), EoZweiZeilenEintrag.KERBE_STRICH))
+	_vorschau_bedarf = Label.new()
+	_vorschau_bedarf.name = "Bedarf"
+	if _werte != null:
+		_vorschau_bedarf.add_theme_font_size_override(&"font_size", _werte.groesse_klein)
+		_vorschau_bedarf.add_theme_color_override(&"font_color", _werte.schrift_leise)
+	_vorschau.add_child(_vorschau_bedarf)
+	var n: int = int(gewaehlt.get("bedarf", -1))
+	if n >= 0:
+		_vorschau_bedarf.text = _text(T_VORSCHAU_BEDARF_EINS if n == 1 else T_VORSCHAU_BEDARF).format({"n": n})
+	_vorschau_zeigen()
+
+
+# Passt das Blatt nicht in [member platz], entfällt erst die Bedarf-Zeile, dann die ganze Vorschau; je Takt-Schritt nur
+# abwärts, damit eine Wahl nichts springen lässt.
+func _vorschau_anpassen() -> void:
+	if _vorschau != null and _vorschau_teile > 0 and get_combined_minimum_size().y > platz:
+		_vorschau_teile -= 1
+		_vorschau_zeigen()
+
+
+func _vorschau_zeigen() -> void:
+	_vorschau.visible = _vorschau_teile > 0
+	_vorschau_bedarf.visible = _vorschau_teile > 1
 
 
 # Linie anlegen, Schritt „Häfen“: Aufforderung oder Folge mit „Nochmal tippen entfernt.“, Satz des letzten Treffers.
@@ -233,16 +351,19 @@ func _takt_zeichnen() -> void:
 	_label(_text(T_PREIS_FEST).format({"preis": _blatt.linie_preis()}))
 	if _blatt.satz() != "":
 		_label(_blatt.satz())
-	var chips: HBoxContainer = _reihe()
 	var stufen: Array[Dictionary] = _blatt.takt_stufen()
+	_vorschau_zeichnen(stufen)
+	var chips: HBoxContainer = _reihe()
 	for i: int in stufen.size():
 		var n: int = int(stufen[i]["bedarf"])
-		var b := Button.new()
-		b.toggle_mode = true
-		b.text = _text(T_TAKT_STUFE).format({"h": stufen[i]["h"]})
-		if n >= 0:
-			b.text += "\n" + _text(T_TAKT_SCHIFFE_EINS if n == 1 else T_TAKT_SCHIFFE).format({"n": n})
-		b.custom_minimum_size.y = _eintrag_h()
+		var h: int = int(stufen[i]["h"])
+		var b := EoTaktChip.new()
+		var gross: int = _werte.groesse_satz if _werte != null else ThemeDB.fallback_font_size
+		var klein: int = _werte.groesse_klein if _werte != null else ThemeDB.fallback_font_size
+		@warning_ignore("integer_division")
+		b.zeigen(_text(T_TAKT_STUFE).format({"h": h}), LinienPanel.STUNDEN_JE_TAG / h if h > 0 else 0,
+				_text(T_TAKT_SCHIFFE_EINS if n == 1 else T_TAKT_SCHIFFE).format({"n": n}) if n >= 0 else "", _farbe(),
+				_eintrag_h(), gross, klein)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.set_pressed_no_signal(i == _blatt.stufe())
 		b.pressed.connect(_blatt.stufe_tippen.bind(i))
@@ -273,8 +394,18 @@ func _reihe() -> HBoxContainer:
 
 
 ## Knopf der Taktstufe [param index] im Schritt „Takt“; `null`, wenn er dort nicht steht.
-func stufen_knopf(index: int) -> Button:
+func stufen_knopf(index: int) -> EoTaktChip:
 	return _stufen[index] if index >= 0 and index < _stufen.size() else null
+
+
+## Die Linien-Vorschau im Schritt „Takt“; `null`, wenn sie dort nicht steht.
+func vorschau() -> Control:
+	return _vorschau
+
+
+## Eintrag der eben gekauften Linie mit Kerbe; `null` ohne.
+func linien_eintrag() -> EoZweiZeilenEintrag:
+	return _linien_eintrag
 
 
 ## Listeneintrag der Schiffsklasse [param klasse]; `null`, wenn die Liste nicht steht.

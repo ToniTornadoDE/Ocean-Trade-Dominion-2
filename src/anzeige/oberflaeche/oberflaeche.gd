@@ -226,6 +226,9 @@ var _schiff_leser: Callable = Callable()
 var _hafen_leser: Callable = Callable()
 var _fremde_leser: Callable = Callable()
 var _bp_liste: EoBrennpunktliste = null
+# Sheet der offenen Liste und ihr Zeichenkasten; der Kasten fehlt, solange ein Brennpunkt-Sheet darüber liegt.
+var _bp_liste_fuer: Sheet = null
+var _bp_kasten: VBoxContainer = null
 # Brennpunkt-Sheet (Story 023 Teil C): Kandidaten-Quelle `func(brennpunkt: Brennpunkt) -> Array[Kommando]`, Zahl der
 # Felder und offene Logik.
 var _kandidaten_quelle: Callable = Callable()
@@ -691,6 +694,10 @@ func zurueck() -> void:
 		return
 	_unterablauf_beenden(_stapel.oben())
 	_melden(_stapel.zurueck())
+	if _karten_ruf == BRENNPUNKT and _stapel.oben().art == BRENNPUNKTLISTE:
+		# Zurück aus dem Brennpunkt-Sheet: Die Liste hat kein Ziel auf der Karte.
+		_karten_ruf = KEINE
+		_karte.fokus([])
 	if _karten_ruf == LINIE and _stapel.oben().art == HAFEN:
 		# Zurück aus „Linien je Hafen“: Die Karte zeigt wieder die Hafenauswahl des Panels (Regel 8).
 		_karten_ruf = HAFEN
@@ -1310,9 +1317,11 @@ func _inhalt_abgleichen() -> void:
 	if _masse != null:
 		_sheet_stil_setzen()
 	_kredit_snapshot = -1
-	if _bp_liste != null and (oben == null or oben.art != BRENNPUNKTLISTE):
+	_bp_kasten = null
+	if _bp_liste != null and not _stapel.ebenen().has(_bp_liste_fuer):
 		_bp_liste.schliessen()
 		_bp_liste = null
+		_bp_liste_fuer = null
 	if _bp_sheet != null:
 		# Verlässt das Sheet die Oberkante (Schließen, Ersetzen, „Hafen ansehen“ als Ebene 2), wird der Lauf verworfen;
 		# kehrt es nach oben zurück, wird es neu geöffnet.
@@ -1405,6 +1414,9 @@ func _nach_schiffskauf_bauen(oben: Sheet) -> void:
 # `sheet_oben`, die Einträge von Kontor und Investieren-Blatt nie über `daumen_oben` (Regel 1).
 func _platz_setzen() -> void:
 	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
+	var investieren := _inhalt_knoten as EoInvestierenBlattKnoten
+	if investieren != null and _masse != null:
+		investieren.platz = _stapel.grenzen().x - _masse.griff_h - _ebenen_kopf.hoehe() - _masse.rand_unten
 	if rolle == null or _zug.masse == null:
 		return
 	var grenzen: Vector2 = _stapel.grenzen()
@@ -1550,7 +1562,7 @@ func ergebniskarten_quelle_setzen(quelle: Callable) -> void:
 	_ergebniskarten_quelle = quelle
 
 
-## Die offene Brennpunktliste (Logik, Story 008); `null`, wenn sie nicht oben liegt.
+## Die offene Brennpunktliste (Logik, Story 008), auch unter einem Brennpunkt-Sheet; `null` ohne.
 func brennpunktliste() -> EoBrennpunktliste:
 	return _bp_liste
 
@@ -1565,15 +1577,19 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 			return true
 		BRENNPUNKTLISTE:
 			if _liste_quelle.is_valid():
-				_bp_liste = EoBrennpunktliste.new(_liste_quelle, _texte)
-				var kasten := VBoxContainer.new()
-				kasten.name = "Brennpunktliste"
-				_bp_liste.uebernommen.connect(_bp_liste_zeichnen.bind(kasten))
-				_sheet.add_child(kasten)
-				_inhalt_knoten = kasten
+				_bp_kasten = VBoxContainer.new()
+				_bp_kasten.name = "Brennpunktliste"
+				_sheet.add_child(_bp_kasten)
+				_inhalt_knoten = _bp_kasten
 				var s: Snapshot = _snapshot if _snapshot != null else _lesesicht.snapshot()
-				_bp_liste.oeffnen(s)
-				_bp_liste_zeichnen(kasten)
+				if _bp_liste != null:
+					# Zurück aus dem Brennpunkt-Sheet (Ebene 2): Die Liste liest neu.
+					_bp_liste.sheet_geschlossen(s)
+				else:
+					_bp_liste = EoBrennpunktliste.new(_liste_quelle, _texte)
+					_bp_liste_fuer = oben
+					_bp_liste.uebernommen.connect(_bp_liste_zeichnen)
+					_bp_liste.oeffnen(s)
 			return true
 		LINIE:
 			if _ek_werte != null and _linien_texte != null:
@@ -1646,8 +1662,9 @@ func _gebunden(leser: Callable, kennung: int) -> Callable:
 
 # Zeichnet die übernommene Kopie der Brennpunktliste als Zeilen (ein Label je Eintrag, „und N weitere“ oder die
 # Leerzeile); die Reihenfolge kommt unverändert aus der Liste.
-func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
-	if _bp_liste == null or not is_instance_valid(kasten):
+func _bp_liste_zeichnen() -> void:
+	var kasten: VBoxContainer = _bp_kasten
+	if _bp_liste == null or kasten == null:
 		return
 	for kind: Node in kasten.get_children():
 		kasten.remove_child(kind)
@@ -1667,7 +1684,7 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 			b.custom_minimum_size.y = _zeile_werte.zeile_h
 		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
 		var gewaehlt: Brennpunkt = bp
-		b.pressed.connect(func() -> void: _oeffnen(_bp_huelle(gewaehlt)))
+		b.pressed.connect(func() -> void: _bp_aus_liste_oeffnen(gewaehlt))
 		kasten.add_child(b)
 		i += 1
 	if _bp_liste.weitere() > 0:
@@ -1675,6 +1692,16 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 		w.name = "Weitere"
 		w.text = _bp_liste.weitere_text()
 		kasten.add_child(w)
+
+
+# Tipp auf einen Eintrag der Brennpunktliste: Brennpunkt-Sheet als Ebene 2 mit Fokus auf der Karte (UX `brennpunkt.md`,
+# Navigation; Story 031).
+func _bp_aus_liste_oeffnen(bp: Brennpunkt) -> void:
+	var sheet: Sheet = _bp_huelle(bp)
+	ebene_aufsetzen(sheet)
+	if _stapel.ebenen().has(sheet):
+		_karten_ruf = BRENNPUNKT
+		_karte.fokus([[sheet.kennungen[0], sheet.kennungen[1]]])
 
 
 ## Übergibt die Quellen des Brennpunkt-Sheets (Story 023 Teil C): [param kandidaten] ist

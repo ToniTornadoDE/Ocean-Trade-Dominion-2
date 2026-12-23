@@ -99,7 +99,19 @@ class Quellen:
 	## `func(hafen: int) -> Array[Dictionary]`: eigene Linien für ein Schiff in [param hafen], Fehlbedarf zuerst, dann nach
 	## Nähe, je `linie` (int), `name`, `schiffe` (int) und `bedarf` (int, -1 unbekannt).
 	var linien: Callable
+	## `func() -> Dictionary` für Käufe mit Eingriffs-ID (Linie, Kai): `warnung` (N18-Hinweistext, leer ohne Verdrängung) und
+	## `stand` („Nachweis: ja“ oder „Ohne eigenen Nachweis“).
+	var nachweis: Callable
+	## `func(kommando: Kommando) -> Dictionary` zum angenommenen Kauf von Kai, Linie oder Region: `zeile` („Gekauft: …“),
+	## `eintrag` (Name des neuen Linien-Eintrags) und `unterzeile` (Wort neben der Kerbe).
+	var gekauft: Callable
 
+
+## Kaufarten mit Nachweis-Zeile (Eingriffs-ID ungleich 0, UX `investieren.md` IV-OQ-7).
+const ARTEN_NACHWEIS: Array[StringName] = [Investitionen.ART_KAI_KAUFEN, Investitionen.ART_LINIE_KAUFEN]
+## Kaufarten, nach denen das Blatt „Gekauft: …“ zeigt (IZ1 A).
+const ARTEN_GEKAUFT: Array[StringName] = [Investitionen.ART_KAI_KAUFEN, Investitionen.ART_LINIE_KAUFEN,
+		Investitionen.ART_REGION_ERSCHLIESSEN]
 
 var _wurzel: Wurzel
 var _quellen: Quellen
@@ -126,6 +138,8 @@ var _linie: int = KEINE_LINIE
 var _linie_schiffe: int = 0
 var _gewaehlt_ms: int = 0
 var _gesetzt: bool = false
+# Der zuletzt angenommene Kauf von Kai, Linie oder Region bis zur nächsten Wahl.
+var _gekauft: Kommando = null
 
 
 ## [param prognose] ist die Prognose-Steuerung der Wurzel (Story 007); [param hafenwahl] die Hafenwahl dieses Blatts.
@@ -232,6 +246,7 @@ func satz() -> String:
 
 ## Öffnet das Blatt als Ebene 2 (aus Kontor oder Verweis), ohne Verweise.
 func oeffnen() -> void:
+	_gekauft = null
 	_verweise = []
 	_verweis_hafen = 0
 	_schiff_hafen = 0
@@ -306,6 +321,7 @@ func _groesste_klasse() -> Dictionary:
 ## „Neue Linie“: Linie anlegen mit der Hafenwahl „Wählen“ (Regel 19). [param start] ist die Startfolge.
 func linie_anlegen(waehlbar: PackedInt64Array, nicht_erschlossen: PackedInt64Array, start: PackedInt64Array,
 		haefen_min: int, haefen_max: int) -> void:
+	_gekauft = null
 	_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
 	_takt = false
 	_stufe = KEINE_STUFE
@@ -329,6 +345,7 @@ func kai_kaufen_tippen(waehlbar: PackedInt64Array, hohl: PackedInt64Array) -> vo
 
 
 func _ein_hafen_beginnen(waehlbar: PackedInt64Array, hohl: PackedInt64Array) -> void:
+	_gekauft = null
 	_satz = ""
 	_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
 	_hafenwahl.ein_hafen_beginnen(waehlbar, hohl)
@@ -624,8 +641,18 @@ func _prognose_beginnen() -> void:
 	_prognose.oeffnen(Oberflaeche.NACH_SCHIFFSKAUF, ohne)
 
 
+## „Gekauft“ nach einem angenommenen Kauf von Kai, Linie oder Region (IZ1 A), bis zur nächsten Wahl: `art` (Kommandoart) und
+## die Texte aus [member Quellen.gekauft]; leer ohne.
+func gekauft() -> Dictionary:
+	if _gekauft == null or not _quellen.gekauft.is_valid():
+		return {}
+	var aus: Dictionary = _quellen.gekauft.call(_gekauft)
+	return aus.merged({"art": _gekauft.art})
+
+
 func _kauf_oeffnen(kommando: Kommando) -> bool:
 	_satz = ""
+	_gekauft = null
 	if kommando == null:
 		return false
 	var grund: StringName = _quellen.vorpruefen.call(kommando)
@@ -633,10 +660,10 @@ func _kauf_oeffnen(kommando: Kommando) -> bool:
 		_satz = _quellen.grund_text.call(grund) if _quellen.grund_text.is_valid() else String(grund)
 		geaendert.emit()
 		return false
-	var st: Bestaetigungsstreifen = _quellen.streifen_zu.call(kommando)
+	var st: Bestaetigungsstreifen = _streifen_bauen(kommando)
 	if st == null:
 		return false
-	st.kommando = kommando
+	st.neuer_preis = _neuer_preis
 	_streifen = st
 	_zu_haefen = false
 	st.geaendert.connect(_auf_streifen_geaendert.bind(st))
@@ -646,9 +673,33 @@ func _kauf_oeffnen(kommando: Kommando) -> bool:
 	return true
 
 
+func _streifen_bauen(kommando: Kommando) -> Bestaetigungsstreifen:
+	var st: Bestaetigungsstreifen = _quellen.streifen_zu.call(kommando)
+	if st == null:
+		return null
+	st.kommando = kommando
+	if ARTEN_NACHWEIS.has(kommando.art) and _quellen.nachweis.is_valid():
+		var n: Dictionary = _quellen.nachweis.call()
+		st.nachweis_hinweis = n["warnung"]
+		st.nachweis_stand = n["stand"]
+	return st
+
+
+# IV-6: derselbe Kauf mit dem jetzt geltenden Preis; `null` für Arten ohne Preis im Kommando.
+func _neuer_preis(alt: Kommando) -> Bestaetigungsstreifen:
+	var neu: Kommando = null
+	match alt.art:
+		Investitionen.ART_KAI_KAUFEN:
+			neu = _quellen.kai_kommando.call(int(alt.nutzdaten[Investitionen.NUTZ_HAFEN]))
+		Investitionen.ART_LINIE_KAUFEN:
+			neu = _quellen.linie_kommando.call(PackedInt64Array(alt.nutzdaten[Investitionen.NUTZ_HAEFEN]),
+					int(alt.nutzdaten[Investitionen.NUTZ_STUFE]))
+	return _streifen_bauen(neu) if neu != null else null
+
+
 # Lehnt der Kern den Linienkauf ab, führt der linke Knopf zu den Häfen statt zurück zum Takt (`investieren.md`, Zustand 6).
 func _auf_streifen_geaendert(st: Bestaetigungsstreifen) -> void:
-	_zu_haefen = _takt and not st.grund().is_empty()
+	_zu_haefen = _takt and st.gesperrt_mit_grund()
 
 
 ## Wahr, wenn „Abbrechen“ im offenen Streifen zu den Häfen führt und „‹ Häfen“ heißt.
@@ -670,6 +721,8 @@ func _auf_streifen_beendet(folge: Bestaetigungsstreifen.Folge, st: Bestaetigungs
 	if folge == Bestaetigungsstreifen.Folge.STREIFEN_ZU and st.kommando != null \
 			and st.kommando.art == InvestitionenKauf.ART_SCHIFF_KAUFEN:
 		_nach_schiffskauf_oeffnen(st.kommando)
+	elif folge == Bestaetigungsstreifen.Folge.STREIFEN_ZU and st.kommando != null and ARTEN_GEKAUFT.has(st.kommando.art):
+		_gekauft = st.kommando
 	geaendert.emit()
 
 

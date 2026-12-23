@@ -95,6 +95,6 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
   (`ErgebniskarteDatenAusFenster.zeile_daten`). Die Texte des Nachweises liest `HostOberflaeche` jetzt mit den übrigen
   Wertedateien (`PFAD_NACHWEIS_TEXTE`).
 - Offen: „Liste → Karte“ (Nachweis Regel 4: Sheet auf halbe Höhe, Bahn des Eingriffs in 250 ms in den freien Teil) braucht
-  einen Ruf der Karte, den es nicht gibt; an die Karte-Session gemeldet. `fenster_max_s` erreicht die Quelle noch nicht
-  (Wert liegt in `host.gd`), darum fehlt auf diesen Karten der Zusatz „Fenster 48 h“. AC-72 mit echter Karte als Bild offen.
+  einen Ruf der Karte, den es nicht gibt; an die Karte-Session gemeldet. `fenster_max_s` erreicht die Quelle seit
+  2026-12-23 über `HostOberflaeche.fenster_max_s`. AC-72 mit echter Karte als Bild offen.
 - Tests: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (7); EO- und Host-Suiten 848 grün.

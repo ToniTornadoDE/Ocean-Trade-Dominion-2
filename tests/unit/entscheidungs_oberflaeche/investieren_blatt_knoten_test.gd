@@ -241,8 +241,10 @@ func test_neue_linie_satz_nach_treffer_ohne_aenderung_der_folge() -> void:
 
 func test_neue_linie_takt_zeigt_stufen_mit_bedarf_und_sperrt_weiter_ohne_wahl() -> void:
 	var k: EoInvestierenBlattKnoten = _bis_takt()
-	assert_str(k.stufen_knopf(0).text).is_equal("24 h\n1 Schiff")
-	assert_str(k.stufen_knopf(1).text).is_equal("12 h\n2 Schiffe")
+	assert_str(k.stufen_knopf(0).accessibility_name).is_equal("24 h 1 Schiff")
+	assert_str(k.stufen_knopf(1).accessibility_name).is_equal("12 h 2 Schiffe")
+	assert_int(k.stufen_knopf(0).ringe()).is_equal(1)
+	assert_int(k.stufen_knopf(1).ringe()).is_equal(2)
 	assert_array(_zeilen(k)).contains(["1 H2 · 2 H4", "Preis 2000, unabhängig von der Länge", "Frei: 1 Schiff"])
 	assert_bool(k.knopf(EoInvestierenBlattKnoten.T_WEITER).disabled).is_true()
 	k.stufen_knopf(1).pressed.emit()

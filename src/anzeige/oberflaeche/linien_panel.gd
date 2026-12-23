@@ -625,19 +625,19 @@ func _pfeil_zeichnen() -> void:
 	pfeil_in(get_node_or_null(^"Feld/Zaehler/Anzeige") as Label, _werte.schrift)
 
 
-## Zeichnet den Pfeil in der Farbe [param farbe] in die Lücke [constant PFEIL_PLATZ] im Text von [param a]; nur in dessen
+## Zeichnet je einen Pfeil in der Farbe [param farbe] in jede Lücke [constant PFEIL_PLATZ] im Text von [param a]; nur in dessen
 ## `draw`. Ohne Lücke im Text ohne Wirkung.
 static func pfeil_in(a: Label, farbe: Color) -> void:
 	var von: int = a.text.find(PFEIL_PLATZ) if a != null else -1
-	if von < 0:
-		return
-	var platz: Rect2 = a.get_character_bounds(von).merge(a.get_character_bounds(von + PFEIL_PLATZ.length() - 1))
-	var rand: float = platz.size.x * PFEIL_RAND_ANTEIL
-	var spitze: Vector2 = Vector2(platz.end.x - rand, platz.get_center().y)
-	var arm: float = platz.size.x * PFEIL_ARM_ANTEIL
-	a.draw_line(Vector2(platz.position.x + rand, spitze.y), spitze, farbe, PFEIL_STRICH, true)
-	a.draw_polyline(PackedVector2Array([spitze + Vector2(-arm, -arm), spitze, spitze + Vector2(-arm, arm)]),
-			farbe, PFEIL_STRICH, true)
+	while von >= 0:
+		var platz: Rect2 = a.get_character_bounds(von).merge(a.get_character_bounds(von + PFEIL_PLATZ.length() - 1))
+		var rand: float = platz.size.x * PFEIL_RAND_ANTEIL
+		var spitze: Vector2 = Vector2(platz.end.x - rand, platz.get_center().y)
+		var arm: float = platz.size.x * PFEIL_ARM_ANTEIL
+		a.draw_line(Vector2(platz.position.x + rand, spitze.y), spitze, farbe, PFEIL_STRICH, true)
+		a.draw_polyline(PackedVector2Array([spitze + Vector2(-arm, -arm), spitze, spitze + Vector2(-arm, arm)]),
+				farbe, PFEIL_STRICH, true)
+		von = a.text.find(PFEIL_PLATZ, von + PFEIL_PLATZ.length())
 
 
 func _knopf_beschriftung() -> String:

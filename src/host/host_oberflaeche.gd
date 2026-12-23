@@ -74,6 +74,9 @@ var lesesicht: LesesichtPort = null
 ## Kontingente der Ergebniskarten auf den Treffer Kerbe ([method HostZeitraffer.bausteine_aus]); vor [method einrichten]
 ## zu setzen. Null: der Grund „Grenze erreicht“ nennt 0. Den Takt einer Linie liest die Quelle je Snapshot.
 var ergebnis_bausteine: ErgebniskarteDatenAusFenster.Bausteine = null
+## `fenster_max_s` (Klasse B) für den Zusatz „Fenster 48 h“ auf den Ergebniskarten; ≤ 0: ohne Zusatz. Vor
+## [method einrichten] zu setzen.
+var fenster_max_s: int = -1
 ## Namen auf denselben Karten wie im Rückkehr-Blatt ([method HostZeitrafferNamen.karten_namen]); vor [method einrichten] zu
 ## setzen. Null: Linien und Häfen stehen mit ihrer Kennung.
 var ergebnis_namen: HostZeitrafferNamen = null
@@ -242,8 +245,11 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			schiff_leser(register, _befund, texte),
 			hafen_leser(register, _befund, texte, besitzer, _linien_texte),
 			fremde_linie_leser(register, _befund, texte))
-	oberflaeche.investieren_quellen_setzen(investieren_quellen(register, _befund, texte, besitzer, _bogen_werte), texte,
-			brennpunkt_hafen_quelle(liste))
+	var kauf: InvestierenBlatt.Quellen = investieren_quellen(register, _befund, texte, besitzer, _bogen_werte)
+	if kauf != null and _nachweis_satz != null and _zeittexte != null:
+		kauf.nachweis = nachweis_vor_kauf_quelle(lesesicht if lesesicht != null else kern.lesesicht_port(),
+				kern.kontroll_planer, _nachweis_satz, _zeittexte.zeit_text, texte)
+	oberflaeche.investieren_quellen_setzen(kauf, texte, brennpunkt_hafen_quelle(liste))
 	var je_bp: int = 0
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
@@ -276,10 +282,9 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		oberflaeche.geraete_setzen(geraete)
 	if schliesszeiten != null:
 		oberflaeche.nachweis_schliesszeiten_setzen(schliesszeiten)
-	# Ergebniskarten auf den Treffer Kerbe (EO Story 028). `fenster_max_s` liegt beim Host-Lader, nicht hier: ohne Wert
-	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
+	# Ergebniskarten auf den Treffer Kerbe (EO Story 028).
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
-			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1, ergebnis_bausteine,
+			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, fenster_max_s, ergebnis_bausteine,
 			ergebnis_namen))
 
 
@@ -481,6 +486,36 @@ static func ohne_nachweis_quelle(kern: Kern) -> Callable:
 		if planer == null or not BrennpunkteBearbeitet.ohne_eigenen_nachweis(kern.lesesicht_port(), planer.eingriffe_nachweis_max):
 			return 0
 		return planer.eingriffe_nachweis_max
+
+
+## Nachweis vor dem Kauf einer Linie oder eines Kais ([member InvestierenBlatt.Quellen.nachweis]; N18, UX-Spec
+## `investieren.md` IV-4a): `warnung` nennt das Fenster, das der Kauf verdrängt ([param satz], Uhrzeit aus
+## [param zeit_text]), `stand` sagt „Ohne eigenen Nachweis“, sobald im laufenden Besuch schon `investitionen_nachweis_max`
+## Investitionen mit Eingriffs-ID liegen. [param planer] ist `func() -> KontrollPlaner`. Liest nur und sperrt nichts.
+static func nachweis_vor_kauf_quelle(port: LesesichtPort, planer: Callable, satz: NachweisSatz, zeit_text: Callable,
+		texte: Callable) -> Callable:
+	return func() -> Dictionary:
+		var hinweis: Callable = func(beginn_s: int) -> String: return satz.hinweis_verdraengt(zeit_text.call(beginn_s))
+		var p: KontrollPlaner = planer.call()
+		var voll: bool = p != null and _investitionen_im_besuch(port) >= p.investitionen_nachweis_max
+		return {"warnung": Bestaetigungsstreifen.nachweis_zeile(port, hinweis),
+				"stand": String(texte.call(&"eo_inv_nachweis_ohne" if voll else &"eo_inv_nachweis_ja"))}
+
+
+# Angenommene Investitionen des Spielers mit Eingriffs-ID im laufenden Besuch, seitenweise gelesen.
+static func _investitionen_im_besuch(port: LesesichtPort) -> int:
+	var n: int = 0
+	var ab: int = maxi(0, port.besuch_log_beginn())
+	while true:
+		var seite: Array[LogEintrag] = port.log_lesen(ab, BrennpunkteBearbeitet.SEITE)
+		for e: LogEintrag in seite:
+			if e.besitzer == KommandoDienst.BESITZER_SPIELER and e.eingriff_id != Kennungen.KEIN_EINGRIFF \
+					and KontrollPlaner.ist_investition(e.art):
+				n += 1
+			ab = maxi(ab, e.log_index + 1)
+		if seite.size() < BrennpunkteBearbeitet.SEITE:
+			break
+	return n
 
 
 ## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten` (Story 023 Teil D). Liest bei
@@ -864,7 +899,30 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 	q.freie_schiffe = func() -> int:
 		return _freie_schiffe(register.sicht(&"schiffe") as SchiffeLesesicht, besitzer)
 	q.hafen_name = func(hafen: int) -> String: return _name(welt, texte, WeltLeser.ART_HAFEN, hafen)
+	q.gekauft = func(kommando: Kommando) -> Dictionary: return _gekauft_texte(kommando, welt, texte, kais_max)
 	return q
+
+
+# Texte „Gekauft“ zum angenommenen Kauf [param kommando] (UX-Spec `investieren.md`, IZ1 A): `zeile`, `eintrag` und
+# `unterzeile`; [param kais_max] ist die größte Kaizahl eines Hafens.
+static func _gekauft_texte(kommando: Kommando, welt: WeltLeser, texte: Callable, kais_max: int) -> Dictionary:
+	var d: Dictionary = kommando.nutzdaten
+	match kommando.art:
+		Investitionen.ART_KAI_KAUFEN:
+			var werte: Dictionary = {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN, int(d[Investitionen.NUTZ_HAFEN])),
+					"n": d[Investitionen.NUTZ_ZAHL], "max": kais_max}
+			return {"zeile": String(texte.call(&"eo_inv_gekauft_kai")).format(werte), "eintrag": "",
+					"unterzeile": String(texte.call(&"eo_inv_gekauft_kai_unter")).format(werte)}
+		Investitionen.ART_LINIE_KAUFEN:
+			var namen: PackedStringArray = PackedStringArray()
+			for h: Variant in d[Investitionen.NUTZ_HAEFEN]:
+				namen.append(_name(welt, texte, WeltLeser.ART_HAFEN, int(h)))
+			var werte: Dictionary = {"haefen": " – ".join(namen)}
+			return {"zeile": String(texte.call(&"eo_inv_gekauft_linie")).format(werte),
+					"eintrag": String(texte.call(&"eo_inv_gekauft_linie_eintrag")).format(werte),
+					"unterzeile": String(texte.call(&"eo_inv_gekauft_wort"))}
+	var region: String = _name(welt, texte, WeltLeser.ART_REGION, int(d[Investitionen.NUTZ_REGION]))
+	return {"zeile": String(texte.call(&"eo_inv_gekauft_region")).format({"region": region}), "eintrag": "", "unterzeile": ""}
 
 
 # Taktstufen aus den Regeldaten von [param lb] in der Reihenfolge ihres Index: `h` (Stunden) und `bedarf` (Schiffe für die
@@ -976,7 +1034,7 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 			z.append(t.call(&"eo_inv_kai_titel", {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN, hafen)}))
 			z.append(preis_zeile.call(int(kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0))))
 			z.append(t.call(&"eo_inv_kai_zahl", {"n": kommando.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)}))
-			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
+			st.schluss_zeile = t.call(&"eo_inv_nicht_rueckbaubar")
 		Investitionen.ART_LINIE_KAUFEN:
 			var namen: PackedStringArray = PackedStringArray()
 			for h: Variant in kommando.nutzdaten.get(Investitionen.NUTZ_HAEFEN, []):
@@ -993,7 +1051,7 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 			z.append(t.call(&"eo_inv_region_titel", {"region": _name(welt, texte, WeltLeser.ART_REGION, region)}))
 			if sicht != null and sicht.preis_naechste_region != InvestitionenLesesicht.KEIN_PREIS:
 				z.append(preis_zeile.call(sicht.preis_naechste_region))
-			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
+			st.schluss_zeile = t.call(&"eo_inv_nicht_rueckbaubar")
 		InvestitionenKauf.ART_SCHIFF_KAUFEN:
 			var klasse: int = kommando.nutzdaten.get(InvestitionenKauf.NUTZ_KLASSE, 0)
 			var ort: Dictionary = {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN,

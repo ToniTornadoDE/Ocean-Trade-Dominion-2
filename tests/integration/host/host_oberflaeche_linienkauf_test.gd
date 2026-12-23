@@ -125,7 +125,7 @@ func _linie_bis_streifen(o: Oberflaeche, k: EoInvestierenBlattKnoten, haefen: Ar
 	for h: int in haefen:
 		o._auf_treffer(Karte.TREFFER_HAFEN, PackedInt64Array([h]), Vector2.ZERO)
 	k.knopf(EoInvestierenBlattKnoten.T_WEITER_TAKT).pressed.emit()
-	assert_str(k.stufen_knopf(1).text).starts_with("12 h\n")
+	assert_str(k.stufen_knopf(1).accessibility_name).starts_with("12 h ")
 	k.stufen_knopf(1).pressed.emit()
 	k.knopf(EoInvestierenBlattKnoten.T_WEITER).pressed.emit()
 
@@ -268,3 +268,10 @@ func _spielerkommando(art: StringName, nutzdaten: Dictionary) -> Kommando:
 	k.art = art
 	k.nutzdaten = nutzdaten
 	return k
+
+
+# EO Story 028: Die Ergebniskarten im Kerbe-Sheet nennen das Fenster; der Host reicht dafür `fenster_max_s` weiter.
+func test_host_reicht_fenster_max_s_an_die_oberflaeche() -> void:
+	var e: Host.Ergebnis = _hauptszene().start_ergebnis()
+	assert_int(e.fenster_max_s).is_greater(0)
+	assert_int(e.oberflaeche.fenster_max_s).is_equal(e.fenster_max_s)

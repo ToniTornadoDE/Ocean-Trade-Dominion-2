@@ -1,4 +1,4 @@
-## Lesezeile mit Umriss-Zeichen „Hinweis“ im Kopf eines Sheets (UX-Spec `design/ux/brennpunkt.md`, K5: „Ohne eigenen
+## Lesezeile mit Umriss-Zeichen „Hinweis“ oder Nachweis-Zeichen (Muster L7, [member nachweis]) im Kopf eines Sheets (UX-Spec `design/ux/brennpunkt.md`, K5: „Ohne eigenen
 ## Nachweis“; Zeichen 16 dp ohne Signalfarbe, Text in Knochen-Zwei). Sperrt nichts und nimmt keinen Tipp an.
 class_name EoHinweisZeile
 extends HBoxContainer
@@ -7,6 +7,12 @@ extends HBoxContainer
 const ZEICHEN: float = 16.0
 ## Strichstärke des Zeichens in dp.
 const STRICH: float = 1.5
+
+## Wahr: das Zeichen ist der offene Strich mit V-Knick des Nachweises (N18-Warnung, L7) statt des „i“.
+var nachweis: bool = false:
+	set(wert):
+		nachweis = wert
+		_zeichen.queue_redraw()
 
 var _zeichen: Control
 var _label: Label
@@ -50,6 +56,12 @@ func text() -> String:
 func _zeichnen() -> void:
 	var zeile: float = _label.get_theme_font(&"font").get_height(_label.get_theme_font_size(&"font_size"))
 	var m := Vector2(ZEICHEN / 2.0, maxf(zeile, ZEICHEN) / 2.0)
+	if nachweis:
+		var r: float = ZEICHEN / 2.0
+		_zeichen.draw_polyline(PackedVector2Array([m + Vector2(-r, 0.0), m + Vector2(-r * 0.35, 0.0),
+				m + Vector2(-r * 0.1, r * 0.6), m + Vector2(r * 0.2, -r * 0.6), m + Vector2(r * 0.4, 0.0), m + Vector2(r, 0.0)]),
+				_farbe, STRICH, true)
+		return
 	_zeichen.draw_arc(m, (ZEICHEN - STRICH) / 2.0, 0.0, TAU, 32, _farbe, STRICH, true)
 	_zeichen.draw_line(m + Vector2(0.0, -ZEICHEN * 0.06), m + Vector2(0.0, ZEICHEN * 0.25), _farbe, STRICH, true)
 	_zeichen.draw_circle(m + Vector2(0.0, -ZEICHEN * 0.22), STRICH * 0.7, _farbe)

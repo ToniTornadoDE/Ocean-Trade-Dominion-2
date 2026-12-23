@@ -453,7 +453,7 @@ func test_host_oberflaeche_leser_kauf_streifen_kai_titel_preis_kaizahl_nicht_rue
 			{Investitionen.NUTZ_HAFEN: HAFEN_A, Investitionen.NUTZ_KAUFPREIS: PREIS, Investitionen.NUTZ_ZAHL: KAIS + 1})
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null)
 	var hafen: String = _streifen_texte(welt.text_schluessel(WeltLeser.ART_HAFEN, HAFEN_A))
-	assert_array(Array(st.zeilen)).is_equal(["Kai in " + hafen, "Preis %d" % PREIS, "Danach %d Kais" % (KAIS + 1),
+	assert_array(Array(st.text_zeilen())).is_equal(["Kai in " + hafen, "Preis %d" % PREIS, "Danach %d Kais" % (KAIS + 1),
 			"Nicht rückbaubar."])
 	assert_str(st.ausfuehren_text).is_equal("Kaufen")
 	assert_str(st.abbrechen_text).is_equal("Abbrechen")
@@ -466,11 +466,11 @@ func test_host_oberflaeche_leser_kauf_streifen_region_preis_nur_mit_bekanntem_pr
 	var k: Kommando = _kauf(Investitionen.ART_REGION_ERSCHLIESSEN, {Investitionen.NUTZ_REGION: region})
 	var name: String = _streifen_texte(welt.text_schluessel(WeltLeser.ART_REGION, region))
 	var ohne: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null)
-	assert_array(Array(ohne.zeilen)).is_equal(["Region " + name, "Nicht rückbaubar."])
+	assert_array(Array(ohne.text_zeilen())).is_equal(["Region " + name, "Nicht rückbaubar."])
 	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
 	sicht.preis_naechste_region = PREIS
 	var mit: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, sicht)
-	assert_array(Array(mit.zeilen)).is_equal(["Region " + name, "Preis %d" % PREIS, "Nicht rückbaubar."])
+	assert_array(Array(mit.text_zeilen())).is_equal(["Region " + name, "Preis %d" % PREIS, "Nicht rückbaubar."])
 
 
 # Titel mit Klasse, Preis und Reede wie im Wireframe „Bestätigungsstreifen (Kauf)“; keine Nachweis-Zeile (Eingriffs-ID 0).
@@ -485,7 +485,7 @@ func test_host_oberflaeche_leser_kauf_streifen_schiff_preis_der_klasse() -> void
 	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
 	sicht.preis_schiff[KLASSE] = PREIS
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, _befund.regeln.welt, _streifen_texte, sicht)
-	assert_array(Array(st.zeilen)).is_equal(_schiff_zeilen())
+	assert_array(Array(st.text_zeilen())).is_equal(_schiff_zeilen())
 
 
 func test_host_oberflaeche_leser_kauf_streifen_fremde_art_liefert_null() -> void:
@@ -510,7 +510,8 @@ func test_host_oberflaeche_leser_kauf_streifen_kai_mit_kasse_und_kasse_danach() 
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null,
 			_wirtschaft_mit_kasse(KASSE), SPIELER)
 	assert_str(st.zeilen[1]).is_equal("Preis %d · Kasse %d · danach %d" % [PREIS, KASSE, KASSE - PREIS])
-	assert_int(st.zeilen.size()).is_equal(4)
+	assert_int(st.text_zeilen().size()).is_equal(4)
+	assert_str(st.schluss_zeile).is_equal("Nicht rückbaubar.")
 
 
 func test_host_oberflaeche_leser_kauf_streifen_schiff_und_region_mit_kasse_danach() -> void:
@@ -526,8 +527,8 @@ func test_host_oberflaeche_leser_kauf_streifen_schiff_und_region_mit_kasse_danac
 			_kauf(Investitionen.ART_REGION_ERSCHLIESSEN, {Investitionen.NUTZ_REGION: welt.regionen()[0]}), welt,
 			_streifen_texte, sicht, w, SPIELER)
 	var erwartet: String = "Preis %d · Kasse %d · danach %d" % [PREIS, KASSE, KASSE - PREIS]
-	assert_str(schiff.zeilen[1]).is_equal(erwartet)
-	assert_str(region.zeilen[1]).is_equal(erwartet)
+	assert_str(schiff.text_zeilen()[1]).is_equal(erwartet)
+	assert_str(region.text_zeilen()[1]).is_equal(erwartet)
 
 
 func test_host_oberflaeche_leser_kauf_streifen_kasse_danach_darf_negativ_sein() -> void:
@@ -545,7 +546,7 @@ func test_host_oberflaeche_leser_kauf_streifen_ohne_konto_nur_preis() -> void:
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
 			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAFEN_A, KLASSE)), _befund.regeln.welt,
 			_streifen_texte, sicht, _wirtschaft_mit_kasse(KASSE), SPIELER + 1)
-	assert_array(Array(st.zeilen)).is_equal(_schiff_zeilen())
+	assert_array(Array(st.text_zeilen())).is_equal(_schiff_zeilen())
 
 
 func test_host_oberflaeche_leser_kauf_streifen_texte_datei_hat_kasse_danach() -> void:
@@ -635,3 +636,75 @@ func test_zeitzeile_und_panel_nennen_den_zielhafen_aus_dem_echten_kern() -> void
 	assert_str(t.hafen).is_equal("Rotterdam")
 	assert_str(t.lang).starts_with("Küstenfrachter in Rotterdam")
 	assert_str(d.ziel_hafen).is_equal("Rotterdam")
+
+
+# Nachweis vor dem Kauf und „Gekauft“ (EO Story 031) --------------------------------------------------------------------
+
+
+class _NachweisPort extends EoFakeLs:
+	var verdraengt: int = -1
+	var besuch_ab: int = 0
+
+	func verdraengt_bei_naechstem_eingriff() -> int:
+		return verdraengt
+
+	func besuch_log_beginn() -> int:
+		return besuch_ab
+
+
+func _log_eintrag(index: int, art: StringName, eingriff: int, besitzer: int = SPIELER) -> LogEintrag:
+	var e: LogEintrag = LogEintrag.new()
+	e.log_index = index
+	e.art = art
+	e.eingriff_id = eingriff
+	e.besitzer = besitzer
+	return e
+
+
+func _nachweis_vor_kauf(port: _NachweisPort) -> Dictionary:
+	var planer: KontrollPlaner = KontrollPlaner.new()
+	planer.investitionen_nachweis_max = 1
+	var satz: NachweisSatz = NachweisSatz.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_NACHWEIS_TEXTE))
+	return HostOberflaeche.nachweis_vor_kauf_quelle(port, func() -> KontrollPlaner: return planer, satz,
+			func(t_s: int) -> String: return "Zeit %d" % t_s, func(s: StringName) -> String: return String(s)).call()
+
+
+func test_nachweis_vor_kauf_ohne_verdraengung_und_mit_platz_sagt_ja() -> void:
+	var n: Dictionary = _nachweis_vor_kauf(_NachweisPort.new())
+	assert_str(n["warnung"]).is_empty()
+	assert_str(n["stand"]).is_equal("eo_inv_nachweis_ja")
+
+
+func test_nachweis_vor_kauf_nennt_die_zeit_des_verdraengten_fensters() -> void:
+	var port: _NachweisPort = _NachweisPort.new()
+	port.verdraengt = 3600
+	assert_str(_nachweis_vor_kauf(port)["warnung"]).contains("Zeit 3600")
+
+
+func test_nachweis_vor_kauf_zaehlt_nur_eigene_investitionen_mit_id_im_besuch() -> void:
+	var port: _NachweisPort = _NachweisPort.new()
+	port.besuch_ab = 1
+	port.log = [_log_eintrag(0, Investitionen.ART_KAI_KAUFEN, 5), _log_eintrag(1, Investitionen.ART_KAI_KAUFEN, 0),
+			_log_eintrag(2, Investitionen.ART_KAI_KAUFEN, 6, SPIELER + 1), _log_eintrag(3, LiniennetzApi.ART_TAKT_SETZEN, 7)]
+	assert_str(_nachweis_vor_kauf(port)["stand"]).is_equal("eo_inv_nachweis_ja")
+	port.log.append(_log_eintrag(4, Investitionen.ART_LINIE_KAUFEN, 8))
+	assert_str(_nachweis_vor_kauf(port)["stand"]).is_equal("eo_inv_nachweis_ohne")
+
+
+func test_gekauft_texte_kai_linie_und_region() -> void:
+	var welt: WeltLeser = _befund.regeln.welt
+	var tabelle: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(HostOberflaeche.PFAD_TEXTE)) as Dictionary)["texte"]
+	var text: Callable = func(s: StringName) -> String: return String(tabelle.get(String(s), String(s)))
+	var a: String = text.call(welt.text_schluessel(WeltLeser.ART_HAFEN, HAFEN_A))
+	var kai: Dictionary = HostOberflaeche._gekauft_texte(_kauf(Investitionen.ART_KAI_KAUFEN,
+			Investitionen.kai_nutzdaten(HAFEN_A, 3, PREIS)), welt, text, 4)
+	assert_str(kai["zeile"]).is_equal("Gekauft: Kai in %s (3 von 4)." % a)
+	assert_str(kai["unterzeile"]).is_equal("gekauft · %s 3 von 4" % a)
+	var linie: Dictionary = HostOberflaeche._gekauft_texte(_kauf(Investitionen.ART_LINIE_KAUFEN,
+			Investitionen.linie_nutzdaten([HAFEN_A, HAFEN_A], 1, PREIS)), welt, text, 4)
+	assert_str(linie["eintrag"]).is_equal("Linie %s – %s" % [a, a])
+	assert_str(linie["unterzeile"]).is_equal("gekauft")
+	var region: Dictionary = HostOberflaeche._gekauft_texte(_kauf(Investitionen.ART_REGION_ERSCHLIESSEN,
+			{Investitionen.NUTZ_REGION: welt.regionen()[0]}), welt, text, 4)
+	assert_str(region["zeile"]).starts_with("Gekauft: ")
+	assert_str(region["unterzeile"]).is_empty()

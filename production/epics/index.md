@@ -7,7 +7,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 78 stories (73 Complete, 5 In Progress) | Ready |
+| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 78 stories (73 Complete, 3 In Review, 2 In Progress) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (30 Complete) | Ready |
 | [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 54 stories (49 Complete, 1 Ready, 4 In Progress) | Ready |
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 28 stories (28 Complete) | Ready |
@@ -19,15 +19,15 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | 16 stories (16 Complete) | Ready |
 | [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 20 stories (20 Complete) | Ready |
 | [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | 17 stories (17 Complete, 0 Ready; Manifest 2026-12-19) | Ready |
-| [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | 32 stories (29 Complete, 1 In Progress, 1 Ready, 1 Blocked; Manifest 2026-12-19) | Ready |
-| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 24 stories (21 Complete, 2 In Progress, 1 Ready; Manifest 2026-12-16) | Ready |
+| [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | 32 stories (29 Complete, 2 In Review, 1 Blocked; Manifest 2026-12-19) | Ready |
+| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 24 stories (21 Complete, 2 In Review, 1 Ready; Manifest 2026-12-16) | Ready |
 | [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 18 stories (18 Complete; Manifest 2026-12-20) | Complete |
 | [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (14 Complete; Manifest 2026-12-16, Stories 008 und 010 2026-12-19) | Complete |
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | 14 stories (11 Complete, 1 In Progress, 2 Blocked) | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 21 stories (19 Complete, 2 In Progress: 019 AC-2 teilweise, 021 wartet auf iPhone und Playtest; Manifest 2026-12-21) | In Progress |
 | [Karte und Netzdarstellung](karte/EPIC.md) | Presentation | karte | design/gdd/karte-und-netzdarstellung.md | 26 stories (26 Ready; Manifest 2026-12-20) | Ready |
 | [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 19 stories (12 Complete, 7 In Progress, 0 Ready) | Ready |
-| [Entscheidungs-Oberfläche](entscheidung/EPIC.md) | Presentation | oberflaeche | design/gdd/entscheidungs-oberflaeche.md | 38 stories (12 Complete, 18 In Review, 2 In Progress, 6 Ready; Manifest 2026-12-21) | Ready |
+| [Entscheidungs-Oberfläche](entscheidung/EPIC.md) | Presentation | oberflaeche | design/gdd/entscheidungs-oberflaeche.md | 38 stories (12 Complete, 20 In Review, 2 In Progress, 4 Ready; Manifest 2026-12-21) | Ready |
 | [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 10 stories (5 Complete, 5 In Review mit offenem Gerätelauf; Manifest 2026-12-21, 005 bis 009 angelegt 2026-12-21, 010 am 2026-12-22) | Ready |
 
 **Zählweise (2026-12-16).** Die Spalte Stories zählt die Story-Dateien je Epic-Ordner und deren eigene Statuszeile, weil die Tabellen `## Stories` in mehreren EPIC.md-Dateien hinter den Story-Dateien zurückliegen (zum Beispiel führt die Tabelle im Simulationskern 58 Zeilen mit 8 Complete, im Ordner liegen 62 Dateien mit 60 Complete). Die Spalte Status übernimmt die Statuszeile im Kopf jeder EPIC.md; dort steht überall noch Ready, auch bei Epics, deren Stories alle Complete sind. Über alle Epics sind es 365 Story-Dateien, davon 344 Complete, 5 In Progress und 16 Ready.

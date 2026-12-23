@@ -1,12 +1,12 @@
 # Story 022: Brennpunkt-Sheet mit echter Karte: Fokus über der Oberkante
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-23 (Test gebaut, wartet auf Review)
 
 ## Context
 
@@ -32,7 +32,7 @@ Erster Lauf von Oberfläche und echter Karte zusammen: Das Brennpunkt-Sheet meld
 
 ## Acceptance Criteria
 
-- [ ] **AC-32** (Karte, Auto-Versatz) **GIVEN** echte Karte und Brennpunkt Rotterdam in `EO_REF`, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** liegt das Fokus-Rechteck nach 200 ms ganz über der gemeldeten Oberkante (Karte AC-24).
+- [x] **AC-32** (Karte, Auto-Versatz) **GIVEN** echte Karte und Brennpunkt Rotterdam in `EO_REF`, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** liegt das Fokus-Rechteck nach 200 ms ganz über der gemeldeten Oberkante (Karte AC-24).
 
 ---
 
@@ -66,7 +66,7 @@ Erster Lauf von Oberfläche und echter Karte zusammen: Das Brennpunkt-Sheet meld
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/sheet_mit_karte_test.gd`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] grün (3 Fälle)
 
 ---
 
@@ -74,3 +74,13 @@ Erster Lauf von Oberfläche und echter Karte zusammen: Das Brennpunkt-Sheet meld
 
 - Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`; anderes Epic: `production/epics/karte/story-011-auto-versatz-sheet-und-halbblatt.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-23. In Review.
+- AC-32: Rotterdam liegt in `EO_REF` schon ohne Versatz über der Oberkante. Ein zweiter Fall mit Buenos Aires erzwingt den
+  Auto-Versatz und prüft dieselbe Bedingung.
+- Beobachtung zu OQ-12 / BP-OQ-3 auf 320 × 568: Sheet-Oberkante 208 dp, Fokus-Rechteck von Rotterdam 105 bis 139 dp, kein Versatz
+  nötig; der Fokus bleibt sichtbar. Für südliche Häfen ist das auf diesem Maß nicht geprüft.

@@ -422,6 +422,7 @@ func _ready() -> void:
 			_start_ergebnis.oberflaeche.befund_setzen(_start_ergebnis.befund)
 			_start_ergebnis.oberflaeche.lesesicht = lesesicht_der_darstellung(_start_ergebnis)
 			_start_ergebnis.oberflaeche.ergebnis_bausteine = HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh)
+			_start_ergebnis.oberflaeche.fenster_max_s = _start_ergebnis.fenster_max_s
 			_start_ergebnis.oberflaeche.ergebnis_namen = _start_ergebnis.zeitraffer_anschluss.namen()
 			_start_ergebnis.oberflaeche.besuchsgrenze = _start_ergebnis.zeitraffer_anschluss.besuchsgrenze()
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
