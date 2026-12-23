@@ -416,6 +416,58 @@ func test_wahl_der_textgroesse_wirkt_im_blatt_darunter() -> void:
 	assert_int(_o.sheet().get_theme_default_font_size()).is_equal(vorher)
 
 
+# EI-UX-AC-30: „Weiter“ steht fest im Bild, der letzte Punkt ist durch Scrollen erreichbar.
+func test_was_ist_neu_haelt_weiter_im_bild_und_scrollt_bis_zum_letzten_punkt() -> void:
+	for fall: Array in [[BILDER[3], 0], [BILDER_KNAPP[1], 0], [BILDER_KNAPP[1], 200]]:
+		# Arrange
+		var bild: Dictionary = fall[0]
+		var wo: String = "%d dp, Stufe %d" % [bild["b"], fall[1]]
+		_aufbauen(bild, fall[1])
+
+		# Act
+		_o.neuigkeiten_oeffnen(_neuigkeiten().seit(""))
+		await _layout()
+
+		# Assert
+		var blatt := _o.inhalt_knoten() as EoNeuigkeitenBlatt
+		var weiter: Rect2 = blatt.weiter_knopf().get_global_rect()
+		assert_float(weiter.end.y).override_failure_message(wo).is_equal_approx(bild["h"] - bild["safe_u"] - 16.0, 1.0)
+		assert_float(_gemeldet()).override_failure_message(wo).is_equal_approx(_o.sheet().global_position.y, 1.0)
+		var letzter: Control = blatt.rolle().inhalt().get_children().back()
+		blatt.rolle().scroll_vertical = 100_000
+		await _layout()
+		assert_bool(blatt.rolle().get_global_rect().grow(1.0).encloses(letzter.get_global_rect())) \
+				.override_failure_message(wo).is_true()
+		assert_float(blatt.rolle().get_global_rect().end.y).is_less_equal(weiter.position.y)
+		blatt.weiter_knopf().pressed.emit()
+		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+		_o.free()
+
+
+func test_was_ist_neu_steht_im_kontor_vor_spielstand_und_zeigt_alle_versionen_ohne_weiter() -> void:
+	_aufbauen(BILDER[3])
+	_o.leiste().kontor_getippt.emit()
+	var k := _o.inhalt_knoten() as Kontor
+	assert_array(k.inhalt_lesen().eintraege.slice(-3)).is_equal(
+			[Kontor.EINTRAG_EINSTIEG, Kontor.EINTRAG_NEUIGKEITEN, Kontor.EINTRAG_SPIELSTAND])
+	assert_str(k.knopf(Kontor.EINTRAG_NEUIGKEITEN).text).is_equal("Was ist neu\nVersion %s" % _neuigkeiten().aktuelle())
+	k.tippen(Kontor.EINTRAG_NEUIGKEITEN)
+	await _layout()
+	var blatt := _o.inhalt_knoten() as EoNeuigkeitenBlatt
+	assert_object(blatt.weiter_knopf()).is_null()
+	assert_int(_texte_im_blatt().filter(func(c: Control) -> bool: return _text_von(c).begins_with("Version ")).size()) \
+			.is_equal(2)
+	_o.zurueck()
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
+
+
+func test_ohne_neuigkeiten_fehlt_der_eintrag_im_kontor() -> void:
+	_aufbauen(BILDER[3])
+	_o.neuigkeiten_setzen(null)
+	_o.leiste().kontor_getippt.emit()
+	assert_object((_o.inhalt_knoten() as Kontor).knopf(Kontor.EINTRAG_NEUIGKEITEN)).is_null()
+
+
 # Ändert das System die Größe bei offenem Panel, zeichnet es im selben Zug neu.
 func test_neue_textgroesse_zeichnet_das_offene_panel_neu() -> void:
 	_aufbauen(BILDER[3])
@@ -686,6 +738,8 @@ func _wege() -> Dictionary[String, Callable]:
 		"Kredit": kontor.bind(Kontor.EINTRAG_KREDIT),
 		"Tilgen": kontor.bind(Kontor.EINTRAG_TILGEN),
 		"Darstellung": kontor.bind(Kontor.EINTRAG_DARSTELLUNG),
+		"Was ist neu": kontor.bind(Kontor.EINTRAG_NEUIGKEITEN),
+		"Was ist neu nach Update": func() -> void: _o.neuigkeiten_oeffnen(_neuigkeiten().versionen),
 		"Menü": kontor.bind(Kontor.EINTRAG_SPIELSTAND),
 		"Brennpunkte": func() -> void: _o.leiste().brennpunkte_getippt.emit(),
 		"Brennpunkt": func() -> void: _o.brennpunkt_sheet_oeffnen(ID),
@@ -855,6 +909,7 @@ func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 		GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen).textgroesse_waehlen(stufe)
 	_geraete = GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen)
 	_o.geraete_setzen(_geraete)
+	_o.neuigkeiten_setzen(_neuigkeiten())
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),
 			LinienPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_LINIEN_PANEL)), SchiffsPanel.Texte.aus_text(schiffs_roh),
@@ -867,6 +922,14 @@ func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 	_o.ergebniskarten_quelle_setzen(func(_s: Snapshot, _p: PackedInt64Array) -> Array: return _ergebniskarten())
 	_plattform.lage_setzen(PlattformLage.new({&"safe_o": bild["safe_o"], &"safe_u": bild["safe_u"]}))
 	_o.plattform_verbinden(_plattform, HostOberflaeche.schluessel_als_text)
+
+
+# Der Text des Spiels als neueste von zwei Versionen.
+func _neuigkeiten() -> Neuigkeiten:
+	var d: Dictionary = JSON.parse_string(_lesen(Neuigkeiten.DATEI))
+	var alt: Dictionary = (d["versionen"][0] as Dictionary).merged({"version": "0.0.1"}, true)
+	(d["versionen"] as Array).append(alt)
+	return Neuigkeiten.aus_text(JSON.stringify(d))
 
 
 func _text(schluessel: StringName) -> String:

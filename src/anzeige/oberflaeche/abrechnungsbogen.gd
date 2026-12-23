@@ -34,10 +34,11 @@ class Werte:
 			"betrieb_mehr", "zinsen", "tilgung", "schuld", "dispo", "dispo_grund", "reicht", "fehlen", "weiter",
 			"abrechnung", "logbuch", "investieren", "grundsaetze", "kredit", "tilgen", "darstellung", "einstieg",
 			"spielstand", "kopf_stichtag", "kopf_stichtage", "zeile_kasse", "zeile_stichtag", "verlauf", "frei", "offen",
-			"zurueck", "pfeil", "scrollt"]
+			"zurueck", "pfeil", "scrollt", "neuigkeiten", "neuigkeiten_version", "neuigkeiten_datum",
+			"neuigkeiten_behoben"]
 	const _MASSE: Array[String] = ["eintrag_h", "lesezeile_h", "verlauf_h", "balken_b", "knopf_h", "band_luecke",
 			"kopf_h", "kennung_b", "kopf_einzug", "kopf_luecke", "zeilen_rand", "nulllinie", "halbfett", "leise_alpha",
-			"schrift_kasse", "schrift_titel", "schrift_zeile"]
+			"schrift_kasse", "schrift_titel", "schrift_zeile", "schrift_feld"]
 
 	## Teiler von Rohzahl zu ganzem Geld (Wirtschaft `skala`).
 	var geld_skala: int = 0
@@ -87,6 +88,8 @@ class Werte:
 	var schrift_titel: int = 0
 	## Schriftgröße der übrigen Zeilen in dp.
 	var schrift_zeile: int = 0
+	## Schriftgröße der Überschriften in „Was ist neu“ in dp.
+	var schrift_feld: int = 0
 	## Farbe der Kennung ohne Hausfarbe aus der Lesesicht (Minze, Control Manifest).
 	var kennung_ersatz: Color = Color.WHITE
 	## Knochen-Zwei: Fläche gedrückter Knöpfe und Einträge.
@@ -99,6 +102,8 @@ class Werte:
 	var knochenweiss: Color = Color.WHITE
 	## Wortlaute nach Schlüssel.
 	var texte: Dictionary[String, String] = {}
+	## Monatsnamen ab Januar.
+	var monate: PackedStringArray = PackedStringArray()
 
 	## Liest [param roh]; `null` bei ungültigem Inhalt.
 	static func aus_text(roh: String) -> Werte:
@@ -144,6 +149,11 @@ class Werte:
 			if not (t.get(k) is String) or (t[k] as String).is_empty():
 				return null
 			w.texte[k] = t[k]
+		var monate_roh: Variant = d.get("monate")
+		if not monate_roh is Array or (monate_roh as Array).size() != 12 \
+				or not (monate_roh as Array).all(func(m: Variant) -> bool: return m is String and m != ""):
+			return null
+		w.monate = PackedStringArray(monate_roh as Array)
 		return w
 
 	## Wortlaut [param schluessel] mit Platzhaltern [param werte].

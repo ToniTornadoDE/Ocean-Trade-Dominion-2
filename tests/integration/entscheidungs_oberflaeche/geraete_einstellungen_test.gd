@@ -36,6 +36,48 @@ func _sheet(e: GeraeteEinstellungen) -> DarstellungSheet:
 	return s
 
 
+# --- Gemerkte Version (Einstieg Regel 14) -----------------------------------------------------------------------------
+
+func test_gemerkte_version_ueberlebt_neuladen_und_jede_andere_wahl() -> void:
+	var p := FestePlattform.new(_lage(false))
+	var e := _einstellungen(p)
+	assert_str(e.neu_gesehen()).is_empty()
+	assert_bool(e.neu_gesehen_merken("0.1.0")).is_true()
+	e.textgroesse_waehlen(150)
+	e.bewegung_waehlen(GeraeteEinstellungen.AN)
+	var neu := _einstellungen(p)
+	assert_str(neu.neu_gesehen()).is_equal("0.1.0")
+	assert_int(neu.textgroesse_prozent()).is_equal(150)
+
+
+func test_gemerkte_version_sinkt_nie_auch_nicht_durch_einen_zweiten_tab() -> void:
+	var p := FestePlattform.new(_lage(false))
+	var a := _einstellungen(p)
+	a.neu_gesehen_merken("0.9.0")
+	var b := _einstellungen(p)
+	b.neu_gesehen_merken("0.10.0")
+	a.textgroesse_waehlen(200)
+	assert_str(_einstellungen(p).neu_gesehen()).is_equal("0.10.0")
+	assert_bool(a.neu_gesehen_merken("0.9.0")).is_true()
+	assert_str(_einstellungen(p).neu_gesehen()).is_equal("0.10.0")
+
+
+func test_scheitert_das_merken_bleibt_der_alte_wert_und_die_lesezeile() -> void:
+	var p := FestePlattform.new(_lage(false))
+	var e := _einstellungen(p)
+	p.geraet_schreiben_erlauben(false)
+	assert_bool(e.neu_gesehen_merken("0.1.0")).is_false()
+	assert_str(e.neu_gesehen()).is_empty()
+	assert_bool(e.nur_bis_neuladen()).is_false()
+
+
+func test_ungueltige_gemerkte_version_gilt_als_nichts() -> void:
+	for wert: String in ['"0.1"', "1", "null", '"neu"']:
+		var p := FestePlattform.new(_lage(false))
+		p.geraet_schreiben(GeraeteEinstellungen.SCHLUESSEL, '{"v":1,"neu_gesehen":%s}' % wert)
+		assert_str(_einstellungen(p).neu_gesehen()).is_empty()
+
+
 # --- AC-46 -------------------------------------------------------------------------------------------------------
 
 func test_darstellung_frischer_speicher_steht_auf_system_mit_lesezeile_geraet() -> void:

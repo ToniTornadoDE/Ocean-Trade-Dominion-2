@@ -22,7 +22,7 @@ signal speicherort_geaendert(nur_bis_neuladen: bool)
 
 ## Einziger Schlüssel im Geräte-Speicher (ADR-0009 §8, Ausnahme im Control-Manifest; Quelle [WebPlattform]).
 ## Inhalt ist ein JSON-Objekt mit Version, als Ganzes ersetzt, z. B.
-## `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`.
+## `{"v":1,"bewegung_reduzieren":"system","textgroesse":100,"neu_gesehen":"0.1.0"}`.
 const SCHLUESSEL: String = WebPlattform.GERAET_SCHLUESSEL
 ## Version des gespeicherten Objekts.
 const VERSION: int = 1
@@ -30,6 +30,8 @@ const VERSION: int = 1
 const FELD_BEWEGUNG: String = "bewegung_reduzieren"
 ## Feld für die Textgröße (Prozent als ganze Zahl); steht nur da, wenn das Feld „Textgröße“ existiert (ADR-0009 §11).
 const FELD_TEXTGROESSE: String = "textgroesse"
+## Feld für die zuletzt in „Was ist neu“ gesehene Version des Spiels (Einstieg Regel 14); fehlt, solange nichts gemerkt ist.
+const FELD_NEU_GESEHEN: String = "neu_gesehen"
 ## Wahl „System“ (Vorgabe): folgt `PlattformLage.reduzierte_bewegung_system`.
 const SYSTEM: StringName = &"system"
 ## Wahl „An“: Bewegung immer reduziert.
@@ -44,6 +46,8 @@ var _stufen: PackedInt32Array = PackedInt32Array()
 var _bewegung: StringName = SYSTEM
 # Gewählte Stufe in Prozent; 0 = keine gültige Wahl, es gilt der Startwert.
 var _textgroesse: int = 0
+# Gemerkte Version; leer ohne gültigen Eintrag.
+var _neu_gesehen: String = ""
 var _nur_bis_neuladen: bool = false
 var _letzt_reduziert: bool = false
 var _letzt_faktor_pm: int = 0
@@ -62,6 +66,7 @@ func _init(plattform: PlattformPort, stufen: PackedInt32Array) -> void:
 	var roh_t: Variant = gespeichert.get(FELD_TEXTGROESSE)
 	if roh_t is float and is_equal_approx(roh_t, roundf(roh_t)) and _stufen.has(int(roh_t)):
 		_textgroesse = int(roh_t)
+	_neu_gesehen = _version_aus(gespeichert)
 	_letzt_reduziert = bewegung_reduziert()
 	_letzt_faktor_pm = schrift_faktor_pm()
 	_plattform.lage_geaendert.connect(_lage_neu)
@@ -151,6 +156,24 @@ func textgroesse_waehlen(prozent: int) -> bool:
 	return gespeichert
 
 
+## Die zuletzt in „Was ist neu“ gesehene Version (Einstieg Regel 14); leer, wenn nichts Gültiges gemerkt ist.
+func neu_gesehen() -> String:
+	return _neu_gesehen
+
+
+## Merkt [param version] als gesehen; eine ältere als die gemerkte ändert nichts. `false`, wenn das Schreiben scheitert:
+## Dann bleibt der bisherige Wert, und die Lesezeile zum Speicherort ändert sich nicht.
+func neu_gesehen_merken(version: String) -> bool:
+	if Neuigkeiten.vergleichen(version, _neu_gesehen) <= 0:
+		return true
+	var vorher: String = _neu_gesehen
+	_neu_gesehen = version
+	if _speichern():
+		return true
+	_neu_gesehen = vorher
+	return false
+
+
 ## Wahr, sobald in dieser Sitzung ein Schreiben gescheitert ist: Die Lesezeile lautet dann „Gilt nur bis zum
 ## Neuladen.“ statt „Gilt nur auf diesem Gerät.“ (Regel 24, UR4).
 func nur_bis_neuladen() -> bool:
@@ -173,7 +196,18 @@ func _speichern() -> bool:
 	var d: Dictionary = {"v": VERSION, FELD_BEWEGUNG: String(_bewegung)}
 	if textgroesse_feld_sichtbar() and _textgroesse != 0:
 		d[FELD_TEXTGROESSE] = _textgroesse
+	# Ein anderer Tab kann inzwischen eine neuere Version gemerkt haben; das Ersetzen darf sie nicht zurücknehmen.
+	var dort: String = _version_aus(_gespeichert_lesen())
+	if Neuigkeiten.vergleichen(dort, _neu_gesehen) > 0:
+		_neu_gesehen = dort
+	if not _neu_gesehen.is_empty():
+		d[FELD_NEU_GESEHEN] = _neu_gesehen
 	return _plattform.geraet_schreiben(SCHLUESSEL, JSON.stringify(d))
+
+
+static func _version_aus(gespeichert: Dictionary) -> String:
+	var roh: Variant = gespeichert.get(FELD_NEU_GESEHEN)
+	return roh if roh is String and Neuigkeiten.ist_nummer(roh) else ""
 
 
 func _nach_wahl(gespeichert: bool) -> void:

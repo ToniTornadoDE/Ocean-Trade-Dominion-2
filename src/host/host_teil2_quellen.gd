@@ -3,6 +3,9 @@
 class_name HostTeil2Quellen
 extends Teil2Quellen
 
+## `func() -> bool`: „Was ist neu“ steht noch an (Regel 14); dann gilt für die Führung keine Ruhe. Ungültig ohne.
+var neuigkeiten_stehen_an: Callable = Callable()
+
 var _oberflaeche: Oberflaeche
 var _zeitraffer: ZeitrafferZustand
 var _lesesicht: LesesichtPort
@@ -77,8 +80,13 @@ func _eintraege() -> Array[Brennpunkt]:
 	return _gelesen.eintraege
 
 
-## Kein Sheet, keine Folge nach der Rückkehr, keine Meldung und keine Sperre des Spielstands.
+## Ruhe für die Führung: [method oberflaeche_in_ruhe], und „Was ist neu“ steht nicht mehr an (Regel 9).
 func entscheidung_in_ruhe() -> bool:
+	return oberflaeche_in_ruhe() and not (neuigkeiten_stehen_an.is_valid() and neuigkeiten_stehen_an.call())
+
+
+## Kein Sheet, keine Folge nach der Rückkehr, keine Meldung und keine Sperre des Spielstands.
+func oberflaeche_in_ruhe() -> bool:
 	return _oberflaeche.offene_oberflaeche() == Oberflaeche.KEINE \
 			and _oberflaeche.folge().schritt() == FolgeNachZeitraffer.Schritt.RUHE and not verdeckt()
 

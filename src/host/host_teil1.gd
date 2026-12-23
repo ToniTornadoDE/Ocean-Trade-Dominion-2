@@ -7,13 +7,11 @@ class_name HostTeil1
 extends HostFuehrungEbene
 
 var _einstieg: Einstieg
-var _karte: Karte
 var _oberflaeche: Oberflaeche
 var _teil2: Teil2Bedingung
-var _lesesicht: LesesichtPort
+var _beginn: HostBeginn
 var _anschluss: Anschluss
 var _teil: EinstiegTeil1
-var _ab_snapshot: int = -1
 
 
 ## Alles, was der Host schon gebaut hat. [member hafen_name] ist `func(hafen: int) -> String`.
@@ -40,10 +38,9 @@ func _init(q: Quellen, werte: TextkarteWerte) -> void:
 	super(q.plattform, q.ruhe, werte, q.schrift_faktor_pm)
 	name = "FuehrungTeil1"
 	_einstieg = q.einstieg
-	_karte = q.karte
 	_oberflaeche = q.oberflaeche
 	_teil2 = q.teil2
-	_lesesicht = q.lesesicht
+	_beginn = HostBeginn.new(q.ruhe, q.teil2, q.plattform, q.lesesicht, q.karte, q.ruhe.entscheidung_in_ruhe)
 	_anschluss = Anschluss.new(q)
 	_teil = EinstiegTeil1.new(_einstieg, _anschluss, werte)
 	_teil.schritt_gezeigt.connect(_auf_schritt)
@@ -67,21 +64,8 @@ func _process(_delta: float) -> void:
 		_teil.abbrechen()
 	if _teil.laeuft():
 		_lage()
-	elif _darf_beginnen():
+	elif _beginn.darf(_einstieg.teil1_steht_an()):
 		_teil.beginnen()
-
-
-# Nach Gründung oder Laden, in Ruhe und mit einem Kartenbild, das nicht älter ist als der Beginn.
-func _darf_beginnen() -> bool:
-	if not _einstieg.teil1_steht_an() or not _ruhe.kern_ist_live() or _ruhe.lauf_aktiv() \
-			or not _ruhe.entscheidung_in_ruhe() or _plattform.lage().querformat or _teil2.ist_schliessen_aktiv() \
-			or _ruhe.nachweis_bereit():
-		_ab_snapshot = -1
-		return false
-	if _ab_snapshot < 0:
-		_ab_snapshot = _lesesicht.snapshot().snapshot_id
-		return false
-	return _karte.bild() != null and _karte.bild().snapshot_id > _ab_snapshot
 
 
 func _auf_schritt(schritt: EinstiegTeil1.Schritt) -> void:

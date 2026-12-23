@@ -89,6 +89,8 @@ const GRUNDSAETZE: StringName = &"grundsaetze"
 const INVESTIEREN: StringName = &"investieren"
 ## Oberfläche: Nach dem Schiffskauf.
 const NACH_SCHIFFSKAUF: StringName = &"nach_schiffskauf"
+## Oberfläche: Was ist neu.
+const NEUIGKEITEN: StringName = &"neuigkeiten"
 ## Oberfläche: Menü Spielstand.
 const SPIELSTAND: StringName = &"spielstand"
 ## Keine Oberfläche offen (Zustand Ruhe).
@@ -205,6 +207,9 @@ var _kasse_neu_ab_quelle: Callable = Callable()
 var _besitzer: int = 0
 var _regeln: Dictionary = {}
 var _geraete: GeraeteEinstellungen = null
+# „Was ist neu“ (Einstieg Regel 14): alle Versionen und die Auswahl für das Sheet auf Ebene 1.
+var _neuigkeiten: Neuigkeiten = null
+var _neuigkeiten_auswahl: Array[Neuigkeiten.Version] = []
 # Inhaltsknoten des obersten Sheets und das Sheet, für das er gebaut ist.
 var _inhalt_knoten: Control = null
 # Titelzeile mit „‹ Zurück“ auf Ebene 2 (Story 035).
@@ -1264,6 +1269,17 @@ func grundsaetze_quelle_setzen(quelle: Callable) -> void:
 	_grundsaetze_quelle = quelle
 
 
+## Übergibt die Versionen des Spiels; mit ihnen trägt das Kontor den Eintrag „Was ist neu“ (Einstieg Regel 14).
+func neuigkeiten_setzen(neuigkeiten: Neuigkeiten) -> void:
+	_neuigkeiten = neuigkeiten
+
+
+## Öffnet „Was ist neu“ als Ebene 1 mit [param versionen], neueste zuerst; „Weiter“ schließt es.
+func neuigkeiten_oeffnen(versionen: Array[Neuigkeiten.Version]) -> void:
+	_neuigkeiten_auswahl = versionen
+	_oeffnen(EoNeuigkeitenBlatt.huelle(true))
+
+
 ## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet. Ihre
 ## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, die Sperre des Spielstands und den Querformat-Hinweis
 ## (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
@@ -1339,7 +1355,11 @@ func _kontor_oeffnen() -> void:
 	if ls == null or _bogen_werte == null:
 		_oeffnen(Sheet.new(KONTOR))
 		return
-	_oeffnen(Kontor.huelle(Kontor.inhalt(ls, _besitzer, _bogen_werte), _bogen_werte))
+	_oeffnen(Kontor.huelle(_kontor_inhalt(ls), _bogen_werte))
+
+
+func _kontor_inhalt(ls: WirtschaftLesesicht) -> Kontor.Inhalt:
+	return Kontor.inhalt(ls, _besitzer, _bogen_werte, _neuigkeiten.aktuelle() if _neuigkeiten != null else "")
 
 
 # Wahl im Kontor: setzt das Ziel mit eigener Hülle als Ebene 2 auf; die übrigen Wege führt [method Kontor.an_oberflaeche].
@@ -1351,6 +1371,9 @@ func _kontor_eintrag(eintrag: StringName) -> void:
 			return
 		Kontor.EINTRAG_EINSTIEG:
 			einstieg_wiederholen_gewuenscht.emit()
+			return
+		Kontor.EINTRAG_NEUIGKEITEN:
+			ebene_aufsetzen(EoNeuigkeitenBlatt.huelle(false))
 			return
 		Kontor.EINTRAG_DARSTELLUNG:
 			if _geraete != null and _darstellung_werte != null:
@@ -1466,7 +1489,7 @@ func _inhalt_abgleichen() -> void:
 			if ls != null and _bogen_werte != null:
 				var k := Kontor.new()
 				_sheet.add_child(k)
-				k.einrichten(Kontor.inhalt(ls, _besitzer, _bogen_werte), _bogen_werte)
+				k.einrichten(_kontor_inhalt(ls), _bogen_werte)
 				k.eintrag_getippt.connect(_kontor_eintrag)
 				_inhalt_knoten = k
 		ABRECHNUNGSBOGEN:
@@ -1486,6 +1509,16 @@ func _inhalt_abgleichen() -> void:
 				d.einrichten(_geraete, _darstellung_werte)
 				d.aufbauen()
 				_inhalt_knoten = d
+		NEUIGKEITEN:
+			if _neuigkeiten != null and _bogen_werte != null:
+				var ebene_1: bool = oben.mit_knopfzeile
+				var nb := EoNeuigkeitenBlatt.new(_neuigkeiten_auswahl if ebene_1 else _neuigkeiten.versionen,
+						EoSchrift.skaliert(_bogen_werte, EoSchrift.FELDER_BOGEN, _schrift_pm),
+						schliessen if ebene_1 else Callable())
+				_sheet.add_child(nb)
+				_inhalt_knoten = nb
+				# Umbrechende Zeilen kennen ihre Höhe erst nach dem Layout.
+				nb.rolle().inhalt().minimum_size_changed.connect(_platz_setzen, CONNECT_DEFERRED)
 		KREDIT, TILGEN:
 			if ls != null and _kredit_werte != null:
 				var ks := KreditSheet.new()
@@ -1551,6 +1584,10 @@ func _platz_setzen() -> void:
 		return
 	var grenzen: Vector2 = _stapel.grenzen()
 	var unten: float = _masse.rand_unten
+	if _inhalt_knoten is EoNeuigkeitenBlatt:
+		_stapel.oben().kopf_lesezeilen = PackedFloat64Array([(_inhalt_knoten as EoNeuigkeitenBlatt).lesehoehe()])
+		if _karte != null and not is_equal_approx(_stapel.oberkante(), _oberkante):
+			_oberkante_melden(_stapel.oberkante())
 	rolle.scroll_deadzone = int(_masse.zug_ab)
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.mindest = _masse.kopf_min - _masse.titel_h

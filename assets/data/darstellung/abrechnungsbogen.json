@@ -22,6 +22,9 @@
 	"schrift_kasse": 17,
 	"schrift_titel": 17,
 	"schrift_zeile": 13,
+	"schrift_feld": 15,
+	"monate": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November",
+		"Dezember"],
 	"farben": {
 		"petrol": "#0C3440",
 		"knochenweiss": "#ECE4D4",
@@ -64,6 +67,10 @@
 		"tilgen": "Tilgen",
 		"darstellung": "Darstellung",
 		"einstieg": "Einstieg wiederholen",
+		"neuigkeiten": "Was ist neu",
+		"neuigkeiten_version": "Version {version}",
+		"neuigkeiten_datum": "Version {version} · {tag}. {monat} {jahr}",
+		"neuigkeiten_behoben": "Behoben",
 		"spielstand": "Spielstand"
 	}
 }

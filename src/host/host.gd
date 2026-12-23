@@ -159,6 +159,8 @@ class Eingaben extends RefCounted:
 	var karte_seams: RefCounted = null
 	## Text von `assets/data/darstellung/karte.json` (karte/001). Nur mit [member systeme_starten] gelesen.
 	var karte_werte_roh: String = ""
+	## Text von [constant Neuigkeiten.DATEI] (einstieg/022). Leer: kein „Was ist neu“ und kein Eintrag im Kontor.
+	var neuigkeiten_roh: String = ""
 	## Texte der Wertedateien der Oberfläche je Pfad ([method HostOberflaeche.dateien_lesen]); nur mit [member systeme_starten].
 	var oberflaeche_roh: Dictionary = {}
 	## Texte der Wertedateien des Zeitraffers je Pfad ([method HostZeitraffer.dateien_lesen]); nur mit [member systeme_starten].
@@ -333,6 +335,8 @@ class Ergebnis extends RefCounted:
 	var einstieg_sperre: HostEinstiegSperre = null
 	## Teil 1 der Führung (einstieg/014); `null` ohne Karte, Oberfläche oder Zeitraffer.
 	var teil1: HostTeil1 = null
+	## „Was ist neu“ (einstieg/022); `null` ohne gültige Datei.
+	var neuigkeiten: HostNeuigkeiten = null
 	## Teil 2 der Führung (einstieg/018 bis 020).
 	var teil2: HostTeil2 = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
@@ -458,6 +462,9 @@ func produktions_eingaben() -> Eingaben:
 	e.kern_klasse_b_roh = HostKlasseB.laden()
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.karte_werte_roh = _datei_lesen(PFAD_KARTE)
+	e.neuigkeiten_roh = _datei_lesen(Neuigkeiten.DATEI)
+	if e.neuigkeiten_roh.is_empty():
+		push_error("Host: %s fehlt; „Was ist neu“ entfällt." % Neuigkeiten.DATEI)
 	e.oberflaeche_roh = HostOberflaeche.dateien_lesen()
 	e.zeitraffer_roh = HostZeitraffer.dateien_lesen()
 	e.karte_seams = KarteSeams.new()
@@ -1639,10 +1646,28 @@ func _teil1_anhaengen(e: Ergebnis, eingaben: Eingaben) -> bool:
 	q.schrift_faktor_pm = func() -> int:
 		return anschluss.geraete.schrift_faktor_pm() if anschluss.geraete != null else 1000
 	q.teu_je_punkt = int(KarteWerte.aus_text(eingaben.karte_werte_roh).teu_je_punkt)
+	_neuigkeiten_anhaengen(e, eingaben, q)
 	e.teil1 = HostTeil1.new(q, werte)
 	add_child(e.teil1)
 	_teil2_anhaengen(e, q, werte)
 	return true
+
+
+# Hängt „Was ist neu“ (einstieg/022) vor der Führung ein. Eine ungültige Datei ist kein Startfehler: Das Spiel läuft ohne.
+func _neuigkeiten_anhaengen(e: Ergebnis, eingaben: Eingaben, q: HostTeil1.Quellen) -> void:
+	if eingaben.neuigkeiten_roh.is_empty():
+		return
+	var n: Neuigkeiten = Neuigkeiten.aus_text(eingaben.neuigkeiten_roh)
+	if n == null:
+		push_error("Host: Ungültige Datei %s; „Was ist neu“ entfällt." % Neuigkeiten.DATEI)
+		return
+	q.oberflaeche.neuigkeiten_setzen(n)
+	var anschluss: HostOberflaeche = e.oberflaeche
+	e.neuigkeiten = HostNeuigkeiten.new(n, e.einstieg, q.oberflaeche,
+			func() -> GeraeteEinstellungen: return anschluss.geraete,
+			HostBeginn.new(q.ruhe, q.teil2, q.plattform, q.lesesicht, q.karte, q.ruhe.oberflaeche_in_ruhe))
+	q.ruhe.neuigkeiten_stehen_an = e.neuigkeiten.steht_an
+	add_child(e.neuigkeiten)
 
 
 # Hängt Teil 2 (einstieg/018 und 019) über Teil 1 ein und verbindet „Einstieg wiederholen“ (einstieg/020).

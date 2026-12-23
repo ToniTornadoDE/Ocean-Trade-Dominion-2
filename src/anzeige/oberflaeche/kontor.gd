@@ -4,7 +4,7 @@
 ## Ebene 1 aus der Leiste. Kopf aus der Lesesicht von Wirtschaft: Kasse, nächster Stichtag und bei Kasse unter null das
 ## Dispo-Band (Regel 22, Umriss-Band in Knochenweiß auf Petrol-Hoch). Einträge unter `daumen_oben`: Abrechnung,
 ## Logbuch, Investieren, Grundsätze der Reederei, Kredit, Tilgen (nur bei offener Schuld), Darstellung, Einstieg
-## wiederholen, Spielstand. Keine Knopfzeile. Die Wahl führt [method an_oberflaeche] über die [Oberflaeche] aus.
+## wiederholen, Was ist neu (nur mit gültiger Datei), Spielstand. Keine Knopfzeile. Die Wahl führt [method an_oberflaeche] über die [Oberflaeche] aus.
 ## Wortlaute aus [Abrechnungsbogen.Werte].
 class_name Kontor
 extends VBoxContainer
@@ -28,6 +28,8 @@ const EINTRAG_TILGEN: StringName = &"tilgen"
 const EINTRAG_DARSTELLUNG: StringName = &"darstellung"
 ## Eintrag: Einstieg wiederholen (Einstieg Regel 13; meldet nur [signal eintrag_getippt]).
 const EINTRAG_EINSTIEG: StringName = &"einstieg"
+## Eintrag: Was ist neu als Ebene 2, Unterzeile Version (Einstieg Regel 14).
+const EINTRAG_NEUIGKEITEN: StringName = &"neuigkeiten"
 ## Eintrag: Menü Spielstand als Ebene 2.
 const EINTRAG_SPIELSTAND: StringName = &"spielstand"
 
@@ -50,8 +52,9 @@ class Inhalt:
 	var unterzeilen: Dictionary[StringName, String] = {}
 
 
-## Rechnet den Inhalt für [param besitzer] aus [param ls].
-static func inhalt(ls: WirtschaftLesesicht, besitzer: int, werte: Abrechnungsbogen.Werte) -> Inhalt:
+## Rechnet den Inhalt für [param besitzer] aus [param ls]; [param version] ist die Version des Spiels, leer entfällt „Was
+## ist neu“.
+static func inhalt(ls: WirtschaftLesesicht, besitzer: int, werte: Abrechnungsbogen.Werte, version: String = "") -> Inhalt:
 	var i := Inhalt.new()
 	var kasse: int = ls.kasse_von(besitzer)
 	i.kasse = werte.f("kasse", {"betrag": Abrechnungsbogen.betrag(kasse, werte)})
@@ -61,7 +64,11 @@ static func inhalt(ls: WirtschaftLesesicht, besitzer: int, werte: Abrechnungsbog
 	i.eintraege = [EINTRAG_ABRECHNUNG, EINTRAG_LOGBUCH, EINTRAG_INVESTIEREN, EINTRAG_GRUNDSAETZE, EINTRAG_KREDIT]
 	if ls.schuld_von(besitzer) > 0:
 		i.eintraege.append(EINTRAG_TILGEN)
-	i.eintraege.append_array([EINTRAG_DARSTELLUNG, EINTRAG_EINSTIEG, EINTRAG_SPIELSTAND])
+	i.eintraege.append_array([EINTRAG_DARSTELLUNG, EINTRAG_EINSTIEG])
+	if not version.is_empty():
+		i.eintraege.append(EINTRAG_NEUIGKEITEN)
+		i.unterzeilen[EINTRAG_NEUIGKEITEN] = werte.f("neuigkeiten_version", {"version": version})
+	i.eintraege.append(EINTRAG_SPIELSTAND)
 	if i.dispo:
 		i.unterzeilen[EINTRAG_INVESTIEREN] = werte.f("dispo_grund")
 	return i
@@ -80,7 +87,7 @@ static func huelle(i: Inhalt, werte: Abrechnungsbogen.Werte) -> Sheet:
 
 
 ## Art der Oberfläche, die [param eintrag] als Ebene 2 öffnet; [constant Oberflaeche.KEINE] für Einträge mit eigenem
-## Weg (Abrechnung, Logbuch, Spielstand, Einstieg).
+## Weg (Abrechnung, Logbuch, Spielstand, Einstieg, Was ist neu).
 static func ziel(eintrag: StringName) -> StringName:
 	match eintrag:
 		EINTRAG_INVESTIEREN:
