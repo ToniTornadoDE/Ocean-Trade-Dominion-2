@@ -164,13 +164,13 @@ func zwischenstand_loeschen(t_z: int) -> int:
 	return id if id >= 0 else _abgelehnt(&"zwischenstand_loeschen")
 
 
-## Schreibt die Versuchsmarke nach `klein`; -1 ohne Schreiber oder bei gesperrtem Spielstand.
-func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
+## Schreibt die Liste der Versuchsmarken nach `klein`; -1 ohne Schreiber oder bei gesperrtem Spielstand.
+func kontroll_versuche_schreiben(marken: Array[PackedInt64Array]) -> int:
 	_zwischenstand_anbinden()
 	if _zwischenstand == null:
-		return _abgelehnt(&"kontroll_versuch_schreiben")
-	var id: int = _zwischenstand.marke_schreiben(t_z, eingriff_id, versuche)
-	return id if id >= 0 else _abgelehnt(&"kontroll_versuch_schreiben")
+		return _abgelehnt(&"kontroll_versuche_schreiben")
+	var id: int = _zwischenstand.marken_schreiben(marken)
+	return id if id >= 0 else _abgelehnt(&"kontroll_versuche_schreiben")
 
 
 ## true, solange ein Platz oder ein Zwischenstand in Scheiben kodiert wird. Die Kern-Aufrufer (`Kern._planer_hat_arbeit`,

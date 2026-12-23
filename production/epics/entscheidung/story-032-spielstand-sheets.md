@@ -1,7 +1,7 @@
 # Story 032: Spielstand-Sheets Export, Import, Vergleich und Neue Welt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -84,9 +84,10 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Unlocks: Host-Anschluss des Menüs Spielstand
 
 ## Completion Notes
+**Completed**: 2026-12-23
 **Behoben**: 2026-12-23. „Host“: Ein Tipp auf „Datei wählen“, der am Knopf in Godot ankommt, meldet „Der Import hat nicht geklappt“. „Warten“: Der Streifen „Neue Welt“ bleibt mit „Wird angelegt …“ gesperrt stehen, bis die Karte der neuen Welt kommt oder das Anlegen scheitert. Tests in `host_spielstand_anschluss_test.gd`: `test_datei_waehlen_am_html_element_vorbei_meldet_nicht_geklappt` und `test_neue_welt_wartet_mit_wird_angelegt_bis_die_karte_der_neuen_welt_steht` (beide vor der Änderung rot), dazu `test_neue_welt_scheitert_schliesst_den_wartenden_streifen`. Bilder aus dem Spiel: `sp-neue-welt-wird-angelegt.png`, `sp-import-nicht-geklappt.png`, je auch mit `-320`. Für das erste Bild war die CPU gedrosselt; für das zweite war die Tippfläche abgeschaltet.
 **Reopened**: 2026-12-23 (Entscheidung des Nutzers nach dem Code-Review). „Host“: `spielstand_import_datei_getippt` hat keinen Empfänger; ohne Tippfläche bleibt „Datei wählen“ ohne Wirkung statt „nicht geklappt“ (ADR-0009 §13). „Warten“: Nach „Neue Welt“ schließt das Sheet sofort, „Wird angelegt …“ erscheint nie.
-**Criteria**: 9/9 belegt, Abnahme durch den Nutzer offen
+**Criteria**: 9/9 belegt, vom Nutzer geschlossen
 **Deviations**: Nur Hinweise. Die Punkte unter „Offen“ bleiben Folgearbeit. Story 021 steht noch auf „In Review“. Am iPhone nicht gemessen.
 **Test Evidence**: `tests/integration/entscheidungs_oberflaeche/spielstand_sheets_test.gd` (19 Fälle), `tests/unit/entscheidungs_oberflaeche/spielstand_sheets_werte_test.gd` (3) und `tests/integration/host/host_spielstand_anschluss_test.gd` (20), am 2026-12-23 grün; Bilder `production/qa/evidence/sp-*.png`
 **Reviewed by**: self, no independent review
@@ -95,3 +96,4 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Eine zu große Importdatei meldet „Datei beschädigt“. · kept 2026-12-23
 - Rohexport-Grund „Kein gültiger Stand gefunden. Gesichert werden die Rohdaten.“ (`assets/data/darstellung/spielstand_sheets.json`) · kept 2026-12-23
 - Wartetexte „Wird geprüft …“, „Wird ersetzt …“, „Wird angelegt …“ (gleiche Datei) · kept 2026-12-23
+- Fehlersatz „Der Import hat nicht geklappt. Versuch es noch einmal.“ (gleiche Datei) · kept 2026-12-23

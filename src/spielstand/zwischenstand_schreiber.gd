@@ -1,11 +1,12 @@
-## Schreibt Zwischenstand-Datensätze und die Versuchsmarke des Kerns (ADR-0015 Lücke 4a, Regeln 1, 3 und 4; Story
+## Schreibt Zwischenstand-Datensätze und die Versuchsmarken des Kerns (ADR-0015 Lücke 4a, Regeln 1, 3 und 4; Story
 ## spielstand/049).
 ##
 ## Ein Zwischenstand liegt als eigener Datensatz im Platzformat unter dem Text-Schlüssel `zwischenstand/<t_z>` im Store
 ## `plaetze` (ADR-0002 §2, §7). Er wird einmal geschrieben, in Scheiben kodiert wie ein Platz ([PlatzKodierer], §10) und
 ## mit Wächterprüfung in derselben Transaktion abgelegt (§4). Er beeinflusst die Platzwahl A/B nicht: Die Ladepipeline wählt
-## nur unter den Namen `A` und `B`. Die Marke des laufenden Versuchs ist ein Satz mit drei Werten (je 8 Byte Big Endian) unter
-## `kontroll_versuch` im Store `klein`, in einer Transaktion.
+## nur unter den Namen `A` und `B`. Die Versuchsmarken sind eine Liste mit einem Satz aus drei Werten je Auftrag (je
+## 8 Byte Big Endian) unter `kontroll_versuch` im Store `klein`, in einer Transaktion. Ein Eintrag von vor dem 2026-12-23
+## (24 Byte) ist eine Liste mit einem Satz.
 ##
 ## Mehrere Zwischenstände können nacheinander auf das Kodieren warten; die Scheiben laufen in der Reihenfolge des Aufrufs. Die
 ## Auftrags-IDs kommen vom gemeinsamen [AuftragsZaehler]; [signal geschrieben] meldet nur eigene Aufträge.
@@ -17,8 +18,12 @@ signal geschrieben(auftrag_id: int, ergebnis: StringName)
 
 ## Schlüssel-Vorsatz eines Datensatzes im Store `plaetze`.
 const VORSATZ: String = "zwischenstand/"
-## Text-Schlüssel der Versuchsmarke im Store `klein`.
+## Text-Schlüssel der Versuchsmarken im Store `klein`.
 const SCHLUESSEL_MARKE: String = "kontroll_versuch"
+## Werte je Satz einer Versuchsmarke: t_z, eingriff_id, versuche.
+const MARKE_WERTE: int = 3
+## Bytes je Satz (8 je Wert).
+const MARKE_BYTES: int = 8 * MARKE_WERTE
 
 
 ## Ein Zwischenstand, der auf das Kodieren wartet oder kodiert wird.
@@ -147,19 +152,26 @@ func loeschen(t_z: int) -> int:
 	return id
 
 
-## Schreibt die Marke `[t_z, eingriff_id, versuche]` als ein Satz mit drei Werten nach `klein`; eine zweite Marke ersetzt die
-## erste. Liefert die Auftrags-ID oder -1.
-func marke_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
-	if t_z < 0 or _gesperrt():
+## Schreibt [param marken] (je Auftrag `[t_z, eingriff_id, versuche]`) als einen Wert nach `klein`; eine zweite Liste ersetzt
+## die erste ganz, eine leere Liste löscht den Eintrag. Liefert die Auftrags-ID oder -1 bei ungültiger Liste und
+## gesperrtem Spielstand.
+func marken_schreiben(marken: Array[PackedInt64Array]) -> int:
+	if _gesperrt():
 		return -1
+	var wert: PackedByteArray = PackedByteArray()
+	for satz: PackedInt64Array in marken:
+		if satz.size() != MARKE_WERTE or satz[0] < 0:
+			return -1
+		for zahl: int in satz:
+			wert.append_array(AdapterFormat.int_zu_bytes(zahl))
 	var id: int = _zaehler.naechste()
 	if id < 0:
 		return -1
-	var wert: PackedByteArray = AdapterFormat.int_zu_bytes(t_z)
-	wert.append_array(AdapterFormat.int_zu_bytes(eingriff_id))
-	wert.append_array(AdapterFormat.int_zu_bytes(versuche))
 	_offene[id] = true
-	_adapter.schreiben(id, AdapterFormat.STORE_KLEIN, SCHLUESSEL_MARKE.to_utf8_buffer(), wert, _generation)
+	if marken.is_empty():
+		_adapter.loeschen(id, AdapterFormat.STORE_KLEIN, SCHLUESSEL_MARKE.to_utf8_buffer(), _generation)
+	else:
+		_adapter.schreiben(id, AdapterFormat.STORE_KLEIN, SCHLUESSEL_MARKE.to_utf8_buffer(), wert, _generation)
 	return id
 
 
@@ -183,13 +195,22 @@ func klein_wert_schreiben(schluessel: String, wert: int) -> int:
 	return id
 
 
-## Liest die Marke aus 24 Byte; leer, wenn die Länge nicht stimmt.
-static func marke_lesen(wert: PackedByteArray) -> Array[int]:
-	var aus: Array[int] = []
-	if wert.size() != 24:
+## Liest die Versuchsmarken, je Auftrag `[t_z, eingriff_id, versuche]`. Leer, wenn die Länge kein Vielfaches von
+## [constant MARKE_BYTES] ist, mehr als [param hoechstens] Sätze dastehen oder ein Auftrag doppelt vorkommt (ADR-0015 Regel 4).
+static func marken_lesen(wert: PackedByteArray, hoechstens: int) -> Array[PackedInt64Array]:
+	var aus: Array[PackedInt64Array] = []
+	if wert.size() % MARKE_BYTES != 0 or wert.size() > hoechstens * MARKE_BYTES:
 		return aus
-	for i: int in 3:
-		aus.append(AdapterFormat.bytes_zu_int(wert, 8 * i))
+	var gesehen: Dictionary = {}
+	for anfang: int in range(0, wert.size(), MARKE_BYTES):
+		var satz: PackedInt64Array = PackedInt64Array()
+		for i: int in MARKE_WERTE:
+			satz.append(AdapterFormat.bytes_zu_int(wert, anfang + 8 * i))
+		var auftrag: Array[int] = [satz[0], satz[1]]
+		if gesehen.has(auftrag):
+			return [] as Array[PackedInt64Array]
+		gesehen[auftrag] = true
+		aus.append(satz)
 	return aus
 
 

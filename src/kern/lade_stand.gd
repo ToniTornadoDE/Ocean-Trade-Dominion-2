@@ -63,8 +63,8 @@ var fenster_kern: Array = []
 ## Zwischenstand-Datensätze des geladenen Standes: t_z -> PackedByteArray (Datenprüfsumme geprüft, ADR-0015 Regel 4).
 ## Ein Datensatz mit falscher Prüfsumme fehlt.
 var zwischenstaende: Dictionary = {}
-## Marke des zuletzt begonnenen Versuchs aus klein: [t_z, eingriff_id, versuche], leer ohne Marke.
-var kontroll_versuch: Array[int] = []
+## Versuchsmarken aus klein, je Auftrag [t_z, eingriff_id, versuche]; leer ohne Marke (ADR-0015 Regel 4).
+var kontroll_versuche: Array[PackedInt64Array] = []
 ## Wartende Kommandos eines Zwischenstand-Datensatzes aus dem Abschnitt `kern` (Wertbaum-Zeilen, ADR-0015 Regel 9).
 var wartende_kommandos: Array = []
 ## `besuch_log_beginn` eines Zwischenstand-Datensatzes aus dem Abschnitt `kern`; -1 heißt: nicht gesetzt.

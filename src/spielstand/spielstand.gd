@@ -21,6 +21,8 @@ var _sichtbare_zeit_ms: int = 0
 var _frist_bild_max_ms: int = -1
 # `zwischenstand_max` der Regeldaten für jede Ladepipeline; 0 lässt ihren Vorschlagswert.
 var _zwischenstand_max: int = 0
+# Verläufe je Fenster nach den Regeldaten; 0 lässt den Vorschlagswert der Ladepipeline.
+var _verlaeufe_je_fenster: int = 0
 var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
 var _journal: Journal = null
 var _ohne_speicher: bool = false
@@ -51,12 +53,19 @@ func lade_pipeline_bauen(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer) -
 	var pipeline: LadePipeline = LadePipeline.new(adapter, pruefer)
 	if _zwischenstand_max > 0:
 		pipeline.zwischenstand_max_setzen(_zwischenstand_max)
+	if _verlaeufe_je_fenster > 0:
+		pipeline.verlaeufe_je_fenster_setzen(_verlaeufe_je_fenster)
 	return pipeline
 
 
 ## Setzt `zwischenstand_max` (Regeldaten, ADR-0015 Regel 7) für jede später gebaute Ladepipeline.
 func zwischenstand_max_setzen(wert: int) -> void:
 	_zwischenstand_max = wert
+
+
+## Setzt die Höchstzahl der Kontrollverläufe eines Fensters (Regeldaten) für jede später gebaute Ladepipeline.
+func verlaeufe_je_fenster_setzen(wert: int) -> void:
+	_verlaeufe_je_fenster = wert
 
 
 ## Der Host meldet je Iteration den Stand seines Zählers sichtbarer Zeit (ADR-0003 §6,
@@ -311,7 +320,7 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis,
 	if not fachabschnitte.is_empty():
 		stand.zwischenstand_lesen = zwischenstand_dekodieren.bind(fachabschnitte)
 	stand.zwischenstaende = ergebnis.zwischenstaende.duplicate()
-	stand.kontroll_versuch = ergebnis.kontroll_versuch.duplicate()
+	stand.kontroll_versuche = ergebnis.kontroll_versuche.duplicate()
 	for schluessel: Variant in ergebnis.versionen.keys():
 		if not ergebnis.migration.abschnitte.has(schluessel):
 			continue

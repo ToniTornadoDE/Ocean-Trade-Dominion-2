@@ -663,6 +663,9 @@ func bild() -> void:
 			_rechen_planer.prognose_setzen(prognose.rechner())
 		prognose.anforderungen_verarbeiten(self)
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+	# Erst jetzt ist die Wiedergabe des Journals zu Ende: Ihre Kommandos wirken im Nachholen und legen dort ihre Aufträge an.
+	if _verwaltung != null and _zustand.zustand() == KernZustand.LIVE:
+		_verwaltung.marken_ohne_auftrag_verwerfen()
 	_live_platz_pruefen()
 
 
@@ -1951,7 +1954,7 @@ func _verwaltung_aus_stand(stand: LadeStand) -> void:
 	if _verwaltung == null:
 		return
 	_verwaltung.laden_vorbereiten(stand.zwischenstand_lesen, _verlauf, _fehler_port, stand.log_beginn)
-	_verwaltung.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuch)
+	_verwaltung.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuche)
 	_verwaltung.gestartet_nach_laden_melden()
 
 

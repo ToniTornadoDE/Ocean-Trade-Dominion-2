@@ -130,8 +130,8 @@ class Ergebnis:
 	## Alle Einträge des Stores `journal` in Schlüsselreihenfolge (Schritt 6), noch ohne Auswahl; nur bei GEWAEHLT. Die
 	## Auswahl nach Log-Ende und `journal_basis` trifft [method JournalLeser.auswaehlen] beim Bauen des [LadeStand].
 	var journal: Array[JournalWiedergabe.Eintrag] = []
-	## Versuchsmarke aus `klein` als `[t_z, eingriff_id, versuche]`; leer ohne gültige Marke.
-	var kontroll_versuch: Array[int] = []
+	## Versuchsmarken aus `klein`, je Auftrag `[t_z, eingriff_id, versuche]`; leer ohne gültige Marke.
+	var kontroll_versuche: Array[PackedInt64Array] = []
 
 
 	## Fehlen Einträge (ADR-0002 §18)? Wahr nur, wenn ein Platz gewählt wurde, die Marke
@@ -164,6 +164,8 @@ var _quellen: Dictionary = {}
 var _schritt5: bool = false
 var _wiederholt: bool = false
 var _zwischenstand_max: int = ZWISCHENSTAND_MAX_VORSCHLAG
+# Höchstzahl der Kontrollverläufe eines Fensters: je Eingriff und Investition einer, dazu der Verlauf ohne alle.
+var _verlaeufe_je_fenster: int = KontrollPlaner.VORGABE_EINGRIFFE + KontrollPlaner.VORGABE_INVESTITIONEN + 1
 
 
 ## [param adapter] ist der rohe Speicher, [param pruefer] der Port zu Schritt 1,
@@ -187,6 +189,12 @@ func abschnitte_setzen(fachabschnitte: Array[AbschnittMigration.Fachabschnitt], 
 ## Setzt die Obergrenze der gelesenen Zwischenstand-Datensätze (Regeldaten `zwischenstand_max`, mindestens 1). Vor [method starten].
 func zwischenstand_max_setzen(wert: int) -> void:
 	_zwischenstand_max = maxi(1, wert)
+
+
+## Setzt die Höchstzahl der Kontrollverläufe eines Fensters (Regeldaten, mindestens 1). Mal der Obergrenze der Zwischenstände
+## begrenzt sie die Liste der Versuchsmarken (ADR-0015 Regel 3). Vor [method starten].
+func verlaeufe_je_fenster_setzen(wert: int) -> void:
+	_verlaeufe_je_fenster = maxi(1, wert)
 
 
 ## Startet das Laden; ein zweiter Aufruf tut nichts. Das Ergebnis kommt über [signal fertig].
@@ -309,8 +317,8 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 			_ergebnis.zuletzt_aktiv = _klein_wert(klein, SCHLUESSEL_ZULETZT_AKTIV)
 			_ergebnis.zielzeit = _klein_wert(klein, SCHLUESSEL_ZIELZEIT)
 			if klein.texte.has(ZwischenstandSchreiber.SCHLUESSEL_MARKE):
-				_ergebnis.kontroll_versuch = ZwischenstandSchreiber.marke_lesen(
-						klein.texte[ZwischenstandSchreiber.SCHLUESSEL_MARKE])
+				_ergebnis.kontroll_versuche = ZwischenstandSchreiber.marken_lesen(
+						klein.texte[ZwischenstandSchreiber.SCHLUESSEL_MARKE], _zwischenstand_max * _verlaeufe_je_fenster)
 			_platz_auswerten()
 		_Schritt.JOURNAL_LESEN:
 			# Ein unlesbares Journal ist kein leeres: Sonst fehlten bestätigte Kommandos ohne Meldung.

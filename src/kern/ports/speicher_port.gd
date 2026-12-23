@@ -59,10 +59,11 @@ func zwischenstand_loeschen(_t_z: int) -> int:
 	return -1
 
 
-## Schreibt die Marke des laufenden Versuchs `[t_z, eingriff_id, versuche]` als ein Satz mit drei Werten in einer
-## Transaktion nach `klein`; eine zweite Marke ersetzt die erste (ADR-0015 Regel 3). Liefert die Auftrags-ID oder -1; das
-## Ergebnis kommt über [signal geschrieben]. Der Standard hat keine Wirkung und liefert -1.
-func kontroll_versuch_schreiben(_t_z: int, _eingriff_id: int, _versuche: int) -> int:
+## Schreibt die Versuchsmarken aller Aufträge nach `klein`, je Auftrag ein Satz `[t_z, eingriff_id, versuche]`, die ganze
+## Liste in einer Transaktion; eine zweite Liste ersetzt die erste, eine leere löscht den Eintrag (ADR-0015 Regel 3,
+## Nachtrag 2026-12-23). Liefert die
+## Auftrags-ID oder -1; das Ergebnis kommt über [signal geschrieben]. Der Standard hat keine Wirkung und liefert -1.
+func kontroll_versuche_schreiben(_marken: Array[PackedInt64Array]) -> int:
 	return -1
 
 

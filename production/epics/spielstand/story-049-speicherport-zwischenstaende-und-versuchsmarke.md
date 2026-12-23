@@ -103,3 +103,4 @@ Nach ADR-0015 Lücke 4 (Option 4a) schreibt der Kern jeden Zwischenstand einmal 
 - Marke wird nicht in der Transaktion der Datensätze gelesen, sondern im folgenden Lesen von `klein`; AC-4 entsprechend angepasst.
 - Web-Test setzt die Marke nach der Phase per `loeschen` auf `klein` zurück.
 - Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (AC-2/AC-7-Wortlaut, t_z-Guard, Obergrenze beim Laden, Schreiber-Verbindung, AC-4-Transaktion, Aufräumen im Web-Test); behoben. Browser-Lauf vom Koordinator (Testbau, Chromium): production/qa/evidence/spielstand-049-evidence.md, urteil=GEMESSEN. Volle Suite (suite-8): 4249 Fälle, 0 Fehler, Exit 0.
+- Nachtrag 2026-12-23: `kontroll_versuche_schreiben` ersetzt `kontroll_versuch_schreiben` und schreibt die ganze Liste, je Auftrag 24 Byte. Eine leere Liste löscht den Eintrag. Ein alter Eintrag mit 24 Byte bleibt lesbar.

@@ -110,7 +110,7 @@ None.
 | 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 031 | [Brennpunkt-Sheet als Ebene 2 der Liste und Rückmeldung nach dem Kauf](story-031-liste-ebene-2-und-nach-dem-kauf.md) | Integration | In Review | ADR-0007, ADR-0005 |
-| 032 | [Spielstand-Sheets Export, Import, Vergleich und Neue Welt](story-032-spielstand-sheets.md) | Integration | In Review | ADR-0007, ADR-0009 |
+| 032 | [Spielstand-Sheets Export, Import, Vergleich und Neue Welt](story-032-spielstand-sheets.md) | Integration | Complete | ADR-0007, ADR-0009 |
 | 033 | [Zeitzeile oben auf der Karte](story-033-zeitzeile-oben.md) | UI | Complete | ADR-0007, ADR-0005 |
 | 034 | [Abrechnungsbogen nach der Rückkehr mit echten Quellen](story-034-folge-mit-echten-quellen.md) | Integration | In Review | ADR-0007, ADR-0013 |
 | 035 | [Sichtbares „‹ Zurück“ auf Ebene 2](story-035-zurueck-auf-ebene-2.md) | UI | In Review | ADR-0007 |

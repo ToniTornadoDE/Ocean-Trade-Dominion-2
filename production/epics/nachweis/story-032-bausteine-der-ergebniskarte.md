@@ -1,12 +1,12 @@
 # Story 032: Bausteine der Ergebniskarte (Umlauf, ohne Schiff, Warum-Wert, Fensterdaten v2)
 
 > **Epic**: Nachweis
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa ein Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-23 (umgesetzt, In Review)
+> **Last Updated**: 2026-12-23
 
 ## Context
 
@@ -68,9 +68,18 @@ Die Ergebniskarte braucht für ihre Felder 3 bis 5 Werte, die die Lesesicht bish
 
 ## Completion Notes
 
+**Completed**: 2026-12-23
+**Criteria**: 7/7 belegt
+**Deviations**: Story nennt Manifest 2026-12-19, aktuell 2026-12-21. Umlauf bei aufgelöster Linie: GDD am 2026-12-23 an ADR-0015 angeglichen.
+**Test Evidence**: `tests/unit/nachweis/nachweis_eintrag_v2_test.gd`, `tests/unit/nachweis/nachweis_bausteine_test.gd`; volle Suite 7596/7596 auf `0d9591a9`
+**Reviewed by**: self, no independent review (`/code-review` vor dem Sprint-Abschluss)
+
 - Umgesetzt test-first. Tests: `tests/unit/nachweis/nachweis_eintrag_v2_test.gd` (9 Fälle, AC-1, AC-2, AC-7) und `tests/unit/nachweis/nachweis_bausteine_test.gd` (16 Fälle, AC-3 bis AC-6). AC-7 für das volle Fenster belegt der bestehende `tests/integration/nachweis/nachweis_spielstand_test.gd` (AC-3, ≤ 1 536 Byte, 21 Fenster im Rundlauf), jetzt mit Version 2.
 - API: `NachweisEintrag.umlauf_s: int` (Grundwert `KEIN_UMLAUF` = −1), `ohne_schiff: bool`, `ergebnis_v: int`, `ergebnis_v_gueltig: bool`; `TEXT_FELDER` 22, `TEXT_FELDER_V1` 20, `BIT_OHNE_SCHIFF` 32, `BIT_ERGEBNIS_V_GUELTIG` 64; `NachweisEintrag.aus_text(text: String, version: int = 2) -> NachweisEintrag`; `NachweisFenster.aus_wertbaum(roh: Variant, version: int = 2)`; `Nachweis.FENSTERDATEN_VERSION` 2, `FENSTERDATEN_VERSION_MIN` 1; `NachweisFertigstellen.ergebnis_v_setzen(eintrag: NachweisEintrag, je_art: Dictionary) -> void`; `NachweisLesesicht.Zeile.umlauf_s: int`, `ohne_schiff: bool`, `ergebnis_v: int`, `ergebnis_v_da: bool`.
 - Der Umlauf kommt aus `LiniennetzLesesicht.LinienSicht.umlauf_s` (eigener Commit 0f6b9f15). Der Nachweis liest das Liniennetz nur über die Lesesicht (Architektur-Scan); die Werte `Linie.Status.AKTIV` und `LageUrteil.Lage.OHNE_SCHIFFE` spiegelt er als `Nachweis.LINIE_AKTIV` und `LAGE_OHNE_SCHIFFE`, ein Test hält sie gleich.
 - Gegenprobe: ohne Lesen am Fensterende und ohne `ergebnis_v_setzen` 6 Fälle rot.
 - Läufe: unit/nachweis 303, integration/nachweis 109 (Scan nach der Spiegelung grün), unit/zeitraffer 176, unit/liniennetz 154, integration/liniennetz 112 grün. integration/simulationskern 430 mit 1 Rot im Zeitbudget `test_ac51_nachholen_48h_echter_kern_unter_budget_mit_tempo_ueber_eins` unter Last (Load ca. 6); einzeln zweimal grün.
 - Regression am 2026-12-23 auf 779c51e3 plus Nachweis-Story 023: `nachweis`, `prognose`, `host`, `simulationskern`, `spielstand` (unit und integration), 2967 Fälle, 0 nicht bestanden. Keine volle Suite. Nach dem Entfernen von `Zeile.satz` liefen die Leser der Lesesicht noch einmal: `nachweis`, `zeitraffer`, `entscheidungs_oberflaeche` und `host` (unit und integration), 2001 Fälle, 0 nicht bestanden.
+
+## Calls beyond the design
+- none beyond the design
