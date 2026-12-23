@@ -50,6 +50,9 @@ const PFEIL_ARM_ANTEIL: float = 0.17
 const PFEIL_STRICH: float = 1.5
 ## Ab diesem Vielfachen von `bedarf_breite` bricht „Auf Bedarf“ um.
 const BEDARF_UEBERHANG: float = 1.25
+## Luft in dp neben dem längsten Wort: Im Browser läuft die Schrift etwas breiter als gemessen, und ohne Luft fehlt der
+## letzte Buchstabe.
+const BEDARF_LUFT: float = 8.0
 
 
 ## Wartende TEU einer Richtung an einem Hafen (Fracht, Wegplan nennt die Linie).
@@ -633,7 +636,7 @@ func _bedarf_umbrechen(b: Button) -> void:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD if eng else TextServer.AUTOWRAP_OFF
 	if eng:
 		for wort: String in b.text.split(" "):
-			b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, breite.call(wort))
+			b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, breite.call(wort) + BEDARF_LUFT)
 
 
 # Text der gewählten Schiffszahl; [param pfeil] steht zwischen der geltenden und der gewählten Zahl.
