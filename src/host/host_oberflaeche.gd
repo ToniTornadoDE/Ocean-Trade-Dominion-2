@@ -249,6 +249,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var zeile: ZeitzeileText.Quellen = zeitzeile_quellen(register, _befund, texte, besitzer, _zeittexte)
 	if zeile != null:
 		oberflaeche.zeitzeile_setzen(_zeitzeile_werte, zeile)
+	oberflaeche.querformat_ebene().farben_setzen(_ek_werte.schrift_auf_pille, _ek_werte.schrift)
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
 	oberflaeche.karte_zweig_quellen_setzen(liste,
