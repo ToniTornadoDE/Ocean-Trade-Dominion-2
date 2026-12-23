@@ -1310,6 +1310,10 @@ func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	e.neu_laden = _neu_laden_aus(eingaben, web)
 	var lader: HostLaden = e.lader
 	e.import = HostImport.new(e.spielstand, e.merker, lader.fachabschnitte, lader.quellen, e.neu_laden, e.merker.lokaler_stand)
+	if web:
+		e.import.bildausgabe_setzen(HostImport.EngineBildausgabe.new())
+	if e.kern != null:
+		e.kern.journal_frist_abgelaufen.connect(e.import.frist_abgelaufen)
 	var eingaenge: HostEingaenge = HostEingaenge.new()
 	e.spielstand_ablauf = HostSpielstandAblauf.new(e.import, e.merker, e.uhr,
 			func() -> int: return eingaenge.zeitzone_versatz_s())

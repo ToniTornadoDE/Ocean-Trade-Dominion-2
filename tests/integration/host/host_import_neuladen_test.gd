@@ -136,3 +136,75 @@ func test_zweites_ersetzen_waehrend_eines_laufenden_beginnt_nicht() -> void:
 	# Assert
 	assert_int(zweites).is_equal(-1)
 	assert_int(_neu_geladen).is_equal(0)
+
+
+# Zeichnen während des Ersetzens (Story 050, Befund vom 2026-12-23): Bilder verdrängen im Web die Antworten der Datenbank.
+
+class FakeBildausgabe extends HostImport.Bildausgabe:
+	var gesetzt: Array[bool] = []
+
+	func setzen(an: bool) -> void:
+		gesetzt.append(an)
+
+
+func _import_mit_bildausgabe() -> FakeBildausgabe:
+	var bild: FakeBildausgabe = FakeBildausgabe.new()
+	_import.bildausgabe_setzen(bild)
+	return bild
+
+
+func test_ersetzen_haelt_das_zeichnen_erst_nach_dem_naechsten_bild_an() -> void:
+	# Arrange: der erste Platz antwortet nie, das Ersetzen bleibt offen
+	_adapter.plan_setzen(AUFTRAG_PLATZ_ERSTER, FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
+	var bild: FakeBildausgabe = _import_mit_bildausgabe()
+
+	# Act
+	_ersetzen(2)
+	var vor_dem_bild: Array[bool] = bild.gesetzt.duplicate()
+	bild.gezeichnet.emit()
+	bild.gezeichnet.emit()
+
+	# Assert: „Wird ersetzt …“ steht noch im Bild, danach ist genau einmal Ruhe
+	assert_array(vor_dem_bild).is_empty()
+	assert_array(bild.gesetzt).is_equal([false])
+
+
+func test_scheitern_schaltet_das_zeichnen_wieder_ein() -> void:
+	# Arrange: das Bild kommt, während der erste Platz noch schreibt; danach scheitert er
+	_adapter.plan_setzen(AUFTRAG_PLATZ_ERSTER, FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.SCHWEIGEN))
+	var bild: FakeBildausgabe = _import_mit_bildausgabe()
+	_ersetzen(2)
+	bild.gezeichnet.emit()
+
+	# Act
+	_adapter.fertig.emit(AUFTRAG_PLATZ_ERSTER, &"gescheitert", PackedByteArray())
+
+	# Assert
+	assert_array(_ergebnisse).is_equal([&"gescheitert"])
+	assert_array(bild.gesetzt).is_equal([false, true])
+
+
+func test_beendetes_ersetzen_haelt_das_zeichnen_nicht_mehr_an() -> void:
+	# Arrange
+	var bild: FakeBildausgabe = _import_mit_bildausgabe()
+
+	# Act: Der Fake antwortet sofort, das Bild kommt erst danach
+	_ersetzen(2)
+	bild.gezeichnet.emit()
+
+	# Assert
+	assert_array(_ergebnisse).is_equal([&"ok"])
+	assert_array(bild.gesetzt).not_contains([false])
+
+
+func test_abgelehntes_ersetzen_laesst_das_zeichnen_an() -> void:
+	# Arrange
+	var bild: FakeBildausgabe = _import_mit_bildausgabe()
+
+	# Act
+	var id: int = _import.ersetzen(null)
+	bild.gezeichnet.emit()
+
+	# Assert
+	assert_int(id).is_equal(-1)
+	assert_array(bild.gesetzt).is_empty()
