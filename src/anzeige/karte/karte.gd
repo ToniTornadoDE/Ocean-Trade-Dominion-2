@@ -293,8 +293,10 @@ func _process(delta: float) -> void:
 	b.transform = _transform_lesen(b)
 	_folgen_pruefen(b)
 	_marken_pruefen(b)
-	if not _platzwahl_fortsetzen(b) and _bild != null:
-		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
+	if not _platzwahl_fortsetzen(b) and _bild != null and not _lauf_zustand.an:
+		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44). Ausnahme: Im Lauf des
+		# Zeitraffers stehen weder Namen noch Marken noch Frachtpunkte, das Bild braucht die Platzwahl also nicht. Es gilt
+		# nur `an`: Beim Ausblenden danach wartet das Bild wieder, sonst erschienen Namen an alten Plätzen.
 		_ankuendigen(delta_ms)
 		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 		_abdeckung_lief = _abdeckung.laeuft()
