@@ -10,11 +10,14 @@ const LAGEN: Dictionary = {1: Vector2(60, 400), 2: Vector2(200, 400), 3: Vector2
 
 var _w: KarteWerte
 var _seams: KarteSeams
+## Lagen der Häfen je Test (Referenz-Einheiten), Startwert [constant LAGEN].
+var _lagen: Dictionary = {}
 
 
 func before_test() -> void:
 	_w = KarteFakes.werte()
 	_seams = KarteSeams.new()
+	_lagen = LAGEN.duplicate()
 
 
 # Kette „Wartet auf Kai“: 3 Rümpfe, ab 4 plus Ziffer der Gesamtzahl; auf der ankommenden Route ab 31 dp, Bug zum Hafen.
@@ -78,6 +81,186 @@ func test_abfahrtsreihe_und_reede_je_dichte_stufe() -> void:
 	karte = _karte(schiffe)
 	assert_int(_ruempfe(karte).size()).is_equal(0)
 	assert_array(_ziffern(karte)).is_equal(["6"])
+
+
+# GDD Karte AC-46 (Regel 10, kurze Strecke): Der Rumpf steht in der Hälfte des eigenen Hafens, ab 2 Schiffen einer mit der
+# Gesamtzahl daneben, von der Route weg; ab 106 dp gilt die Reihe ab 31 dp.
+func test_ac46_kurze_strecke_rumpf_in_der_eigenen_haelfte() -> void:
+	# Abstand der Kerne im Bild, Beginn des Küstenfrachters (14 dp) ab dem Kern.
+	for satz: Array in [[48.0, 10.0], [32.0, 7.0], [80.0, 26.0], [104.0, 31.0]]:
+		for n: int in [1, 3]:
+			var karte: Karte = _wartende(float(satz[0]), n, 0)
+			var kern: Vector2 = _kern(karte, 2)
+			assert_float(_kern(karte, 3).x - kern.x).is_equal_approx(float(satz[0]), 0.05)
+			var r: Array = _ruempfe(karte)
+			assert_int(r.size()).is_equal(1)
+			var e: Zeichenliste.Eintrag = r[0]
+			assert_float(e.punkte[0].x - e.groesse * 0.5 - kern.x).is_equal_approx(float(satz[1]), 0.05)
+			assert_float(e.punkte[0].y).is_equal_approx(kern.y + _w.korridor_achse, 0.01)
+			# Unter 40 dp steht am Ring zusätzlich die Zahl der Abfahrten (2, Formel `ringe_ueberlappen`).
+			var zahlen: Array = _ziffern(karte).filter(func(t: String) -> bool: return float(satz[0]) >= 40.0 or t != "2")
+			assert_array(zahlen).is_equal([] if n == 1 else ["3"])
+			if n > 1:
+				# Unter dem Rumpf (die Route liegt darüber), ohne ihn zu berühren.
+				for z: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+					if z.ebene == Zeichenliste.EBENE_BESCHRIFTUNG and z.text == "3":
+						assert_float(z.punkte[0].y - _w.zeile_h * 0.85).is_greater_equal(e.punkte[0].y + e.breite * 0.5)
+
+
+# AC-46, Gegenprobe: Bei 106 dp und mehr bleibt die Reihe mit bis zu drei Rümpfen ab 31 dp.
+func test_ac46_ab_106_dp_bleibt_die_reihe() -> void:
+	var karte: Karte = _wartende(106.5, 3, 0)
+	assert_int(_ruempfe(karte).size()).is_equal(3)
+	for e: Zeichenliste.Eintrag in _ruempfe(karte):
+		assert_float(e.punkte[0].x - _kern(karte, 2).x).is_greater(_w.korridor_start)
+	assert_array(_ziffern(karte)).is_equal([])
+
+
+# AC-46: Eigene und fremde Wartende teilen sich den einen Platz; gezeichnet wird ein eigener, die Zahl nennt alle.
+func test_ac46_eigener_vor_fremdem_und_gesamtzahl() -> void:
+	var karte: Karte = _wartende(48.0, 2, 2)
+	assert_int(_ruempfe(karte).size()).is_equal(1)
+	assert_int((_ruempfe(karte)[0] as Zeichenliste.Eintrag).quelle).is_greater_equal(EbeneRumpf.EIGENE_OBEN)
+	assert_array(_ziffern(karte)).is_equal(["4"])
+
+
+# AC-46: Die Zahl weicht Name, Frachtpunkten und Marke aus, von der Route weg.
+func test_ac46_zahl_weicht_belegten_plaetzen_aus() -> void:
+	var liste: Array[EbeneRumpf.Rumpf] = []
+	for q: int in [1, 2]:
+		var r: EbeneRumpf.Rumpf = EbeneRumpf.Rumpf.new()
+		r.quelle = q
+		r.besitzer = SPIELER
+		r.klasse = &"1"
+		r.zustand = SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT
+		r.nach = 3
+		r.hin_ab = true
+		liste.append(r)
+	var zu: Callable = func(_n: int) -> Vector2: return Vector2.RIGHT
+	var strecke: Callable = func(_n: int) -> float: return 48.0
+	var frei: EbeneStehend.Ergebnis = EbeneStehend.bauen(2, Vector2(200, 400), 1, -1, liste, SPIELER, zu, Vector2.DOWN, _w, strecke)
+	var platz: Rect2 = EbeneStehend.ziffer_rechteck(frei.ziffern[0], _w)
+	var belegt: Array[Rect2] = [Rect2(platz.position, Vector2(30.0, 6.0))]
+	var erg: EbeneStehend.Ergebnis = EbeneStehend.bauen(2, Vector2(200, 400), 1, -1, liste, SPIELER, zu, Vector2.DOWN, _w,
+			strecke, belegt)
+	var neu: Rect2 = EbeneStehend.ziffer_rechteck(erg.ziffern[0], _w)
+	assert_bool(neu.intersects(belegt[0])).is_false()
+	assert_float(neu.position.y).is_between(platz.position.y + 5.0, platz.position.y + 8.0)
+	assert_float(neu.position.x).is_equal_approx(platz.position.x, 0.01)
+
+
+# AC-46, „Wartet auf Kai“: am selben Platz neben der Route wie die Abfahrt, Bug zum Hafen, ab 2 Schiffen mit der Gesamtzahl,
+# in jeder Dichte-Stufe.
+func test_ac46_wartet_auf_kai_bleibt_am_eigenen_hafen() -> void:
+	for satz: Array in [[48.0, 10.0], [32.0, 7.0]]:
+		for n: int in [1, 2]:
+			for stufe: int in [1, 2, 3]:
+				var karte: Karte = _wartende(float(satz[0]), n, 0, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI, stufe)
+				var kern: Vector2 = _kern(karte, 2)
+				var r: Array = _ruempfe(karte)
+				assert_int(r.size()).is_equal(1)
+				var e: Zeichenliste.Eintrag = r[0]
+				assert_float(e.punkte[0].x - e.groesse * 0.5 - kern.x).is_equal_approx(float(satz[1]), 0.05)
+				assert_float(e.punkte[0].y).is_equal_approx(kern.y + _w.korridor_achse, 0.01)
+				assert_float(e.punkte[1].x).is_less(0.0)
+				# Unter 40 dp steht am Ring zusätzlich die Zahl der Abfahrten, hier auch 2.
+				var am_ring: Array = ["2"] if float(satz[0]) < 40.0 else []
+				assert_array(_ziffern(karte)).is_equal(am_ring if n == 1 else am_ring + ["2"])
+
+
+# AC-46, Gegenprobe: Ab 106 dp bleibt die Kette auf der Route ab 31 dp.
+func test_ac46_ab_106_dp_bleibt_die_kette() -> void:
+	var karte: Karte = _wartende(106.5, 3, 0, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI)
+	assert_int(_ruempfe(karte).size()).is_equal(3)
+	for e: Zeichenliste.Eintrag in _ruempfe(karte):
+		assert_float(e.punkte[0].x - _kern(karte, 2).x).is_greater(_w.korridor_start)
+		assert_float(e.punkte[0].y).is_equal_approx(_kern(karte, 2).y, 0.01)
+
+
+# AC-46: Eigene und fremde Schiffe, die auf einen Kai warten, teilen sich den einen Platz.
+func test_ac46_kai_eigener_vor_fremdem_und_gesamtzahl() -> void:
+	var karte: Karte = _wartende(48.0, 2, 2, SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI)
+	assert_int(_ruempfe(karte).size()).is_equal(1)
+	assert_int((_ruempfe(karte)[0] as Zeichenliste.Eintrag).quelle).is_greater_equal(EbeneRumpf.EIGENE_OBEN)
+	assert_array(_ziffern(karte)).is_equal(["4"])
+
+
+# AC-46, beide Gruppen an derselben kurzen Strecke (Entscheidung des Nutzers 2026-12-23): in den Stufen 1 und 2 ein Rumpf auf
+# einer Seite mit der gemeinsamen Zahl; der Bug folgt dem gezeigten Schiff, ein eigenes geht vor. In Stufe 3 zählt die
+# Sammelziffer die Abfahrten.
+func test_ac46_beide_gruppen_ein_rumpf_mit_gemeinsamer_zahl() -> void:
+	var kai: int = SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI
+	var ab: int = SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT
+	for stufe: int in [1, 2, 3]:
+		for kai_besitzer: int in [SPIELER, KI]:
+			var schiffe: KarteFakes.FakeSchiffe = _abstand_setzen(48.0)
+			_stehend(schiffe, 1, SPIELER, 2, ab, Linie.Richtung.HIN)
+			for q: int in [2, 3]:
+				_stehend(schiffe, q, kai_besitzer, 2, kai, Linie.Richtung.ZURUECK)
+			_seams.stufe_erzwungen = stufe
+			var karte: Karte = _karte(schiffe)
+			var kern: Vector2 = _kern(karte, 2)
+			assert_int(_ruempfe(karte).size()).is_equal(1)
+			var e: Zeichenliste.Eintrag = _ruempfe(karte)[0]
+			assert_float(e.punkte[0].x - e.groesse * 0.5 - kern.x).is_equal_approx(10.0, 0.05)
+			assert_float(e.punkte[0].y).is_equal_approx(kern.y + _w.korridor_achse, 0.01)
+			var zahlen: Array = _ziffern(karte)
+			zahlen.sort()
+			assert_array(zahlen).is_equal(["3"] if stufe <= 2 else ["1", "2"])
+			var zeigt_abfahrt: bool = kai_besitzer == KI and stufe <= 2
+			assert_bool(e.punkte[1].x > 0.0).is_equal(zeigt_abfahrt)
+			assert_bool(e.quelle >= EbeneRumpf.EIGENE_OBEN).is_equal(kai_besitzer == SPIELER or stufe <= 2)
+
+
+# Die Zahl der Schiffe am Kai liegt auf kurzer Strecke nie auf einem wartenden Rumpf, egal welche Gruppe wartet.
+func test_kurze_strecke_kai_ziffer_liegt_auf_keinem_rumpf() -> void:
+	var kai: int = SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI
+	var ab: int = SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT
+	for hafen: int in [2, 3]:
+		for gruppen: Array in [[kai], [ab], [kai, ab]]:
+			var schiffe: KarteFakes.FakeSchiffe = _abstand_setzen(48.0)
+			var weg: Linie.Richtung = Linie.Richtung.HIN if hafen == 2 else Linie.Richtung.ZURUECK
+			var her: Linie.Richtung = Linie.Richtung.ZURUECK if hafen == 2 else Linie.Richtung.HIN
+			for q: int in [1, 2]:
+				_stehend(schiffe, q, SPIELER, hafen, SchiffeLesesicht.ZUSTAND_AM_KAI, her)
+			for i: int in gruppen.size():
+				for q: int in 3:
+					_stehend(schiffe, 10 * (i + 1) + q, SPIELER, hafen, int(gruppen[i]), her if int(gruppen[i]) == kai else weg)
+			_seams.stufe_erzwungen = 1
+			var karte: Karte = _karte(schiffe)
+			assert_int(_ruempfe(karte).size()).is_equal(2)
+			for z: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+				if z.ebene != Zeichenliste.EBENE_BESCHRIFTUNG or not z.text.is_valid_int():
+					continue
+				var breite: float = float(z.text.length()) * _w.zeile_h * EbeneHafen.ZIFFER_BREITE
+				var zahl: Rect2 = Rect2(z.punkte[0] - Vector2(0.0, _w.zeile_h * 0.85), Vector2(breite, _w.zeile_h))
+				for e: Zeichenliste.Eintrag in _ruempfe(karte):
+					var g: Vector2 = Vector2(e.groesse, e.breite)
+					assert_bool(zahl.intersects(Rect2(e.punkte[0] - g * 0.5, g))).override_failure_message(
+							"Hafen %d, Gruppen %s: Zahl %s auf einem Rumpf" % [hafen, gruppen, z.text]).is_false()
+
+
+# Karte mit [param abstand] dp zwischen den Kernen 2 und 3; an 2 warten [param eigene] und [param fremde] Schiffe im Zustand
+# [param zustand] an der Route nach 3.
+func _wartende(abstand: float, eigene: int, fremde: int, zustand: int = SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT,
+		stufe: int = 1) -> Karte:
+	var schiffe: KarteFakes.FakeSchiffe = _abstand_setzen(abstand)
+	var richtung: Linie.Richtung = Linie.Richtung.HIN
+	if zustand == SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI:
+		richtung = Linie.Richtung.ZURUECK
+	for q: int in range(1, eigene + fremde + 1):
+		_stehend(schiffe, q + (100 if q <= eigene else 0), SPIELER if q <= eigene else KI, 2, zustand, richtung)
+	_seams.stufe_erzwungen = stufe
+	return _karte(schiffe)
+
+
+# Legt Hafen 3 so, dass die Kerne 2 und 3 im Bild [param abstand] dp auseinander liegen; liefert leere Schiffe.
+func _abstand_setzen(abstand: float) -> KarteFakes.FakeSchiffe:
+	_lagen = LAGEN.duplicate()
+	var leer: Karte = _karte(KarteFakes.FakeSchiffe.new())
+	var massstab: float = (_kern(leer, 3).x - _kern(leer, 2).x) / ((_lagen[3] as Vector2).x - (_lagen[2] as Vector2).x)
+	_lagen[3] = (_lagen[2] as Vector2) + Vector2(abstand / massstab, 0.0)
+	return KarteFakes.FakeSchiffe.new()
 
 
 # Fremde: unzugeteilte nicht gezeichnet, Reede (Wartet auf Abfahrt) höchstens ein Rumpf plus Ziffer, gefüllt in Fremd 1.
@@ -202,7 +385,7 @@ func _karte(schiffe: KarteFakes.FakeSchiffe, bedarf: int = 2, karte: Karte = nul
 	karte.einrichten(port, Callable(), NachweisSchliesszeiten.new(400, 1000, 1600), func() -> bool: return true,
 			_seams, KarteHostPort.new(), _w)
 	karte.size = Vector2(390, 844)
-	karte.weltdaten_setzen(KarteFakes.weltdaten(LAGEN))
+	karte.weltdaten_setzen(KarteFakes.weltdaten(_lagen))
 	karte._process(0.0)
 	var n: int = 0
 	while karte.platzwahl_laeuft() and n < 50:
@@ -213,7 +396,7 @@ func _karte(schiffe: KarteFakes.FakeSchiffe, bedarf: int = 2, karte: Karte = nul
 
 
 func _kern(karte: Karte, h: int) -> Vector2:
-	return karte.bild().transform.nach_bild(LAGEN[h] as Vector2)
+	return karte.bild().transform.nach_bild(_lagen[h] as Vector2)
 
 
 func _ruempfe(karte: Karte) -> Array:

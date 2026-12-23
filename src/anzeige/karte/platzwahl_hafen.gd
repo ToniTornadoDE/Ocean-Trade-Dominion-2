@@ -68,6 +68,9 @@ class Eingabe extends RefCounted:
 	## Je eigener Route: läuft sie ab dem Hafen in Hin-Richtung (Seite des Korridors, [method korridor_normale]); fehlt der
 	## Eintrag, gilt `false` (Story 018).
 	var eigene_hin: Array[bool] = []
+	## Je eigener Route: Abstand der beiden Hafenkerne im Bild in dp (Regel 10, „Kurze Strecke“); fehlt der Eintrag, gilt
+	## die Strecke als lang.
+	var eigene_strecken: PackedFloat32Array = PackedFloat32Array()
 	## Richtungen der fremden Routen ab dem Hafen.
 	var fremde_routen: PackedVector2Array = PackedVector2Array()
 	## Fremde Routen in der Nähe als Polylinien (für den Korridor, Formel `dichte_stufe`).
@@ -202,6 +205,9 @@ class Ergebnis extends RefCounted:
 	var stufe: int = 1
 	## Ringstapel überlappen mit einem Nachbarn: ein Ring und die Ziffer (gesetzt von [Platzwahl]).
 	var ring_einzeln: bool = false
+	## Plätze von Name, Frachtpunkten und Marke ab dem Hafenkern in dp; die Zahl einer kurzen Strecke weicht ihnen beim
+	## Zeichnen aus ([method EbeneStehend.bauen]).
+	var plaetze: Array[Rect2] = []
 
 
 ## Normale der Seite, auf der Korridor und Abfahrtsreihe neben der Route [param d] (Richtung ab dem Hafen) liegen: auf der
@@ -212,6 +218,30 @@ class Ergebnis extends RefCounted:
 static func korridor_normale(d: Vector2, hin: bool) -> Vector2:
 	var n: Vector2 = d.normalized().orthogonal()
 	return -n if hin else n
+
+
+## Kurze Strecke (GDD Regel 10, Formel `dichte_stufe`): Liegen die Kerne im Bild weniger als `2 · (korridor_start +
+## rumpf_l_max)` = 106 dp auseinander, steht die Abfahrtsreihe als ein Rumpf in der Hälfte des eigenen Hafens.
+static func kurze_strecke(strecke: float, w: KarteWerte) -> bool:
+	return strecke < 2.0 * (w.korridor_start + RUMPF_L_MAX)
+
+
+## Beginn der Abfahrtsreihe ab dem Hafenkern für einen Rumpf der Länge [param laenge]: Er endet auf kurzer Strecke
+## spätestens in ihrer Mitte, beginnt aber nie im Hafenkern (GDD `reihe_start`).
+static func reihe_start(strecke: float, laenge: float, w: KarteWerte) -> float:
+	if not kurze_strecke(strecke, w):
+		return w.korridor_start
+	return clampf(strecke * 0.5 - laenge, w.hafen_d * 0.5 + RUMPF_LUFT, w.korridor_start)
+
+
+# Korridor der Abfahrtsreihe neben einer Route mit dem Kernabstand [param strecke]: x Beginn ab dem Kern, y Länge. Auf kurzer
+# Strecke bis zu ihrer Mitte, mindestens ein Rumpf; die Zahl daneben hält er nicht frei, sie weicht beim Zeichnen aus
+# ([method EbeneStehend.bauen]).
+static func _korridor_mass(strecke: float, w: KarteWerte) -> Vector2:
+	if not kurze_strecke(strecke, w):
+		return Vector2(w.korridor_start, KORRIDOR_L)
+	var beginn: float = reihe_start(strecke, RUMPF_L_MAX, w)
+	return Vector2(beginn, maxf(strecke * 0.5 - beginn, RUMPF_L_MAX))
 
 
 ## Sektor der Richtung [param richtung] (0 rechts, im Uhrzeigersinn bei nach unten zeigendem Bild-y).
@@ -441,6 +471,8 @@ static func _rechnen(e: Eingabe, w: KarteWerte, nur_marke_rechnen: bool) -> Erge
 	erg.reede_sektor = _reede_sektor(e, w, routen, fest, gewaehlt, erg.marke_sektor)
 
 	erg.stufe = dichte_stufe(e, w, marke_rect if e.engpass else Rect2(), erg.reede_sektor >= 0)
+	for r: Rect2 in belegte_plaetze(erg, e, w) + ([marke_rect] if e.engpass else []):
+		erg.plaetze.append(Rect2(r.position - e.ort, r.size))
 	return erg
 
 
@@ -476,13 +508,13 @@ static func _stufe(e: Eingabe, w: KarteWerte, marke: Rect2, reede_platz: bool, p
 	var reihe_kurz: bool = false
 	for i: int in e.eigene_routen.size():
 		var r: Vector2 = e.eigene_routen[i]
-		if _korridor_frei(e, w, r, RUMPF_L_MAX + w.zeile_h, marke, puffer, true, _hin(e, i)):
+		if _korridor_frei(e, w, r, RUMPF_L_MAX + w.zeile_h, marke, puffer, true, _hin(e, i), _strecke(e, i)):
 			reihe_kurz = true
 			break
 	if not reihe_kurz and not reede_platz:
 		return 3
 	for i: int in e.eigene_routen.size():
-		if not _korridor_frei(e, w, e.eigene_routen[i], KORRIDOR_L, marke, puffer, false, _hin(e, i)):
+		if not _korridor_frei(e, w, e.eigene_routen[i], KORRIDOR_L, marke, puffer, false, _hin(e, i), _strecke(e, i)):
 			return 2
 	return 1
 
@@ -491,15 +523,21 @@ static func _hin(e: Eingabe, i: int) -> bool:
 	return i < e.eigene_hin.size() and e.eigene_hin[i]
 
 
+static func _strecke(e: Eingabe, i: int) -> float:
+	return e.eigene_strecken[i] if i < e.eigene_strecken.size() else INF
+
+
 # Korridor der Abfahrtsreihe an der eigenen Route [param r]: ab `korridor_start`, Länge [param laenge], Mittelachse
 # `korridor_achse` neben der Route. Frei, wenn keine fremde Route, keine Marke und kein Bahnenband einer anderen eigenen
-# Route näher als halbe Korridorbreite plus [param puffer] liegt; [param mit_rand] prüft auch den Bildrand.
+# Route näher als halbe Korridorbreite plus [param puffer] liegt; [param mit_rand] prüft auch den Bildrand. Auf kurzer
+# Strecke gelten Beginn und Länge aus [method _korridor_mass] statt [param laenge].
 static func _korridor_frei(e: Eingabe, w: KarteWerte, r: Vector2, laenge: float, marke: Rect2, puffer: float,
-		mit_rand: bool, hin: bool = false) -> bool:
+		mit_rand: bool, hin: bool = false, strecke_l: float = INF) -> bool:
 	var d: Vector2 = r.normalized()
 	var n: Vector2 = korridor_normale(d, hin)
-	var a: Vector2 = e.ort + d * w.korridor_start + n * w.korridor_achse
-	var b: Vector2 = a + d * laenge
+	var mass: Vector2 = _korridor_mass(strecke_l, w)
+	var a: Vector2 = e.ort + d * mass.x + n * w.korridor_achse
+	var b: Vector2 = a + d * (mass.y if kurze_strecke(strecke_l, w) else laenge)
 	var halb: float = w.korridor_b * 0.5 + puffer
 	if mit_rand and not (_innen(e.innen(w.platz_rand), a) and _innen(e.innen(w.platz_rand), b)):
 		return false
@@ -1096,9 +1134,10 @@ static func _reihe_flaechen(e: Eingabe, w: KarteWerte) -> Array[Flaeche]:
 	for i: int in e.eigene_routen.size():
 		var d: Vector2 = e.eigene_routen[i].normalized()
 		var n: Vector2 = korridor_normale(d, _hin(e, i))
-		# Korridor: Mitte `korridor_achse` neben der Route, ab `korridor_start` über `KORRIDOR_L`.
-		var k_mitte: Vector2 = e.ort + d * (w.korridor_start + KORRIDOR_L * 0.5) + n * w.korridor_achse
-		var k_halb: Vector2 = Vector2(KORRIDOR_L * 0.5, w.korridor_b * 0.5) + Vector2.ONE * w.platz_luft
+		# Korridor: Mitte `korridor_achse` neben der Route, ab `korridor_start` über `KORRIDOR_L`; kurze Strecke eigens.
+		var mass: Vector2 = _korridor_mass(_strecke(e, i), w)
+		var k_mitte: Vector2 = e.ort + d * (mass.x + mass.y * 0.5) + n * w.korridor_achse
+		var k_halb: Vector2 = Vector2(mass.y, w.korridor_b) * 0.5 + Vector2.ONE * w.platz_luft
 		# Band: ab dem Rand der Route `bahnenband` breit, vom Ringstapel bis zum Ende des Korridors.
 		var b_von: float = KarteFormeln.R_STAPEL
 		var b_bis: float = w.korridor_start + KORRIDOR_L

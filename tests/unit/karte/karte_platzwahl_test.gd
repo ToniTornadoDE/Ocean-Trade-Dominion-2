@@ -349,6 +349,50 @@ func test_name_und_marke_schneiden_das_bahnenband_nie() -> void:
 									grad, hin, zweite, i, r]).is_true()
 
 
+# GDD Karte AC-46: Auf kurzer Strecke endet der Korridor 29 dp vom Kern (48 dp Abstand). Eine fremde
+# Route quer bei 45 dp hebt die Stufe dann nicht mehr, eine bei 20 dp schon.
+func test_ac46_korridor_auf_kurzer_strecke() -> void:
+	for satz: Array in [[INF, 45.0, 2], [48.0, 45.0, 1], [48.0, 20.0, 2], [106.0, 45.0, 2]]:
+		var e: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+		e.eigene_strecken.append(float(satz[0]))
+		e.fremde_strecken.append(PackedVector2Array([ORT + Vector2(float(satz[1]), -60.0), ORT + Vector2(float(satz[1]), -1.0)]))
+		assert_int(PlatzwahlHafen.rechnen(e, _w).stufe).override_failure_message(str(satz)).is_equal(int(satz[2]))
+
+
+# AC-46: Name, Frachtpunkte und Marke schneiden den Rumpf der kurzen Strecke nie (beide Klassen).
+func test_ac46_name_fracht_und_marke_halten_die_kurze_reihe_frei() -> void:
+	for grad: float in [0.0, 30.0, 65.0, 100.0, 150.0, 200.0, 245.0, 290.0, 330.0]:
+		for hin: bool in [true, false]:
+			for strecke: float in [32.0, 48.0, 90.0]:
+				var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+				e.kennung = 4
+				e.ort = ORT
+				e.rand = BILD
+				e.engpass = true
+				e.name_breite = 60.0
+				e.name_kurz_breite = 24.0
+				var d: Vector2 = Vector2.from_angle(deg_to_rad(grad))
+				e.eigene_routen.append(d)
+				e.eigene_hin.append(hin)
+				e.eigene_strecken.append(strecke)
+				var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+				var rects: Array[Rect2] = PlatzwahlHafen.belegte_plaetze(erg, e, _w)
+				rects.append(PlatzwahlHafen.marke_rechteck(erg, ORT, _w))
+				var n: Vector2 = PlatzwahlHafen.korridor_normale(d, hin)
+				for klasse: StringName in [&"1", &"2"]:
+					var mass: Vector3 = _w.rumpf_mass(klasse)
+					var von: float = clampf(strecke * 0.5 - mass.x, 7.0, 31.0)
+					var a: Vector2 = ORT + d * von + n * (_w.korridor_achse - mass.y * 0.5)
+					var l: Vector2 = d * mass.x
+					var q: Vector2 = n * mass.y
+					var platz: PackedVector2Array = PackedVector2Array([a, a + l, a + l + q, a + q])
+					for r: Rect2 in rects:
+						var poly: PackedVector2Array = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y),
+								r.end, Vector2(r.position.x, r.end.y)])
+						assert_bool(Geometry2D.intersect_polygons(platz, poly).is_empty()).override_failure_message(
+								"Winkel %.0f hin=%s Strecke %.0f Klasse %s trifft %s" % [grad, hin, strecke, klasse, r]).is_true()
+
+
 # Durchgangshafen (eine eigene Linie läuft durch, zwei Routen gegenüber) ohne Engpass: Korridor und Bahnenband zählen
 # geometrisch, lassen aber Platz für fünf Frachtpunkte samt Zahl (sonst fiele jeder Zwischenhafen auf einen Punkt).
 func test_durchgangshafen_behaelt_fuenf_frachtpunkte() -> void:

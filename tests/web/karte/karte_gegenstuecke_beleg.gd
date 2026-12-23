@@ -10,6 +10,10 @@
 ##   AC-72). `g_kaikauf`: Ergebniskarte eines Kaikaufs über 3 000 000 (Nachweis AC-65).
 ## [br]- `g_fuenf`: je eine Ergebniskarte Plus, Minus, kaum Wirkung, Rest und nicht ermittelt (Nachweis AC-70; Graustufen
 ##   legt der Beleg-Lauf als CSS-Filter an).
+## [br]- `g_reihe_<Abfahrten>_<Schiffe>`, `g_kette_<Abfahrten>_<Schiffe>`, `g_beide_<Abfahrten>_<Schiffe>`: Linie Hamburg–Rotterdam auf der echten Weltkarte mit
+##   so vielen Abfahrten am Tag; so viele Küstenfrachter warten in Hamburg auf Abfahrt, auf einen Kai oder je so
+##   viele auf beides, dann liegt dort auch ein Schiff am Kai, 600 TEU
+##   warten, und an der Route liegen drei bestätigte und eine gewählte Prognose-Bahn (Karte AC-46).
 ## [br]- `g_ruhe`: echter Kern bei 10-facher Geschwindigkeit (1 s Weltzeit je 100 ms) ab [constant RUHE_AB_S] nach der Gründung für
 ##   [constant RUHE_DAUER_S]; darin entsteht nichts Neues, und an Hafen 3 schwindet ein Punkt (Fracht AC-64, Ausschnitt zur
 ##   Aufnahme). `g_ruhe_tag`: dasselbe über den ganzen Spieltag ab der Gründung (2,4 h Aufnahme). Beide schreiben ein
@@ -69,6 +73,17 @@ class StillePrognose extends PrognosePort:
 
 ## Zeigt den Fall [param fall] in [param wurzel].
 static func zeigen(wurzel: Control, fall: String) -> void:
+	var teile: PackedStringArray = fall.split("_")
+	if teile.size() == 4 and teile[1] in ["reihe", "kette", "beide"]:
+		var zustaende: Array[int] = []
+		if teile[1] == "beide":
+			zustaende.append(SchiffeLesesicht.ZUSTAND_AM_KAI)
+		for i: int in int(teile[3]):
+			if teile[1] != "reihe":
+				zustaende.append(SchiffeLesesicht.ZUSTAND_WARTET_AUF_KAI)
+			if teile[1] != "kette":
+				zustaende.append(SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT)
+		_wartende(wurzel, int(teile[2]), zustaende, teile[1] == "beide")
 	match fall:
 		"g_ki", "g_ki_info":
 			await _ki(wurzel, fall)
@@ -153,6 +168,49 @@ static func _hafenname(schluessel: StringName) -> String:
 	if name.begins_with("hafen.ki_"):
 		name = "hafen." + String(KI_WELT_NAMEN.get(name.trim_prefix("hafen.ki_"), ""))
 	return String((texte as Dictionary).get(name, name)) if texte is Dictionary else name
+
+
+# --- Karte AC-46 ---------------------------------------------------------------------------------------------------
+
+static func _wartende(wurzel: Control, abfahrten: int, zustaende: Array[int], voll: bool) -> void:
+	var a: EchterKernAufbau = EchterKernAufbau.bauen()
+	wurzel.set_meta(&"lauf", a)
+	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
+	netz.linie_dazu(10, SPIELER, [1, 2] as Array[int], abfahrten)
+	var schiffe: KarteFakes.FakeSchiffe = KarteFakes.FakeSchiffe.new()
+	for i: int in zustaende.size():
+		var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+		s.quelle = i + 1
+		s.besitzer = SPIELER
+		s.hafen = 1
+		s.klasse = &"1"
+		s.linie = 10
+		s.richtung = Linie.Richtung.HIN if zustaende[i] == SchiffeLesesicht.ZUSTAND_WARTET_AUF_ABFAHRT else Linie.Richtung.ZURUECK
+		s.zustand = zustaende[i] as SchiffZustand.Wert
+		schiffe.liste.append(s)
+	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
+	port.sichten = {Karte.SICHT_LINIENNETZ: netz, Karte.SICHT_SCHIFFE: schiffe}
+	if voll:
+		var fracht: KarteFakes.FakeFracht = KarteFakes.FakeFracht.new()
+		fracht.je_ziel = {1: {2: 600}}
+		fracht.wege = {Vector2i(1, 2): true}
+		port.sichten[Karte.SICHT_FRACHT] = fracht
+		var striche: Array[PrognoseLesesicht.Strich] = []
+		for id: int in [5, 6, 7]:
+			port.log_dazu(id, &"takt_setzen", {"linie": 10})
+			striche.append(PrognoseLesesicht.Strich.neu(id, 2, 2))
+		port.prognose = PrognoseLesesicht.mit_strichen(PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_RUHT, 0), striche)
+	var karte: Karte = Karte.new()
+	karte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wurzel.add_child(karte)
+	var klein: bool = wurzel.size.x < 350.0
+	var lage: PlattformLage = PlattformLage.new({&"safe_o": 20.0 if klein else 47.0, &"safe_u": 0.0 if klein else 34.0})
+	karte.einrichten(port, func() -> PlattformLage: return lage, NachweisSchliesszeiten.new(400, 1000, 1600),
+			func() -> bool: return true, KarteSeams.new(), KarteHostPort.new(), KarteFakes.werte())
+	karte.leiste_h_setzen(72.0)
+	_weltkarte(karte, a)
+	if voll:
+		karte.prognose_wahl(Karte.WAHL_LINIE, 10, 3)
 
 
 # --- Fracht AC-64 --------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 ## Fälle des Ergebnisvergleichs der Platzwahl (Story karte/023, Laufzeit): `KN_S1`, `KN_M` und die Häfen der Weltkarte mit
 ## Land-Umrissen, eigenen und fremden Linien (`weltkarte`; `ruhebild` mit den Linien von `kn-ruhe.png`), je in drei Bildmaßen. Baut die echte [Karte] und schreibt je Hafen eine
 ## Zeile mit allen Feldern des Ergebnisses. `platzwahl_soll.json` hält die Zeilen des Stands mit der Namensregel
-## (Regel 10, 2026-12-22). Ändert eine Entscheidung die Regeln der Platzwahl, schreibt [method schreiben] sie neu.
+## (Regel 10, 2026-12-22) und dem kürzeren Korridor auf kurzen Strecken (Regel 10, AC-46, 2026-12-23). Ändert eine Entscheidung die Regeln der Platzwahl, schreibt [method schreiben] sie neu.
 extends RefCounted
 
 const KN: GDScript = preload("res://tests/fixtures/karte/kn_s1.gd")
@@ -90,11 +90,11 @@ static func schreiben(w: KarteWerte) -> void:
 	FileAccess.open(SOLL, FileAccess.WRITE).store_string(JSON.stringify(aus, "\t") + "\n")
 
 
-## Zeile zu [param erg]: alle Felder in der Reihenfolge der Klasse, Zahlen auf 0,001 gerundet.
+## Zeile zu [param erg]: alle Felder in der Reihenfolge der Klasse außer den daraus abgeleiteten `plaetze`, Zahlen auf 0,001 gerundet.
 static func zeile(erg: PlatzwahlHafen.Ergebnis) -> String:
 	var teile: PackedStringArray = PackedStringArray()
 	for p: Dictionary in erg.get_property_list():
-		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and p["name"] != "plaetze":
 			var v: Variant = erg.get(p["name"])
 			if v is float:
 				teile.append("%.3f" % v)

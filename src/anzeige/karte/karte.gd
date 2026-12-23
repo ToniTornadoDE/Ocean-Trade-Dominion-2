@@ -1793,6 +1793,13 @@ func _stehende_zeichen(b: KarteBild, stehende: Dictionary[int, Array], routen: A
 			orte[h] = b.transform.nach_bild(lage as Vector2)
 	var hs: Array[int] = stehende.keys()
 	hs.sort()
+	# Name, Frachtpunkte und Marke aller Häfen: Auf kurzer Strecke liegen auch die des Nachbarhafens in Reichweite der Zahl.
+	var belegt: Array[Rect2] = []
+	if _platzwahl != null and not hs.is_empty():
+		for h: int in _platzwahl.ergebnisse:
+			if orte.has(h):
+				for r: Rect2 in _platzwahl.ergebnisse[h].plaetze:
+					belegt.append(Rect2(r.position + orte[h], r.size))
 	for h: int in hs:
 		if not orte.has(h):
 			continue
@@ -1816,7 +1823,9 @@ func _stehende_zeichen(b: KarteBild, stehende: Dictionary[int, Array], routen: A
 		var liste: Array[EbeneRumpf.Rumpf] = []
 		liste.assign(stehende[h])
 		var erg: EbeneStehend.Ergebnis = EbeneStehend.bauen(h, orte[h], stufe, reede, liste, w.spieler, zu,
-				PlatzwahlHafen.groesste_luecke(richtungen), _werte)
+				PlatzwahlHafen.groesste_luecke(richtungen), _werte,
+				func(nachbar: int) -> float: return orte[h].distance_to(orte[nachbar]) if orte.has(nachbar) else INF,
+				belegt)
 		aus.append_array(erg.ruempfe)
 		aus.append_array(erg.ziffern)
 	return aus
@@ -2254,6 +2263,7 @@ func _platzwahl_eingaben(bild: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 					if eigen:
 						e.eigene_routen.append(richtung)
 						e.eigene_hin.append(n > k)
+						e.eigene_strecken.append(orte[h].distance_to(orte[r.haefen[n]]))
 					else:
 						e.fremde_routen.append(richtung)
 		aus.append(e)
