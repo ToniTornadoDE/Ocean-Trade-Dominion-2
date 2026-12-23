@@ -17,6 +17,10 @@ const SCHRITT_S: int = 1000
 const SCHRITTE: int = 8
 ## Zulässige Abweichung des Orts vom erwarteten Anteil der Strecke.
 const TOLERANZ: float = 0.03
+## Weg ab dem Kern des Starthafens in dp (Karte AC-47, Küstenfrachter): darunter ist noch keine Marke der Heckwelle neben dem
+## Hafenpunkt, darüber immer mindestens eine; dazwischen entscheidet die Phase.
+const OHNE_WELLE_BIS: float = 17.5
+const MIT_WELLE_AB: float = 26.5
 
 var _uhr_us: int = 0
 var _uhr_s: int = UHR_START_S
@@ -90,6 +94,7 @@ func test_das_startschiff_rueckt_auf_der_karte_von_hamburg_nach_rotterdam() -> v
 	var von: Vector2 = _hafen(host, HAMBURG)
 	var strecke: Vector2 = _hafen(host, ROTTERDAM) - von
 	var vorher: float = -1.0
+	var mit_welle: int = 0
 
 	for i: int in SCHRITTE + 1:
 		if i > 0:
@@ -108,8 +113,15 @@ func test_das_startschiff_rueckt_auf_der_karte_von_hamburg_nach_rotterdam() -> v
 		assert_float(anteil).is_equal_approx(soll, TOLERANZ)
 		assert_float(anteil).is_greater(vorher)
 		assert_float(ruempfe[0].punkte[1].normalized().dot(strecke.normalized())).is_greater(0.9)
-		assert_bool(_eintraege(host, true).is_empty()).is_false()
+		var weg: float = ruempfe[0].punkte[0].distance_to(von)
+		var wellen: int = _eintraege(host, true).size()
+		if weg < OHNE_WELLE_BIS:
+			assert_int(wellen).override_failure_message("Heckwelle auf dem Hafenpunkt bei %.1f dp" % weg).is_equal(0)
+		elif weg > MIT_WELLE_AB:
+			assert_int(wellen).override_failure_message("Keine Heckwelle bei %.1f dp" % weg).is_greater(0)
+			mit_welle += 1
 		vorher = anteil
+	assert_int(mit_welle).is_greater(0)
 
 
 func test_mit_reduzierter_bewegung_rueckt_das_schiff_ohne_heckwelle() -> void:

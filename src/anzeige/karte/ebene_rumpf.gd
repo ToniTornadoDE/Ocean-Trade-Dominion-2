@@ -90,8 +90,10 @@ static func heckwelle_phase(quelle: int, sicht_ms: int, periode_ms: int) -> floa
 ## wenn die Darstellungsdaten fehlen), [param hafen_lage] ist `func(hafen: int) -> Variant` mit `Vector2` oder `null`.
 ## Ohne Bogen fährt der Rumpf auf der Geraden zwischen den Häfen; ohne Hafenlage entfällt er. [param heckwelle] `false`
 ## (reduzierte Bewegung, Lauf) lässt die Heckwellen weg; [param sicht_ms] ist die sichtbare Zeit für ihre Phase.
+## Kurz nach dem Ablegen fehlen die Marken, die noch auf oder hinter dem Hafenpunkt des Starthafens lägen (Karte AC-47);
+## [param massstab] rechnet dafür den Weg im Referenzraum in dp um.
 static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, werte: KarteWerte,
-		bogen_quelle: Callable, hafen_lage: Callable, heckwelle: bool, sicht_ms: int) -> Ergebnis:
+		bogen_quelle: Callable, hafen_lage: Callable, heckwelle: bool, sicht_ms: int, massstab: float = 1.0) -> Ergebnis:
 	var erg: Ergebnis = Ergebnis.new()
 	for r: Rumpf in ruempfe:
 		var eigen: bool = r.besitzer == spieler
@@ -116,7 +118,10 @@ static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, werte: KarteWer
 		var ebene: int = Zeichenliste.EBENE_FAHRENDE_EIGENE if eigen else Zeichenliste.EBENE_FAHRENDE_FREMDE
 		var rumpf: Zeichenliste.Element = _element(ebene, r.quelle, p, richtung, r, eigen, werte)
 		if eigen and heckwelle:
-			erg.heckwellen.append_array(welle(r.quelle, p, richtung, rumpf.groesse, r.ueberfuehrung, sicht_ms, werte))
+			for m: Zeichenliste.Element in welle(r.quelle, p, richtung, rumpf.groesse, r.ueberfuehrung, sicht_ms, werte):
+				# Hinteres Ende der Marke, gemessen ab dem Kern des Starthafens entlang der Route in dp.
+				if l * massstab - m.punkte[1].length() - m.groesse * 0.5 >= werte.hafen_d * 0.5:
+					erg.heckwellen.append(m)
 		erg.ruempfe.append(rumpf)
 	return erg
 

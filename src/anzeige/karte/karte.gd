@@ -1746,7 +1746,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	elemente.append_array(_stehende_zeichen(b, stehende, routen))
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(fahrende,
 			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, _werte, bogen, lage,
-			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), _jetzt_ms())
+			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), _jetzt_ms(), b.transform.massstab)
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_frachtpunkte(b))
 	elemente.append_array(_namen(b))
