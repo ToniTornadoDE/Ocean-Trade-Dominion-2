@@ -72,7 +72,7 @@ class FrachtSicht:
 class EngpassFassade:
 	extends EngpassRegisterLesesicht
 	var sicht: EngpassBesitzerSicht = null
-	var kais: Dictionary = {}
+	var kais_je_hafen: Dictionary = {}
 
 	func _init() -> void:
 		super._init(null)
@@ -82,8 +82,11 @@ class EngpassFassade:
 
 	func paar_sicht(_b: int, hafen: int) -> EngpassPaarSicht:
 		var p: EngpassPaarSicht = EngpassPaarSicht.new()
-		p.kais = kais.get(hafen, 0)
+		p.kais = kais_je_hafen.get(hafen, 0)
 		return p
+
+	func kais(_b: int, hafen: int) -> int:
+		return kais_je_hafen.get(hafen, 0)
 
 
 class InvestSicht:

@@ -304,7 +304,7 @@ func _huelle(port: Bau.PortDouble) -> KiReederei:
 	sicht.engpaesse = [e] as Array[EngpassBesitzerSicht.Eintrag]
 	sicht.gesamtzahl = 1
 	fassade.sicht = sicht
-	fassade.kais = {5: 4}
+	fassade.kais_je_hafen = {5: 4}
 	var r: Doubles.Register = Doubles.Register.new()
 	r.sichten = {&"engpass": fassade}
 	ki.kaisregel_setzen(4)

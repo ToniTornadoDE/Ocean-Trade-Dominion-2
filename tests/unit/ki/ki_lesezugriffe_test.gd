@@ -44,7 +44,7 @@ func _welt() -> Doubles.Register:
 	e.schwere_pm = 400
 	e.gruende = [EngpassBesitzerSicht.Grund.KAI] as Array[EngpassBesitzerSicht.Grund]
 	engpass.sicht.engpaesse = [e] as Array[EngpassBesitzerSicht.Eintrag]
-	engpass.kais = {5: 1, 6: 2}
+	engpass.kais_je_hafen = {5: 1, 6: 2}
 	var wirtschaft: WirtschaftLesesicht = WirtschaftLesesicht.new()
 	wirtschaft.kassen = {1: 999, KI: 4_000_000}
 	var inv: Doubles.InvestSicht = Doubles.InvestSicht.new()
