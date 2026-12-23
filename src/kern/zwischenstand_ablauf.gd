@@ -34,7 +34,8 @@ var _frist: JournalFrist = null
 var _planer: KontrollPlaner = null
 # `func(t_z: int, fork: KernFork) -> void`: schreibt den Datensatz des neuen Zwischenstands (ADR-0015 Regel 1).
 var _datensatz_schreiber: Callable = Callable()
-# Eingriffe je Fenster (t_z) in Log-Reihenfolge: "ids" (Array[int]) und "arten" (Array[StringName]).
+# Eingriffe je Fenster (t_z) in Log-Reihenfolge: "ids" (Array[int]) und "arten" (Array[StringName]). Nach dem Laden fehlt
+# das offene Fenster hier; der nächste Auftrag liest es aus dem Log ([method _eingriffe_aus_log]).
 var _eingriffe: Dictionary = {}
 # Aufträge des Verlaufs ohne alle Eingriffe (ID 0), die auf den zweiten Platz des Fensters warten.
 var _ohne_alle: Dictionary = {}
@@ -175,11 +176,11 @@ func _angenommen_melden(kommando: Kommando, log_index: int, zeit: int, wirkung: 
 		return
 	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
 			KommandoLog.kopiere_kommando(kommando), log_index, zeit, wirkung, _sichten)
-	_auftraege_ablegen(kommando, auftraege)
+	_auftraege_ablegen(kommando, log_index, auftraege)
 
 
 # Legt die Aufträge ab, die einen Kontingentplatz haben; ohne Planer alle.
-func _auftraege_ablegen(kommando: Kommando, auftraege: Array[KontrollAuftrag]) -> void:
+func _auftraege_ablegen(kommando: Kommando, log_index: int, auftraege: Array[KontrollAuftrag]) -> void:
 	if _planer == null:
 		for auftrag: KontrollAuftrag in auftraege:
 			_verwaltung.auftrag_ablegen(auftrag)
@@ -190,13 +191,14 @@ func _auftraege_ablegen(kommando: Kommando, auftraege: Array[KontrollAuftrag]) -
 			wartend.append(auftrag)
 			_ohne_alle[auftrag.t_z] = wartend
 			continue
-		var fenster_eingriffe: Dictionary = _eingriffe.get(auftrag.t_z, {"ids": [] as Array[int], "arten": [] as Array[StringName]})
+		if not _eingriffe.has(auftrag.t_z):
+			_eingriffe[auftrag.t_z] = _eingriffe_aus_log(kommando, log_index)
+		var fenster_eingriffe: Dictionary = _eingriffe[auftrag.t_z]
 		var ids: Array[int] = fenster_eingriffe["ids"]
 		var arten: Array[StringName] = fenster_eingriffe["arten"]
 		if not ids.has(auftrag.eingriff_id):
 			ids.append(auftrag.eingriff_id)
 			arten.append(kommando.art)
-		_eingriffe[auftrag.t_z] = fenster_eingriffe
 		if _planer.plaene(ids, arten).has(auftrag.eingriff_id):
 			_verwaltung.auftrag_ablegen(auftrag)
 	for t_z: int in _ohne_alle.keys():
@@ -206,6 +208,27 @@ func _auftraege_ablegen(kommando: Kommando, auftraege: Array[KontrollAuftrag]) -
 		for wartender: KontrollAuftrag in _ohne_alle[t_z]:
 			_verwaltung.auftrag_ablegen(wartender)
 		_ohne_alle.erase(t_z)
+
+
+# Eingriffe des Fensters, zu dem [param kommando] an [param log_index] gehört, vor ihm in Log-Reihenfolge. Das Fenster beginnt
+# mit dem Eingriff, der die Marke [constant NUTZ_MARKE] trägt; ist es das Kommando selbst, gibt es keine.
+func _eingriffe_aus_log(kommando: Kommando, log_index: int) -> Dictionary:
+	var ids: Array[int] = []
+	var arten: Array[StringName] = []
+	var i: int = -1 if kommando.nutzdaten.has(NUTZ_MARKE) else log_index - 1
+	while i >= 0:
+		var k: Kommando = _verlauf.log.eintrag(i)
+		if k == null or k.platzhalter:
+			break
+		if k.besitzer == KommandoDienst.BESITZER_SPIELER and k.eingriff_id != Kennungen.KEIN_EINGRIFF and not k.verworfen:
+			ids.append(k.eingriff_id)
+			arten.append(k.art)
+		if k.nutzdaten.has(NUTZ_MARKE):
+			break
+		i -= 1
+	ids.reverse()
+	arten.reverse()
+	return {"ids": ids, "arten": arten}
 
 
 ## Schritt 6: fragt den Nachweis nach der nächsten Grenze; -1 ohne Nachweis.

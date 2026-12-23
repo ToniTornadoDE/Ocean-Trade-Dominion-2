@@ -570,3 +570,26 @@ func _zwischenstand_fehlt_pruefen(host: Host, t_z: int, eingriff: int) -> void:
 		return
 	assert_str(String(e.grund)).is_equal(String(NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT))
 	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+
+
+# Neuladen im offenen Fenster, danach ein zweiter Eingriff im selben Fenster: Der Verlauf ohne alle (ID 0) wird erst mit dem
+# zweiten Platz fällig und muss den ersten Eingriff aus der Zeit vor dem Neuladen mitzählen. Sonst wartet der Nachweis bis
+# zum nächsten Laden auf „Wird gerechnet“.
+func test_zweiter_eingriff_nach_neuladen_im_offenen_fenster_wird_bereit() -> void:
+	var k: Array = await _eingriff_mit_platz()
+	var t_z: int = k[1]
+	await _schliessen(k[0])
+	var host: Host = await _host_nach_neuladen()
+	await _bis_live(host)
+
+	var zweiter: LogEintrag = await _schiffszahl(host, 1)
+
+	assert_object(zweiter).is_not_null()
+	assert_int(_nachweis(host).eintrag_finden(zweiter.eingriff_id).t_z).is_equal(t_z)
+	assert_object(host.start_ergebnis().kern.kontroll_verwaltung().auftrag_finden(t_z, Kennungen.KEIN_EINGRIFF)).is_not_null()
+	_uhr_s += host.start_ergebnis().fenster_max_s + 1
+	_fertig_rechnen(host)
+	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+	for id: int in [k[2], zweiter.eingriff_id]:
+		assert_int(_zustand(host, id)).is_equal(Z.BEREIT)
+		assert_str(String(_nachweis(host).eintrag_finden(id).grund)).is_empty()

@@ -92,6 +92,8 @@ Nachtrag Versuchsgrenze: Regression am 2026-12-23 auf 524c1c9d plus Nachtrag 023
 
 - Versuchsgrenze ohne Platz (Nachtrag 2026-12-23): Entstand zwischen Eingriff und Absturz kein Platz, kannte der geladene Platz den Auftrag nicht, und der Kern verwarf die Versuchsmarke. `KontrollVerwaltung` merkt sie sich jetzt und wendet sie an, sobald die Wiedergabe den Auftrag ablegt (`auftrag_ablegen`); sie meldet dann auch `kontrolle_gestartet` (ADR-0015 Lücke 4, Regeln 4 und 8). Speicherformat und ADR sind unverändert.
 
+- Zweiter Eingriff nach dem Neuladen (2026-12-23): Nach dem Laden kannte `ZwischenstandAblauf` die Eingriffe des offenen Fensters nicht mehr und legte den Verlauf ohne alle (ID 0) nie an; der Nachweis blieb bis zum nächsten Laden auf „Wird gerechnet“. Der Ablauf liest die Eingriffe jetzt aus dem Log bis zur Marke des Fensters. Speicherformat und ADR sind unverändert. Test: `test_zweiter_eingriff_nach_neuladen_im_offenen_fenster_wird_bereit`.
+
 ## Offen
 
 - Erledigt am 2026-12-23: Zwei Aufträge, die beide in jedem Versuch abstürzen, enden jetzt beide nach drei Versuchen. Die Versuchsmarke ist eine Liste mit einem Satz je Auftrag (ADR-0015 Regeln 3 und 4, Nachtrag 2026-12-23; `simulationskern_versuchsmarke_liste_test.gd`).
