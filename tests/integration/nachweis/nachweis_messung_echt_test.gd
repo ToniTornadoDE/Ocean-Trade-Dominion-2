@@ -5,6 +5,8 @@
 ## unabhängige Gegenprobe zum Wert, den der Nachweis aus dem Kontrollverlauf misst.
 extends GdUnitTestSuite
 
+const Szenarien := preload("res://tests/fixtures/ki-reederei/ki_szenarien.gd")
+const TEXTE: String = "res://assets/data/darstellung/nachweis_texte.json"
 const SPIELER: int = 1
 const FENSTER_S: int = 28_800
 const VORLAUF_S: int = 86_400
@@ -18,6 +20,18 @@ const SOLL: int = 1
 const FENSTER_STICHTAG_S: int = 86_400
 const ERLOES: StringName = WirtschaftLesesicht.ART_ERLOES
 const BETRIEB: StringName = WirtschaftLesesicht.ART_BETRIEB
+## AC-3 (Szenario `KV-1`, Offsets ab Szenariobeginn): Besitzer der KI, Eingriff, sein Fenster und die Sekunde des KI-Zugs darin.
+const KI: int = 2
+const KI_EINGRIFF_S: int = 4000
+const KI_FENSTER_S: int = 3600
+const KI_ZUG_S: int = 7200
+## Offset des Seams, der in `KV-1` für die Ladewirkung des Eingriffs steht.
+const KI_SEAM_S: int = 5000
+## Kasse von Besitzer 1: vor dem Eingriff zu knapp für ein Schiff (7 200 000), nach seiner Wirkung ausreichend; Kauf danach.
+const KI_KASSE_KNAPP_S: int = 3700
+const KASSE_KNAPP: int = 5_000_000
+const KASSE_REICHT: int = 10_000_000
+const KI_KAUF_S: int = 5100
 
 var _eingaben: NachweisFertigstellen.FertigEingaben
 
@@ -35,6 +49,23 @@ func before_test() -> void:
 	_eingaben = NachweisFertigstellen.FertigEingaben.new()
 
 
+# Hängt den echten Nachweis wie der Host an den Kern; muss vor der Gründung laufen.
+func _nachweis_anbinden(a: EchterKernAufbau, nachweis: Nachweis, fenster_s: int) -> void:
+	a.kern.nachweis_anmelden(nachweis)
+	nachweis.planer_quelle_setzen(a.kern.kontroll_planer)
+	nachweis.stellschrauben_setzen(a.befund.nachweis_stellschrauben)
+	var p: PrognoseEinstellungen = a.befund.prognose_einstellungen
+	var pm: Array[int] = [p.stufe_klein_pm, p.stufe_mittel_pm, p.stufe_gross_pm]
+	nachweis.fenster_max_quelle_setzen(func() -> int: return fenster_s)
+	nachweis.schwellen_quelle_setzen(func() -> Array[int]: return pm)
+	_eingaben.messpunkte_s = p.messpunkte_s
+	_eingaben.bk_min = 1
+	_eingaben.erloes_grund = 1
+	_eingaben.n_je_klasse = [1]
+	_eingaben.kosten_tag_je_klasse = [1]
+	nachweis.fertig_quelle_setzen(func() -> NachweisFertigstellen.FertigEingaben: return _eingaben)
+
+
 # [param stichtag_versatz]: ohne Wert (`KEIN_VERSATZ`) beginnt der Eingriff nach dem Vorlauf; sonst rechnet der Lauf nach dem
 # Vorlauf weiter bis zur Sekunde `naechster Stichtag + stichtag_versatz` und setzt den Eingriff dort.
 func _lauf(mit_eingriff: bool, soll: int = 3, schiffe_zusatz: bool = true, stichtag_versatz: int = KEIN_VERSATZ,
@@ -47,19 +78,7 @@ func _lauf(mit_eingriff: bool, soll: int = 3, schiffe_zusatz: bool = true, stich
 	kb["fenster_max_s"] = str(fenster_s)
 	assert_bool(l.a.kern.klasse_b_uebernehmen(kb)).is_true()
 	l.nachweis = Nachweis.new()
-	l.a.kern.nachweis_anmelden(l.nachweis)
-	l.nachweis.planer_quelle_setzen(l.a.kern.kontroll_planer)
-	l.nachweis.stellschrauben_setzen(l.a.befund.nachweis_stellschrauben)
-	var p: PrognoseEinstellungen = l.a.befund.prognose_einstellungen
-	var pm: Array[int] = [p.stufe_klein_pm, p.stufe_mittel_pm, p.stufe_gross_pm]
-	l.nachweis.fenster_max_quelle_setzen(func() -> int: return fenster_s)
-	l.nachweis.schwellen_quelle_setzen(func() -> Array[int]: return pm)
-	_eingaben.messpunkte_s = p.messpunkte_s
-	_eingaben.bk_min = 1
-	_eingaben.erloes_grund = 1
-	_eingaben.n_je_klasse = [1]
-	_eingaben.kosten_tag_je_klasse = [1]
-	l.nachweis.fertig_quelle_setzen(func() -> NachweisFertigstellen.FertigEingaben: return _eingaben)
+	_nachweis_anbinden(l.a, l.nachweis, fenster_s)
 	assert_bool(l.a.gruenden()).is_true()
 	l.a.bestuecken()
 	# Fünf Schiffe auf der Linie, damit `schiffszahl_setzen` mindern kann (der Aufbau legt nur eines an).
@@ -197,4 +216,88 @@ func test_ac2_massnahme_vor_und_nach_dem_stichtag_misst_gleich() -> void:
 	assert_int(nach).is_equal(vor)
 
 
+# Szenario `KV-1` (Eingriff: Taktwechsel der Startlinie) mit einem Ergebnis ungleich 0: Seams stehen für die Wirkung des Eingriffs
+# und laufen nur im Hauptverlauf. Neben der geladenen Welt-Ladung bringt er Geld, von dem Besitzer 1 später ein Schiff kauft (ID 0).
+# Ohne den Eingriff scheitert dieser Kauf an der Kasse (GDD Edge Case „`schiff_kaufen` (ID 0) im Kontrollverlauf“): Der Betrieb des
+# Schiffs steckt im Ergebnis und ist keine Ursache. [param mit_eingriff] false ist der Lauf ohne Eingriff und ohne seine Wirkung.
+func _ki_szenario(mit_eingriff: bool) -> Szenarien.Szenario:
+	var s: Szenarien.Szenario = Szenarien.kv_1()
+	s.seams.insert(0, {"offset": KI_KASSE_KNAPP_S, "art": Szenarien.SEAM_KASSE, "besitzer": SPIELER, "betrag": KASSE_KNAPP})
+	s.seams.append({"offset": KI_SEAM_S, "art": Szenarien.SEAM_KASSE, "besitzer": SPIELER, "betrag": KASSE_REICHT})
+	if not mit_eingriff:
+		s.spieler_kommandos = []
+		s.seams = s.seams.filter(func(seam: Dictionary) -> bool: return (seam["offset"] as int) != KI_SEAM_S)
+	s.spieler_kommandos.append({"offset": KI_KAUF_S, "art": &"schiff_kaufen", "nutzdaten": InvestitionenKauf.schiff_nutzdaten(1, 1)})
+	return s
 
+
+# Baut das Szenario mit angemeldetem Nachweis und Fenster [constant KI_FENSTER_S]; der Lauf steht am Szenariobeginn.
+func _ki_aufbauen(s: Szenarien.Szenario, nachweis: Nachweis) -> Szenarien.Lauf:
+	s.vor_gruendung = func(a: EchterKernAufbau) -> void:
+		var kb: Dictionary = Fracht30Lauf.klasse_b_lesen()
+		kb["fenster_max_s"] = str(KI_FENSTER_S)
+		assert_bool(a.kern.klasse_b_uebernehmen(kb)).is_true()
+		_nachweis_anbinden(a, nachweis, KI_FENSTER_S)
+	var l: Szenarien.Lauf = Szenarien.aufbauen(s)
+	assert_array(l.a.startfehler).is_empty()
+	return l
+
+
+# Arten der Kommandos der KI in der Sekunde ihres Zugs (Offset [constant KI_ZUG_S]).
+func _ki_zug(log: KommandoLog, s0: int) -> Array[String]:
+	var arten: Array[String] = []
+	for i: int in log.groesse():
+		var k: Kommando = log.eintrag(i)
+		if k.besitzer == KI and k.zeitstempel == s0 + KI_ZUG_S:
+			arten.append(String(k.art))
+	return arten
+
+
+# AC-3 (GDD AC-58): Ohne den Eingriff handelt die KI im Kontrollverlauf anders als im Hauptverlauf. Das Ergebnis ist die
+# Hauptbuchdifferenz zum Lauf ohne Eingriff und ungleich 0, kein Erklärwert erreicht die Schwelle: `ursache` 0, Satz nur mit dem Was.
+func test_ac3_ki_reaktion_im_kontrollverlauf_ohne_ursache() -> void:
+	var s: Szenarien.Szenario = _ki_szenario(true)
+	var nachweis: Nachweis = Nachweis.new()
+	var l: Szenarien.Lauf = _ki_aufbauen(s, nachweis)
+	Szenarien.laufen(l, s, KI_EINGRIFF_S + KI_FENSTER_S)
+	assert_int(l.spieler_ergebnisse.size()).is_equal(2)
+	for ergebnis: PruefErgebnis in l.spieler_ergebnisse:
+		assert_str(String(ergebnis.grund)).is_empty()
+	var eingriff: int = l.spieler_ergebnisse[0].eingriff_id
+	var haupt_be: int = _be(l.a)
+	var ohne: Szenarien.Szenario = _ki_szenario(false)
+	var r: Szenarien.Lauf = _ki_aufbauen(ohne, Nachweis.new())
+	Szenarien.laufen(r, ohne, KI_EINGRIFF_S + KI_FENSTER_S)
+	var ohne_be: int = _be(r.a)
+	assert_int(r.spieler_ergebnisse.size()).is_equal(1)
+	assert_bool(r.spieler_ergebnisse[0].angenommen).is_false()
+	Szenarien.laufen(l, s, KI_EINGRIFF_S + KI_FENSTER_S + 1)
+
+	# Voraussetzung: Im selben Zug handelt die KI in den beiden Verläufen verschieden.
+	var z: KontrollVerwaltung.Zwischenstand = l.a.kern.kontroll_verwaltung().get(&"_zwischenstaende")[0]
+	var fork: KernFork = KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, z.fork.als_verlauf())
+	var halt: HaltMarke = HaltMarke.new()
+	halt.t_s = l.s0 + KI_EINGRIFF_S + KI_FENSTER_S
+	var haupt_log: KommandoLog = l.a.kern.get(&"_log") as KommandoLog
+	assert_bool(Kontrollverlauf.new(fork, haupt_log, eingriff, null).rechnen(halt)).is_true()
+	assert_array(_ki_zug(haupt_log, l.s0)).is_equal(["region_erschliessen"])
+	assert_array(_ki_zug(fork.get(&"_log") as KommandoLog, l.s0)).is_equal(["linie_kaufen"])
+
+	var e: NachweisEintrag = nachweis.eintrag_finden(eingriff)
+	assert_object(e).is_not_null()
+	assert_bool(nachweis.fenster_freigegeben(l.s0 + KI_EINGRIFF_S)).is_true()
+	assert_bool(e.fertig).is_true()
+	assert_str(String(e.grund)).is_empty()
+	# Nur Betrieb: Das zweite Schiff kostet, eigene Fracht gibt es in keinem der beiden Verläufe.
+	assert_int(e.ergebnis).is_less(0)
+	assert_int(e.ergebnis).is_equal(haupt_be - ohne_be)
+	assert_int(e.ursache).is_equal(0)
+	assert_int(l.a.kern.fehler_wert()).is_equal(0)
+	var sprache: NachweisSatz = NachweisSatz.aus_text(FileAccess.get_file_as_string(TEXTE))
+	var was: String = sprache.was(e, "Startlinie")
+	assert_str(was).is_not_empty()
+	var warum: String = sprache.warum(e.ursache, e.ergebnis)
+	assert_str(warum).is_empty()
+	assert_str(sprache.satz(was, warum)).is_equal(sprache.satz(was, ""))
+	# Gegenprobe: Mit einer Ursache bekäme derselbe Eintrag einen anderen Satz.
+	assert_str(sprache.satz(was, sprache.warum(1, e.ergebnis))).is_not_equal(sprache.satz(was, warum))

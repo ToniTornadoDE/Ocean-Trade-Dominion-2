@@ -88,7 +88,7 @@ Keine.
 | 022 | Fensterdaten des Nachweises im Spielstand | Integration | Complete | ADR-0015, ADR-0002, ADR-0006, ADR-0001 |
 | 023 | Neuladen während „Wird gerechnet“ und Versuche erschöpft | Integration | In Review | ADR-0015, ADR-0006, ADR-0002 |
 | 024 | Integration: Einträge nur für Eingriffe, Erschließung ohne Nachweis | Integration | Complete | ADR-0001, ADR-0005, ADR-0006 |
-| 025 | Integration: Messung mit echter Wirtschaft, Stichtag und KI-Reaktion | Integration | Blocked | ADR-0006, ADR-0001 |
+| 025 | Integration: Messung mit echter Wirtschaft, Stichtag und KI-Reaktion | Integration | In Review | ADR-0006, ADR-0001 |
 | 026 | Integration: Neuer Besuch während „Wird gerechnet“ und Verdrängung | Integration | Complete | ADR-0006, ADR-0001 |
 | 027 | Integration: Neun Tage Abwesenheit und Nachweis-Vorlauf | Integration | Complete | ADR-0003, ADR-0006, ADR-0001 |
 | 028 | Integration: Regeldaten geändert ergibt „Regeln geändert“ | Integration | Complete | ADR-0006, ADR-0002, ADR-0004 |
