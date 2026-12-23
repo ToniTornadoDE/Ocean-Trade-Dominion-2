@@ -18,9 +18,9 @@
 ##   direkt hinaus (Story 015, AC-19).
 ## [br]- Solange das Halbblatt offen ist, geht seine Oberkante an `karte.halbblatt_oberkante(dp)`; beim Schließen die
 ##   Bildhöhe (für die Karte: Halbblatt zu).
-## [br]- AC-30: Ein Fenster, das bei offenem Halbblatt Bereit wird ([method fenster_bereit]), hält der Knoten als
-##   Kennung zurück. Beim Schließen meldet er zuerst „Halbblatt zu“ an die Karte, gibt dann die Folgen frei und erst
-##   danach geht es zur Entscheidungs-Oberfläche weiter. Ein neues „Öffnen“ verwirft die zurückgehaltenen Kennungen.
+## [br]- AC-30: Ein Fenster, das bei offenem Halbblatt Bereit wird, hält die Karte selbst zurück: Mit der Oberkante des
+##   Halbblatts gilt sie nicht als frei ([method Karte.frei]). Beim Schließen meldet der Knoten zuerst „Halbblatt zu“ an die
+##   Karte und erst danach geht es zur Entscheidungs-Oberfläche weiter.
 ##
 ## [br]- Story 015 (Regeln 13 und 14, AC-20, AC-37): „Weiter“ und Wischen nach unten
 ##   ([signal RueckkehrHalbblatt.schliessen_verlangt]) schließen das Halbblatt und senden [signal ende_der_rueckkehr]
@@ -57,7 +57,6 @@ var _karte: Object
 var _bild_h: int = 0
 var _uhr_ms: Callable = Callable()
 var _hat_eintraege: Callable = Callable()
-var _folge_freigeben: Callable = Callable()
 # Bahnen zu einer Ergebniskarte: `func(snapshot: Snapshot, bezug: Variant) -> Array[PackedVector2Array]` (AC-26).
 var _bahn_quelle: Callable = Callable()
 var _bahn_gezeigt: bool = false
@@ -69,8 +68,6 @@ var _nah_versatz: Vector2 = Vector2.ZERO
 # true, solange die Karte die leere Bahnen-Quelle des vollen Logbuchs trägt.
 var _gedeckt: bool = false
 var _halbblatt_offen: bool = false
-# Kennungen der Fenster, deren Kartenfolge bis zum Schließen des Halbblatts wartet (AC-30), in Bereit-Reihenfolge.
-var _zurueckgehalten: Array[int] = []
 var _ende_ms: int = -1
 var _halbblatt_ms: int = -1
 var _logbuch: LogbuchBlatt
@@ -86,13 +83,12 @@ var _melde_ms: int = -1
 ## Signalen `einsetz_folge_beendet()` und
 ## `tipp_im_lauf()`. [param bild_h] ist die Bildhöhe in dp (Halbblatt zu). [param uhr_ms] ist die Wanduhr
 ## `func() -> int` in ms (ungültig: `Time.get_ticks_msec`), auch für den Streifen. [param hat_eintraege] ist
-## `func() -> bool`: ob das Halbblatt Einträge hat (ungültig: true; Story 014/015). [param folge_freigeben] ist
-## `func(kennung: int) -> void` und startet die zurückgehaltene Kartenfolge eines Fensters (AC-30). [param logbuch] ist
+## `func() -> bool`: ob das Halbblatt Einträge hat (ungültig: true; Story 014/015). [param logbuch] ist
 ## das Logbuch-Blatt (Story 016); ohne es gibt es kein Hochziehen und kein [method logbuch_oeffnen] (Story 015).
 func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: ZeitrafferAbnehmer, lauf_uhr: LaufUhr,
 		besuchsgrenze: Besuchsgrenze, streifen: Logstreifen, halbblatt: RueckkehrHalbblatt, karte: Object, bild_h: int,
 		uhr_ms: Callable = Callable(), hat_eintraege: Callable = Callable(),
-		folge_freigeben: Callable = Callable(), logbuch: LogbuchBlatt = null) -> void:
+		logbuch: LogbuchBlatt = null) -> void:
 	if _zustand != null and _zustand.zustand_geaendert.is_connected(_bei_wechsel):
 		_zustand.zustand_geaendert.disconnect(_bei_wechsel)
 	if _karte != null:
@@ -122,9 +118,7 @@ func einrichten(lesesicht: LesesichtPort, zustand: ZeitrafferZustand, abnehmer: 
 	_bild_h = bild_h
 	_uhr_ms = uhr_ms
 	_hat_eintraege = hat_eintraege
-	_folge_freigeben = folge_freigeben
 	_logbuch = logbuch
-	_zurueckgehalten.clear()
 	_halbblatt_offen = false
 	_ende_gemeldet = true
 	_melde_ms = -1
@@ -186,22 +180,6 @@ func bild_schritt(snapshot: Snapshot) -> void:
 		_bahn_oberkante_melden()
 
 
-## Ein Fenster mit der Kennung [param kennung] ist Bereit geworden (AC-30). Bei offenem Halbblatt wartet seine Kartenfolge
-## bis zum Schließen; sonst gibt der Knoten sie sofort frei. Die Zeile im Halbblatt setzt der Inhalt (Story 014,
-## [method RueckkehrHalbblatt.inhalt_setzen]) ohne Animation.
-func fenster_bereit(kennung: int) -> void:
-	if _halbblatt_offen:
-		if not _zurueckgehalten.has(kennung):
-			_zurueckgehalten.append(kennung)
-		return
-	_freigeben(kennung)
-
-
-## Zurückgehaltene Fenster-Kennungen in Bereit-Reihenfolge (Kopie).
-func zurueckgehalten() -> Array[int]:
-	return _zurueckgehalten.duplicate()
-
-
 ## true, solange das Halbblatt offen ist.
 func halbblatt_offen() -> bool:
 	return _halbblatt_offen
@@ -253,23 +231,15 @@ func _bei_wechsel(alt: ZeitrafferZustand.Zustand, neu: ZeitrafferZustand.Zustand
 		_ende_ms = _jetzt_ms()
 		_karte.call(&"ende")
 	elif neu == _Z.RUHE:
-		# Ein neues „Öffnen“ schließt ohne Übergang: zurückgehaltene Folgen gehören nicht in den neuen Besuch.
 		var neues_oeffnen: bool = _zustand.oeffnen_wartet()
 		_halbblatt_schliessen()
 		if neues_oeffnen:
-			_zurueckgehalten.clear()
 			# Ein offenes Logbuch schließt ohne Meldung (AC-37); erst danach gilt der Merker für den neuen Besuch.
 			if _logbuch != null:
 				_logbuch.oeffnen_kam()
 			_ende_gemeldet = false
-		else:
-			var kennungen: Array[int] = _zurueckgehalten.duplicate()
-			_zurueckgehalten.clear()
-			for k: int in kennungen:
-				_freigeben(k)
 	elif neu == _Z.LAUF or neu == _Z.AUFHOLEN:
 		_halbblatt_schliessen()
-		_zurueckgehalten.clear()
 
 
 func _bei_folge_beendet() -> void:
@@ -431,11 +401,6 @@ func _bahn_oberkante_melden() -> void:
 		return
 	var im_logbuch: bool = _logbuch != null and _logbuch.visible
 	_karte.call(&"halbblatt_oberkante", float(_logbuch.oberkante() if im_logbuch else _halbblatt.oberkante()))
-
-
-func _freigeben(kennung: int) -> void:
-	if _folge_freigeben.is_valid():
-		_folge_freigeben.call(kennung)
 
 
 func _eintraege_da() -> bool:

@@ -106,7 +106,7 @@ func _aufbau(sicht: NachweisLesesicht) -> void:
 	_lb.visible = false
 	_zr = auto_free(Zeitraffer.new())
 	_zr.einrichten(_kern, _zustand, abnehmer, lauf_uhr, grenze, streifen, _hb, _karte, BILD.y,
-			func() -> int: return ms[0], func() -> bool: return true, Callable(), _lb)
+			func() -> int: return ms[0], func() -> bool: return true, _lb)
 	var port: KarteFakes.FakePort = _port
 	var karte: Karte = _karte
 	_zr.bahn_quelle_setzen(func(s: Snapshot, bezug: Variant) -> Array[PackedVector2Array]:

@@ -21,7 +21,6 @@ const BILD_MS: int = 16
 const BILDER_MAX: int = 3000
 ## Wartezeit ohne „Ende der Einsetz-Folge“: weit über der Grenze von 2 000 ms.
 const OHNE_FOLGE_MS: int = 5000
-const KENNUNG: int = 7
 
 
 ## Karten-Double: dieselben Methoden und Signale, die 16 an der Karte nutzt; schreibt in ein gemeinsames Protokoll.
@@ -146,10 +145,8 @@ func _aufbau(kern_zustand: StringName = &"live", bewegung_reduziert: bool = fals
 	_eo.protokoll = _protokoll
 	_zr = auto_free(Zeitraffer.new())
 	var eintraege: Array[bool] = _eintraege
-	var protokoll: Array[String] = _protokoll
 	_zr.einrichten(_kern, _zustand, _abnehmer, _lauf_uhr, _grenze, _streifen, _hb, _karte, BILD.y,
-			func() -> int: return ms[0], func() -> bool: return eintraege[0],
-			func(k: int) -> void: protokoll.append("folge:%d" % k))
+			func() -> int: return ms[0], func() -> bool: return eintraege[0])
 	_eo.zeitraffer_verbinden(_zr)
 
 
@@ -398,8 +395,9 @@ func test_oberkante_an_die_karte() -> void:
 	assert_float(_karte.oberkanten.back()).is_equal(float(BILD.y))
 
 
-# AC-30: Zeile wechselt ohne Animation; die Kartenfolge wartet bis zum Schließen und läuft vor der Folge der EO.
-func test_ac30_folge_zurueckgehalten_bis_schliessen_vor_eo() -> void:
+# AC-30: Zeile wechselt ohne Animation; beim Schließen erfährt die Karte „Halbblatt zu“ vor der Folge der EO. Dass die
+# Kartenfolge bis dahin wartet, prüft `bahn_zeigen_test.gd` mit der echten Karte.
+func test_ac30_zeile_wechselt_ohne_animation_und_halbblatt_zu_vor_eo() -> void:
 	_aufbau()
 	_hb.inhalt_setzen(T_S - ABW_KURZ_S, ABW_KURZ_S, [_rechnet()], _verlauf())
 	_oeffnen(ABW_KURZ_S)
@@ -407,36 +405,12 @@ func test_ac30_folge_zurueckgehalten_bis_schliessen_vor_eo() -> void:
 	assert_bool(_zr.halbblatt_offen()).is_true()
 	assert_object(_hb.find_child("Fenster0", true, false)).is_not_instanceof(Ergebniskarte)
 	# Fenster wird Bereit: Zeile im selben Bild ersetzt, kein Tween.
-	_zr.fenster_bereit(KENNUNG)
 	_hb.inhalt_setzen(T_S - ABW_KURZ_S, ABW_KURZ_S, [_fertig()], _verlauf())
 	assert_object(_hb.find_child("Fenster0", true, false)).is_instanceof(Ergebniskarte)
 	assert_array(get_tree().get_processed_tweens()).is_empty()
-	assert_array(_zr.zurueckgehalten()).contains_exactly([KENNUNG])
-	assert_array(_protokoll.filter(func(p: String) -> bool: return p.begins_with("folge"))).is_empty()
 	_protokoll.clear()
-	_zustand.ereignis(ZeitrafferZustand.E_SCHLIESSEN)
-	assert_array(_protokoll).contains_exactly(["oberkante:%d" % BILD.y, "folge:%d" % KENNUNG])
-	assert_int(_eo.rufe).is_equal(0)
-	# Stellvertretend für Story 015: erst danach beginnt die Folge der EO.
-	_zr.ende_der_rueckkehr.emit()
-	assert_array(_protokoll).contains_exactly(["oberkante:%d" % BILD.y, "folge:%d" % KENNUNG, "eo_folge"])
-
-
-# AC-30, Gegenfall: ohne offenes Halbblatt läuft die Folge sofort; ein neues „Öffnen“ verwirft Zurückgehaltenes.
-func test_ac30_ohne_halbblatt_sofort_und_oeffnen_verwirft() -> void:
-	_aufbau()
-	_zr.fenster_bereit(KENNUNG)
-	assert_array(_protokoll).contains_exactly(["folge:%d" % KENNUNG])
-	_protokoll.clear()
-	_oeffnen(ABW_KURZ_S)
-	_karte.einsetz_folge_beendet.emit()
-	_zr.fenster_bereit(KENNUNG)
-	_kern.oeffnen_setzen(T_S + 1000)
-	_uhr.s = T_S + 1000
-	_schritt()
-	assert_bool(_zr.halbblatt_offen()).is_false()
-	assert_array(_zr.zurueckgehalten()).is_empty()
-	assert_array(_protokoll.filter(func(p: String) -> bool: return p.begins_with("folge"))).is_empty()
+	_hb.schliessen_verlangt.emit()
+	assert_array(_protokoll).contains_exactly(["oberkante:%d" % BILD.y, "eo_folge"])
 
 
 # Regel 6, AC-16 Teil Zeichen: bild_schritt gibt die Einträge des Abnehmers mit der Tabelle aus zeichen_ids_setzen an den

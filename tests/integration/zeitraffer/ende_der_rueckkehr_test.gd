@@ -143,7 +143,7 @@ func _aufbau(mit_eintraegen: bool = true) -> void:
 	_zr = auto_free(Zeitraffer.new())
 	var eintraege: Array[bool] = _eintraege
 	_zr.einrichten(_kern, _zustand, abnehmer, lauf_uhr, _grenze, streifen, _hb, _karte, BILD.y,
-			func() -> int: return ms[0], func() -> bool: return eintraege[0], Callable(), _lb)
+			func() -> int: return ms[0], func() -> bool: return eintraege[0], _lb)
 	_eo.zeitraffer_verbinden(_zr)
 
 

@@ -264,7 +264,7 @@ func anhaengen(host: Node, kern: Kern, uhr: UhrPort, karte: Karte, oberflaeche: 
 	logbuch.visible = false
 	var hat: Array[bool] = _liste_hat_eintraege
 	zeitraffer.einrichten(port, _zustand, _abnehmer, _lauf_uhr, _grenze, streifen, halbblatt, karte, bild.y,
-			Callable(), func() -> bool: return hat[0], Callable(), logbuch)
+			Callable(), func() -> bool: return hat[0], logbuch)
 	zeitraffer.bahn_quelle_setzen(func(snapshot: Snapshot, bezug: Variant) -> Array[PackedVector2Array]:
 		return bahnen_zum_eingriff(snapshot, port.nachweis_lesen(snapshot) as NachweisLesesicht, karte.weltdaten(),
 				int(bezug)))
