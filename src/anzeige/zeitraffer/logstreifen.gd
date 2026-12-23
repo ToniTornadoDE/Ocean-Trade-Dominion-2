@@ -246,11 +246,12 @@ func _pille_zeichnen(b: Dictionary, farbe: Color, deck: float) -> void:
 	var breite: float = _schrift_fett.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x + 2 * b.innen
 	var x: float = b.anker_x - breite / 2.0 if b.mittig else b.anker_x
 	var hoehe: float = b.hoehe
-	var r: float = hoehe / 2.0
 	var y: float = b.y
-	draw_rect(Rect2(x + r, y, breite - 2 * r, hoehe), farbe)
-	draw_circle(Vector2(x + r, y + r), r, farbe, true, -1.0, true)
-	draw_circle(Vector2(x + breite - r, y + r), r, farbe, true, -1.0, true)
+	# Eine Fläche statt Rechteck und zwei Kreisen: Beim Einblenden wären deren Überlappungen sonst heller.
+	var kasten: StyleBoxFlat = StyleBoxFlat.new()
+	kasten.bg_color = farbe
+	kasten.set_corner_radius_all(ceili(hoehe / 2.0))
+	draw_style_box(kasten, Rect2(x, y, breite, hoehe))
 	var schrift: Color = b.schrift
 	schrift.a *= deck
 	var grund: float = y + (hoehe - _schrift_fett.get_height(groesse)) / 2.0 + _schrift_fett.get_ascent(groesse)
