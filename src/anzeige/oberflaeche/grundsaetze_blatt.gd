@@ -70,6 +70,14 @@ class Werte:
 	func folge(wahl: String, kurz_teu: int) -> String:
 		return folgen.get(wahl, "").replace(PLATZHALTER, str(kurz_teu))
 
+	## Ablehnungstext zu [param grund] (Tabelle Ablehnungstexte): [param kais] ist die geltende Kaizahl für
+	## `kais_unveraendert`, [param kais_max] die Grenze für `kais_ungueltig`. Leer für Gründe anderer Systeme.
+	func ablehnung(grund: StringName, kais: int, kais_max: int) -> String:
+		var g: String = String(grund)
+		if g == "kais_unveraendert" and kais == 1:
+			g = "kais_unveraendert_1"
+		return ablehnungen.get(g, "").replace(PLATZHALTER, str(kais_max if g == "kais_ungueltig" else kais))
+
 	## Liest [param roh]; `null` bei ungültigem JSON, fehlendem Text, Namen oder Satz zur Folge.
 	static func aus_text(roh: String) -> Werte:
 		var daten: Variant = JSON.parse_string(roh)
@@ -377,13 +385,9 @@ func knopf_text() -> String:
 ## Ablehnungstext zu [param grund] (Tabelle Ablehnungstexte); [param kais] ist die aktuelle Kaizahl bei
 ## `kais_unveraendert`. Unbekannte Gründe liefert der Kern-Text.
 func ablehnung_text(grund: StringName, kais: int = 0) -> String:
-	var g: String = String(grund)
-	if g == "kais_unveraendert" and kais == 1:
-		g = "kais_unveraendert_1"
-	if not _werte.ablehnungen.has(g):
+	if not ist_systemgrund(grund):
 		return _kern_text.call(grund) if _kern_text.is_valid() else ""
-	var zahl: int = _kais_max if g == "kais_ungueltig" else kais
-	return _werte.ablehnungen[g].replace(PLATZHALTER, str(zahl))
+	return _werte.ablehnung(grund, kais, _kais_max)
 
 
 ## Wahr, wenn [param grund] ein Grund des Systems ist (Text am Feld) und kein Grund des Kerns (Text am Knopf).

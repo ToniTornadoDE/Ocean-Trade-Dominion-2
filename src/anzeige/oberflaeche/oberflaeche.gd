@@ -927,6 +927,8 @@ func streifen_oeffnen(st: Bestaetigungsstreifen) -> void:
 		return
 	var oben: Sheet = _stapel.oben()
 	st.hoehe_gemeldet = func() -> void: _melden(_stapel.oberkante())
+	if not st.ablehnung_satz.is_valid():
+		st.ablehnung_satz = _kai_ablehnung
 	st.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
 		Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
 	st.oeffnen(oben, kommando_weg(oben))
@@ -1189,6 +1191,15 @@ func _grund_satz(grund: StringName) -> String:
 	if _grund_text.is_valid():
 		return _grund_text.call(grund)
 	return _grund_fallback(grund)
+
+
+# Satz von Engpass und Grundsätze zu einem abgelehnten Kaikauf (Engpass AC-42); leer für andere Käufe und Gründe. Bei
+# `kais_unveraendert` ist die Zahl des Kommandos die geltende.
+func _kai_ablehnung(grund: StringName, k: Kommando) -> String:
+	if _grundsaetze_werte == null or k.art != Investitionen.ART_KAI_KAUFEN:
+		return ""
+	return _grundsaetze_werte.ablehnung(grund, int(k.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)),
+			int(_regeln.get("kais_max", 0)))
 
 
 # Satz ohne eigene Quelle: Textschlüssel; `nicht_live` ist „Netz holt auf“.
