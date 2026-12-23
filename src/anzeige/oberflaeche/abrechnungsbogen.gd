@@ -354,6 +354,10 @@ var _weiter_knopf: Button = null
 var _verlauf: Verlauf = null
 var _kopf_farbe: Color = Color.BLACK
 var _kopf: PanelContainer = null
+# Stichtag rechts im Kopf; fehlt darunter der Platz, eine Lesezeile in [member _spalte] hinter dem nächsten Stichtag.
+var _stichtag: Label = null
+var _spalte: VBoxContainer = null
+var _stichtag_platz: int = 0
 # Gesamthöhe (`x`) und Höhe unter `daumen_oben` (`y`) in dp; null vor [method lage_setzen].
 var _lage: Vector2 = Vector2.ZERO
 var _rand: float = 0.0
@@ -410,10 +414,33 @@ func _lage_anwenden() -> void:
 		return
 	custom_minimum_size.y = _lage.x
 	var oben_h: float = maxf(_lage.x - _kopf.get_combined_minimum_size().y - _lage.y, 0.0)
+	if _stichtag.get_parent() != _spalte and oben_h < _lesbar_mindestens():
+		_stichtag_scrollen()
+		oben_h = maxf(_lage.x - _kopf.get_combined_minimum_size().y - _lage.y, 0.0)
 	_oben.custom_minimum_size.y = oben_h
 	_rolle.deckel = oben_h
 	var weiter_h: float = _weiter_knopf.get_combined_minimum_size().y + _werte.band_luecke if _weiter_knopf != null else 0.0
 	_liste.deckel = maxf(_lage.y - weiter_h, _werte.eintrag_h)
+
+
+# Höhe, die unter dem Kopf mindestens frei sein soll: die Kasse und drei Zeilen in der geltenden Textgröße.
+func _lesbar_mindestens() -> float:
+	var schrift: Font = get_theme_default_font()
+	return _werte.zeilen_rand + maxf(schrift.get_height(_werte.schrift_kasse), _werte.lesezeile_h) \
+			+ 3.0 * maxf(schrift.get_height(_werte.schrift_zeile), _werte.lesezeile_h)
+
+
+# Bei großer Schrift auf kleinem Bild (Regel 25) steht nur der Titel fest. Der Stichtag scrollt als Lesezeile mit, und der
+# Hinweis „scrollt“ entfällt, weil er eine der wenigen Zeilen verdeckt; der Scrollbalken zeigt den Rest. Bis zum nächsten
+# Aufbau bleibt es dabei.
+func _stichtag_scrollen() -> void:
+	_stichtag.get_parent().remove_child(_stichtag)
+	_stichtag.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_stichtag.add_theme_color_override(&"font_color", _werte.petrol)
+	_spalte.add_child(_stichtag)
+	_spalte.move_child(_stichtag, _stichtag_platz)
+	_stichtag.visible = not _stichtag.text.is_empty()
+	_rolle.rest_text = Callable()
 
 
 # Der Scrollbalken der Zeilen liegt im Seitenrand, damit die Beträge mit Stichtag und Pfeilen fluchten.
@@ -533,6 +560,7 @@ func _kopf_bauen() -> void:
 	stichtag.custom_minimum_size.x = ThemeDB.fallback_font.get_string_size(_inhalt.kopf_stichtag.get_slice(" · ", 1),
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, _werte.schrift_zeile).x
 	reihe.add_child(stichtag)
+	_stichtag = stichtag
 
 
 # Zeilen und Verlauf zwischen Kopf und `daumen_oben`; sie scrollen, wenn sie nicht hineinpassen.
@@ -551,6 +579,7 @@ func _zeilen_bauen() -> void:
 	var spalte := VBoxContainer.new()
 	spalte.add_theme_constant_override(&"separation", 0)
 	spalte.mouse_filter = Control.MOUSE_FILTER_PASS
+	_spalte = spalte
 	var rand: MarginContainer = _mit_rand(spalte)
 	rand.add_theme_constant_override(&"margin_top", int(_werte.zeilen_rand))
 	_rolle.inhalt().add_child(rand)
@@ -565,6 +594,7 @@ func _zeilen_bauen() -> void:
 	if _inhalt.saldo != null:
 		_zeile(spalte, _inhalt.saldo, _werte.petrol)
 	_zeile(spalte, _inhalt.stichtag, _leise())
+	_stichtag_platz = spalte.get_child_count()
 	for p: Zeile in _inhalt.posten:
 		_zeile(spalte, p, _werte.petrol)
 	var reihe := HBoxContainer.new()

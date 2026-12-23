@@ -71,7 +71,7 @@ Das Sheet „Darstellung“ im Kontor trägt die Geräte-Einstellungen „Bewegu
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/geraete_einstellungen_test.gd`, grün; Screenshot `eo-textgroesse-200.png` und Bildfolge zu AC-46 in `production/qa/evidence/`.
 
-**Status**: [ ] Teilweise, 2026-12-23: `eo-textgroesse-200.png` und Bildfolge `eo-bewegung-an-folge-2026-12-23.png` vorhanden. Die Textgröße wirkt seit 3a926d4f auf alle Sheets und Panels. Die Beschriftung der Karte bleibt fest (GDD Regel 25, Entscheidung des Nutzers 2026-12-23). Offen: Hinweisband, Zeitraffer-Sheets. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
+**Status**: [ ] Teilweise, 2026-12-23: `eo-textgroesse-200.png` und Bildfolge `eo-bewegung-an-folge-2026-12-23.png` vorhanden. Die Textgröße wirkt seit 3a926d4f auf alle Sheets und Panels. Die Beschriftung der Karte bleibt fest (GDD Regel 25, Entscheidung des Nutzers 2026-12-23). Hinweisband, Rückkehr-Halbblatt und Logbuch wachsen seit 2026-12-23 mit (`eo-textgroesse-blaetter-band-320-2026-12-23.png` und `-393-`). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`. Im Abrechnungsbogen bleibt die Kasse seit 2026-12-23 auch bei 200 % auf 320 × 568 ganz lesbar (`eo-abrechnungsbogen-200-320-2026-12-23.png`).
 
 ---
 

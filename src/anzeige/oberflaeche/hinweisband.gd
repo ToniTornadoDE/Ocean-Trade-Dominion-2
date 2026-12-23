@@ -23,6 +23,10 @@ var _werte: HinweisbandWerte = null
 var _welt_da: bool = false
 var _band: StringName = SpielstandLesesicht.BAND_KEINS
 var _text: String = ""
+# Schriftfaktor in Promille (Regel 25).
+var _schrift_pm: int = EoSchrift.NORMAL_PM
+# Die gezeichnete Zeile samt Pfeil, bei Platzmangel gekürzt.
+var _gezeigt: String = ""
 var _bild: Dictionary = {"b": 0.0, "h": 0.0, "safe_o": 0.0, "safe_u": 0.0}
 
 
@@ -45,6 +49,24 @@ func einrichten(sicht: SpielstandLesesicht, werte: HinweisbandWerte) -> void:
 func bild_setzen(bild: Dictionary) -> void:
 	_bild = bild.duplicate()
 	_lage_setzen()
+
+
+## Setzt die Textgröße [param faktor_pm] in Promille (Regel 25, AC-48). Das Band bleibt einzeilig: Die Pille wächst nur
+## innerhalb der Trefferfläche, zu langer Text endet mit „…“ vor dem Pfeil (UX-Spec `hauptbildschirm.md`, Schriftrollen).
+func schrift_setzen(faktor_pm: int) -> void:
+	_schrift_pm = faktor_pm
+	_lage_setzen()
+	queue_redraw()
+
+
+## Schriftgröße des Bands in dp in der geltenden Textgröße.
+func schrift_groesse() -> int:
+	return EoSchrift.dp(_werte.schrift_groesse, _schrift_pm)
+
+
+## Die gezeichnete Zeile samt Pfeil; gekürzt, wenn der Text nicht in das Bild passt.
+func gezeigte_zeile() -> String:
+	return _gezeigt
 
 
 ## Liest einmal je Bild das Band aus der Lesesicht. [param welt_da]: eine Welt ist angelegt oder geladen; ohne Welt
@@ -88,7 +110,8 @@ func unterkante() -> float:
 func pillen_rechteck() -> Rect2:
 	if _werte == null:
 		return Rect2()
-	return Rect2(0.0, 0.0, size.x, _werte.pille_hoehe)
+	var h: int = EoSchrift.zeilenhoehe(_werte.pille_hoehe, _werte.schrift_groesse, _schrift_pm, get_theme_default_font())
+	return Rect2(0.0, 0.0, size.x, mini(h, _werte.treffer_hoehe))
 
 
 func _draw() -> void:
@@ -99,20 +122,35 @@ func _draw() -> void:
 	kasten.bg_color = _werte.druck_grund if gedrueckt else _werte.grund
 	kasten.border_color = _werte.druck_kante if gedrueckt else _werte.kante
 	kasten.set_border_width_all(_werte.druck_kante_px if gedrueckt else _werte.kante_px)
-	kasten.set_corner_radius_all(_werte.radius)
 	var pille: Rect2 = pillen_rechteck()
+	kasten.set_corner_radius_all(roundi(_werte.radius * pille.size.y / _werte.pille_hoehe))
 	draw_style_box(kasten, pille)
 	var schrift: Font = get_theme_default_font()
-	var zeile: String = _zeile()
-	var breite: float = schrift.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, _werte.schrift_groesse).x
-	var grundlinie: float = pille.position.y + (pille.size.y + schrift.get_ascent(_werte.schrift_groesse)
-			- schrift.get_descent(_werte.schrift_groesse)) * 0.5
-	draw_string(schrift, Vector2((size.x - breite) * 0.5, grundlinie), zeile, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			_werte.schrift_groesse, _werte.schrift)
+	var groesse: int = schrift_groesse()
+	var breite: float = _text_breite(_gezeigt)
+	var grundlinie: float = pille.position.y + (pille.size.y + schrift.get_ascent(groesse)
+			- schrift.get_descent(groesse)) * 0.5
+	draw_string(schrift, Vector2((size.x - breite) * 0.5, grundlinie), _gezeigt, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			groesse, _werte.schrift)
 
 
-func _zeile() -> String:
-	return "%s %s" % [_text, _werte.pfeil] if _werte.pfeil != "" else _text
+func _zeile(inhalt: String) -> String:
+	return "%s %s" % [inhalt, _werte.pfeil] if _werte.pfeil != "" else inhalt
+
+
+func _text_breite(zeile: String) -> float:
+	var schrift: Font = get_theme_default_font()
+	return schrift.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, schrift_groesse()).x if schrift != null else 0.0
+
+
+# Die Zeile mit Pfeil, höchstens [param platz] dp breit: Zeichen fallen am Ende des Texts weg, dafür steht „…“.
+func _gekuerzt(platz: float) -> String:
+	var zeile: String = _zeile(_text)
+	var n: int = _text.length()
+	while n > 0 and _text_breite(zeile) > platz:
+		n -= 1
+		zeile = _zeile(_text.left(n).rstrip(" ·") + "…")
+	return zeile
 
 
 # Trefferfläche unter der Safe Area, waagrecht mittig, so breit wie Text und Rand, höchstens Bildbreite minus Rand.
@@ -120,10 +158,9 @@ func _lage_setzen() -> void:
 	if _werte == null:
 		return
 	var b: float = float(_bild.get("b", 0.0))
-	var schrift: Font = get_theme_default_font()
-	var text_b: float = schrift.get_string_size(_zeile(), HORIZONTAL_ALIGNMENT_LEFT, -1, _werte.schrift_groesse).x \
-			if schrift != null else 0.0
-	var breite: float = minf(text_b + 2.0 * _werte.rand, maxf(b - 2.0 * _werte.rand, 0.0))
+	var platz: float = maxf(b - 2.0 * _werte.rand, 0.0)
+	_gezeigt = _gekuerzt(platz - 2.0 * _werte.rand) if b > 0.0 else _zeile(_text)
+	var breite: float = minf(_text_breite(_gezeigt) + 2.0 * _werte.rand, platz)
 	custom_minimum_size = Vector2.ZERO
 	size = Vector2(breite, _werte.treffer_hoehe)
 	position = Vector2((b - breite) * 0.5, float(_bild.get("safe_o", 0.0)))

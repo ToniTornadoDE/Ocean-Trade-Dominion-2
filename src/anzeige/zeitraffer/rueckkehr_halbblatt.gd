@@ -29,6 +29,13 @@ signal schliessen_verlangt()
 
 var _werte: ZeitrafferBildWerte
 var _karte_werte: ErgebniskarteWerte
+# Werte der Ergebniskarte in der geltenden Textgröße.
+var _karte_skaliert: ErgebniskarteWerte
+# Schriftfaktor in Promille (EO Regel 25).
+var _schrift_pm: int = EoSchrift.NORMAL_PM
+var _fenster: Array = []
+var _verlauf: Array[LogbuchListe.Eintrag] = []
+var _zeilen_text: Callable = Callable()
 var _hoehe_pct: int = 0
 var _bild: Vector2i = Vector2i.ZERO
 var _hoehe: int = -1
@@ -69,10 +76,14 @@ static func fenster_anzahl(fenster: Array) -> int:
 func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, blatt_hoehe_max: int, bild: Vector2i) -> void:
 	_werte = werte
 	_karte_werte = karte_werte
+	_karte_skaliert = EoSchrift.skaliert(karte_werte, EoSchrift.FELDER_KARTE, _schrift_pm)
 	_hoehe_pct = blatt_hoehe_max
+	var breite_neu: bool = bild.x != _bild.x
 	_bild = bild
 	if _kopf == null:
 		_bauen()
+	elif breite_neu:
+		_liste_bauen()
 	_anordnen()
 	_messen.call_deferred()
 
@@ -94,26 +105,63 @@ func inhalt_setzen(kopf_t_s: int, abw_s: int, fenster: Array, verlauf: Array[Log
 	if abgeliefert_teu > 0:
 		_unterzeile.text += _werte.text(ZeitrafferBildWerte.TEXT_ABGELIEFERT).replace("{n}",
 				StufenChips.betrag_text(abgeliefert_teu, 1, " "))
+	_fenster = fenster
+	_verlauf = verlauf
+	_zeilen_text = zeilen_text
+	_liste_bauen()
+	_messen.call_deferred()
+
+
+## Setzt die Textgröße [param faktor_pm] in Promille (EO Regel 25, AC-48); nach [method einrichten]. Die Schriften
+## wachsen, Höchsthöhe und „Weiter“ bleiben. Vergrößert steht die Unterzeile mit Umbruch als erste Zeile in der Liste und
+## scrollt mit, damit auf kleinen Bildern Platz für die Einträge bleibt.
+func schrift_setzen(faktor_pm: int) -> void:
+	if faktor_pm == _schrift_pm:
+		return
+	_schrift_pm = faktor_pm
+	_karte_skaliert = EoSchrift.skaliert(_karte_werte, EoSchrift.FELDER_KARTE, faktor_pm)
+	_kopf.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_titel))
+	_unterzeile.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_text))
+	_weiter.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_knopf))
+	_unterzeile.get_parent().remove_child(_unterzeile)
+	if _unterzeile_scrollt():
+		_umbrechen(_unterzeile)
+		_inhalt.add_child(_unterzeile)
+	else:
+		_unterzeile.autowrap_mode = TextServer.AUTOWRAP_OFF
+		add_child(_unterzeile)
+		move_child(_unterzeile, _kopf.get_index() + 1)
+	_liste_bauen()
+	_anordnen()
+	_messen.call_deferred()
+
+
+func _unterzeile_scrollt() -> bool:
+	return _schrift_pm != EoSchrift.NORMAL_PM
+
+
+func _liste_bauen() -> void:
 	for kind: Node in _inhalt.get_children():
+		if kind == _unterzeile:
+			continue
 		_inhalt.remove_child(kind)
 		kind.queue_free()
-	if not fenster.is_empty():
+	if not _fenster.is_empty():
 		_inhalt.add_child(_ueberschrift(&"NachweisKopf", ZeitrafferBildWerte.TEXT_NACHWEIS))
 		var n_kopf: int = 0
-		for i: int in fenster.size():
-			var kopf_text: String = String((fenster[i] as Dictionary).get("kopf", ""))
+		for i: int in _fenster.size():
+			var kopf_text: String = String((_fenster[i] as Dictionary).get("kopf", ""))
 			if kopf_text != "":
-				var kopf: Label = _label(kopf_text, _werte.hb_knochen_zwei, _werte.hb_groesse_klein)
+				var kopf: Label = _umbrechen(_label(kopf_text, _werte.hb_knochen_zwei, _dp(_werte.hb_groesse_klein)))
 				kopf.name = StringName("FensterKopf%d" % n_kopf)
 				kopf.custom_minimum_size.y = _werte.hb_ueberschrift_h
 				_inhalt.add_child(kopf)
 				n_kopf += 1
-			_inhalt.add_child(_fenster_zeile(i, fenster[i]))
-	if not verlauf.is_empty():
+			_inhalt.add_child(_fenster_zeile(i, _fenster[i]))
+	if not _verlauf.is_empty():
 		_inhalt.add_child(_ueberschrift(&"VerlaufKopf", ZeitrafferBildWerte.TEXT_VERLAUF))
-		for i: int in verlauf.size():
-			_inhalt.add_child(_eintrag_zeile(i, verlauf[i], zeilen_text))
-	_messen.call_deferred()
+		for i: int in _verlauf.size():
+			_inhalt.add_child(_eintrag_zeile(i, _verlauf[i], _zeilen_text))
 
 
 ## Einstieg der Gesten-Verarbeitung (Stories 015 und 016) beim Loslassen nach dem Hochziehen um [param zusatz_h] dp.
@@ -166,10 +214,10 @@ func _bei_zug(nach_unten: bool) -> void:
 
 func _bauen() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_kopf = _label("", _werte.knochenweiss, _werte.hb_groesse_titel)
+	_kopf = _label("", _werte.knochenweiss, _dp(_werte.hb_groesse_titel))
 	_kopf.name = &"Kopf"
 	add_child(_kopf)
-	_unterzeile = _label("", _werte.hb_knochen_zwei, _werte.hb_groesse_text)
+	_unterzeile = _label("", _werte.hb_knochen_zwei, _dp(_werte.hb_groesse_text))
 	_unterzeile.name = &"Unterzeile"
 	add_child(_unterzeile)
 	_liste = ScrollContainer.new()
@@ -189,7 +237,7 @@ func _bauen() -> void:
 	_weiter = Button.new()
 	_weiter.name = &"Weiter"
 	_weiter.text = _werte.text(ZeitrafferBildWerte.TEXT_WEITER)
-	_weiter.add_theme_font_size_override(&"font_size", _werte.hb_groesse_knopf)
+	_weiter.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_knopf))
 	var stil: StyleBoxFlat = StyleBoxFlat.new()
 	stil.bg_color = _werte.knochenweiss
 	stil.set_corner_radius_all(roundi(_werte.hb_knopf_h / 2.0))
@@ -206,7 +254,11 @@ func _bauen() -> void:
 
 
 func _fest_oben() -> int:
-	return _werte.hb_rand + _werte.hb_titel_h + _werte.hb_unterzeile_h
+	return _werte.hb_rand + _titel_h() + (0 if _unterzeile_scrollt() else _werte.hb_unterzeile_h)
+
+
+func _titel_h() -> int:
+	return _zeile_h(_werte.hb_titel_h, _werte.hb_groesse_titel)
 
 
 func _fuss() -> int:
@@ -221,15 +273,17 @@ func _anordnen() -> void:
 	var dy: float = maxf(_zug.versatz(), ruhe_h - _bild.y)
 	var h: float = ruhe_h - minf(dy, 0.0)
 	_kopf.position = Vector2(r, r)
-	_kopf.size = Vector2(b - 2.0 * r, _werte.hb_titel_h)
-	_unterzeile.position = Vector2(r, r + _werte.hb_titel_h)
-	_unterzeile.size = Vector2(b - 2.0 * r, _werte.hb_unterzeile_h)
+	_kopf.size = Vector2(b - 2.0 * r, _titel_h())
+	if not _unterzeile_scrollt():
+		_unterzeile.position = Vector2(r, r + _werte.hb_titel_h)
+		_unterzeile.size = Vector2(b - 2.0 * r, _werte.hb_unterzeile_h)
 	_liste.position = Vector2(r, _fest_oben())
 	_liste.size = Vector2(b - 2.0 * r, h - _fest_oben() - _fuss())
 	_knopfzeile.position = Vector2(0.0, h - _fuss())
 	_knopfzeile.size = Vector2(b, _fuss())
-	_weiter.position = Vector2(r, (_werte.hb_knopfzeile_h - _werte.hb_knopf_h) / 2.0)
-	_weiter.size = Vector2(b - 2.0 * r, _werte.hb_knopf_h)
+	var knopf_h: int = _zeile_h(_werte.hb_knopf_h, _werte.hb_groesse_knopf)
+	_weiter.position = Vector2(r, (_werte.hb_knopfzeile_h - knopf_h) / 2.0)
+	_weiter.size = Vector2(b - 2.0 * r, knopf_h)
 	position = Vector2(0.0, _bild.y - ruhe_h + dy)
 	size = Vector2(b, h)
 	queue_redraw()
@@ -276,7 +330,7 @@ func _label(inhalt: String, farbe: Color, groesse: int) -> Label:
 
 
 func _ueberschrift(knoten: StringName, schluessel: StringName) -> Label:
-	var l: Label = _label(_werte.text(schluessel), _werte.hb_knochen_zwei, _werte.hb_groesse_klein)
+	var l: Label = _label(_werte.text(schluessel), _werte.hb_knochen_zwei, _dp(_werte.hb_groesse_klein))
 	l.name = knoten
 	l.custom_minimum_size.y = _werte.hb_ueberschrift_h
 	return l
@@ -286,11 +340,11 @@ func _fenster_zeile(i: int, f: Dictionary) -> Control:
 	var daten: Variant = f.get("daten")
 	var zeile: Control
 	if bool(f.get("rechnet", false)) or not (daten is Ergebniskarte.Daten):
-		zeile = _label(_werte.text(ZeitrafferBildWerte.TEXT_WIRD_GERECHNET), _werte.hb_knochen_zwei,
-				_werte.hb_groesse_text)
+		zeile = _umbrechen(_label(_werte.text(ZeitrafferBildWerte.TEXT_WIRD_GERECHNET), _werte.hb_knochen_zwei,
+				_dp(_werte.hb_groesse_text)))
 		zeile.custom_minimum_size.y = _werte.hb_zeile_h
 	else:
-		zeile = Ergebniskarte.new(_karte_werte, daten)
+		zeile = Ergebniskarte.new(_karte_skaliert, daten)
 		if (daten as Ergebniskarte.Daten).kerbe:
 			var bezug: Variant = f.get("bezug")
 			zeile.gui_input.connect(func(event: InputEvent) -> void:
@@ -301,15 +355,20 @@ func _fenster_zeile(i: int, f: Dictionary) -> Control:
 
 
 func _eintrag_zeile(i: int, e: LogbuchListe.Eintrag, zeilen_text: Callable) -> Control:
-	var zeile: HBoxContainer = HBoxContainer.new()
+	var zeit_b: int = _dp(_werte.hb_zeitspalte_b)
+	var gestapelt: bool = EoSchrift.zeit_ueber_text(_bild.x - 2.0 * _werte.hb_rand - zeit_b, _dp(_werte.hb_groesse_text))
+	var zeile: BoxContainer = BoxContainer.new()
+	zeile.vertical = gestapelt
+	zeile.alignment = BoxContainer.ALIGNMENT_CENTER if gestapelt else BoxContainer.ALIGNMENT_BEGIN
 	zeile.name = StringName("Eintrag%d" % i)
 	zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zeile.custom_minimum_size.y = _werte.hb_zeile_h
 	zeile.add_theme_constant_override(&"separation", 0)
 	var zeit: Label = _label("" if e.ist_hinweis() else _werte.zeit_text(e.zeile.zeit), _werte.hb_knochen_zwei,
-			_werte.hb_groesse_klein)
+			_dp(_werte.hb_groesse_klein))
 	zeit.name = &"Zeit"
-	zeit.custom_minimum_size.x = _werte.hb_zeitspalte_b
+	zeit.custom_minimum_size.x = zeit_b
+	zeit.visible = not gestapelt or not e.ist_hinweis()
 	zeile.add_child(zeit)
 	var inhalt: String
 	var farbe: Color = _werte.knochenweiss
@@ -320,11 +379,25 @@ func _eintrag_zeile(i: int, e: LogbuchListe.Eintrag, zeilen_text: Callable) -> C
 		inhalt = String(zeilen_text.call(e.zeile))
 	else:
 		inhalt = "%d · %d" % [e.zeile.art, e.zeile.a]
-	var text_l: Label = _label(inhalt, farbe, _werte.hb_groesse_text)
+	var text_l: Label = _label(inhalt, farbe, _dp(_werte.hb_groesse_text))
 	text_l.name = &"Text"
 	text_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Ereignistexte brechen um und werden nicht gekürzt (GDD, Listenzeilen in Halbblatt und Logbuch).
-	text_l.custom_minimum_size.x = 1
-	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_umbrechen(text_l)
 	zeile.add_child(text_l)
 	return zeile
+
+
+func _dp(groesse: int) -> int:
+	return EoSchrift.dp(groesse, _schrift_pm)
+
+
+# Höhe einer einzeiligen Fläche mit der Grundhöhe [param basis] und der Schriftgröße [param groesse].
+func _zeile_h(basis: int, groesse: int) -> int:
+	return EoSchrift.zeilenhoehe(basis, groesse, _schrift_pm, get_theme_default_font())
+
+
+func _umbrechen(l: Label) -> Label:
+	l.custom_minimum_size.x = 1
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l

@@ -23,7 +23,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 24 stories (21 Complete, 2 In Review, 1 Ready; Manifest 2026-12-16) | Ready |
 | [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 18 stories (18 Complete; Manifest 2026-12-20) | Complete |
 | [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (14 Complete; Manifest 2026-12-16, Stories 008 und 010 2026-12-19) | Complete |
-| [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | 14 stories (11 Complete, 1 In Review, 1 Ready, 1 Blocked) | Ready |
+| [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | 14 stories (11 Complete, 2 In Review, 1 Blocked) | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 22 stories (19 Complete, 3 In Progress: 019 AC-2 teilweise, 021 wartet auf iPhone und Playtest, 022 „Was ist neu“; Manifest 2026-12-21) | In Progress |
 | [Karte und Netzdarstellung](karte/EPIC.md) | Presentation | karte | design/gdd/karte-und-netzdarstellung.md | 26 stories (16 Done, 8 In Review, 2 In Progress) | Ready |
 | [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 19 stories (12 Complete, 7 In Review) | Ready |

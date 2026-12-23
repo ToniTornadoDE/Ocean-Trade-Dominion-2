@@ -46,7 +46,7 @@
 - **Graustufen-Tauglichkeit** statt Farbmodus: Jeder Zustand trägt Form oder Wort; das ersetzt einen eigenen Modus für Farbfehlsicht (Art Bible, Farbfehlsicht).
 
 **Unter der Stufe (out of scope)**, alle auch in Known Intentional Limitations:
-- **Einstellbare Textgröße** (Standard): Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`; 17 Regel 25, ersetzt BF2 A am 2026-12-14). 130 % gilt nur noch als untere Prüfstufe (`hauptbildschirm.md` W2).
+- **Einstellbare Textgröße** (Standard): Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`; 17 Regel 25, ersetzt BF2 A am 2026-12-14). 130 % gilt nur noch als untere Prüfstufe (`hauptbildschirm.md` W2). Die Schriften auf der Karte (Hafennamen, Zahlen) bleiben fest (17 Regel 25, Entscheidung des Nutzers 2026-12-23).
 - **Screenreader** (Comprehensive): nicht im MVP, bis Alpha (17 OQ-3).
 
 ---
@@ -59,7 +59,7 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 |---------|-------------|-------|--------|---------------------|
 | Mindestschrift Bedien-Text | Standard | alle Sheets, Panels, Blätter, Leiste | Spezifiziert | Titel 17, Feld 15, Neben 13 dp, nie unter 12 dp (Hafenname). Schrift schrumpft nie (17). |
 | Mindestschrift Karte | Standard | Hafennamen, Zahlen auf der Karte | Spezifiziert | 12 dp; bei Platzmangel wandert, bricht oder kürzt der Name, die Größe bleibt (Art Bible, Platzwahl). |
-| Textgröße einstellbar | Standard | – | Spezifiziert (17 Regel 25, ersetzt BF2 A, 2026-12-14) | Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`). Bisher: feste Größen, 130 % als Reserve (BF2 A, W2); die folgenden Angaben zu 130 % gelten nur noch als untere Prüfstufe. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
+| Textgröße einstellbar | Standard | – | Spezifiziert (17 Regel 25, ersetzt BF2 A, 2026-12-14) | Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`). Bisher: feste Größen, 130 % als Reserve (BF2 A, W2); die folgenden Angaben zu 130 % gelten nur noch als untere Prüfstufe. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). Die Schriften auf der Karte (Hafennamen, Zahlen) bleiben fest (17 Regel 25, Entscheidung des Nutzers 2026-12-23). |
 | Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25; Art Bible, UI-Palette; 17 UI Requirements). |
 | Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1 auf Petrol-Grund; auf Petrol-Hoch (Land) nur 2,54:1, dort ist die Kante in Knochenweiß Pflicht (Art Bible, Grenzwerte; `brennpunkt.md`). Küstenlinie 3,14:1 trägt keine Bedienung. |
 | Farbfehlsicht | Standard | alle farbcodierten Zustände | Spezifiziert, ohne eigenen Modus | Form und Strichart tragen jede Unterscheidung (Audit unten). Simulation Machado 1,0 im Mockup; Test mit Betroffenen offen. |

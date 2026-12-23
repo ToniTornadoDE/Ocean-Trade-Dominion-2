@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 
 const MANIFEST_PFAD: String = "res://web/pwa/index.manifest.json"
 const ICON_PFAD: String = "res://web/pwa/%s"
+const OFFLINE_PFAD: String = "res://web/pwa/offline.html"
+const ERSATZ_PFAD: String = "res://web/pwa/abschalten.service.worker.js"
 const GRUND: String = "#0C3440"
 const ICON_GROESSEN: Array[int] = [144, 180, 512]
 
@@ -51,3 +53,21 @@ func test_kein_web_preset_exportiert_einen_service_worker() -> void:
 	for abschnitt: String in cfg.get_sections():
 		if abschnitt.ends_with(".options"):
 			assert_bool(cfg.get_value(abschnitt, "progressive_web_app/enabled", false)).is_false()
+
+
+# Die Offline-Seite liegt allein im Cache und darf nichts nachladen. An `<meta charset>` hängt das Build-Skript die Kennung.
+func test_offline_seite_kommt_ohne_weitere_dateien_aus() -> void:
+	var seite: String = FileAccess.get_file_as_string(OFFLINE_PFAD)
+	assert_str(seite).contains('<html lang="de">')
+	assert_int(seite.count('<meta charset="utf-8">')).is_equal(1)
+	for verweis: String in ["src=", "href=", "url(", "@import"]:
+		assert_str(seite).not_contains(verweis)
+
+
+# Godot kürzt den Projektnamen im Cache-Namen auf 16 Zeichen.
+func test_ersatz_worker_loescht_nur_caches_des_spiels() -> void:
+	var worker: String = FileAccess.get_file_as_string(ERSATZ_PFAD)
+	assert_str(worker).contains("const CACHE_PREFIX = '%s-sw-cache-';" % str(ProjectSettings.get_setting("application/config/name")).left(16))
+	assert_str(worker).contains("self.registration.unregister()")
+	for verboten: String in ["addEventListener('fetch'", "indexedDB", "navigate(", "clients"]:
+		assert_str(worker).not_contains(verboten)

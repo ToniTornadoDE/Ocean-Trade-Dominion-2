@@ -21,6 +21,7 @@ const MIT_BESTAETIGUNG: Array[StringName] = [SpielstandLesesicht.EINTRAG_NEUE_WE
 
 var _sicht: SpielstandLesesicht = null
 var _werte: SpielstandMeldungenWerte = null
+var _messung_werte: MessungTeilenWerte = null
 var _grund: StringName = &""
 var _aus_band: bool = false
 var _knoepfe: Dictionary = {}
@@ -31,6 +32,11 @@ var _grund_zeile: Label = null
 func einrichten(sicht: SpielstandLesesicht, werte: SpielstandMeldungenWerte) -> void:
 	_sicht = sicht
 	_werte = werte
+
+
+## Übergibt Texte und Maße von „Messung teilen“ (Test-Messung Story 011). Ohne sie bleibt der Eintrag weg.
+func messung_werte_setzen(werte: MessungTeilenWerte) -> void:
+	_messung_werte = werte
 
 
 ## Neue Hülle des Menüs. Aus dem Hinweisband öffnet die [Oberflaeche] sie als Ebene 1 (ersetzt den Stapel), aus dem
@@ -61,6 +67,8 @@ func aufbauen(aus_band: bool) -> void:
 		_grund_zeile.add_theme_font_size_override("font_size", _werte.text_groesse)
 		add_child(_grund_zeile)
 	for eintrag: StringName in _sicht.eintraege_reihenfolge():
+		if eintrag == SpielstandLesesicht.EINTRAG_MESSUNG_TEILEN and _messung_werte == null:
+			continue
 		var knopf: Button = Button.new()
 		knopf.name = String(eintrag)
 		knopf.text = _werte.eintrag_text(eintrag)
@@ -71,6 +79,8 @@ func aufbauen(aus_band: bool) -> void:
 		if gesperrt:
 			knopf.modulate.a = _werte.gesperrt_deckkraft
 		knopf.pressed.connect(tippen.bind(eintrag))
+		if eintrag == SpielstandLesesicht.EINTRAG_MESSUNG_TEILEN:
+			_mit_untertitel(knopf)
 		add_child(knopf)
 		_knoepfe[eintrag] = knopf
 
@@ -111,3 +121,30 @@ func tippen(eintrag: StringName) -> void:
 		bestaetigung_gewuenscht.emit(eintrag)
 	else:
 		eintrag_gewaehlt.emit(eintrag)
+
+
+# „Messung teilen“ trägt als einziger Eintrag einen Untertitel (GDD `test-messung.md`, UI Requirements): zwei Zeilen
+# verschiedener Größe über dem leeren Knopf; die Vorlese-Beschriftung nennt beide. Bei großer Schrift wächst der Knopf mit.
+func _mit_untertitel(knopf: Button) -> void:
+	var zeilen: VBoxContainer = VBoxContainer.new()
+	zeilen.name = "Zeilen"
+	zeilen.alignment = BoxContainer.ALIGNMENT_CENTER
+	zeilen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zeilen.add_theme_constant_override("separation", 0)
+	for untertitel: bool in [false, true]:
+		var l: Label = Label.new()
+		l.name = "Untertitel" if untertitel else "Titel"
+		l.text = _messung_werte.menue_untertitel if untertitel else _messung_werte.menue_titel
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", _messung_werte.untertitel_groesse if untertitel else _werte.text_groesse)
+		if untertitel:
+			l.add_theme_color_override("font_color", _messung_werte.untertitel_farbe)
+		zeilen.add_child(l)
+	knopf.add_child(zeilen)
+	zeilen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	knopf.accessibility_name = "%s, %s" % [_messung_werte.menue_titel, _messung_werte.menue_untertitel]
+	# Die Maße der Zeilen gelten erst im Baum, mit der Schrift der Oberfläche.
+	var grundhoehe: float = knopf.custom_minimum_size.y
+	zeilen.minimum_size_changed.connect(func() -> void:
+		knopf.custom_minimum_size.y = maxf(grundhoehe, zeilen.get_combined_minimum_size().y))

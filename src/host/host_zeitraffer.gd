@@ -515,7 +515,8 @@ func bild_neu_lesen() -> void:
 	zeitraffer.bild_hoehe_setzen(bild.y)
 
 
-## Bindet „Bewegung reduzieren“ an die Geräte-Einstellungen der EO ([param geraete], Story 012, GDD Regel 7): Wert beim
+## Bindet die Textgröße (EO Regel 25: Halbblatt und Logbuch) und „Bewegung reduzieren“ an die Geräte-Einstellungen der EO
+## ([param geraete], Story 012, GDD Regel 7): Wert beim
 ## Aufruf und jede Änderung gehen an die Eingabe im Lauf, die ihn an Streifen und Zustandsmaschine weitergibt. Ohne Eingabe
 ## oder ohne Einstellungen geschieht nichts.
 func geraete_anbinden(geraete: GeraeteEinstellungen) -> void:
@@ -526,6 +527,10 @@ func geraete_anbinden(geraete: GeraeteEinstellungen) -> void:
 		ziel.call(geraete.bewegung_reduziert())
 		if not geraete.bewegung_geaendert.is_connected(ziel):
 			geraete.bewegung_geaendert.connect(ziel)
+	for ziel: Callable in [halbblatt.schrift_setzen, logbuch.schrift_setzen]:
+		ziel.call(geraete.schrift_faktor_pm())
+		if not geraete.schrift_geaendert.is_connected(ziel):
+			geraete.schrift_geaendert.connect(ziel)
 
 
 ## Ersetzt das Ziel des Rufs „Lauf beginnt“ (Standard `Oberflaeche.lauf_beginnt`); Naht für Tests.

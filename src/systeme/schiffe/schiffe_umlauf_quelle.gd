@@ -3,12 +3,15 @@
 ## `umlauf_s = 2 · Σ reise_s + 2 · (haefen − 1) · halt_s` mit [method SchiffeFormeln.reise_s] und
 ## [method SchiffeFormeln.halt_s]. Reine Funktion: kein Zustand, keine Wirkung auf Zähler oder
 ## Zufallsindex; ein Fehlerzähler lebt nur im Aufruf. Die Zuordnung zum Liniennetz steht beim
-## Aufbau des Systems, nicht hier.
+## Aufbau des Systems, nicht hier. Welt und Regeldaten sind unveränderlich; die Quelle merkt sich darum jedes Ergebnis
+## je Hafenfolge und Klasse.
 class_name SchiffeUmlaufQuelle
 extends UmlaufQuelle
 
 var _welt: WeltLeser
 var _regeldaten: SchiffeRegeldaten
+# Klasse -> Hafenfolge -> Umlauf in Sekunden, auch KEINE.
+var _gemerkt: Dictionary[int, Dictionary] = {}
 
 
 ## Baut die Quelle über die Weltdaten-Lesesicht und die Regeldaten von Schiffe und Reisen.
@@ -26,6 +29,16 @@ func welt() -> WeltLeser:
 ## nimmt den Küstenfrachter (kleinste Geschwindigkeit). [constant KEINE] bei weniger als 2
 ## Häfen, unbekanntem Hafen oder unbekannter Klasse, fehlender Distanz oder Rechenfehler.
 func umlauf_s(haefen: Array[int], bezugsklasse: int) -> int:
+	var je_folge: Dictionary = _gemerkt.get_or_add(bezugsklasse, {})
+	var gemerkt: Variant = je_folge.get(haefen)
+	if gemerkt == null:
+		gemerkt = _rechnen(haefen, bezugsklasse)
+		# Kopie als Schlüssel: Ändert der Aufrufer seine Liste, bleibt der Eintrag auffindbar und richtig.
+		je_folge[haefen.duplicate()] = gemerkt
+	return gemerkt
+
+
+func _rechnen(haefen: Array[int], bezugsklasse: int) -> int:
 	var klasse: int = Bezugsklasse.bestimmen(_welt, {}) if bezugsklasse == OHNE_KLASSE else bezugsklasse
 	if haefen.size() < 2 or not _welt.hat_kennung(WeltLeser.ART_KLASSE, klasse):
 		return KEINE

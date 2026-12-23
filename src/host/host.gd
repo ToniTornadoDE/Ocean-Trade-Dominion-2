@@ -424,6 +424,8 @@ func _ready() -> void:
 			_start_ergebnis.oberflaeche.ergebnis_bausteine = HostZeitraffer.bausteine_aus(eingaben.kern_klasse_b_roh)
 			_start_ergebnis.oberflaeche.fenster_max_s = _start_ergebnis.fenster_max_s
 			_start_ergebnis.oberflaeche.ergebnis_namen = _start_ergebnis.zeitraffer_anschluss.namen()
+			_start_ergebnis.oberflaeche.messung_aktiv = _start_ergebnis.messung != null \
+					and _start_ergebnis.messung.quelle().aktiv()
 			_start_ergebnis.oberflaeche.besuchsgrenze = _start_ergebnis.zeitraffer_anschluss.besuchsgrenze()
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
@@ -1304,6 +1306,7 @@ func _import_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	var eingaenge: HostEingaenge = HostEingaenge.new()
 	e.spielstand_ablauf = HostSpielstandAblauf.new(e.import, e.merker, e.uhr,
 			func() -> int: return eingaenge.zeitzone_versatz_s())
+	e.spielstand_ablauf.messung_binden(e.messung)
 
 
 # Neulade-Callable der Eingaben; ohne sie im Web `location.reload()`, sonst ungültig.

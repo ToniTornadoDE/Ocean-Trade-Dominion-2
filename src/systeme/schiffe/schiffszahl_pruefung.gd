@@ -31,6 +31,15 @@ static func zugeteilt(abschnitt: SchiffeAbschnitt, linie: int) -> int:
 	return n
 
 
+## Dieselbe Zahl für alle Linien in einem Durchgang; eine Linie ohne zugeteiltes Schiff fehlt.
+static func zugeteilt_je_linie(abschnitt: SchiffeAbschnitt) -> Dictionary[int, int]:
+	var r: Dictionary[int, int] = {}
+	for s: Schiff in abschnitt.schiffe():
+		if s.linie != Schiff.KEINE_LINIE and not s.ausscheidend:
+			r[s.linie] = r.get(s.linie, 0) + 1
+	return r
+
+
 ## Der erste Grund der Kette, sonst `&""`. [param sicht] darf `null` sein (keine Lesesicht
 ## verdrahtet): dann ist die Linie unbekannt. Ohne Wirkung auf [param abschnitt].
 static func pruefen(abschnitt: SchiffeAbschnitt, regeldaten: SchiffeRegeldaten, sicht: LiniennetzLesesicht,

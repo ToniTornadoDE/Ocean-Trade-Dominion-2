@@ -80,6 +80,23 @@ func test_ohne_klasse_nimmt_kuestenfrachter() -> void:
 	assert_int(q.umlauf_s(_folge([1, 2]), UmlaufQuelle.OHNE_KLASSE)).is_equal(204840)
 
 
+# TD-006: Die Quelle merkt sich Ergebnisse. Klasse und Reihenfolge trennen die Einträge, und eine später geänderte Liste
+# des Aufrufers verfälscht keinen.
+func test_gemerkte_ergebnisse_haengen_nur_an_folge_und_klasse() -> void:
+	var q: SchiffeUmlaufQuelle = _quelle([[1, 2, 670], [2, 3, 300], [1, 3, 900]])
+	var folge: Array[int] = _folge([1, 2])
+	var kurz: int = q.umlauf_s(folge, K)
+	var schnell: int = q.umlauf_s(folge, H)
+	folge.append(3)
+	var lang: int = q.umlauf_s(folge, K)
+	assert_int(schnell).is_less(kurz)
+	assert_int(lang).is_greater(kurz)
+	assert_int(q.umlauf_s(_folge([1, 2]), K)).is_equal(kurz)
+	assert_int(q.umlauf_s(_folge([1, 2]), H)).is_equal(schnell)
+	assert_int(q.umlauf_s(_folge([1, 2, 3]), K)).is_equal(lang)
+	assert_int(q.umlauf_s(_folge([1, 3, 2]), K)).is_not_equal(lang)
+
+
 func test_fehlerwert_ohne_zustandsaenderung() -> void:
 	var q: SchiffeUmlaufQuelle = _quelle([[1, 2, 670]])
 	var fehler: Array = [[], [1], [1, 99], [1, 3], [1, 1]]

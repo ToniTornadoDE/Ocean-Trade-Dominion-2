@@ -75,6 +75,10 @@ const _MASKE_24: int = 0xFFFFFF
 
 var _werte: ZeitrafferBildWerte
 var _karte_werte: ErgebniskarteWerte
+# Werte der Ergebniskarte in der geltenden Textgröße.
+var _karte_skaliert: ErgebniskarteWerte
+# Schriftfaktor in Promille (EO Regel 25).
+var _schrift_pm: int = EoSchrift.NORMAL_PM
 var _bild: Vector2i = Vector2i.ZERO
 var _verlauf: Array[LogbuchListe.Eintrag] = []
 var _fenster: Array = []
@@ -246,9 +250,30 @@ func einrichten(werte: ZeitrafferBildWerte, karte_werte: ErgebniskarteWerte, bil
 	_halb_pct = halb_pct
 	_werte = werte
 	_karte_werte = karte_werte
+	_karte_skaliert = EoSchrift.skaliert(karte_werte, EoSchrift.FELDER_KARTE, _schrift_pm)
+	var breite_neu: bool = bild.x != _bild.x
 	_bild = bild
 	if _kopf == null:
 		_bauen()
+	elif breite_neu:
+		_liste_bauen()
+	_anordnen()
+
+
+## Setzt die Textgröße [param faktor_pm] in Promille (EO Regel 25, AC-48); nach [method einrichten]. Kopf und Schalter
+## wachsen, die Liste beginnt entsprechend tiefer; die Oberkante des Blatts bleibt. Vergrößert entfällt auf halber Höhe die
+## Unterzeile, damit die Liste Platz behält.
+func schrift_setzen(faktor_pm: int) -> void:
+	if faktor_pm == _schrift_pm:
+		return
+	_schrift_pm = faktor_pm
+	_karte_skaliert = EoSchrift.skaliert(_karte_werte, EoSchrift.FELDER_KARTE, faktor_pm)
+	_kopf.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_titel))
+	_unterzeile.add_theme_font_size_override(&"font_size", _dp(_werte.hb_groesse_text))
+	for k: Button in [_knopf_neu, _knopf_alle]:
+		k.add_theme_font_size_override(&"font_size", _dp(_werte.lb_groesse_segment))
+	_schalter_faerben()
+	_liste_bauen()
 	_anordnen()
 
 
@@ -364,10 +389,10 @@ static func _name(namen: Callable, art: StringName, wert: int) -> String:
 
 func _bauen() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_kopf = _label(_werte.text(TEXT_TITEL), _werte.knochenweiss, _werte.hb_groesse_titel)
+	_kopf = _label(_werte.text(TEXT_TITEL), _werte.knochenweiss, _dp(_werte.hb_groesse_titel))
 	_kopf.name = &"Kopf"
 	add_child(_kopf)
-	_unterzeile = _label(_werte.text(TEXT_UNTERZEILE), _werte.hb_knochen_zwei, _werte.hb_groesse_text)
+	_unterzeile = _label(_werte.text(TEXT_UNTERZEILE), _werte.hb_knochen_zwei, _dp(_werte.hb_groesse_text))
 	_unterzeile.name = &"Unterzeile"
 	add_child(_unterzeile)
 	_schalter = HBoxContainer.new()
@@ -402,7 +427,7 @@ func _segment(knoten: StringName, schluessel: StringName, f: Filter) -> Button:
 	var k: Button = Button.new()
 	k.name = knoten
 	k.text = _werte.text(schluessel)
-	k.add_theme_font_size_override(&"font_size", _werte.lb_groesse_segment)
+	k.add_theme_font_size_override(&"font_size", _dp(_werte.lb_groesse_segment))
 	k.pressed.connect(filter_setzen.bind(f))
 	_schalter.add_child(k)
 	return k
@@ -411,7 +436,7 @@ func _segment(knoten: StringName, schluessel: StringName, f: Filter) -> Button:
 func _schalter_faerben() -> void:
 	if _knopf_neu == null:
 		return
-	var r: int = roundi(_werte.lb_segment_h / 2.0)
+	var r: int = roundi(_segment_h() / 2.0)
 	for k: Button in [_knopf_neu, _knopf_alle]:
 		var an: bool = (k == _knopf_neu) == (_filter == Filter.NEU)
 		var stil: StyleBoxFlat = StyleBoxFlat.new()
@@ -433,21 +458,42 @@ func _schalter_faerben() -> void:
 
 
 func _fest_oben() -> int:
-	return _werte.hb_rand + _werte.hb_titel_h + _werte.hb_unterzeile_h
+	return _werte.hb_rand + _titel_h() + (_unterzeile_h() if _unterzeile.visible else 0)
+
+
+func _titel_h() -> int:
+	return _zeile_h(_werte.hb_titel_h, _werte.hb_groesse_titel)
+
+
+func _unterzeile_h() -> int:
+	return _zeile_h(_werte.hb_unterzeile_h, _werte.hb_groesse_text)
+
+
+func _segment_h() -> int:
+	return _zeile_h(_werte.lb_segment_h, _werte.lb_groesse_segment)
+
+
+# Oberkante der Liste im Blatt: der Grundwert, bei größerer Schrift um das Wachstum von Kopf und Schalter tiefer.
+func _liste_y() -> int:
+	var grund: int = _werte.lb_liste_y - _werte.lb_oberkante
+	var luft: int = grund - _werte.hb_rand - _werte.hb_titel_h - _werte.hb_unterzeile_h - _werte.lb_segment_h
+	return maxi(grund, _fest_oben() + _segment_h() + luft)
 
 
 func _anordnen() -> void:
 	var b: float = float(_bild.x)
 	var r: float = float(_werte.hb_rand)
-	var liste_y: int = _werte.lb_liste_y - _werte.lb_oberkante
+	_unterzeile.visible = not _halb or _schrift_pm == EoSchrift.NORMAL_PM
+	var liste_y: int = _liste_y()
+	var segment_h: int = _segment_h()
 	_kopf.position = Vector2(r, r)
-	_kopf.size = Vector2(b - 2.0 * r, _werte.hb_titel_h)
-	_unterzeile.position = Vector2(r, r + _werte.hb_titel_h)
-	_unterzeile.size = Vector2(b - 2.0 * r, _werte.hb_unterzeile_h)
-	_schalter.position = Vector2(r, roundi((_fest_oben() + liste_y - _werte.lb_segment_h) / 2.0))
-	_schalter.size = Vector2(_werte.lb_segment_b, _werte.lb_segment_h)
+	_kopf.size = Vector2(b - 2.0 * r, _titel_h())
+	_unterzeile.position = Vector2(r, r + _titel_h())
+	_unterzeile.size = Vector2(b - 2.0 * r, _unterzeile_h())
+	_schalter.position = Vector2(r, roundi((_fest_oben() + liste_y - segment_h) / 2.0))
+	_schalter.size = Vector2(_werte.lb_segment_b, segment_h)
 	for k: Button in [_knopf_neu, _knopf_alle]:
-		k.custom_minimum_size = Vector2(_werte.lb_segment_b / 2.0, _werte.lb_segment_h)
+		k.custom_minimum_size = Vector2(_werte.lb_segment_b / 2.0, segment_h)
 	_liste.position = Vector2(r, liste_y)
 	_liste.size = Vector2(b - 2.0 * r, maxi(0, _bild.y - _werte.safe_u - oberkante() - liste_y))
 	_rueckfang_setzen()
@@ -508,7 +554,7 @@ func _liste_bauen() -> void:
 		if tag != tag_vorher:
 			tag_vorher = tag
 			var kopf: Label = _label(tag_text(_werte, int(e["t"]), _jetzt_s), _werte.hb_knochen_zwei,
-					_werte.lb_groesse_tagkopf)
+					_dp(_werte.lb_groesse_tagkopf))
 			kopf.name = StringName("Tag%d" % n_tag)
 			kopf.set_meta(&"art", &"tag")
 			kopf.custom_minimum_size.y = _werte.lb_tagkopf_h
@@ -518,9 +564,10 @@ func _liste_bauen() -> void:
 		if e["art"] == &"fenster":
 			var kopf_text: String = String((e["wert"] as Dictionary).get("kopf", ""))
 			if kopf_text != "":
-				var fk: Label = _label(kopf_text, _werte.hb_knochen_zwei, _werte.lb_groesse_text)
+				var fk: Label = _label(kopf_text, _werte.hb_knochen_zwei, _dp(_werte.lb_groesse_text))
 				fk.name = StringName("FensterKopf%d" % n_fensterkopf)
 				fk.set_meta(&"art", &"fensterkopf")
+				_umbrechen(fk)
 				fk.custom_minimum_size.y = _werte.lb_zeile_h
 				_inhalt.add_child(fk)
 				n_fensterkopf += 1
@@ -533,9 +580,10 @@ func _liste_bauen() -> void:
 			n_zeile += 1
 	if eintraege.is_empty() and _filter == Filter.NEU:
 		var ruhe: Label = _label(_werte.text(TEXT_RUHIG).replace("{zeit}", _werte.zeit_text(_neu_ab_s)),
-				_werte.hb_knochen_zwei, _werte.lb_groesse_text)
+				_werte.hb_knochen_zwei, _dp(_werte.lb_groesse_text))
 		ruhe.name = &"Ruhe"
 		ruhe.set_meta(&"art", &"ruhe")
+		_umbrechen(ruhe)
 		ruhe.custom_minimum_size.y = _werte.lb_zeile_h
 		_inhalt.add_child(ruhe)
 	# „Alle“ öffnet am Ende beim neuesten Eintrag (Regel 16); gesetzt wird, sobald die Liste gemessen ist.
@@ -560,12 +608,13 @@ func _fenster_karte(i: int, f: Dictionary) -> Control:
 	var daten: Variant = f.get("daten")
 	var karte: Control
 	if daten is Ergebniskarte.Daten:
-		karte = Ergebniskarte.new(_karte_werte, daten)
+		karte = Ergebniskarte.new(_karte_skaliert, daten)
 		if (daten as Ergebniskarte.Daten).kerbe:
 			karte.gui_input.connect(_karte_eingabe.bind(karte, f.get("bezug")))
 	else:
 		karte = _label(_werte.text(ZeitrafferBildWerte.TEXT_WIRD_GERECHNET), _werte.hb_knochen_zwei,
-				_werte.lb_groesse_text)
+				_dp(_werte.lb_groesse_text))
+		_umbrechen(karte as Label)
 		karte.custom_minimum_size.y = _werte.lb_zeile_h
 	karte.name = StringName("Fenster%d" % i)
 	karte.set_meta(&"art", &"fenster")
@@ -602,18 +651,29 @@ func _zeile(knoten: StringName, art: StringName, zeit: String, inhalt: String, f
 	glyphe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glyphe.custom_minimum_size = Vector2(_werte.lb_glyphe_b, _werte.lb_zeile_h)
 	reihe.add_child(glyphe)
-	var zeit_l: Label = _label(zeit, _werte.hb_knochen_zwei, _werte.lb_groesse_zeit)
+	var zeit_b: int = _dp(_werte.lb_zeit_b)
+	var gestapelt: bool = EoSchrift.zeit_ueber_text(_bild.x - 2.0 * _werte.hb_rand - _werte.lb_glyphe_b - zeit_b,
+			_dp(_werte.lb_groesse_text))
+	var spalten: BoxContainer = BoxContainer.new()
+	spalten.name = &"Spalten"
+	spalten.vertical = gestapelt
+	spalten.alignment = BoxContainer.ALIGNMENT_CENTER if gestapelt else BoxContainer.ALIGNMENT_BEGIN
+	spalten.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spalten.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spalten.add_theme_constant_override(&"separation", 0)
+	reihe.add_child(spalten)
+	var zeit_l: Label = _label(zeit, _werte.hb_knochen_zwei, _dp(_werte.lb_groesse_zeit))
 	zeit_l.name = &"Zeit"
-	zeit_l.custom_minimum_size.x = _werte.lb_zeit_b
-	zeit_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reihe.add_child(zeit_l)
-	var text_l: Label = _label(inhalt, farbe, _werte.lb_groesse_text)
+	zeit_l.custom_minimum_size.x = zeit_b
+	zeit_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if gestapelt else HORIZONTAL_ALIGNMENT_CENTER
+	zeit_l.visible = not gestapelt or not zeit.is_empty()
+	spalten.add_child(zeit_l)
+	var text_l: Label = _label(inhalt, farbe, _dp(_werte.lb_groesse_text))
 	text_l.name = &"Text"
 	text_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text_l.custom_minimum_size.x = 1
-	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_l.max_lines_visible = 2
-	reihe.add_child(text_l)
+	# Zeilentexte brechen um und werden nicht gekürzt (UX-Spec `zeitraffer.md`, Schriftskalierung).
+	_umbrechen(text_l)
+	spalten.add_child(text_l)
 	return zeile
 
 
@@ -639,4 +699,19 @@ func _label(inhalt: String, farbe: Color, groesse: int) -> Label:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override(&"font_color", farbe)
 	l.add_theme_font_size_override(&"font_size", groesse)
+	return l
+
+
+func _dp(groesse: int) -> int:
+	return EoSchrift.dp(groesse, _schrift_pm)
+
+
+# Höhe einer einzeiligen Fläche mit der Grundhöhe [param basis] und der Schriftgröße [param groesse].
+func _zeile_h(basis: int, groesse: int) -> int:
+	return EoSchrift.zeilenhoehe(basis, groesse, _schrift_pm, get_theme_default_font())
+
+
+func _umbrechen(l: Label) -> Label:
+	l.custom_minimum_size.x = 1
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l

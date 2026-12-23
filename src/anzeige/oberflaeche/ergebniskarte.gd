@@ -97,14 +97,14 @@ func _init(werte: ErgebniskarteWerte, daten: Daten) -> void:
 	add_child(spalte)
 	if not daten.bezug_text.is_empty():
 		spalte.add_child(_text(&"Bezug", daten.bezug_text, werte.schrift_leise, werte.groesse_klein))
-	var kopf: HBoxContainer = _zeile(&"Kopf")
+	var kopf: HFlowContainer = _zeile(&"Kopf")
 	spalte.add_child(kopf)
 	if daten.art == Art.NICHT_ERMITTELT:
 		kopf.add_child(_text(&"NichtErmittelt", daten.nicht_ermittelt_text, werte.schrift_leise, werte.groesse_pille))
 	else:
 		kopf.add_child(_pille(&"Pille", daten.stufe, daten.stufe_text, werte.pille_hoehe))
 		if not daten.vergleich_text.is_empty():
-			kopf.add_child(_text(&"Vergleich", daten.vergleich_text, werte.schrift_leise, werte.groesse_pille))
+			kopf.add_child(_wortbreit(_text(&"Vergleich", daten.vergleich_text, werte.schrift_leise, werte.groesse_pille)))
 	spalte.add_child(_text(&"Satz", daten.satz, werte.schrift, werte.groesse_satz))
 	for i: int in daten.zusaetze.size():
 		spalte.add_child(_text(StringName("Zusatz%d" % i), daten.zusaetze[i], werte.schrift_leise, werte.groesse_klein))
@@ -114,13 +114,14 @@ func _init(werte: ErgebniskarteWerte, daten: Daten) -> void:
 	if not daten.einmalig_text.is_empty():
 		spalte.add_child(_text(&"Einmalig", daten.einmalig_text, werte.schrift_leise, werte.groesse_klein))
 	if daten.art == Art.REST:
-		var zusammen: HBoxContainer = _zeile(&"Zusammen")
+		var zusammen: HFlowContainer = _zeile(&"Zusammen")
 		var wort: Label = _text(&"ZusammenWort", daten.zusammen_text, werte.schrift_leise, werte.groesse_klein)
 		wort.autowrap_mode = TextServer.AUTOWRAP_OFF
 		wort.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		zusammen.add_child(wort)
 		zusammen.add_child(_pille(&"ZusammenPille", daten.zusammen_stufe, daten.zusammen_stufe_text, werte.pille_klein_hoehe))
-		zusammen.add_child(_text(&"ZusammenBetrag", daten.zusammen_betrag_text, werte.schrift_leise, werte.groesse_klein))
+		zusammen.add_child(_wortbreit(_text(&"ZusammenBetrag", daten.zusammen_betrag_text, werte.schrift_leise,
+				werte.groesse_klein)))
 		spalte.add_child(zusammen)
 
 
@@ -193,13 +194,24 @@ func _draw() -> void:
 		lauf += laenge
 
 
-func _zeile(knoten: StringName) -> HBoxContainer:
-	var zeile: HBoxContainer = HBoxContainer.new()
+# Reihe, die in eine zweite Zeile umbricht, wenn ein Kind neben den anderen keinen Platz hat (EO Regel 25).
+func _zeile(knoten: StringName) -> HFlowContainer:
+	var zeile: HFlowContainer = HFlowContainer.new()
 	zeile.name = knoten
 	zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zeile.alignment = BoxContainer.ALIGNMENT_BEGIN
-	zeile.add_theme_constant_override(&"separation", _werte.spalt)
+	zeile.add_theme_constant_override(&"h_separation", _werte.spalt)
+	zeile.add_theme_constant_override(&"v_separation", _werte.abstand)
 	return zeile
+
+
+# Hält [param l] mindestens so breit wie sein längstes Wort, damit kein Wort zerbricht.
+func _wortbreit(l: Label) -> Label:
+	var schrift: Font = l.get_theme_default_font()
+	var groesse: int = l.get_theme_font_size(&"font_size")
+	for wort: String in l.text.split(" "):
+		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x,
+				ceilf(schrift.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x))
+	return l
 
 
 func _text(knoten: StringName, inhalt: String, farbe: Color, groesse: int) -> Label:
