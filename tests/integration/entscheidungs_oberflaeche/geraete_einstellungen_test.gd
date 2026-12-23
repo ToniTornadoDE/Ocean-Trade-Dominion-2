@@ -44,6 +44,16 @@ func test_darstellung_frischer_speicher_steht_auf_system_mit_lesezeile_geraet() 
 	assert_str(s.lesezeile_text()).is_equal(NUR_GERAET)
 
 
+# Nach dem Tipp steht der Zeiger noch auf dem Segment (`hover_pressed`): Die Schrift bleibt dunkel auf hellem Grund.
+func test_darstellung_gewaehltes_segment_bleibt_unter_dem_zeiger_lesbar() -> void:
+	var s := _sheet(_einstellungen(FestePlattform.new(_lage(true))))
+	var knoepfe: Array[Node] = s.find_children("*", "Button", true, false)
+	assert_array(knoepfe).is_not_empty()
+	for k: Node in knoepfe:
+		for farbe: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+			assert_that((k as Button).get_theme_color(farbe)).is_equal(_werte().gewaehlt_schrift)
+
+
 func test_darstellung_segmente_mindestens_44_und_unter_daumen_oben_auf_allen_bildern() -> void:
 	var masse := Fx.masse()
 	for bild: Dictionary in [Fx.REF, Fx.SE, Fx.KLEIN]:

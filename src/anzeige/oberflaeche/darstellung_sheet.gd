@@ -280,16 +280,20 @@ func _knopf(name_: String, text: String, h: float) -> Button:
 	k.toggle_mode = true
 	k.custom_minimum_size.y = h
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	k.add_theme_color_override(&"font_color", _werte.schrift)
-	k.add_theme_color_override(&"font_pressed_color", _werte.gewaehlt_schrift)
+	for farbe: StringName in [&"font_color", &"font_hover_color"]:
+		k.add_theme_color_override(farbe, _werte.schrift)
+	for farbe: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		k.add_theme_color_override(farbe, _werte.gewaehlt_schrift)
 	var flach := StyleBoxFlat.new()
 	flach.bg_color = Color(0, 0, 0, 0)
 	flach.border_color = _werte.kante
 	flach.set_border_width_all(1)
 	var voll := StyleBoxFlat.new()
 	voll.bg_color = _werte.gewaehlt_grund
-	k.add_theme_stylebox_override(&"normal", flach)
-	k.add_theme_stylebox_override(&"pressed", voll)
+	for zustand: StringName in [&"normal", &"hover"]:
+		k.add_theme_stylebox_override(zustand, flach)
+	for zustand: StringName in [&"pressed", &"hover_pressed"]:
+		k.add_theme_stylebox_override(zustand, voll)
 	_schrift_feld.append(k)
 	return k
 
