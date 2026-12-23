@@ -69,7 +69,7 @@
 		"einstieg": "Einstieg wiederholen",
 		"neuigkeiten": "Was ist neu",
 		"neuigkeiten_version": "Version {version}",
-		"neuigkeiten_datum": "Version {version} · {tag}. {monat} {jahr}",
+		"neuigkeiten_datum": "Version {version} · {tag}. {monat} {jahr}",
 		"neuigkeiten_behoben": "Behoben",
 		"spielstand": "Spielstand"
 	}

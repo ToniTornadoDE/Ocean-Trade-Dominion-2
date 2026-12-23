@@ -6,6 +6,7 @@
    "datum": "2026-12-23",
    "neu": [
     {"titel": "Deine Schiffe im Hafen", "text": "Öffne einen Hafen und du siehst, welche deiner Schiffe dort liegen. Tippe eines an, um es zu öffnen."},
+    {"titel": "Wohin die Fracht will", "text": "Im Hafen stehen jetzt die Ziele der wartenden Fracht. Du siehst auch, wohin noch kein Weg führt."},
     {"titel": "Ergebnisse auf der Karte", "text": "Tippe im Logbuch ein Ergebnis mit Kerbe an. Die Karte zeigt dir dann die Strecke."},
     {"titel": "Klarer einkaufen", "text": "Bei neuen Linien, Kais und Regionen stehen jetzt der Preis und der Betrag, der dir noch fehlt."},
     {"titel": "Brennpunkte besser erklärt", "text": "Du siehst Ort, Ursache und Vorschau auf einen Blick. Geht etwas nicht, steht der Grund dabei."},
