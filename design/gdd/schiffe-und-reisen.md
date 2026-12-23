@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-22 (Regeln 2, 5 und 11, Zustandstabelle, AC-15 und AC-35: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-22 (Lesesicht um `t_abfahrt` ergänzt, AC-46; Entscheidung des Nutzers 2026-12-22 zur Zeitzeile); zuvor 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-12-23 (Verweis auf die Ausnahme für kurze Strecken bei der Dichte-Tabelle und in AC-50, Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Regeln 2, 5 und 11, Zustandstabelle, AC-15 und AC-35: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-22 (Lesesicht um `t_abfahrt` ergänzt, AC-46; Entscheidung des Nutzers 2026-12-22 zur Zeitzeile); zuvor 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -361,6 +361,8 @@ Fremde Schiffe folgen denselben Ortsregeln, sind immer gefüllt und haben keinen
 
 Die Ziffer steht in Knochen-Zwei und nennt die Gesamtzahl der Gruppe. Am Kai liegt höchstens ein Rumpf je Route, weitere stehen als Ziffer. Die Stufe hängt von Platz und Maßstab ab und wechselt nicht mit jeder Ankunft. Ein Knoten mit 12 Linien läuft sofort auf Stufe 2 oder 3. Unterschreitet eine Linie den Mindestabstand von Rumpflänge plus 2 dp, überlappen sich fahrende Rümpfe zu einer dichten Kette.
 
+**Ausnahme für kurze Strecken** (Entscheidung des Nutzers 2026-12-23): Liegen zwei Häfen im Bild weniger als 106 dp auseinander, gilt für „Wartet auf Abfahrt“ und „Wartet auf Kai“ statt der Tabelle Karte und Netzdarstellung, Regel 10, „Kurze Strecke“. Ort und Zahl der Rümpfe stehen nur dort. Die Sammelziffer der Stufe 3 für die Abfahrtsreihe bleibt.
+
 **Rückmeldungen** (nur eigene Schiffe; Befehle erst nach Annahme des Kommandos)
 
 | Moment | Sichtbar, live | Im Nachholen |
@@ -693,7 +695,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 **UI und Visual** (Screenshots im Hochformat des iPhone 18 Pro)
 
 - **AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
-- **AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
+- **AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet. Die Tabelle gilt für Häfen, die im Bild mindestens 106 dp auseinander liegen; darunter gilt Karte und Netzdarstellung, Regel 10 und AC-46.
 
 | Stufe | Schiffe je Gruppe | Kette Wartet auf Kai | Abfahrtsreihe | Reede-Feld |
 | ---- | ---- | ---- | ---- | ---- |
