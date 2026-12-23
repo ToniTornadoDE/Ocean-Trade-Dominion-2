@@ -8,7 +8,8 @@ const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 ## Kopie von `assets/data/darstellung/linien_panel.json`.
 const PANEL: Dictionary = {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3,
+			"titel_h": 44, "takt_h": 96, "schiffszahl_h": 116, "feld_rand": 13, "feld_spalt": 4},
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt", "lage_unterbesetzt": "unterbesetzt",
 		"lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe", "takt": "Soll {soll} h, Ist {ist} h",
 		"takt_ohne_ist": "Soll {soll} h, Ist wird gemessen",
@@ -122,7 +123,7 @@ func test_linien_panel_ac54_schiff_der_liste_meldet_schiffs_id() -> void:
 	var ids: Array[int] = []
 	p.schiff_gewaehlt.connect(func(id: int) -> void: ids.append(id))
 	assert_str(_text(p, "Rolle/Inhalt/SchiffeKopf")).is_equal("Schiffe dieser Linie")
-	(p.get_node("Rolle/Inhalt/Schiff1") as Button).pressed.emit()
+	(p.get_node("Liste/Inhalt/Schiff1") as Button).pressed.emit()
 	assert_array(ids).contains_exactly([21])
 
 
@@ -130,8 +131,8 @@ func test_linien_panel_ac54_linie_aufloesen_ist_letzter_listeneintrag_und_meldet
 	var p: LinienPanel = _panel()
 	var linien: Array[int] = []
 	p.aufloesen_gewaehlt.connect(func(id: int) -> void: linien.append(id))
-	assert_int(p.get_node("Rolle/Inhalt/Aufloesen").get_index()).is_equal(p.get_node("Rolle/Inhalt/Schiff1").get_index() + 1)
-	(p.get_node("Rolle/Inhalt/Aufloesen") as Button).pressed.emit()
+	assert_int(p.get_node("Liste/Inhalt/Aufloesen").get_index()).is_equal(p.get_node("Liste/Inhalt/Schiff1").get_index() + 1)
+	(p.get_node("Liste/Inhalt/Aufloesen") as Button).pressed.emit()
 	assert_array(linien).contains_exactly([LINIE_NORD])
 	assert_array(_kern.gesendet).is_empty()
 
@@ -140,7 +141,7 @@ func test_linien_panel_ac54_linie_aufloesen_ist_letzter_listeneintrag_und_meldet
 
 func test_linien_panel_ac55_plus_minus_bedarf_setzen_messen_mindestens_44_dp() -> void:
 	var p: LinienPanel = _panel()
-	for pfad: String in ["Feld/Zaehler/Minus", "Feld/Zaehler/Plus", "Feld/Zaehler/Bedarf", "Setzen"]:
+	for pfad: String in ["Felder/Inhalt/Feld/Zaehler/Minus", "Felder/Inhalt/Feld/Zaehler/Plus", "Felder/Inhalt/Feld/Zaehler/Bedarf", "Setzen"]:
 		var b: Button = p.get_node(pfad) as Button
 		assert_float(b.get_combined_minimum_size().y).is_greater_equal(TIPP_MIN_DP)
 		if pfad != "Setzen":
@@ -151,7 +152,7 @@ func test_linien_panel_ac55_plus_minus_bedarf_setzen_messen_mindestens_44_dp() -
 
 func test_linien_panel_ac58_anzeige_einzahl_bei_einem_schiff() -> void:
 	var p: LinienPanel = _panel(_daten(1, 2, 1))
-	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("1 Schiff")
+	assert_str(_text(p, "Felder/Inhalt/Feld/Zaehler/Anzeige")).is_equal("1 Schiff")
 
 
 func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
@@ -159,15 +160,15 @@ func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
 	assert_bool(p.plus()).is_true()
 	assert_int(p.ziel()).is_equal(5)
 	assert_bool(p.gewaehlt()).is_true()
-	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("4%s5 Schiffe" % LinienPanel.PFEIL_PLATZ)
-	assert_str((p.get_node("Feld/Zaehler/Anzeige") as Label).accessibility_name).is_equal("4 → 5 Schiffe")
+	assert_str(_text(p, "Felder/Inhalt/Feld/Zaehler/Anzeige")).is_equal("4%s5 Schiffe" % LinienPanel.PFEIL_PLATZ)
+	assert_str((p.get_node("Felder/Inhalt/Feld/Zaehler/Anzeige") as Label).accessibility_name).is_equal("4 → 5 Schiffe")
 	assert_array(_kern.gesendet).is_empty()
 
 
 func test_linien_panel_ac58_wahl_eines_schiffs_steht_in_der_einzahl() -> void:
 	var p: LinienPanel = _panel(_daten(0, 2, 1))
 	assert_bool(p.plus()).is_true()
-	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("0%s1 Schiff" % LinienPanel.PFEIL_PLATZ)
+	assert_str(_text(p, "Felder/Inhalt/Feld/Zaehler/Anzeige")).is_equal("0%s1 Schiff" % LinienPanel.PFEIL_PLATZ)
 
 
 func test_linien_panel_ac58_ziel_zurueck_auf_aktuell_hebt_wahl_auf() -> void:
@@ -186,8 +187,8 @@ func test_linien_panel_ac58_plus_sperrt_bei_aktuell_plus_frei_mit_zu_wenig_schif
 	assert_bool(p.plus()).is_false()
 	assert_int(p.ziel()).is_equal(6)
 	assert_bool(p.plus_gesperrt()).is_true()
-	assert_bool((p.get_node("Feld/Zaehler/Plus") as Button).disabled).is_true()
-	assert_str(_text(p, "Feld/Grund")).is_equal(ZU_WENIG)
+	assert_bool((p.get_node("Felder/Inhalt/Feld/Zaehler/Plus") as Button).disabled).is_true()
+	assert_str(_text(p, "Felder/Inhalt/Feld/Grund")).starts_with(ZU_WENIG)
 
 
 func test_linien_panel_ac58_minus_sperrt_bei_0() -> void:
@@ -211,7 +212,7 @@ func test_linien_panel_ac58_auf_bedarf_4_2_7_setzt_ziel_6_mit_zu_wenig_schiffe()
 	var p: LinienPanel = _panel()
 	assert_bool(p.auf_bedarf()).is_true()
 	assert_int(p.ziel()).is_equal(6)
-	assert_str(_text(p, "Feld/Grund")).is_equal(ZU_WENIG)
+	assert_str(_text(p, "Felder/Inhalt/Feld/Grund")).starts_with(ZU_WENIG)
 	assert_array(_kern.gesendet).is_empty()
 
 
@@ -219,7 +220,7 @@ func test_linien_panel_ac58_auf_bedarf_gesperrt_bei_bedarf_gleich_aktuell() -> v
 	var p: LinienPanel = _panel(_daten(4, 2, 4))
 	assert_bool(p.auf_bedarf_gesperrt()).is_true()
 	assert_bool(p.auf_bedarf()).is_false()
-	assert_bool((p.get_node("Feld/Zaehler/Bedarf") as Button).disabled).is_true()
+	assert_bool((p.get_node("Felder/Inhalt/Feld/Zaehler/Bedarf") as Button).disabled).is_true()
 
 
 func test_linien_panel_ac58_jede_wahl_ist_genau_ein_prognose_kandidat() -> void:
@@ -248,7 +249,7 @@ func test_linien_panel_ac58_nach_bestaetigung_neue_zahl_erst_mit_neuem_snapshot(
 	var p: LinienPanel = _panel()
 	p.plus()
 	p.setzen(0)
-	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_not_equal("5 Schiffe")
+	assert_str(_text(p, "Felder/Inhalt/Feld/Zaehler/Anzeige")).is_not_equal("5 Schiffe")
 	p.daten_setzen(SNAPSHOT + 1, _daten(5, 1, 7))
 	assert_int(p.ziel()).is_equal(5)
 	assert_bool(p.gewaehlt()).is_false()
@@ -297,7 +298,7 @@ func _daten_mit_takt() -> LinienPanel.Daten:
 
 
 func _chip(p: LinienPanel, index: int) -> EoTaktChip:
-	return p.get_node("Takt/Stufen/Stufe%d" % index) as EoTaktChip
+	return p.get_node("Felder/Inhalt/Takt/Stufen/Stufe%d" % index) as EoTaktChip
 
 
 func test_linien_panel_ac69_vier_chips_nennen_abstand_ringe_und_bedarf() -> void:
@@ -309,7 +310,7 @@ func test_linien_panel_ac69_vier_chips_nennen_abstand_ringe_und_bedarf() -> void
 		assert_str(c.bedarf_text()).is_equal(fall[3])
 		assert_float(c.get_combined_minimum_size().y).is_greater_equal(TIPP_MIN_DP)
 	assert_bool(_chip(p, STUFE_6_H).disabled).is_true()
-	assert_str(_text(p, "Takt/TaktText")).is_equal("Takt wählen")
+	assert_str(_text(p, "Felder/Inhalt/Takt/TaktText")).is_equal("Takt wählen")
 	assert_str(_text(p, "Setzen")).is_equal("Takt setzen")
 	assert_bool((p.get_node("Setzen") as Button).disabled).is_true()
 
@@ -356,4 +357,4 @@ func test_linien_panel_takt_setzen_sendet_takt_und_neue_stufe_gilt() -> void:
 	assert_int(int(_kern.gesendet[0].nutzdaten[LiniennetzApi.NUTZ_LINIE])).is_equal(LINIE_NORD)
 	assert_int(int(_kern.gesendet[0].nutzdaten[LiniennetzApi.NUTZ_STUFE])).is_equal(STUFE_8_H)
 	assert_str(_chip(p, STUFE_8_H).bedarf_text()).is_equal("gilt")
-	assert_str(_text(p, "Takt/TaktText")).is_equal("Maßnahme gesetzt")
+	assert_str(_text(p, "Felder/Inhalt/Takt/TaktText")).is_equal("Maßnahme gesetzt")

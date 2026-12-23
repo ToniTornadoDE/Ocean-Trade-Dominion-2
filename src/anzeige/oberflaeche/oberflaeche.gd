@@ -1485,6 +1485,9 @@ func _nach_schiffskauf_bauen(oben: Sheet) -> void:
 # Gibt dem scrollenden Teil des offenen Blatts seine Höhe: Das Blatt reicht höchstens bis zur unteren Grenze von
 # `sheet_oben`, die Einträge von Kontor und Investieren-Blatt nie über `daumen_oben` (Regel 1).
 func _platz_setzen() -> void:
+	if _inhalt_knoten is LinienPanel:
+		_platz_linie(_inhalt_knoten as LinienPanel)
+		return
 	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
 	var investieren := _inhalt_knoten as EoInvestierenBlattKnoten
 	if investieren != null and _masse != null:
@@ -1497,6 +1500,70 @@ func _platz_setzen() -> void:
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.mindest = _masse.kopf_min - _masse.titel_h
 	rolle.platz = grenzen.x - _masse.griff_h - _ebenen_kopf.hoehe() - unten
+
+
+# Linien-Panel: Hülle und Bereiche nach GDD „Aufbau jeder Oberfläche“. Die Liste reicht von `daumen_oben` bis zu den
+# Feldern, der Kopf bekommt den Platz darüber. Bei vergrößerter Schrift scrollen die Felder, damit Kopf, ein Eintrag und
+# Knopf im Bild bleiben (Regel 25).
+func _platz_linie(lp: LinienPanel) -> void:
+	if _zug.masse == null or _stapel.leer() or lp.kopf() == null:
+		return
+	var huelle: Sheet = _stapel.oben()
+	var kopf_mindest: float = _masse.kopf_min - _masse.titel_h
+	lp.kopf().mindest = kopf_mindest
+	lp.kopf().scroll_deadzone = int(_masse.zug_ab)
+	# Umbrechende Lesezeilen kennen ihre Höhe erst nach dem Layout, und ein Snapshot kann sie ändern.
+	if not lp.kopf().inhalt().minimum_size_changed.is_connected(_platz_setzen):
+		lp.kopf().inhalt().minimum_size_changed.connect(_platz_setzen, CONNECT_DEFERRED)
+	if not huelle.streifen_aktiv() and lp.liste() != null:
+		huelle.feld_hoehen = lp.feld_hoehen(_feld_zuwachs(lp))
+		huelle.n_felder = huelle.feld_hoehen.size()
+		huelle.mit_knopfzeile = true
+		huelle.knoepfe = 1
+		huelle.liste_eintraege = PackedFloat64Array()
+		for _e: Node in lp.liste().inhalt().get_children():
+			huelle.liste_eintraege.append(lp.eintrag_h())
+		huelle.kopf_lesezeilen = PackedFloat64Array([lp.kopf().inhalt().get_combined_minimum_size().y])
+		var felder: float = huelle.felder_h()
+		if _schrift_pm != EoSchrift.NORMAL_PM:
+			var fest: float = _masse.griff_h + _titel_h(lp) + kopf_mindest + lp.eintrag_h() + lp.setzen_h() + _masse.rand_unten
+			felder = minf(lp.felder().inhalt().get_combined_minimum_size().y,
+					maxf(_stapel.grenzen().x - fest, _masse.bedien_min))
+			huelle.feld_hoehen = PackedFloat64Array([felder])
+			huelle.n_felder = 1
+			if not lp.felder().inhalt().minimum_size_changed.is_connected(_platz_setzen):
+				lp.felder().inhalt().minimum_size_changed.connect(_platz_setzen, CONNECT_DEFERRED)
+		lp.felder().deckel = felder
+		lp.liste().deckel = maxf(_stapel.grenzen().y - _masse.rand_unten - felder - lp.setzen_h(), lp.eintrag_h())
+		for rolle: RollBereich in [lp.liste(), lp.felder()]:
+			rolle.scroll_deadzone = int(_masse.zug_ab)
+		lp.liste().hinweis_setzen(_weitere_text, _ek_werte.groesse_klein, _ek_werte.schrift_leise, _masse.sheet_grund)
+	lp.kopf().platz = _stapel.grenzen().x - _masse.griff_h - _ebenen_kopf.hoehe() - _masse.rand_unten
+	if _karte != null and not is_equal_approx(_stapel.oberkante(), _oberkante):
+		_oberkante_melden(_stapel.oberkante())
+
+
+# Höhe der Titelzeile über dem Inhalt [param lp]: die des Ebenen-Kopfs oder die eigene.
+func _titel_h(lp: LinienPanel) -> float:
+	return _ebenen_kopf.hoehe() if _ebenen_kopf.visible else (lp.get_node(^"Titel") as Control).get_combined_minimum_size().y
+
+
+# Zuwachs je Feld in dp, wenn die längste mögliche Prognose-Zeile nicht in eine Zeile passt (K10).
+func _feld_zuwachs(lp: LinienPanel) -> float:
+	if _zeile_werte == null or size.x <= 0.0:
+		return 0.0
+	var platz: float = lp.prognose_breite(size.x - 2.0 * _masse.rand_ui)
+	var schrift: Font = get_theme_default_font()
+	var messen: Callable = func(text: String) -> float:
+		return schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _ek_grund.groesse_klein).x
+	var ohne_namen: Array[String] = []
+	return PrognoseZeile.new(_zeile_werte).feld_h(ohne_namen, platz, platz, messen) - _zeile_werte.zeile_h
+
+
+# Hinweis am Ende eines gescrollten Listenbereichs (`panels.md` PN-4).
+func _weitere_text(n: int) -> String:
+	return _texte.call(&"eo_liste_weitere_eins") if n == 1 \
+			else String(_texte.call(&"eo_liste_weitere")).format({"n": n})
 
 
 # „‹ Zurück“ und Titel über dem Blatt der Ebene 2 (Regel 5). Die Sheets des Spielstands zeichnen ihren Kopf selbst.
@@ -1675,6 +1742,8 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 				lp.schiff_gewaehlt.connect(func(id: int) -> void:
 					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
 				lp.aufloesen_gewaehlt.connect(func(_id: int) -> void: _aufloesen_oeffnen(lp))
+				# Nach dem Stapel: Er stellt beim Schließen des Streifens die Hülle erst wieder her.
+				lp.aufbau_geaendert.connect(_platz_setzen, CONNECT_DEFERRED)
 				knoten = lp
 		SCHIFF:
 			if _ek_werte != null and _schiffs_texte != null:

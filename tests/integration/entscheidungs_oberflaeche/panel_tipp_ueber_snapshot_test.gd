@@ -117,19 +117,19 @@ func _linien_panel_oeffnen() -> LinienPanel:
 
 func test_linien_panel_tipp_auf_plus_ueber_neue_snapshots_waehlt() -> void:
 	var lp: LinienPanel = _linien_panel_oeffnen()
-	await _tippen("Feld/Zaehler/Plus")
+	await _tippen("Felder/Inhalt/Feld/Zaehler/Plus")
 	assert_int(lp.ziel()).is_equal(2)
 
 
 func test_linien_panel_tipp_auf_minus_ueber_neue_snapshots_waehlt() -> void:
 	var lp: LinienPanel = _linien_panel_oeffnen()
-	await _tippen("Feld/Zaehler/Minus")
+	await _tippen("Felder/Inhalt/Feld/Zaehler/Minus")
 	assert_int(lp.ziel()).is_equal(0)
 
 
 func test_linien_panel_tipp_auf_bedarf_ueber_neue_snapshots_waehlt() -> void:
 	var lp: LinienPanel = _linien_panel_oeffnen()
-	await _tippen("Feld/Zaehler/Bedarf")
+	await _tippen("Felder/Inhalt/Feld/Zaehler/Bedarf")
 	assert_int(lp.ziel()).is_equal(3)
 
 
@@ -142,7 +142,7 @@ func test_linien_panel_tipp_auf_setzen_ueber_neue_snapshots_sendet_ein_kommando(
 
 func test_linien_panel_tipp_auf_schiff_oeffnet_schiffs_panel() -> void:
 	_linien_panel_oeffnen()
-	await _tippen("Rolle/Inhalt/Schiff0")
+	await _tippen("Liste/Inhalt/Schiff0")
 	assert_str(String(_o.offene_oberflaeche())).is_equal(String(Oberflaeche.SCHIFF))
 	assert_int(_o.offene_kennung()).is_equal(SCHIFF_ID)
 
@@ -161,7 +161,7 @@ func test_schiffs_panel_tipp_auf_zur_linie_ueber_neue_snapshots_oeffnet_linie() 
 func _streifen_oeffnen() -> LinienPanel:
 	var lp: LinienPanel = _linien_panel_oeffnen()
 	lp.plus()
-	await _tippen("Rolle/Inhalt/Aufloesen")
+	await _tippen("Liste/Inhalt/Aufloesen")
 	return lp
 
 
@@ -179,7 +179,7 @@ func test_linien_panel_tipp_auf_aufloesen_oeffnet_streifen_ohne_kommando_und_ohn
 	assert_bool(lp.gewaehlt()).is_false()
 	assert_int(_kern.gesendet.size()).is_equal(0)
 	# Z3: der Streifen ersetzt Liste und Felder; er nennt Linie, Zahl der Schiffe und „unzugeteilt“.
-	for weg: String in ["Rolle/Inhalt/Schiff0", "Rolle/Inhalt/Aufloesen", "Feld", "Setzen"]:
+	for weg: String in ["Liste/Inhalt/Schiff0", "Liste/Inhalt/Aufloesen", "Felder/Inhalt/Feld", "Setzen"]:
 		assert_object(lp.get_node_or_null(weg)).override_failure_message("%s steht noch" % weg).is_null()
 	assert_str(_texte_im_panel(lp)).contains("Nord auflösen?")
 	assert_str(_texte_im_panel(lp)).contains("1 Schiff ist danach unzugeteilt.")
@@ -190,7 +190,7 @@ func test_linien_panel_streifen_abbrechen_zeigt_das_panel_ohne_wahl() -> void:
 	await _tippen("Streifen/Abbrechen")
 	await _naechstes_bild()
 	assert_bool(_o.stapel().oben().streifen_aktiv()).is_false()
-	assert_object(lp.get_node_or_null("Feld/Zaehler/Plus")).is_not_null()
+	assert_object(lp.get_node_or_null("Felder/Inhalt/Feld/Zaehler/Plus")).is_not_null()
 	assert_object(lp.get_node_or_null("Streifen")).is_null()
 	assert_bool(lp.gewaehlt()).is_false()
 	assert_int(_kern.gesendet.size()).is_equal(0)

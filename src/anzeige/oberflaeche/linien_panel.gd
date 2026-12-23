@@ -16,8 +16,11 @@
 ## Zählers nach Z2 (`mini(aktuell + frei, flotte_max)`) und rundet TEU auf 10 wie das Hafen-Panel. Keine Animation,
 ## also auch bei reduzierter Bewegung nur das Schlussbild; kein `_process`, kein Ton.
 ##
-## Knotennamen: `Titel`, `TaktZeile`, `Wartend0` …, `SchiffeKopf`, `Schiff0` … (Buttons), `Aufloesen`, `Takt` mit
-## `Stufen` (`Stufe0` …) und `TaktText`; `Feld` mit
+## Aufbau von oben (GDD „Aufbau jeder Oberfläche“): Titel, `Rolle` mit den Lesezeilen, `Liste` ab `daumen_oben`, `Felder`,
+## `Setzen`. Die [Oberflaeche] gibt `Rolle`, `Liste` und `Felder` ihre Höhe ([method kopf], [method liste], [method felder]).
+##
+## Knotennamen: `Titel`; in `Rolle` `TaktZeile`, `Wartend0` …, `SchiffeKopf`; in `Liste` `Schiff0` … (Buttons) und
+## `Aufloesen`; in `Felder` `Takt` mit `Stufen` (`Stufe0` …) und `TaktText` sowie `Feld` mit
 ## `Zaehler` (`Minus`, `Anzeige`, `Plus`, `Bedarf`), `Grund`, `Vorschau`, `Prognose`; `Setzen`. Bei offenem
 ## Bestätigungsstreifen ([method streifen_zeigen]) stehen statt Liste, Feld und `Setzen` `StreifenTitel`, `StreifenGrund`,
 ## `StreifenZeile0` … und `Streifen` mit `Abbrechen` und `Ausfuehren` (UX `panels.md`, Z3).
@@ -28,6 +31,8 @@ extends VBoxContainer
 signal schiff_gewaehlt(schiff_id: int)
 ## „Linie auflösen“ öffnet den Bestätigungsstreifen (Story 009).
 signal aufloesen_gewaehlt(linie_id: int)
+## Liste und Felder kamen dazu oder gingen (Bestätigungsstreifen); die Bereiche brauchen neue Höhen.
+signal aufbau_geaendert()
 
 ## Quelle für [method PrognoseSteuerung.oeffnen].
 const QUELLE: StringName = &"linie"
@@ -120,7 +125,9 @@ class Texte extends RefCounted:
 			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "anzeige_wahl_eins", "setzen",
 			"takt_stufe", "takt_schiffe", "takt_gilt", "takt_waehlen", "takt_setzen"]
 	## Pflichtschlüssel unter `masse` (dp).
-	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h", "stufe_h", "stufe_umriss"]
+	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h", "stufe_h", "stufe_umriss",
+			"titel_h", "takt_h", "schiffszahl_h", "feld_rand",
+			"feld_spalt"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
 	## Mindestseite einer Tippfläche (−, +), dp.
@@ -135,6 +142,16 @@ class Texte extends RefCounted:
 	var stufe_h: int = 0
 	## Umriss des gewählten Stufen-Chips, dp.
 	var stufe_umriss: int = 0
+	## Höhe der Titelzeile, dp.
+	var titel_h: int = 0
+	## Höhe des Felds Takt mit einzeiliger Prognose-Zeile, dp.
+	var takt_h: int = 0
+	## Höhe des Felds Schiffszahl mit einzeiliger Prognose-Zeile, dp.
+	var schiffszahl_h: int = 0
+	## Innenrand eines Felds links und rechts, dp; er zählt beim Platz der Prognose-Zeile (K10).
+	var feld_rand: int = 0
+	## Abstand der Zeilen in einem Feld, dp.
+	var feld_spalt: int = 0
 
 	## Liest die Werte aus JSON; `null` bei fehlendem Schlüssel oder ungültigem Inhalt.
 	static func aus_text(roh: String) -> Texte:
@@ -162,6 +179,11 @@ class Texte extends RefCounted:
 		w.knopf_h = int(d["masse"]["knopf_h"])
 		w.stufe_h = int(d["masse"]["stufe_h"])
 		w.stufe_umriss = int(d["masse"]["stufe_umriss"])
+		w.titel_h = int(d["masse"]["titel_h"])
+		w.takt_h = int(d["masse"]["takt_h"])
+		w.schiffszahl_h = int(d["masse"]["schiffszahl_h"])
+		w.feld_rand = int(d["masse"]["feld_rand"])
+		w.feld_spalt = int(d["masse"]["feld_spalt"])
 		return w
 
 	## Setzt [param werte] in den Text des Schlüssels [param s] ein.
@@ -180,6 +202,8 @@ var _snapshot_id: int = -1
 var _prognose_text: String = ""
 var _anforderung_ms: int = 0
 var _uhr: Callable = Time.get_ticks_msec
+var _feld_zuwachs: float = 0.0
+var _mit_streifen: bool = false
 # Offener Bestätigungsstreifen „Linie auflösen“; er überdauert neue Snapshots.
 var _streifen: Bestaetigungsstreifen = null
 
@@ -468,6 +492,49 @@ func _auf_angenommen(k: Kommando, _ergebnis: PruefErgebnis) -> void:
 		_d.takt_stufe = int(k.nutzdaten[LiniennetzApi.NUTZ_STUFE])
 
 
+## Bereich der Lesezeilen über `daumen_oben`; `null` vor dem ersten Bild.
+func kopf() -> RollBereich:
+	return get_node_or_null(^"Rolle") as RollBereich
+
+
+## Listenbereich ab `daumen_oben`; `null` vor dem ersten Bild und bei offenem Bestätigungsstreifen.
+func liste() -> RollBereich:
+	return get_node_or_null(^"Liste") as RollBereich
+
+
+## Bereich der Felder; er scrollt nur bei vergrößerter Schrift. `null` wie bei [method liste].
+func felder() -> RollBereich:
+	return get_node_or_null(^"Felder") as RollBereich
+
+
+## Höhe eines Listeneintrags in dp.
+func eintrag_h() -> float:
+	return float(_texte.eintrag_h)
+
+
+## Platz einer Prognose-Zeile im Feld bei der Sheet-Breite [param breite] ohne Seitenrand, in dp.
+func prognose_breite(breite: float) -> float:
+	return breite - 2.0 * float(_texte.feld_rand)
+
+
+## Höhe des Primärknopfs in dp, wie er steht.
+func setzen_h() -> float:
+	return (get_node(^"Setzen") as Control).get_combined_minimum_size().y
+
+
+## Höhen der Felder von oben nach unten (UX `panels.md`, Feldhöhen). [param zuwachs] in dp kommt je Feld dazu, wenn die
+## längste Prognose-Zeile nicht in eine Zeile passt (K10); er gilt ab diesem Ruf auch für die gezeichneten Felder.
+func feld_hoehen(zuwachs: float) -> PackedFloat64Array:
+	if not is_equal_approx(zuwachs, _feld_zuwachs):
+		_feld_zuwachs = zuwachs
+		_neu_aufbauen()
+	var aus := PackedFloat64Array()
+	if _d != null and not _d.takt_stufen.is_empty():
+		aus.append(float(_texte.takt_h) + zuwachs)
+	aus.append(float(_texte.schiffszahl_h) + zuwachs)
+	return aus
+
+
 # Gleicht die Knoten mit dem Bild ab; bestehende Knöpfe bleiben, damit ein Tipp über mehrere Snapshots ankommt.
 func _neu_aufbauen() -> void:
 	if _d == null:
@@ -475,8 +542,11 @@ func _neu_aufbauen() -> void:
 	var ab := KnotenAbgleich.new(self)
 	var d: Daten = _d
 	var titel: String = d.linie if d.lage.is_empty() else _texte.f("titel_lage", {"linie": d.linie, "lage": d.lage})
-	_label(ab, "Titel", titel, _werte.groesse_satz, _werte.schrift)
-	# Titel, Zähler-Feld und Knopfzeile stehen fest; Lesezeilen und Liste scrollen dazwischen (PN-4).
+	add_theme_constant_override(&"separation", 0)
+	var kopfzeile: Label = _label(ab, "Titel", titel, _werte.groesse_satz, _werte.schrift)
+	kopfzeile.custom_minimum_size.y = _texte.titel_h
+	kopfzeile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Titel, Felder und Knopfzeile stehen fest; Lesezeilen und Liste scrollen je für sich (PN-4).
 	var rolle := KnotenAbgleich.new(ab.rolle(_werte.spalt).inhalt())
 	_label(rolle, "TaktZeile", _texte.f("takt_ohne_ist" if d.takt_ist_h < 0 else "takt", {"soll": d.takt_soll_h, "ist": d.takt_ist_h}), _werte.groesse_satz,
 			_werte.schrift)
@@ -488,25 +558,38 @@ func _neu_aufbauen() -> void:
 		_streifen_zeichnen(rolle, ab)
 		rolle.fertig()
 		ab.fertig()
+		_aufbau_melden()
 		return
 	_label(rolle, "SchiffeKopf", _texte.f("schiffe_kopf"), _werte.groesse_klein, _werte.schrift_leise)
+	rolle.fertig()
+	var reihe := KnotenAbgleich.new(ab.rolle(0, "Liste").inhalt())
 	var eingabe: bool = _weg.nimmt_eingabe()
 	for i: int in d.schiffe.size():
 		var s: SchiffEintrag = d.schiffe[i]
-		var b: Button = _knopf(rolle, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe,
+		var b: Button = _knopf(reihe, "Schiff%d" % i, s.text, Vector2(0, _texte.eintrag_h), not eingabe,
 				func() -> void: schiff_gewaehlt.emit(s.id))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var auf: Button = _knopf(rolle, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe,
+	var auf: Button = _knopf(reihe, "Aufloesen", _texte.f("aufloesen"), Vector2(0, _texte.eintrag_h), not eingabe,
 			func() -> void: aufloesen_gewaehlt.emit(d.linie_id))
 	auf.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	rolle.fertig()
+	reihe.fertig()
+	var felder_ab := KnotenAbgleich.new(ab.rolle(0, "Felder").inhalt())
 	if not d.takt_stufen.is_empty():
-		_takt_feld(ab, d)
-	_feld(ab, d)
+		_takt_feld(felder_ab, d)
+	_feld(felder_ab, d)
+	felder_ab.fertig()
 	_knopf(ab, "Setzen", _knopf_beschriftung(), Vector2(0, _texte.knopf_h), _weg.knopf() != KommandoWeg.Knopf.FREI,
 			func() -> void: setzen(_uhr.call()))
 	ab.fertig()
+	_aufbau_melden()
+
+
+func _aufbau_melden() -> void:
+	var steht: bool = _streifen != null
+	if steht != _mit_streifen:
+		_mit_streifen = steht
+		aufbau_geaendert.emit()
 
 
 # Titel, nach einer Ablehnung der Grund und Text des offenen Streifens in [param rolle], seine Knopfzeile fest in [param ab].
@@ -548,7 +631,10 @@ func _umriss(b: Button) -> void:
 
 # Feld Takt: vier Chips und darunter „Takt wählen“, die Prognose der Wahl oder „Maßnahme gesetzt“.
 func _takt_feld(oben: KnotenAbgleich, d: Daten) -> void:
-	var ab := KnotenAbgleich.new(oben.kasten("Takt", true))
+	var kasten: BoxContainer = oben.kasten("Takt", true)
+	kasten.custom_minimum_size.y = float(_texte.takt_h) + _feld_zuwachs
+	kasten.add_theme_constant_override(&"separation", _texte.feld_spalt)
+	var ab := KnotenAbgleich.new(kasten)
 	var reihe: BoxContainer = ab.kasten("Stufen", false)
 	reihe.add_theme_constant_override(&"separation", _werte.abstand)
 	var z := KnotenAbgleich.new(reihe)
@@ -593,7 +679,10 @@ func _neuer_chip(index: int) -> EoTaktChip:
 
 
 func _feld(oben: KnotenAbgleich, d: Daten) -> void:
-	var ab := KnotenAbgleich.new(oben.kasten("Feld", true))
+	var kasten: BoxContainer = oben.kasten("Feld", true)
+	kasten.custom_minimum_size.y = float(_texte.schiffszahl_h) + _feld_zuwachs
+	kasten.add_theme_constant_override(&"separation", _texte.feld_spalt)
+	var ab := KnotenAbgleich.new(kasten)
 	var zeile: BoxContainer = ab.kasten("Zaehler", false)
 	zeile.add_theme_constant_override(&"separation", _werte.abstand)
 	var z := KnotenAbgleich.new(zeile)
@@ -615,9 +704,11 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 			auf_bedarf_gesperrt(), auf_bedarf))
 	z.fertig()
 	var grund: String = grund_text()
+	var vorschau: bool = gewaehlt() and not d.vorschau.is_empty()
 	if not grund.is_empty():
-		_label(ab, "Grund", grund, _werte.groesse_satz, _werte.schrift)
-	if gewaehlt() and not d.vorschau.is_empty():
+		# Der Grund beginnt den Vorschau-Satz (Z2), damit das Feld mit beiden seine Höhe hält.
+		_label(ab, "Grund", grund + " " + d.vorschau if vorschau else grund, _werte.groesse_klein, _werte.schrift)
+	elif vorschau:
 		_label(ab, "Vorschau", d.vorschau, _werte.groesse_klein, _werte.schrift_leise)
 	if gewaehlt() and not _prognose_text.is_empty():
 		_label(ab, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
@@ -645,7 +736,7 @@ func _wahl_text(aktuell: int, pfeil: String) -> String:
 
 
 func _pfeil_zeichnen() -> void:
-	pfeil_in(get_node_or_null(^"Feld/Zaehler/Anzeige") as Label, _werte.schrift)
+	pfeil_in(get_node_or_null(^"Felder/Inhalt/Feld/Zaehler/Anzeige") as Label, _werte.schrift)
 
 
 ## Zeichnet je einen Pfeil in der Farbe [param farbe] in jede Lücke [constant PFEIL_PLATZ] im Text von [param a]; nur in dessen

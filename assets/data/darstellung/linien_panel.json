@@ -1,5 +1,6 @@
 {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3,
+		"titel_h": 44, "takt_h": 96, "schiffszahl_h": 116, "feld_rand": 13, "feld_spalt": 4},
 	"texte": {
 		"titel_lage": "{linie} · {lage}",
 		"lage_im_takt": "im Takt",

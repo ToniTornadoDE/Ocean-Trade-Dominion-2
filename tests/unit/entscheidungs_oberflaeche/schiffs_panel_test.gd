@@ -8,7 +8,8 @@ const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klass
 const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 const LP: Dictionary = {
-	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3},
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48, "stufe_h": 52, "stufe_umriss": 3,
+			"titel_h": 44, "takt_h": 96, "schiffszahl_h": 116, "feld_rand": 13, "feld_spalt": 4},
 	"texte": {"titel_lage": "{linie} · {lage}", "lage_im_takt": "im Takt", "lage_hinkt": "hinkt",
 		"lage_unterbesetzt": "unterbesetzt", "lage_wird_gemessen": "wird gemessen", "lage_ohne_schiffe": "ohne Schiffe",
 		"takt": "Soll {soll} h, Ist {ist} h",

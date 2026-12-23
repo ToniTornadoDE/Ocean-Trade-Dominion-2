@@ -56,13 +56,13 @@ func kasten(knoten: String, senkrecht: bool) -> BoxContainer:
 	return k
 
 
-## Der [RollBereich] an der nächsten Stelle mit [param abstand] zwischen seinen Zeilen; neu, wenn er fehlt. Seinen Inhalt
-## ([method RollBereich.inhalt]) gleicht ein eigener Abgleich ab.
-func rolle(abstand: int) -> RollBereich:
-	var r: RollBereich = _vorhanden("Rolle") as RollBereich
+## Der [RollBereich] mit dem Namen [param knoten] an der nächsten Stelle mit [param abstand] zwischen seinen Zeilen; neu,
+## wenn er fehlt. Seinen Inhalt ([method RollBereich.inhalt]) gleicht ein eigener Abgleich ab.
+func rolle(abstand: int, knoten: String = "Rolle") -> RollBereich:
+	var r: RollBereich = _vorhanden(knoten) as RollBereich
 	if r == null:
 		r = RollBereich.new(abstand)
-		_anlegen(r, "Rolle")
+		_anlegen(r, knoten)
 	_einreihen(r)
 	return r
 

@@ -41,6 +41,7 @@ var _o: Oberflaeche
 var _geraete: GeraeteEinstellungen
 var _schiffe: int = 8
 var _kerbe: bool = false
+var _vorschau: String = ""
 ## Maßnahmen mit Liniennamen statt kurzer Grundsätze.
 var _lange_namen: bool = false
 var _kern: EoFakeKernJournal
@@ -51,6 +52,7 @@ func before_test() -> void:
 	_schiffe = 8
 	_lange_namen = false
 	_kerbe = false
+	_vorschau = ""
 	_plattform = FestePlattform.new()
 	_wls = WirtschaftLesesicht.new()
 	_wls.besitzer = BESITZER
@@ -151,6 +153,111 @@ func test_kontor_liste_beginnt_bei_daumen_oben_und_scrollt_bis_spielstand() -> v
 		await _tippen(letzter)
 		assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.SPIELSTAND)
 		_o.free()
+
+
+# --- Linien-Panel: Liste ab `daumen_oben` (UX `panels.md` PN-2, PN-4; GDD Regel 1) ------------------------------------
+
+# Kopf, Liste, Felder und Knopf liegen auf den drei Bildern der Spec genau auf ihren Linien.
+func test_linien_panel_liste_beginnt_bei_daumen_oben_und_scrollt_bis_linie_aufloesen() -> void:
+	for fall: Array in [[BILDER[3], 474.0], [BILDER[2], 291.0], [BILDER_KNAPP[1], 192.0]]:
+		var bild: Dictionary = fall[0]
+		var daumen: float = fall[1]
+		var wo: String = "%d × %d" % [bild["b"], bild["h"]]
+		_aufbauen(bild)
+		_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+		await _layout()
+		var lp := _o.inhalt_knoten() as LinienPanel
+
+		assert_float(lp.liste().get_global_rect().position.y).override_failure_message(wo).is_equal_approx(daumen, TOLERANZ)
+		assert_float(lp.liste().size.y).override_failure_message(wo).is_equal_approx(60.0, TOLERANZ)
+		assert_float(lp.kopf().get_global_rect().end.y).override_failure_message(wo).is_equal_approx(daumen, TOLERANZ)
+		assert_float(_gemeldet()).override_failure_message(wo).is_equal_approx(
+				_o.sheet().get_global_rect().position.y, 1.0)
+		assert_int(lp.liste().verdeckte()).is_equal(8)
+		assert_str(lp.liste().hinweis_text()).is_not_empty()
+
+		var letzter: Button = lp.liste().inhalt().get_node(^"Aufloesen")
+		await _wischen(lp.liste(), -40.0)
+		assert_int(lp.liste().scroll_vertical).is_greater(0)
+		lp.liste().ensure_control_visible(letzter)
+		await _layout()
+		assert_float(letzter.get_global_rect().end.y).is_equal_approx(lp.liste().get_global_rect().end.y, 1.0)
+		assert_str(lp.liste().hinweis_text()).is_empty()
+		_o.free()
+
+
+# Eine Wahl mit Grund, Vorschau und Prognose-Zeile verschiebt weder Liste noch Felder noch Knopf (feste Feldhöhe, K10).
+func test_linien_panel_wahl_verschiebt_nichts() -> void:
+	for bild: Dictionary in [BILDER[3], BILDER[2], BILDER_KNAPP[1]]:
+		_aufbauen(bild)
+		_vorschau = "2 Schiffe kommen dazu. Erstes am Wendehafen in etwa 12 h."
+		_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+		await _layout()
+		var lp := _o.inhalt_knoten() as LinienPanel
+		var vorher: Array[Rect2] = _lagen(lp)
+		lp.plus()
+		lp.plus()
+		lp.prognose_text_setzen("Plus · mittel · lohnt nach dem Fenster · vorläufig")
+		await _layout()
+		assert_array(_lagen(lp)).override_failure_message("%d × %d: %s statt %s" % [bild["b"], bild["h"], _lagen(lp), vorher]) \
+				.is_equal(vorher)
+		_o.free()
+
+
+# Ohne Schiffe steht nur „Linie auflösen“ in der Liste; sie bleibt unter `daumen_oben` und braucht keinen Hinweis.
+func test_linien_panel_ohne_schiffe_zeigt_nur_aufloesen_ohne_hinweis() -> void:
+	_schiffe = 0
+	_aufbauen(BILDER[3])
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+	var lp := _o.inhalt_knoten() as LinienPanel
+	assert_float(lp.liste().get_global_rect().position.y).is_equal_approx(474.0, TOLERANZ)
+	assert_str(lp.liste().hinweis_text()).is_empty()
+
+
+# Nach „Abbrechen“ im Bestätigungsstreifen liegt das Panel wie vorher.
+func test_linien_panel_nach_dem_streifen_liegt_wie_vorher() -> void:
+	_aufbauen(BILDER[3])
+	_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+	await _layout()
+	var lp := _o.inhalt_knoten() as LinienPanel
+	var vorher: Array[Rect2] = _lagen(lp)
+	lp.aufloesen_gewaehlt.emit(ID)
+	await _layout()
+	assert_object(lp.liste()).is_null()
+	(lp.find_child("Abbrechen", true, false) as Button).pressed.emit()
+	_o._process(0.0)
+	await _layout()
+	assert_array(_lagen(lp)).is_equal(vorher)
+
+
+# Bei 200 % scrollen die Felder; auch mit Wahl bleibt das Panel im Bild und bedient nur unter der Liste.
+func test_textgroesse_200_linien_panel_mit_wahl_bleibt_im_bild() -> void:
+	for bild: Dictionary in BILDER + BILDER_KNAPP:
+		_aufbauen(bild, 200)
+		_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, ID)
+		await _layout()
+		var lp := _o.inhalt_knoten() as LinienPanel
+		lp.plus()
+		lp.plus()
+		lp.prognose_text_setzen("Plus · mittel · lohnt nach dem Fenster · vorläufig")
+		await _layout()
+		await _pruefen("Linie mit Wahl, 200 %%, %d × %d" % [bild["b"], bild["h"]], bild)
+		_o.free()
+
+
+# Letzte Oberkante, die die Karte bekam.
+func _gemeldet() -> float:
+	return float(_karte.rufe.filter(func(r: Array) -> bool: return r[0] == EoFakeKarte.RUF_SHEET_OBERKANTE).back()[1])
+
+
+func _lagen(lp: LinienPanel) -> Array[Rect2]:
+	var aus: Array[Rect2] = []
+	for k: Node in lp.get_children():
+		aus.append((k as Control).get_global_rect())
+	for k: Node in lp.felder().inhalt().get_children():
+		aus.append((k as Control).get_global_rect())
+	return aus
 
 
 # Ein Wischer über einem Eintrag scrollt und löst ihn nicht aus.
@@ -706,6 +813,7 @@ func _linie(_s: Snapshot, kennung: int) -> LinienPanel.Daten:
 	d.bedarf = 9
 	d.flotte_max = 12
 	d.text_zu_wenig = ZU_WENIG
+	d.vorschau = _vorschau
 	d.takt_stufen.assign([{"h": 24, "bedarf": 3}, {"h": 12, "bedarf": 5}, {"h": 8, "bedarf": 7}, {"h": 6, "bedarf": 9}])
 	d.takt_stufe = 3
 	for i: int in 2:

@@ -1,8 +1,9 @@
 ## Scrollender Teil eines Blatts (GDD Entscheidungs-Oberfläche, „Aufbau jeder Oberfläche“; Formeln `sheet_oben`,
 ## `daumen_oben`; UX `kontor.md` KO-1, `panels.md` PN-3 und PN-4).
 ##
-## Ein Blatt ist eine Spalte aus festen Teilen (Titel, Felder, Knopfzeile) und höchstens einem [RollBereich] als direktem
-## Kind. Der Bereich ist so hoch wie sein Inhalt, solange das Blatt damit in [member platz] passt; sonst nimmt er die
+## Ein Blatt ist eine Spalte aus festen Teilen (Titel, Felder, Knopfzeile) und einem [RollBereich] als direktem Kind. Hat
+## es Kopf und Liste als zwei Bereiche, bekommt nur der Kopf [member platz]; die Liste folgt allein aus [member deckel],
+## sonst rechnen beide mit der Höhe des anderen. Der Bereich ist so hoch wie sein Inhalt, solange das Blatt damit in [member platz] passt; sonst nimmt er die
 ## Höhe, die die festen Teile übrig lassen, und scrollt. Die [Oberflaeche] setzt [member platz] und [member deckel] beim
 ## Öffnen und bei jedem neuen Bild.
 class_name RollBereich
@@ -26,7 +27,11 @@ var mindest: float = 0.0:
 		mindest = wert
 		_anpassen()
 
+## Liefert `func(n: int) -> String` den Hinweis „scrollt · N weitere“ (`panels.md` PN-4); ohne ihn zeigt der Bereich keinen.
+var rest_text: Callable = Callable()
+
 var _inhalt: VBoxContainer
+var _hinweis: Hinweis = null
 var _spalte: Control = null
 
 
@@ -56,6 +61,67 @@ static func in_blatt(blatt: Node) -> RollBereich:
 		if kind is RollBereich:
 			return kind
 	return null
+
+
+## Schaltet den Hinweis am unteren Rand ein: [param text] `func(n: int) -> String`, [param groesse] der Schrift,
+## [param farbe] der Schrift, [param grund] des Blatts für den Verlauf darunter.
+func hinweis_setzen(text: Callable, groesse: int, farbe: Color, grund: Color) -> void:
+	rest_text = text
+	if _hinweis == null:
+		_hinweis = Hinweis.new()
+		add_child(_hinweis)
+		draw.connect(_hinweis.queue_redraw)
+		get_v_scroll_bar().value_changed.connect(func(_w: float) -> void: _hinweis.queue_redraw())
+		_inhalt.resized.connect(_hinweis.queue_redraw)
+		resized.connect(_hinweis.queue_redraw)
+	_hinweis.groesse = groesse
+	_hinweis.farbe = farbe
+	_hinweis.grund = grund
+	_hinweis.queue_redraw()
+
+
+## Zahl der Einträge, die unter dem sichtbaren Teil noch ganz oder zum Teil fehlen.
+func verdeckte() -> int:
+	var n: int = 0
+	for kind: Node in _inhalt.get_children():
+		var c := kind as Control
+		if c != null and c.visible and c.position.y + c.size.y - float(scroll_vertical) > size.y + 1.0:
+			n += 1
+	return n
+
+
+## Text des Hinweises im jetzigen Stand; leer ohne Hinweis oder am Ende der Liste.
+func hinweis_text() -> String:
+	var n: int = verdeckte()
+	return String(rest_text.call(n)) if n > 0 and rest_text.is_valid() else ""
+
+
+# Zeichnet den Hinweis über den Einträgen. Ein [Node2D], weil der ScrollContainer jedes Control mitscrollt.
+class Hinweis extends Node2D:
+	# Abstand zum Scrollbalken in dp.
+	const ABSTAND: float = 4.0
+
+	var groesse: int = 0
+	var farbe: Color = Color.WHITE
+	var grund: Color = Color.BLACK
+
+	func _draw() -> void:
+		var rolle := get_parent() as RollBereich
+		var text: String = rolle.hinweis_text()
+		if text.is_empty():
+			return
+		var schrift: Font = rolle.get_theme_default_font()
+		var h: float = schrift.get_height(groesse)
+		var y: float = rolle.size.y - h
+		var b: float = rolle.size.x
+		var leer := Color(grund, 0.0)
+		draw_polygon(PackedVector2Array([Vector2(0.0, y - h / 2.0), Vector2(b, y - h / 2.0), Vector2(b, y), Vector2(0.0, y)]),
+				PackedColorArray([leer, leer, grund, grund]))
+		draw_rect(Rect2(0.0, y, b, h), grund)
+		var leiste: VScrollBar = rolle.get_v_scroll_bar()
+		var frei: float = b - (leiste.size.x + ABSTAND if leiste.visible else 0.0)
+		draw_string(schrift, Vector2(0.0, y + schrift.get_ascent(groesse)), text, HORIZONTAL_ALIGNMENT_RIGHT, frei, groesse,
+				farbe)
 
 
 func _notification(was: int) -> void:

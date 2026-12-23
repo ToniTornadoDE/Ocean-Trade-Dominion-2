@@ -39,6 +39,9 @@ var kopf_lesezeilen: PackedFloat64Array = PackedFloat64Array()
 var n_felder: int = 0
 ## Höhe eines Felds (`zeile_h`, Regel 16).
 var zeile_h: float = 0.0
+## Höhen der Felder von oben nach unten, wenn sie verschieden hoch sind (Linien-Panel: Takt 96, Schiffszahl 116); leer
+## gilt für jedes Feld [member zeile_h].
+var feld_hoehen: PackedFloat64Array = PackedFloat64Array()
 ## Ob die Oberfläche eine Knopfzeile hat.
 var mit_knopfzeile: bool = false
 ## Anzahl der Knöpfe in der Knopfzeile: 1 volle Breite, 2 halbe Breite.
@@ -93,7 +96,19 @@ func liste_min() -> float:
 
 ## `bedien_h` dieser Oberfläche.
 func bedien_h(masse: OberflaecheMasse) -> float:
-	return masse.bedien_h(n_felder, zeile_h, mit_knopfzeile)
+	return masse.bedien_h(1, felder_h(), mit_knopfzeile)
+
+
+## Höhe aller Felder zusammen; 0 ohne Felder.
+func felder_h() -> float:
+	var summe: float = 0.0
+	for i: int in n_felder:
+		summe += _feld_h(i)
+	return summe
+
+
+func _feld_h(i: int) -> float:
+	return feld_hoehen[i] if i < feld_hoehen.size() else zeile_h
 
 
 ## `daumen_oben` dieser Oberfläche im Bild [param bild] (`h`, `safe_o`, `safe_u`).
@@ -119,7 +134,7 @@ func unten_h(masse: OberflaecheMasse, bild: Dictionary) -> float:
 	var daumen_h: float = masse.daumen_h(bild["h"], bild["safe_o"], bild["safe_u"], bedien_h(masse), liste_min())
 	if streifen_aktiv():
 		return daumen_h
-	return masse.unten_h(float(n_felder) * zeile_h, _liste_h(), mit_knopfzeile, daumen_h)
+	return masse.unten_h(felder_h(), _liste_h(), mit_knopfzeile, daumen_h)
 
 
 func _liste_h() -> float:
@@ -170,8 +185,8 @@ func bedienelemente(masse: OberflaecheMasse, bild: Dictionary, kf_oben: float, s
 		y += e
 	var feld_y: float = bereich.y
 	for i: int in n_felder:
-		liste.append(_element(ELEMENT_FELD, Rect2(masse.rand_ui, feld_y, innen_b, zeile_h), false))
-		feld_y += zeile_h
+		liste.append(_element(ELEMENT_FELD, Rect2(masse.rand_ui, feld_y, innen_b, _feld_h(i)), false))
+		feld_y += _feld_h(i)
 	if mit_knopfzeile:
 		if knoepfe >= 2:
 			var halb: float = masse.knopf_halb_b(b)
