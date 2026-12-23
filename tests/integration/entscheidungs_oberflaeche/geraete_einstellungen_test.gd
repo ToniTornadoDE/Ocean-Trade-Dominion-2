@@ -54,6 +54,23 @@ func test_darstellung_gewaehltes_segment_bleibt_unter_dem_zeiger_lesbar() -> voi
 			assert_that((k as Button).get_theme_color(farbe)).is_equal(_werte().gewaehlt_schrift)
 
 
+func test_darstellung_tipp_auf_die_gewaehlte_option_laesst_sie_markiert() -> void:
+	# Arrange
+	var blatt := _sheet(_einstellungen(StrengePlattform.new(_lage(false))))
+	blatt.segment_tippen(GeraeteEinstellungen.AN)
+	blatt.stufe_tippen(130)
+
+	# Act: Ein echter Tipp schaltet den Knopf erst um und meldet dann.
+	for name_: String in ["Segment_an", "Stufe_130"]:
+		var knopf := blatt.find_child(name_, true, false) as Button
+		knopf.set_pressed_no_signal(not knopf.button_pressed)
+		knopf.pressed.emit()
+
+	# Assert
+	assert_str(String(blatt.segment_gewaehlt())).is_equal("an")
+	assert_int(blatt.stufe_gewaehlt()).is_equal(130)
+
+
 func test_darstellung_segmente_mindestens_44_und_unter_daumen_oben_auf_allen_bildern() -> void:
 	var masse := Fx.masse()
 	for bild: Dictionary in [Fx.REF, Fx.SE, Fx.KLEIN]:

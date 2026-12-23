@@ -186,7 +186,10 @@ func aufbauen() -> void:
 	var reihe := _reihe(&"Segmente", 0.0)
 	for wahl: StringName in GeraeteEinstellungen.WAHLEN:
 		var k := _knopf("Segment_" + String(wahl), _werte.texte[String(wahl)], _werte.segment_h)
-		k.pressed.connect(func() -> void: _einstellungen.bewegung_waehlen(wahl))
+		# Ein Tipp auf die gewählte Option schaltet den Knopf aus, ohne dass sich die Einstellung ändert.
+		k.pressed.connect(func() -> void:
+			_einstellungen.bewegung_waehlen(wahl)
+			_auffrischen())
 		_segmente[wahl] = k
 		reihe.add_child(k)
 	if _einstellungen.textgroesse_feld_sichtbar():
@@ -194,7 +197,9 @@ func aufbauen() -> void:
 		var chips := _reihe(&"Stufen", _werte.chip_luecke)
 		for stufe: int in _werte.textgroesse_stufen:
 			var c := _knopf("Stufe_%d" % stufe, str(stufe), _werte.chip_h)
-			c.pressed.connect(func() -> void: _einstellungen.textgroesse_waehlen(stufe))
+			c.pressed.connect(func() -> void:
+				_einstellungen.textgroesse_waehlen(stufe)
+				_auffrischen())
 			_stufen[stufe] = c
 			chips.add_child(c)
 	_lesezeile = Label.new()
