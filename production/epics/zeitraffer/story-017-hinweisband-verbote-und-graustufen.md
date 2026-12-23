@@ -1,7 +1,7 @@
 # Story 017: Hinweisband, Verbote und Graustufen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (bis 4 h)
@@ -96,3 +96,13 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 - 2026-12-23: Status „In Review“. Offen ist nur der Sign-off des Leads zu AC-36 und AC-27.
 - 2026-12-23 (später): Sign-off erteilt für AC-27 und für drei der vier Zeichen aus AC-36 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)). Die älteren Einträge, die ihn offen nennen, sind damit überholt. Offen bleibt in AC-36 das vierte Zeichen (Hinweis, drei Punkte); es wird dem Nutzer noch vorgelegt.
 - 2026-12-23 (danach): AC-36 erfüllt. Der Nutzer hat auch das vierte Zeichen (Hinweis, drei Punkte) abgenommen ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)). Alle Kriterien sind erfüllt; offen ist nur das Schließen mit `/story-done`.
+
+## Completion Notes
+**Completed**: 2026-12-23
+**Criteria**: 3/3 passing
+**Deviations**: Hinweise: AC-33 ist für Lauf und Aufholen nur als Text geprüft, nicht im Bild. Die Graustufen-Aufnahme für AC-36 entstand per `Image` in der Testszene statt per Playwright mit CSS-Filter.
+**Test Evidence**: [Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md), Sign-off des Nutzers vom 2026-12-23; `tests/unit/zeitraffer/hinweisband_platz_test.gd`, `verbote_test.gd`, `glyphen_form_test.gd`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- none beyond the design
