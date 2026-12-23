@@ -1,7 +1,7 @@
 # Story 020: Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -35,7 +35,7 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 - [x] **Fracht AC-61** (Visual) **GIVEN** Netz `WP` mit wartender Ladung nach AC-41 und Linie L gewählt, **WHEN** der Screenshot `fn-linienfilter.png` entsteht, **THEN** zeigen die Häfen von L nur die Punkte, deren Wegplan L nennt, getrennt nach `hin` und `rueck`; alle übrigen Häfen sind abgedeckt wie beim Brennpunkt. Im Ruhebetrieb (`fn-linienfilter-aus.png`) zeigt die Karte keine Nachfrage je Linie.
 - [x] **Fracht AC-62** (Visual) **GIVEN** einen Hafen mit 600 TEU, von denen ein eigenes Schiff 240 lädt, **WHEN** die Bildfolge `fn-schwinden-000ms.png`, `fn-schwinden-100ms.png`, `fn-schwinden-200ms.png` (ab Ladebeginn) entsteht, **THEN** zeigt 000 ms 5 Punkte, 100 ms einen Zwischenstand, 200 ms 3 Punkte ohne Restbewegung. Lädt ein fremdes Schiff, wechselt die Stufe ohne Übergang. Eine neue Ladung, die eine Stufe überschreitet, lässt den Punkt ohne Übergang erscheinen.
 - [x] **Fracht AC-63** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`fn-reduziert.png`) und im Zeitraffer (`fn-zeitraffer.png`, `fn-zeitraffer-rueckkehr.png`) aufgenommen wird, **THEN** wechselt bei reduzierter Bewegung die Stufe ohne Übergang; im Zeitraffer sind keine Frachtpunkte zu sehen, und in der Rückkehr-Ansicht stehen sie mit dem Endstand und die Summe abgelieferter TEU.
-- [ ] **Fracht AC-64** (Visual) **GIVEN** einen Verlauf von 1 Spieltag bei 10-facher Geschwindigkeit, **WHEN** eine Bildschirmaufnahme `fn-ruhe.webm` mit Ereignisprotokoll entsteht, **THEN** gibt es bei Entstehung, Ablieferung und Wandern keinen Akzent, kein Symbol und keine Bewegung außer Stufenwechseln und dem 200-ms-Schwinden.
+- [x] **Fracht AC-64** (Visual) **GIVEN** einen Verlauf von 1 Spieltag bei 10-facher Geschwindigkeit, **WHEN** eine Bildschirmaufnahme `fn-ruhe.webm` mit Ereignisprotokoll entsteht, **THEN** gibt es bei Entstehung, Ablieferung und Wandern keinen Akzent, kein Symbol und keine Bewegung außer Stufenwechseln und dem 200-ms-Schwinden.
 
 ---
 
@@ -73,7 +73,7 @@ Belegt die Frachtpunkte in Bewegung: nur die Ladung der gewählten Linie im Lini
 **Story Type**: Visual/Feel
 **Required evidence**: die Aufnahmen oben + Sign-off in `production/qa/evidence/karte-020-evidence.md`.
 
-**Status**: [~] `production/qa/evidence/karte-020-evidence.md`; AC-64 mit Abweichung und Bildabnahme offen
+**Status**: [~] `production/qa/evidence/karte-020-evidence.md`; nur Bildabnahme offen
 
 ---
 
@@ -112,3 +112,7 @@ gehört dem Zeitraffer-Epic); AC-64 offen (Aufnahme über einen Spieltag mit ech
 - Abweichung: Ladebeginn = eigenes Schiff `AM_KAI` am Hafen (die Lesesicht Schiffe kennt kein Ladeereignis).
 
 **Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): AC-63 erfüllt (Beleg aus dem Spieler-Bau). AC-64 durch Test über einen ganzen Spieltag und 45 s Aufnahme belegt; die Aufnahme ist kürzer als verlangt, die Abweichung ist nicht angenommen. Status „In Progress“.
+
+**Nachtrag 2026-12-23, Tagesaufnahme** (gilt vor allem darüber): AC-64 ohne Abweichung erfüllt. `fn-ruhe.webm` zeigt den ganzen Spieltag bei
+10-facher Geschwindigkeit (8 640 s) mit Ereignisprotokoll `karte-020/fn-ruhe-protokoll.txt`, 0 Verstöße. Alle vier ACs belegt, offen ist
+nur die Bildabnahme durch einen Menschen. Status „In Review“.
