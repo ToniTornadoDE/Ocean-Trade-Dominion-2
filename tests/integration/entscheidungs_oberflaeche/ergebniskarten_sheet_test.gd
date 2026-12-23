@@ -5,6 +5,7 @@
 ## Der Teil von AC-72 mit echter Karte und Screenshot liegt außerhalb dieser Datei (Hauptsession).
 extends GdUnitTestSuite
 
+const Fx := preload("res://tests/unit/entscheidungs_oberflaeche/fixtures/eo_masse_fixture.gd")
 const SZENE: String = "res://src/anzeige/oberflaeche/oberflaeche.tscn"
 const EO_REF_BILD: Vector2i = Vector2i(390, 844)
 ## Skala der Geldwerte (GDD Zahlenformat: 100) und Fensterlänge 8 h (Nachweis AC-6).
@@ -59,7 +60,7 @@ func before_test() -> void:
 	_o = load(SZENE).instantiate() as Oberflaeche
 	_bild.add_child(_o)
 	_o.einrichten(_ls, _kern, EoFakePrognose.new(), _karte, func(k: StringName) -> String: return String(k),
-			EoFakeLs.brennpunkte_lesen)
+			EoFakeLs.brennpunkte_lesen, Fx.masse())
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_ERGEBNISKARTE)),
 			null, SchiffsPanel.Texte.aus_text(FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL)), null, null, null)
 	# Bausteine statt Satz (ADR-0015 Nachtrag 2026-12-22): Namen der Linien wie die Lesesichten der Darstellung.
@@ -313,3 +314,80 @@ func test_zur_linie_tippflaeche_und_lage_in_beiden_bildern() -> void:
 		assert_float(feld.size.x).is_greater_equal(TIPP_MIN)
 		assert_bool(Rect2(Vector2.ZERO, bild).encloses(feld)).override_failure_message("%s liegt nicht im Bild %s" % [feld, bild]) \
 				.is_true()
+
+
+# --- „Liste → Karte“ (Nachweis Regel 4, Game Feel) -----------------------------------------------------------------
+
+const BAHN: Array[Vector2] = [Vector2(10.0, 20.0), Vector2(30.0, 40.0)]
+
+
+func _tippen(index: int) -> void:
+	for gedrueckt: bool in [true, false]:
+		var m := InputEventMouseButton.new()
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = gedrueckt
+		_sheet().karten()[index].gui_input.emit(m)
+
+
+# Bahnen, die die Karte jetzt zeigen soll; `null`, wenn sie sich nach allen Nachweisen richtet.
+func _bahnen() -> Variant:
+	var quelle: Callable = _karte.get(&"_nachweis_bahnen_quelle")
+	return quelle.call(_ls.snapshot()) if quelle.is_valid() else null
+
+
+func _bahn_quelle_legen() -> Array[int]:
+	var bezuege: Array[int] = []
+	_o.bahn_quelle_setzen(func(_s: Snapshot, bezug: int) -> Array[PackedVector2Array]:
+		bezuege.append(bezug)
+		return [PackedVector2Array(BAHN)] as Array[PackedVector2Array])
+	return bezuege
+
+
+func test_liste_karte_tipp_zeigt_bahn_des_eingriffs_ueber_dem_halben_sheet() -> void:
+	for bild: Vector2i in [EO_REF_BILD, EO_KLEIN_BILD]:
+		# Arrange
+		_bild.size = bild
+		var bezuege: Array[int] = _bahn_quelle_legen()
+		_karte.melden_mehrere(Oberflaeche.TREFFER_KERBE, PackedInt64Array([POS_NORD, POS_ZWEITE]))
+		assert_that(_bahnen()).is_null()
+
+		# Act
+		_tippen(1)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+		# Assert
+		assert_array(_bahnen()).is_equal([PackedVector2Array(BAHN)])
+		assert_int(bezuege.back()).is_equal(ID_ZWEITE)
+		var oben: float = _o.sheet().get_global_rect().position.y
+		assert_float(oben).is_greater_equal(float(bild.y) * 0.5 - 1.0)
+		assert_float(_karte.get(&"_halbblatt_oben")).is_equal_approx(oben, 1.0)
+		assert_array(_kern.gesendet).is_empty()
+		_o.schliessen()
+
+
+func test_liste_karte_endet_mit_schliessen_ebene_2_und_neuem_besuch() -> void:
+	for weg: Callable in [func() -> void: _o.schliessen(), func() -> void: _knoepfe()[0].pressed.emit(),
+			func() -> void: _o.neuer_besuch(), func() -> void: _karte.melden(Oberflaeche.TREFFER_HAFEN, 1)]:
+		# Arrange
+		_bahn_quelle_legen()
+		_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+		_tippen(0)
+		assert_that(_bahnen()).is_not_null()
+
+		# Act
+		weg.call()
+
+		# Assert
+		assert_that(_bahnen()).is_null()
+		assert_float(_karte.get(&"_halbblatt_oben")).is_equal(float(EO_REF_BILD.y))
+		_o.schliessen()
+
+
+func test_liste_karte_ohne_quelle_bleibt_ohne_wirkung() -> void:
+	_karte.melden(Oberflaeche.TREFFER_KERBE, POS_NORD)
+
+	_tippen(0)
+
+	assert_that(_bahnen()).is_null()
+	assert_float(_karte.get(&"_halbblatt_oben")).is_equal(INF)

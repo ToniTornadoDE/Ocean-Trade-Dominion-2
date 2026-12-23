@@ -58,6 +58,9 @@ const BRENNPUNKT: StringName = &"brennpunkt"
 const HAFEN: StringName = &"hafen"
 ## Oberfläche: Linien-Panel.
 const LINIE: StringName = &"linie"
+## Anteil der Bildhöhe, den das Sheet der Kerbe höchstens deckt, solange die Karte eine Bahn zeigt (Nachweis, Game Feel
+## „Liste → Karte“: „halbe Höhe“).
+const HALBE_HOEHE: float = 0.5
 ## Textschlüssel des Hinweises „Ohne eigenen Nachweis: …“.
 const S_OHNE_NACHWEIS: StringName = &"bm_ohne_nachweis"
 ## Textschlüssel der Titelzeile der Brennpunktliste.
@@ -225,6 +228,14 @@ var _meldungen_grund: SpielstandMeldungenWerte = null
 var _oberkante: float = -1.0
 # Quelle der Ergebniskarten auf den Treffer Kerbe: `func(snapshot, log_positionen) -> Array[Ergebniskarte.Daten]`.
 var _ergebniskarten_quelle: Callable = Callable()
+# „Liste → Karte“ im Sheet der Kerbe: Quelle `func(snapshot, bezug) -> Array[PackedVector2Array]`, das Sheet, das gerade
+# eine Bahn zeigt, die der Karte gemeldete Oberkante und die Nahsicht davor (Mitte im Referenzraum, Versatz).
+var _bahn_quelle: Callable = Callable()
+var _bahn_sheet: Sheet = null
+var _bahn_oben: float = -1.0
+var _nah_vorher: bool = false
+var _nah_mitte: Vector2 = Vector2.ZERO
+var _nah_versatz: Vector2 = Vector2.ZERO
 var _linien_texte: LinienPanel.Texte = null
 var _schiffs_texte: SchiffsPanel.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
@@ -428,6 +439,7 @@ func _process(_delta: float) -> void:
 	_panel_wahl_abgleichen()
 	_ebenen_kopf.aktualisieren()
 	_oberkante_nachmelden()
+	_bahn_oberkante_melden()
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -759,6 +771,8 @@ func neuer_besuch() -> void:
 	for weg: KommandoWeg in _wege.values():
 		weg.verwerfen()
 	_folge_beenden()
+	# Ein neuer Besuch beginnt in der Übersicht (Karte Regel 4).
+	_nah_vorher = false
 	if _stapel != null:
 		_stapel_schliessen()
 
@@ -1103,6 +1117,8 @@ func _unterablauf_beenden(sheet: Sheet) -> void:
 
 # Meldet die Oberkante an die Karte (Regel 20), stellt Sheet und Leiste (Regel 2) und sendet den Wechsel.
 func _melden(oberkante: float) -> void:
+	if _bahn_sheet != null and (_stapel.leer() or not is_same(_stapel.oben(), _bahn_sheet)):
+		_bahn_beenden()
 	if _investieren != null:
 		_investieren.stapel_geaendert(_stapel.ebenen())
 	_wege_aufraeumen()
@@ -1536,7 +1552,10 @@ func _platz_setzen() -> void:
 	rolle.scroll_deadzone = int(_masse.zug_ab)
 	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.mindest = _masse.kopf_min - _masse.titel_h
-	rolle.platz = grenzen.x - _masse.griff_h - _ebenen_kopf.hoehe() - unten
+	var hoehe: float = grenzen.x
+	if _bahn_sheet != null and is_same(_stapel.oben(), _bahn_sheet):
+		hoehe = minf(hoehe, size.y * HALBE_HOEHE - _zug.safe_u)
+	rolle.platz = hoehe - _masse.griff_h - _ebenen_kopf.hoehe() - unten
 	if _inhalt_knoten is Kontor and _ek_werte != null:
 		rolle.hinweis_setzen(_weitere_text, _ek_werte.groesse_klein, _ek_werte.schrift_leise, _masse.sheet_grund)
 
@@ -1755,6 +1774,58 @@ func ergebniskarten_quelle_setzen(quelle: Callable) -> void:
 	_ergebniskarten_quelle = quelle
 
 
+## Setzt die Quelle der Bahn für „Liste → Karte“ (Nachweis Regel 4): [param quelle] ist
+## `func(snapshot: Snapshot, bezug: int) -> Array[PackedVector2Array]` mit der Bahn des Eingriffs `bezug` im Referenzraum
+## der Karte. Ungültig: Ein Tipp auf eine Ergebniskarte bleibt ohne Wirkung.
+func bahn_quelle_setzen(quelle: Callable) -> void:
+	_bahn_quelle = quelle
+
+
+# Nachweis, Game Feel „Liste → Karte“: Das Sheet geht auf höchstens halbe Höhe, die Karte zeigt die Bahn von
+# [param karte] im freien Teil darüber. Dafür gilt das Sheet für die Karte wie das Rückkehr-Halbblatt.
+func _bahn_zeigen(karte: Ergebniskarte) -> void:
+	if not _bahn_quelle.is_valid() or _sperre.alles_gesperrt() or not eingabe_frei():
+		return
+	if _bahn_sheet == null:
+		var a: KarteAusschnitt = _karte.ausschnitt()
+		_nah_vorher = a != null and a.nah
+		if _nah_vorher:
+			_nah_mitte = a.mitte
+			_nah_versatz = a.versatz_nah
+	_bahn_sheet = _stapel.oben()
+	var quelle: Callable = _bahn_quelle
+	var bezug: int = karte.bezug()
+	_karte.nachweis_bahnen_quelle_setzen(func(snapshot: Snapshot) -> Array[PackedVector2Array]:
+		return quelle.call(snapshot, bezug))
+	_karte.welt()
+	_platz_setzen()
+	_bahn_oben = -1.0
+	_bahn_oberkante_melden()
+
+
+# Meldet der Karte die wirkliche Oberkante des halben Sheets; sie steht erst nach dem Layout fest.
+func _bahn_oberkante_melden() -> void:
+	if _bahn_sheet == null:
+		return
+	var oben: float = size.y - _sheet.size.y
+	if not is_equal_approx(oben, _bahn_oben):
+		_bahn_oben = oben
+		_karte.halbblatt_oberkante(oben)
+
+
+# Die Karte richtet sich wieder nach allen Nachweisen und fährt zurück; stand vorher die Nahsicht, steht sie wieder.
+func _bahn_beenden() -> void:
+	_bahn_sheet = null
+	_karte.nachweis_bahnen_quelle_setzen(Callable())
+	_karte.halbblatt_oberkante(size.y)
+	if _nah_vorher:
+		_karte.nah()
+		var a: KarteAusschnitt = _karte.ausschnitt()
+		a.mitte = _nah_mitte
+		a.versatz_nah = _nah_versatz
+	_nah_vorher = false
+
+
 ## Die offene Brennpunktliste (Logik, Story 008), auch unter einem Brennpunkt-Sheet; `null` ohne.
 func brennpunktliste() -> EoBrennpunktliste:
 	return _bp_liste
@@ -1821,6 +1892,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 				var es := ErgebniskartenSheet.new(_ek_werte, func(s: Snapshot) -> Array: return quelle.call(s, positionen),
 						_schiffs_texte)
 				es.zur_linie.connect(_linie_als_ebene_2_oeffnen)
+				es.karte_angetippt.connect(func(i: int) -> void: _bahn_zeigen(es.karten()[i]))
 				knoten = es
 		_:
 			return false

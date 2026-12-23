@@ -70,6 +70,9 @@ class Daten extends RefCounted:
 	## Linie für „Zur Linie“ im Sheet der Kerbe (Regel 17); [constant SchiffsPanel.LINIE_KEINE]: kein Knopf. Die Karte selbst
 	## zeigt sie nicht.
 	var linie_id: int = SchiffsPanel.LINIE_KEINE
+	## Eingriffs-ID der Nachweis-Zeile, zu der „Liste → Karte“ die Bahn zeigt (Nachweis Regel 4); -1 ohne. Die Karte selbst
+	## zeigt sie nicht.
+	var bezug: int = -1
 
 
 var _werte: ErgebniskarteWerte
@@ -129,6 +132,11 @@ func art() -> Art:
 ## Wahr, wenn die Karte auf einen Tipp reagiert (nur mit Kerbe; GDD UI Requirements, Liste Punkt 4).
 func ist_antippbar() -> bool:
 	return _daten.kerbe
+
+
+## Eingriffs-ID der Zeile dieser Karte ([member Daten.bezug]).
+func bezug() -> int:
+	return _daten.bezug
 
 
 # Ein Wischer, der auf der Karte beginnt, gehört dem Scrollbereich darüber: Bis zu seinem Ende bekommt die Karte kein

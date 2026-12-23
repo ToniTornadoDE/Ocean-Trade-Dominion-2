@@ -305,6 +305,10 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
 			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, fenster_max_s, ergebnis_bausteine,
 			ergebnis_namen))
+	var nachweis_port: LesesichtPort = lesesicht if lesesicht != null else kern.lesesicht_port()
+	oberflaeche.bahn_quelle_setzen(func(snapshot: Snapshot, bezug: int) -> Array[PackedVector2Array]:
+		return HostZeitraffer.bahnen_zum_eingriff(snapshot, nachweis_port.nachweis_lesen(snapshot) as NachweisLesesicht,
+				karte.weltdaten(), bezug))
 
 
 ## Quelle „seit dem letzten Besuch lag ein Stichtag“ `func(snapshot: Snapshot) -> bool` für die Folge (Regel 18): Der
@@ -409,6 +413,7 @@ static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte
 						var d: Ergebniskarte.Daten = ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz,
 								sicht.skala_geld, fenster_max_s, texte, ruecknahme, b)
 						d.linie_id = _bestehende_linie(z, snapshot)
+						d.bezug = eingriff
 						karten.append(d)
 		return karten
 

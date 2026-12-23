@@ -17,7 +17,7 @@ class_name ErgebniskartenSheet
 extends VBoxContainer
 
 ## Tipp auf die Karte Nummer [param index] (Reihenfolge der Log-Positionen des Treffers); nur Karten mit Kerbe melden.
-## Nachweis Regel 4 „Liste → Karte“ verlangt danach, die Bahn auf der Karte zu zeigen; dafür fehlt noch ein Ruf der Karte.
+## Die [Oberflaeche] zeigt darauf die Bahn auf der Karte (Nachweis Regel 4 „Liste → Karte“).
 signal karte_angetippt(index: int)
 ## Tipp auf „Zur Linie“ unter einer Karte der Linie [param linie_id].
 signal zur_linie(linie_id: int)
