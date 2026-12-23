@@ -15,7 +15,7 @@ module.exports = { phase: 1, frist: 420, async lauf(k) {
     await k.ansehen(g, 'panel', 'Linien-Panel mit vier Takt-Stufen, eine davon „gilt“');
     await g.tipp(W * 0.62, g.u(203), 1500); await k.ansehen(g, 'gewaehlt', '8 h gewählt, Prognose-Zeile, „Takt setzen“ frei');
     await g.tipp(W / 2, g.u(40), 2500); await k.ansehen(g, 'gesetzt', '„Maßnahme gesetzt“, 8 h trägt „gilt“');
-    await g.tipp(40, g.u(123), 900); await g.tipp(W / 2, g.u(40), 2500); await g.bild('schiffszahl'); await g.zurKarte();
+    await g.tipp(40, g.u(156), 900); await g.tipp(W / 2, g.u(40), 2500); await g.bild('schiffszahl'); await g.zurKarte();
     await kontorGrundsaetze(); await g.bild('grundsaetze-ohne-hinweis');
     await g.tipp(W / 2, g.u(200), 900); await g.tipp(W / 2, g.u(40), 2500);
     await k.ansehen(g, 'hinweis', 'Grundsätze nach drei Maßnahmen: „Ohne eigenen Nachweis …“'); await g.zurKarte();

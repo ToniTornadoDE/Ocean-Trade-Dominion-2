@@ -236,7 +236,7 @@ class Geraet {
     await this.rechts(1500); await this.tipp(60, this.u(122), 900); await this.rechts(1500); await this.rechts(2500); await this.escape();
   }
   /** Setzt die Schiffe von Hamburg – Rotterdam von 1 auf 0 und lässt das Panel offen. */
-  async schiffszahlNull() { await this.tipp(186, 175, 1800); await this.tipp(40, this.u(123), 900); await this.tipp(this.W / 2, this.u(40), 2500); }
+  async schiffszahlNull() { await this.tipp(186, 175, 1800); await this.tipp(40, this.u(156), 900); await this.tipp(this.W / 2, this.u(40), 2500); }
 
   /** Steht das Rückkehr-Blatt mit dem hellen Knopf „Weiter“? */
   async rueckkehrBlatt() { const [a, b] = await this.farben([[3, this.u(40)], [60, this.H - 66]]); return a === FARBE.sheet && b === FARBE.blatt; }
