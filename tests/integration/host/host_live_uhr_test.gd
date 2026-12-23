@@ -17,6 +17,9 @@ const BILDER_JE_SEKUNDE: int = 5
 const LEERLAUF_FPS: int = 30
 ## Vorlauf in Sekunden vor dem nächsten geplanten Ereignis.
 const VORLAUF_S: int = 3
+## Größter Sprung der Uhr auf dem Weg dorthin; unter `lauf_min_s` (1800), sonst beginnt ein Lauf des Zeitraffers und der Kern
+## wartet auf ihn.
+const SPRUNG_S: int = 1000
 ## Abstand zweier Iterationen, der sicher über `luecke_ms` liegt.
 const LUECKE_MS: int = 3_600_000
 
@@ -102,17 +105,18 @@ func test_live_ohne_kommando_spielzeit_folgt_der_uhr_je_iteration() -> void:
 
 func test_live_ohne_kommando_faelliges_ereignis_laeuft_in_seiner_sekunde() -> void:
 	# Arrange: Die Einträge der Gründungssekunde laufen mit der ersten Sekunde; danach bis kurz vor das nächste
-	# geplante Ereignis (dieser Sprung läuft über Nachholen).
+	# geplante Ereignis (diese Sprünge laufen über Nachholen).
 	var kern: Kern = await _live_kern()
 	_uhr_s += 1
 	await get_tree().process_frame
 	assert_int(kern.spielzeit_s()).is_equal(_uhr_s)
 	var faellig_s: int = kern.warteschlange().vorschau().zeit
-	_uhr_s = faellig_s - VORLAUF_S
-	for _i: int in MAX_GRUENDUNG_FRAMES:
-		await get_tree().process_frame
-		if kern.spielzeit_s() == _uhr_s and kern.zustand() == KernZustand.LIVE:
-			break
+	while _uhr_s < faellig_s - VORLAUF_S:
+		_uhr_s = mini(_uhr_s + SPRUNG_S, faellig_s - VORLAUF_S)
+		for _i: int in MAX_GRUENDUNG_FRAMES:
+			await get_tree().process_frame
+			if kern.spielzeit_s() == _uhr_s and kern.zustand() == KernZustand.LIVE:
+				break
 	assert_int(kern.spielzeit_s()).is_equal(faellig_s - VORLAUF_S)
 	assert_int(kern.warteschlange().vorschau().zeit).is_equal(faellig_s)
 

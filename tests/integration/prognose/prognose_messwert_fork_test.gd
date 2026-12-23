@@ -12,8 +12,8 @@ const TAG_S: int = 86_400
 ## Startlinie, Story investitionen/006) und das Schiff von [method EchterKernAufbau.bestuecken]. Beide laufen ab Periodenbeginn.
 const BASIS_SCHIFFE: int = 2
 const KAUFPREIS: int = 7_200_000
-## Messpunkte in Sekunden ab Start (der Stichtag liegt bei +27 990): vor der ersten Ablieferung (+58 730), zwischen den Ablieferungen (+58 730, +70 520) und nach der zweiten. Mit dem Startzustand nach Regel 15 (Startschiff und Startlinie je Besitzer, investitionen/006) liefern die Schiffe anders ab als mit dem Schiff der Fixture allein; die Punkte sind darauf verschoben.
-const MESSPUNKTE: Array[int] = [3600, 40000, 58000, 59000, 60000, 70000, 71000]
+## Messpunkte in Sekunden ab Start (der Stichtag liegt bei +27 990): vor der ersten Ablieferung (+57 530), zwischen den Ablieferungen (+57 530, +69 320) und nach der zweiten. Mit dem Startzustand nach Regel 15 (Startschiff und Startlinie je Besitzer, investitionen/006) liefern die Schiffe anders ab als mit dem Schiff der Fixture allein; die Punkte sind darauf verschoben. Beide Ablieferungen liegen 1200 s (`grund_s`) früher als vor dem 2026-12-22, weil das Startschiff seitdem bei der Gründung sofort ablegt.
+const MESSPUNKTE: Array[int] = [3600, 40000, 57500, 57600, 60000, 69300, 69400]
 
 var _a: EchterKernAufbau
 var _uhr: int = 0

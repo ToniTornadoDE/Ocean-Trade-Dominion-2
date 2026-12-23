@@ -103,3 +103,17 @@ Story 001 hat den Startzustand als leere Regionsliste je Besitzer angelegt. Dies
 - AC-22 Stilmaß: nur über `InvestitionenFormeln.hub_pm` (0, „zu klein“) geprüft; die Lesesicht folgt mit Story 010.
 - `startzuteilung_setzen` heißt so statt `schiffszahl_setzen` (Matrix), um die Kommandoart nicht zu überladen; der Basis-Stub meldet `push_error`.
 - Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: startzustand_verwerfen in SchiffeSystem und Liniennetz mit Test, AC-22 um Kasse, Eingriffszähler, Stilmaß und Host-Werte ergänzt, push_error im Basis-Stub, push_warning ohne LiniennetzApi. Offen: Heimathafen von Besitzer 1 aus identitaet_lesen() wartet auf den ADR-0005-Nachtrag zur Matrixzeile Investitionen → Identität (Entscheidung beim Nutzer; bis dahin Rückfall Hafen 1, im MVP korrekt). KI_HEIMATHAEFEN bleibt Host-Konstante bis zum KI-Abschnitt der Regeldaten (KI-Epic). Engpass und Fracht haben keinen eigenen Verwerf-Hook. Eigene Läufe grün: unit und integration investitionen, schiffe, liniennetz, unit simulationskern, integration host, integration identitaet.
+
+## Nachtrag 2026-12-23: Das Startschiff legt bei der Gründung sofort ab
+
+**Entscheidung des Nutzers (2026-12-22):** „Ja, sofort ablegen“. GDDs angepasst: Investitionen Regel 15 und AC-22, Schiffe und Reisen Regeln 2, 5 und 11, AC-15 und AC-35, Liniennetz Regel 8, KI-Reederei Regel 2 und AC-4, Einstieg Regel 7.
+
+**Umsetzung:** `SchiffeApi.startzuteilung_setzen` lässt das Startschiff im Aufbau des Startzustands ablegen, für Spieler und KI. Die Abfahrt läuft über `abfahrt_reservieren` und `SchiffeAbfahrt`, ohne neues Ereignis. Nur die erste Liegezeit entfällt. Keine neuen Regeldaten, keine neue Abschnittsversion, keine ADR-Änderung.
+
+**Belege:**
+- `tests/integration/investitionen/investitionen_startschiff_ablegen_test.gd`: fünf Fälle, mit dem alten Code rot.
+- Golden Run: Ergebnis vorher und nachher gleich; er nutzt Testsysteme, nicht den Startzustand.
+- Bestehender Spielstand (einmaliger Vergleich, nicht im Repo): mit dem alten Code geschrieben, Schiff am Kai. Nach dem Laden im neuen Code und 48 h Spielzeit gleiche Prüfsumme wie im alten Code.
+- Ganze Suite (Stand ffac2b8e plus Änderung und Zielhafen-Behebung aus schiffe/030): 7406 von 7406. Betroffene Bereiche auf 07ad98e0: 2537 von 2537.
+
+**Angepasste Erwartungen:** `prognose_messwert_fork_test` (Ablieferungen 1200 s früher, genau die entfallene Liegezeit) und `host_live_uhr_test` (das nächste Ereignis liegt jetzt über 1800 s entfernt, deshalb rückt die Uhr in kleineren Schritten vor).

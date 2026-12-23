@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-21 (vier Abweichungen aus der Umsetzung ki/012 bis ki/015 in AC-26, AC-35, AC-41 und Szenario `IN`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
+> **Last Updated**: 2026-12-22 (Regel 2 und AC-4: Auch das Startschiff der KI legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (vier Abweichungen aus der Umsetzung ki/012 bis ki/015 in AC-26, AC-35, AC-41 und Szenario `IN`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
@@ -29,7 +29,7 @@ Für den Spieler ist sie in den ersten Tagen vor allem Kartenbelebung und ein be
 **Besitz und Start**
 
 1. **Besitzer.** Im MVP gibt es genau eine KI-Reederei mit Besitzer 2; der Spieler ist Besitzer 1. Stufe 1 nutzt die Besitzer 2, 3 und 4. Diese Zuordnung ist normativ und ersetzt die vorläufigen Angaben in den Fixtures anderer GDDs (Entscheidung des Nutzers, 2026-11-14). Jede KI-Reederei bekommt bei der Anlage der Welt ein Konto mit `startkapital` (Investitionen und Netzstile Regel 15; Wirtschaft und Abrechnung Regel 1). Es gibt keinen Geldbonus und kein Handicap. Sie ist etwas schwächer als ein aufmerksamer Spieler, weil sie nur einmal je Stunde handelt und feste Regeln befolgt, nicht wegen anderer Zahlen.
-2. **Heimathafen.** Der Heimathafen kommt aus der Regeldaten-Liste `ki_heimathaefen` mit einem Eintrag je KI-Besitzer (MVP: Besitzer 2 → Santos, 5, Region 3; Stufe 1 nennt die Häfen der Besitzer 3 und 4). „`ki_heimathafen`“ meint in diesem GDD den Eintrag des jeweiligen Besitzers. Daraus ergibt sich nach Investitionen und Netzstile Regel 15 der Startzustand: Region 3 ist erschlossen, es gibt die Linie [5, 6] auf `start_takt_stufe` und einen Küstenfrachter in Santos. Liegt `ki_heimathafen` in der Heimatregion des Spielers, gilt Edge Cases.
+2. **Heimathafen.** Der Heimathafen kommt aus der Regeldaten-Liste `ki_heimathaefen` mit einem Eintrag je KI-Besitzer (MVP: Besitzer 2 → Santos, 5, Region 3; Stufe 1 nennt die Häfen der Besitzer 3 und 4). „`ki_heimathafen`“ meint in diesem GDD den Eintrag des jeweiligen Besitzers. Daraus ergibt sich nach Investitionen und Netzstile Regel 15 der Startzustand: Region 3 ist erschlossen, es gibt die Linie [5, 6] auf `start_takt_stufe` und einen Küstenfrachter in Santos, der wie das Startschiff des Spielers in der Gründungssekunde ablegt. Liegt `ki_heimathafen` in der Heimatregion des Spielers, gilt Edge Cases.
 
 **Der Zug**
 
@@ -458,7 +458,7 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 
 **Besitz und Start (Regeln 1, 2)**
 
-- **AC-4** (Logic; erfüllt Investitionen AC-22 für Besitzer 2) **GIVEN** `KI-Welt`, `KI0` und `IN0`, **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2: `kasse` 10 000 000 (gleich dem `startkapital` von Besitzer 1, ohne Bonus, ohne Kaufzeile), `schuld` 0; Region 3 erschlossen; Linie [5, 6] auf Stufe 0 (86 400 s) mit `quelle` 20 971 520; einen K mit `quelle` 20 971 521 an Hafen 5, der Linie zugeteilt; Grundsätze `zuerst_da`, `aelteste`, `voll_laden`; Schlüssel `ki` mit `grundsatz_seit` (Beim Laden 0, Bei Stau 0). E ist 0, keine Eingriffs-ID ist verbraucht.
+- **AC-4** (Logic; erfüllt Investitionen AC-22 für Besitzer 2) **GIVEN** `KI-Welt`, `KI0` und `IN0`, **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2: `kasse` 10 000 000 (gleich dem `startkapital` von Besitzer 1, ohne Bonus, ohne Kaufzeile), `schuld` 0; Region 3 erschlossen; Linie [5, 6] auf Stufe 0 (86 400 s) mit `quelle` 20 971 520; einen K mit `quelle` 20 971 521, der Linie zugeteilt und seit +0 von Hafen 5 aus in Fahrt; Grundsätze `zuerst_da`, `aelteste`, `voll_laden`; Schlüssel `ki` mit `grundsatz_seit` (Beim Laden 0, Bei Stau 0). E ist 0, keine Eingriffs-ID ist verbraucht.
 - **AC-5** (Logic, Ersatzhafen) **GIVEN** `KI-Welt` und Besitzer 1 mit Heimathafen 6 (Region 3), **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2 den Heimathafen 1: Region 1 erschlossen, Linie [1, 2] (65 sm) mit `quelle` 20 971 520, ein K mit 20 971 521 an Hafen 1. Besitzer 1 hat Region 3 und die Linie [6, 5]. Die KI-Regeln bleiben unverändert.
 - **AC-6** (Logic, Ladeprüfung) **GIVEN** `KI0`, **WHEN** je ein Wert geändert geladen wird, **THEN** gilt die Spalte; eine Ablehnung lässt das Laden scheitern, die alten Regeldaten bleiben gültig.
 

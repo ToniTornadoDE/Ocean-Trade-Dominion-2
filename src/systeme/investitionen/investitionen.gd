@@ -308,7 +308,7 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 ## Legt den Startzustand nach GDD Regel 15 an, in Bereich 1, ohne Kosten und ohne Kommando-Log. Besitzer in aufsteigender
 ## Reihenfolge, je Besitzer: Heimatregion erschlossen, Linie Heimathafen zum nächsten Hafen der Region auf
 ## `start_takt_stufe` (`quelle` aus [method Gruendung.stammobjekt_vergeben]), Küstenfrachter am Heimathafen (nächste
-## `quelle`), Zuteilung mit der Teilwirkung `schiffszahl_setzen(linie, 1)`. Hat die Region nur einen Hafen, entstehen
+## `quelle`), Zuteilung mit der Teilwirkung `schiffszahl_setzen(linie, 1)`; das Schiff legt dabei sofort leer ab. Hat die Region nur einen Hafen, entstehen
 ## Schiff und Linie nicht zugeteilt: das Schiff bleibt unzugeteilt, es gibt keine Linie. Ohne Regeldaten, Weltdaten oder
 ## verdrahtete APIs (Tests der Hülle) bleibt es bei leeren Regionslisten.
 func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:

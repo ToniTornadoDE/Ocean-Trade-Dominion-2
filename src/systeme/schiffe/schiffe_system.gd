@@ -176,9 +176,8 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return wirkung
 
 
-## Teilwirkung des Zuteilens ohne Kommando (auch für den Startzustand, Investitionen und Netzstile Regel 15):
-## setzt die Zahl der zugeteilten Schiffe von [param linie] auf [param soll]: Zuteilen beim Erhöhen (Story 015),
-## sofortiges Unzugeteilt beim Senken (Story 022). Prüft nichts; ohne verdrahtete
+## Teilwirkung des Zuteilens ohne Kommando: setzt die Zahl der zugeteilten Schiffe von [param linie] auf [param soll]:
+## Zuteilen beim Erhöhen (Story 015), sofortiges Unzugeteilt beim Senken (Story 022). Prüft nichts; ohne verdrahtete
 ## Nachbarn oder Lesesicht geschieht nichts als ein Fehlaufruf.
 func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 	if _fracht == null or _engpass == null or _lesesichten == null:
@@ -192,6 +191,18 @@ func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 		return
 	zuteilung.zuteilen(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll,
 			_lesesichten.laufzeit_s())
+
+
+## Startzuteilung bei der Gründung (Investitionen und Netzstile Regel 15): wie [method schiffszahl_teilwirkung] beim
+## Erhöhen, aber das Schiff am Wendehafen legt in der Gründungssekunde leer ab, ohne Kai und ohne Liegezeit. Ohne
+## verdrahtete Nachbarn oder Lesesicht geschieht nichts als ein Fehlaufruf.
+func startzuteilung(besitzer: int, linie: int, soll: int) -> void:
+	if _fracht == null or _engpass == null or _liniennetz == null or _lesesichten == null:
+		fehler_melden(FEHLER_ANWENDEN, besitzer)
+		return
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	SchiffeZuteilung.new(_abschnitt, _welt, _regeldaten, _fracht, _engpass, fehler_melden, zaehler, _liniennetz).zuteilen(
+			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll, _lesesichten.laufzeit_s(), true)
 
 
 ## Je Schiff in Überführung oder Fahrt ein `ankunft` zu `t_ankunft` (Quelle = Schiff, Nummer = Zähler der
@@ -317,4 +328,4 @@ class Aufrufe:
 
 
 	func startzuteilung_setzen(besitzer: int, linie: int, soll: int) -> void:
-		_haus.schiffszahl_teilwirkung(besitzer, linie, soll)
+		_haus.startzuteilung(besitzer, linie, soll)
