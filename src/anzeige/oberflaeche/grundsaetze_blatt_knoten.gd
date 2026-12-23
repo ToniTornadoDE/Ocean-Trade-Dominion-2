@@ -70,8 +70,8 @@ func zeichnen() -> void:
 		rolle.eigener("OhneNachweis", func() -> Node: return _nachweis)
 	rolle.fertig()
 	var eingabe: bool = _blatt.weg().nimmt_eingabe()
-	var reihe: BoxContainer = ab.kasten("Reiter", false)
-	reihe.add_theme_constant_override(&"separation", int(_masse.luecke))
+	var reihe := ab.eigener("Reiter", func() -> Node: return EoUmbruchReihe.new()) as EoUmbruchReihe
+	reihe.luecke = _masse.luecke
 	var r := KnotenAbgleich.new(reihe)
 	var namen: Array[String] = _blatt.reiter_namen()
 	for i: int in namen.size():

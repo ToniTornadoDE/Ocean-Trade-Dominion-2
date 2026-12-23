@@ -265,11 +265,10 @@ func _feldname(text: String) -> Label:
 	return l
 
 
-func _reihe(name_: StringName, luecke: float) -> HBoxContainer:
-	var r := HBoxContainer.new()
+func _reihe(name_: StringName, luecke: float) -> EoUmbruchReihe:
+	var r := EoUmbruchReihe.new()
 	r.name = name_
-	if luecke > 0.0:
-		r.add_theme_constant_override(&"separation", roundi(luecke))
+	r.luecke = luecke if luecke > 0.0 else float(r.get_theme_constant(&"separation", &"HBoxContainer"))
 	add_child(r)
 	return r
 

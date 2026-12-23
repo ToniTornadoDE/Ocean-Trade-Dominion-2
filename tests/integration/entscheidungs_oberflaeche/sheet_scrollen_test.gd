@@ -36,6 +36,7 @@ var _plattform: FestePlattform
 var _karte: EoFakeKarte
 var _wls: WirtschaftLesesicht
 var _o: Oberflaeche
+var _geraete: GeraeteEinstellungen
 var _schiffe: int = 8
 var _kerbe: bool = false
 var _touch_vorher: bool = false
@@ -242,6 +243,110 @@ func test_wischen_auf_ergebniskarte_scrollt_und_meldet_keinen_tipp() -> void:
 	assert_int(getippt.size()).is_equal(1)
 
 
+# --- Textgröße (GDD Regel 25, AC-48) --------------------------------------------------------------------------------
+
+# Eine gespeicherte Stufe gilt ab dem Start in jedem Blatt, für jede Schriftrolle.
+func test_gespeicherte_textgroesse_200_verdoppelt_jede_schrift_in_jedem_blatt() -> void:
+	var normal: Dictionary[String, Array] = await _schriften(0)
+	var doppelt: Dictionary[String, Array] = await _schriften(200)
+	for name_: String in normal:
+		var soll: Array = normal[name_].map(func(e: Array) -> Array: return [e[0], int(e[1]) * 2])
+		assert_array(doppelt[name_]).override_failure_message("%s: %s statt %s" % [name_, doppelt[name_], soll]).is_equal(soll)
+
+
+func test_textgroesse_200_jedes_blatt_bleibt_im_bild_und_schneidet_keinen_text_ab() -> void:
+	var bild: Dictionary = BILDER[3]
+	_aufbauen(bild, 200)
+	for name_: String in _wege():
+		_o.schliessen()
+		(_wege()[name_] as Callable).call()
+		await _layout()
+		await _pruefen(name_ + " bei 200 %", bild)
+		for t: Control in _texte_im_blatt():
+			var eltern: Control = t.get_parent() as Control
+			# Der Kopf der Ebene 2 liegt absichtlich über seinem Knoten.
+			while eltern != _o.sheet() and not eltern is ScrollContainer and not eltern is EoEbenenKopf:
+				assert_bool(eltern.get_global_rect().grow(1.0).encloses(t.get_global_rect())).override_failure_message(
+						"%s: „%s“ %s ragt aus %s %s" % [name_, _text_von(t), t.get_global_rect(), eltern.name,
+						eltern.get_global_rect()]).is_true()
+				eltern = eltern.get_parent() as Control
+
+
+# Nach der Wahl im Blatt „Darstellung“ steht das Kontor darunter schon in der neuen Größe (sofort, ohne Bestätigen).
+func test_wahl_der_textgroesse_wirkt_im_blatt_darunter() -> void:
+	_aufbauen(BILDER[3])
+	(_wege()["Darstellung"] as Callable).call()
+	var vorher: int = _o.sheet().get_theme_default_font_size()
+	(_o.inhalt_knoten() as DarstellungSheet).stufe_tippen(200)
+	assert_int(_o.sheet().get_theme_default_font_size()).is_equal(vorher * 2)
+	_o.zurueck()
+	await _layout()
+	assert_int((_o.inhalt_knoten() as Kontor).knopf(Kontor.EINTRAG_KREDIT).get_theme_font_size(&"font_size")) \
+			.is_equal(vorher * 2)
+	_geraete.textgroesse_waehlen(100)
+	assert_int(_o.sheet().get_theme_default_font_size()).is_equal(vorher)
+
+
+# Ändert das System die Größe bei offenem Panel, zeichnet es im selben Zug neu.
+func test_neue_textgroesse_zeichnet_das_offene_panel_neu() -> void:
+	_aufbauen(BILDER[3])
+	(_wege()["Hafen"] as Callable).call()
+	await _layout()
+	_geraete.textgroesse_waehlen(200)
+	await _layout()
+	assert_int((_o.inhalt_knoten().find_child("Fuss", true, false) as Label).get_theme_font_size(&"font_size")).is_equal(26)
+
+
+# AC-48: Brennpunkt-Sheet bei 200 % auf 390 × 844, kein Bedienelement über `daumen_oben`.
+func test_textgroesse_200_brennpunkt_sheet_bedient_nur_unter_daumen_oben() -> void:
+	var bild: Dictionary = BILDER[3]
+	_aufbauen(bild, 200)
+	_o.brennpunkt_sheet_oeffnen(ID)
+	await _layout()
+	var daumen: float = _o.stapel().oben().daumen_oben(Fx.masse(), bild)
+	for b: Node in _o.inhalt_knoten().find_children("*", "Button", true, false):
+		assert_float((b as Button).get_global_rect().position.y).override_failure_message(
+				"„%s“ über daumen_oben %.0f" % [b.name, daumen]).is_greater_equal(daumen - TOLERANZ)
+
+
+# Die Karte erfährt die Oberkante, die das gewachsene Blatt wirklich hat.
+func test_textgroesse_200_meldet_der_karte_die_wirkliche_oberkante() -> void:
+	_aufbauen(BILDER[3], 200)
+	(_wege()["Hafen"] as Callable).call()
+	await _layout()
+	_o._process(0.0)
+	var gemeldet: Array = _karte.rufe.filter(func(r: Array) -> bool: return r[0] == EoFakeKarte.RUF_SHEET_OBERKANTE)
+	assert_float(gemeldet[-1][1]).is_equal_approx(_o.sheet().get_global_rect().position.y, 1.0)
+
+
+# Schriftgröße aller Texte je Blatt in Baumreihenfolge.
+func _schriften(stufe: int) -> Dictionary[String, Array]:
+	_aufbauen(BILDER[3], stufe)
+	var aus: Dictionary[String, Array] = {}
+	for name_: String in _wege():
+		_o.schliessen()
+		(_wege()[name_] as Callable).call()
+		await _layout()
+		aus[name_] = _texte_im_blatt().map(func(c: Control) -> Array:
+			return [_text_von(c), c.get_theme_font_size(&"normal_font_size" if c is RichTextLabel else &"font_size")])
+	_o.free()
+	return aus
+
+
+# Sichtbare Texte im offenen Blatt.
+func _texte_im_blatt() -> Array[Control]:
+	var aus: Array[Control] = []
+	for art: String in ["Label", "Button", "RichTextLabel", "LineEdit", "TextEdit"]:
+		for k: Node in _o.sheet().find_children("*", art, true, false):
+			if (k as Control).is_visible_in_tree() and _text_von(k as Control) != "":
+				aus.append(k as Control)
+	return aus
+
+
+static func _text_von(c: Control) -> String:
+	return (c as RichTextLabel).get_parsed_text() if c is RichTextLabel else String(c.get(&"text"))
+
+
 # --- Prüfung -------------------------------------------------------------------------------------------------------
 
 # Oberkante unter der Safe Area; Titel sichtbar; jeder Knopf außerhalb des Scrollbereichs ganz im Bild, jeder darin nach
@@ -268,6 +373,10 @@ func _pruefen(wo: String, bild: Dictionary) -> void:
 				await get_tree().process_frame
 				fenster = fenster.intersection((eltern as ScrollContainer).get_global_rect())
 			eltern = eltern.get_parent()
+		# Bei großer Schrift kann ein Eintrag höher sein als der Scrollbereich; dann genügt eine Tippfläche davon.
+		var getroffen: Rect2 = fenster.intersection(b.get_global_rect())
+		if b.size.y > fenster.size.y and _o.sheet().theme != null and getroffen.size.y >= BEDIEN_MIN:
+			continue
 		assert_bool(fenster.grow(1.0).encloses(b.get_global_rect())).override_failure_message(
 				"%s: „%s“ %s nicht in %s" % [wo, b.text, b.get_global_rect(), fenster]).is_true()
 
@@ -394,14 +503,14 @@ func _aktionen() -> Dictionary[String, Callable]:
 			druecken.call("Bestaetigen"),
 		"Export": func() -> void: _o.spielstand_export_melden(&"fehlgeschlagen"),
 		"Import": func() -> void: _o.spielstand_import_zeigen(&"datei_beschaedigt"),
-		# Bei 200 % passen die sechs Stufen auf 320 dp nicht nebeneinander (offen, eigener Befund).
-		"Darstellung": func() -> void: (_o.inhalt_knoten() as DarstellungSheet).stufe_tippen(
-				200 if _o.sheet().size.x >= 375.0 else 150),
 		"Linie": func() -> void: (_o.inhalt_knoten() as LinienPanel).aufloesen_gewaehlt.emit(ID),
+		# Zuletzt: Die gewählte Größe gilt danach für jedes Blatt.
+		"Darstellung": func() -> void: (_o.inhalt_knoten() as DarstellungSheet).stufe_tippen(200),
 	}
 
 
-func _aufbauen(bild: Dictionary) -> void:
+# [param stufe]: Textgröße in Prozent, die schon im Geräte-Speicher liegt; 0 ohne Eintrag.
+func _aufbauen(bild: Dictionary, stufe: int = 0) -> void:
 	# Je Bild ein eigenes Gerät, sonst gilt die gewählte Textgröße weiter.
 	_plattform = FestePlattform.new()
 	_bild.size = Vector2i(int(bild["b"]), int(bild["h"]))
@@ -422,7 +531,10 @@ func _aufbauen(bild: Dictionary) -> void:
 			KreditSheet.Gruende.aus_text(_lesen(HostOberflaeche.PFAD_GRUENDE)), darstellung, darstellung.feld_h)
 	_o.kontor_quellen_setzen(func(_s: Snapshot) -> WirtschaftLesesicht: return _wls, BESITZER,
 			func() -> String: return "", Callable(), REGELN)
-	_o.geraete_setzen(GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen))
+	if stufe > 0:
+		GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen).textgroesse_waehlen(stufe)
+	_geraete = GeraeteEinstellungen.new(_plattform, darstellung.textgroesse_stufen)
+	_o.geraete_setzen(_geraete)
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),
 			LinienPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_LINIEN_PANEL)), SchiffsPanel.Texte.aus_text(schiffs_roh),

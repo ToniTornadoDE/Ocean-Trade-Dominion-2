@@ -193,5 +193,6 @@ func _aufbauen() -> void:
 func _zeile(text: String) -> void:
 	var l := Label.new()
 	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override(&"font_color", _werte.knochenweiss)
 	add_child(l)

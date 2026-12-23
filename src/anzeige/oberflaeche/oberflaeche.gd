@@ -215,6 +215,12 @@ var _grundsaetze_quelle: Callable = Callable()
 var _kf_oben: float = 0.0
 # Karte-Zweig (Story 023 Teil B): Werte und Leser; Leser sind `func(snapshot: Snapshot, kennung: int) -> Daten`.
 var _ek_werte: ErgebniskarteWerte = null
+# Schriftfaktor der Geräte-Einstellungen (Regel 25) und die unskalierten Werte, aus denen jede Stufe neu entsteht.
+var _schrift_pm: int = EoSchrift.NORMAL_PM
+var _ek_grund: ErgebniskarteWerte = null
+var _meldungen_grund: SpielstandMeldungenWerte = null
+# Zuletzt an die Karte gemeldete Oberkante.
+var _oberkante: float = -1.0
 # Quelle der Ergebniskarten auf den Treffer Kerbe: `func(snapshot, log_positionen) -> Array[Ergebniskarte.Daten]`.
 var _ergebniskarten_quelle: Callable = Callable()
 var _linien_texte: LinienPanel.Texte = null
@@ -328,11 +334,10 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 		_band_eingerichtet = true
 		_band_steht = _hinweisband.steht()
 		_karte.hinweisband_steht(_band_steht)
-	_meldungen_werte = meldungen_werte
+	_meldungen_grund = meldungen_werte
 	if spielstand != null and meldungen_werte != null:
-		_menue.einrichten(spielstand, meldungen_werte)
 		_spielstand_sicht = spielstand
-		_spielstand_sperre.einrichten(meldungen_werte)
+	_meldungen_skalieren()
 
 
 # Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, beim Abrechnungsbogen in
@@ -408,6 +413,7 @@ func _process(_delta: float) -> void:
 		_inhalt_knoten.call(&"aktualisieren", _snapshot)
 	_panel_wahl_abgleichen()
 	_ebenen_kopf.aktualisieren()
+	_oberkante_nachmelden()
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -511,7 +517,7 @@ func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
 	var oben: float = _stapel.bild_setzen(bild, kf_oben)
 	_platz_setzen()
 	if not _stapel.leer():
-		_karte.sheet_oberkante(oben)
+		_oberkante_melden(oben)
 
 
 ## Ruf von 19: Ein Schritt des Einstiegs steht ([param steht]) oder endet. Solange er steht, nimmt die EO keine eigene
@@ -1081,7 +1087,7 @@ func _melden(oberkante: float) -> void:
 	_sheet.visible = offen
 	_menue.visible = offene_oberflaeche() == SPIELSTAND
 	_leiste.visible = _leiste_frei()
-	_karte.sheet_oberkante(oberkante)
+	_oberkante_melden(oberkante)
 	_inhalt_abgleichen()
 	_ebenen_kopf_setzen()
 	_platz_setzen()
@@ -1208,9 +1214,63 @@ func grundsaetze_quelle_setzen(quelle: Callable) -> void:
 	_grundsaetze_quelle = quelle
 
 
-## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet.
+## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet. Ihre
+## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, die Sperre des Spielstands und den Querformat-Hinweis
+## (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
 func geraete_setzen(geraete: GeraeteEinstellungen) -> void:
+	if _geraete != null:
+		_geraete.schrift_geaendert.disconnect(_schrift_setzen)
 	_geraete = geraete
+	if _geraete != null:
+		_geraete.schrift_geaendert.connect(_schrift_setzen)
+		_schrift_setzen(_geraete.schrift_faktor_pm())
+
+
+# Wendet den Schriftfaktor [param faktor_pm] an und zeichnet das offene Sheet neu.
+func _schrift_setzen(faktor_pm: int) -> void:
+	if faktor_pm == _schrift_pm:
+		return
+	_schrift_pm = faktor_pm
+	_ek_werte = EoSchrift.skaliert(_ek_grund, EoSchrift.FELDER_KARTE, faktor_pm)
+	_spielstand_werte = null
+	_meldungen_skalieren()
+	var thema: Theme = EoSchrift.thema(faktor_pm)
+	for c: Control in [_sheet, _spielstand_sperre, _querformat]:
+		c.theme = thema
+	if _stapel == null or _stapel.leer():
+		return
+	if offene_oberflaeche() == SPIELSTAND:
+		_menue.aufbauen(_menue.aus_band())
+	elif not _inhalt_knoten is DarstellungSheet:
+		# Das Blatt „Darstellung“ zeichnet sich selbst neu; sein Knopf meldet gerade diese Änderung.
+		_inhalt_fuer = null
+		_inhalt_abgleichen()
+	_ebenen_kopf_setzen()
+	_platz_setzen()
+
+
+# Werte der Spielstand-Texte in der geltenden Textgröße.
+func _meldungen_skalieren() -> void:
+	_meldungen_werte = EoSchrift.skaliert(_meldungen_grund, EoSchrift.FELDER_MELDUNGEN, _schrift_pm)
+	if _spielstand_sicht != null and _meldungen_werte != null:
+		_menue.einrichten(_spielstand_sicht, _meldungen_werte)
+		_spielstand_sperre.einrichten(_meldungen_werte)
+
+
+# Meldet der Karte die Oberkante [param oben] des Sheets.
+func _oberkante_melden(oben: float) -> void:
+	_oberkante = oben
+	_karte.sheet_oberkante(oben)
+
+
+# Je Bild bei vergrößerter Schrift: Ein Sheet wächst dann über die gerechnete Oberkante hinaus; die Karte bekommt die
+# wirkliche.
+func _oberkante_nachmelden() -> void:
+	if _schrift_pm == EoSchrift.NORMAL_PM or _stapel.leer() or _karte == null:
+		return
+	var oben: float = minf(_stapel.oberkante(), size.y - _sheet.size.y)
+	if not is_equal_approx(oben, _oberkante):
+		_oberkante_melden(oben)
 
 
 ## Inhaltsknoten des obersten Sheets (Kontor, Abrechnungsbogen, Darstellung, Kredit/Tilgen); `null` ohne.
@@ -1412,7 +1472,7 @@ func _nach_schiffskauf_bauen(oben: Sheet) -> void:
 	for _e: Dictionary in _investieren.linien():
 		oben.liste_eintraege.append(_zeile_werte.zeile_h)
 	if _karte != null:
-		_karte.sheet_oberkante(_stapel.oberkante())
+		_oberkante_melden(_stapel.oberkante())
 	var k := EoNachSchiffskaufKnoten.new(_investieren, _zeit_ms, _texte, _masse.knopf_h, _zeile_werte.zeile_h, _ek_werte)
 	_sheet.add_child(k)
 	_inhalt_knoten = k
@@ -1462,7 +1522,9 @@ func _kopf_platz_geben() -> void:
 
 func _spielstand_werte_holen() -> SpielstandSheetsWerte:
 	if _spielstand_werte == null:
-		_spielstand_werte = SpielstandSheetsWerte.aus_text(FileAccess.get_file_as_string(SpielstandSheetsWerte.DATEI))
+		_spielstand_werte = EoSchrift.skaliert(
+				SpielstandSheetsWerte.aus_text(FileAccess.get_file_as_string(SpielstandSheetsWerte.DATEI)),
+				EoSchrift.FELDER_SPIELSTAND, _schrift_pm)
 	return _spielstand_werte
 
 
@@ -1540,7 +1602,8 @@ func _weg_werte_holen() -> KommandoWeg.Werte:
 ## und die Werte der Prognose-Zeile ([param zeile], `prognose_zeile.json`). `null` lässt das jeweilige Sheet leer.
 func karte_zweig_werte_setzen(ergebnis: ErgebniskarteWerte, linien: LinienPanel.Texte, schiffs: SchiffsPanel.Texte,
 		hafen: HafenPanel.Texte, info: InfokarteFremdeLinie.Texte, zeile: PrognoseZeile.Werte) -> void:
-	_ek_werte = ergebnis
+	_ek_grund = ergebnis
+	_ek_werte = EoSchrift.skaliert(_ek_grund, EoSchrift.FELDER_KARTE, _schrift_pm)
 	_linien_texte = linien
 	_schiffs_texte = schiffs
 	_hafen_texte = hafen
@@ -1750,7 +1813,7 @@ func _bp_liste_masse(n: int, stopp: bool, werte: EoFeldWerte) -> void:
 	_bp_liste_fuer.liste_eintraege = hoehen
 	_bp_liste_fuer.kopf_lesezeilen = PackedFloat64Array([werte.lesezeile_h]) if stopp else PackedFloat64Array()
 	if _masse != null and not _stapel.leer() and is_same(_stapel.oben(), _bp_liste_fuer):
-		_karte.sheet_oberkante(_stapel.oberkante())
+		_oberkante_melden(_stapel.oberkante())
 
 
 # Zustand je Eintrag; ohne Quelle gilt jeder als offen.
@@ -1793,7 +1856,7 @@ func _bp_folge(k: Kommando) -> String:
 
 
 # Feldhöhe `zeile_h` für die Maßnahmen [param kandidaten] beim Öffnen (K10, K11): 80 statt 60, wenn ein Name oder die
-# längste mögliche Prognose-Zeile auf der Breite des Sheets nicht in ihre Zeile passt.
+# längste mögliche Prognose-Zeile auf der Breite des Sheets nicht in ihre Zeile passt; bei vergrößerter Schrift mehr.
 func _bp_zeile_h(kandidaten: Array[Kommando], s: Snapshot) -> float:
 	if _masse == null or _ek_werte == null or size.x <= 0.0:
 		return _zeile_werte.zeile_h
@@ -1805,8 +1868,20 @@ func _bp_zeile_h(kandidaten: Array[Kommando], s: Snapshot) -> float:
 	var messen: Callable = func(text: String, groesse: int) -> float:
 		return schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, groesse).x
 	var b: float = size.x - 2.0 * _masse.rand_ui
-	return PrognoseZeile.new(_zeile_werte).feld_h(namen, b - werte.neben_name(), b - werte.neben_zeile2(),
+	var zeile := PrognoseZeile.new(_zeile_werte)
+	var h: float = zeile.feld_h(namen, b - werte.neben_name(), b - werte.neben_zeile2(),
 			messen.bind(_ek_werte.groesse_satz), messen.bind(_ek_werte.groesse_klein))
+	if _schrift_pm == EoSchrift.NORMAL_PM:
+		return h
+	# Vergrößerte Schrift (Regel 25): Name und Prognose-Zeile dürfen über mehrere Zeilen gehen, das Feld fasst die längsten.
+	var hoechste: Callable = func(texte: Array[String], breite: float, groesse: int) -> float:
+		var hoch: float = 0.0
+		for text: String in texte:
+			hoch = maxf(hoch, schrift.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, breite, groesse).y)
+		return ceilf(hoch)
+	return maxf(h, float(hoechste.call(namen, b - werte.neben_name(), _ek_werte.groesse_satz))
+			+ float(hoechste.call(zeile.moegliche_zeilen(), b - werte.neben_zeile2(), _ek_werte.groesse_klein))
+			+ werte.feld_luecke)
 
 
 # Tipp auf einen Eintrag der Brennpunktliste: Brennpunkt-Sheet als Ebene 2 mit Fokus auf der Karte (UX `brennpunkt.md`,
@@ -1900,7 +1975,7 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	oben.mit_knopfzeile = true
 	oben.liste_eintraege = PackedFloat64Array([_zeile_werte.zeile_h]) if bp.hafen != 0 else PackedFloat64Array()
 	if _karte != null and _stapel != null:
-		_karte.sheet_oberkante(_stapel.oberkante())
+		_oberkante_melden(_stapel.oberkante())
 	_bp_sheet = BrennpunktSheet.new(kommando_weg(oben), PrognoseSteuerung.new(_prognose, n),
 			PrognoseZeile.new(_zeile_werte), _liste_quelle, _texte)
 	_bp_sheet.namen_setzen(_bp_feld_name.bind(s))
