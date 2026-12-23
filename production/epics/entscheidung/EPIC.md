@@ -94,7 +94,7 @@ None.
 | 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | In Review | ADR-0007 |
 | 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | In Review | ADR-0007 |
 | 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | In Review | ADR-0007 |
-| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | In Progress | ADR-0007, ADR-0005 |
+| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | In Review | ADR-0007, ADR-0005 |
 | 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | In Review | ADR-0007 |
 | 018 | [Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie](story-018-schiffs-panel-ablehnungen-fremde-linie.md) | UI | In Review | ADR-0007 |
 | 019 | [Querformat-Hinweis und Systemgeste Zurück](story-019-querformat-und-systemgeste.md) | Integration | In Review | ADR-0009 |

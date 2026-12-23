@@ -713,8 +713,8 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 ## Warteschlange mit Vorgehen, Stau, Umsteiger, Bremse), die Gründe in der Reihenfolge der Engpassliste
 ## ([EngpassBesitzerSicht]), sonst aus Lage und Bremse (Kai zuerst, GDD Engpass Regel 13); Alterssicherung und Grenze der
 ## Umsteiger aus den Regeldaten von Engpass. `wartend_fremd` ist `wartend_gesamt − wartend_welt − wartend_eigen`
-## (nicht unter 0). Eigene Schiffe am Hafen aus `schiffe` ([method _schiffe_am_hafen]). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten und
-## bei den Zielen bleiben sie leer. Ungültig ohne Register oder Befund.
+## (nicht unter 0). Eigene Schiffe am Hafen aus `schiffe` ([method _schiffe_am_hafen]). Klasse und Linie der wartenden Schiffe kommen aus `schiffe` und `liniennetz`; ohne diese Sichten
+## bleiben sie leer. Die Ziele nennen wartende TEU aller Besitzer und die erste Linie des [param besitzer]. Ungültig ohne Register oder Befund.
 static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		besitzer: int = KommandoDienst.BESITZER_SPIELER, linien_texte: LinienPanel.Texte = null) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
@@ -738,6 +738,8 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 			d.wartend_eigen = fracht.wartend_besitzer(hafen, besitzer)
 			d.abgeliefert_heute = fracht.abgeliefert_heute(besitzer, hafen)
 		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+		if fracht != null and netz != null:
+			_ziele_eintragen(d, fracht, netz, welt, texte, besitzer, hafen)
 		if netz != null:
 			for l: int in netz.linien_je_hafen(hafen):
 				var ls: LiniennetzLesesicht.LinienSicht = netz.linie(l)
@@ -750,6 +752,23 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 					d.linien.append(e)
 		d.wartend_fremd = maxi(d.wartend_gesamt - d.wartend_welt - d.wartend_eigen, 0)
 		return d
+
+
+# Ziele der wartenden Fracht aller Besitzer mit der ersten Linie im Netz von [param besitzer] (Fracht Regel 14, AC-65), nach
+# Hafenkennung: Bei gleicher Menge behält das Panel diese Reihenfolge.
+static func _ziele_eintragen(d: HafenPanel.Daten, fracht: FrachtLesesicht, netz: LiniennetzLesesicht, welt: WeltLeser,
+		texte: Callable, besitzer: int, hafen: int) -> void:
+	var je_ziel: Dictionary[int, int] = fracht.wartend_je_ziel(hafen)
+	var kennungen: Array[int] = je_ziel.keys()
+	kennungen.sort()
+	for ziel: int in kennungen:
+		var z: HafenPanel.Ziel = HafenPanel.Ziel.new()
+		z.name = _name(welt, texte, WeltLeser.ART_HAFEN, ziel)
+		z.teu = je_ziel[ziel]
+		var linie: int = fracht.erste_linie_kennung(besitzer, hafen, ziel)
+		if linie != FrachtLesesicht.KEIN_WEG:
+			z.linie = _linien_name(netz.linie(linie), welt, texte)
+		d.ziele.append(z)
 
 
 # Engpass-Felder des Hafen-Panels aus der Paar-Sicht von (besitzer, hafen); ohne Sicht bleiben sie leer.

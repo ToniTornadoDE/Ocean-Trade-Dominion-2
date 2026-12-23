@@ -1,7 +1,7 @@
 # Story 016: Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -33,7 +33,7 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 ## Acceptance Criteria
 
 - [x] **Engpass AC-41** (UI) **GIVEN** die Lage aus AC-25, **WHEN** `eg-hafen-panel.png` entsteht, **THEN** stehen „Kais: 1, belegt 1“, „Kai-Last 18 %“, „Warten auf Kai: 2 Schiffe“ mit „wartet seit mindestens 6 h, geht vor“ an S1, „Stau seit 9 h“, „Umsteiger gebremst: 780 von 600 TEU“ und „Kai und Umstieg“; „Für ruhigen Betrieb“ entfällt. Bei 1067 ‰ stehen „Kai-Last 107 %“ und „Für ruhigen Betrieb: 2 Kais“, bei 3599 s „Stau seit unter 1 h“, bei 5400 s „Stau seit 2 h“.
-- [ ] **Fracht AC-65** (UI) **GIVEN** an Hafen 2 eigene 124 TEU, Welt 236 TEU, fremd 45 TEU und Ziele mit 6 verschiedenen Mengen, eines davon ohne Weg, **WHEN** der Screenshot `fn-hafen-panel.png` entsteht, **THEN** zeigt der Kopf 410 TEU gesamt, einen Balken in drei Stufen und darunter 120, 240 und 50 (Rundung auf 10; die Teilsummen müssen nicht die gerundete Gesamtsumme ergeben). Die Ziele stehen nach Menge absteigend, höchstens 4 Zeilen und eine Restzeile; jede Zeile trägt „über L…“ mit der ersten Linie oder das Wort „kein Weg“ und das gefüllte beziehungsweise Umriss-Zeichen.
+- [x] **Fracht AC-65** (UI) **GIVEN** an Hafen 2 eigene 124 TEU, Welt 236 TEU, fremd 45 TEU und Ziele mit 6 verschiedenen Mengen, eines davon ohne Weg, **WHEN** der Screenshot `fn-hafen-panel.png` entsteht, **THEN** zeigt der Kopf 410 TEU gesamt, einen Balken in drei Stufen und darunter 120, 240 und 50 (Rundung auf 10; die Teilsummen müssen nicht die gerundete Gesamtsumme ergeben). Die Ziele stehen nach Menge absteigend, höchstens 4 Zeilen und eine Restzeile; jede Zeile trägt „über L…“ mit der ersten Linie oder das Wort „kein Weg“ und das gefüllte beziehungsweise Umriss-Zeichen.
 - [x] **Fracht AC-66** (UI) **GIVEN** Besitzer 1 liefert an Hafen 3 an zwei aufeinanderfolgenden Tagen ab: 30 TEU um 23:59 Weltzeit des ersten Tages und 120 TEU um 00:01 des zweiten, **WHEN** die Screenshots `fn-hafen-fuss-vor.png` (23:59:30) und `fn-hafen-fuss-nach.png` (00:01:30) entstehen, **THEN** zeigt der Fuß zuerst 30 und dann 120 TEU.
 
 ---
@@ -102,8 +102,9 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 - **Offen:** Verweise, Schiffsliste und Ereigniszeile des Hafen-Panels; „scrollt · N weitere“ (PN-4); sichtbares „‹ Zurück“ auf Ebene 2 (die Systemgeste wirkt); Lage der Liste nach `daumen_oben` (PN-2). Am Gerät nicht geprüft.
 
 ## Completion Notes
+**Behoben**: 2026-12-23. `hafen_leser` füllt die Ziele aus `wartend_je_ziel` und `erste_linie_kennung`; gleiche Mengen stehen nach Hafenkennung. Regressionstest `test_host_oberflaeche_leser_hafen_ziele_mit_menge_und_erster_linie` (vor der Änderung rot). Bilder aus dem Spiel, Hamburg nach 50 h: `spiel-hafen-ziele.png` (390 × 844) und `spiel-hafen-ziele-320.png` (320 × 568). Fremde Ladung kommt darin nicht vor; den dreistufigen Balken zeigt weiter nur die Belegszene.
 **Reopened**: 2026-12-23 (Entscheidung des Nutzers nach dem Code-Review). `hafen_leser` in `src/host/host_oberflaeche.gd` füllt die Ziele nie, deshalb fehlen die Zielzeilen im Spiel. Die Belegbilder stammen aus einer Testszene mit gesetzten Daten.
-**Criteria**: 2/3 erfüllt, Fracht AC-65 offen
+**Criteria**: 3/3 belegt, Abnahme durch den Nutzer offen
 **Deviations**: Nur Hinweise. Die Bilder zeigen eine Belegszene, nicht das Spiel, und entstanden vor der Schiffsliste (`78422e5f`, Story 017). „Stau seit 2 h“ ist im Bild abgeschnitten und nur durch den Test belegt. Verweise und Ereigniszeile bleiben Folgearbeit.
 **Test Evidence**: `tests/unit/entscheidungs_oberflaeche/hafen_panel_test.gd` (23 Fälle, am 2026-12-23 grün); Bilder `production/qa/evidence/story-016-hafen-panel/`
 **Reviewed by**: self, no independent review
