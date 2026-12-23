@@ -197,6 +197,14 @@ func test_import_schreibt_erst_nach_ersetzen_und_laedt_neu() -> void:
 	assert_int(_neu_geladen).is_equal(1)
 
 
+# AC-33: Der Host meldet dem Import-Weg den Fristablauf eines offenen Journal-Eintrags.
+func test_fristablauf_des_journals_erreicht_den_import_weg() -> void:
+	var host: Host = await _aufbauen()
+	var ergebnis: Host.Ergebnis = host.start_ergebnis()
+
+	assert_bool(ergebnis.kern.journal_frist_abgelaufen.is_connected(ergebnis.import.frist_abgelaufen)).is_true()
+
+
 func test_import_abbrechen_aendert_nichts() -> void:
 	var quelle: Host = await _aufbauen()
 	var text: String = quelle.start_ergebnis().spielstand_ablauf.export_text()
