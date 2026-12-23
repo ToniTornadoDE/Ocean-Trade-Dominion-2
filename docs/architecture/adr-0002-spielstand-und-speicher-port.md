@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-23 — Nachtrag „Versuchsmarke je Auftrag“ (§9, Key Interfaces; Wortlaut in ADR-0015 Lücke 4, Regeln 3 und 4): Der Eintrag `kontroll_versuch` in `klein` trägt eine Liste mit einem Satz je Auftrag statt nur den zuletzt begonnenen Versuch. Platzformat, Schlüssel und Transaktionen bleiben gleich; ein alter Eintrag mit 24 Byte ist eine Liste mit einem Satz und braucht keine Migration. Der Code folgt in einem eigenen Commit. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-23 („ja, alle 5“).
+
 2026-12-22 — Nachtrag Gründungszeit im Kopf (§7, Formatversion 2; Anlass: Export und Vergleich zeigten „20809 Tage“ statt des Alters der Welt). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22.
 
 2026-12-22 — Nachtrag „Besuchssatz der Gründung im Gründungsplatz“ (§15; Anlass: Befund aus messung/007 AC-26, der Besuch der Gründung ging verloren, wenn der Tab vor dem nächsten Sicherungspunkt schloss): `neue_welt_wert()` der Test-Messung trägt nach dem Weltwechsel den ersten Besuchssatz der neuen Welt; beim Übergang nach Live entsteht kein zweiter. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22 („1-7: Ja“).
@@ -224,7 +226,7 @@ Kommandos im Journal und im Log tragen das Format ihres Builds. Die Kommandoart 
 
 > **Nachtrag 2026-12-22 (§19):** Das Beanspruchen in Schritt 2 liest und löscht zusätzlich die Marke `import_geladen`; nach Schritt 3 setzt der Spielstand daraus `LadeErgebnis.import_geladen`. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
-> **Nachtrag 2026-12-20 (ADR-0015):** In Schritt 3 bis 6 liest der Spielstand zusätzlich die Datensätze `zwischenstand/<t_z>` (Datenprüfsumme geprüft) und die Marke `kontroll_versuch` aus `klein` in den `LadeStand`. In Schritt 7 baut der Kern die Kontrollverwaltung aus `fenster.kontrolle`; dekodiert wird ein Zwischenstand erst, wenn ein Auftrag seines Fensters fällig ist. In Schritt 11 hat ein durch die Wiedergabe neu angelegter Zwischenstand Vorrang vor einem gleichnamigen Datensatz. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+> **Nachtrag 2026-12-20 (ADR-0015):** In Schritt 3 bis 6 liest der Spielstand zusätzlich die Datensätze `zwischenstand/<t_z>` (Datenprüfsumme geprüft) und die Marke `kontroll_versuch` aus `klein` in den `LadeStand` (seit dem Nachtrag 2026-12-23 eine Liste mit einem Satz je Auftrag, ADR-0015 Regel 4). In Schritt 7 baut der Kern die Kontrollverwaltung aus `fenster.kontrolle`; dekodiert wird ein Zwischenstand erst, wenn ein Auftrag seines Fensters fällig ist. In Schritt 11 hat ein durch die Wiedergabe neu angelegter Zwischenstand Vorrang vor einem gleichnamigen Datensatz. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wiedergabe → Migrationen → Wegplan → Kai-Zuweisung → Invarianten. Die Prüfung gegen die GDDs ergibt drei Abweichungen; diese ADR legt deshalb die folgende, GDD-konforme Reihenfolge fest:
 
@@ -444,8 +446,8 @@ signal welt_angelegt(auftrag_id: int, ergebnis: StringName)   # &"ok", &"geschei
 ## Nachtrag 2026-12-20 (ADR-0015, Lücke 4): Ergänzungen an SpeicherPort und LadeStand; Wortlaut in ADR-0015 Key Interfaces.
 # func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int
 # func zwischenstand_loeschen(t_z: int) -> int                                    # Standardrumpf ohne Wirkung
-# func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int   # Standardrumpf ohne Wirkung
-# LadeStand: var zwischenstaende: Dictionary (t_z -> PackedByteArray), var kontroll_versuch: Array[int]
+# func kontroll_versuche_schreiben(marken: Array[PackedInt64Array]) -> int           # Standardrumpf ohne Wirkung (Nachtrag 2026-12-23)
+# LadeStand: var zwischenstaende: Dictionary (t_z -> PackedByteArray), var kontroll_versuche: Array[PackedInt64Array]
 
 # src/kern/ports/lade_ergebnis.gd — vom Kern definiert, vom Spielstand gefüllt
 class_name LadeErgebnis extends RefCounted
