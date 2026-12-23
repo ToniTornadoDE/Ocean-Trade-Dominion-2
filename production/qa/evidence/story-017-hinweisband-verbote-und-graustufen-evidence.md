@@ -53,7 +53,7 @@ Erzeugt mit der Belegszene `tests/web/zeitraffer_beleg_017_szene.tscn`:
 |---|---|
 | Lead | Nutzer |
 | Datum | 2026-12-23 |
-| AC-36 Glyphen ohne Farbe unterscheidbar (ja/nein) | ja, für die drei gezeigten Zeichen |
+| AC-36 Glyphen ohne Farbe unterscheidbar (ja/nein) | ja, alle vier Zeichen |
 | AC-27 Band sichtbar, Kopf ohne Pille und Zinnober (ja/nein) | ja |
 | Anmerkungen | siehe unten |
 | Status | Bilder abgenommen |
@@ -63,5 +63,8 @@ vier Bilder aus dem Spiel im Browser. Frage: „Ist das Band gut zu sehen, und e
 auseinander?“ Der Nutzer stimmte der Bildabnahme zu (Antwort auf fünf vorgelegte Punkte: „ja, alle 5“, übermittelt vom
 Koordinator).
 
-Die Bilder zeigen Ereignis, Konkurrenz und Abrechnung. Das vierte Zeichen (Hinweis, drei Punkte) war nicht dabei; es ist nur
-durch die Belegszene `zr-graustufen.png` und den Formtest belegt.
+Die Bilder zeigen Ereignis, Konkurrenz und Abrechnung. Das vierte Zeichen (Hinweis, drei Punkte) war nicht dabei.
+
+Dafür wurde danach [zr-graustufen.png](story-017-hinweisband-verbote-und-graustufen/zr-graustufen.png) aus der Belegszene
+vorgelegt. Frage: „Sind die drei Punkte als viertes Logbuch-Zeichen in Ordnung?“ Antwort des Nutzers vom 2026-12-23: „Ja,
+passt“ (übermittelt vom Koordinator). Damit ist AC-36 abgenommen.

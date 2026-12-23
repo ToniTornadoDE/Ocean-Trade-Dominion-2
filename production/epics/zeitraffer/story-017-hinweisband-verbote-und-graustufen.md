@@ -36,7 +36,7 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 
 - [x] **AC-27** (UI, Regel 20) GIVEN der Spielstand meldet „nicht gesichert“, THEN steht über Halbblatt und Logbuch das Hinweisband „Nicht gesichert“ von 17, und im Kopf von Halbblatt und Logbuch steht keine Pille und kein Zinnober (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
 - [x] **AC-33** (UI, Verbote) GIVEN eine Welt mit 10 Besuchen, WHEN Lauf, Aufholen, Halbblatt und Logbuch aufgenommen werden, THEN zeigt kein Bild ein Prozentzeichen, einen Tageszähler, eine Quote oder eine Serie (Test-Messung AC-23).
-- [ ] **AC-36** (Visual, Abnahme durch den Lead) GIVEN `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, THEN sind alle Glyphen ohne Farbe unterscheidbar.
+- [x] **AC-36** (Visual, Abnahme durch den Lead) GIVEN `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, THEN sind alle Glyphen ohne Farbe unterscheidbar.
 
 ---
 
@@ -73,7 +73,7 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 **Required evidence**:
 - Visual/Feel: `production/qa/evidence/zr-graustufen.png` + sign-off in `production/qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md`; dazu Screenshots für AC-27 und AC-33
 
-**Status**: [x] Belege liegen vor; Bilder vom Nutzer abgenommen am 2026-12-23 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)); für AC-36 ist das vierte Zeichen (Hinweis, drei Punkte) noch nicht abgenommen
+**Status**: [x] Belege liegen vor; Bilder vom Nutzer abgenommen am 2026-12-23 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)), auch das vierte Zeichen aus AC-36
 
 ---
 
@@ -95,3 +95,4 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 - Nachtrag 2026-12-22 (später): AC-27 erfüllt. Im echten Host im Web-Testbau (Playwright, 390 × 844) bleibt das Hinweisband „Nicht gesichert“ über Halbblatt und Logbuch sichtbar und wird nicht überdeckt; beide Köpfe zeigen keine Pille und kein Zinnober. Belege: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png`, `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.
 - 2026-12-23: Status „In Review“. Offen ist nur der Sign-off des Leads zu AC-36 und AC-27.
 - 2026-12-23 (später): Sign-off erteilt für AC-27 und für drei der vier Zeichen aus AC-36 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)). Die älteren Einträge, die ihn offen nennen, sind damit überholt. Offen bleibt in AC-36 das vierte Zeichen (Hinweis, drei Punkte); es wird dem Nutzer noch vorgelegt.
+- 2026-12-23 (danach): AC-36 erfüllt. Der Nutzer hat auch das vierte Zeichen (Hinweis, drei Punkte) abgenommen ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)). Alle Kriterien sind erfüllt; offen ist nur das Schließen mit `/story-done`.
