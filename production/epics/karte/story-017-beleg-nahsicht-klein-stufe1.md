@@ -1,7 +1,7 @@
 # Story 017: Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: In Progress
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -33,7 +33,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 - [x] **AC-30** `kn-nah.png` **GIVEN** Nahsicht Europa, **WHEN** aufgenommen, **THEN** sind Zeichen und Schrift gleich groß wie in `kn-ruhe.png`.
 - [x] **AC-31** `kn-klein.png` **GIVEN** `KN_M` auf 320 × 568, **WHEN** aufgenommen, **THEN** zeigen Hamburg und Rotterdam je einen Ring und die Ziffer.
 - [x] **AC-32** `kn-stufe1.png` **GIVEN** `KN_S1` mit 3 Engpässen, **WHEN** aufgenommen, **THEN** steht jede Marke, kein Name überdeckt eine Route, einen Ring oder eine Marke, und gekürzte Namen sind im Protokoll aufgelistet.
-- [ ] **KI-Reederei AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
+- [x] **KI-Reederei AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
 
 ---
 
@@ -54,7 +54,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 
 ## Files
 
-- `production/qa/evidence/kn-nah.png`, `kn-klein.png`, `kn-stufe1.png`, `ki-reederei-infokarte-[datum].png` (neu)
+- `production/qa/evidence/kn-nah.png`, `kn-klein.png`, `kn-stufe1.png`, `karte-017/ki-reederei-infokarte-santos-dakar-2026-12-23.png` (neu)
 - `production/qa/evidence/karte-017-evidence.md` (neu, mit Sign-off und Namensprotokoll)
 
 ---
@@ -70,7 +70,7 @@ Bildbelege für Nahsicht, ein kleines Gerät und dichte Netze. KI-Reederei AC-47
 **Story Type**: Visual/Feel
 **Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-017-evidence.md`.
 
-**Status**: [~] `production/qa/evidence/karte-017-evidence.md`; KI AC-47 und Bildabnahme offen
+**Status**: [~] `production/qa/evidence/karte-017-evidence.md`; alle ACs belegt, Bildabnahme offen
 
 ---
 
@@ -107,4 +107,4 @@ werden in ihrer Form gezeichnet, früher gerechnete Häfen belegen ihre Plätze.
 - Offen: AC-32 (Namen über Routen und Stapeln in `KN_S1`), Sign-off
   `art-director`. Keine Code-Änderung am Spiel in dieser Story; Karte-Suiten 199 Tests, Exit 0.
 
-**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder neu aufgenommen. KI AC-47 offen: Die Infokarte nennt die Reederei nicht, `ki_name` bleibt in `src/host/host_oberflaeche.gd` leer. Status „In Progress“.
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder neu aufgenommen. KI AC-47 erfüllt: Die Infokarte nennt seit 4484bc4b die Reederei; Beleg nach einem Tipp auf Santos – Dakar, 0 Elemente mit der Rolle `button`. Alle vier ACs belegt, offen ist nur die Bildabnahme durch einen Menschen. Status „In Review“.

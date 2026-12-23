@@ -92,6 +92,10 @@ gekürzten Namen in `karte-018-evidence.md`.
 `kn-stufe1`: 8 von 25 (`2 Rotterdam`, `3 Antwerpen`, `5 Bilbao`, `9 Marseille`, `15 Port Said`, `19 Colombo`, `21 Hongkong`,
 `22 Shanghai`); in `kn-klein`: `2 Rotterdam`, `5 Bilbao`.
 
-KI AC-47 bleibt offen. `karte-017/ki-reederei-infokarte-ist.png` zeigt den Ist-Stand nach einem Tipp auf die KI-Linie: Hafenfolge,
-Takt, Schiffszahl und der feste Satz stehen da, der Name der Reederei („Südkreuz“) fehlt. Ursache: Der Leser der fremden Linie in
-`src/host/host_oberflaeche.gd` füllt `ki_name` nicht. Gehört dem Host, hier nicht geändert.
+**KI AC-47 erfüllt (2026-12-23, Testbau zu 524c1c9d mit dem geänderten Beleg-Skript).** `karte-017/ki-reederei-infokarte-santos-dakar-2026-12-23.png`: echter
+Kern nach KI AC-15 (KI-Linien Santos – Buenos Aires und Santos – Dakar), Route `?szene=karte_zeichenliste&fall=g_ki`, danach ein
+Touch-Tipp auf die Linie Santos – Dakar bei (144, 406). Die Infokarte zeigt „Südkreuz“, „Santos – Dakar“, „Takt 24 h“, „1 Schiff“
+und den festen Satz im Wortlaut. Playwright zählt vor und nach dem Tipp 0 Elemente mit der Rolle `button`. Der Name kommt seit
+4484bc4b aus dem Ladebefund. Die Häfen der Testwelt tragen im Beleg jetzt die Namen der echten Welt; `ki-reederei-fremd1-2026-12-23.png`
+ist deshalb neu aufgenommen. Dasselbe Blatt aus dem laufenden Spiel, für die Linie Santos – Buenos Aires:
+`ki-reederei-infokarte-2026-12-23.png` (Entscheidung Story 018).

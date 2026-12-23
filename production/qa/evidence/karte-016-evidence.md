@@ -64,5 +64,5 @@ aufgenommen (5 Umrisse, 10 Land-Einträge in der Zeichenliste; die Zahlen „kue
 `ki-reederei-fremd1-2026-12-23.png` ersetzt `ki-reederei-fremd1-2026-12-22.png`: echter Kern, KI-Kette aus KI AC-15 bis +18 000 s
 (Fall `g_ki`, `tests/web/karte/karte_gegenstuecke_beleg.gd`), KI-Linien 5–6 und 5–7, eine Linie von Besitzer 1. Gemessen im
 dreifach aufgelösten Bild: beide KI-Linien `#9c9888`, 2,0 dp breit; eigene Route 3 dp laut Zeichenliste (der Messpunkt lag auf dem Rumpf). KI-Rümpfe in der Fremdfarbe, keine Bahn und
-keine Kerbe an KI-Linien. Die Häfen heißen dort „Hafen n“, weil die Testwelt keine Namen trägt. Damit ist der offene Punkt „Zustand
+keine Kerbe an KI-Linien. Die Häfen tragen die Namen der echten Welt (Bild neu am 2026-12-23, Testbau zu 524c1c9d). Damit ist der offene Punkt „Zustand
 nach KI AC-15“ erledigt. Offen bleiben die Bildabnahme und der iPhone-Lauf (nicht gemessen).

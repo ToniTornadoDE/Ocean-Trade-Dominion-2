@@ -12,7 +12,9 @@
 ##   legt der Beleg-Lauf als CSS-Filter an).
 ## [br]- `g_ruhe`: echter Kern bei 10-facher Geschwindigkeit (1 s Weltzeit je 100 ms) ab [constant RUHE_AB_S] nach der Gründung für
 ##   [constant RUHE_DAUER_S]; darin entsteht nichts Neues, und an Hafen 3 schwindet ein Punkt (Fracht AC-64, Ausschnitt zur
-##   Aufnahme; den ganzen Tag prüft `karte_fracht_ruhe_tag_test.gd`).
+##   Aufnahme). `g_ruhe_tag`: dasselbe über den ganzen Spieltag ab der Gründung (2,4 h Aufnahme). Beide schreiben ein
+##   Protokoll `KARTE_PROTOKOLL`: je Sekunde mit Änderung die wartenden und abgelieferten TEU aus der Lesesicht des Kerns und je
+##   Bild mit Änderung die Frachtpunkte der Karte; „VERSTOSS“ meldet jedes andere geänderte Zeichen außer den Schiffen.
 ## Konsolenzeilen `KARTE_BELEG_G`. Nur Testgerüst.
 extends RefCounted
 
@@ -35,6 +37,10 @@ const LISSABON: int = 3
 const ENGPASS_NAMEN: Dictionary = {1: "Hamburg", 2: "Rotterdam", 3: "Lissabon", 4: "Dakar", 5: "Santos", 6: "Kapstadt"}
 const RUHE_AB_S: int = 28_400
 const RUHE_DAUER_S: int = 450
+const TAG_S: int = 86_400
+## Name der Häfen der Fixture `KI-Welt` nach ihrer Kennung (KI-Reederei-GDD, „Namen aus den Weltdaten“).
+const KI_WELT_NAMEN: Dictionary = {"1": "hamburg", "2": "rotterdam", "3": "new_york", "4": "savannah", "5": "santos",
+		"6": "buenos_aires", "7": "dakar", "8": "durban", "9": "singapur", "10": "schanghai", "11": "sydney", "12": "perth"}
 const SKALA: int = 100
 const KAI_PREIS: int = 3_000_000
 const ACHT_H_S: int = 28_800
@@ -71,7 +77,9 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 		"g_kerbe21", "g_kerbe23":
 			await _kerbe(wurzel, fall)
 		"g_ruhe":
-			await _ruhe(wurzel)
+			await _ruhe(wurzel, RUHE_AB_S, RUHE_DAUER_S)
+		"g_ruhe_tag":
+			await _ruhe(wurzel, 0, TAG_S)
 		"g_kaikauf":
 			_karten(wurzel, [_kaikauf()])
 		"g_fuenf":
@@ -138,35 +146,93 @@ static func _weltkarte(karte: Karte, a: EchterKernAufbau) -> void:
 			SPIELER, d.kuesten))
 
 
-# Wortlaut aus `welt_namen.json`; die Häfen der KI-Testwelt (`hafen.ki_5`) heißen „Hafen 5“.
+# Wortlaut aus `welt_namen.json`; die Häfen der KI-Testwelt (`hafen.ki_5`) heißen wie die der echten Welt mit derselben Kennung.
 static func _hafenname(schluessel: StringName) -> String:
 	var texte: Variant = HostOberflaeche.texte_aus(FileAccess.get_file_as_string(WELT_NAMEN))
-	var ersatz: String = String(schluessel).trim_prefix("hafen.").replace("ki_", "Hafen ")
-	return String((texte as Dictionary).get(String(schluessel), ersatz)) if texte is Dictionary else ersatz
+	var name: String = String(schluessel)
+	if name.begins_with("hafen.ki_"):
+		name = "hafen." + String(KI_WELT_NAMEN.get(name.trim_prefix("hafen.ki_"), ""))
+	return String((texte as Dictionary).get(name, name)) if texte is Dictionary else name
 
 
 # --- Fracht AC-64 --------------------------------------------------------------------------------------------------
 
-static func _ruhe(wurzel: Control) -> void:
+static func _ruhe(wurzel: Control, ab_s: int, dauer_s: int) -> void:
 	var a: EchterKernAufbau = EchterKernAufbau.bauen()
 	a.gruenden()
 	a.bestuecken()
-	a.live(RUHE_AB_S, 600)
+	if ab_s > 0:
+		a.live(ab_s, 600)
 	wurzel.set_meta(&"lauf", a)
 	var port: BildLesesichtPort = BildLesesichtPort.new(a.kern.lesesicht_port())
 	port.sichten_anmelden(Host.sichten_der_darstellung())
-	_weltkarte(_karte(wurzel, port, false), a)
+	var karte: Karte = _karte(wurzel, port, false)
+	_weltkarte(karte, a)
 	await wurzel.get_tree().create_timer(1.0).timeout
-	print("KARTE_BELEG_G fall=g_ruhe beginn t=%d" % RUHE_AB_S)
+	print("KARTE_BELEG_G fall=ruhe beginn t=%d" % ab_s)
 	var beginn: int = Time.get_ticks_msec()
 	var t: int = 0
-	while t < RUHE_DAUER_S:
+	var teu: String = _teu(a)
+	var punkte: String = _frachtpunkte(karte)
+	var ruhig: int = _ruhige_zeichen(karte)
+	print("KARTE_PROTOKOLL t=%d kern %s | karte %s" % [ab_s, teu, punkte])
+	while t < dauer_s:
 		await wurzel.get_tree().process_frame
-		var soll: int = mini(RUHE_DAUER_S, (Time.get_ticks_msec() - beginn) / 100)
-		if soll > t:
-			a.live(soll - t, 1)
-			t = soll
-	print("KARTE_BELEG_G fall=g_ruhe ende t=%d ms=%d" % [RUHE_AB_S + t, Time.get_ticks_msec() - beginn])
+		var soll: int = mini(dauer_s, (Time.get_ticks_msec() - beginn) / 100)
+		while t < soll:
+			a.live(1, 1)
+			t += 1
+			var teu_neu: String = _teu(a)
+			if teu_neu != teu:
+				print("KARTE_PROTOKOLL t=%d kern %s" % [ab_s + t, teu_neu])
+				teu = teu_neu
+		var punkte_neu: String = _frachtpunkte(karte)
+		if punkte_neu != punkte:
+			print("KARTE_PROTOKOLL t=%d karte %s" % [ab_s + t, punkte_neu])
+			punkte = punkte_neu
+		var ruhig_neu: int = _ruhige_zeichen(karte)
+		if ruhig_neu != ruhig:
+			print("KARTE_PROTOKOLL t=%d VERSTOSS: Zeichen außerhalb von Frachtpunkten und Schiffen geändert" % (ab_s + t))
+			ruhig = ruhig_neu
+	print("KARTE_BELEG_G fall=ruhe ende t=%d ms=%d" % [ab_s + t, Time.get_ticks_msec() - beginn])
+
+
+# Wartende TEU je Hafen und abgelieferte TEU gesamt (Spieler, KI-Reederei) aus der Lesesicht des Kerns.
+static func _teu(a: EchterKernAufbau) -> String:
+	var sicht: FrachtLesesicht = a.kern.lesesicht_port().snapshot().sicht(Karte.SICHT_FRACHT) as FrachtLesesicht
+	if sicht == null:
+		return "ohne Fracht"
+	var teile: PackedStringArray = PackedStringArray()
+	for h: int in sicht.haefen():
+		if sicht.wartend_gesamt(h) > 0:
+			teile.append("%d:%d" % [h, sicht.wartend_gesamt(h)])
+	return "wartend={%s} abgeliefert=%d/%d" % [", ".join(teile), sicht.abgeliefert_gesamt(SPIELER), sicht.abgeliefert_gesamt(KI)]
+
+
+# Frachtpunkte im Bild je Hafen: volle Punkte, „-n“ schwindende.
+static func _frachtpunkte(karte: Karte) -> String:
+	var voll: Dictionary = {}
+	var weg: Dictionary = {}
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_FRACHTPUNKTE and e.form == Zeichenliste.FORM_KREIS:
+			var ziel: Dictionary = voll if e.farbe.a >= 0.999 else weg
+			ziel[e.quelle] = int(ziel.get(e.quelle, 0)) + 1
+	var teile: PackedStringArray = PackedStringArray()
+	var hs: Array = voll.keys() + weg.keys().filter(func(h: int) -> bool: return not voll.has(h))
+	hs.sort()
+	for h: int in hs:
+		teile.append("%d:%d%s" % [h, voll.get(h, 0), "-%d" % weg[h] if weg.has(h) else ""])
+	return "punkte={%s}" % ", ".join(teile)
+
+
+# Abdruck aller Zeichen außer Frachtpunkten und Schiffen (mit ihren Ziffern): Er darf sich im Lauf nie ändern.
+static func _ruhige_zeichen(karte: Karte) -> int:
+	var teile: Array = []
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		if not e.ebene in [Zeichenliste.EBENE_FRACHTPUNKTE, Zeichenliste.EBENE_STEHENDE_RUEMPFE,
+				Zeichenliste.EBENE_FAHRENDE_FREMDE, Zeichenliste.EBENE_FAHRENDE_EIGENE]:
+			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.strich, e.groesse, e.farbe, e.text])
+	return hash(teile)
 
 
 # --- Engpass AC-33 bis AC-35 ---------------------------------------------------------------------------------------

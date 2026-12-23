@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 26 angelegt (2026-12-21, `/create-stories karte`; Stand 2026-12-23: 16 Done, 6 In Review, 4 In Progress); Tabelle unter „Stories“
+> **Stories**: 26 angelegt (2026-12-21, `/create-stories karte`; Stand 2026-12-23: 16 Done, 7 In Review, 3 In Progress); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -79,7 +79,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Done | ADR-0007 |
 | 015 | [Rückkehr-Einsetzen und Nachweis-Folge im Besuch](story-015-rueckkehr-einsetzen-und-nachweis-folge.md) | Integration | Done | ADR-0013, ADR-0007 |
 | 016 | [Beleg Ruhebild, Graustufen, Fokus und KI-Linie](story-016-beleg-ruhebild-und-fokus.md) | Visual/Feel | In Review | ADR-0007 |
-| 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | In Progress | ADR-0007 |
+| 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | In Review | ADR-0007 |
 | 018 | [Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle](story-018-beleg-ruempfe-und-heckwelle.md) | Visual/Feel | In Review | ADR-0007 |
 | 019 | [Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel](story-019-beleg-frachtpunkte-stufen.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
 | 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | In Progress | ADR-0007, ADR-0009 |
