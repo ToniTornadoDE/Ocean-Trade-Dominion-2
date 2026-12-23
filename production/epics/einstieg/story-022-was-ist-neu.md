@@ -33,7 +33,7 @@ Nach einem Update zeigt das Spiel einmal das Sheet „Was ist neu“ mit der Ver
 - [ ] **AC-4 Merken scheitert (GDD AC-29).** Das Sheet öffnet nicht von selbst, Teil 2 beginnt trotzdem wie sonst, und aus dem Kontor öffnet es.
 - [ ] **AC-5 Geräte-Speicher.** Eine Änderung von Textgröße oder „Bewegung reduzieren“ erhält den gemerkten Wert, auch wenn ein anderer Tab ihn inzwischen erhöht hat.
 - [ ] **AC-6 Kontor (EO Regel 8).** „Was ist neu“ steht zwischen „Einstieg wiederholen“ und „Spielstand“, mit „Version …“ als Unterzeile, und öffnet als Ebene 2 mit allen Versionen.
-- [ ] **AC-7 Lage (EI-UX-AC-30).** Bei 390 × 844, 320 × 568 und 320 × 568 mit 200 % ist „Weiter“ ganz im Bild, kein Text abgeschnitten und der letzte Punkt durch Scrollen erreichbar.
+- [ ] **AC-7 Lage (EI-UX-AC-30).** Bei 390 × 844 (Test), 393 × 852, 320 × 568 und 320 × 568 mit 200 % ist „Weiter“ ganz im Bild, kein Text abgeschnitten und der letzte Punkt durch Scrollen erreichbar.
 - [ ] **AC-8 Version im Bau (ADR-0012 §1).** Das Prüfskript liefert die Version und bricht nach der Tabelle in ADR-0012 ab oder warnt.
 
 ---
@@ -67,9 +67,9 @@ Nach einem Update zeigt das Spiel einmal das Sheet „Was ist neu“ mit der Ver
 **Required evidence**:
 - `tests/unit/entscheidungs_oberflaeche/neuigkeiten_test.gd` — must exist and pass
 - `tests/integration/host/host_neuigkeiten_test.gd` — must exist and pass
-- `production/qa/evidence/was-ist-neu-390.png`, `was-ist-neu-320.png`, `was-ist-neu-320-200.png`
+- `production/qa/evidence/was-ist-neu-393.png`, `was-ist-neu-320.png`, `was-ist-neu-320-200.png`
 
-**Status**: offen
+**Status**: Belege liegen vor (2026-12-23). Bilder und Tipplauf stammen aus einem Testbau, der diesen Zweig mit `main` (`6fadfc1f`) verbindet. Offen bis zur Übernahme auf `main`.
 
 ---
 

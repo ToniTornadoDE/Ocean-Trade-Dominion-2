@@ -6,7 +6,7 @@ const gemerkt = (g) => g.p.evaluate(() => JSON.parse(localStorage.getItem('otd.g
 const steht = async (g) => { const [a, b] = await g.farben([[3, g.u(40)], [60, g.u(40)]]); return a === FARBE.sheet && b === FARBE.blatt; };
 
 module.exports = { phase: 1, frist: 420, async lauf(k) {
-  for (const [tag, W, H, oben, unten, einstellung] of [['390', 390, 844, 47, 34, { v: 1 }], ['320', 320, 568, 20, 0, { v: 1, neu_gesehen: '0.0.1' }],
+  for (const [tag, W, H, oben, unten, einstellung] of [['393', 393, 852, 59, 34, { v: 1 }], ['320', 320, 568, 20, 0, { v: 1, neu_gesehen: '0.0.1' }],
     ['320-200', 320, 568, 20, 0, { v: 1, textgroesse: 200 }]]) {
     const g = await k.geraet({ tag, W, H, oben, unten, einstellung, faktor: 2 });
     await g.legen(k.welt('jung'));
