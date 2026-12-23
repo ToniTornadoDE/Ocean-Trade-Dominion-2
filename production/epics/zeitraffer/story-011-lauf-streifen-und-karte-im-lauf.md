@@ -83,7 +83,7 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 **Required evidence**:
 - Visual/Feel: `production/qa/evidence/zr-lauf.png` + sign-off in `production/qa/evidence/story-011-lauf-streifen-und-karte-im-lauf-evidence.md`; Bildzeiten als JSON in `production/qa/evidence/`
 
-**Status**: [x] Belege liegen vor; Sign-off und AC-35 am Gerät offen
+**Status**: [x] Belege liegen vor; Bilder vom Nutzer abgenommen am 2026-12-23 ([Evidence](../../qa/evidence/story-011-lauf-streifen-und-karte-im-lauf-evidence.md)); AC-35 am Gerät offen
 
 ---
 
@@ -102,3 +102,4 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 - AC-35 offen: Messung am Referenzgerät (Spike, ZR OQ-8).
 - Evidence-Datei mit Sign-off (`story-011-…-evidence.md`) steht aus; Sign-off durch den Lead.
 - 2026-12-23: AC-16 mit der echten Karte belegt (`zr-lauf.png`, [zeitraffer-host-2026-12-23.md](../../qa/evidence/zeitraffer-host-2026-12-23.md)). Die Welt hatte zwei Ankünfte bis zur Mitte; acht Ankünfte und eine Klammer zeigt nur die Belegszene. AC-35 bleibt offen: Teilbeleg am Desktop mit Software-Grafik und fremder Last, kein Lauf hielt 33 ms; Referenzgerät nicht gemessen. Evidence-Datei `story-011-lauf-streifen-und-karte-im-lauf-evidence.md` angelegt, Sign-off des Leads offen.
+- 2026-12-23 (später): Sign-off erteilt, die Bilder sind vom Nutzer abgenommen ([Evidence](../../qa/evidence/story-011-lauf-streifen-und-karte-im-lauf-evidence.md)). Die älteren Einträge, die ihn offen nennen, sind damit überholt. Offen bleibt AC-35.

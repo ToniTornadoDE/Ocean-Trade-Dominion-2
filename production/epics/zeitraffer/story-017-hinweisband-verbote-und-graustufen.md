@@ -73,7 +73,7 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 **Required evidence**:
 - Visual/Feel: `production/qa/evidence/zr-graustufen.png` + sign-off in `production/qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md`; dazu Screenshots für AC-27 und AC-33
 
-**Status**: [ ] Not yet created
+**Status**: [x] Belege liegen vor; Bilder vom Nutzer abgenommen am 2026-12-23 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)); für AC-36 ist das vierte Zeichen (Hinweis, drei Punkte) noch nicht abgenommen
 
 ---
 
@@ -94,3 +94,4 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 - Nachtrag 2026-12-22: Halbblatt und Logbuch hängt der Host jetzt ein (ade0ac2c), als Kinder des Hosts über der Oberfläche. AC-36 offen: Abnahme durch den Lead.
 - Nachtrag 2026-12-22 (später): AC-27 erfüllt. Im echten Host im Web-Testbau (Playwright, 390 × 844) bleibt das Hinweisband „Nicht gesichert“ über Halbblatt und Logbuch sichtbar und wird nicht überdeckt; beide Köpfe zeigen keine Pille und kein Zinnober. Belege: `zr-017-ac27-host-halbblatt-nicht-gesichert-web.png`, `zr-017-ac27-host-logbuch-nicht-gesichert-web.png`.
 - 2026-12-23: Status „In Review“. Offen ist nur der Sign-off des Leads zu AC-36 und AC-27.
+- 2026-12-23 (später): Sign-off erteilt für AC-27 und für drei der vier Zeichen aus AC-36 ([Evidence](../../qa/evidence/story-017-hinweisband-verbote-und-graustufen-evidence.md)). Die älteren Einträge, die ihn offen nennen, sind damit überholt. Offen bleibt in AC-36 das vierte Zeichen (Hinweis, drei Punkte); es wird dem Nutzer noch vorgelegt.
