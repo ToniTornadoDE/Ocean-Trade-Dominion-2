@@ -9,6 +9,9 @@ const SCHEIBEN: String = "res://tests/fixtures/host/scheiben_werte.json"
 const UHR_START_S: int = 1_699_941_000
 const VERZUG_MS: int = 10
 const MAX_SCHRITTE: int = 400
+## Abbruch beim Warten auf das Blatt in ms Echtzeit. Der Zeitraffer spielt rund 6 s nach der Wanduhr; wie viele Bilder
+## das sind, hängt davon ab, wie schnell sie zeichnen.
+const BLATT_MAX_MS: int = 30_000
 ## Abwesenheit ohne Lauf (unter `lauf_min_s`), aber über `besuch_pause_s`.
 const ABWESEND_S: int = 1200
 const ABWESEND_LANG_S: int = 48 * 3600
@@ -106,7 +109,8 @@ func _gruenden_und_schliessen() -> int:
 # Lädt und wartet, bis das Rückkehr-Blatt offen ist.
 func _bis_blatt() -> Host:
 	var host: Host = _hauptszene()
-	for _i: int in MAX_SCHRITTE:
+	var ende_ms: int = Time.get_ticks_msec() + BLATT_MAX_MS
+	while Time.get_ticks_msec() < ende_ms:
 		await _bild()
 		if _maschine(host).zustand() == _Z.RUECKKEHR:
 			break
