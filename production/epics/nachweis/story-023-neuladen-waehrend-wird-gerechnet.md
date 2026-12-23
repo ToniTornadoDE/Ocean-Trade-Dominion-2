@@ -94,7 +94,7 @@ Nachtrag Versuchsgrenze: Regression am 2026-12-23 auf 524c1c9d plus Nachtrag 023
 
 ## Offen
 
-- Zwei Aufträge, die beide in jedem Versuch abstürzen, ohne dass je ein neuer Platz entsteht: Die Marke in `klein` hält nur den zuletzt begonnenen Auftrag. Sind die Versuche des ersten erschöpft, überschreibt der erste Versuch des zweiten seine Marke, und nach dem nächsten Laden zählt der erste wieder ab 0. Am 2026-12-23 mit einem Probelauf bestätigt (Folge 1:1, 1:2, 1:3, 2:1, 1:1, …). Das Speicherformat aus ADR-0015 (ein Satz mit drei Werten) reicht dafür nicht; eine Änderung braucht eine Entscheidung.
+- Erledigt am 2026-12-23: Zwei Aufträge, die beide in jedem Versuch abstürzen, enden jetzt beide nach drei Versuchen. Die Versuchsmarke ist eine Liste mit einem Satz je Auftrag (ADR-0015 Regeln 3 und 4, Nachtrag 2026-12-23; `simulationskern_versuchsmarke_liste_test.gd`).
 - Erledigt am 2026-12-23: ADR-0015 Regel 7 beschreibt jetzt, dass nach einem Import auf demselben Gerät ein passender Datensatz weiter gilt (Nachtrag, vom Nutzer freigegeben).
 - Im Browser und auf dem iPhone nicht geprüft.
 

@@ -118,7 +118,10 @@ func _neu_laden(marke: Array[int] = [], log_beginn: int = 0, nachweis: TestNachw
 	for t_z: int in [T, T + 1000]:
 		if _speicher.hat_zwischenstand(t_z):
 			datensaetze[t_z] = _speicher.zwischenstand_bytes(t_z)
-	neu.verwaltung_laden(wert, datensaetze, marke)
+	var marken: Array[PackedInt64Array] = []
+	if not marke.is_empty():
+		marken.append(PackedInt64Array(marke))
+	neu.verwaltung_laden(wert, datensaetze, marken)
 	return neu
 
 

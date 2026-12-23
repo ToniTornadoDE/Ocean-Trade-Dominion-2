@@ -84,3 +84,22 @@ func test_nachweis_erhaelt_fenster_max_aus_klasse_b() -> void:
 
 	assert_object(_nachweis.fenster_zu(100)).is_not_null()
 	assert_int(_nachweis.fenster_zu(100).max_s).is_equal(_wert("fenster_max_s"))
+
+
+# ADR-0015 Regel 3 (Nachtrag 2026-12-23): Die Höchstzahl der Versuchsmarken folgt den Regeldaten, nicht einer festen Zahl.
+func test_hoechstzahl_der_versuchsmarken_folgt_klasse_b() -> void:
+	var l: HostKlasseB.Lesung = HostKlasseB.Lesung.new()
+	l.block = {"eingriffe_nachweis_max": "4", "investitionen_nachweis_max": "1"}
+	var spielstand: Spielstand = Spielstand.new()
+	HostKlasseB.verlaeufe_je_fenster_anwenden(spielstand, l)
+	assert_int(spielstand.get(&"_verlaeufe_je_fenster")).is_equal(6)
+	# Ein fehlender Wert lässt den Vorschlagswert der Ladepipeline stehen.
+	l.block = {"eingriffe_nachweis_max": "9"}
+	HostKlasseB.verlaeufe_je_fenster_anwenden(spielstand, l)
+	assert_int(spielstand.get(&"_verlaeufe_je_fenster")).is_equal(6)
+	# Dasselbe mit der echten Datei.
+	var echt: HostKlasseB.Lesung = HostKlasseB.Lesung.new()
+	echt.block = _klasse_b_datei()
+	HostKlasseB.verlaeufe_je_fenster_anwenden(spielstand, echt)
+	assert_int(spielstand.get(&"_verlaeufe_je_fenster")).is_equal(
+			_wert("eingriffe_nachweis_max") + _wert("investitionen_nachweis_max") + 1)

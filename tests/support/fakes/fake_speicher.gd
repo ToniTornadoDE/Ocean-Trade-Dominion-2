@@ -60,8 +60,8 @@ class Geteilt extends RefCounted:
 	var klein: Dictionary = {}
 	## Zwischenstand-Datensätze (ADR-0015): t_z -> {bytes, summe}.
 	var zwischenstaende: Dictionary = {}
-	## Versuchsmarke [t_z, eingriff_id, versuche]; leer ohne Marke.
-	var marke: Array[int] = []
+	## Versuchsmarken, je Auftrag [t_z, eingriff_id, versuche]; leer ohne Marke.
+	var marken: Array[PackedInt64Array] = []
 
 
 var _g: Geteilt = Geteilt.new()
@@ -238,9 +238,17 @@ func zwischenstand_bytes(t_z: int) -> PackedByteArray:
 	return (_g.zwischenstaende[t_z] as Dictionary)[&"bytes"]
 
 
-## Die Versuchsmarke [t_z, eingriff_id, versuche]; leer ohne Marke.
+## Der einzige Satz der Versuchsmarken [t_z, eingriff_id, versuche]; leer ohne Marke und bei mehreren Sätzen.
 func kontroll_marke() -> Array[int]:
-	return _g.marke.duplicate()
+	var aus: Array[int] = []
+	if _g.marken.size() == 1:
+		aus.assign(Array(_g.marken[0]))
+	return aus
+
+
+## Alle Versuchsmarken in der geschriebenen Reihenfolge, je Auftrag [t_z, eingriff_id, versuche].
+func kontroll_marken() -> Array[PackedInt64Array]:
+	return _g.marken.duplicate()
 
 
 # --- SpeicherPort ---
@@ -334,12 +342,13 @@ func zwischenstand_loeschen(t_z: int) -> int:
 		return &"ok")
 
 
-## Setzt die Versuchsmarke; eine zweite ersetzt die erste.
-func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
+## Setzt die Liste der Versuchsmarken; eine zweite ersetzt die erste ganz.
+func kontroll_versuche_schreiben(marken: Array[PackedInt64Array]) -> int:
+	var kopie: Array[PackedInt64Array] = marken.duplicate()
 	return _auftrag(Aufruf.MARKE, func(_beschaedigen: bool) -> StringName:
 		if _woanders():
 			return &"woanders_geoeffnet"
-		_g.marke = [t_z, eingriff_id, versuche]
+		_g.marken = kopie
 		return &"ok")
 
 

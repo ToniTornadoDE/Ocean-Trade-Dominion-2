@@ -26,6 +26,27 @@ func before_test() -> void:
 	_bruecke.geschrieben.connect(func(id: int, ergebnis: StringName) -> void: _ergebnisse[id] = ergebnis)
 
 
+func _marken(saetze: Array) -> Array[PackedInt64Array]:
+	var aus: Array[PackedInt64Array] = []
+	for satz: Array in saetze:
+		aus.append(PackedInt64Array(satz))
+	return aus
+
+
+func _marke_bytes() -> PackedByteArray:
+	return _adapter.wert_lesen(AdapterFormat.STORE_KLEIN, ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer())
+
+
+# Legt [param bytes] roh als Versuchsmarke ab, wie eine andere Fassung des Spiels sie hinterlassen hat, und lädt.
+func _marken_nach_laden(bytes: PackedByteArray) -> Array[PackedInt64Array]:
+	_platz_ablegen()
+	_id += 1
+	_adapter.schreiben(_id, AdapterFormat.STORE_KLEIN, ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer(), bytes, 1)
+	var ergebnis: LadePipeline.Ergebnis = _laden()
+	assert_int(ergebnis.status).is_equal(LadePipeline.Status.GEWAEHLT)
+	return _spielstand.lade_stand_bauen(ergebnis).kontroll_versuche
+
+
 func _abschnitte() -> Dictionary:
 	return {SCHLUESSEL: [1, 2, 3, "text", [4, 5]]}
 
@@ -153,7 +174,7 @@ func test_ac3_loeschen_und_marke_pruefen_den_waechter() -> void:
 	_datensatz_ablegen(T_Z, PackedByteArray([1]))
 	_adapter.beanspruchen(900, false)
 	var loeschen_id: int = _bruecke.zwischenstand_loeschen(T_Z)
-	var marke_id: int = _bruecke.kontroll_versuch_schreiben(T_Z, 5, 1)
+	var marke_id: int = _bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 5, 1]]))
 	assert_that(_ergebnisse.get(loeschen_id)).is_equal(&"woanders_geoeffnet")
 	assert_that(_ergebnisse.get(marke_id)).is_equal(&"woanders_geoeffnet")
 	assert_bool(_adapter.hat_schluessel(AdapterFormat.STORE_PLAETZE, _schluessel(T_Z))).is_true()
@@ -166,14 +187,14 @@ func test_ac4_laden_traegt_datensaetze_und_marke_im_lade_stand() -> void:
 	_bruecke.zwischenstand_schreiben_in_scheiben(T_Z, _abschnitte(), _kopf(), 2000)
 	_bruecke.zwischenstand_schreiben_in_scheiben(T_Z + 600, _abschnitte(), _kopf(), 2000)
 	_kodieren_fertig()
-	_bruecke.kontroll_versuch_schreiben(T_Z, 11, 2)
+	_bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 11, 2]]))
 	var ergebnis: LadePipeline.Ergebnis = _laden()
 	assert_int(ergebnis.status).is_equal(LadePipeline.Status.GEWAEHLT)
 	var stand: LadeStand = _spielstand.lade_stand_bauen(ergebnis)
 	assert_array(stand.zwischenstaende.keys()).contains_exactly_in_any_order([T_Z, T_Z + 600])
 	assert_array(stand.zwischenstaende[T_Z] as PackedByteArray).is_equal(
 			_adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, _schluessel(T_Z)))
-	assert_array(stand.kontroll_versuch).is_equal([T_Z, 11, 2])
+	assert_array(stand.kontroll_versuche).is_equal(_marken([[T_Z, 11, 2]]))
 
 
 func test_ac4_falsche_pruefsumme_fehlt_und_ohne_marke_ist_leer() -> void:
@@ -186,7 +207,7 @@ func test_ac4_falsche_pruefsumme_fehlt_und_ohne_marke_ist_leer() -> void:
 	_datensatz_ablegen(T_Z + 1200, PackedByteArray([1, 2, 3]))
 	var stand: LadeStand = _spielstand.lade_stand_bauen(_laden())
 	assert_array(stand.zwischenstaende.keys()).contains_exactly([T_Z])
-	assert_array(stand.kontroll_versuch).is_empty()
+	assert_array(stand.kontroll_versuche).is_empty()
 
 
 func test_ac4_datensaetze_aendern_die_platzwahl_nicht() -> void:
@@ -199,14 +220,14 @@ func test_ac4_datensaetze_aendern_die_platzwahl_nicht() -> void:
 
 
 func test_ac5_marke_ist_ein_satz_mit_drei_werten_und_wird_ersetzt() -> void:
-	var erste: int = _bruecke.kontroll_versuch_schreiben(T_Z, 11, 1)
+	var erste: int = _bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 11, 1]]))
 	assert_that(_ergebnisse.get(erste)).is_equal(&"ok")
-	var zweite: int = _bruecke.kontroll_versuch_schreiben(T_Z + 600, 12, 2)
+	var zweite: int = _bruecke.kontroll_versuche_schreiben(_marken([[T_Z + 600, 12, 2]]))
 	assert_that(_ergebnisse.get(zweite)).is_equal(&"ok")
 	var bytes: PackedByteArray = _adapter.wert_lesen(AdapterFormat.STORE_KLEIN,
 			ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer())
 	assert_int(bytes.size()).is_equal(24)
-	assert_array(ZwischenstandSchreiber.marke_lesen(bytes)).is_equal([T_Z + 600, 12, 2])
+	assert_array(ZwischenstandSchreiber.marken_lesen(bytes, 12)).is_equal(_marken([[T_Z + 600, 12, 2]]))
 	var schreibvorgaenge: int = 0
 	for eintrag: FakeAdapter.ProtokollEintrag in _adapter.protokoll():
 		if eintrag.store == AdapterFormat.STORE_KLEIN and eintrag.art == FakeAdapter.ART_SCHREIBEN:
@@ -236,7 +257,7 @@ func test_gesperrter_spielstand_beginnt_nichts() -> void:
 	_bruecke.senke_setzen(func(_weg: StringName) -> void: pass)
 	assert_int(_bruecke.zwischenstand_schreiben_in_scheiben(T_Z, _abschnitte(), _kopf(), 2000)).is_equal(-1)
 	assert_int(_bruecke.zwischenstand_loeschen(T_Z)).is_equal(-1)
-	assert_int(_bruecke.kontroll_versuch_schreiben(T_Z, 1, 1)).is_equal(-1)
+	assert_int(_bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 1, 1]]))).is_equal(-1)
 
 
 func test_fake_speicher_schreibt_loescht_und_ersetzt_die_marke() -> void:
@@ -246,8 +267,8 @@ func test_fake_speicher_schreibt_loescht_und_ersetzt_die_marke() -> void:
 	var id: int = fake.zwischenstand_schreiben_in_scheiben(T_Z, {SCHLUESSEL: [1]}, _kopf(), 2000)
 	assert_that(ergebnisse.get(id)).is_equal(&"ok")
 	assert_bool(fake.hat_zwischenstand(T_Z)).is_true()
-	fake.kontroll_versuch_schreiben(T_Z, 1, 1)
-	fake.kontroll_versuch_schreiben(T_Z, 1, 2)
+	fake.kontroll_versuche_schreiben(_marken([[T_Z, 1, 1]]))
+	fake.kontroll_versuche_schreiben(_marken([[T_Z, 1, 2]]))
 	assert_array(fake.kontroll_marke()).is_equal([T_Z, 1, 2])
 	assert_that(ergebnisse.get(fake.zwischenstand_loeschen(T_Z))).is_equal(&"ok")
 	assert_that(ergebnisse.get(fake.zwischenstand_loeschen(T_Z))).is_equal(&"ok")
@@ -266,7 +287,7 @@ func test_obergrenze_behaelt_die_juengsten_zwischenstaende() -> void:
 func test_negatives_t_z_beginnt_nichts() -> void:
 	_bruecke.senke_setzen(func(_weg: StringName) -> void: pass)
 	assert_int(_bruecke.zwischenstand_schreiben_in_scheiben(-1, _abschnitte(), _kopf(), 2000)).is_equal(-1)
-	assert_int(_bruecke.kontroll_versuch_schreiben(-1, 1, 1)).is_equal(-1)
+	assert_int(_bruecke.kontroll_versuche_schreiben(_marken([[-1, 1, 1]]))).is_equal(-1)
 
 
 func test_neuer_schreiber_loest_den_alten_vom_adapter() -> void:
@@ -275,5 +296,69 @@ func test_neuer_schreiber_loest_den_alten_vom_adapter() -> void:
 	assert_bool(alt == _spielstand.zwischenstand_schreiber()).is_false()
 	var meldungen: Array[int] = []
 	_bruecke.geschrieben.connect(func(id: int, _e: StringName) -> void: meldungen.append(id))
-	var id: int = _bruecke.kontroll_versuch_schreiben(T_Z, 1, 1)
+	var id: int = _bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 1, 1]]))
 	assert_array(meldungen).is_equal([id]) # genau eine Meldung
+
+
+# --- Liste der Versuchsmarken (ADR-0015 Regeln 3 und 4, Nachtrag 2026-12-23) ---
+
+func test_marken_mehrerer_auftraege_gehen_in_einer_transaktion_und_kommen_gleich_zurueck() -> void:
+	_platz_ablegen()
+	var marken: Array[PackedInt64Array] = _marken([[T_Z, 11, 3], [T_Z, 12, 1], [T_Z, 0, 2]])
+	var vorher: int = _adapter.schreibvorgaenge()
+	assert_that(_ergebnisse.get(_bruecke.kontroll_versuche_schreiben(marken))).is_equal(&"ok")
+	assert_int(_adapter.schreibvorgaenge()).is_equal(vorher + 1)
+	assert_int(_marke_bytes().size()).is_equal(3 * 24)
+	assert_array(_spielstand.lade_stand_bauen(_laden()).kontroll_versuche).is_equal(marken)
+
+
+# Die Marke eines Spielstands von vor dem Nachtrag: genau 24 Byte, von Hand hingeschrieben (7200, 11, 2).
+func test_alte_marke_mit_24_byte_ist_eine_liste_mit_einem_satz() -> void:
+	var alt: PackedByteArray = "0000000000001c20000000000000000b0000000000000002".hex_decode()
+	# Umgekehrt liest ein altes Spiel die Liste mit einem Satz: Das Format ist Byte für Byte dasselbe.
+	_bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 11, 2]]))
+	assert_array(_marke_bytes()).is_equal(alt)
+	assert_array(_marken_nach_laden(alt)).is_equal(_marken([[T_Z, 11, 2]]))
+
+
+# Eine beschädigte Marke gilt als leer; der Platz lädt trotzdem.
+func test_ungueltige_marke_gilt_als_leer(fall: String, _test_parameters := [["leer"], ["kurz"], ["krumm"], ["doppelt"],
+		["zu_lang"]]) -> void:
+	var satz: PackedByteArray = "0000000000001c20000000000000000b0000000000000002".hex_decode()
+	var bytes: PackedByteArray = satz.duplicate()
+	match fall:
+		"leer":
+			bytes = PackedByteArray()
+		"kurz":
+			bytes.resize(23)
+		"krumm":
+			bytes.append(0)
+		"doppelt":
+			bytes.append_array(satz)
+		"zu_lang":
+			bytes = PackedByteArray()
+			for i: int in 13:
+				bytes.append_array(AdapterFormat.int_zu_bytes(T_Z))
+				bytes.append_array(AdapterFormat.int_zu_bytes(i))
+				bytes.append_array(AdapterFormat.int_zu_bytes(1))
+	assert_array(_marken_nach_laden(bytes)).is_empty()
+
+
+# Die Höchstzahl folgt den Regeldaten: `zwischenstand_max` Fenster mal Verläufe je Fenster, hier 1 mal 2.
+func test_hoechstzahl_folgt_den_regeldaten(saetze: int, gelesen: int, _test_parameters := [[2, 2], [3, 0]]) -> void:
+	_spielstand.zwischenstand_max_setzen(1)
+	_spielstand.verlaeufe_je_fenster_setzen(2)
+	_platz_ablegen()
+	var marken: Array[PackedInt64Array] = _marken([[T_Z, 11, 1], [T_Z, 12, 1], [T_Z, 0, 1]].slice(0, saetze))
+	assert_that(_ergebnisse.get(_bruecke.kontroll_versuche_schreiben(marken))).is_equal(&"ok")
+	assert_int(_spielstand.lade_stand_bauen(_laden()).kontroll_versuche.size()).is_equal(gelesen)
+
+
+# Der letzte Auftrag ist fertig (Regel 3): Der Eintrag verschwindet, und das Laden liefert keine Marke.
+func test_leere_liste_loescht_den_eintrag() -> void:
+	_platz_ablegen()
+	_bruecke.kontroll_versuche_schreiben(_marken([[T_Z, 11, 1]]))
+	assert_int(_marke_bytes().size()).is_equal(24)
+	assert_that(_ergebnisse.get(_bruecke.kontroll_versuche_schreiben(_marken([])))).is_equal(&"ok")
+	assert_int(_marke_bytes().size()).is_equal(0)
+	assert_array(_spielstand.lade_stand_bauen(_laden()).kontroll_versuche).is_empty()

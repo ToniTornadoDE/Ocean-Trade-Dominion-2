@@ -225,7 +225,10 @@ func test_getrennte_verwaltung_hoert_nicht_mehr() -> void:
 # Lädt eine Verwaltung aus einem Platz ohne Aufträge mit der Marke [param marke] und legt danach Zwischenstand und Auftrag neu an,
 # wie es die Wiedergabe des Journals tut (Auftrag T, Eingriff 1).
 func _nach_wiedergabe(marke: Array[int]) -> KontrollAuftrag:
-	_verwaltung.verwaltung_laden({}, {}, marke)
+	var marken: Array[PackedInt64Array] = []
+	if not marke.is_empty():
+		marken.append(PackedInt64Array(marke))
+	_verwaltung.verwaltung_laden({}, {}, marken)
 	_verwaltung.gestartet_nach_laden_melden()
 	assert_int(_nachweis.gestartet_aufrufe.size()).is_equal(0)
 	return _auftrag_anlegen()
@@ -312,7 +315,8 @@ func test_vorlauf_wartet_auf_die_marke() -> void:
 	assert_int(auftrag.versuche).is_equal(1)
 
 
-# AC-6: Echter Kern mit Fake-Speicher: nach einem Eingriff und dem Rechnen des Verlaufs genau eine Marke.
+# AC-6: Echter Kern mit Fake-Speicher: nach einem Eingriff genau eine Marke, vor dem Rechnen des Verlaufs. Ist er fertig,
+# trägt der Kern ihn aus (ADR-0015 Regel 3).
 func test_ac6_echter_kern_schreibt_genau_eine_marke() -> void:
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	var kern: Kern = Kern.new(sz.uhr, sz.scheibe, sz.speicher, sz.regeln, null, KernEinstellungen.new())
@@ -344,17 +348,22 @@ func test_ac6_echter_kern_schreibt_genau_eine_marke() -> void:
 		auftrag.halt.t_s = kern.spielzeit_s()
 		auftrag.halt.vor_log_index = -1
 	assert_int(sz.speicher.aufrufe(FakeSpeicher.Aufruf.MARKE)).is_equal(0)
+	sz.speicher.modus_einmal(FakeSpeicher.Aufruf.MARKE, FakeSpeicher.Modus.VERSPAETET)
 	var n: int = 0
 	while sz.speicher.aufrufe(FakeSpeicher.Aufruf.MARKE) == 0 and n < 50:
 		kern.bild()
 		n += 1
 	assert_int(sz.speicher.aufrufe(FakeSpeicher.Aufruf.MARKE)).is_equal(1)
+	assert_int(spion.gestartet_aufrufe.size()).is_equal(0)
+	assert_int(sz.speicher.ausliefern()).is_equal(1)
 	assert_int(sz.speicher.kontroll_marke().size()).is_equal(3)
 	assert_int(sz.speicher.kontroll_marke()[2]).is_equal(1)
+	kern.bild()
 	assert_int(spion.gestartet_aufrufe.size()).is_equal(1)
 	assert_int(spion.gestartet_aufrufe[0]["versuch"]).is_equal(1)
+	assert_array(sz.speicher.kontroll_marken()).is_empty()
 	kern.bild()
-	assert_int(sz.speicher.aufrufe(FakeSpeicher.Aufruf.MARKE)).is_equal(1)
+	assert_int(sz.speicher.aufrufe(FakeSpeicher.Aufruf.MARKE)).is_equal(2)
 	assert_int(spion.gestartet_aufrufe.size()).is_equal(1)
 
 
