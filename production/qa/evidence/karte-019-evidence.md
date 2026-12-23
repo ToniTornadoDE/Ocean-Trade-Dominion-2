@@ -52,3 +52,12 @@ Gebiet des eigenen Hafens (`PlatzwahlHafen._platz_suchen`); Test `test_ac60_frac
 Korrektur rot. `fn-platzmangel.png` und Lupe neu: Marke, 1 Punkt und „720“ stehen bei Rotterdam, der Name ist auf „Rot.“ gekürzt.
 Nebenwirkung im Kunstnetz `kn_m` auf 320 × 568: Die Häfen 3 und 4 verlieren ihr Reede-Feld, Hafen 3 geht von Dichte-Stufe 1 auf 3.
 Die übrigen `fn-*`-Bilder dieser Story neu aufgenommen. Offen ist nur die Bildabnahme.
+
+**Nachtrag 2026-12-24 (Fracht auf keiner Linie, Code 7c66196e und 59644698):** Punkte und Zahl liegen auf keiner Linie, auch nicht
+auf einer im Nachbarsektor. Reicht der Platz bei 30 dp nicht, rücken die fünf Punkte bis 10 dp nach außen; erst danach gilt 1 Punkt
+plus Zahl. Tests: `tests/integration/karte/karte_fracht_frei_von_routen_test.gd`. Die Bilder dieser Story sind pixelgleich
+geblieben (Testbau zu 59644698); sichtbar ist die Änderung in `fn-linienfilter-aus.png` (Story 020): „1200“ lag auf der Linie nach
+Dakar und steht jetzt frei.
+- Grenze: Im Testnetz `KN_M` auf 320 × 568 mit Leisten kreuzt an Hafen 2 jede Lage eine Linie; der Test nimmt ihn aus.
+- Befund: Zeigt ein Hafen im Linienfilter nur 1 Punkt je Richtung, können sich die beiden Zahlen überdecken. In den Belegen kommt
+  das nicht vor.

@@ -6,7 +6,7 @@
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -123,3 +123,8 @@ Platzmangel belegt; Engpass-Marke zeichnet die Karte noch nicht, Stories 025/026
   `benoetigte_sichten()` beim Start, keine Host-Änderung nötig).
 
 **Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): AC-60 erfüllt nach Korrektur der Platzwahl (Punkt und Zahl bleiben im Gebiet des eigenen Hafens), Test ergänzt. Status „In Review“.
+
+**Nachtrag 2026-12-24**: Frachtpunkte und Zahl liegen auf keiner Linie (7c66196e). Der Belegvergleich zeigte danach an Häfen mit
+mehreren Linien einen Rückfall auf 1 Punkt; die fünf Punkte rücken jetzt zuerst bis 10 dp nach außen (59644698). Dieses Ausrücken
+steht nicht ausdrücklich in Regel 10 des Karten-GDD. Bilder dieser Story unverändert, die der Stories 020 bis 022 neu. Status bleibt
+„In Review“, offen ist die Bildabnahme.

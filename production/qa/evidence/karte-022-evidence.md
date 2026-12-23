@@ -42,3 +42,7 @@ Unit-Test: `tests/unit/karte/karte_bahnen_test.gd` (`test_ac72_kerbe_trifft_bei_
 
 Beobachtung zu AC-71: Ist das Fenster beim Öffnen noch nicht gerechnet, steht zuerst „Nachweis wird gerechnet“, und die
 Nachweislinie erscheint erst nach „Weiter“. Das Kriterium setzt ein bereites Fenster voraus. Offen ist nur die Bildabnahme.
+
+**Nachtrag 2026-12-24 (Testbau zu 59644698):** `nw-grundsatz-bogen.png`, `nw-drei-sekunden.png`, `nw-kerbe-treffer.png`,
+`nw-graustufen.png` und `karte-022/nw-tipp-21dp.png`, `-23dp.png` neu aufgenommen. Einzige Änderung: „Lissabon“ steht jetzt auf Höhe
+seines Hafens. Die Lupen sind pixelgleich geblieben.

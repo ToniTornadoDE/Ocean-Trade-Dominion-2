@@ -193,3 +193,19 @@ es dort 2,34:1.
 **Nachtrag 2026-12-23:** Die `sr-*`-Bilder im Hauptordner und `karte-018/sr-heckwelle-vergleich-einzeln-gebuendelt.png` neu
 aufgenommen und angesehen. Die übrigen Lupen in `karte-018/` sind vom 2026-12-22; Rümpfe, Dichte-Stufen
 und Heckwelle wie beschrieben. Offen ist nur die Bildabnahme.
+
+## Kurze Strecke und Heckwelle am Starthafen, Nachtrag 2026-12-24
+
+Entscheidungen des Nutzers vom 2026-12-23: Karte AC-46 (Code 9d7f14af) und AC-47 (Code 08ec931f). Testbau zu 59644698, Chromium
+headless über Playwright, 390 × 844.
+
+| Bild | Kriterium | Inhalt |
+|---|---|---|
+| `karte-018/karte-ac46-kurze-strecke.png` | Karte AC-46 | Hamburg–Rotterdam auf der Weltkarte, vier Ausschnitte (Fälle `g_reihe_2_1`, `g_reihe_2_3`, `g_kette_2_2`, `g_beide_2_2`): je ein Rumpf neben der Route am eigenen Hafen; 1 Schiff ohne Zahl, 3 auf Abfahrt mit „3“, 2 auf einen Kai mit „2“, 2 auf Abfahrt und 2 auf einen Kai mit der gemeinsamen Zahl „4“. Im vierten Ausschnitt liegen zusätzlich ein Schiff am Kai, 600 TEU und vier Prognose-Bahnen; die Zahl steht frei. |
+| `sr-dichte-1.png` bis `-3.png` | AC-50 | Neu: „Rotterdam“ steht jetzt links neben dem Hafen. Die Rümpfe in Dakar und ihre Lupen sind unverändert. |
+
+- **AC-47:** kein eigenes Bild. Belegt durch `tests/unit/karte/karte_heckwelle_start_test.gd` und
+  `tests/integration/host/host_schiff_faehrt_test.gd`. `sr-heckwelle.png` zeigt Rümpfe weit vom Starthafen und bleibt gültig.
+- Tests: Karten-Suiten mit Host- und Sheet-Test 329 Fälle, 0 Fehler.
+- `karte-018/sr-bahnenband-abfahrtsreihe.png` und `-lupe.png` sind vom 2026-12-22; dort steht nur der Name „Lissabon“ heute anders.
+- Offen ist die Bildabnahme.

@@ -90,7 +90,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
 | 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Review | ADR-0007, ADR-0009 |
 
-**Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-45 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
+**Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-47 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
 
 **Offene Punkte aus dem Zuschnitt.**
 - Erledigt 2026-12-21: Nachweis AC-72 (Kerbe als Tipp-Ziel) ist in KN Regel 15, Formel `treffer`, Edge Cases und neuem KN AC-45 nachgezogen (Entscheidung des Nutzers). Logik in Story 008, Beleg in Story 022.
@@ -102,7 +102,7 @@ QL-STORY-READY übersprungen (Lean-Modus).
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-44) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
+- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-47) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
 - Logic and Integration stories have passing tests in `tests/unit/karte/` and `tests/integration/karte/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)

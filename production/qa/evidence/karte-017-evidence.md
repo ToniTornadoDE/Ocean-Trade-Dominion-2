@@ -99,3 +99,10 @@ und den festen Satz im Wortlaut. Playwright zählt vor und nach dem Tipp 0 Eleme
 4484bc4b aus dem Ladebefund. Die Häfen der Testwelt tragen im Beleg jetzt die Namen der echten Welt; `ki-reederei-fremd1-2026-12-23.png`
 ist deshalb neu aufgenommen. Dasselbe Blatt aus dem laufenden Spiel, für die Linie Santos – Buenos Aires:
 `ki-reederei-infokarte-2026-12-23.png` (Entscheidung Story 018).
+
+**Nachtrag 2026-12-24 (Testbau zu 59644698):** `kn-klein.png`, `kn-stufe1.png`, `karte-017/kn-ringe.png`,
+`ki-reederei-fremd1-2026-12-23.png` und `karte-017/ki-reederei-infokarte-santos-dakar-2026-12-23.png` neu aufgenommen; die
+Infokarte öffnet dabei die Beleg-Szene selbst (Fall `g_ki_info`) statt eines Tipps. Der kürzere Korridor auf kurzen Strecken gibt
+Platz frei, deshalb stehen mehrere Namen und zwei Engpass-Marken anders. Gekürzt in `kn-stufe1`: 8 von 25 (`2 Rotterdam`,
+`3 Antwerpen`, `5 Bilbao`, `9 Marseille`, `15 Port Said`, `17 Dubai`, `21 Hongkong`, `22 Shanghai`). Befund: „Dub.“ und
+„Dschidda“ stehen dort dicht nebeneinander.

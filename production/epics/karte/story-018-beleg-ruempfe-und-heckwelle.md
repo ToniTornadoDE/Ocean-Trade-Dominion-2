@@ -6,7 +6,7 @@
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-23
+> **Last Updated**: 2026-12-24
 
 ## Context
 
@@ -179,3 +179,8 @@ zog der Bildschirmrand Namen ferner Häfen ins Bild (jetzt gilt der Weltrand). A
 Offen: „Perth“ auf 320 × 568. Bilder: `production/qa/evidence/karte-018-evidence.md`.
 
 **Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder im Hauptordner neu aufgenommen, keine Abweichung; die Lupen in `karte-018/` sind vom 2026-12-22. Status „In Review“.
+
+**Nachtrag 2026-12-24** (Entscheidungen des Nutzers vom 2026-12-23): Auf kurzen Strecken ein Rumpf mit gemeinsamer Zahl für beide
+wartenden Gruppen (Karte Regel 10, AC-46; 9d7f14af). Heckwelle erst neben dem Hafenpunkt des Starthafens (Karte Regel 9, AC-47;
+08ec931f). Tests vorher rot, danach grün. Belege: `karte-018-evidence.md`, letzter Abschnitt. Status bleibt „In Review“, offen ist
+die Bildabnahme.

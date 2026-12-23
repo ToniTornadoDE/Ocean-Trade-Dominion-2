@@ -62,3 +62,8 @@ Das Schwinden beginnt in der Karte etwa ein Bild vor dem ersten gemeldeten Bild 
   `karte-020/fn-ruhe-protokoll.txt`, 140 Zeilen mit Änderungen im Kern (Entstehung, 180 TEU abgeliefert), 39 mit Änderungen der
   Frachtpunkte, 0 Zeilen „VERSTOSS“. Das Wandern der Nachfrage läuft im Kern über 24 bis 34 Tage und hat kein eigenes Zeichen.
   Stichproben aus dem Video bei 5, 2 400, 5 400 und 8 620 s angesehen: nur Punkte, Zahlen und Schiffe ändern sich.
+
+**Nachtrag 2026-12-24 (Testbau zu 59644698):** Alle Bilder mit Lissabon neu aufgenommen, denn die Frachtpunkte liegen jetzt auf
+keiner Linie mehr (Story 019). Der Bogen steht rechts oben bei 38 dp statt 30 dp, im Linienfilter `hin` bei 38 dp und `rueck` bei
+45 dp. Stufen und Übergänge wie beschrieben: 5 Punkte, Zwischenstand (Punkte 4 und 5 bei Deckkraft 0,19), 3 Punkte.
+`fn-zeitraffer.png` ist pixelgleich geblieben; `fn-ruhe.webm` und das Bild aus dem echten Spiel sind nicht neu.
