@@ -71,7 +71,7 @@ Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Spe
 | 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | Complete | ADR-0002, ADR-0005, ADR-0007 |
 | 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Complete | ADR-0005, ADR-0008, ADR-0007 |
 | 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Complete | ADR-0004, ADR-0002 |
-| 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | Ready | ADR-0007, ADR-0008, ADR-0009 |
+| 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | In Review | ADR-0007, ADR-0008, ADR-0009 |
 | 012 | [Auswertungswerkzeug: Testtag und Rückkehr-Tage](story-012-auswertung-rueckkehr-tage.md) | Logic | Complete | ADR-0008, ADR-0004 |
 | 013 | [Auswertungswerkzeug: Trefferquote und Runden je Build](story-013-auswertung-trefferquote-und-runden.md) | Logic | Complete | ADR-0008, ADR-0004 |
 | 014 | [Budget auf dem Referenzgerät](story-014-budget-auf-dem-referenzgeraet.md) | Integration | Blocked (Messung auf dem iPhone, Story 011) | ADR-0008 |

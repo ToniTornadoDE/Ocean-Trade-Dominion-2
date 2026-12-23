@@ -69,7 +69,7 @@ Nach einem Update zeigt das Spiel einmal das Sheet „Was ist neu“ mit der Ver
 - `tests/integration/host/host_neuigkeiten_test.gd` — must exist and pass
 - `production/qa/evidence/was-ist-neu-393.png`, `was-ist-neu-320.png`, `was-ist-neu-320-200.png`
 
-**Status**: Belege liegen vor (2026-12-23). Bilder und Tipplauf stammen aus einem Testbau, der diesen Zweig mit `main` (`6fadfc1f`) verbindet. Offen bis zur Übernahme auf `main`.
+**Status**: Belege liegen vor (2026-12-23). Bilder und Tipplauf stammen aus einem Testbau, der diesen Zweig mit `main` (`6fadfc1f`) verbindet. Am 2026-12-23 lokal auf `main` übernommen; die betroffenen Testordner liefen auf dem gemeinsamen Stand.
 
 ---
 

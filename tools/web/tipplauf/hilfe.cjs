@@ -247,8 +247,8 @@ class Geraet {
     if (eintrag in unten) await this.zieh(this.W / 2, this.u(70), -400);
     await this.tipp(this.W / 2, eintrag in unten ? this.u(unten[eintrag]) : this.u((this.H - this.oben - this.unten) / 3 - 24 - 52 * schiff), 1500);
   }
-  /** Öffnet einen Eintrag unter Spielstand: export, import oder welt. */
-  async spielstand(eintrag) { await this.kontor('spielstand'); await this.tipp(this.W / 2, this.u({ export: 168, import: 104, welt: 40 }[eintrag]), 1500); }
+  /** Öffnet einen Eintrag unter Spielstand: export, import, messung oder welt. Die Lagen gelten bei `messung_aktiv`. */
+  async spielstand(eintrag) { await this.kontor('spielstand'); await this.tipp(this.W / 2, this.u({ export: 232, import: 168, messung: 104, welt: 40 }[eintrag]), 1500); }
 
   async karte(ms = 30000) { await this.bis('Karte', () => this.leisteDa(), ms); await this.w(1200); }
   /** Knopf rechts unten im Sheet: Weiter, Kaufen, Auflösen, Ja. */

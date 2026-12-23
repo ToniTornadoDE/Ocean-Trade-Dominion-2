@@ -7,8 +7,10 @@
 ## Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt je eine Tippfläche des Ports (ADR-0009 §13,
 ## [method tippflaechen_einrichten]). Ihr Ergebnis wertet der Host aus; ohne Fläche wirkt der Knopf darunter.
 ##
+## „Messung teilen“ (Test-Messung Story 011) hat dieselbe Form wie der Export, mit Vorschau des Texts.
+##
 ## Knotennamen: `Kopf` mit `Zurueck` und `Titel`; `Zeile0` … (Lesezeilen); Einträge `Datei`, `Text`, `ZuerstExportieren`; `Feld`,
-## `Zeichen`; `Knoepfe` mit `Abbrechen` und `Ausfuehren`.
+## `Zeichen`; `Vorschau`; `Knoepfe` mit `Abbrechen` und `Ausfuehren`.
 class_name EoSpielstandSheetKnoten
 extends VBoxContainer
 
@@ -47,6 +49,7 @@ var _live: Callable
 var _netz_text: String = ""
 var _zurueck: Callable = Callable()
 
+var _messung: MessungTeilenWerte = null
 var _zeilen: int = 0
 var _rand: Control = null
 var _netz_zeile: Label = null
@@ -58,6 +61,8 @@ var _offenes_rechteck: Rect2 = Rect2()
 var _flaechen: Array[Flaeche] = []
 var _flaechen_inhalt: Callable = Callable()
 var _flaechen_frei: Callable = Callable()
+# Spalte der Lesezeilen: das Blatt selbst oder sein scrollender Teil.
+var _spalte: Container = self
 
 
 ## [param stand] ist der Zustand des Sheets, [param zurueck] der Weg eine Ebene zurück (ungültig auf Ebene 1),
@@ -76,6 +81,11 @@ func _init(ablauf: EoSpielstandSheets, stand: EoSpielstandSheets.Stand, meldunge
 	_zurueck = zurueck
 	_live = live
 	_netz_text = netz_text
+
+
+## Vor dem Einhängen: Texte und Maße von „Messung teilen“; nur dieses Sheet braucht sie.
+func messung_werte_setzen(werte: MessungTeilenWerte) -> void:
+	_messung = werte
 
 
 ## Vor dem Einhängen: [param inhalt] ist `func(kennung: int) -> PackedByteArray` mit den Bytes je Tippfläche; ungültig legt
@@ -97,6 +107,8 @@ func _ready() -> void:
 			_vergleich_zeichnen()
 		EoSpielstandSheets.NEUE_WELT:
 			_neue_welt_zeichnen()
+		EoSpielstandSheets.MESSUNG:
+			_messung_zeichnen()
 	_rand = Control.new()
 	_rand.name = "Rand"
 	add_child(_rand)
@@ -183,6 +195,50 @@ func _export_zeichnen() -> void:
 	_flaeche("Text", PlattformPort.TIPPFLAECHE_EXPORT_TEXT, PlattformPort.TIPP_TEXT_KOPIEREN, _werte.text(&"export_text"))
 
 
+# Die Einträge kopieren und teilen nur über ihre Tippfläche; kommt der Tipp am Knopf an, fehlt sie: „nicht geklappt“.
+func _messung_zeichnen() -> void:
+	if _messung == null:
+		return
+	_kopf(_messung.sheet_titel)
+	# Bei großer Schrift passt nicht alles ins Bild: Satz und Vorschau scrollen, Titel und Einträge stehen fest (Regel 25).
+	var rolle := RollBereich.new(int(_masse.luecke))
+	add_child(rolle)
+	_spalte = rolle.inhalt()
+	if _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_GESCHEITERT:
+		_zeile(_werte.text(&"export_gescheitert"))
+	_zeile(_messung.sheet_satz, true)
+	_vorschau_zeichnen()
+	var nicht_moeglich: Callable = _ablauf.messung_melden.bind(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
+	var kopiert: bool = _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_TEXT
+	_eintrag("Text", _messung.kopieren, _messung.kopiert if kopiert else _messung.zwischenablage, kopiert, nicht_moeglich)
+	_flaeche("Text", PlattformPort.TIPPFLAECHE_MESSUNG_TEXT, PlattformPort.TIPP_TEXT_KOPIEREN, _messung.kopieren)
+	var als_datei: bool = _stand.ergebnis == EoSpielstandSheets.ERGEBNIS_DATEI
+	_eintrag("Datei", _messung.datei_teilen, _werte.text(&"export_als_datei") if als_datei else _stand.dateiname, als_datei,
+			nicht_moeglich)
+	_flaeche("Datei", PlattformPort.TIPPFLAECHE_MESSUNG_DATEI, PlattformPort.TIPP_DATEI_SICHERN, _stand.dateiname)
+
+
+# Die ersten Zeilen des Texts auf eigener Fläche.
+func _vorschau_zeichnen() -> void:
+	var l: Label = _label(_stand.text.left(_messung.vorschau_zeichen), false)
+	l.name = "Vorschau"
+	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	l.max_lines_visible = _messung.vorschau_zeilen
+	l.add_theme_font_size_override(&"font_size", _messung.vorschau_schrift)
+	l.add_theme_font_override(&"font", _mono())
+	var grund := StyleBoxFlat.new()
+	grund.bg_color = _messung.vorschau_grund
+	grund.set_content_margin_all(_messung.vorschau_rand)
+	l.add_theme_stylebox_override(&"normal", grund)
+	_spalte.add_child(l)
+
+
+func _mono() -> Font:
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["monospace"])
+	return mono
+
+
 func _import_zeichnen() -> void:
 	_kopf(_meldungen.vergleich_text(&"import_titel"))
 	if _stand.grund != &"":
@@ -208,9 +264,7 @@ func _text_zeichnen() -> void:
 	_feld.custom_minimum_size.y = _werte.feld_h
 	_feld.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_feld.add_theme_font_size_override(&"font_size", _werte.feld_schrift)
-	var mono := SystemFont.new()
-	mono.font_names = PackedStringArray(["monospace"])
-	_feld.add_theme_font_override(&"font", mono)
+	_feld.add_theme_font_override(&"font", _mono())
 	_feld.editable = not _stand.wartet
 	add_child(_feld)
 	_zeichen = _zeile("", true)
@@ -302,7 +356,7 @@ func _zeile(text: String, leise: bool = false) -> Label:
 	var l: Label = _label(text, leise)
 	l.name = "Zeile%d" % _zeilen
 	_zeilen += 1
-	add_child(l)
+	_spalte.add_child(l)
 	return l
 
 
@@ -326,6 +380,8 @@ func _eintrag(knoten: String, titel: String, unterzeile: String, gekerbt: bool, 
 	b.custom_minimum_size.y = _masse.eintrag_h
 	b.add_theme_font_size_override(&"font_size", _meldungen.text_groesse)
 	b.pressed.connect(func() -> void: tat.call())
+	var text: String = b.text
+	b.resized.connect(func() -> void: _eintrag_umbrechen(b, text))
 	_sperren(b, _stand.wartet)
 	add_child(b)
 	if gekerbt:
@@ -340,6 +396,34 @@ func _eintrag(knoten: String, titel: String, unterzeile: String, gekerbt: bool, 
 		k.offset_right = -_masse.rand_ui
 		k.offset_top = -float(_werte.kerbe_h) / 2.0
 		k.offset_bottom = float(_werte.kerbe_h) / 2.0
+
+
+# Setzt den Umbruch von [param text] nach der Breite des Eintrags: Den automatischen Umbruch zählt der Web-Build nicht in die
+# Höhe der Schaltfläche, die letzte Zeile fehlte dann (Dateiname bei 200 %).
+func _eintrag_umbrechen(b: Button, text: String) -> void:
+	var breite: float = b.size.x - b.get_theme_stylebox(&"normal").get_minimum_size().x
+	var neu: String = umbrechen(text, b.get_theme_font(&"font"), b.get_theme_font_size(&"font_size"), breite)
+	if b.text != neu:
+		b.text = neu
+
+
+## [param text] mit Zeilenumbrüchen nach Leerzeichen und Bindestrichen, sodass jede Zeile in [param breite] passt. Ein
+## einzelnes Wort, das breiter ist, bleibt ganz.
+static func umbrechen(text: String, schrift: Font, groesse: int, breite: float) -> String:
+	if breite <= 0.0:
+		return text
+	var fertig: PackedStringArray = []
+	for absatz: String in text.split("\n"):
+		var zeile: String = ""
+		for wort: String in absatz.replace(" ", " \n").replace("-", "-\n").split("\n", false):
+			var laenger: String = zeile + wort
+			if not zeile.is_empty() and schrift.get_string_size(
+					laenger.strip_edges(false), HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x > breite:
+				fertig.append(zeile.strip_edges(false))
+				laenger = wort
+			zeile = laenger
+		fertig.append(zeile.strip_edges(false))
+	return "\n".join(fertig)
 
 
 # Merkt die Tippfläche [param kennung] über dem Eintrag [param knoten] vor; ein gesperrter Eintrag bekommt keine.

@@ -37,6 +37,7 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_einstieg = einstieg
 	_ablauf.neue_welt_binden(_einstieg.neue_welt_bei_bestehender_welt, _einstieg.neue_welt_streifen_bestaetigt, gruenden)
 	_ablauf.export_zeigen.connect(_oberflaeche.spielstand_export_zeigen)
+	_ablauf.messung_zeigen.connect(_oberflaeche.spielstand_messung_zeigen)
 	_ablauf.import_zeigen.connect(_oberflaeche.spielstand_import_zeigen)
 	_ablauf.import_schreibt.connect(_oberflaeche.spielstand_import_warten)
 	_ablauf.vergleich_zeigen.connect(_oberflaeche.spielstand_vergleich_zeigen)
@@ -83,7 +84,7 @@ func _zeitraffer_verdecken(steht: bool, z: HostZeitraffer) -> void:
 		_verdeckt.clear()
 
 
-## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export; leer für „Datei wählen“.
+## Inhalt der Tippfläche [param kennung] zum zuletzt gezeigten Export oder „Messung teilen“; leer für „Datei wählen“.
 func tippflaeche_inhalt(kennung: int) -> PackedByteArray:
 	return _ablauf.tippflaeche_inhalt(kennung)
 
@@ -160,6 +161,10 @@ func _auf_tippflaeche(kennung: int, ergebnis: StringName, daten: PackedByteArray
 			_oberflaeche.spielstand_export_melden(EoSpielstandSheets.ERGEBNIS_DATEI if ok else EXPORT_GESCHEITERT)
 		PlattformPort.TIPPFLAECHE_EXPORT_TEXT:
 			_oberflaeche.spielstand_export_melden(EoSpielstandSheets.ERGEBNIS_TEXT if ok else EXPORT_GESCHEITERT)
+		PlattformPort.TIPPFLAECHE_MESSUNG_TEXT:
+			_oberflaeche.spielstand_messung_melden(EoSpielstandSheets.ERGEBNIS_TEXT if ok else EXPORT_GESCHEITERT)
+		PlattformPort.TIPPFLAECHE_MESSUNG_DATEI:
+			_oberflaeche.spielstand_messung_melden(EoSpielstandSheets.ERGEBNIS_DATEI if ok else EXPORT_GESCHEITERT)
 		PlattformPort.TIPPFLAECHE_IMPORT_DATEI:
 			# Eine Auswahl, die nach dem Schließen des Sheets endet, öffnet nichts mehr. Eine zu große oder unlesbare Datei
 			# zählt als beschädigt, wie ein Text, der kein Export ist.

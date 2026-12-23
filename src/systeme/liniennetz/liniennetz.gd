@@ -82,8 +82,7 @@ func lesesicht(register: LesesichtRegister) -> Lesesicht:
 	var zugeteilt: Dictionary[int, int] = {}
 	var schiffe_sicht: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
 	if schiffe_sicht != null:
-		for linie: Linie in zustand().linien():
-			zugeteilt[linie.quelle] = schiffe_sicht.schiffe_zugeteilt(linie.quelle)
+		zugeteilt = schiffe_sicht.zugeteilt_je_linie()
 	return LiniennetzLesesicht.aufbauen(zustand(), _regeldaten, _umlauf_quelle, zugeteilt,
 			register.laufzeit_s())
 

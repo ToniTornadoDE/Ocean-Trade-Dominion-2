@@ -99,7 +99,7 @@ const KEINE: StringName = &""
 const AKTION_NEU_LADEN: StringName = &"neu_laden"
 ## Sheets des Spielstands mit eigenem Inhalt und eigenem unteren Rand (Story 032).
 const SPIELSTAND_SHEETS: Array[StringName] = [EoSpielstandSheets.EXPORT, EoSpielstandSheets.IMPORT, EoSpielstandSheets.TEXT,
-		EoSpielstandSheets.VERGLEICH, EoSpielstandSheets.NEUE_WELT]
+		EoSpielstandSheets.VERGLEICH, EoSpielstandSheets.NEUE_WELT, EoSpielstandSheets.MESSUNG]
 
 ## Ziel von „Hervorheben“: die Leiste.
 const HERVORHEBEN_LEISTE: StringName = &"leiste"
@@ -280,6 +280,9 @@ var _spielstand_sicht: SpielstandLesesicht = null
 var _spielstand_gesperrt: bool = false
 var _meldungen_werte: SpielstandMeldungenWerte = null
 var _spielstand_werte: SpielstandSheetsWerte = null
+# „Messung teilen“ (Test-Messung Story 011): Grundwerte und Werte in der geltenden Textgröße.
+var _messung_grund: MessungTeilenWerte = null
+var _messung_werte: MessungTeilenWerte = null
 ## Ortszeit der Sicherungszeiten; der Host setzt sie, ohne ihn gilt Weltzeit.
 var ortszeit: Ortszeit = Ortszeit.new()
 
@@ -659,6 +662,7 @@ func _spielstand_aufbauen() -> void:
 	w.neu_zeichnen = func() -> void:
 		_inhalt_fuer = null
 		_inhalt_abgleichen()
+		_platz_setzen()
 	_spielstand = EoSpielstandSheets.new(w)
 	_spielstand.export_datei_getippt.connect(spielstand_export_datei_getippt.emit)
 	_spielstand.export_text_getippt.connect(spielstand_export_text_getippt.emit)
@@ -679,6 +683,22 @@ func spielstand_export_zeigen(dateiname: String, roh: bool, zeichen: int, sicher
 ## Meldet das Ergebnis des Exports: `&"datei"`, `&"text"` oder `&"gescheitert"`.
 func spielstand_export_melden(ergebnis: StringName) -> void:
 	_spielstand.export_melden(ergebnis)
+
+
+## Übergibt Texte und Maße von „Messung teilen“ (Test-Messung Story 011); ohne sie fehlt der Eintrag im Menü Spielstand.
+func messung_werte_setzen(werte: MessungTeilenWerte) -> void:
+	_messung_grund = werte
+	_meldungen_skalieren()
+
+
+## Zeigt „Messung teilen“ ([method EoSpielstandSheets.messung_zeigen]) mit dem ganzen Text [param text].
+func spielstand_messung_zeigen(dateiname: String, text: String) -> void:
+	_spielstand.messung_zeigen(dateiname, text)
+
+
+## Meldet das Ergebnis des Kopierens oder Teilens im Sheet „Messung teilen“ ([method EoSpielstandSheets.messung_melden]).
+func spielstand_messung_melden(ergebnis: StringName) -> void:
+	_spielstand.messung_melden(ergebnis)
 
 
 ## Zeigt „Importieren“ mit dem Grund aus [method SpielstandLesesicht.import_meldung]; leer ohne Grund.
@@ -1340,6 +1360,8 @@ func _schrift_setzen(faktor_pm: int) -> void:
 # Werte der Spielstand-Texte in der geltenden Textgröße.
 func _meldungen_skalieren() -> void:
 	_meldungen_werte = EoSchrift.skaliert(_meldungen_grund, EoSchrift.FELDER_MELDUNGEN, _schrift_pm)
+	_messung_werte = EoSchrift.skaliert(_messung_grund, EoSchrift.FELDER_MESSUNG, _schrift_pm)
+	_menue.messung_werte_setzen(_messung_werte)
 	if _spielstand_sicht != null and _meldungen_werte != null:
 		_menue.einrichten(_spielstand_sicht, _meldungen_werte)
 		_spielstand_sperre.einrichten(_meldungen_werte)
@@ -1618,6 +1640,10 @@ func _platz_setzen() -> void:
 	if _bahn_sheet != null and is_same(_stapel.oben(), _bahn_sheet):
 		hoehe = minf(hoehe, size.y * HALBE_HOEHE - _zug.safe_u)
 	rolle.platz = hoehe - _masse.griff_h - _ebenen_kopf.hoehe() - unten
+	if _inhalt_knoten is EoSpielstandSheetKnoten:
+		# Sein unterer Rand samt Safe Area ist schon ein Teil der Spalte. Die Vorschau braucht mehr als eine Lesezeile.
+		rolle.platz += unten + _zug.safe_u
+		rolle.mindest = _masse.kopf_min
 	if _inhalt_knoten is Kontor and _ek_werte != null:
 		rolle.hinweis_setzen(_weitere_text, _ek_werte.groesse_klein, _ek_werte.schrift_leise, _masse.sheet_grund)
 
@@ -1740,6 +1766,7 @@ func _spielstand_inhalt(oben: Sheet) -> void:
 	var k := EoSpielstandSheetKnoten.new(_spielstand, stand, _meldungen_werte, _spielstand_werte, _masse, _plattform,
 			ortszeit.versatz_s / 60, zurueck if _stapel.tiefe() >= 2 else Callable(),
 			func() -> bool: return _lesesicht == null or _lesesicht.kern_status().zustand == KernZustand.LIVE, netz)
+	k.messung_werte_setzen(_messung_werte)
 	k.tippflaechen_einrichten(spielstand_inhalt, func() -> bool: return not _sperre.alles_gesperrt())
 	_sheet.add_child(k)
 	_inhalt_knoten = k

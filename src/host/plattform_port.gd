@@ -47,6 +47,10 @@ const TIPPFLAECHE_EXPORT_DATEI: int = 1
 const TIPPFLAECHE_EXPORT_TEXT: int = 2
 ## Kennung der Tippfläche „Datei wählen“.
 const TIPPFLAECHE_IMPORT_DATEI: int = 3
+## Kennung der Tippfläche „Als Text kopieren“ im Sheet „Messung teilen“.
+const TIPPFLAECHE_MESSUNG_TEXT: int = 4
+## Kennung der Tippfläche „Datei teilen“ im Sheet „Messung teilen“.
+const TIPPFLAECHE_MESSUNG_DATEI: int = 5
 
 
 ## Die aktuelle Lage.

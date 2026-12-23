@@ -112,6 +112,11 @@ func halt_plan_s(linie: int) -> int:
 			_regeldaten.grund_s, _regeldaten.je_teu_s, Fehlerzaehler.new())
 
 
+## Zahl der Schiffe je Linie wie [method schiffe_zugeteilt], in einem Durchgang; eine Linie ohne Schiff fehlt. Neue Kopie.
+func zugeteilt_je_linie() -> Dictionary[int, int]:
+	return SchiffszahlPruefung.zugeteilt_je_linie(_abschnitt)
+
+
 ## Flotte von [param besitzer]: `klasse` (StringName) auf Zahl der Schiffe, alle Zustände. Neue Kopie.
 func flotte(besitzer: int) -> Dictionary:
 	var r: Dictionary = {}

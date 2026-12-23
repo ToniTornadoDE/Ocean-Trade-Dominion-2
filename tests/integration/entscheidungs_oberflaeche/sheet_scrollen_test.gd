@@ -590,7 +590,7 @@ func test_textgroesse_200_meldet_der_karte_die_wirkliche_oberkante() -> void:
 	assert_float(gemeldet[-1][1]).is_equal_approx(_o.sheet().get_global_rect().position.y, 1.0)
 
 
-# Schriftgröße aller Texte je Blatt in Baumreihenfolge.
+# Schriftgröße aller Texte je Blatt in Baumreihenfolge; Texte ohne Leerraum, denn der Umbruch hängt an der Schriftgröße.
 func _schriften(stufe: int) -> Dictionary[String, Array]:
 	_aufbauen(BILDER[3], stufe)
 	var aus: Dictionary[String, Array] = {}
@@ -599,7 +599,7 @@ func _schriften(stufe: int) -> Dictionary[String, Array]:
 		(_wege()[name_] as Callable).call()
 		await _layout()
 		aus[name_] = _texte_im_blatt().map(func(c: Control) -> Array:
-			return [_text_von(c), c.get_theme_font_size(&"normal_font_size" if c is RichTextLabel else &"font_size")])
+			return [_text_von(c).replace("\n", "").replace(" ", ""), c.get_theme_font_size(&"normal_font_size" if c is RichTextLabel else &"font_size")])
 	_o.free()
 	return aus
 

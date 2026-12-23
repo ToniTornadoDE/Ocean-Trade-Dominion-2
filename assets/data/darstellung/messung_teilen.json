@@ -1,0 +1,17 @@
+{
+ "menue.messung_teilen": "Messung teilen",
+ "menue.messung_teilen.untertitel": "Für die Testauswertung",
+ "messung.sheet.titel": "Messung teilen",
+ "messung.sheet.satz": "Für die Testauswertung. Enthält Besuchszeiten und Prognose-Vergleiche, keinen Spielstand.",
+ "messung.kopieren": "Als Text kopieren",
+ "messung.datei_teilen": "Datei teilen",
+ "messung.kopiert": "Kopiert",
+ "zwischenablage": "in die Zwischenablage",
+ "untertitel_groesse": 12,
+ "untertitel_farbe": "#C8C0B0",
+ "vorschau_zeilen": 6,
+ "vorschau_zeichen": 600,
+ "vorschau_schrift": 12,
+ "vorschau_rand": 8,
+ "vorschau_grund": "#0F3640"
+}

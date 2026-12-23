@@ -39,6 +39,12 @@ const EINTRAG_NEUE_WELT: StringName = &"neue_welt"
 const EINTRAG_IMPORT_LINK: StringName = &"import_link"
 ## Alle vier Einträge, die ohne Speicher gesperrt sind.
 const EINTRAEGE: Array[StringName] = [EINTRAG_EXPORTIEREN, EINTRAG_IMPORTIEREN, EINTRAG_NEUE_WELT, EINTRAG_IMPORT_LINK]
+## Eintrag „Messung teilen“ (Test-Messung Regel 12). Er steht nur bei [member messung_aktiv] im Menü und ist auch ohne
+## Speicher offen: Die Messung liegt im Speicher des Spiels, UR15 sperrt nur [constant EINTRAEGE].
+const EINTRAG_MESSUNG_TEILEN: StringName = &"messung_teilen"
+
+## Der Klasse-B-Wert `messung_aktiv` (Test-Messung Regel 2); der Host setzt ihn. Ohne ihn fehlt der Eintrag.
+var messung_aktiv: bool = false
 
 var _umgebung: SpeicherUmgebung
 var _spielstand: Spielstand
@@ -128,9 +134,14 @@ func eintrag_gesperrt(eintrag: StringName) -> bool:
 	return _status() == SpeicherStatus.Wert.OHNE_SPEICHER and EINTRAEGE.has(eintrag)
 
 
-## Die Reihenfolge der Einträge im Menü: Exportieren oben (GDD Meldungen „Speicher voll“: dort liegt Exportieren).
+## Die Reihenfolge der Einträge im Menü: Exportieren oben (GDD Meldungen „Speicher voll“: dort liegt Exportieren),
+## „Messung teilen“ nur bei [member messung_aktiv] vor Neue Welt.
 func eintraege_reihenfolge() -> Array[StringName]:
-	return [EINTRAG_EXPORTIEREN, EINTRAG_IMPORTIEREN, EINTRAG_NEUE_WELT]
+	var liste: Array[StringName] = [EINTRAG_EXPORTIEREN, EINTRAG_IMPORTIEREN]
+	if messung_aktiv:
+		liste.append(EINTRAG_MESSUNG_TEILEN)
+	liste.append(EINTRAG_NEUE_WELT)
+	return liste
 
 
 ## Der Grund, den ein gesperrter Eintrag trägt (AC-34, UR15): [constant GRUND_OHNE_SPEICHER]; leer, wenn der Eintrag
@@ -140,8 +151,10 @@ func eintrag_grund(eintrag: StringName) -> StringName:
 
 
 ## Öffnet ein Tipp auf den Eintrag etwas? Nur ein Eintrag aus [constant EINTRAEGE], und nur wenn er nicht gesperrt
-## ist.
+## ist; „Messung teilen“ nur bei [member messung_aktiv].
 func eintrag_oeffnet(eintrag: StringName) -> bool:
+	if eintrag == EINTRAG_MESSUNG_TEILEN:
+		return messung_aktiv
 	return EINTRAEGE.has(eintrag) and not eintrag_gesperrt(eintrag)
 
 
