@@ -128,7 +128,7 @@ nächsten Laden. Wer genau im Moment des Umschaltens lädt, kann alte und neue D
 ## Home-Screen-App nach dem Update auf dem iPhone
 
 Gilt für den ersten Bau mit der App-Erkennung über `navigator.standalone` (ADR-0009 §6) und mit Manifest (ADR-0010).
-Davor stand auch in der App „Probe im Browser“.
+Davor stand auch in der App „Probe im Browser“. Der Import auf dem Gründungsblatt kam mit `07ad98e0`.
 
 **Das alte Symbol nicht löschen**, bevor die Welt im neuen Symbol geprüft ist. Mit dem Symbol geht sehr wahrscheinlich
 auch der Spielstand der App verloren. Safari-Tab und App haben getrennte Speicher (Spike 3), im Tab liegt keine Kopie.
@@ -142,7 +142,7 @@ auch der Spielstand der App verloren. Safari-Tab und App haben getrennte Speiche
 4. In der Dateien-App nachsehen, dass `otd-<datum>.otd` da ist und nicht 0 Byte hat.
 
 **2. Nach dem Upload:** Die App ganz schließen (App-Umschalter) und über dasselbe Symbol öffnen. Der neue Code kommt vom
-Server. Fehlt „Probe im Browser“ und ist die Welt da, ist für den Spielstand nichts weiter nötig. Das alte Symbolbild
+Server. Einmal erscheint die Einführung („Überspringen“ links), nach längerer Pause zuerst das Rückkehr-Blatt. Fehlt „Probe im Browser“ und ist die Welt da, ist für den Spielstand nichts weiter nötig. Das alte Symbolbild
 bleibt dann vermutlich.
 
 **3. Neues Symbol, nur wenn „Probe im Browser“ stehen bleibt oder das neue Symbolbild gewünscht ist:** iOS liest
@@ -150,14 +150,15 @@ Manifest und Icon beim Anlegen des Symbols; ein vorhandenes übernimmt sie sehr 
 
 1. Noch einmal exportieren wie oben, damit der letzte Stand gesichert ist. Im alten Symbol danach nicht weiterspielen.
 2. Die Seite in Safari öffnen und das neue Symbol **zusätzlich** anlegen; „Als Web-App öffnen“ bleibt an.
-3. Das neue Symbol öffnen. Kommt das Gründungsblatt, eine beliebige Reederei gründen (sie wird gleich ersetzt) und die
-   Einführung überspringen. Das Gründungsblatt selbst bietet keinen Import.
-4. „Kontor“, nach unten wischen, „Spielstand“, „Importieren“, „Datei wählen“, die `.otd`-Datei nehmen, „Ersetzen“.
+3. Das neue Symbol öffnen. Im Gründungsblatt nichts eingeben, sondern ganz unten „Spielstand importieren“ antippen.
+4. „Datei wählen“ und die `.otd`-Datei nehmen, oder „Text einfügen“ mit dem Text aus der Notiz. Bei leerem Speicher kommt
+   keine Rückfrage: Das Spiel lädt neu und zeigt die Welt. Die Einführung mit „Überspringen“ schließen.
 5. Name der Reederei, Linien und Kasse prüfen, die App schließen und noch einmal öffnen.
 6. Erst dann das alte Symbol entfernen und das neue noch einmal öffnen. Die Exportdatei behalten.
 
-**Belegt (Chrome, 390 × 844, 2026-12-22):** Export als Datei und Text aus dem Live-Bau `ac6a320`; Import dieser Datei in
-einen Bau aus `f69564e3` ersetzt die Welt.
+**Belegt (Chrome, 390 × 844, 2026-12-23), Live-Bau `ac6a320` nach Kandidat `be25e20`:** Bauwechsel im selben Speicher
+erhält Welt, Kasse, Linien und Schiffe; die Einführung kommt einmal; ein Schiffskauf danach ist nach zweimaligem Neuladen
+genau einmal abgebucht. Export aus `ac6a320` als Datei und als Text, Import auf dem Gründungsblatt: dieselbe Welt.
 
 **Nicht am iPhone geprüft:** Teilen-Menü und Import, ob `navigator.standalone` ohne Manifest `true` ist, was mit dem
 Speicher beim Entfernen des Symbols geschieht und ob ein altes Symbol das Manifest übernimmt. Zu den letzten beiden Punkten
