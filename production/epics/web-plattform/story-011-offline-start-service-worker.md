@@ -1,12 +1,12 @@
 # Story 011: Offline-Start mit Service Worker und sicherem Update
 
 > **Epic**: Web-Plattform
-> **Status**: In Progress (Änderungen am Bau und an der Shell erst nach dem nächsten Auslieferungs-Commit)
+> **Status**: In Progress (Ersatz-Worker und Build-Schritt fertig; die PWA-Option bleibt aus, bis ein Bau mit Ersatz-Worker live war)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 bis 2 Tage; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-23 (angelegt; Worker der Vorlage mit Attrappen geprüft, nichts umgesetzt; Nachtrag zu ADR-0010 freigegeben und eingetragen)
+> **Last Updated**: 2026-12-23 (angelegt; Worker der Vorlage mit Attrappen geprüft, Nachtrag zu ADR-0010 freigegeben und eingetragen; Build-Kennung und Ersatz-Worker umgesetzt, Browser-Lauf mit echten Bauen grün)
 
 ## Context
 
@@ -59,10 +59,12 @@ Mit den zwei Ergänzungen aus dem Vorschlag unten liefen die beiden Mischfälle 
 ## Offene Entscheidungen
 
 1. **Erledigt: Nachtrag zu ADR-0010, Entscheidung 7**, vom Nutzer am 2026-12-23 freigegeben. Das Build-Skript ändert zwei weitere Stellen im exportierten Worker und bricht ab, wenn eine nicht genau einmal vorkommt:
-   - `install` lädt jede Datei mit ihrer SHA-256-Prüfsumme (`new Request(datei, { cache: 'no-cache', integrity: … })`). Passt eine Datei nicht zum Bau, scheitert die Installation, und der alte Bau bleibt.
+   - `install` lädt jede Datei außer den zwei HTML-Seiten (Punkt 4) mit ihrer SHA-256-Prüfsumme (`new Request(datei, { cache: 'no-cache', integrity: … })`). Passt eine Datei nicht zum Bau, scheitert die Installation, und der alte Bau bleibt.
    - Fehlt beim Start eine Datei im Cache, verwirft der Worker seinen ganzen Cache und lädt alles vom Server. Ohne Netz erscheint wie bisher die Offline-Seite. Danach startet das Spiel erst mit dem nächsten Update wieder offline.
 2. **Hinweis „Neue Version bereit“** (AC-6): Text und Ort entscheidet der Nutzer (ADR-0010 Entscheidung 4). Ohne Hinweis gilt der neue Bau beim nächsten Kaltstart.
 3. **Reihenfolge der Auslieferung** (AC-9): Zuerst geht ein Bau ohne PWA-Option mit Ersatz-Worker live. Nur auf ihn und spätere Baue lässt sich zurückschalten; ältere Releases ohne diese Datei holen Geräte mit Worker nicht zurück.
+
+4. **Erledigt: Build-Kennung statt Prüfsumme für `index.html` und Offline-Seite** (AC-3, AC-4, Befund 2026-12-23). Cloudflare fügt bei jedem Abruf ein eigenes Skript in die `index.html` ein. Vier Abrufe über die öffentliche Adresse hatten vier verschiedene Summen (22 268 statt 21 154 Byte), auch mit den Kopfzeilen eines Worker-Abrufs; `index.js`, Manifest und Icon kamen unverändert an. Mit einer Prüfsumme über die ganze Datei schlüge die Installation live jedes Mal fehl, und das Spiel startete nie ohne Netz. Lokale Läufe zeigen das nicht. Der Nutzer hat am 2026-12-23 entschieden: Beide Seiten tragen die Build-Kennung, die der Worker prüft; alle übrigen Dateien behalten ihre Prüfsumme (Nachtrag zu ADR-0010 Entscheidung 7).
 
 ## Out of Scope
 
@@ -73,12 +75,13 @@ Mit den zwei Ergänzungen aus dem Vorschlag unten liefen die beiden Mischfälle 
 
 - `export_presets.cfg`, `web/shell.html`, `web/pwa/`, `tools/build/web-build.sh`, `tools/deploy/README.md`
 - `src/host/` (Port und Adapter für das Update), `tests/support/fakes/feste_plattform.gd`
-- `tests/integration/web_plattform/plattform_manifest_test.gd` (prüft heute, dass kein Preset einen Worker exportiert)
+- `tests/integration/web_plattform/plattform_manifest_test.gd` (prüft heute, dass kein Preset einen Worker exportiert, dazu Ersatz-Worker und Offline-Seite)
 
 ## Test Evidence
 
 | AC | Beleg |
 |---|---|
-| AC-1, AC-6, AC-9 | `tests/integration/web_plattform/` (noch nicht geschrieben) |
-| AC-2 bis AC-5, AC-7, AC-8 | Playwright-Lauf mit zwei echten Bauen, `production/qa/evidence/web-plattform-011-evidence.md` (noch nicht gelaufen) |
+| AC-9 (Ersatz-Worker) | `tests/integration/web_plattform/plattform_manifest_test.gd`, Schritte in `tools/deploy/README.md` |
+| AC-1, AC-6 | noch nicht geschrieben; AC-1 folgt mit dem Einschalten der PWA-Option |
+| AC-2 bis AC-5, AC-7, AC-8 | Playwright-Lauf mit echten Bauen, `production/qa/evidence/web-plattform-011-evidence.md` (lokal grün; über die öffentliche Adresse offen) |
 | AC-10 | Gerätelauf durch den Nutzer |

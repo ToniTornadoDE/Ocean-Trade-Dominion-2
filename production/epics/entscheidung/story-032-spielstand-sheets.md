@@ -1,7 +1,7 @@
 # Story 032: Spielstand-Sheets Export, Import, Vergleich und Neue Welt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -32,9 +32,9 @@ Die Einträge des Menüs Spielstand (Story 021) führten ins Leere. Diese Story 
 - [x] **Text einfügen:** Sheet über der Tastatur, Zeichenzahl, „Prüfen“ ohne Text gesperrt.
 - [x] **Vergleich:** beide Stände, „älter“, „Diese Welt zuerst exportieren“, „Abbrechen“ und „Ersetzen“ als Umriss. Außerhalb von Live steht „Netz holt auf“, „Ersetzen“ bleibt frei.
 - [x] **Neue Welt:** Streifen mit Name, Hausfarbe und Heimathafen; „Abbrechen“ schließt und meldet.
-- [ ] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
+- [x] **Warten:** Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wirkt keine Eingabe, bis der Host antwortet. Jede Bestätigung und jeder Abbruch kommt genau einmal.
 - [x] **Tippflächen (ADR-0009 §13):** Über „Datei“ und „Text“ im Export und „Datei“ im Import liegt eine Fläche des `PlattformPort`. Sie folgt dem Eintrag, zeigt seinen Druck und geht beim Schließen, unter einem weiteren Sheet und unter einer Sperre der ganzen Oberfläche. Ohne Fläche wirkt der Knopf.
-- [ ] **Host:** Alle Signale haben einen Empfänger (`src/host/host_spielstand_anschluss.gd`).
+- [x] **Host:** Alle Signale haben einen Empfänger (`src/host/host_spielstand_anschluss.gd`).
 - [x] **Web:** Tipp-Lauf im Web-Build mit echtem `<textarea>` (`production/qa/evidence/eo-tippen-2026-12-22.md`, `eo-text-einfuegen.png`).
 
 ## Vertrag mit dem Host
@@ -73,7 +73,8 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Wortlaut von Fehlersatz, Wartezuständen und Rohexport-Grund ist ein Vorschlag (SP-OQ-2).
 - „Ersetzen“ trägt noch kein Icon (B1), die Namen der Stände im Vergleich sind nicht fett, und Unterzeilen haben dieselbe Schriftgröße wie der Eintrag.
 - Bilder `sp-menue-tab.png`, `sp-menue-app.png`, `sp-klein.png` und `sp-130.png` fehlen; das Menü hat noch keine Stand-Zeile (Story 021).
-- Eigene Texte fehlen für eine zu große Datei (zeigt „Datei beschädigt“) und für „Datei wählen“ ohne Fläche (ohne Wirkung).
+- Ein eigener Text fehlt für eine zu große Datei (zeigt „Datei beschädigt“). „Der Import hat nicht geklappt. Versuch es noch einmal.“ ist ein Vorschlag (SP-OQ-2).
+- Der Import per Datei bei leerem Speicher hat noch keinen Wartezustand (Befund zu Story 038).
 - Das Band „Exportiert, weiter in der App“ (SP-3) fehlt.
 - Die Spielzeit steht in Export und Vergleich als „20809 Tage 12 h“ bei einer neuen Welt; der übergebene Wert zählt offenbar seit 1970, nicht seit der Gründung.
 
@@ -83,8 +84,10 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Unlocks: Host-Anschluss des Menüs Spielstand
 
 ## Completion Notes
+**Completed**: 2026-12-23
+**Behoben**: 2026-12-23. „Host“: Ein Tipp auf „Datei wählen“, der am Knopf in Godot ankommt, meldet „Der Import hat nicht geklappt“. „Warten“: Der Streifen „Neue Welt“ bleibt mit „Wird angelegt …“ gesperrt stehen, bis die Karte der neuen Welt kommt oder das Anlegen scheitert. Tests in `host_spielstand_anschluss_test.gd`: `test_datei_waehlen_am_html_element_vorbei_meldet_nicht_geklappt` und `test_neue_welt_wartet_mit_wird_angelegt_bis_die_karte_der_neuen_welt_steht` (beide vor der Änderung rot), dazu `test_neue_welt_scheitert_schliesst_den_wartenden_streifen`. Bilder aus dem Spiel: `sp-neue-welt-wird-angelegt.png`, `sp-import-nicht-geklappt.png`, je auch mit `-320`. Für das erste Bild war die CPU gedrosselt; für das zweite war die Tippfläche abgeschaltet.
 **Reopened**: 2026-12-23 (Entscheidung des Nutzers nach dem Code-Review). „Host“: `spielstand_import_datei_getippt` hat keinen Empfänger; ohne Tippfläche bleibt „Datei wählen“ ohne Wirkung statt „nicht geklappt“ (ADR-0009 §13). „Warten“: Nach „Neue Welt“ schließt das Sheet sofort, „Wird angelegt …“ erscheint nie.
-**Criteria**: 7/9 erfüllt, „Host“ und „Warten“ offen
+**Criteria**: 9/9 belegt, vom Nutzer geschlossen
 **Deviations**: Nur Hinweise. Die Punkte unter „Offen“ bleiben Folgearbeit. Story 021 steht noch auf „In Review“. Am iPhone nicht gemessen.
 **Test Evidence**: `tests/integration/entscheidungs_oberflaeche/spielstand_sheets_test.gd` (19 Fälle), `tests/unit/entscheidungs_oberflaeche/spielstand_sheets_werte_test.gd` (3) und `tests/integration/host/host_spielstand_anschluss_test.gd` (20), am 2026-12-23 grün; Bilder `production/qa/evidence/sp-*.png`
 **Reviewed by**: self, no independent review
@@ -93,3 +96,4 @@ Bilder: `production/qa/evidence/sp-tippflaeche-druck.png`, `-gesichert.png`, `-k
 - Eine zu große Importdatei meldet „Datei beschädigt“. · kept 2026-12-23
 - Rohexport-Grund „Kein gültiger Stand gefunden. Gesichert werden die Rohdaten.“ (`assets/data/darstellung/spielstand_sheets.json`) · kept 2026-12-23
 - Wartetexte „Wird geprüft …“, „Wird ersetzt …“, „Wird angelegt …“ (gleiche Datei) · kept 2026-12-23
+- Fehlersatz „Der Import hat nicht geklappt. Versuch es noch einmal.“ (gleiche Datei) · kept 2026-12-23

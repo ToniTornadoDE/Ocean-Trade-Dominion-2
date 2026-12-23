@@ -180,6 +180,39 @@ einem Rückschalten über diese Grenze kommen Spieler, die schon mit dem neuen B
 Stand, bis wieder ein Bau mit Version 2 live ist. Deshalb möglichst mit einem neuen Bau nach vorn beheben; zurück nur,
 wenn der neue Bau gar nicht startet.
 
+## Offline-Start: Reihenfolge und Abschalten
+
+Grundlage: ADR-0010 (Entscheidung 7, Rollback plan), Story web-plattform/011. Stand 2026-12-23: Stufe 1 ist live, die
+Stufen 2 und 3 sind nicht ausgeliefert.
+
+| Stufe | Was der Bau enthält | Für Spieler | Zurück |
+|---|---|---|---|
+| 1 | kein Service Worker, keine `index.service.worker.js` | wie bisher | `zurueck` oder ein älteres Release |
+| 2 | PWA-Option aus, `index.service.worker.js` ist der **Ersatz-Worker**; keine Seite registriert ihn | keine Änderung | auf Stufe 1, weil noch kein Gerät einen Worker hat |
+| 3 | PWA-Option an, `index.service.worker.js` ist der Service Worker des Spiels | Start ohne Netz, neuer Bau ab dem zweiten Start | nur auf Stufe 2 oder ein späteres Release |
+
+**Woran man den Erfolg erkennt**
+
+- **Stufe 2:** `spieler.info` nennt `pwa=0`. `https://<domain>/index.service.worker.js` antwortet mit 200 und enthält
+  `unregister`, aber kein `CACHED_FILES`. Nach einem Start hat der Browser keinen Service Worker und keinen Cache.
+- **Stufe 3:** `spieler.info` nennt `pwa=1`. Nach einem Start **über die öffentliche Adresse** wird der Worker aktiv, es
+  gibt genau einen Cache, und ein Start ohne Netz zeigt dieselbe Welt. Ein Lauf gegen einen lokalen Server reicht nicht:
+  Cloudflare ändert die `index.html` bei jedem Abruf.
+
+**Vor Stufe 3 nötig:** Stufe 2 war live, der Browser-Lauf mit echten Builds ist grün, der Lauf am iPhone (ADR-0010, O2 bis
+O6) ist gemacht, und der Nutzer hat freigegeben.
+
+**Abschalten nach Stufe 3:**
+
+1. Prüfen, ob das Release der Stufe 2 die Formatversion der Spielstände lesen kann (siehe „Rückschalten“).
+2. Das Release der Stufe 2 aktivieren: `tools/deploy/deploy.sh aktivieren <release-id>`.
+3. Beim nächsten Start läuft auf Geräten mit Worker noch der alte Bau; dabei löscht der Ersatz-Worker die Caches des
+   Spiels und meldet sich ab. Ab dem Start danach kommt der Bau der Stufe 2. Spielstände bleiben unberührt.
+
+**Nie auf Stufe 1 zurückschalten, sobald Stufe 3 live war.** Dort fehlt die Datei, der Server antwortet mit 404, und Geräte
+mit Worker bleiben auf dem fehlerhaften Bau. `zurueck` nur benutzen, wenn `previous` ein Release ab Stufe 2 nennt.
+`aufraeumen` darf das Release der Stufe 2 nicht löschen, solange es der Rückweg ist.
+
 ## Aufräumen
 
 ```bash

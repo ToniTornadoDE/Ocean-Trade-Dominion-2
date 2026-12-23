@@ -14,6 +14,8 @@ Accepted (2026-12-20)
 
 ## Last Verified
 
+2026-12-23 — Nachtrag „Versuchsmarke je Auftrag“ (Lücke 4, Regeln 3 und 4, Schnittstelle, Key Interfaces; Anlass: Die Marke kannte nur den zuletzt begonnenen Auftrag. Stürzten zwei Aufträge immer ab, begann die Zählung des ersten von vorn, und `kontroll_versuche_max` griff nie). Die Marke in `klein` ist jetzt eine Liste; ein alter Eintrag mit 24 Byte bleibt lesbar. Der Code folgt in einem eigenen Commit. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-23 („ja, alle 5“).
+
 2026-12-23 — Nachtrag „Import und vorhandene Zwischenstände“ (Lücke 4, Regel 7; Anlass: nachweis/story-023; der Text beschreibt jetzt das vorhandene Verhalten, der Code ist unverändert). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-23.
 
 2026-12-22 — Nachtrag „Löschen erst nach zwei bestätigten Plätzen“ (Lücke 4, Regel 6; Anlass: Nach einem Absturz oder Neuladen fehlte der Ausgangsstand eines schon fertigen Vergleichs, Commit 8a726ac7). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-22.
@@ -228,8 +230,8 @@ signal gesehen(t_z: int)
 
 1. **Zwischenstand-Datensatz.** Beim Anlegen eines Zwischenstands (Schritt 3 der Reihenfolge beim ersten Eingriff) kodiert der Kern den eingefrorenen Fork im Platzformat: Abschnitte der Fachsysteme, Abschnitt `kern` mit Spielzeit, Zufallszustand, Besitz, Warteschlange und Log-Größe, ohne Eigenabschnitte (`einstieg`, `logbuch`, `messung`) und ohne Abschnitt `fenster`. Er schreibt ihn in Scheiben über den Kodier-Anteil (ADR-0002 §10) mit `zwischenstand_schreiben`. Das Eingriffs-Kommando wartet nicht auf die Bestätigung.
 2. **Verwaltung im Platz.** Der Abschnitt `fenster` erhält ab Version 3 den Eintrag `kontrolle` (Kern-eigen, nicht in P): je Zwischenstand `[t_z, eingriff_log_index, abdruck]` mit `abdruck` = `KernFork.zustand_pruefsumme()`, je Auftrag `[t_z, eingriff_id, versuche, status, halt_t_s, halt_vor_log_index]` (−1 ohne Halt) und die Fensterenden der Verwaltung. Ein Platz der Version 2 lädt wie heute (Migration: `kontrolle` leer).
-3. **Versuch bestätigt zählen.** `versuch_starten` zählt den Versuch, schreibt `kontroll_versuch_schreiben(t_z, eingriff_id, versuche)` nach `klein` und startet die Rechnung erst nach der Bestätigung `ok`. Scheitert das Schreiben, startet in diesem Bild kein Versuch, und der Zähler wird zurückgesetzt; das zählt nicht, wie das Zurückstellen bei Drosselung. Nur so begrenzt `kontroll_versuche_max` einen Verlauf, der den Tab bei jedem Versuch abstürzen lässt (Kern Edge Case Z.402); ein nur im Speicher gezählter Versuch käme nie auf die Platte. Ohne angebundenen `SpeicherPort` (Tests) startet der Versuch sofort wie heute.
-4. **Laden.** Der Spielstand liest die Zwischenstand-Datensätze in derselben Lesetransaktion wie die Plätze (ADR-0002 §9) und prüft ihre Datenprüfsumme; der `LadeStand` trägt sie als Bytes. Der Kern baut die Verwaltung aus `fenster.kontrolle`. Für jeden Auftrag gilt `versuche` = Maximum aus Platz und `klein`-Marke, wenn die Marke denselben Auftrag nennt. Einen Zwischenstand dekodiert der Kern erst, wenn der erste Auftrag seines Fensters fällig ist, und vergleicht `zustand_pruefsumme` mit `abdruck`. Den Zufallszustand nimmt der Fork nur aus dem Datensatz, nie aus dem laufenden Kern (heute baut `Kern._verlauf_bauen` Forks mit dem Zufall des laufenden Kerns, ADR-0002 Nachtrag 2026-12-14); solange simulationskern/055 AC-B7 nicht umgesetzt ist, deckt `abdruck` den Zufall nicht ab, und `ZufallZustand.als_liste()` wird zusätzlich gespeichert und verglichen. Ist `log_beginn` des geladenen Platzes größer als `eingriff_log_index` des Zwischenstands, fehlen Spielerkommandos des Fensters im Log (Platzhalter, die der Kontrollverlauf überspringt); auch dann gilt `zwischenstand_fehlt`, denn sonst entstünde stillschweigend ein falsches Ergebnis. Fehlt der Datensatz, ist er beschädigt oder weicht der Abdruck ab, enden die offenen Aufträge des Fensters mit `zwischenstand_fehlt`, und eine Abweichung zählt am `FehlerPort`.
+3. **Versuch bestätigt zählen.** `versuch_starten` zählt den Versuch, schreibt die Versuchsmarken mit `kontroll_versuche_schreiben(marken)` nach `klein` und startet die Rechnung erst nach der Bestätigung `ok`. Scheitert das Schreiben, startet in diesem Bild kein Versuch, und der Zähler wird zurückgesetzt; das zählt nicht, wie das Zurückstellen bei Drosselung. Nur so begrenzt `kontroll_versuche_max` einen Verlauf, der den Tab bei jedem Versuch abstürzen lässt (Kern Edge Case Z.402); ein nur im Speicher gezählter Versuch käme nie auf die Platte. Ohne angebundenen `SpeicherPort` (Tests) startet der Versuch sofort wie heute. (Nachtrag 2026-12-23) Die Marke in `klein` ist eine Liste mit einem Satz `[t_z, eingriff_id, versuche]` je Auftrag, der einen Versuch begonnen hat und nicht fertig ist, in Rechenfolge. Jeder Versuch schreibt die ganze Liste in einer Transaktion; es steht höchstens ein solcher Schreibvorgang aus. Ein Auftrag mit „Versuche erschöpft“ bleibt in der Liste, bis der Datensatz seines Fensters gelöscht ist (Regel 6). Ein fertiger Auftrag steht nicht darin. Die Liste hat höchstens so viele Sätze, wie `zwischenstand_max` Fenster Verläufe haben können.
+4. **Laden.** Der Spielstand liest die Zwischenstand-Datensätze in derselben Lesetransaktion wie die Plätze (ADR-0002 §9) und prüft ihre Datenprüfsumme; der `LadeStand` trägt sie als Bytes. Der Kern baut die Verwaltung aus `fenster.kontrolle`. (Nachtrag 2026-12-23) Für jeden Auftrag gilt `versuche` = Maximum aus Platz und seinem Satz in der Marke. Kennt der Platz den Auftrag nicht, gilt der Satz, sobald die Wiedergabe den Auftrag ablegt; danach nicht übernommene Sätze verfallen. Eine Marke mit 24 Byte (vor dem Nachtrag) ist eine Liste mit einem Satz; eine Marke mit ungültiger Länge oder doppeltem Auftrag gilt als leer. Einen Zwischenstand dekodiert der Kern erst, wenn der erste Auftrag seines Fensters fällig ist, und vergleicht `zustand_pruefsumme` mit `abdruck`. Den Zufallszustand nimmt der Fork nur aus dem Datensatz, nie aus dem laufenden Kern (heute baut `Kern._verlauf_bauen` Forks mit dem Zufall des laufenden Kerns, ADR-0002 Nachtrag 2026-12-14); solange simulationskern/055 AC-B7 nicht umgesetzt ist, deckt `abdruck` den Zufall nicht ab, und `ZufallZustand.als_liste()` wird zusätzlich gespeichert und verglichen. Ist `log_beginn` des geladenen Platzes größer als `eingriff_log_index` des Zwischenstands, fehlen Spielerkommandos des Fensters im Log (Platzhalter, die der Kontrollverlauf überspringt); auch dann gilt `zwischenstand_fehlt`, denn sonst entstünde stillschweigend ein falsches Ergebnis. Fehlt der Datensatz, ist er beschädigt oder weicht der Abdruck ab, enden die offenen Aufträge des Fensters mit `zwischenstand_fehlt`, und eine Abweichung zählt am `FehlerPort`.
 5. **Vorrang der Wiedergabe.** Legt die Wiedergabe in Schritt 11 einen Zwischenstand neu an (Platz älter als der Besuch, Kern AC-72), gilt dieser; ein gleichnamiger Datensatz wird ignoriert und mit dem neuen überschrieben.
 6. **Löschen.** Der Kern löscht einen Datensatz, sobald sein Zwischenstand verdrängt ist oder alle Aufträge seines Fensters fertig oder endgültig „nicht ermittelt“ sind, bei der Gründung einer neuen Welt und beim Laden mit anderer `regeldaten_version` (dort weiter `regeldaten_geaendert`). (Nachtrag 2026-12-22) Sind alle Aufträge fertig oder endgültig „nicht ermittelt“, löscht der Kern erst, wenn zwei danach begonnene Plätze bestätigt sind, also beide Plätze das Ergebnis tragen. Ein gescheiterter Platz oder einer von vor dem Ergebnis zählt nicht. Bis dahin rechnet der Kern den Vergleich nach einem Absturz aus demselben Ausgangsstand neu. Die übrigen Anlässe löschen weiter sofort.
 7. **Unverändert.** Ein verdrängter Zwischenstand wird nie neu angelegt; seine Aufträge enden mit `zwischenstand_fehlt` (simulationskern/067 „Grenzfall“). Export und Import (LWEX, ADR-0002 §13) tragen keine Zwischenstände. (Nachtrag 2026-12-23) Nach einem Import gilt Regel 4: Liegt auf dem Gerät noch ein Datensatz, der zum Abdruck des importierten Platzes passt, rechnet der Kern den Auftrag aus ihm; sonst endet er mit `zwischenstand_fehlt`. Der Behalten-Weg (`Kern._verwaltung_behalten`, gleicher Stand) bleibt als Abkürzung bestehen.
@@ -246,14 +248,15 @@ signal gesehen(t_z: int)
 func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int
 ## Löscht den Datensatz `zwischenstand/<t_z>`; ohne Datensatz ohne Wirkung.
 func zwischenstand_loeschen(t_z: int) -> int          # Standardrumpf, siehe Testfolgen
-## Schreibt die Marke des laufenden Versuchs in klein, ein Satz mit drei Werten in einer Transaktion.
-func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int   # Standardrumpf
+## Schreibt die Versuchsmarken aller Aufträge in klein, die ganze Liste in einer Transaktion (Nachtrag 2026-12-23).
+## [param marken]: je Auftrag [t_z, eingriff_id, versuche].
+func kontroll_versuche_schreiben(marken: Array[PackedInt64Array]) -> int   # Standardrumpf
 
 # src/kern/lade_stand.gd (Ergänzung)
 ## Zwischenstand-Datensätze des geladenen Standes: t_z -> PackedByteArray (Datenprüfsumme geprüft).
 var zwischenstaende: Dictionary = {}
-## Marke des zuletzt begonnenen Versuchs aus klein: [t_z, eingriff_id, versuche], leer ohne Marke.
-var kontroll_versuch: Array[int] = []
+## Versuchsmarken aus klein, je Auftrag [t_z, eingriff_id, versuche]; leer ohne Marke (Nachtrag 2026-12-23).
+var kontroll_versuche: Array[PackedInt64Array] = []
 
 # src/kern/kern_fork.gd (Ergänzung, ADR-0001 Entscheidung 4)
 ## Baut einen eingefrorenen Fork aus einem dekodierten Zwischenstand; null, wenn ein Abschnitt nicht lesbar ist.
@@ -302,12 +305,12 @@ func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_mar
                                        Kern
        ZwischenstandAblauf -- Zwischenstand -> KontrollVerwaltung
                                                  |  versuch_starten:
-                                                 |  kontroll_versuch_schreiben -> ok -> rechnen
+                                                 |  kontroll_versuche_schreiben -> ok -> rechnen
                                                  v
                                      SpeicherPort                         [Lücke 4]
           plaetze: Platz A/B (fenster v3: kern, nachweis, kontrolle)
                    zwischenstand/<t_z>  (einmal geschrieben, LWSS)
-          klein:   kontroll_versuch [t_z, eingriff_id, versuche]
+          klein:   kontroll_versuch, je Auftrag [t_z, eingriff_id, versuche]
 ```
 
 ### Key Interfaces
@@ -330,7 +333,7 @@ func nachweis_folge_begonnen(t_z: int) -> void
 # SpeicherPort (ADR-0002 Key Interfaces)
 func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int
 func zwischenstand_loeschen(t_z: int) -> int          # Standardrumpf, siehe Testfolgen
-func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int   # Standardrumpf
+func kontroll_versuche_schreiben(marken: Array[PackedInt64Array]) -> int   # Standardrumpf
 ```
 
 ### Implementation Guidelines

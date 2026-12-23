@@ -105,7 +105,7 @@ func test_rundreise_lwss_abdruck_gleich_und_kein_zwischenstand_fehlt() -> void:
 	# Verwaltung aus dem Platz: der Auftrag bleibt offen und startet ohne zwischenstand_fehlt.
 	var neu: KontrollVerwaltung = KontrollVerwaltung.new(2, 3, _nachweis)
 	neu.laden_vorbereiten(stand.zwischenstand_lesen, _v, FehlerPort.new(_zaehler), stand.log_beginn)
-	neu.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuch)
+	neu.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuche)
 	assert_object(neu.versuch_starten(T, 1, _v.log)).is_not_null()
 	assert_int(_nachweis.nicht_ermittelt_aufrufe.size()).is_equal(0)
 	assert_int(_zaehler.wert).is_equal(0)
@@ -298,7 +298,7 @@ func _rundreise(datensatz: KernFork, platz_fork: KernFork, verwaltung: KontrollV
 func _verwaltung_laden(stand: LadeStand) -> KontrollVerwaltung:
 	var neu: KontrollVerwaltung = KontrollVerwaltung.new(2, 3, _nachweis)
 	neu.laden_vorbereiten(stand.zwischenstand_lesen, _v, FehlerPort.new(_zaehler), stand.log_beginn)
-	neu.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuch)
+	neu.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuche)
 	return neu
 
 

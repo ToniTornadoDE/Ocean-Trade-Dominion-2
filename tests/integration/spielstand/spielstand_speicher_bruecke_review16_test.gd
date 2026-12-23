@@ -88,3 +88,43 @@ func test_ohne_schreiber_journal_und_gruendung_liefern_alle_wege_minus_eins() ->
 	assert_int(leer.journal_anhaengen(0, JournalFixture.kommando(0))).is_equal(-1)
 	assert_int(leer.journal_kuerzen(3)).is_equal(-1)
 	assert_int(leer.klein_schreiben(&"x", 1)).is_equal(-1)
+
+
+# Neue Welt über einer laufenden: Der Platz der alten Welt wird erst nach dem Beanspruchen bestätigt. Kürzte das alte
+# Journal daraufhin noch mit seiner Generation, meldete der Speicher `woanders_geoeffnet`, und die neue Welt sperrte sich.
+func test_neue_welt_waehrend_ein_platz_der_alten_offen_ist_meldet_nie_woanders() -> void:
+	# Wie beim Laden: Die alte Welt hat ihre Generation beansprucht, die neue erhält die nächste.
+	_adapter.beanspruchen(900, false)
+	_bruecke.journal_anhaengen(0, JournalFixture.kommando(0))
+	_adapter.vorruecken(10000)
+	_bruecke.platz_schreiben_in_scheiben({}, PlatzKopf.new(), 0, 1)
+	_adapter.vorruecken(10000)
+	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, 10)
+	_bruecke.platz_schreiben_in_scheiben({}, PlatzKopf.new(), 0, 1)
+	assert_bool(_bruecke.schreibt()).is_true()
+	_bruecke.welt_anlegen({}, PlatzKopf.new())
+	for _i: int in 10:
+		_adapter.vorruecken(10)
+	assert_int(_gruendungen.size()).is_equal(1)
+	assert_str(String(_gruendungen[0][1])).is_equal("ok")
+	for antwort: Array in _antworten:
+		assert_str(String(antwort[1])).is_equal("ok")
+	assert_bool(_spielstand.schreiben_gesperrt()).is_false()
+	assert_bool(_spielstand.ersetzen_gesperrt()).is_false()
+	assert_int(_bruecke.platz_schreiben({}, PlatzKopf.new())).is_greater(0)
+	_adapter.vorruecken(10)
+
+
+# Der Kern rechnet `journal_basis` aus dieser Zahl (GDD Regel 26). Bliebe sie bei der alten, gälten Journal-Einträge der
+# alten Welt beim Laden der neuen (ADR-0002 §16 Punkt 4).
+func test_generation_folgt_dem_schreiber_der_neuen_welt() -> void:
+	_bruecke.welt_anlegen({}, PlatzKopf.new())
+	for _i: int in 4:
+		_adapter.vorruecken(10000)
+	_bruecke.platz_schreiben({}, PlatzKopf.new())
+	_adapter.vorruecken(10000)
+	var neu: int = _spielstand.platz_schreiber().generation()
+	assert_int(_bruecke.generation()).is_equal(neu)
+	_spielstand.platz_schreiber_bauen(_adapter, StFixture.uhr(), FRIST_MS, GENERATION + 6,
+			SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG)
+	assert_int(_bruecke.generation()).is_equal(GENERATION + 6)

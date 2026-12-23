@@ -151,6 +151,33 @@ func test_neue_welt_bestaetigt_ersetzt_die_welt_und_zaehlt_die_nummern_weiter() 
 	assert_int(_nummern().min()).is_greater(hoechste)
 
 
+# UX `spielstand.md`, „Wird angelegt“: Bis die neue Welt da ist, bleibt der Streifen mit dem Wartetext stehen, und Abbrechen,
+# Karte und Systemgeste wirken nicht. Danach geht er von selbst.
+func test_neue_welt_wartet_mit_wird_angelegt_bis_die_karte_der_neuen_welt_steht() -> void:
+	var host: Host = await _aufbauen()
+	await _neue_welt_bis_streifen(host)
+
+	_knopf(host, "Ausfuehren").pressed.emit()
+
+	assert_str(_knopf(host, "Ausfuehren").text).is_equal("Wird angelegt …")
+	assert_bool(_o(host).eingabe_frei()).is_false()
+	_o(host).zurueck()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.NEUE_WELT)
+	await _bis_karte(host)
+	assert_that(_o(host).offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+	assert_bool(_o(host).eingabe_frei()).is_true()
+
+
+func test_neue_welt_scheitert_schliesst_den_wartenden_streifen() -> void:
+	var host: Host = await _aufbauen()
+	await _neue_welt_bis_streifen(host)
+	_knopf(host, "Ausfuehren").pressed.emit()
+
+	host.start_ergebnis().einstieg.welt_angelegt(&"gescheitert")
+
+	assert_that(_o(host).offene_oberflaeche()).is_equal(Oberflaeche.KEINE)
+
+
 func test_import_schreibt_erst_nach_ersetzen_und_laedt_neu() -> void:
 	var quelle: Host = await _aufbauen()
 	var text: String = quelle.start_ergebnis().spielstand_ablauf.export_text()
@@ -277,6 +304,19 @@ func test_tipp_am_html_element_vorbei_meldet_nicht_geklappt() -> void:
 	assert_that(_export_ergebnis(host)).is_equal(EoSpielstandSheets.ERGEBNIS_GESCHEITERT)
 
 
+# ADR-0009 §13: Fehlt die Tippfläche über „Datei wählen“, meldet auch der Import „nicht geklappt“.
+func test_datei_waehlen_am_html_element_vorbei_meldet_nicht_geklappt() -> void:
+	var host: Host = await _aufbauen()
+	await _import_oeffnen(host)
+
+	_knopf(host, "Datei").pressed.emit()
+	await get_tree().process_frame
+
+	var texte: Array = _o(host).find_children("Zeile*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_str("\n".join(PackedStringArray(texte))).contains("nicht geklappt")
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+
+
 func test_gewaehlte_datei_fuehrt_zum_vergleich_und_schreibt_nichts() -> void:
 	var quelle: Host = await _aufbauen()
 	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
@@ -391,6 +431,48 @@ func test_import_link_gueltiger_stand_schreibt_bei_leerem_speicher_und_laedt_neu
 	assert_int(_neu_geladen).is_equal(1)
 	assert_int(_nummern().max()).is_greater(SicherungRegeln.UNGUELTIG)
 	assert_bool(host.start_ergebnis().gruendungsblatt.visible).is_false()
+
+
+# Schlösse der Spieler das Sheet während des Schreibens, stünde das Gründungsblatt wieder da und eine Gründung liefe gegen
+# den Import (Review 2026-12-23 zu Story 038).
+func test_import_datei_bei_leerem_speicher_sperrt_bis_zum_neuladen() -> void:
+	var quelle: Host = await _aufbauen()
+	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
+	remove_child(quelle)
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	assert_bool(_o(host).eingabe_frei()).is_false()
+	assert_bool(_knopf(host, "Datei").disabled).is_true()
+	assert_bool(_knopf(host, "Text").disabled).is_true()
+	_o(host).zurueck()
+	_o(host).systemgeste_zurueck()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+	assert_bool(host.start_ergebnis().gruendungsblatt.visible).is_false()
+	for _i: int in MAX_SCHRITTE:
+		await get_tree().process_frame
+	assert_int(_neu_geladen).is_equal(1)
+	assert_int(host.bestaetigungs_aufrufe()).is_equal(0)
+
+
+func test_import_datei_bei_leerem_speicher_gescheitert_nimmt_wieder_eingaben_an() -> void:
+	var quelle: Host = await _aufbauen()
+	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
+	remove_child(quelle)
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	host.start_ergebnis().spielstand_ablauf._on_ersetzt(&"gescheitert")
+
+	assert_bool(_o(host).eingabe_frei()).is_true()
+	assert_bool(_knopf(host, "Datei").disabled).is_false()
 
 
 func test_import_link_beschaedigter_stand_nennt_den_grund_und_schreibt_nichts() -> void:

@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-23 (Karte von der Textgröße ausgenommen, GDD Regel 25, Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-21 (angelegt, `/create-stories entscheidung`)
 
 ## Context
 
@@ -42,6 +42,7 @@ Das Sheet „Darstellung“ im Kontor trägt die Geräte-Einstellungen „Bewegu
 - Geräte-Speicher über den Port aus dem Web-Plattform-Epic (ADR-0009 §8); im Test ein Fake, das Schreiben scheitern lassen kann.
 - Wirksamen Wert der reduzierten Bewegung als Lesung an Karte und Zeitraffer weitergeben (karte/story-001 sieht bis dahin eine injizierte Quelle vor).
 - Segment-Schalter nach `interaction-patterns.md` E9.
+- Die Schriften auf der Karte (Hafennamen, Zahlen) folgen der Textgröße nicht, sie bleiben fest (GDD Regel 25, Ausnahme Karte, Entscheidung des Nutzers 2026-12-23). Sheets, Panels und Blätter wachsen mit.
 
 ---
 
@@ -70,7 +71,7 @@ Das Sheet „Darstellung“ im Kontor trägt die Geräte-Einstellungen „Bewegu
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/geraete_einstellungen_test.gd`, grün; Screenshot `eo-textgroesse-200.png` und Bildfolge zu AC-46 in `production/qa/evidence/`.
 
-**Status**: [ ] Teilweise, 2026-12-23: `eo-textgroesse-200.png` und Bildfolge `eo-bewegung-an-folge-2026-12-23.png` vorhanden. Die Textgröße wirkt seit 3a926d4f auf alle Sheets und Panels. Offen: Beschriftung der Karte (Karten-Epic), Hinweisband, Zeitraffer-Sheets. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
+**Status**: [ ] Teilweise, 2026-12-23: `eo-textgroesse-200.png` und Bildfolge `eo-bewegung-an-folge-2026-12-23.png` vorhanden. Die Textgröße wirkt seit 3a926d4f auf alle Sheets und Panels. Die Beschriftung der Karte bleibt fest (GDD Regel 25, Entscheidung des Nutzers 2026-12-23). Hinweisband, Rückkehr-Halbblatt und Logbuch wachsen seit 2026-12-23 mit (`eo-textgroesse-blaetter-band-320-2026-12-23.png` und `-393-`). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

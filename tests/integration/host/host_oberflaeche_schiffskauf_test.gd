@@ -176,3 +176,38 @@ func test_host_schiff_kaufen_vom_kontor_bis_auf_die_linie() -> void:
 	assert_str((n.get_node("Knopfzeile/Spaeter") as Button).text).is_equal("Fertig")
 	(n.get_node("Knopfzeile/Spaeter") as Button).pressed.emit()
 	assert_str(String(o.offene_oberflaeche())).is_equal(String(Oberflaeche.KONTOR))
+
+
+# Schiffe und Reisen AC-57 mit den Daten des Produktionshosts: Das gekaufte Schiff liegt frei auf Reede, und das
+# Hafen-Panel zählt es.
+func test_host_hafen_panel_zaehlt_das_gekaufte_schiff_frei_auf_reede() -> void:
+	# Arrange
+	var host: Host = _hauptszene()
+	var e: Host.Ergebnis = host.start_ergebnis()
+	await _gruenden(host)
+	var o: Oberflaeche = e.oberflaeche.oberflaeche
+	var register: LesesichtRegister = e.kern.lesesicht_register()
+	await _kredit(o, e.kern, register)
+	var ab: int = register.log_lesen(0, LOG_MAX).size()
+	var hafen: int = o.investieren_blatt().eintraege()["waehlbar"][0]
+	o._kontor_oeffnen()
+	o._kontor_eintrag(Kontor.EINTRAG_INVESTIEREN)
+	var k: EoInvestierenBlattKnoten = o.inhalt_knoten() as EoInvestierenBlattKnoten
+	k.schiff_eintrag(KLASSE).pressed.emit()
+	o._auf_treffer(Karte.TREFFER_HAFEN, PackedInt64Array([hafen]), Vector2.ZERO)
+	k.knopf(EoInvestierenBlattKnoten.T_WEITER).pressed.emit()
+	k.knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+	assert_object(await _im_log(register, ab, InvestitionenKauf.ART_SCHIFF_KAUFEN)).is_not_null()
+	await _bis_eingabe_frei(o)
+	await _spielzeit_laufen(e.kern)
+
+	# Act
+	o.schliessen()
+	o._auf_treffer(Karte.TREFFER_HAFEN, PackedInt64Array([hafen]), Vector2.ZERO)
+	await get_tree().process_frame
+
+	# Assert
+	var p: HafenPanel = o.inhalt_knoten() as HafenPanel
+	assert_object(p).is_not_null()
+	assert_str((p.get_node("Rolle/Inhalt/Zustand3") as Label).text).is_equal("Frei auf Reede: 1")
+	assert_str((p.get_node("Rolle/Inhalt/FreiKlasse0") as Label).text).is_equal("davon Küstenfrachter: 1")

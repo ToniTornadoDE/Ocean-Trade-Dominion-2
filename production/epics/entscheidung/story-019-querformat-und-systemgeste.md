@@ -85,5 +85,6 @@ Liegt das Gerät quer, deckt die Oberfläche das ganze Bild mit dem Hinweis ab u
 ## Stand 2026-12-21 (vor `/story-done`)
 - Headless umgesetzt: AC-26 und AC-30 über `FestePlattform`, 7 Tests in `querformat_systemgeste_test.gd` grün (Exit 0); Scan „kein `JavaScriptBridge`“ grün.
 - **Offen, blockiert:** Web-Teil von AC-30 (TR-oberflaeche-008). `PlattformPort.zurueck_geste` wird im Web nie gesendet (`src/host/web_plattform.gd`, `web_bruecke.gd`; kein `popstate`/`pushState`). ADR-0009 §5 hat im Web-Plattform-Epic noch keine Story (EPIC.md Z. 20). An den Koordinator gemeldet 2026-12-21. Playwright-Beleg erst danach.
-- Offen: Theme-Varianten `QuerformatGrund` (#0C3440) und `QuerformatText` (#ECE4D4) fehlen im Projekt-Theme (Story 023); Schlüssel `eo_querformat_hinweis` in die Sprachdatei; Host ruft `oberflaeche.plattform_verbinden(host.plattform(), texte)`.
+- Behoben 2026-12-23: Der Grund war nur zu 60 % deckend. Der Host setzt jetzt Petrol-Grund und Knochenweiß über `farben_setzen`. Test: `test_host_oberflaeche_querformat_hinweis_deckt_in_petrol_grund_mit_knochenweisser_schrift`, vorher rot. Bild aus dem Spiel: `production/qa/evidence/eo-querformat-hinweis-spiel.png`.
+- Offen: Schlüssel `eo_querformat_hinweis` in die Sprachdatei; Host ruft `oberflaeche.plattform_verbinden(host.plattform(), texte)`.
 - Eigene Entscheidungen: voller Text aus GDD Regel 23; Geste wirkt nicht bei gesperrter Eingabe; „dieselbe Wahl“ als Identität des Sheet-Objekts; neue Methode `plattform_verbinden` statt weiterem Parameter in `einrichten`.

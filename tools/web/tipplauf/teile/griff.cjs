@@ -13,10 +13,10 @@ module.exports = {
       Region: () => g.investieren('region'), Brennpunkte: () => g.tipp(73, g.u(36), 1500), Hafen: () => g.tipp(193, 151, 1800), Linie: () => g.tipp(186, 175, 1800),
     };
     for (const [name, weg] of Object.entries(wege)) {
-      await weg(); const y = await g.griff(); await g.bild(`auf-${name}`);
+      await weg(); const lage = () => (name === 'Abrechnung' ? g.bogenKopf() : g.griff()); const y = await lage(); await g.bild(`auf-${name}`);
       if (y < 0) { k.ist(`${name}: Griff gefunden`, false); await g.zurKarte(); continue; }
       let n = 0;
-      for (let gy = y; n < 4 && !(await g.leisteDa()) && gy > 0; n++) { await g.zieh(195, gy + 2, 260); gy = (await g.leisteDa()) ? 0 : await g.griff(); }
+      for (let gy = y; n < 4 && !(await g.leisteDa()) && gy > 0; n++) { await g.zieh(195, gy + 2, 260); gy = (await g.leisteDa()) ? 0 : await lage(); }
       k.ist(`${name}: am Griff zu`, await g.leisteDa(), `Griff bei ${y}, ${n} Züge bis zur Karte`);
       if (!(await g.leisteDa())) await g.bild(`offen-${name}`);
       await g.zurKarte();

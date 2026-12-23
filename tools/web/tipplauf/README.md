@@ -19,7 +19,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | 0 | `welt` | gründet die Welt, die alle anderen Teile zurücklegen; gilt nur für denselben Bau |
 | 1, zwei gleichzeitig | `kauf` | Kai, Region, Linie, Grundsatz, Schiffszahl, Neuladen, Linie auflösen; Schiff kaufen und der Linie geben |
 | | `kredit` | Kredit, Tilgen bis 0 |
-| | `neuewelt` | Neue Welt abbrechen und gründen |
+| | `neuewelt` | Neue Welt abbrechen und gründen, danach keine Fracht und keine Fahrt der alten Welt |
 | | `dateien` | Export als Datei und Text, Alter der Welt, beide Importe, falscher Text |
 | | `sperre` | zweites Fenster (390 × 844, 375 × 568), Speicher bestätigt nicht |
 | | `laden` | L6, L8, L12 |

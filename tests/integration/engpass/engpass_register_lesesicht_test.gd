@@ -93,6 +93,23 @@ func test_parameter_wahlen_besitzer_und_hafen() -> void:
 	assert_int(f.paar_sicht(BESITZER, 2).lage).is_not_equal(EngpassPaarSicht.Lage.KAI_ENGPASS)
 
 
+# `kais` nennt dieselbe Zahl wie die Paar-Sicht: `start_kais` ohne Eintrag, sonst die gespeicherte Abweichung.
+func test_kais_gleicht_der_paar_sicht() -> void:
+	# Arrange
+	var f: EngpassRegisterLesesicht = _kern._lesesichten.sicht(&"engpass") as EngpassRegisterLesesicht
+	var start: int = _haus.kais_von(BESITZER, HAFEN)
+	assert_int(f.kais(BESITZER, HAFEN)).is_equal(start)
+	var paar: EngpassZustand.EngpassPaar = EngpassZustand.EngpassPaar.new()
+	paar.kais = start + 2
+
+	# Act
+	_haus.zustand().paar_setzen(BESITZER, HAFEN, paar)
+
+	# Assert
+	assert_int(f.kais(BESITZER, HAFEN)).is_equal(start + 2)
+	assert_int(f.paar_sicht(BESITZER, HAFEN).kais).is_equal(start + 2)
+
+
 # Das Lesen schreibt nichts: Zustand und Paarzahl bleiben gleich.
 func test_lesen_aendert_den_zustand_nicht() -> void:
 	var f: EngpassRegisterLesesicht = _kern._lesesichten.sicht(&"engpass") as EngpassRegisterLesesicht

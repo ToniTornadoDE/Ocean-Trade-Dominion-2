@@ -976,7 +976,7 @@ func _linie(_s: Snapshot, kennung: int) -> LinienPanel.Daten:
 	d.bedarf = 9
 	d.flotte_max = 12
 	d.text_zu_wenig = ZU_WENIG
-	d.vorschau = _vorschau
+	d.vorschau_zu = func(_soll: int) -> String: return _vorschau
 	d.takt_stufen.assign([{"h": 24, "bedarf": 3}, {"h": 12, "bedarf": 5}, {"h": 8, "bedarf": 7}, {"h": 6, "bedarf": 9}])
 	d.takt_stufe = 3
 	for i: int in 2:

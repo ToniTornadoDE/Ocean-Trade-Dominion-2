@@ -4,7 +4,7 @@
 > **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regel 20, UI Requirements "Verbote", AC-27, AC-33, AC-36)
 > **Engine**: Godot 4.7.2 (`.godot-sdk/Godot_v4.7.2-stable_linux.x86_64`)
 > **Datum**: 2026-12-22
-> **Status**: wartet auf Abnahme
+> **Status**: Bilder vom Nutzer abgenommen am 2026-12-23
 
 ## Belege
 
@@ -51,9 +51,20 @@ Erzeugt mit der Belegszene `tests/web/zeitraffer_beleg_017_szene.tscn`:
 
 | Feld | Eintrag |
 |---|---|
-| Lead | |
-| Datum | |
-| AC-36 Glyphen ohne Farbe unterscheidbar (ja/nein) | |
-| AC-27 Band sichtbar, Kopf ohne Pille und Zinnober (ja/nein) | |
-| Anmerkungen | |
-| Status | wartet auf Abnahme |
+| Lead | Nutzer |
+| Datum | 2026-12-23 |
+| AC-36 Glyphen ohne Farbe unterscheidbar (ja/nein) | ja, alle vier Zeichen |
+| AC-27 Band sichtbar, Kopf ohne Pille und Zinnober (ja/nein) | ja |
+| Anmerkungen | siehe unten |
+| Status | Bilder abgenommen |
+
+Vorgelegt wurde [bildabnahme-017-band-graustufen.png](story-017-hinweisband-verbote-und-graustufen/bildabnahme-017-band-graustufen.png):
+vier Bilder aus dem Spiel im Browser. Frage: „Ist das Band gut zu sehen, und erkennst du die drei Zeichen auch ohne Farbe
+auseinander?“ Der Nutzer stimmte der Bildabnahme zu (Antwort auf fünf vorgelegte Punkte: „ja, alle 5“, übermittelt vom
+Koordinator).
+
+Die Bilder zeigen Ereignis, Konkurrenz und Abrechnung. Das vierte Zeichen (Hinweis, drei Punkte) war nicht dabei.
+
+Dafür wurde danach [zr-graustufen.png](story-017-hinweisband-verbote-und-graustufen/zr-graustufen.png) aus der Belegszene
+vorgelegt. Frage: „Sind die drei Punkte als viertes Logbuch-Zeichen in Ordnung?“ Antwort des Nutzers vom 2026-12-23: „Ja,
+passt“ (übermittelt vom Koordinator). Damit ist AC-36 abgenommen.

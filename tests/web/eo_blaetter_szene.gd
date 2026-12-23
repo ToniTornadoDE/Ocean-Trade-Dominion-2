@@ -5,6 +5,8 @@
 ##   bleibt aus, „Wird gesichert“ (AC-54).
 ## - `grundsatz_<grund>`, `grundsatz_sichert`: dasselbe am Grundsätze-Blatt (Engpass AC-42, AC-40); `grundsatz_flaechen`:
 ##   Reiter „Bei Stau“ mit Rahmen um jede Tippfläche (AC-43).
+## - `kai_<grund>`: Ablehnung am Streifen „Kai kaufen“ für einen Hafen mit zwei Kais (Engpass AC-42), etwa
+##   `kai_kais_unveraendert`: „Der Hafen hat schon 2 Kais.“
 ## - `schiffszahl_<grund>`: Ablehnung am Linien-Panel (Schiffe und Reisen AC-56).
 ## - `vorschau_dazu`, `vorschau_weg`: Vorschau-Satz zu +2 und −2 Schiffen (AC-57).
 ## - `linie_flaechen`, `schiff_flaechen`: Rahmen um jede Tippfläche (AC-55); `linie_wartend`: wartende TEU je Richtung
@@ -13,6 +15,8 @@
 ## - `dispo_kontor`, `dispo_bogen`: Kasse unter null (Wirtschaft AC-51).
 ## - `text_<stufe>_<blatt>` mit Stufe 100 oder 200 und Blatt `brennpunkt`, `kontor`, `darstellung`, `hafen`, `linie`:
 ##   Textgröße (EO AC-48).
+## - `hafen_zustaende`: Hafen-Panel mit Schiffen in drei Zuständen und freien in zwei Klassen (Schiffe und Reisen AC-57);
+##   die Lesezeilen stehen am Ende.
 ## Ablehnung und Verzug kommen vom Kern-Double als Antwort auf das gesendete Kommando. Je Fall die Konsolenzeile der
 ## Grundszene und `EO_BLAETTER …` mit der kleinsten Tippfläche. Nur Testgerüst, kein Spielcode.
 extends "res://tests/web/eo_oberflaeche_szene.gd"
@@ -27,6 +31,8 @@ const SCHULD: int = 1_000_000
 const RAHMEN: int = 3_600_000
 ## Geltende Grundsätze der Reederei (Engpass AC-43: „gilt jetzt“).
 const GELTENDE: Dictionary = {"am_kai": "zuerst_da", "beim_laden": "aelteste", "bei_stau": "voll_laden"}
+## Neue Zahl der Kais und Preis des Kaikaufs in den Fällen `kai_<grund>`.
+const KAI_ZAHL: int = 2
 ## Verzug, der länger dauert als das Bild.
 const VERZUG_MS: int = 3_600_000
 const RAHMEN_FARBE: Color = Color(1.0, 0.0, 1.0, 0.9)
@@ -93,6 +99,15 @@ func _sheet_oeffnen() -> void:
 				return
 			_druecken("Feld1")
 			_druecken("Setzen")
+		"kai":
+			_grund_setzen(rest)
+			_kontor(&"")
+			_o.investieren_blatt().oeffnen()
+			_o.investieren_blatt().kauf_oeffnen(_kommando(Investitionen.ART_KAI_KAUFEN,
+					Investitionen.kai_nutzdaten(HAFEN_R, KAI_ZAHL, PREIS_KAI)))
+			(_o.inhalt_knoten() as EoInvestierenBlattKnoten).knopf(EoInvestierenBlattKnoten.T_KAUFEN).pressed.emit()
+		"hafen":
+			_karte.melden(Oberflaeche.TREFFER_HAFEN, HAFEN_R)
 		"schiffszahl":
 			_grund_setzen(rest)
 			_karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, LINIE_SUED)
@@ -129,6 +144,9 @@ func _sheet_oeffnen() -> void:
 
 func _melden() -> void:
 	super()
+	if _fall == "hafen_zustaende":
+		var rolle: ScrollContainer = _o.inhalt_knoten().get_node("Rolle") as ScrollContainer
+		rolle.scroll_vertical = int(rolle.get_v_scroll_bar().max_value)
 	var kleinste := Vector2(INF, INF)
 	var knoepfe: int = 0
 	for b: Button in _o.sheet().find_children("*", "Button", true, false):
@@ -180,7 +198,8 @@ func _linie_daten(s: Snapshot, linie: int) -> LinienPanel.Daten:
 	d.text_zu_wenig = SchiffsPanel.ablehnung_text(_schiffs_texte(), SchiffsPanel.GRUND_ZU_WENIG, d.frei)
 	if _fall.begins_with("vorschau"):
 		var aenderung: int = VORSCHAU[_fall]
-		d.vorschau = SchiffsPanel.vorschau_text(_schiffs_texte(), aenderung, 21_600)
+		d.vorschau_zu = func(_soll: int) -> String:
+			return SchiffsPanel.vorschau_text(_schiffs_texte(), aenderung, 21_600)
 	for w: Array in [["hin", "Hamburg", 70], ["zurück", "Rotterdam", 20]]:
 		var r := LinienPanel.Richtung.new()
 		r.richtung = w[0]
@@ -250,4 +269,11 @@ func _hafen_daten(_s: Snapshot, _kennung: int) -> HafenPanel.Daten:
 		s.ladung_teu = 180
 		s.kapazitaet_teu = 300
 		d.schiffe.append(s)
+	if _fall == "hafen_zustaende":
+		for klasse: String in ["Küstenfrachter", "Küstenfrachter", "Hochseefrachter"]:
+			var s := HafenPanel.SchiffEintrag.new()
+			s.id = 10 + d.schiffe.size()
+			s.klasse = klasse
+			s.lage = HafenPanel.SchiffLage.FREI
+			d.schiffe.append(s)
 	return d

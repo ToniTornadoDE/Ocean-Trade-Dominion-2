@@ -132,3 +132,26 @@ Lesesicht für Liniennamen und Taktstunden je Stufe).
 Belege vollständig, Status In Review. Zu entscheiden im Review: Die Pille „3 Brennpunkte“ ist 6 dp breiter als die anderen
 (AC-35), `daumen_oben` liegt bei 480 statt 506 (K10 mit der Platzhalter-Schrift, AC-36), und im Querformat scheint die
 Karte abgedunkelt durch (AC-39).
+
+## Ursache der beiden Maße (2026-12-23)
+
+Beide Abweichungen kommen allein von der Schrift. Die Belegszene hat unten keine Safe Area: Dort entspricht 540 dp den
+506 dp der Spec (810 − 304), und das gemessene 480 entspricht 446. Formeln und Code stimmen mit GDD und UX-Spec überein. Das Projekt hat
+keine eigene Schrift; das Spiel nutzt die Standardschrift von Godot (Open Sans SemiBold). Die UX-Specs sind in Liberation
+Sans Regular gemessen. Gemessen mit `Font.get_string_size` bei 13 dp:
+
+| Text | Platz | Open Sans SemiBold | Liberation Sans Regular |
+|---|---|---|---|
+| „3 Brennpunkte“ in der Pille | 90 dp | 94 dp, Pille 118 | 84 dp, Pille gleich breit |
+| „10 Brennpunkte“ in der Pille | 90 dp | 102 dp | 91 dp |
+| „Plus · mittel · lohnt ab einem halben Tag · vorläufig“ | 293 dp | 318 dp, `zeile_h` 80, `daumen_oben` 446 | 293 dp, `zeile_h` 60, `daumen_oben` 506 |
+
+Ohne Reserve: Die Prognose-Zeile füllt ihren Platz auch in Liberation Sans ganz aus, und „10 Brennpunkte“ passt um 1 dp nicht.
+Vorschlag, noch nicht entschieden: eine Projektschrift mit den Maßen von Liberation Sans. Die Schriftfamilie ist als HB-OQ-3,
+BP-OQ-4 und PB-OQ-3 offen (`art-director`). An GDD und UX-Specs ist dafür nichts zu ändern.
+
+Probe im Web-Bau mit Liberation Sans Regular als Standardschrift, sonst unverändert: drei gleich breite Pillen, Felder 56 dp
+hoch, `daumen_oben` 540 in der Szene, also 506 mit Safe Area. Bild `production/qa/evidence/vorschlag-schrift-023-2026-12-23.png`
+(je Paar links heute, rechts Probe: Ruhe, Brennpunkt-Sheet, Hafen-Panel). Die Schrift wirkt dünner als heute. Auf der Karte
+änderte sich nur die Schriftart; die Größe der Kartenschrift bleibt fest (Entscheidung des Nutzers 2026-12-23). Die Karte ist
+in der Probe nicht aufgenommen; Beschriftung und Überlappung dort wären vor einem Wechsel zu prüfen.

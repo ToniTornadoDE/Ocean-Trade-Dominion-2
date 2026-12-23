@@ -249,6 +249,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var zeile: ZeitzeileText.Quellen = zeitzeile_quellen(register, _befund, texte, besitzer, _zeittexte)
 	if zeile != null:
 		oberflaeche.zeitzeile_setzen(_zeitzeile_werte, zeile)
+	oberflaeche.querformat_ebene().farben_setzen(_ek_werte.schrift_auf_pille, _ek_werte.schrift)
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
 	oberflaeche.karte_zweig_quellen_setzen(liste,
@@ -561,7 +562,8 @@ static func _investitionen_im_besuch(port: LesesichtPort) -> int:
 ## `fracht`; `flotte_max` aus den Regeldaten von Schiffe und Reisen. Mit [param schiffs_texte] kommen die Sätze zu
 ## `zu_wenig_schiffe` und `flotte_max` und die Richtungswörter dazu; [param texte] (`func(schluessel) -> String`)
 ## löst Hafennamen auf. Linien haben keinen eigenen Namen und heißen nach ihren Häfen ([method _linien_name]); die Lage
-## kommt als Wort aus [param linien_texte], ohne sie bleibt sie leer. Die Vorschau gibt keine Sicht her: sie bleibt leer.
+## kommt als Wort aus [param linien_texte], ohne sie bleibt sie leer. Den Vorschau-Satz zur gewählten
+## Schiffszahl liefert `zuteilung_vorschau` der Sicht `schiffe` mit den Wörtern aus [param schiffs_texte].
 ## Ungültig ohne Register oder Befund.
 static func linien_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		schiffs_texte: SchiffsPanel.Texte = null, besitzer: int = KommandoDienst.BESITZER_SPIELER,
@@ -611,6 +613,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 					if schiffs_texte != null:
 						e.text = SchiffsPanel.ladung_text(schiffs_texte, _schiff_daten(s, schiffe, welt, texte))
 					d.schiffe.append(e)
+			if schiffs_texte != null:
+				d.vorschau_zu = _vorschau_zu(schiffe, linie, schiffs_texte)
 		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
 		if fracht != null and ls != null:
 			for r: int in [Linie.Richtung.HIN, Linie.Richtung.ZURUECK]:
@@ -628,6 +632,18 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			d.text_zu_wenig = SchiffsPanel.ablehnung_text(schiffs_texte, SchiffsPanel.GRUND_ZU_WENIG, d.frei)
 			d.text_flotte_max = SchiffsPanel.ablehnung_text(schiffs_texte, &"flotte_max")
 		return d
+
+
+# Vorschau-Satz der Schiffszahl `func(soll: int) -> String` für [param linie] aus [param schiffe]; leer ohne betroffene
+# Schiffe. Die Ankunft zählt ab dem Stand der Sicht.
+static func _vorschau_zu(schiffe: SchiffeLesesicht, linie: int, schiffs_texte: SchiffsPanel.Texte) -> Callable:
+	return func(soll: int) -> String:
+		var v: ZuteilungVorschau = schiffe.zuteilung_vorschau(linie, soll)
+		var ankunft_s: int = SchiffsPanel.ANKUNFT_KEINE
+		if v.fruehste_ankunft != ZuteilungVorschau.KEINE:
+			ankunft_s = v.fruehste_ankunft - schiffe.gueltig_ab_s
+		var aenderung: int = v.betroffene if soll > schiffe.schiffe_zugeteilt(linie) else -v.betroffene
+		return SchiffsPanel.vorschau_text(schiffs_texte, aenderung, ankunft_s)
 
 
 ## Leser des Schiffs-Panels `func(snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten` aus der Sicht `schiffe`
@@ -904,11 +920,11 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		return ls.kauf_vorpruefen(besitzer, kommando) if ls != null else &""
 	q.kai_kommando = func(hafen: int) -> Kommando:
 		var engpass: EngpassRegisterLesesicht = register.sicht(&"engpass") as EngpassRegisterLesesicht
-		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, hafen) if engpass != null else null
+		var kais: int = engpass.kais(besitzer, hafen) if engpass != null else 0
 		var k: Kommando = Kommando.new()
 		k.besitzer = besitzer
 		k.art = Investitionen.ART_KAI_KAUFEN
-		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, (p.kais if p != null else 0) + 1, kai_preis)
+		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, kais + 1, kai_preis)
 		return k
 	q.kai_preis = func() -> String: return _betrag(kai_preis, bogen)
 	q.region_kommando = func(region: int) -> Kommando:
@@ -1223,8 +1239,7 @@ static func _investieren_eintraege(register: LesesichtRegister, welt: WeltLeser,
 			nicht.append(h)
 			continue
 		waehlbar.append(h)
-		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, h) if engpass != null else null
-		if p != null and kais_max > 0 and p.kais >= kais_max:
+		if engpass != null and kais_max > 0 and engpass.kais(besitzer, h) >= kais_max:
 			hohl.append(h)
 	var region: int = 0
 	var b: InvestitionenLesesicht.BesitzerSicht = ls.besitzer_sicht(besitzer)

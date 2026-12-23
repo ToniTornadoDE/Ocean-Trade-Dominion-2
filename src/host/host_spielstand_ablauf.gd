@@ -12,6 +12,8 @@ extends RefCounted
 signal export_zeigen(dateiname: String, roh: bool, zeichen: int, sicherungszeit: int, spielzeit_s: int)
 ## „Importieren“ zeigen, mit dem Grund aus [method SpielstandLesesicht.import_meldung] oder leer.
 signal import_zeigen(grund: StringName)
+## Ein Import ohne Rückfrage schreibt: „Importieren“ nimmt keine Eingabe an, bis neu geladen wird oder [signal import_zeigen] folgt.
+signal import_schreibt
 ## Den Vergleich beider Stände mit „Ersetzen“ zeigen.
 signal vergleich_zeigen(pruefung: ImportPruefung)
 ## Den Streifen „Neue Welt“ mit den Angaben des Gründungsblatts zeigen.
@@ -136,6 +138,7 @@ func block_pruefen(block: PackedByteArray) -> void:
 		return
 	_pruefung = pruefung
 	if pruefung.ohne_rueckfrage() and _merker.leer():
+		import_schreibt.emit()
 		ersetzen_bestaetigen()
 		return
 	vergleich_zeigen.emit(pruefung)
@@ -164,7 +167,8 @@ func gruenden_gewuenscht(name: String, hausfarbe: StringName, heimathafen: int) 
 	streifen_zeigen.emit(name, hausfarbe, heimathafen)
 
 
-## „Neue Welt“ im Streifen. Falsch, wenn keine Gründung wartet; ein zweiter Tipp gründet nicht noch einmal.
+## „Neue Welt“ im Streifen. Er bleibt mit „Wird angelegt …“ stehen, bis der Einstieg den Bildschirm wechselt
+## ([HostSpielstandAnschluss]). Falsch, wenn keine Gründung wartet; ein zweiter Tipp gründet nicht noch einmal.
 func neue_welt_bestaetigen() -> bool:
 	if _neue_welt.is_empty():
 		return false
@@ -174,7 +178,6 @@ func neue_welt_bestaetigen() -> bool:
 		schliessen.emit()
 		blatt_zurueck.emit()
 		return false
-	schliessen.emit()
 	return true
 
 

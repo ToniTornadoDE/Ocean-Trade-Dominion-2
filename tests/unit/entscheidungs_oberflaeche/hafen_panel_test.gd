@@ -222,3 +222,37 @@ func test_hafen_panel_nur_schiffe_ohne_linie_zeigt_die_liste() -> void:
 	var d: HafenPanel.Daten = Lagen.mit_schiffen()
 	d.linien.clear()
 	assert_int(_panel(d).get_node("Linien/Eintraege").get_child_count()).is_equal(3)
+
+
+# --- Schiffe je Zustand (Schiffe und Reisen AC-57, UI Requirements „je Hafen“; UX `panels.md` UR5, UR7) ---
+
+func _aufteilung(p: HafenPanel) -> Array:
+	return p.get_node("Rolle/Inhalt").get_children().filter(func(k: Node) -> bool:
+			return k.name.begins_with("Zustand") or k.name.begins_with("FreiKlasse")).map(
+			func(l: Label) -> String: return l.text)
+
+
+func test_hafen_panel_ac57_zaehlt_schiffe_je_zustand_und_freie_je_klasse() -> void:
+	var d: HafenPanel.Daten = Lagen.mit_schiffen()
+	for w: Array in [["Feeder", HafenPanel.SchiffLage.AM_KAI], ["Panamax", HafenPanel.SchiffLage.FREI],
+			["Feeder", HafenPanel.SchiffLage.FREI], ["Feeder", HafenPanel.SchiffLage.WARTET_AUF_ABFAHRT]]:
+		var s: HafenPanel.SchiffEintrag = HafenPanel.SchiffEintrag.new()
+		s.klasse = w[0]
+		s.lage = w[1]
+		d.schiffe.append(s)
+	assert_array(_aufteilung(_panel(d))).is_equal(["Am Kai: 2", "Wartet auf Kai: 1", "Wartet auf Abfahrt: 1",
+			"Frei auf Reede: 3", "davon Feeder: 2", "davon Panamax: 1"])
+
+
+func test_hafen_panel_ac57_zeilen_mit_wert_0_entfallen() -> void:
+	var p: HafenPanel = _panel(Lagen.mit_schiffen())
+	assert_array(_aufteilung(p)).is_equal(["Am Kai: 1", "Wartet auf Kai: 1", "Frei auf Reede: 1", "davon Feeder: 1"])
+	p.zeigen(Lagen.mit_linien())
+	assert_array(_aufteilung(p)).is_empty()
+
+
+# UR7: Die Aufteilung ist die letzte Gruppe vor der Fußzeile.
+func test_hafen_panel_ac57_aufteilung_steht_direkt_vor_dem_fuss() -> void:
+	var namen: Array = _panel(Lagen.mit_schiffen()).get_node("Rolle/Inhalt").get_children().map(
+			func(k: Node) -> String: return k.name)
+	assert_array(namen.slice(-5)).is_equal(["Zustand0", "Zustand1", "Zustand3", "FreiKlasse0", "Fuss"])

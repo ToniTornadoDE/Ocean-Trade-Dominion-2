@@ -13,19 +13,23 @@ var _blatt: GrundsaetzeBlatt
 var _zeit_ms: Callable
 var _masse: OberflaecheMasse
 var _zeile_h: float
+var _groesse_lese: int = 0
 var _prognose_text: String = ""
 var _gewaehlt_ms: int = 0
 var _nachweis: EoHinweisZeile = null
 
 
 ## [param blatt]: geöffnete Logik. [param zeit_ms]: `func() -> int`. [param masse] gibt Reitern `pille_h` und dem
-## Primärknopf `knopf_h`; [param zeile_h] ist die Feldhöhe.
-func _init(blatt: GrundsaetzeBlatt, zeit_ms: Callable, masse: OberflaecheMasse, zeile_h: float) -> void:
+## Primärknopf `knopf_h`; [param zeile_h] ist die Feldhöhe samt der Lücke darunter (GDD `bedien_h`).
+## [param groesse_lese] ist die Schriftgröße der Lesezeilen im Kopf (Nebentext; 0: die des Themes).
+func _init(blatt: GrundsaetzeBlatt, zeit_ms: Callable, masse: OberflaecheMasse, zeile_h: float,
+		groesse_lese: int = 0) -> void:
 	name = "GrundsaetzeBlatt"
 	_blatt = blatt
 	_zeit_ms = zeit_ms
 	_masse = masse
 	_zeile_h = zeile_h
+	_groesse_lese = groesse_lese
 	alignment = BoxContainer.ALIGNMENT_END
 	add_theme_constant_override(&"separation", int(masse.luecke))
 	zeichnen()
@@ -63,9 +67,12 @@ func zeichnen() -> void:
 	_label(ab, "Titel", _blatt.titel())
 	var kopf: PackedStringArray = _blatt.kopf_zeilen()
 	# Titel, Reiter, Felder und Knopf stehen fest; wird der Kopf zu hoch, scrollen seine Lesezeilen (GDD `sheet_oben`).
-	var rolle := KnotenAbgleich.new(ab.rolle(int(_masse.luecke)).inhalt())
+	# Lesezeilen folgen ohne Lücke aufeinander, damit der Hinweis darunter auf der Referenz ohne Rollen lesbar ist.
+	var rolle := KnotenAbgleich.new(ab.rolle(0).inhalt())
 	for i: int in kopf.size():
-		_label(rolle, "Kopf%d" % i, kopf[i])
+		var l: Label = _label(rolle, "Kopf%d" % i, kopf[i])
+		if _groesse_lese > 0:
+			l.add_theme_font_size_override(&"font_size", _groesse_lese)
 	if _nachweis != null:
 		rolle.eigener("OhneNachweis", func() -> Node: return _nachweis)
 	rolle.fertig()
@@ -82,12 +89,12 @@ func zeichnen() -> void:
 	for i: int in _blatt.anzahl_wahlen():
 		var zeile2: String = _blatt.feld_zeile2(i, _prognose_text)
 		var b: Button = _schalter(ab, "Feld%d" % i, _blatt.wahl_name(i) + ("\n" + zeile2 if zeile2 != "" else ""),
-				_zeile_h, _blatt.gewaehlt(i), not eingabe or _blatt.feld_gilt_jetzt(i) or _blatt.weg().feld_gesperrt(i),
+				_zeile_h - _masse.luecke, _blatt.gewaehlt(i), not eingabe or _blatt.feld_gilt_jetzt(i) or _blatt.weg().feld_gesperrt(i),
 				_feld_getippt.bind(i))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for i: int in _blatt.max_wahlen() - _blatt.anzahl_wahlen():
-		ab.kasten("Platz%d" % i, true).custom_minimum_size.y = _zeile_h
+		ab.kasten("Platz%d" % i, true).custom_minimum_size.y = _zeile_h - _masse.luecke
 	var setzen: Button = ab.knopf("Setzen", _setzen_getippt)
 	setzen.text = _blatt.knopf_text()
 	setzen.custom_minimum_size.y = _masse.knopf_h
@@ -124,7 +131,8 @@ func _schalter(ab: KnotenAbgleich, knoten: String, text: String, hoehe: float, a
 	return b
 
 
-func _label(ab: KnotenAbgleich, knoten: String, text: String) -> void:
+func _label(ab: KnotenAbgleich, knoten: String, text: String) -> Label:
 	var l: Label = ab.label(knoten)
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l

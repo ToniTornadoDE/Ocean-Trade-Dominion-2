@@ -686,6 +686,16 @@ func spielstand_import_zeigen(grund: StringName = &"") -> void:
 	_spielstand.import_zeigen(grund)
 
 
+## Meldet im offenen Sheet „Importieren“, dass „Datei wählen“ nicht geklappt hat (ADR-0009 §13).
+func spielstand_import_gescheitert() -> void:
+	_spielstand.import_gescheitert()
+
+
+## Der gewählte Stand wird geschrieben: „Importieren“ nimmt keine Eingabe an, bis der Host neu lädt oder das Sheet neu zeigt.
+func spielstand_import_warten() -> void:
+	_spielstand.import_warten()
+
+
 ## Zeigt den Vergleich beider Stände mit „Ersetzen“.
 func spielstand_vergleich_zeigen(pruefung: ImportPruefung) -> void:
 	_spielstand.vergleich_zeigen(pruefung)
@@ -922,6 +932,8 @@ func streifen_oeffnen(st: Bestaetigungsstreifen) -> void:
 		return
 	var oben: Sheet = _stapel.oben()
 	st.hoehe_gemeldet = func() -> void: _melden(_stapel.oberkante())
+	if not st.ablehnung_satz.is_valid():
+		st.ablehnung_satz = _kai_ablehnung
 	st.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
 		Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
 	st.oeffnen(oben, kommando_weg(oben))
@@ -1186,6 +1198,15 @@ func _grund_satz(grund: StringName) -> String:
 	return _grund_fallback(grund)
 
 
+# Satz von Engpass und Grundsätze zu einem abgelehnten Kaikauf (Engpass AC-42); leer für andere Käufe und Gründe. Bei
+# `kais_unveraendert` ist die Zahl des Kommandos die geltende.
+func _kai_ablehnung(grund: StringName, k: Kommando) -> String:
+	if _grundsaetze_werte == null or k.art != Investitionen.ART_KAI_KAUFEN:
+		return ""
+	return _grundsaetze_werte.ablehnung(grund, int(k.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)),
+			int(_regeln.get("kais_max", 0)))
+
+
 # Satz ohne eigene Quelle: Textschlüssel; `nicht_live` ist „Netz holt auf“.
 func _grund_fallback(grund: StringName) -> String:
 	if grund == KommandoWeg.GRUND_NICHT_LIVE:
@@ -1281,8 +1302,8 @@ func neuigkeiten_oeffnen(versionen: Array[Neuigkeiten.Version]) -> void:
 
 
 ## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet. Ihre
-## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, die Sperre des Spielstands und den Querformat-Hinweis
-## (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
+## Textgröße gilt ab sofort und nach jeder Änderung für alle Sheets, das Hinweisband, die Sperre des Spielstands und den
+## Querformat-Hinweis (Regel 25). Leiste und Zeitzeile behalten ihre Größe (UX `hauptbildschirm.md`, Systemschrift).
 func geraete_setzen(geraete: GeraeteEinstellungen) -> void:
 	if _geraete != null:
 		_geraete.schrift_geaendert.disconnect(_schrift_setzen)
@@ -1297,6 +1318,7 @@ func _schrift_setzen(faktor_pm: int) -> void:
 	if faktor_pm == _schrift_pm:
 		return
 	_schrift_pm = faktor_pm
+	_hinweisband.schrift_setzen(faktor_pm)
 	_ek_werte = EoSchrift.skaliert(_ek_grund, EoSchrift.FELDER_KARTE, faktor_pm)
 	_spielstand_werte = null
 	_meldungen_skalieren()
@@ -1532,7 +1554,8 @@ func _inhalt_abgleichen() -> void:
 				_inhalt_knoten = ks
 		GRUNDSAETZE:
 			if _grundsaetze != null and is_same(oben, _grundsaetze_fuer):
-				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h)
+				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h,
+						_ek_werte.groesse_klein if _ek_werte != null else 0)
 				_sheet.add_child(g)
 				_inhalt_knoten = g
 				g.nachweis_hinweis_setzen(_neue_nachweis_zeile())

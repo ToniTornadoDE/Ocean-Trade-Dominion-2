@@ -89,6 +89,9 @@ var abbrechen_text: String = ""
 ## `func() -> String`: Satz, solange der Kauf schon vor dem Senden nicht geht (Kasse deckt den Preis nicht, `investieren.md`
 ## IV-2); sperrt den Ausführen-Knopf und steht als Grund. Leer oder ungültig: keine Sperre.
 var sperre_satz: Callable = Callable()
+## `func(grund: StringName, kommando: Kommando) -> String`: Satz des besitzenden Systems zu einer Ablehnung, der Angaben des
+## Kommandos braucht (Zahl der Kais). Leer oder ungültig: der Satz des Kommandowegs.
+var ablehnung_satz: Callable = Callable()
 ## Meldet die geänderte Sheet-Höhe (`func() -> void`); die Wurzel reicht dann `sheet_oben` an die Karte (Regel 20,
 ## TR-oberflaeche-006). Ohne gültigen Callable meldet der Streifen nichts.
 var hoehe_gemeldet: Callable = Callable()
@@ -294,7 +297,9 @@ func _auf_angenommen(k: Kommando, _ergebnis: PruefErgebnis) -> void:
 func _auf_abgelehnt(k: Kommando, ergebnis: PruefErgebnis) -> void:
 	if k != kommando or _sheet == null:
 		return
-	_grund = _weg.knopf_text()
+	_grund = String(ablehnung_satz.call(ergebnis.grund, k)) if ablehnung_satz.is_valid() else ""
+	if _grund.is_empty():
+		_grund = _weg.knopf_text()
 	_grund_sperrt = not (ergebnis.grund == GRUND_PREIS_ABWEICHEND and _preis_uebernehmen())
 	geaendert.emit()
 

@@ -32,5 +32,7 @@
   "schiff_wartet_kai": "Wartet auf Kai",
   "schiff_wartet_abfahrt": "Wartet auf Abfahrt",
   "schiff_frei": "Frei auf Reede",
+  "aufteilung": "{zustand}: {n}",
+  "frei_klasse": "davon {klasse}: {n}",
   "masse": {"eintrag_h": 60, "liste_max_h": 150, "zieh_ab": 12}
 }

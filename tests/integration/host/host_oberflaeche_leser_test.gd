@@ -40,6 +40,16 @@ class FakeRegister:
 class FakeSchiffe:
 	extends SchiffeLesesicht
 	var liste: Array[SchiffeLesesicht.SchiffSicht] = []
+	## Früheste Ankunft in Sekunden nach [member gueltig_ab_s] beim Erhöhen.
+	var ankunft_in_s: int = 0
+
+	func zuteilung_vorschau(linie: int, soll: int) -> ZuteilungVorschau:
+		var v: ZuteilungVorschau = ZuteilungVorschau.new()
+		var zugeteilt: int = schiffe_zugeteilt(linie)
+		v.betroffene = absi(soll - zugeteilt)
+		if soll > zugeteilt and ankunft_in_s > 0:
+			v.fruehste_ankunft = gueltig_ab_s + ankunft_in_s
+		return v
 
 	func schiffe() -> Array[SchiffeLesesicht.SchiffSicht]:
 		return liste.duplicate()
@@ -69,6 +79,9 @@ class FakeEngpass:
 
 	func paar_sicht(_besitzer: int, hafen: int) -> EngpassPaarSicht:
 		return paar if hafen == HAFEN_A else null
+
+	func kais(_besitzer: int, hafen: int) -> int:
+		return paar.kais if paar != null and hafen == HAFEN_A else 0
 
 	func besitzer_sicht(_besitzer: int) -> EngpassBesitzerSicht:
 		return besitzer
@@ -264,6 +277,21 @@ func test_host_oberflaeche_leser_schiff_nennt_klasse_und_kapazitaet() -> void:
 			FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL))
 	var linie: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte, schiffs_texte).call(null, LINIE)
 	assert_str(linie.schiffe[0].text).is_equal("0 von %d TEU" % kap)
+
+
+# Schiffe und Reisen, UI „zuteilung_vorschau(linie, soll)“: Der Satz folgt der gewählten Zahl.
+func test_host_oberflaeche_leser_linie_vorschau_nennt_schiffe_und_ankunft_zur_wahl() -> void:
+	var schiffs_texte: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_SCHIFFS_PANEL))
+	var schiffe: FakeSchiffe = _register.sichten[&"schiffe"] as FakeSchiffe
+	schiffe.ankunft_in_s = 6 * 3600
+	var d: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte, schiffs_texte).call(null, LINIE)
+
+	assert_str(d.vorschau_zu.call(4)).is_equal(SchiffsPanel.vorschau_text(schiffs_texte, 2, 6 * 3600))
+	assert_str(d.vorschau_zu.call(0)).is_equal(SchiffsPanel.vorschau_text(schiffs_texte, -2, SchiffsPanel.ANKUNFT_KEINE))
+	assert_str(d.vorschau_zu.call(2)).is_empty()
+	schiffe.ankunft_in_s = 0
+	assert_str(d.vorschau_zu.call(3)).is_equal(SchiffsPanel.vorschau_text(schiffs_texte, 1, SchiffsPanel.ANKUNFT_KEINE))
 
 
 func test_host_oberflaeche_leser_schiff_unzugeteilt_liegt_auf_reede() -> void:

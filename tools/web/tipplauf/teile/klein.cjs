@@ -7,7 +7,7 @@ module.exports = {
     await g.gruenden('Klein'); k.ist('Gegründet', (await g.sichern()).name === 'Klein'); await k.ansehen(g, 'karte', 'Karte und Leiste');
     const mitte = g.W / 2;
     const kontor = async (e) => { // die Liste zeigt hier nur drei Zeilen
-      const oben = { abrechnung: 159, logbuch: 107, investieren: 55 }; const unten = { spielstand: 40 }; const mittig = { grundsaetze: 156, kredit: 104, darstellung: 52 };
+      const oben = { abrechnung: 158, logbuch: 106, investieren: 54 }; const unten = { spielstand: 40 }; const mittig = { grundsaetze: 156, kredit: 104, darstellung: 52 };
       await g.tipp(mitte, g.u(36), 1200);
       if (!(e in oben)) await g.zieh(mitte, g.u(40), -400);
       if (e in mittig) await g.zieh(mitte, g.u(170), 150, 700);
@@ -18,7 +18,7 @@ module.exports = {
       Brennpunkte: () => g.tipp(70, g.u(36), 1500) };
     for (const [name, weg] of Object.entries(wege)) {
       await weg(); await k.ansehen(g, `auf-${name}`, `${name} passt ins Bild`);
-      let n = 0; for (; n < 4 && !(await g.leisteDa()); n++) { const y = await g.griff(); if (y < 0) break; await g.zieh(mitte, y + 2, 260); }
+      let n = 0; for (; n < 4 && !(await g.leisteDa()); n++) { const y = name === 'Abrechnung' ? await g.bogenKopf() : await g.griff(); if (y < 0) break; await g.zieh(mitte, y + 2, 260); }
       k.ist(`${name}: am Griff zu`, n > 0 && await g.leisteDa(), `${n} Züge`);
       await g.zurKarte();
     }

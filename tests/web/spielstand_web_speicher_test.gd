@@ -171,9 +171,10 @@ func _datensatz_phase(generation: int) -> void:
 	var schluessel: PackedByteArray = ZwischenstandSchreiber.schluessel_fuer(7200).to_utf8_buffer()
 	var marke_schluessel: PackedByteArray = ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer()
 	var inhalt: PackedByteArray = PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8])
-	var marke: PackedByteArray = AdapterFormat.int_zu_bytes(7200)
-	marke.append_array(AdapterFormat.int_zu_bytes(11))
-	marke.append_array(AdapterFormat.int_zu_bytes(2))
+	# Zwei Aufträge, je [t_z, eingriff_id, versuche] (ADR-0015 Regel 3, Nachtrag 2026-12-23).
+	var marke: PackedByteArray = PackedByteArray()
+	for zahl: int in [7200, 11, 3, 7200, 12, 2]:
+		marke.append_array(AdapterFormat.int_zu_bytes(zahl))
 	var w1: Array = await _auftrag_warten(func(id: int) -> void:
 		_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, schluessel, inhalt, generation))
 	var w2: Array = await _auftrag_warten(func(id: int) -> void:

@@ -56,7 +56,7 @@ func _daten(aktuell: int = 4, frei: int = 2, bedarf: int = 7) -> LinienPanel.Dat
 	d.flotte_max = FLOTTE_MAX
 	d.text_zu_wenig = ZU_WENIG
 	d.text_flotte_max = FLOTTE_VOLL
-	d.vorschau = "Takt hält wieder."
+	d.vorschau_zu = func(soll: int) -> String: return "Vorschau zu %d." % soll
 	for paar: Array in [["hin", 70], ["rueck", 20]]:
 		var r: LinienPanel.Richtung = LinienPanel.Richtung.new()
 		r.richtung = paar[0]
@@ -160,6 +160,7 @@ func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
 	assert_bool(p.plus()).is_true()
 	assert_int(p.ziel()).is_equal(5)
 	assert_bool(p.gewaehlt()).is_true()
+	assert_str(_text(p, "Felder/Inhalt/Feld/Vorschau")).is_equal("Vorschau zu 5.")
 	assert_str(_text(p, "Felder/Inhalt/Feld/Zaehler/Anzeige")).is_equal("4%s5 Schiffe" % LinienPanel.PFEIL_PLATZ)
 	assert_str((p.get_node("Felder/Inhalt/Feld/Zaehler/Anzeige") as Label).accessibility_name).is_equal("4 → 5 Schiffe")
 	assert_array(_kern.gesendet).is_empty()

@@ -13,6 +13,7 @@ const LINIE_OHNE_HAFEN: int = 9
 const HAMBURG: int = 1
 const ROTTERDAM: int = 2
 const REGION: int = 4
+const KAIS_MAX: int = 4
 const WARNUNG: String = "Damit bleibt der Nachweis ab Do 06:00 ohne Ergebnis."
 const NAMEN: Dictionary = {HAMBURG: "Hamburg", ROTTERDAM: "Rotterdam", 5: "New York", 6: "Schanghai"}
 
@@ -25,11 +26,14 @@ var _texte: Dictionary
 var _liste: BrennpunktListe
 var _warnung: String = ""
 var _preis: int = 30000
+# Neue Zahl der Kais im Kaikauf.
+var _zahl: int = 3
 
 
 func before_test() -> void:
 	_warnung = ""
 	_preis = 30000
+	_zahl = 3
 	_texte = (JSON.parse_string(_lesen(HostOberflaeche.PFAD_TEXTE)) as Dictionary)["texte"]
 	_kern = EoFakeKern.new()
 	_ls = EoFakeLs.new()
@@ -90,7 +94,7 @@ func _quellen() -> InvestierenBlatt.Quellen:
 	q.grund_text = _text
 	q.hafen_name = func(h: int) -> String: return NAMEN[h]
 	q.kai_kommando = func(h: int) -> Kommando:
-		return _kommando(Investitionen.ART_KAI_KAUFEN, Investitionen.kai_nutzdaten(h, 3, _preis))
+		return _kommando(Investitionen.ART_KAI_KAUFEN, Investitionen.kai_nutzdaten(h, _zahl, _preis))
 	q.linie_kommando = func(haefen: PackedInt64Array, stufe: int) -> Kommando:
 		return _kommando(Investitionen.ART_LINIE_KAUFEN, Investitionen.linie_nutzdaten(Array(haefen), stufe, _preis))
 	q.region_kommando = func(r: int) -> Kommando:
@@ -307,6 +311,24 @@ func test_andere_ablehnung_sperrt_kaufen_weiter() -> void:
 	_ablehnen(&"kasse_reicht_nicht")
 	_tippen(EoInvestierenBlattKnoten.T_KAUFEN)
 	assert_bool(_k().knopf(EoInvestierenBlattKnoten.T_KAUFEN).disabled).is_true()
+
+
+# Engpass AC-42: Die Sätze der Tabelle Ablehnungstexte stehen am Kaikauf, mit der Zahl aus dem Kommando und `kais_max`.
+func test_kai_ablehnung_nennt_den_satz_von_engpass_mit_zahl() -> void:
+	for fall: Array in [[2, &"kais_unveraendert", "Der Hafen hat schon 2 Kais."],
+			[1, &"kais_unveraendert", "Der Hafen hat schon 1 Kai."],
+			[KAIS_MAX + 1, &"kais_ungueltig", "Ein Hafen hat 1 bis 4 Kais."],
+			[2, &"hafen_unbekannt", "Diesen Hafen gibt es nicht."]]:
+		before_test()
+		_o.kontor_werte_setzen(null, GrundsaetzeBlatt.Werte.aus_text(_lesen(HostOberflaeche.PFAD_GRUNDSAETZE)), null, null,
+				null, 0.0)
+		_o.kontor_quellen_setzen(Callable(), BESITZER, Callable(), Callable(), {"kais_max": KAIS_MAX})
+		_zahl = fall[0]
+		_kai_streifen()
+		_ablehnen(fall[1])
+		_tippen(EoInvestierenBlattKnoten.T_KAUFEN)
+		assert_str(_zeilen()[0]).is_equal(fall[2])
+		assert_bool(_k().knopf(EoInvestierenBlattKnoten.T_KAUFEN).disabled).is_true()
 
 
 func _vorschau_text(knoten: String) -> String:

@@ -130,6 +130,23 @@ func test_host_oberflaeche_karte_zweig_eingehaengt() -> void:
 	host.queue_free()
 
 
+# Regel 23: Der Hinweis deckt das ganze Bild in Petrol-Grund ab; Karte und Leiste scheinen nicht durch.
+func test_host_oberflaeche_querformat_hinweis_deckt_in_petrol_grund_mit_knochenweisser_schrift() -> void:
+	var host: Host = auto_free(load(HOST_SZENE).instantiate())
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var ebene: QuerformatHinweis = host.start_ergebnis().oberflaeche.oberflaeche.querformat_ebene()
+	var werte: ErgebniskarteWerte = ErgebniskarteWerte.aus_text(
+			FileAccess.get_file_as_string(HostOberflaeche.PFAD_ERGEBNISKARTE))
+
+	var grund: StyleBoxFlat = (ebene.get_node(^"Grund") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat
+
+	assert_that(grund.bg_color).is_equal(werte.schrift_auf_pille)
+	assert_float(grund.bg_color.a).is_equal(1.0)
+	assert_int(grund.corner_radius_top_left).is_equal(0)
+	assert_that((ebene.get_node(^"Text") as Label).get_theme_color(&"font_color")).is_equal(werte.schrift)
+
+
 func test_host_oberflaeche_brennpunkt_sheet_eingehaengt() -> void:
 	var host: Host = load(HOST_SZENE).instantiate()
 	host.eingaben_anpassen = _anpassen

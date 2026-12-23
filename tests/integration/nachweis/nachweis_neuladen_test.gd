@@ -39,6 +39,7 @@ class FesteUhr extends UhrPort:
 var _adapter: PlatzSperreAdapter = null
 var _uhr_s: int = UHR_START_S
 var _uhr_us: int = 0
+var _kasse_ohne_neuladen: int = 0
 var _max_fps_vorher: int = 0
 var _groesse_vorher: Vector2i = Vector2i.ZERO
 
@@ -117,23 +118,42 @@ func _nachweis(host: Host) -> Nachweis:
 
 # Setzt die Schiffszahl der ersten Spielerlinie auf 0 und wartet auf die Annahme; liefert den Log-Eintrag.
 func _schiffszahl_null(host: Host) -> LogEintrag:
+	return await _schiffszahl(host, 0)
+
+
+# Wie [method _schiffszahl_null] mit beliebiger Zahl; liefert den neuesten Eintrag dieser Art.
+func _schiffszahl(host: Host, soll: int) -> LogEintrag:
 	var kern: Kern = host.start_ergebnis().kern
 	var netz: LiniennetzLesesicht = kern.lesesicht_register().sicht(&"liniennetz") as LiniennetzLesesicht
 	var k: Kommando = Kommando.new()
 	k.besitzer = KommandoDienst.BESITZER_SPIELER
 	k.art = SchiffeApi.ART_SCHIFFSZAHL_SETZEN
-	k.nutzdaten = {SchiffeApi.NUTZ_SOLL: 0, KommandoDienst.NUTZ_EINGRIFF: 1}
+	k.nutzdaten = {SchiffeApi.NUTZ_SOLL: soll, KommandoDienst.NUTZ_EINGRIFF: 1}
 	for l: LiniennetzLesesicht.LinienSicht in netz.linien():
 		if l.besitzer == KommandoDienst.BESITZER_SPIELER:
 			k.nutzdaten[SchiffeApi.NUTZ_LINIE] = l.quelle
 			break
+	var vorher: int = _eintraege(kern, k.art).size()
 	kern.zwischenstand_ablauf().senden(k, _uhr_s)
 	for _i: int in MAX_SCHRITTE:
-		for le: LogEintrag in kern.lesesicht_register().log_lesen(0, LOG_MAX):
-			if le.art == k.art:
-				return le
+		var liste: Array[LogEintrag] = _eintraege(kern, k.art)
+		if liste.size() > vorher:
+			return liste.back()
 		await _bild()
 	return null
+
+
+func _eintraege(kern: Kern, art: StringName) -> Array[LogEintrag]:
+	var liste: Array[LogEintrag] = []
+	for le: LogEintrag in kern.lesesicht_register().log_lesen(0, LOG_MAX):
+		if le.art == art:
+			liste.append(le)
+	return liste
+
+
+func _kasse(host: Host) -> int:
+	var sicht: WirtschaftLesesicht = host.start_ergebnis().kern.lesesicht_register().sicht(&"wirtschaft") as WirtschaftLesesicht
+	return sicht.kasse_von(KommandoDienst.BESITZER_SPIELER)
 
 
 # Rechnet ohne Antworten des Speichers, bis das Fenster seinen Hauptwert hat: Ein neuer Versuch kann so nicht beginnen.
@@ -234,6 +254,7 @@ func _ergebnis_ohne_neuladen() -> int:
 	assert_str(String(e.grund)).is_empty()
 	# Ungleich 0, sonst bewiese der Vergleich nichts.
 	assert_int(e.ergebnis).is_less(0)
+	_kasse_ohne_neuladen = _kasse(host)
 	return e.ergebnis
 
 
@@ -394,6 +415,92 @@ func test_ac2_versuche_erschoepft_ohne_platz_seit_dem_eingriff() -> void:
 		await _schliessen(host)
 
 
+func _marke_lesen() -> PackedByteArray:
+	return _adapter.wert_lesen(AdapterFormat.STORE_KLEIN, ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer())
+
+
+# Summe aller Versuche der offenen und beendeten Aufträge des Fensters [param t_z].
+func _versuche_im_fenster(host: Host, t_z: int, ids: Array[int]) -> int:
+	var summe: int = 0
+	for id: int in ids:
+		var a: KontrollAuftrag = host.start_ergebnis().kern.kontroll_verwaltung().auftrag_finden(t_z, id)
+		summe += a.versuche if a != null else 0
+	return summe
+
+
+# Rechnet, bis irgendein Versuch bestätigt ist (true: jetzt stürzt der Tab ab) oder nichts mehr zu rechnen ist (false).
+func _bis_naechster_versuch(host: Host, t_z: int, ids: Array[int]) -> bool:
+	var kern: Kern = host.start_ergebnis().kern
+	_bis_fensterende_ohne_speicher(host, t_z)
+	var vorher: int = _versuche_im_fenster(host, t_z, ids)
+	for _i: int in MAX_SCHEIBEN:
+		_adapter.vorruecken(VERZUG_MS)
+		if _versuche_im_fenster(host, t_z, ids) > vorher:
+			return true
+		kern.bild()
+		if kern.zustand() == KernZustand.LIVE and kern.spielzeit_s() == _uhr_s and not kern.arbeit_offen():
+			return false
+	fail("Weder Versuch noch Ende")
+	return false
+
+
+# Nachtrag 2026-12-23 (ADR-0015 Regel 3): Stürzt der Tab bei jedem Vergleich des Fensters ab und entsteht dazwischen nie ein
+# Platz, ist nach je drei Versuchen Schluss. Früher zählte die eine Marke den ersten Auftrag wieder von vorn, ohne Ende.
+func test_jeder_vergleich_stuerzt_ab_und_das_spiel_kommt_trotzdem_zur_ruhe() -> void:
+	var host: Host = await _gegruendet()
+	_adapter.plaetze_gesperrt = true
+	var erster: LogEintrag = await _schiffszahl_null(host)
+	var zweiter: LogEintrag = await _schiffszahl(host, 1)
+	var t_z: int = erster.zeit
+	var ids: Array[int] = [erster.eingriff_id, zweiter.eingriff_id, Kennungen.KEIN_EINGRIFF]
+	_speicher_warten()
+	_uhr_s += host.start_ergebnis().fenster_max_s + 2
+	var abstuerze: int = 0
+	while abstuerze <= VERSUCHE_MAX * ids.size() and _bis_naechster_versuch(host, t_z, ids):
+		abstuerze += 1
+		await _schliessen(host)
+		host = await _host_nach_neuladen()
+
+	assert_int(abstuerze).is_equal(VERSUCHE_MAX * ids.size())
+	for id: int in [erster.eingriff_id, zweiter.eingriff_id]:
+		assert_str(String(_nachweis(host).eintrag_finden(id).grund)) \
+				.is_equal(String(NachweisEintrag.GRUND_VERSUCHE_ERSCHOEPFT))
+	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+	assert_int(_marke_lesen().size()).is_equal(24 * ids.size())
+
+
+# Ein Spielstand von vor dem Nachtrag trägt eine Marke mit 24 Byte. Er lädt ohne Migration und ohne Verlust: Der Zähler gilt
+# weiter, und Welt und Vergleich enden wie ohne Neuladen.
+func test_spielstand_mit_alter_marke_laedt_ohne_verlust() -> void:
+	var k: Array = await _abgebrochen(false)
+	var t_z: int = k[1]
+	var id: int = k[2]
+	var alt: PackedByteArray = PackedByteArray()
+	alt.resize(24)
+	for i: int in 3:
+		var wert: int = [t_z, id, 2][i]
+		for b: int in 8:
+			alt[8 * i + b] = (wert >> (8 * (7 - b))) & 0xFF
+	_adapter.schreiben(EIGENER_AUFTRAG, AdapterFormat.STORE_KLEIN, ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer(),
+			alt, LOG_MAX)
+	_speicher_warten()
+	assert_array(_marke_lesen()).is_equal(alt)
+
+	var host: Host = await _host_nach_neuladen()
+
+	assert_int(_versuche(host, t_z, id)).is_equal(2)
+	assert_int(_zustand(host, id)).is_equal(Z.WIRD_GERECHNET)
+	_fertig_rechnen(host)
+	var e: NachweisEintrag = _nachweis(host).eintrag_finden(id)
+	assert_str(String(e.grund)).is_empty()
+	assert_int(_versuche(host, t_z, id)).is_equal(3)
+	var ergebnis: int = e.ergebnis
+	var kasse: int = _kasse(host)
+	await _schliessen(host)
+	assert_int(ergebnis).is_equal(await _ergebnis_ohne_neuladen())
+	assert_int(kasse).is_equal(_kasse_ohne_neuladen)
+
+
 # AC-3. Jeder Fall aus ADR-0015 Regel 4 und der Platz der Version 2; den gültigen Datensatz prüft AC-1 mit demselben Aufbau.
 func test_ac3_zwischenstand_fehlt_bei_unbrauchbarem_datensatz(fall: String, _test_parameters := [["fehlt"], ["beschaedigt"],
 		["abdruck_weicht_ab"], ["log_gekuerzt"], ["platz_version_2"]]) -> void:
@@ -463,3 +570,26 @@ func _zwischenstand_fehlt_pruefen(host: Host, t_z: int, eingriff: int) -> void:
 		return
 	assert_str(String(e.grund)).is_equal(String(NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT))
 	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+
+
+# Neuladen im offenen Fenster, danach ein zweiter Eingriff im selben Fenster: Der Verlauf ohne alle (ID 0) wird erst mit dem
+# zweiten Platz fällig und muss den ersten Eingriff aus der Zeit vor dem Neuladen mitzählen. Sonst wartet der Nachweis bis
+# zum nächsten Laden auf „Wird gerechnet“.
+func test_zweiter_eingriff_nach_neuladen_im_offenen_fenster_wird_bereit() -> void:
+	var k: Array = await _eingriff_mit_platz()
+	var t_z: int = k[1]
+	await _schliessen(k[0])
+	var host: Host = await _host_nach_neuladen()
+	await _bis_live(host)
+
+	var zweiter: LogEintrag = await _schiffszahl(host, 1)
+
+	assert_object(zweiter).is_not_null()
+	assert_int(_nachweis(host).eintrag_finden(zweiter.eingriff_id).t_z).is_equal(t_z)
+	assert_object(host.start_ergebnis().kern.kontroll_verwaltung().auftrag_finden(t_z, Kennungen.KEIN_EINGRIFF)).is_not_null()
+	_uhr_s += host.start_ergebnis().fenster_max_s + 1
+	_fertig_rechnen(host)
+	assert_bool(_nachweis(host).fenster_freigegeben(t_z)).is_true()
+	for id: int in [k[2], zweiter.eingriff_id]:
+		assert_int(_zustand(host, id)).is_equal(Z.BEREIT)
+		assert_str(String(_nachweis(host).eintrag_finden(id).grund)).is_empty()

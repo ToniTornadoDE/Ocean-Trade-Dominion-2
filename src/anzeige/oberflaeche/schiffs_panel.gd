@@ -9,8 +9,8 @@
 ## Größen aus [ErgebniskarteWerte]; alle Zeilen im Knochenweiß des Panels, nie Zinnober (ADR-0007 §1).
 ##
 ## Statische Helfer für andere Panels: [method ablehnung_text] löst die Ablehnungsgründe von Schiffe und Reisen zum Satz
-## auf (für `Oberflaeche.grund_texte_setzen`), [method vorschau_text] baut den Vorschau-Satz unter der Wahl im
-## Linien-Panel (`LinienPanel.Daten.vorschau`), [method aufteilung_zeilen] die Hafenaufteilung ohne Zeilen mit Wert 0.
+## auf (für `Oberflaeche.grund_texte_setzen`) und [method vorschau_text] baut den Vorschau-Satz unter der Wahl im
+## Linien-Panel (`LinienPanel.Daten.vorschau_zu`).
 ## Keine Animation, kein `_process`, kein Ton.
 ##
 ## Knotennamen: `Titel`, `Lage`, `Danach`, `Richtung`, `Ziel`, `Ankunft`, `Ladung`, `LadungZurueck`, `ZurLinie`.
@@ -49,14 +49,6 @@ const GRUND_ZU_WENIG: StringName = &"zu_wenig_schiffe"
 const GRUENDE_EIGEN: Array[StringName] = [&"soll_unveraendert", &"flotte_max"]
 
 
-## Eine Zeile der Hafenaufteilung (Am Kai, Wartet auf Kai, Wartet auf Abfahrt, Frei auf Reede, freie je Klasse).
-class AufteilungZeile extends RefCounted:
-	## Name der Zeile als fertiger Text des besitzenden Systems.
-	var name: String = ""
-	## Anzahl Schiffe.
-	var wert: int = 0
-
-
 ## Werte eines Bildes aus der Lesesicht von Schiffe und Reisen.
 class Daten extends RefCounted:
 	## Schiffs-ID.
@@ -91,7 +83,7 @@ class Texte extends RefCounted:
 	const DATEI: String = "res://assets/data/darstellung/schiffs_panel.json"
 	## Pflichtschlüssel unter `texte`.
 	const SCHLUESSEL: Array[String] = ["titel", "faehrt", "frei", "ausscheidend", "danach_frei", "ladung_zurueck",
-			"ziel", "ankunft", "ankunft_kurz", "ladung", "leer", "hin", "zurueck", "aufteilung", "zur_linie",
+			"ziel", "ankunft", "ankunft_kurz", "ladung", "leer", "hin", "zurueck", "zur_linie",
 			"vorschau_dazu", "vorschau_dazu_kurz", "vorschau_dazu_ohne", "vorschau_weg", "vorschau_dazu_eins",
 			"vorschau_dazu_kurz_eins", "vorschau_dazu_ohne_eins", "vorschau_weg_eins", "zu_wenig_schiffe",
 			"zu_wenig_schiffe_eins", "soll_unveraendert", "flotte_max", "linie_weg", "geht_nicht"]
@@ -222,15 +214,6 @@ static func ladung_text(texte: Texte, d: Daten) -> String:
 	if d.ueberfuehrung:
 		return texte.f("leer")
 	return texte.f("ladung", {"teu": d.ladung_teu, "kap": d.kapazitaet_teu})
-
-
-## Hafenaufteilung als Texte; Zeilen mit Wert 0 entfallen (Schiffe und Reisen, „je Hafen“).
-static func aufteilung_zeilen(texte: Texte, aufteilung: Array[AufteilungZeile]) -> PackedStringArray:
-	var aus: PackedStringArray = PackedStringArray()
-	for a: AufteilungZeile in aufteilung:
-		if a.wert != 0:
-			aus.append(texte.f("aufteilung", {"name": a.name, "wert": a.wert}))
-	return aus
 
 
 ## Vorschau-Satz zu `zuteilung_vorschau(linie, soll)`: [param aenderung] Schiffe mehr (> 0) oder weniger (< 0),

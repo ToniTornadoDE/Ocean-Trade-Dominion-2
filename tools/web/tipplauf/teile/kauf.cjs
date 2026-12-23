@@ -29,7 +29,7 @@ module.exports = {
     k.ist('Nach dem Neuladen nichts doppelt gebucht', Math.abs(n.kasse - l.kasse) < 100000, `${l.kasse} -> ${n.kasse}`);
     await k.ansehen(g, 'nach-neuladen', 'Karte mit zwei Linien');
     await g.tipp(140, 185, 1800); await g.bild('linie-ny');
-    await g.tipp(195, g.u(267), 1800); await k.ansehen(g, 'aufloesen', 'Rückfrage Hamburg – New York auflösen');
+    await g.tipp(195, g.u(305), 1800); await k.ansehen(g, 'aufloesen', 'Rückfrage Hamburg – New York auflösen');
     await g.rechts(2500); await g.escape();
     const a = await g.sichern();
     k.ist('Linie aufgelöst', !a.linien.some((x) => x.haefen.join() === '1,3' && x.status === 0), JSON.stringify(a.linien));

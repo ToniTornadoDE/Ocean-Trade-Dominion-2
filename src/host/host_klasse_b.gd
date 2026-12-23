@@ -116,6 +116,15 @@ static func zwischenstand_max_anwenden(spielstand: Spielstand, l: Lesung) -> voi
 		spielstand.zwischenstand_max_setzen(wert.wert)
 
 
+## Gibt die Höchstzahl der Kontrollverläufe eines Fensters an [param spielstand] (ADR-0015 Regel 3): `eingriffe_nachweis_max`
+## plus `investitionen_nachweis_max` plus den Verlauf ohne alle. Fehlt ein Wert, bleibt der Vorschlagswert der [LadePipeline].
+static func verlaeufe_je_fenster_anwenden(spielstand: Spielstand, l: Lesung) -> void:
+	var eingriffe: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get(String(KontrollPlaner.NAME_EINGRIFFE)))
+	var investitionen: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get(String(KontrollPlaner.NAME_INVESTITIONEN)))
+	if eingriffe.ok and investitionen.ok and eingriffe.wert >= 0 and investitionen.wert >= 0:
+		spielstand.verlaeufe_je_fenster_setzen(eingriffe.wert + investitionen.wert + 1)
+
+
 ## Gibt `frist_bild_max_ms` an [param spielstand] und [param gruendung] (beide zählen `platz_frist_ms`). [param gruendung]
 ## darf `null` sein.
 static func frist_bild_max_anwenden(spielstand: Spielstand, gruendung: SpielstandGruendung, l: Lesung) -> void:
