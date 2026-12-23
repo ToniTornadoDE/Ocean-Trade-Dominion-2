@@ -180,7 +180,8 @@ func _linie_daten(s: Snapshot, linie: int) -> LinienPanel.Daten:
 	d.text_zu_wenig = SchiffsPanel.ablehnung_text(_schiffs_texte(), SchiffsPanel.GRUND_ZU_WENIG, d.frei)
 	if _fall.begins_with("vorschau"):
 		var aenderung: int = VORSCHAU[_fall]
-		d.vorschau = SchiffsPanel.vorschau_text(_schiffs_texte(), aenderung, 21_600)
+		d.vorschau_zu = func(_soll: int) -> String:
+			return SchiffsPanel.vorschau_text(_schiffs_texte(), aenderung, 21_600)
 	for w: Array in [["hin", "Hamburg", 70], ["zurück", "Rotterdam", 20]]:
 		var r := LinienPanel.Richtung.new()
 		r.richtung = w[0]

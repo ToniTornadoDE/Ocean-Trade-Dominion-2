@@ -109,8 +109,8 @@ class Daten extends RefCounted:
 	var text_zu_wenig: String = ""
 	## Satz an der Grenze `flotte_max` („Mehr Schiffe gehen nicht.“).
 	var text_flotte_max: String = ""
-	## Vorschau-Satz von Schiffe und Reisen zur gewählten Zahl; leer ohne.
-	var vorschau: String = ""
+	## Vorschau-Satz von Schiffe und Reisen zur Zielzahl: `func(soll: int) -> String`; ungültig ohne.
+	var vorschau_zu: Callable = Callable()
 
 
 ## Wortlaute und Maße aus `assets/data/darstellung/linien_panel.json`.
@@ -704,12 +704,13 @@ func _feld(oben: KnotenAbgleich, d: Daten) -> void:
 			auf_bedarf_gesperrt(), auf_bedarf))
 	z.fertig()
 	var grund: String = grund_text()
-	var vorschau: bool = gewaehlt() and not d.vorschau.is_empty()
+	var satz: String = d.vorschau_zu.call(ziel()) if gewaehlt() and d.vorschau_zu.is_valid() else ""
+	var vorschau: bool = not satz.is_empty()
 	if not grund.is_empty():
 		# Der Grund beginnt den Vorschau-Satz (Z2), damit das Feld mit beiden seine Höhe hält.
-		_label(ab, "Grund", grund + " " + d.vorschau if vorschau else grund, _werte.groesse_klein, _werte.schrift)
+		_label(ab, "Grund", grund + " " + satz if vorschau else grund, _werte.groesse_klein, _werte.schrift)
 	elif vorschau:
-		_label(ab, "Vorschau", d.vorschau, _werte.groesse_klein, _werte.schrift_leise)
+		_label(ab, "Vorschau", satz, _werte.groesse_klein, _werte.schrift_leise)
 	if gewaehlt() and not _prognose_text.is_empty():
 		_label(ab, "Prognose", _prognose_text, _werte.groesse_klein, _werte.schrift)
 	ab.fertig()

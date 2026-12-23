@@ -562,7 +562,8 @@ static func _investitionen_im_besuch(port: LesesichtPort) -> int:
 ## `fracht`; `flotte_max` aus den Regeldaten von Schiffe und Reisen. Mit [param schiffs_texte] kommen die Sätze zu
 ## `zu_wenig_schiffe` und `flotte_max` und die Richtungswörter dazu; [param texte] (`func(schluessel) -> String`)
 ## löst Hafennamen auf. Linien haben keinen eigenen Namen und heißen nach ihren Häfen ([method _linien_name]); die Lage
-## kommt als Wort aus [param linien_texte], ohne sie bleibt sie leer. Die Vorschau gibt keine Sicht her: sie bleibt leer.
+## kommt als Wort aus [param linien_texte], ohne sie bleibt sie leer. Den Vorschau-Satz zur gewählten
+## Schiffszahl liefert `zuteilung_vorschau` der Sicht `schiffe` mit den Wörtern aus [param schiffs_texte].
 ## Ungültig ohne Register oder Befund.
 static func linien_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		schiffs_texte: SchiffsPanel.Texte = null, besitzer: int = KommandoDienst.BESITZER_SPIELER,
@@ -612,6 +613,8 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 					if schiffs_texte != null:
 						e.text = SchiffsPanel.ladung_text(schiffs_texte, _schiff_daten(s, schiffe, welt, texte))
 					d.schiffe.append(e)
+			if schiffs_texte != null:
+				d.vorschau_zu = _vorschau_zu(schiffe, linie, schiffs_texte)
 		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
 		if fracht != null and ls != null:
 			for r: int in [Linie.Richtung.HIN, Linie.Richtung.ZURUECK]:
@@ -629,6 +632,18 @@ static func linien_leser(register: LesesichtRegister, befund: Object, texte: Cal
 			d.text_zu_wenig = SchiffsPanel.ablehnung_text(schiffs_texte, SchiffsPanel.GRUND_ZU_WENIG, d.frei)
 			d.text_flotte_max = SchiffsPanel.ablehnung_text(schiffs_texte, &"flotte_max")
 		return d
+
+
+# Vorschau-Satz der Schiffszahl `func(soll: int) -> String` für [param linie] aus [param schiffe]; leer ohne betroffene
+# Schiffe. Die Ankunft zählt ab dem Stand der Sicht.
+static func _vorschau_zu(schiffe: SchiffeLesesicht, linie: int, schiffs_texte: SchiffsPanel.Texte) -> Callable:
+	return func(soll: int) -> String:
+		var v: ZuteilungVorschau = schiffe.zuteilung_vorschau(linie, soll)
+		var ankunft_s: int = SchiffsPanel.ANKUNFT_KEINE
+		if v.fruehste_ankunft != ZuteilungVorschau.KEINE:
+			ankunft_s = v.fruehste_ankunft - schiffe.gueltig_ab_s
+		var aenderung: int = v.betroffene if soll > schiffe.schiffe_zugeteilt(linie) else -v.betroffene
+		return SchiffsPanel.vorschau_text(schiffs_texte, aenderung, ankunft_s)
 
 
 ## Leser des Schiffs-Panels `func(snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten` aus der Sicht `schiffe`

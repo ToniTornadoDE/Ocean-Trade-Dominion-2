@@ -10,7 +10,7 @@
 ##
 ## Statische Helfer für andere Panels: [method ablehnung_text] löst die Ablehnungsgründe von Schiffe und Reisen zum Satz
 ## auf (für `Oberflaeche.grund_texte_setzen`), [method vorschau_text] baut den Vorschau-Satz unter der Wahl im
-## Linien-Panel (`LinienPanel.Daten.vorschau`), [method aufteilung_zeilen] die Hafenaufteilung ohne Zeilen mit Wert 0.
+## Linien-Panel (`LinienPanel.Daten.vorschau_zu`), [method aufteilung_zeilen] die Hafenaufteilung ohne Zeilen mit Wert 0.
 ## Keine Animation, kein `_process`, kein Ton.
 ##
 ## Knotennamen: `Titel`, `Lage`, `Danach`, `Richtung`, `Ziel`, `Ankunft`, `Ladung`, `LadungZurueck`, `ZurLinie`.
