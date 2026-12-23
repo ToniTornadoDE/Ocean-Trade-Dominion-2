@@ -22,6 +22,8 @@ module.exports = { phase: 1, frist: 300, async lauf(k) {
       await g.tipp(W / 2, g.u(22), 1500); await g.tipp(195, g.u(48), 1500); await g.tipp(195, g.u(190), 800);
       await g.p.evaluate((t) => navigator.clipboard.writeText(t), text);
       await g.p.keyboard.press('Control+V'); await g.w(1500); await g.bild('text'); await g.rechts(4000); await g.bild('danach');
+      // Ist die Welt älter als ein paar Minuten, läuft erst der Zeitraffer; danach steht das Rückkehr-Blatt.
+      await g.bis('Karte oder Rückkehr-Blatt', async () => (await g.leisteDa()) || (await g.rueckkehrBlatt()), 60000);
       if (await g.rueckkehrBlatt()) await g.weiter();
       await g.karte(60000); await k.ansehen(g, 'karte', 'Karte der importierten Welt');
       k.ist('Die Welt ist importiert', (await g.sichern()).name === 'Nord');

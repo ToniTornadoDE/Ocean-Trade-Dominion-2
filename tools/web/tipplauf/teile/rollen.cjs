@@ -1,5 +1,5 @@
 // Eine Liste rollt so weit wie der Finger: Kontor bei 375 × 568 und 390 × 844, Faktor 1, 2 und 3. Gemessen an der Lage der Lücken zwischen
-// den Einträgen (je 60 dp) bei gehaltenem Finger; doppeltes Rollen läge um 36 statt 48 dp versetzt.
+// den Einträgen (je 52 dp) bei gehaltenem Finger; der Hinweis „scrollt · N weitere“ am unteren Rand rollt nicht mit und bleibt außen vor.
 'use strict';
 const WEG = 48;
 module.exports = {
@@ -10,7 +10,7 @@ module.exports = {
       const wo = `${bild.W} × ${bild.H}, Faktor ${faktor}`;
       const g = await k.geraet({ tag: `${bild.W}-f${faktor}`, ...bild, faktor });
       await g.legen(k.welt('jung')); await g.karte(); await g.tipp(187, g.u(36), 1500);
-      const spalte = async () => { const p = []; for (let y = g.u(176); y < g.u(23); y++) p.push([30, y]); return (await g.farben(p)).map((f) => f === '#184C58'); };
+      const spalte = async () => { const p = []; for (let y = g.u(176); y < g.u(36); y++) p.push([30, y]); return (await g.farben(p)).map((f) => f === '#184C58'); };
       const vorher = await spalte();
       const y = g.u(50); await g.te('touchStart', 187, y); await g.w(200);
       // Schritte über 8 dp (`zug_ab`), sonst zählt die Liste den Weg bis zur Schwelle nicht mit.
