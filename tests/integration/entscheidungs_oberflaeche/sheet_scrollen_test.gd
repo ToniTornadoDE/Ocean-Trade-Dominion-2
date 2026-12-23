@@ -433,7 +433,7 @@ func test_was_ist_neu_haelt_weiter_im_bild_und_scrollt_bis_zum_letzten_punkt() -
 		var weiter: Rect2 = blatt.weiter_knopf().get_global_rect()
 		assert_float(weiter.end.y).override_failure_message(wo).is_equal_approx(bild["h"] - bild["safe_u"] - 16.0, 1.0)
 		assert_float(_gemeldet()).override_failure_message(wo).is_equal_approx(_o.sheet().global_position.y, 1.0)
-		var letzter: Control = blatt.rolle().inhalt().get_children().back()
+		var letzter: Control = blatt.rolle().inhalt().get_children().back().get_children().back()
 		blatt.rolle().scroll_vertical = 100_000
 		await _layout()
 		assert_bool(blatt.rolle().get_global_rect().grow(1.0).encloses(letzter.get_global_rect())) \

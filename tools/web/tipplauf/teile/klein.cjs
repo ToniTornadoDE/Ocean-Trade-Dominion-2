@@ -7,10 +7,10 @@ module.exports = {
     await g.gruenden('Klein'); k.ist('Gegründet', (await g.sichern()).name === 'Klein'); await k.ansehen(g, 'karte', 'Karte und Leiste');
     const mitte = g.W / 2;
     const kontor = async (e) => { // die Liste zeigt hier nur drei Zeilen
-      const oben = { abrechnung: 155, logbuch: 94, investieren: 35 }; const unten = { darstellung: 163, spielstand: 43 }; const mittig = { grundsaetze: 174, kredit: 114 };
+      const oben = { abrechnung: 159, logbuch: 107, investieren: 55 }; const unten = { spielstand: 40 }; const mittig = { grundsaetze: 156, kredit: 104, darstellung: 52 };
       await g.tipp(mitte, g.u(36), 1200);
       if (!(e in oben)) await g.zieh(mitte, g.u(40), -400);
-      if (e in mittig) await g.zieh(mitte, g.u(150), 109, 700);
+      if (e in mittig) await g.zieh(mitte, g.u(170), 150, 700);
       await g.bild(`kontor-${e}`); await g.tipp(mitte, g.u(oben[e] || unten[e] || mittig[e]), 1500);
     };
     const wege = { Abrechnung: () => kontor('abrechnung'), Logbuch: () => kontor('logbuch'), Investieren: () => kontor('investieren'),

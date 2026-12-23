@@ -25,7 +25,9 @@ const STUNDE = 3600e3;
 const FARBE = { sheet: '#184C58', leiste: '#082C38', laden: '#0C3440', blatt: '#ECE4D4' };
 
 /** Läuft in jeder Seite vor dem Spiel. */
-function geraet([app, oben, unten]) {
+function geraet([app, oben, unten, einstellung]) {
+  // „Was ist neu“ gilt als gesehen, sonst steht es nach dem Zurücklegen einer Welt vor jedem Teil (einstieg/022).
+  try { if (!localStorage.getItem('otd.geraet.v1')) localStorage.setItem('otd.geraet.v1', JSON.stringify(einstellung)); } catch (e) { /* leere Seite */ }
   const media = window.matchMedia.bind(window);
   if (app) {
     window.matchMedia = (q) => (q.includes('display-mode: standalone')
@@ -91,14 +93,15 @@ async function speicherLegen(liste) {
 
 class Geraet {
   constructor(browser, k, o) {
-    Object.assign(this, { browser, k, W: 390, H: 844, faktor: 3, oben: 47, unten: 34, app: true, tag: '' }, o);
+    Object.assign(this, { browser, k, W: 390, H: 844, faktor: 3, oben: 47, unten: 34, app: true, tag: '',
+      einstellung: { v: 1, neu_gesehen: '999.0.0' } }, o);
     this.konsole = [];
   }
 
   async an() {
     this.ctx = await this.browser.newContext({ viewport: { width: this.W, height: this.H }, hasTouch: true, isMobile: true,
       deviceScaleFactor: this.faktor, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
-    await this.ctx.addInitScript(geraet, [this.app, this.oben, this.unten]);
+    await this.ctx.addInitScript(geraet, [this.app, this.oben, this.unten, this.einstellung]);
     this.p = await this.seite();
     return this;
   }
@@ -207,10 +210,10 @@ class Geraet {
     await this.w(1000); await this.tipp(113, this.u(120), 1500);
   }
 
-  /** Öffnet einen Eintrag des Kontors, von der Karte aus. Die unteren vier stehen erst nach dem Wischen da. */
+  /** Öffnet einen Eintrag des Kontors, von der Karte aus. Die unteren fünf stehen erst nach dem Wischen da. */
   async kontor(eintrag) {
-    const oben = { abrechnung: 227, logbuch: 167, investieren: 107, grundsaetze: 47 };
-    const unten = { kredit: 224, darstellung: 164, einstieg: 104, spielstand: 44 };
+    const oben = { abrechnung: 231, logbuch: 179, investieren: 127, grundsaetze: 75 };
+    const unten = { kredit: 242, darstellung: 202, einstieg: 150, neuigkeiten: 95, spielstand: 40 };
     await this.tipp(this.W / 2, this.u(36), 1200);
     if (eintrag in unten) await this.zieh(this.W / 2, this.u(70), -400);
     await this.tipp(this.W / 2, this.u(oben[eintrag] || unten[eintrag]), 1500);

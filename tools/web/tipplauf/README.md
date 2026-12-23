@@ -36,6 +36,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `takt` | Takt im Linien-Panel wählen und setzen; „Ohne eigenen Nachweis“ nach drei Maßnahmen (390 × 844, 320 × 568) |
 | | `umzug` | „Spielstand importieren“ auf dem Gründungsblatt: abbrechen, Stand einfügen, Karte (390 × 844, 320 × 568) |
 | | `fahrt` | ein Schiff rückt auf der Karte weiter: drei Aufnahmen derselben Reise, dazu der Ausschnitt um die Linie |
+| | `neuigkeiten` | „Was ist neu“ nach einem Update, nach der Rückkehr und aus dem Kontor (390 × 844, 320 × 568, 200 % Text) |
 | | `amkai` | Grundsatz „Am Kai“ auf alle drei Werte |
 | | `prognose` | Ergebniskarte mit Prognose („wie prognostiziert“) |
 | 2, allein | `bremse` | Rückkehr nach 48 h bei 6-fach gebremster CPU |

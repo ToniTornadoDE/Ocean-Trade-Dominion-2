@@ -1,7 +1,7 @@
 ## Inhalt des Sheets „Was ist neu“ (einstieg/022; GDD Einstieg Regel 14, Entscheidungs-Oberfläche Regel 8; EI-UX-AC-30).
 ##
-## Nur Lesetext: Titel, je Version Nummer und Tag, die neuen Dinge und darunter „Behoben“. Bei einer Version steht ihre
-## Zeile fest unter dem Titel, bei mehreren über ihrem Abschnitt im scrollenden Teil. „Weiter“ steht nur auf Ebene 1
+## Nur Lesetext: Titel, je Version Nummer und Tag, die neuen Dinge und darunter „Behoben“. Nur der Titel steht fest; die
+## Zeile der Version scrollt mit, damit bei 200 % Text genug Platz zum Lesen bleibt. „Weiter“ steht nur auf Ebene 1
 ## ([param weiter] gültig) fest am unteren Rand. Wortlaute, Farben und Größen kommen aus [Abrechnungsbogen.Werte].
 class_name EoNeuigkeitenBlatt
 extends VBoxContainer
@@ -21,15 +21,13 @@ func _init(versionen: Array[Neuigkeiten.Version], werte: Abrechnungsbogen.Werte,
 	add_theme_constant_override(&"separation", int(werte.zeilen_rand))
 	var titel: Label = _label(self, werte.f("neuigkeiten"), werte.knochenweiss)
 	titel.name = EoEbenenKopf.TITEL
-	if versionen.size() == 1:
-		_label(self, _versionszeile(versionen[0]), werte.knochen_zwei, werte.schrift_zeile)
-	_rolle = RollBereich.new(int(werte.zeilen_rand))
+	# Zwischen den Absätzen doppelt so viel Luft wie sonst zwischen Zeilen, damit jede Überschrift zu ihrem Text gehört.
+	_rolle = RollBereich.new(int(werte.zeilen_rand) * 2)
 	add_child(_rolle)
 	for v: Neuigkeiten.Version in versionen:
-		if versionen.size() > 1:
-			if v != versionen[0]:
-				_linie()
-			_label(_rolle.inhalt(), _versionszeile(v), werte.knochen_zwei, werte.schrift_zeile)
+		if v != versionen[0]:
+			_linie()
+		_label(_rolle.inhalt(), _versionszeile(v), werte.knochen_zwei, werte.schrift_zeile)
 		_version_zeigen(v)
 	if weiter.is_valid():
 		_weiter_bauen()
@@ -72,19 +70,25 @@ func _versionszeile(v: Neuigkeiten.Version) -> String:
 
 func _version_zeigen(v: Neuigkeiten.Version) -> void:
 	for punkt: PackedStringArray in v.neu:
-		var block := VBoxContainer.new()
-		block.mouse_filter = Control.MOUSE_FILTER_PASS
-		block.add_theme_constant_override(&"separation", 0)
-		_rolle.inhalt().add_child(block)
+		var block: VBoxContainer = _absatz(0)
 		_fett(_label(block, punkt[0], _werte.knochenweiss, _werte.schrift_feld))
 		_label(block, punkt[1], _werte.knochen_zwei, _werte.schrift_zeile)
 	if v.behoben.is_empty():
 		return
 	if not v.neu.is_empty():
 		_linie()
-	_fett(_label(_rolle.inhalt(), _werte.f("neuigkeiten_behoben"), _werte.knochenweiss, _werte.schrift_feld))
+	var liste: VBoxContainer = _absatz(int(_werte.zeilen_rand))
+	_fett(_label(liste, _werte.f("neuigkeiten_behoben"), _werte.knochenweiss, _werte.schrift_feld))
 	for satz: String in v.behoben:
-		_label(_rolle.inhalt(), satz, _werte.knochen_zwei, _werte.schrift_zeile)
+		_label(liste, satz, _werte.knochen_zwei, _werte.schrift_zeile)
+
+
+func _absatz(abstand: int) -> VBoxContainer:
+	var a := VBoxContainer.new()
+	a.mouse_filter = Control.MOUSE_FILTER_PASS
+	a.add_theme_constant_override(&"separation", abstand)
+	_rolle.inhalt().add_child(a)
+	return a
 
 
 # [param groesse] 0: Größe des Themes, wie die Titel der anderen Blätter.
@@ -93,6 +97,7 @@ func _label(eltern: Control, text: String, farbe: Color, groesse: int = 0) -> La
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override(&"font_color", farbe)
+	l.add_theme_constant_override(&"line_spacing", 0)
 	if groesse > 0:
 		l.add_theme_font_size_override(&"font_size", groesse)
 	eltern.add_child(l)
