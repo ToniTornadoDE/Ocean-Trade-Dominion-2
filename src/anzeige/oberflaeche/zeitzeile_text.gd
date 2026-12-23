@@ -45,7 +45,8 @@ static func bilden(quellen: Quellen, snapshot: Snapshot, jetzt_s: int) -> Zeitze
 	var zeit: int = Linie.KEINE
 	for s: SchiffeLesesicht.SchiffSicht in quellen.schiffe.call(snapshot):
 		var z: int = _ereigniszeit(s)
-		if s.besitzer != quellen.besitzer or z == Linie.KEINE:
+		# Ohne Zielhafen gibt es keinen Satz zur Ankunft.
+		if s.besitzer != quellen.besitzer or z == Linie.KEINE or (_faehrt(s) and s.ziel_hafen <= 0):
 			continue
 		if schiff == null or z < zeit or (z == zeit and s.quelle < schiff.quelle):
 			schiff = s

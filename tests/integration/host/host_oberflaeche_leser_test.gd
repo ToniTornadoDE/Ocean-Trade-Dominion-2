@@ -118,7 +118,8 @@ func _schiff(quelle: int, besitzer: int, linie: int, zustand: int) -> SchiffeLes
 	s.linie = linie
 	s.zustand = zustand
 	s.hafen = HAFEN_A
-	s.ziel_hafen = HAFEN_B
+	# Wie im Spiel: Die Schiffe-Sicht des Kerns kennt den Zielhafen fahrender Schiffe nicht (SchiffeSystem.lesesicht).
+	s.ziel_hafen = 0 if zustand == SchiffeLesesicht.ZUSTAND_FAEHRT else HAFEN_A
 	return s
 
 
@@ -602,3 +603,24 @@ func test_zeitzeile_hoehe_gleicht_rand_oben_der_karte() -> void:
 	var karte: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/darstellung/karte.json"))
 
 	assert_int(werte.hoehe).is_equal(int(karte["rand_oben"]))
+
+
+# Zielhafen fahrender Schiffe aus Linie, Richtung und Zustand; die Sicht des Kerns liefert ihn als 0.
+func test_host_oberflaeche_leser_ziel_folgt_richtung_und_ueberfuehrung() -> void:
+	var netz: LiniennetzLesesicht = _register.sichten[&"liniennetz"]
+	netz._linien[LINIE].haefen = [HAFEN_A, HAFEN_B, 3] as Array[int]
+	var hin: Linie.Richtung = Linie.Richtung.HIN
+	var zurueck: Linie.Richtung = Linie.Richtung.ZURUECK
+	for fall: Array in [
+		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_A, hin, HAFEN_B],
+		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_B, hin, 3],
+		[SchiffeLesesicht.ZUSTAND_FAEHRT, HAFEN_B, zurueck, HAFEN_A],
+		[SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG, HAFEN_B, hin, 3],
+		[SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG, HAFEN_B, zurueck, HAFEN_A],
+	]:
+		var s: SchiffeLesesicht.SchiffSicht = _schiff(500, SPIELER, LINIE, fall[0])
+		s.ziel_hafen = 0
+		s.hafen = fall[1]
+		s.richtung = fall[2]
+		HostOberflaeche._ziel_ergaenzen(s, netz)
+		assert_int(s.ziel_hafen).is_equal(fall[3])

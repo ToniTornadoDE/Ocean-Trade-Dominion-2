@@ -42,6 +42,8 @@
 
 **Status**: [x] Vorhanden, 2026-12-22. Bilder aus dem Web-Bau „Spieler“ im nachgestellten App-Modus, frisch gegründete Welt: `eo-zeitzeile-390-2026-12-22.png`, `eo-zeitzeile-320-2026-12-22.png`; mit Band im Tab `eo-zeitzeile-band-2026-12-22.png`. Wiederholbar mit `node tools/web/tipplauf/lauf.cjs <Bau> --teil zeitzeile`. Nicht am Telefon geprüft.
 
+**Nachtrag 2026-12-23**: Bei fahrenden Schiffen fehlte der Hafenname („Küstenfrachter in  um 04:00“), weil die Schiffe-Sicht des Kerns `ziel_hafen` als 0 liefert. Der Host ergänzt ihn aus der Linie, auch für „Ziel“ im Schiffs-Panel. Tests: `tests/integration/host/host_oberflaeche_leser_test.gd`. Bilder: `eo-zeitzeile-ankunft-390-2026-12-23.png`, `eo-zeitzeile-ankunft-320-2026-12-23.png`.
+
 ## Offen
 
 - Im Browser-Tab steht das Band „Probe im Browser“ dauerhaft, dort ist die Zeile deshalb nie zu sehen. Ob es dabei bleibt, entscheidet der Nutzer.

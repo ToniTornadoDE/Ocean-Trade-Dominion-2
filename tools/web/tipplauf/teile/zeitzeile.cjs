@@ -10,6 +10,9 @@ module.exports = { phase: 1, frist: 240, async lauf(k) {
     await g.tipp(W - 60, g.u(36), 1500); await g.bild('nah');
     await g.tipp(W - 60, g.u(36), 1500);
     await g.tipp(W / 2, g.u(36), 1500); await g.bild('kontor');
+    // 40 Minuten später fährt das Schiff: Die Zeile muss den Zielhafen nennen.
+    await g.sichern(); await g.plus(40 * 60e3); await g.neuLaden(); await g.w(9000); await g.zurKarte();
+    await k.ansehen(g, 'ankunft', 'Ankunft mit Hafenname, z. B. „Küstenfrachter in Rotterdam um 04:00“');
     await g.aus();
   }
   const t = await k.geraet({ tag: 'tab', app: false, faktor: 2 });
