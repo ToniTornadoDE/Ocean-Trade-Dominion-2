@@ -178,4 +178,4 @@ Die Landfläche blieb bei manchen Maßstäben ungefüllt (die Zerlegung läuft j
 zog der Bildschirmrand Namen ferner Häfen ins Bild (jetzt gilt der Weltrand). AC-4 ohne Engpass: Name in Sektor 6 statt 2.
 Offen: „Perth“ auf 320 × 568. Bilder: `production/qa/evidence/karte-018-evidence.md`.
 
-**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder neu aufgenommen, keine Abweichung. Status „In Review“.
+**Nachtrag 2026-12-23** (gilt vor dem älteren Verdict oben): Bilder im Hauptordner neu aufgenommen, keine Abweichung; die Lupen in `karte-018/` sind vom 2026-12-22. Status „In Review“.

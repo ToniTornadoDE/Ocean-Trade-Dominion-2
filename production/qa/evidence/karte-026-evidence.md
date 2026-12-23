@@ -72,6 +72,10 @@ steht 8,3 dp neben der Marke; Marke und Frachtpunkt unverändert. Übersicht in 
 
 **Nachtrag 2026-12-23 (AC-37 vollständig, AC-38 gemessen, alle Bilder neu aufgenommen):**
 
+- AC-36: `eg-zeitraffer-ohne-marke.png` und `eg-rueckkehr-einsetzen.png` neu. Zeitstempel aus der Browser-Konsole (Playwright, bis zum
+  Anhalten bei 100 ms): Die Marken beginnen 224 ms nach `ende()`, also nach den 150 ms, und steigen gleichmäßig bis Deckkraft 0,575. Den
+  vollen Verlauf bis 100 % zeigt die Messung oben (241 bis 474 ms, rund 34 ms je Bild). Neuer und endender Engpass, reduzierte
+  Bewegung: `karte_engpass_test.gd`.
 - AC-37, Abstände stehen jetzt im Bild. Knoten mit 12 Linien, Dichte-Stufe 2 und Prognose-Bahn: Route 5,5, Ring 10,0, Name 16,7,
   Frachtpunkte 9,1, Bildrand 155,2 dp. Hafen 20 dp vom Bildrand: Route 21,5, Ring 4,0, Name 59,6, Bildrand 20,1 dp.
 - Dabei gefundener Fehler, behoben: Bei einem Hafen 28 bis 34 dp vom Bildrand setzte die Platzwahl die Marke außerhalb des Bilds,

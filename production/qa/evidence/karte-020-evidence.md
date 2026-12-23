@@ -51,7 +51,7 @@ Das Schwinden beginnt in der Karte etwa ein Bild vor dem ersten gemeldeten Bild 
 
 **Nachtrag 2026-12-23:** Alle Bilder neu aufgenommen.
 
-- AC-63 erfüllt: `fn-rueckkehr-ansicht-echtes-spiel.png` (Spieler-Bau, 26 h Abwesenheit) zeigt „abgeliefert 160 TEU“ in der
+- AC-63 erfüllt: `fn-rueckkehr-ansicht-echtes-spiel.png` (Spieler-Bau aus d6d90261, 26 h Abwesenheit) zeigt „abgeliefert 210 TEU“ in der
   Rückkehr-Ansicht und die Frachtpunkte mit dem Endstand auf der Karte.
 - AC-64, mit Abweichung: `tests/integration/karte/karte_fracht_ruhe_tag_test.gd` lässt den echten Kern und die echte Karte laufen und
   prüft je Bild. Ganzer Spieltag (`KARTE_GANZER_TAG=1`): 9 755 Bilder, 45 Stufenwechsel, 12 Häfen, 0 Verstöße. In der Suite läuft ein

@@ -44,5 +44,5 @@ Unit-Tests: `tests/unit/karte/karte_engpass_test.gd` (Umriss, Sektor der Platzwa
 `eg-beide-gruende.png` zeigen jetzt die Kette aus zwei wartenden Schiffen. `eg-hafen-panel-kai-und-umstieg.png`: Titel „Lissabon ·
 Kai und Umstieg“ (AC-33). `eg-hafen-panel-umstieg.png`: „Lissabon · Umstieg“ (AC-34). `eg-liste-und-2-weitere.png`: „und 2 weitere“
 ohne Marke, gemessen `#c8c0b0` (Knochen-Zwei), auf dem Stand mit der neuen Liste aus 8a562cd7 (AC-35). Fälle `g_panel_beide`,
-`g_panel_umstieg`, `g_liste` in `tests/web/karte/karte_gegenstuecke_beleg.gd`, Wortlaute aus `HostBrennpunktTexte`. Offen ist nur die
-Bildabnahme.
+`g_panel_umstieg`, `g_liste` in `tests/web/karte/karte_gegenstuecke_beleg.gd`, Wortlaute aus `HostBrennpunktTexte`. Die Werte
+„Kai-Last 0 %“ und „Stau seit 9 h“ in den Panels sind Platzhalter der Beleg-Szene. Offen ist nur die Bildabnahme.
