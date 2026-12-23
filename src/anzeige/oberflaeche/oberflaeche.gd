@@ -1520,7 +1520,8 @@ func _inhalt_abgleichen() -> void:
 				_inhalt_knoten = ks
 		GRUNDSAETZE:
 			if _grundsaetze != null and is_same(oben, _grundsaetze_fuer):
-				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h)
+				var g := EoGrundsaetzeBlattKnoten.new(_grundsaetze, _zeit_ms, _masse, _grundsaetze_zeile_h,
+						_ek_werte.groesse_klein if _ek_werte != null else 0)
 				_sheet.add_child(g)
 				_inhalt_knoten = g
 				g.nachweis_hinweis_setzen(_neue_nachweis_zeile())
