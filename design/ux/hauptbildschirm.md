@@ -298,7 +298,7 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 | Reduzierte Bewegung | alle Übergänge springen in den Endzustand (Transitions) | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Leiste gegen Karte | Petrol-Tief gegen Petrol-Grund hat nur 1,11:1; die Fläche trägt keine Bedeutung, die Kante in Petrol-Hoch trennt. Im Freien am Gerät prüfen | Gerätetest |
 | Screenreader | im MVP nicht vorgesehen (17 OQ-3, Karte OQ-8) | bis Alpha |
-| Systemschrift | Textgröße nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße, wenn lesbar, sonst Feld „Textgröße“ im Darstellung-Sheet (`kontor.md`), Stufen bis 200 %; ersetzt die frühere Festlegung „feste Größen, 130 % als Reserve“ (W2). Leiste und Zeitzeile sind davon ausgenommen (Zeitzeile: der Rand oben misst fest 24 dp; Leiste: Pille „3 Brennpunkte“; `design/accessibility-requirements.md`). Überlänge in der Leiste fängt der Edge Case `pille_b` auf | ADR; Testplan „Leiste ausgenommen“ |
+| Systemschrift | Textgröße nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße, wenn lesbar, sonst Feld „Textgröße“ im Darstellung-Sheet (`kontor.md`), Stufen bis 200 %; ersetzt die frühere Festlegung „feste Größen, 130 % als Reserve“ (W2). Leiste und Zeitzeile sind davon ausgenommen (Zeitzeile: der Rand oben misst fest 24 dp; Leiste: Pille „3 Brennpunkte“; `design/accessibility-requirements.md`), ebenso die Schriften auf der Karte (Hafennamen, Zahlen; Entscheidung des Nutzers 2026-12-23). Überlänge in der Leiste fängt der Edge Case `pille_b` auf | ADR; Testplan „Leiste ausgenommen“ |
 
 ---
 
