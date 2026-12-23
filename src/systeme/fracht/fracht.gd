@@ -113,7 +113,7 @@ func welt_setzen(welt: WeltLeser) -> void:
 ## der Antwort neu, aber nur für Besitzer, deren Menge aktiver und bedienter Linien sich geändert hat.
 ## Ein Besitzer ohne solche Linie erhält einen leeren Plan.
 func wegplan_lesen(besitzer: int) -> Wegplan:
-	_wegplan_aktualisieren()
+	_wegplan_aktualisieren(_liniennetz_sicht())
 	return _wegplan.plan(besitzer)
 
 
@@ -125,13 +125,13 @@ func wegplan_rechnungen() -> int:
 ## Hook (ADR-0005 §2): rechnet eine übrig gebliebene Schmutzmarke nach dem Kommando oder Ereignis
 ## genau einmal ab.
 func abschluss_nach_aufruf() -> void:
-	_wegplan_aktualisieren()
+	_wegplan_aktualisieren(_liniennetz_sicht())
 
 
-# Rechnet bei gesetzter Marke neu und lässt die Ladung der betroffenen Besitzer ohne Weg zu
+# Rechnet bei gesetzter Marke mit der Sicht `netz` neu und lässt die Ladung der betroffenen Besitzer ohne Weg zu
 # Welt-Ladung werden (Story 016, Regel 7); der Rückfall läuft nur nach einer Rechnung.
-func _wegplan_aktualisieren() -> void:
-	for besitzer: int in _wegplan.aktualisieren(_liniennetz_sicht(), _zustand.bediente_linien()):
+func _wegplan_aktualisieren(netz: LiniennetzLesesicht) -> void:
+	for besitzer: int in _wegplan.aktualisieren(netz, _zustand.bediente_linien()):
 		BesitzRueckfall.anwenden(_zustand, besitzer, _wegplan.plan(besitzer))
 
 
@@ -224,7 +224,7 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
 	_wegplan.schmutz_setzen()
-	_wegplan_aktualisieren()
+	_wegplan_aktualisieren(_liniennetz_sicht())
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_phasen_ableiten(zaehler)
 	_wandel_s = _naechster_tag_s(lesesichten.laufzeit_s() if lesesichten != null else 0, zaehler)
@@ -283,10 +283,11 @@ func geplante_ereignisse() -> Array[Ereignis]:
 ## Regel 14). Außer der Neurechnung des Wegplan-Caches wirkungsfrei; auch ein Fork liest sie über seine Kopie.
 ## Der Hook [method lesesicht] ruft diese Methode mit der Laufzeit des Registers.
 func lesesicht_aufbauen(jetzt: int) -> FrachtLesesicht:
-	_wegplan_aktualisieren()
+	# Einmal für Wegplan und Linien: Ihr Bau liest auch die Schiffe. Die Sicht gilt nur in diesem Aufruf (ADR-0005 §3).
+	var netz: LiniennetzLesesicht = _liniennetz_sicht()
+	_wegplan_aktualisieren(netz)
 	var besitzer: Array[int] = []
 	var linien: Array[Vector2i] = []
-	var netz: LiniennetzLesesicht = _liniennetz_sicht()
 	if netz != null:
 		for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
 			linien.append(Vector2i(ls.quelle, ls.besitzer))

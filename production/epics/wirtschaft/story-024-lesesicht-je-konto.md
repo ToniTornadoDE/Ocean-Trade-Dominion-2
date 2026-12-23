@@ -95,3 +95,13 @@ Die Lesesicht je Konto liefert `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt
 - "Summen ... je Schiffsklasse" gelesen als Deckung je Klasse (`deckt(klasse)`); keine Summen je Klasse. · kept 2026-12-15
 - `hauptbuch` enthält alle noch ungefalteten Zeilen (Kopien); `rahmen` und `betrieb_aufgelaufen` zur Laufzeit des Registers. · kept 2026-12-15
 - Ohne Konto liefert `lesesicht` null; unbekannte Klasse in `deckt` ergibt false. · kept 2026-12-15
+
+## Nachtrag 2026-12-23: Schiffe je Aufruf nur einmal lesen
+
+**Befund:** Seit die Schiffe-Sicht das Liniennetz liest (`be25e202`), kostet ihr Bau rund 0,13 ms statt 0,02 ms (Desktop). `Wirtschaft.lesesicht_aufbauen` baute sie viermal (Flotte, eigener Rahmen, Rahmen je Konto), `Fracht.lesesicht_aufbauen` las das Liniennetz und damit die Schiffe zweimal. In der echten Hauptszene entstanden so 12 Schiffe-Sichten je gezeichnetem Bild, davon 8 im Snapshot.
+
+**Behebung:** Beide Methoden lesen die fremde Sicht einmal und reichen sie im selben Aufruf weiter. Es gibt keinen Zwischenspeicher; ADR-0005 §3 verbietet ihn im Register. Übrig sind 6 je Bild, davon 4 im Snapshot (Schiffe, Liniennetz, Fracht, Wirtschaft).
+
+**Messung** (Desktop, Median, Stand nach 48 Spielstunden): Sicht der Wirtschaft 0,68 ms auf 0,27 ms, ganzer Snapshot 2,75 ms auf 2,20 ms. iPhone nicht gemessen.
+
+**Belege:** `wirtschaft_lesesicht_aufbauten_test.gd` (Zahl der Aufbauten, ohne die Behebung rot). Alle sieben Sichten der Darstellung und die Prüfsumme waren über 24 Zeitpunkte in 120 Spielstunden vorher und nachher gleich.

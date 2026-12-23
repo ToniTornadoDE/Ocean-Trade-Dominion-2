@@ -206,14 +206,16 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 		return null
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var tabelle: Dictionary[StringName, int] = _betriebskosten_tabelle()
-	var flotte_jetzt: Dictionary[StringName, int] = _flotte_zu(besitzer, jetzt, _lesesichten)
+	# Einmal für alle Konten: Der Bau der Schiffe-Sicht kopiert ihren ganzen Abschnitt. Sie gilt nur in diesem Aufruf (ADR-0005 §3).
+	var schiffe: Lesesicht = _schiffe_sicht(_lesesichten)
+	var flotte_jetzt: Dictionary[StringName, int] = _flotte_lesen(schiffe, besitzer, jetzt)
 	var s: WirtschaftLesesicht = WirtschaftLesesicht.new()
 	s.snapshot_id = -1
 	s.gueltig_ab_s = jetzt
 	s.besitzer = besitzer
 	s.kasse = k.kasse
 	s.schuld = k.schuld
-	s.rahmen = _kreditrahmen(besitzer)
+	s.rahmen = _kreditrahmen(besitzer, schiffe)
 	s.zustand = k.zustand()
 	s.erloese = k.periode.erloese
 	s.teu = k.periode.teu
@@ -237,7 +239,7 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	# Alle Konten (GDD Regel 13: Die KI-Reederei hat dieselbe Lesesicht); die Deckung rechnet `kauf_pruefen`.
 	for andere: Konto in konten:
 		s.kassen[andere.besitzer] = andere.kasse
-		s.rahmen_je_besitzer[andere.besitzer] = _kreditrahmen(andere.besitzer)
+		s.rahmen_je_besitzer[andere.besitzer] = _kreditrahmen(andere.besitzer, schiffe)
 		s.schuld_je_besitzer[andere.besitzer] = andere.schuld
 		s.zustand_je_besitzer[andere.besitzer] = andere.zustand()
 		var je_klasse: Dictionary = {}
@@ -667,18 +669,17 @@ func _konto_zu_quelle(quelle: int) -> Konto:
 	return null
 
 
-## Kreditrahmen von [param besitzer] aus der Flotte der Lesesicht und `kaufpreis` der Weltdaten;
+## Kreditrahmen von [param besitzer] aus der Flotte der Lesesicht [param schiffe] und `kaufpreis` der Weltdaten;
 ## wirkungsfrei (eigene Senke statt des Fehlerzählers). 0 ohne Lesesicht-Quelle oder Weltdaten.
-func _kreditrahmen(besitzer: int) -> int:
+func _kreditrahmen(besitzer: int, schiffe: Lesesicht) -> int:
 	if _weltdaten == null or not _weltdaten.has_method(&"klassen") \
 			or not _weltdaten.has_method(&"kaufpreis"):
 		return 0
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var flotte: Dictionary[StringName, int] = {}
 	var preise: Dictionary[StringName, int] = {}
-	var lesesicht: Lesesicht = _schiffe_sicht(_lesesichten)
 	for klasse: int in _weltdaten.call(&"klassen"):
-		var n: int = _flotte_n(lesesicht, besitzer, klasse, jetzt)
+		var n: int = _flotte_n(schiffe, besitzer, klasse, jetzt)
 		if n > 0:
 			flotte[StringName(str(klasse))] = n
 			preise[StringName(str(klasse))] = _weltdaten.call(&"kaufpreis", klasse)
@@ -708,6 +709,15 @@ func _flotte_zu(besitzer: int, sekunde: int, register: LesesichtRegister,
 			if melden:
 				fehler_melden(FEHLER_FLOTTE_SICHT, besitzer)
 			return flotte
+	return _flotte_lesen(lesesicht, besitzer, sekunde)
+
+
+## Flotte von [param besitzer] je Klassenschlüssel aus der übergebenen Quelle zur Sekunde [param sekunde], sonst aus
+## [param lesesicht]; Klassen ohne Schiff fehlen. Leer ohne Weltdaten oder ohne beide Wege. Meldet nichts.
+func _flotte_lesen(lesesicht: Lesesicht, besitzer: int, sekunde: int) -> Dictionary[StringName, int]:
+	var flotte: Dictionary[StringName, int] = {}
+	if _weltdaten == null or not _weltdaten.has_method(&"klassen"):
+		return flotte
 	for klasse: int in _weltdaten.call(&"klassen"):
 		var n: int = _flotte_n(lesesicht, besitzer, klasse, sekunde)
 		if n > 0:
@@ -755,7 +765,7 @@ func _kredit_aufnehmen_grund(kommando: Kommando) -> StringName:
 	var k: Konto = konto(kommando.besitzer)
 	if k == null:
 		return GRUND_KEIN_KONTO
-	if k.schuld + betrag > _kreditrahmen(kommando.besitzer):
+	if k.schuld + betrag > _kreditrahmen(kommando.besitzer, _schiffe_sicht(_lesesichten)):
 		return GRUND_RAHMEN_UEBERSCHRITTEN
 	return GRUND_OK
 
