@@ -16,6 +16,8 @@ Accepted
 
 ## Last Verified
 
+2026-12-23 — Nachtrag Übergang ohne Service Worker (Entscheidung 2, Migration Plan; Anlass: Die Live-Seite braucht App-Name, Symbol und App-Modus, der Service Worker ist noch nicht gebaut). Status bleibt Accepted; vom Nutzer am 2026-12-23 freigegeben („Ja, nachtragen“). Am Gerät nicht geprüft.
+
 2026-12-14 — Überarbeitung nach dem Review (godot-specialist): Service Worker der Vorlage erneut gelesen (`CACHED_FILES` aus `___GODOT_CACHE___`, `CACHEABLE_FILES` aus `___GODOT_OPT_CACHE___`, `install` lädt nur `CACHED_FILES`). Zuvor am selben Tag Entwurf: Export-Optionen im Editor-Binary 4.7.2 und der Service Worker aus `web_nothreads_release.zip` gelesen; Verhalten am Gerät nicht geprüft.
 
 ## Decision Makers
@@ -75,6 +77,9 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
 
 1. **Godots PWA-Option** in allen Web-Presets: `progressive_web_app/enabled=true`, `display` = Standalone, `orientation` = Hochformat, `background_color` aus der Hausfarbe des Titels, drei Icons (144, 180, 512 px). `ensure_cross_origin_isolation_headers=false`, weil der Export einzelthreadig ist. Die Offline-Seite (`offline_page`) ist eine eigene, deutschsprachige HTML-Datei mit dem Hinweis, einmal mit Netz zu starten.
 2. **Kein handgeschriebenes Manifest mehr.** Das Manifest aus dem Export ersetzt das Spike-Manifest. Fehlen dort Felder, die iOS braucht (z. B. `apple-touch-icon`), trägt die Shell aus ADR-0009 sie nach.
+   - **Nachtrag 2026-12-23, Übergang bis zum Service Worker:** Solange der Service Worker nicht gebaut ist, bleibt `progressive_web_app/enabled=false`. Bis dahin gilt ein handgeschriebenes Manifest: `web/pwa/index.manifest.json` mit den Icons 144, 180 und 512 px im selben Ordner. Die Shell `web/shell.html` bindet es ein, `tools/build/web-build.sh` kopiert Manifest und Icons in den Bau und bricht ab, wenn der Link oder ein Icon fehlt. Werte wie im Export: `display: standalone`, `orientation: portrait`, `start_url: ./index.html`.
+   - **Folge:** Die App startet in dieser Zeit nicht ohne Netz.
+   - **Ende des Übergangs:** Wer die PWA-Option nach Entscheidung 1 einschaltet, entfernt im selben Schritt den Manifest-Link aus der Shell und das handgeschriebene Manifest. Danach gilt Entscheidung 2 wieder ohne Ausnahme.
 3. **Alles, was offline gebraucht wird, steht in der Dateiliste des Exports.** Eigenes JavaScript steht inline in der Shell (ADR-0009 §1); zusätzliche Dateien außerhalb des Exports gibt es nicht.
 4. **Update nur an einem sicheren Punkt.** Der Host hört auf `JavaScriptBridge.pwa_update_available`. Er ruft `pwa_update()` nie selbst. Die Oberfläche zeigt einen ruhigen Hinweis („Neue Version bereit“). Erst wenn der Spieler ihn bestätigt, löst der Kern eine Sicherung aus; nach deren `oncomplete` ruft der Host `pwa_update()`. Ohne Bestätigung gilt die neue Version beim nächsten Kaltstart, sofern der Service Worker dann wechselt (O3). Text und Ort des Hinweises sind eine Design-Entscheidung und gehen als GDD-Folge an den Nutzer.
    - **Abfrage beim Start (Review K2):** Der Host fragt zusätzlich im `_ready` einmal `JavaScriptBridge.pwa_needs_update()` ab. `pwa_update_available` meldet einen beim Start schon wartenden Worker asynchron über `getRegistration()`; ist das Signal da noch nicht verbunden, geht die Meldung verloren. Beide Wege führen in denselben Hinweis, und der Hinweis erscheint höchstens einmal.
@@ -150,7 +155,7 @@ Spike 3 nutzte ein handgeschriebenes `manifest.json` ohne Service Worker; `progr
 
 ## Migration Plan
 
-Kein Bestandscode. Spike-Manifest bleibt im Spike.
+Kein Bestandscode. Spike-Manifest bleibt im Spike. Seit dem Nachtrag 2026-12-23 gibt es das Übergangs-Manifest `web/pwa/index.manifest.json`; es entfällt mit dem Einschalten der PWA-Option (Entscheidung 2).
 
 **Rollback plan**: `progressive_web_app/enabled=false` und ein Manifest in der Shell (Stand Spike 3). Ein bereits installierter Service Worker muss dann mit einem leeren Ersatz-Worker abgemeldet werden; das Build-Skript hält dafür eine Vorlage bereit.
 
