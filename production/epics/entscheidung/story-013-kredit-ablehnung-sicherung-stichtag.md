@@ -70,7 +70,7 @@ Die Sonderlagen der Kredit-Sheets: Ablehnungstexte von Wirtschaft am Sheet, Anze
 **Story Type**: UI
 **Required evidence**: Screenshots `eo-kredit-ablehnung-[grund].png`, `eo-kredit-wird-gesichert.png` in `production/qa/evidence/`; dazu der Unit-Test oben.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden, 2026-12-23: fünf Ablehnungen und „Wird gesichert“, aus der Testszene `eo_blaetter`. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

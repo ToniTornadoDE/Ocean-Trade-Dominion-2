@@ -41,7 +41,7 @@ Von Ebene 2 kam der Spieler nur mit Griff, Kartentipp oder Escape zurück. Einen
 
 **Required evidence**: Bild in `production/qa/evidence/`; `tests/integration/entscheidungs_oberflaeche/kontor_eingehaengt_test.gd`, `sheet_scrollen_test.gd`.
 
-**Status**: [x] Erstellt 2026-12-23. Ohne die Zeile schlagen beide neuen Fälle fehl. Bilder aus dem Web-Bau (Tipplauf `bogen`): `eo-zurueck-investieren-390-2026-12-23.png`, `eo-zurueck-investieren-320-2026-12-23.png`, `eo-zurueck-abrechnung-390-2026-12-23.png`. Nicht am Telefon geprüft.
+**Status**: [x] Erstellt 2026-12-23. Ohne die Zeile schlagen beide neuen Fälle fehl. Bilder aus dem Web-Bau (Tipplauf `bogen`): `eo-zurueck-investieren-390-2026-12-23.png`, `eo-zurueck-investieren-320-2026-12-23.png`, `eo-zurueck-abrechnung-390-2026-12-23.png`. Nicht am Telefon geprüft. Darstellung, Spielstand, Kredit und Tilgen: siehe Protokoll `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

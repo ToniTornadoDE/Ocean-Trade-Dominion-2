@@ -69,7 +69,7 @@ Das Hinweisband oben zeigt den Grund mit dem höchsten Vorrang aus den Bändern 
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/hinweisband_menue_test.gd`, grün; Lage im Safari-Tab als Screenshot `eo-hinweisband.png` in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden: `eo-zeitzeile-band-2026-12-22.png` zeigt das Band im Browser-Tab und steht für `eo-hinweisband.png`. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

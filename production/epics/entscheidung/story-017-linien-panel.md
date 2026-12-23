@@ -72,7 +72,7 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 **Story Type**: UI
 **Required evidence**: Screenshots `sr-schiff-ansehen.png`, `sr-tippflaechen.png`, `fn-linien-panel.png` in `production/qa/evidence/`; Unit-Test oben für die Regeln der Schiffszahl.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden, 2026-12-23. Die Schiffsliste im Hafen-Panel (AC-54) steht seit 78422e5f; Bild `sr-hafen-schiffsliste-2026-12-23.png`. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

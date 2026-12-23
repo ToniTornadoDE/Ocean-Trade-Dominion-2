@@ -72,7 +72,7 @@ Inhalt von Kontor und Abrechnungsbogen aus der Lesesicht von Wirtschaft: Kasse, 
 **Story Type**: UI
 **Required evidence**: Screenshots `wa-bogen.png`, `wa-dispo-bogen.png`, `wa-dispo-kontor.png`, `wa-kaufziele.png` in `production/qa/evidence/`; dazu der Unit-Test oben für Beträge und Rundung.
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Teilweise, 2026-12-23: `wa-dispo-bogen.png`, `wa-dispo-kontor.png`; für `wa-bogen` steht `eo-bogen-rueckkehr-390-2026-12-23.png`. Offen: `wa-kaufziele.png`, wartet auf die Entscheidung zu AC-52 („reicht“: GDD und UX-Spec widersprechen sich). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

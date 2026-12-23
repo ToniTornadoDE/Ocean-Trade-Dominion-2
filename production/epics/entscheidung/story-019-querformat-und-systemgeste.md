@@ -72,7 +72,7 @@ Liegt das Gerät quer, deckt die Oberfläche das ganze Bild mit dem Hinweis ab u
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/querformat_systemgeste_test.gd`, grün; AC-30 zusätzlich im Web-Build mit Playwright, Protokoll in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden, 2026-12-23. AC-30 im Web-Bau bestanden: Ebene 2, Ebene 1, Ruhe (Tipplauf `systemgeste`). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

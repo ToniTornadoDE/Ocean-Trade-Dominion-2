@@ -74,7 +74,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/folge_nach_zeitraffer_test.gd` mit `FAKE_16` und `NachweisSchliesszeiten` aus der Factory, grün; die Host-Bindung des Objekts an die EO prüft ein Host-Integrationstest; AC-47 zusätzlich im Web-Build (Playwright), Protokoll in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden, 2026-12-23. AC-47 im Web-Bau mit zwei offenen Brennpunkten bestanden (Tipplauf `systemgeste`). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

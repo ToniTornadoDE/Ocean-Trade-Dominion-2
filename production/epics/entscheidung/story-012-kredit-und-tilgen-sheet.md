@@ -71,7 +71,7 @@ Beträge wählt der Spieler nur über vier Stufen-Chips. Kredit- und Tilgen-Shee
 **Story Type**: UI
 **Required evidence**: Screenshots `eo-kredit.png` und `eo-tilgen.png` in `production/qa/evidence/` (Web-Build, Playwright); dazu der Unit-Test oben für Stufen und Kommando.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden, 2026-12-23: `eo-kredit.png`, `eo-tilgen.png` aus dem Spiel. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

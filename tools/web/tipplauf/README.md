@@ -32,6 +32,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `rollen` | Kontor rollt so weit wie der Finger (375 × 568 und 390 × 844, Faktor 1, 2, 3) |
 | | `zeitzeile` | Zeitzeile oben bei 390 × 844 und 320 × 568, Nahsicht, Kontor; im Tab steht dafür das Band |
 | | `bogen` | Abrechnungsbogen nach der Rückkehr mit „Weiter“; „‹ Zurück“ auf Ebene 2 (390 × 844, 320 × 568) |
+| | `systemgeste` | Zurück in Ebene 2, Ebene 1, in Ruhe und im Bogen der Folge mit offenen Brennpunkten |
 | | `takt` | Takt im Linien-Panel wählen und setzen; „Ohne eigenen Nachweis“ nach drei Maßnahmen (390 × 844, 320 × 568) |
 | | `umzug` | „Spielstand importieren“ auf dem Gründungsblatt: abbrechen, Stand einfügen, Karte (390 × 844, 320 × 568) |
 | | `fahrt` | ein Schiff rückt auf der Karte weiter: drei Aufnahmen derselben Reise, dazu der Ausschnitt um die Linie |

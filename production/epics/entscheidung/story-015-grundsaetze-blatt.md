@@ -73,7 +73,7 @@ Das Blatt „Grundsätze der Reederei“ mit drei Reitern und acht Wahlen. Eine 
 **Story Type**: UI
 **Required evidence**: Screenshots `eg-wird-gesichert.png`, `eg-ablehnung-[grund].png`, `eg-grundsaetze-blatt.png`, `eg-tippflaechen.png` und die Messung `eg-wahl-antwortzeit.json` in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Teilweise, 2026-12-23: alle Bilder vorhanden, aus der Testszene `eo_blaetter`. Offen: Gerätemessung `eg-wahl-antwortzeit.json` (AC-39) und ein Bild zu „Der Hafen hat schon 2 Kais.“ (AC-42). Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 

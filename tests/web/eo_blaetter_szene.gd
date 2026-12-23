@@ -4,7 +4,7 @@
 ## - `kredit_<grund>`: Ablehnung am Kredit- oder Tilgen-Sheet (Wirtschaft AC-53); `kredit_sichert`: die Antwort des Journals
 ##   bleibt aus, „Wird gesichert“ (AC-54).
 ## - `grundsatz_<grund>`, `grundsatz_sichert`: dasselbe am Grundsätze-Blatt (Engpass AC-42, AC-40); `grundsatz_flaechen`:
-##   Reiter „Beim Laden“ mit Rahmen um jede Tippfläche (AC-43).
+##   Reiter „Bei Stau“ mit Rahmen um jede Tippfläche (AC-43).
 ## - `schiffszahl_<grund>`: Ablehnung am Linien-Panel (Schiffe und Reisen AC-56).
 ## - `vorschau_dazu`, `vorschau_weg`: Vorschau-Satz zu +2 und −2 Schiffen (AC-57).
 ## - `linie_flaechen`, `schiff_flaechen`: Rahmen um jede Tippfläche (AC-55); `linie_wartend`: wartende TEU je Richtung
@@ -84,8 +84,8 @@ func _sheet_oeffnen() -> void:
 		"grundsatz":
 			_grund_setzen(rest)
 			_kontor(Kontor.EINTRAG_GRUNDSAETZE)
-			if rest == "flaechen":
-				_druecken("Reiter1")
+			if rest == "flaechen" or rest == "blatt":
+				_druecken("Reiter2")
 				_druecken("Feld1")
 				return
 			_druecken("Feld1")
@@ -139,7 +139,7 @@ func _melden() -> void:
 
 
 func _grund_setzen(grund: String) -> void:
-	if grund != "sichert" and grund != "flaechen":
+	if grund != "sichert" and grund != "flaechen" and grund != "blatt":
 		_kern.journal_grund = StringName(grund)
 
 

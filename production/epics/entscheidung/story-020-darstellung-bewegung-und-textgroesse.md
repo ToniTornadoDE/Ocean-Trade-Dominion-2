@@ -70,7 +70,7 @@ Das Sheet „Darstellung“ im Kontor trägt die Geräte-Einstellungen „Bewegu
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/geraete_einstellungen_test.gd`, grün; Screenshot `eo-textgroesse-200.png` und Bildfolge zu AC-46 in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Teilweise, 2026-12-23: `eo-textgroesse-200.png` und Bildfolge `eo-bewegung-an-folge-2026-12-23.png` vorhanden. Die Textgröße wirkt seit 3a926d4f auf alle Sheets und Panels. Offen: Beschriftung der Karte (Karten-Epic), Hinweisband, Zeitraffer-Sheets. Protokoll: `production/qa/evidence/eo-belege-2026-12-23.md`.
 
 ---
 
