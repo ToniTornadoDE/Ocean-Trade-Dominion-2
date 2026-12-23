@@ -4,7 +4,8 @@
 ## Welches Band steht, liest das Band über die [SpielstandLesesicht] ([method SpielstandLesesicht.band]); den Vorrang
 ## der Bänder legt die Lesesicht fest, nicht dieses Band und nicht der Kern. Texte, Farben und Maße kommen aus
 ## [HinweisbandWerte]. Die Lage folgt `safe_o` vom Host ([method bild_setzen]): die Trefferfläche beginnt direkt unter
-## der Safe Area und ist `treffer_hoehe` hoch, die Pille (`pille_hoehe`) steht mittig darin. Wechselt der Vorrang,
+## der Safe Area und ist `treffer_hoehe` hoch, die Pille (`pille_hoehe`) steht oben darin (UX-Spec `einstieg.md`:
+## Band 47 bis 79 dp, Treffer bis 91). Wechselt der Vorrang,
 ## tauscht nur der Text; Lage und Größe bleiben, es gibt keine Bewegung (W1).
 ##
 ## Ein Tipp meldet [signal menue_gewuenscht] mit dem Grund für den Kopf des Menüs Spielstand, aber nur, wenn
@@ -87,7 +88,7 @@ func unterkante() -> float:
 func pillen_rechteck() -> Rect2:
 	if _werte == null:
 		return Rect2()
-	return Rect2(0.0, (size.y - _werte.pille_hoehe) * 0.5, size.x, _werte.pille_hoehe)
+	return Rect2(0.0, 0.0, size.x, _werte.pille_hoehe)
 
 
 func _draw() -> void:

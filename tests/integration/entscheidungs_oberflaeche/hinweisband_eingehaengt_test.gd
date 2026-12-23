@@ -119,6 +119,16 @@ func test_band_ueber_oberflaeche_sichtbar_und_unsichtbar() -> void:
 	o.free()
 
 
+# UX-Spec `einstieg.md` und `hauptbildschirm.md`: Band 47 bis 79 dp, Treffer bis 91 (TD-004)
+func test_pille_steht_oben_in_der_trefferflaeche() -> void:
+	_o._process(0.0)
+	var band: Hinweisband = _o.hinweisband()
+	var oben: float = band.global_position.y + band.pillen_rechteck().position.y
+	assert_float(oben).is_equal(47.0)
+	assert_float(oben + band.pillen_rechteck().size.y).is_equal(79.0)
+	assert_float(band.get_global_rect().end.y).is_equal(91.0)
+
+
 # Befund 2026-12-22: Ändert sich nur die Fenstergröße, meldet die Plattform keine neue Lage; Band und Stapel folgen
 # trotzdem dem neuen Bild und behalten die Safe Area.
 func test_band_und_sheet_folgen_der_fenstergroesse_ohne_neue_lage() -> void:

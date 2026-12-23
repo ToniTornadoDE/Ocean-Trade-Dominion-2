@@ -98,7 +98,8 @@ Im Tab bei leerem Speicher (L3) steht das Sheet „Als App installieren“ mit d
 
 **Abweichungen und offene Punkte**
 
-- Kein Hinweisband "Probe im Browser", keine Safe Area, kein Schriftzug hinter dem Sheet, Standard-Schrift, Teilen-Symbol nur als Text (Platzhalter bis zur Entscheidungs-Oberfläche).
+- Nachtrag 2026-12-23 (TD-005): Hinter dem Sheet steht jetzt der Ladebildschirm mit Schriftzug. Reicht das Sheet auf kleinen Telefonen bis zur Bildmitte, steht der Schriftzug mittig zwischen Safe Area und Sheet; die UX-Spec legt diesen Fall nicht fest. Bild: `production/qa/evidence/einstieg-anleitung-schriftzug-und-band.png` (320 × 568, 375 × 667, 390 × 844).
+- Stand der Story, inzwischen teils behoben: Kein Hinweisband "Probe im Browser", keine Safe Area, kein Schriftzug hinter dem Sheet, Standard-Schrift, Teilen-Symbol nur als Text (Platzhalter bis zur Entscheidungs-Oberfläche).
 - Schriftskalierung bis 200 % (ADR-0009 §11) ist nicht eingebaut; sie hängt am `PlattformPort`.
 - Der Umzug aus dem Menü Spielstand ("In die App umziehen", Variante Menü) gehört nicht in diese Story.
 - Der Aufbau des Sheets ist ohne Rendering gebaut (Layout über `PRESET_BOTTOM_WIDE` und Container); die Sicht prüft der Browserlauf.

@@ -37,6 +37,31 @@ func test_anleitung_passt_auf_320_mal_568() -> void:
 	assert_float(_knopf_unten(a)).is_equal_approx(568.0 - RAND, TOLERANZ)
 
 
+# UX-Spec `einstieg.md`, Wireframe 2: Der Ladebildschirm bleibt hinter der Anleitung, sein Schriftzug steht frei über dem
+# Sheet (TD-005).
+func test_schriftzug_steht_wie_beim_laden_frei_ueber_dem_sheet() -> void:
+	var a: Anleitung = await _anleitung(Vector2i(390, 844), {&"safe_o": 47.0, &"safe_u": 34.0})
+	var s: Label = a.schriftzug()
+	assert_object(s).is_not_null()
+	assert_str(s.text).is_equal("Ocean Trade Dominion")
+	assert_float(s.get_global_rect().get_center().y).is_equal_approx(422.0, TOLERANZ)
+	var zeilen_h: float = float(s.get_line_count()) * float(s.get_line_height())
+	assert_float(_sheet(a).position.y).is_greater_equal(422.0 + zeilen_h / 2.0)
+
+
+# Auf kleinen Telefonen reicht das Sheet bis zur Bildmitte: Der Schriftzug steht dann darüber, unter dem Hinweisband
+# (20 bis 52 dp), und wird nicht angeschnitten.
+func test_schriftzug_steht_auf_kleinen_bildern_zwischen_band_und_sheet() -> void:
+	for groesse: Vector2i in [Vector2i(375, 667), Vector2i(320, 568)]:
+		var a: Anleitung = await _anleitung(groesse, {&"safe_o": 20.0, &"safe_u": 0.0})
+		var s: Label = a.schriftzug()
+		var halb: float = float(s.get_line_count() * s.get_line_height()) / 2.0
+		var mitte: float = s.get_global_rect().get_center().y
+		assert_bool(s.visible).is_true()
+		assert_float(mitte - halb).is_greater(52.0)
+		assert_float(mitte + halb).is_less_equal(_sheet(a).position.y)
+
+
 func _anleitung(groesse: Vector2i, lage: Dictionary) -> Anleitung:
 	_plattform = FestePlattform.new(PlattformLage.new(lage))
 	var bild: SubViewport = auto_free(SubViewport.new())

@@ -1593,7 +1593,7 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 			eingaben.speicher.geladen.connect(e.meldung_schirm.ladeergebnis_melden)
 		if band_sicht != null:
 			e.einstieg_band = HostEinstiegBand.new(e.einstieg, plattform(), band_sicht, e.meldung_schirm.band_werte())
-	_anleitung_verdrahten(e, texte, anleitung_werte)
+	_anleitung_verdrahten(e, texte, anleitung_werte, werte)
 	if e.gruendung != null:
 		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void: e.einstieg.welt_angelegt(ergebnis))
 	_gruendungsblatt_verdrahten(e, gruendungsblatt_texte)
@@ -1681,13 +1681,14 @@ func _teil2_anhaengen(e: Ergebnis, q1: HostTeil1.Quellen, werte: TextkarteWerte)
 # Zeigt die Installationsanleitung (einstieg/008), wenn der Einstieg sie wählt, und nimmt sie mit dem Wechsel des Bildschirms
 # wieder weg. Texte und Werte sind vorher geprüft ([method _ladebildschirm_anhaengen] bricht sonst den Start mit einem Fehler ab).
 # Beim Erscheinen steht einmal die Zeile `EINSTIEG: ANLEITUNG ios=ja|nein` im Protokoll (Beleg der Erkennung im Browserlauf).
-func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWerte) -> void:
+func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWerte,
+		lade_werte: LadebildschirmWerte) -> void:
 	e.einstieg.bildschirm_gewaehlt.connect(func(wahl: Verteilung.Wahl) -> void:
 		if wahl.bildschirm != Verteilung.Bildschirm.ANLEITUNG or e.anleitung != null:
 			return
 		var ios: bool = e.einstieg.ist_ios()
 		var a: Anleitung = ANLEITUNG_SZENE.instantiate() as Anleitung
-		a.einrichten(texte, werte, ios)
+		a.einrichten(texte, werte, ios, lade_werte)
 		a.plattform_verbinden(plattform())
 		a.probieren_getippt.connect(e.einstieg.anleitung_verlassen)
 		add_child(a)

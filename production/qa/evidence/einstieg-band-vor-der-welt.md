@@ -19,5 +19,6 @@ Gründungsblatt nach L10.
 
 Nicht geprüft: echtes iPhone; „Exportiert, weiter in der App“; Gründungsblatt bei offener Tastatur.
 
-Abweichung, nicht geändert: Die Pille liegt auf 390 × 844 bei 53 bis 85 dp, die UX-Spec nennt 47 bis 79. Die Lage kommt aus
-`Hinweisband` der Oberfläche und ist auf der Karte dieselbe.
+Behoben am 2026-12-23 (TD-004): Die Pille lag auf 390 × 844 bei 53 bis 85 dp, jetzt liegt sie wie in der UX-Spec bei 47 bis
+79, auf 375 × 667 und 320 × 568 bei 20 bis 52 (`einstieg-anleitung-schriftzug-und-band.png`). Die übrigen Bilder oben zeigen
+noch die alte Lage.

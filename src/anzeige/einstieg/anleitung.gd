@@ -1,7 +1,7 @@
 ## Installationsanleitung im Tab (einstieg/008; GDD Einstieg Regel 3; UX-Spec `einstieg.md`, Wireframe 2, Variante Start).
 ##
-## Sheet „Als App installieren“ am unteren Rand über Petrol-Grund: Satz zur Sicherheit, drei nummerierte Schritte, Hinweis zur
-## Haltbarkeit und genau ein Umriss-Knopf „Im Browser probieren“. Einen Install-Knopf gibt es nicht (iOS bietet keine
+## Sheet „Als App installieren“ am unteren Rand über dem Ladebildschirm mit Schriftzug: Satz zur Sicherheit, drei
+## nummerierte Schritte, Hinweis zur Haltbarkeit und genau ein Umriss-Knopf „Im Browser probieren“. Einen Install-Knopf gibt es nicht (iOS bietet keine
 ## Install-Aufforderung). Alle Texte kommen aus [EinstiegTexte]; ob der iOS- oder der allgemeine Text steht, bestimmt
 ## der Aufrufer ([param ios] von [method einrichten], aus der Erkennung des Hosts, ADR-0009 §6). Die Anleitung ruft
 ## weder Kern noch Browser-Brücke; der Tipp geht nur als [signal probieren_getippt] hinaus.
@@ -19,10 +19,14 @@ var _schritte: Array[Label] = []
 var _haltbarkeit: Label = null
 var _knopf: Button = null
 var _stil: StyleBoxFlat = null
+var _hintergrund: Ladebildschirm = null
+var _sheet: PanelContainer = null
+var _safe_o: float = 0.0
 
 
-## Baut das Sheet aus [param texte] und [param werte]; [param ios] wählt die iOS-Schritte, sonst die allgemeinen. Einmal rufen.
-func einrichten(texte: EinstiegTexte, werte: AnleitungWerte, ios: bool) -> void:
+## Baut das Sheet aus [param texte] und [param werte]; [param ios] wählt die iOS-Schritte, sonst die allgemeinen.
+## Mit [param lade_werte] steht hinter dem Sheet derselbe Bildschirm wie beim Laden, ohne sie nur der Grund. Einmal rufen.
+func einrichten(texte: EinstiegTexte, werte: AnleitungWerte, ios: bool, lade_werte: LadebildschirmWerte = null) -> void:
 	_ios = ios
 	_werte = werte
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -33,7 +37,14 @@ func einrichten(texte: EinstiegTexte, werte: AnleitungWerte, ios: bool) -> void:
 	grund.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grund.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(grund)
+	if lade_werte != null:
+		_hintergrund = Ladebildschirm.new()
+		_hintergrund.name = "Ladebildschirm"
+		_hintergrund.einrichten(lade_werte)
+		add_child(_hintergrund)
 	var sheet: PanelContainer = PanelContainer.new()
+	_sheet = sheet
+	sheet.item_rect_changed.connect(_schriftzug_legen)
 	sheet.name = "Sheet"
 	sheet.accessibility_name = texte.anleitung_titel
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -94,6 +105,27 @@ func plattform_verbinden(plattform: PlattformPort) -> void:
 
 func _auf_lage(lage: PlattformLage) -> void:
 	_stil.content_margin_bottom = _werte.rand + lage.safe_u
+	_safe_o = lage.safe_o
+	_schriftzug_legen()
+
+
+# Der Schriftzug bleibt in der Bildmitte wie beim Laden. Reicht das Sheet auf kleinen Bildern bis dorthin, steht er mittig
+# im freien Teil darüber; ohne Platz fehlt er, statt angeschnitten zu sein.
+func _schriftzug_legen() -> void:
+	var s: Label = schriftzug()
+	if s == null or not is_inside_tree():
+		return
+	var hoehe: float = float(s.get_line_count() * s.get_line_height())
+	var frei_unten: float = _sheet.position.y
+	var verdeckt: bool = frei_unten < (size.y + hoehe) * 0.5
+	s.offset_top = _safe_o if verdeckt else 0.0
+	s.offset_bottom = frei_unten - size.y if verdeckt else 0.0
+	s.visible = not verdeckt or frei_unten - _safe_o >= hoehe
+
+
+## Der Schriftzug hinter dem Sheet; `null` ohne Werte des Ladebildschirms.
+func schriftzug() -> Label:
+	return _hintergrund.schriftzug() if _hintergrund != null else null
 
 
 ## Titel des Sheets.
