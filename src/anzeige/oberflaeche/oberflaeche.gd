@@ -686,6 +686,11 @@ func spielstand_import_gescheitert() -> void:
 	_spielstand.import_gescheitert()
 
 
+## Der gewählte Stand wird geschrieben: „Importieren“ nimmt keine Eingabe an, bis der Host neu lädt oder das Sheet neu zeigt.
+func spielstand_import_warten() -> void:
+	_spielstand.import_warten()
+
+
 ## Zeigt den Vergleich beider Stände mit „Ersetzen“.
 func spielstand_vergleich_zeigen(pruefung: ImportPruefung) -> void:
 	_spielstand.vergleich_zeigen(pruefung)

@@ -38,6 +38,7 @@ func _init(ablauf: HostSpielstandAblauf, oberflaeche: Oberflaeche, einstieg: Ein
 	_ablauf.neue_welt_binden(_einstieg.neue_welt_bei_bestehender_welt, _einstieg.neue_welt_streifen_bestaetigt, gruenden)
 	_ablauf.export_zeigen.connect(_oberflaeche.spielstand_export_zeigen)
 	_ablauf.import_zeigen.connect(_oberflaeche.spielstand_import_zeigen)
+	_ablauf.import_schreibt.connect(_oberflaeche.spielstand_import_warten)
 	_ablauf.vergleich_zeigen.connect(_oberflaeche.spielstand_vergleich_zeigen)
 	_ablauf.streifen_zeigen.connect(_auf_streifen)
 	_ablauf.blatt_zurueck.connect(_auf_blatt_zurueck)

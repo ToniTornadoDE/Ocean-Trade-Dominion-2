@@ -16,6 +16,7 @@
   "export_kopiert": "Kopiert · {n} Zeichen",
   "export_gescheitert": "Der Export hat nicht geklappt. Versuch es noch einmal.",
   "import_gescheitert": "Der Import hat nicht geklappt. Versuch es noch einmal.",
+  "wird_importiert": "Wird importiert …",
   "import_datei_unterzeile": ".otd aus Dateien",
   "import_text_unterzeile": "aus „Als Text kopieren“",
   "text_hinweis": "Füge den kopierten Text ein.",

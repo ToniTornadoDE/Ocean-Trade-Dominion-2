@@ -4,7 +4,7 @@
 ## Die Oberfläche zeigt und meldet, der Host entscheidet: Er ruft die `*_zeigen`-Methoden und hört auf die Signale. Hier wird
 ## nichts gelesen, geprüft oder geschrieben. „Text einfügen“ öffnet ohne den Host.
 ##
-## Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ wartet das Sheet ([method wartet]) und nimmt keine Eingabe an, bis der Host eine
+## Nach „Prüfen“, „Ersetzen“ und „Neue Welt“ und beim Schreiben einer gewählten Datei wartet das Sheet ([method wartet]) und nimmt keine Eingabe an, bis der Host eine
 ## Methode ruft oder ein neuer Besuch den Stapel schließt. Verlässt der Spieler Vergleich oder Streifen ohne Bestätigung, auch
 ## über Karte, Griff oder Systemgeste, kommt [signal ersetzen_abgebrochen] beziehungsweise [signal neue_welt_abgebrochen]
 ## genau einmal. Übergänge, die der Host auslöst, melden keinen Abbruch.
@@ -157,6 +157,17 @@ func import_gescheitert() -> void:
 	s.grund = &""
 	s.ergebnis = ERGEBNIS_GESCHEITERT
 	_wurzel.neu_zeichnen.call()
+
+
+## Der gewählte Stand wird ohne Rückfrage geschrieben: „Importieren“ wartet auf den Host. Ohne das Sheet oben wirkungslos;
+## „Text einfügen“ wartet schon seit „Prüfen“.
+func import_warten() -> void:
+	var s: Stand = stand(_oben())
+	if s == null or s.art != IMPORT:
+		return
+	s.grund = &""
+	s.ergebnis = &""
+	_warten(s)
 
 
 ## Zeigt den Vergleich beider Stände aus [param pruefung]; ersetzt „Text einfügen“.

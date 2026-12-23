@@ -433,6 +433,48 @@ func test_import_link_gueltiger_stand_schreibt_bei_leerem_speicher_und_laedt_neu
 	assert_bool(host.start_ergebnis().gruendungsblatt.visible).is_false()
 
 
+# Schlösse der Spieler das Sheet während des Schreibens, stünde das Gründungsblatt wieder da und eine Gründung liefe gegen
+# den Import (Review 2026-12-23 zu Story 038).
+func test_import_datei_bei_leerem_speicher_sperrt_bis_zum_neuladen() -> void:
+	var quelle: Host = await _aufbauen()
+	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
+	remove_child(quelle)
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	assert_bool(_o(host).eingabe_frei()).is_false()
+	assert_bool(_knopf(host, "Datei").disabled).is_true()
+	assert_bool(_knopf(host, "Text").disabled).is_true()
+	_o(host).zurueck()
+	_o(host).systemgeste_zurueck()
+	assert_that(_o(host).offene_oberflaeche()).is_equal(EoSpielstandSheets.IMPORT)
+	assert_bool(host.start_ergebnis().gruendungsblatt.visible).is_false()
+	for _i: int in MAX_SCHRITTE:
+		await get_tree().process_frame
+	assert_int(_neu_geladen).is_equal(1)
+	assert_int(host.bestaetigungs_aufrufe()).is_equal(0)
+
+
+func test_import_datei_bei_leerem_speicher_gescheitert_nimmt_wieder_eingaben_an() -> void:
+	var quelle: Host = await _aufbauen()
+	var block: PackedByteArray = quelle.start_ergebnis().spielstand_ablauf.export_block()
+	remove_child(quelle)
+	var host: Host = await _aufbauen(false)
+	await get_tree().process_frame
+	host.start_ergebnis().gruendungsblatt.import_link().pressed.emit()
+	await get_tree().process_frame
+	_feste.ergebnis_einspeisen(PlattformPort.TIPPFLAECHE_IMPORT_DATEI, PlattformPort.TIPP_OK, block)
+
+	host.start_ergebnis().spielstand_ablauf._on_ersetzt(&"gescheitert")
+
+	assert_bool(_o(host).eingabe_frei()).is_true()
+	assert_bool(_knopf(host, "Datei").disabled).is_false()
+
+
 func test_import_link_beschaedigter_stand_nennt_den_grund_und_schreibt_nichts() -> void:
 	var host: Host = await _aufbauen(false)
 	await get_tree().process_frame
