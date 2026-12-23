@@ -352,6 +352,14 @@ func test_host_oberflaeche_leser_fremde_linie_haefen_takt_schiffe() -> void:
 	assert_array(d.haefen).is_equal(["T:hafen.hamburg", "T:hafen.rotterdam"])
 
 
+# KI-Reederei AC-47: Die Infokarte nennt die Reederei beim Namen aus den Stellschrauben.
+func test_host_oberflaeche_leser_fremde_linie_nennt_die_reederei() -> void:
+	_befund.ki_name = "Südkreuz"
+	var d: InfokarteFremdeLinie.Daten = HostOberflaeche.fremde_linie_leser(_register, _befund, _texte).call(null,
+			FREMDE_LINIE)
+	assert_str(d.ki_name).is_equal("Südkreuz")
+
+
 func test_host_oberflaeche_leser_investieren_vorpruefung() -> void:
 	var q: InvestierenBlatt.Quellen = HostOberflaeche.investieren_quellen(_register, _befund, _texte)
 	assert_str(String(q.vorpruefen.call(q.kai_kommando.call(HAFEN_A)))).is_equal(String(InvestitionenLesesicht.GRUND_OK))

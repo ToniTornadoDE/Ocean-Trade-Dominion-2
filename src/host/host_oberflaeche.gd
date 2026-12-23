@@ -794,7 +794,7 @@ static func zeitzeile_quellen(register: LesesichtRegister, befund: Object, texte
 
 
 ## Leser der Infokarte `func(snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten`: Hafennamen und Takt aus
-## `liniennetz`, Schiffszahl aus `schiffe`. Der Name der Reederei (`ki_name`) hat noch keine Sicht und bleibt leer.
+## `liniennetz`, Schiffszahl aus `schiffe`, Name der Reederei aus `ki_name` des [param befund].
 ## Ungültig ohne Register oder Befund.
 static func fremde_linie_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable()) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
@@ -803,6 +803,7 @@ static func fremde_linie_leser(register: LesesichtRegister, befund: Object, text
 	return func(_snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten:
 		var d: InfokarteFremdeLinie.Daten = InfokarteFremdeLinie.Daten.new()
 		d.linie_id = linie
+		d.ki_name = (befund as LadeBefund).ki_name
 		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
 		var ls: LiniennetzLesesicht.LinienSicht = netz.linie(linie) if netz != null else null
 		if ls != null:
