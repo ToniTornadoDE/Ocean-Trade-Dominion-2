@@ -10,7 +10,8 @@ Die Grenze 21 und 23 dp, auch über einem Rumpf, prüft `test_ac72_kerbe_trifft_
 „Liste → Karte“, gleicher Weg, aus der Nahsicht:
 
 - `liste-karte-1-nah.png`: Das Sheet liegt über der Nahsicht.
-- `liste-karte-2-bahn.png`: Nach dem Tipp auf die Ergebniskarte zeigt die Karte die Übersicht, die Bahn liegt im freien Teil.
-- `liste-karte-3-danach.png`: Nach dem Schließen steht die Nahsicht an derselben Stelle.
+- `liste-karte-2-gewischt.png`: 60 dp Wischen auf der Ergebniskarte ändert nichts.
+- `liste-karte-3-bahn.png`: Nach dem Tipp auf die Ergebniskarte zeigt die Karte die Übersicht, die Bahn liegt im freien Teil.
+- `liste-karte-4-danach.png`: Nach dem Schließen steht die Nahsicht an derselben Stelle.
 
 Das Sheet ist hier schon niedriger als das halbe Bild; dass ein höheres auf die Hälfte geht, prüft `test_liste_karte_tipp_zeigt_bahn_des_eingriffs_ueber_dem_halben_sheet` (320 × 568, zwei Karten).

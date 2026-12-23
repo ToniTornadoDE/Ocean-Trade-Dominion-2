@@ -34,6 +34,16 @@ Nicht belegt: drei Einträge mit „Weiter“ auf 320 × 568, Schrift × 1,3 (KO
 
 Gezeichnet: art-director (Agent). Das ist keine Freigabe durch den Nutzer.
 
-## Nachtrag der Umsetzung, 2026-12-23
+## Nachprüfung 2026-12-23
 
-Die fünf Punkte sind mit 2f457cf1 behoben und die Bilder danach neu aufgenommen; `eo-bogen-druck.png` (320 × 568) zeigt „Weiter“ gedrückt. Die Prüfung oben beschreibt die Bilder davor, `art-director` hat die neuen nicht noch einmal angesehen. Die Größe des Satzes im Dispo-Band blieb. Auf dem hellen Bogen nutzen gedrückte Einträge die volle Fläche Knochen-Zwei; die 25 % der UX-Spec gelten für Einträge auf Petrol und wären hier kaum sichtbar.
+Geprüft sind die nach 2f457cf1 neu aufgenommenen fünf Bilder, darunter `eo-bogen-druck.png` (320 × 568, „Weiter“ gedrückt). Der Text oben beschreibt den Stand davor. Messweise wie oben; AC-37 bleibt erfüllt.
+
+1. **Druckzustand: erfüllt.** „Weiter“ wird gedrückt zur Fläche Knochen-Zwei mit Petrol-Text. Für die Einträge steht der Druckzustand im Code, ein Bild davon fehlt.
+2. **Rechte Kante auf 320: erfüllt.** Beträge, Stichtag und Pfeile fluchten bei etwa 304 dp; der Balken steht in Küstenlinie auf Knochen-Zwei.
+3. **Hinweis „scrollt“: erfüllt.** Gering: Er endet etwa 4 dp rechts der gemeinsamen Kante.
+4. **Nulllinie: erfüllt.** Sie steht in Küstenlinie und tritt hinter die Balken zurück.
+5. **Dispo-Band: Abstand erfüllt, Schriftgröße offen (gering).** 8 dp Luft sind da. Der Satz ist weiter größer als 13 dp; die UX-Spec nennt für ihn keine eigene Größe.
+
+**Gedrückte Einträge:** Sie nutzen auf dem hellen Bogen die volle Fläche Knochen-Zwei statt der 25 % der UX-Spec (UR7). Ich halte das für richtig: 25 % ergäben gegen Knochenweiß überschlägig nur 1,1:1, voll sind es 1,4:1, und der Name bleibt mit 7,35:1 lesbar. Die Unterzeile fällt gedrückt auf rund 4,3:1, für die Dauer des Tipps vertretbar. UR7 ist eine Entscheidung des Nutzers; er muss die Ausnahme bestätigen, dann zieht die Spec nach.
+
+**Neues Urteil: freigegeben**, ohne sperrende Auflagen. Gezeichnet: art-director (Agent). Das ist keine Freigabe durch den Nutzer.

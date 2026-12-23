@@ -84,7 +84,8 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 ## Stand 2026-12-23
 
 Alle vier Kriterien sind belegt. Der Bogen hat jetzt den Petrol-Kopf mit Kennung, die feste Oberkante `bogen_oben`, die
-Petrol-Pille „Weiter“ und seine Einträge ab `daumen_oben` (04f5455c). `art-director` (Agent) gibt AC-37 mit Auflagen frei;
-alle fünf Punkte sind danach behoben (Druckzustand, Flucht neben dem Scrollbalken, Hinweis „scrollt“, Nulllinie in
-Küstenlinie, Abstand unter dem Dispo-Band). AC-38: Das Blatt der Hafenwahl war 201 statt 240 dp hoch, während die Karte mit
+Petrol-Pille „Weiter“ und seine Einträge ab `daumen_oben` (04f5455c). `art-director` (Agent) gibt AC-37 nach einer Runde
+Nachbesserung frei (2f457cf1: Druckzustand, Flucht neben dem Scrollbalken, Hinweis „scrollt“, Nulllinie in Küstenlinie,
+Abstand unter dem Dispo-Band). Offen und nicht sperrend: Schriftgröße des Satzes im Dispo-Band, Druckzustand der Einträge
+in voller Fläche Knochen-Zwei statt 25 % (UR7), Bild eines gedrückten Eintrags. AC-38: Das Blatt der Hafenwahl war 201 statt 240 dp hoch, während die Karte mit
 240 rechnete; es ist jetzt fest `sheet_min` hoch. Die Freigabe durch den Nutzer steht aus.

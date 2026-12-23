@@ -430,15 +430,18 @@ func test_streifen_ausserhalb_von_live_gesperrt_mit_text_und_sendet_nicht() -> v
 	var st: Bestaetigungsstreifen = _streifen_offen(_kommando(&"kai_kaufen"))
 	var gemeldet: Array[int] = [0]
 	st.geaendert.connect(func() -> void: gemeldet[0] += 1)
-	_weg.kern_zustand_setzen(KernZustand.NACHHOLEN)
-	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.GESPERRT)
-	assert_str(st.knopf_text()).is_equal(String(KommandoWeg.GRUND_NICHT_LIVE))
-	assert_int(gemeldet[0]).is_equal(1)
-	assert_object(st.ausfuehren(JETZT_MS)).is_null()
-	assert_int(_kern.gesendet.size()).is_equal(0)
-	_weg.kern_zustand_setzen(KernZustand.LIVE)
-	assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.FREI)
-	assert_str(st.knopf_text()).is_equal("Kaufen")
+	# Investitionen AC-36 nennt beide Zustände.
+	for zustand: StringName in [KernZustand.NACHHOLEN, KernZustand.PAUSIERT]:
+		gemeldet[0] = 0
+		_weg.kern_zustand_setzen(zustand)
+		assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.GESPERRT)
+		assert_str(st.knopf_text()).is_equal(String(KommandoWeg.GRUND_NICHT_LIVE))
+		assert_int(gemeldet[0]).is_equal(1)
+		assert_object(st.ausfuehren(JETZT_MS)).is_null()
+		assert_int(_kern.gesendet.size()).is_equal(0)
+		_weg.kern_zustand_setzen(KernZustand.LIVE)
+		assert_int(st.knopf()).is_equal(KommandoWeg.Knopf.FREI)
+		assert_str(st.knopf_text()).is_equal("Kaufen")
 
 
 func test_streifen_unter_eingabesperre_gesperrt_und_sendet_nicht() -> void:
