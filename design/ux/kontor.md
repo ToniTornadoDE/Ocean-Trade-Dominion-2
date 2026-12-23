@@ -2,7 +2,7 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: neunter Kontor-Eintrag „Spielstand“ ausdrücklich genannt; Feld im Darstellung-Sheet 80 dp auf allen Bildern; Wortlaut des Dispo-Bands auf Wirtschaft und Abrechnung verwiesen; Petrol-Pille „Weiter“ und Platzhalter-Schrift als Klarstellungen); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-23 (zehnter Kontor-Eintrag „Was ist neu“ nach Einstieg Regel 14; die Mockups `kontor-block1.png` bis `-block3.png` zeigen noch 9 Einträge; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-14 (Freigabe durch den Nutzer: neunter Kontor-Eintrag „Spielstand“ ausdrücklich genannt; Feld im Darstellung-Sheet 80 dp auf allen Bildern; Wortlaut des Dispo-Bands auf Wirtschaft und Abrechnung verwiesen; Petrol-Pille „Weiter“ und Platzhalter-Schrift als Klarstellungen); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (`design/player-journey.md`, Phasen 2 „Orientierung“ bis 5 „Gewohnheit“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -45,7 +45,7 @@ Ohne diese Oberflächen hätte der Spieler keinen Ort für Geld und Regeln seine
 
 ## Navigation Position
 
-- Leiste → **Kontor (Ebene 1)** → Abrechnungsbogen, Investieren, Grundsätze-Blatt, Kredit, Tilgen, Darstellung oder Menü Spielstand (Ebene 2).
+- Leiste → **Kontor (Ebene 1)** → Abrechnungsbogen, Investieren, Grundsätze-Blatt, Kredit, Tilgen, Darstellung, Was ist neu oder Menü Spielstand (Ebene 2).
 - Kontor → „Logbuch“ → das Blatt von 16 mit Filter „Alle“ ersetzt den Stapel (17 Regel 8; KO9).
 - Kontor → „Einstieg wiederholen“ → der Stapel schließt, der Einstieg startet Teil 1 (Einstieg Regel 13).
 - Folge nach dem Zeitraffer → **Abrechnungsbogen (Ebene 1)** → „Weiter“ → Brennpunktliste; „Investieren“, „Kredit“ → Ebene 2.
@@ -76,7 +76,7 @@ Mockup: `design/ux/mockups/kontor-block1.png` (Stand 2026-12-09: 9 Einträge mit
 
 | Von | Nach | Auslöser | Hinweis |
 | ---- | ---- | ---- | ---- |
-| Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Darstellung, Spielstand) | Listeneintrag | – |
+| Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Darstellung, Was ist neu, Spielstand) | Listeneintrag | – |
 | Kontor | Logbuch-Blatt von 16 | „Logbuch“ | ersetzt den Stapel |
 | Kontor | Einstieg Teil 1 | „Einstieg wiederholen“ | schließt den Stapel |
 | Abrechnungsbogen (Folge) | Brennpunktliste oder Ruhe | „Weiter“, Griff, Systemgeste | 17 Regel 18, KZ4, UR18 |
@@ -110,7 +110,7 @@ Mockup: `design/ux/mockups/kontor-block2.png` (Stand 2026-12-09: 9 Einträge, Ko
 │ Logbuch                    › │
 │ Investieren                › │
 │ Grundsätze · Bei Stau: …   › │
-│ … scrollt · 5 weitere        │
+│ … scrollt · 6 weitere        │
 └──────────────────────────────┘
 ```
 
@@ -232,8 +232,8 @@ Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7; Stand 2026-12-09:
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 9 Einträge in dieser Reihenfolge: Abrechnung, Logbuch, Investieren, Grundsätze der Reederei, Kredit, Tilgen, Darstellung, Einstieg wiederholen, Spielstand. „Spielstand“ ist der neunte und letzte Eintrag (17 Regel 8, Tabelle der Oberflächen, Zeile Kontor; BF3 B) |
-| Ohne Schuld | Schuld 0 | „Tilgen“ fehlt, 8 Einträge; Kopfzeile Schuld entfällt |
+| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 10 Einträge in dieser Reihenfolge: Abrechnung, Logbuch, Investieren, Grundsätze der Reederei, Kredit, Tilgen, Darstellung, Einstieg wiederholen, Was ist neu (Unterzeile „Version 0.1.0“), Spielstand. „Spielstand“ ist der zehnte und letzte Eintrag (17 Regel 8, Tabelle der Oberflächen, Zeile Kontor; BF3 B) |
+| Ohne Schuld | Schuld 0 | „Tilgen“ fehlt, 9 Einträge; Kopfzeile Schuld entfällt |
 | Im Dispo | Kasse unter null | Dispo-Band als unterste Lesezeile des Kopfs, Satz in Knochenweiß (KO6) |
 | Neuer Stand | Rückkehr aus Kredit oder Tilgen, neuer Snapshot | Kasse, Schuld und Unterzeilen zeigen den neuen Stand, ohne Übergang, ohne Hochzählen (Block 3, Bild 3) |
 | Stichtag im Besuch | ein Stichtag fällt in den offenen Besuch | Kopf und Unterzeilen folgen; kein Bogen öffnet von selbst (erst in der nächsten Folge) |
@@ -438,7 +438,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE_16`, `FAKE_KARTE`). UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **KO-1 (Kontor)** Auf `EO_REF` mit offener Schuld liegt das Kontor bei `sheet_oben` 463,7 ± 0,5 dp, die Liste beginnt bei 555,7, sie hat 9 Einträge zu 48 dp und scrollt; nach Scrollen liegt „Spielstand“ ganz unter `daumen_oben`. Ohne Schuld fehlt „Tilgen“.
+- [ ] **KO-1 (Kontor)** Auf `EO_REF` mit offener Schuld liegt das Kontor bei `sheet_oben` 463,7 ± 0,5 dp, die Liste beginnt bei 555,7, sie hat 10 Einträge zu 48 dp und scrollt; nach Scrollen liegt „Spielstand“ ganz unter `daumen_oben`. Ohne Schuld fehlt „Tilgen“.
 - [ ] **KO-2 (Dispo)** Mit Kasse −1 010 steht der Satz des Dispo-Bands im Kopf von Kontor (Knochenweiß) und Bogen (Petrol), als Umriss-Band, nirgends über der Karte.
 - [ ] **KO-3 (Bogen, Folge)** Auf `EO_REF` mit `neu_ab_s` 30 000, `kasse_neu_ab` 13 600 000 und einem Stichtag bei +64 800 meldet `FAKE_16` bei +70 000 „Ende der Rückkehr“: Der Bogen öffnet in 250 ms bei `bogen_oben` 231 und zeigt Kasse 141 002 ohne Hochzählen, „seit letztem Besuch +5 002“, nächster Stichtag 06:00, Erlöse 11 660 mit 158 TEU, Betrieb 4 000 mit 1 Schiff, Zinsen 360, Tilgung 2 298, Schuld 33 702; unter `daumen_oben` die Einträge Investieren, Kredit, Tilgen und die Knopfzeile nur mit „Weiter“. Mit 2 offenen Brennpunkten öffnet „Weiter“ die Brennpunktliste; Ziehen am Griff wirkt gleich (KZ4). (Werte wie Wirtschaft und Abrechnung AC-48.)
 - [ ] **KO-4 (Bogen, Kontor)** Über „Abrechnung“ öffnet der Bogen als Ebene 2 mit „‹ Zurück“ und ohne „Weiter“.
@@ -503,7 +503,7 @@ Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen un
 - **KO5, Weg zum Bogen.** Wirtschaft und Abrechnung: „über die Kasse erreichbar“. 17 Regel 8: Kontor-Eintrag „Abrechnung“; über `daumen_oben` stehen nur Lesezeilen (Regel 1).
 - **KO6, Dispo-Band.** Wirtschaft und Abrechnung (Visual/Audio, AC-51): Band in Petrol-Hoch mit Knochenweiß-Text, auch im Bogen. 17 Visual/Audio: Umriss-Band mit Icon, Satz in Petrol im Bogen, in Knochenweiß im Kontor.
 - **KO9, Logbuch.** 17 AC-22 sagt „schließt den Stapel“, Regel 8 „ersetzt den Stapel“; gleiche Wirkung: der Stapel ist weg, das Blatt von 16 offen.
-- **KO12, Zahl der Kontor-Einträge (nachgezogen).** 17 AC-5 und AC-8 rechneten mit 7 Einträgen bei offener Schuld und nennen jetzt 9; Regel 8 zählt seit „Einstieg wiederholen“ 8, seit „Darstellung“ (BF3 B, 2026-12-08) 9. Es gelten 9; die Rechnung von AC-5 bleibt gleich, weil die Liste auf `daumen_h` 254,3 gekappt wird.
+- **KO12, Zahl der Kontor-Einträge (nachgezogen).** 17 AC-5 und AC-8 rechneten mit 7 Einträgen bei offener Schuld und nennen jetzt 10; Regel 8 zählt seit „Einstieg wiederholen“ 8, seit „Darstellung“ (BF3 B, 2026-12-08) 9, seit „Was ist neu“ (2026-12-23) 10. Es gelten 10; die Rechnung von AC-5 bleibt gleich, weil die Liste auf `daumen_h` 254,3 gekappt wird.
 
 - **KO7, KO8, KO11, Knöpfe des Bogens (2026-12-07).** Wirtschaft und Abrechnung: „Investieren“ primär, „Kredit“ sekundär; 17: „Weiter“ als Petrol-Pille, Tilgen auch aus dem Bogen; die Knopfzeile trägt höchstens zwei Knöpfe. Entschieden: Knopfzeile nur „Weiter“ (in der Folge); Investieren, Kredit und Tilgen als Listeneinträge. Nachzug in Wirtschaft und Abrechnung (UI Requirements, Visual/Audio).
 - **R, Reiter des Grundsätze-Blatts (2026-12-07).** 17 lässt die Reiter über `daumen_oben` zu; auf 320 × 568 passen Titel und Reiter nicht in den Kopf. Entschieden: Reiter als Zeile unter `daumen_oben`, Höhe nach dem größten Reiter. Nachzug in 17 Regel 1 und AC-8 (Ausnahme der Reiter entfällt): erledigt.

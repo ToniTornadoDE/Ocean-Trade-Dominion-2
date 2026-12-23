@@ -20,7 +20,9 @@ Accepted
 
 ## Last Updated
 
-2026-12-22 — Nachtrag Bildfaktor (§2, Key Interfaces; Anlass: Auf Bildschirmen mit Gerätefaktor 2 oder 3 war die Anzeige nur halb bzw. ein Drittel so groß). Der Port meldet die Bildpixel je CSS-Pixel, der Host setzt sie als `Window.content_scale_factor`. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
+2026-12-23 — Nachtrag §8: Feld `neu_gesehen` im Geräte-Speicher für „Was ist neu“ (Einstieg Regel 14). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-23.
+
+Zuvor: 2026-12-22 — Nachtrag Bildfaktor (§2, Key Interfaces; Anlass: Auf Bildschirmen mit Gerätefaktor 2 oder 3 war die Anzeige nur halb bzw. ein Drittel so groß). Der Port meldet die Bildpixel je CSS-Pixel, der Host setzt sie als `Window.content_scale_factor`. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
 2026-12-22 — Nachtrag §13 Datei sichern, Datei wählen und Text kopieren (Key Interfaces, Prüfpunkte P11 bis P16; Anlass: Export und Import aus dem Menü Spielstand). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-22.
 
@@ -142,7 +144,7 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 
 ### 8. Geräte-Speicher (TR-oberflaeche-013)
 
-- `localStorage` unter dem Schlüssel `otd.geraet.v1`, Inhalt ein JSON-Objekt mit Version, z. B. `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`. `textgroesse` ist eine ganze Prozentzahl und steht nur da, wenn das Feld „Textgröße“ existiert (§11).
+- `localStorage` unter dem Schlüssel `otd.geraet.v1`, Inhalt ein JSON-Objekt mit Version, z. B. `{"v":1,"bewegung_reduzieren":"system","textgroesse":100,"neu_gesehen":"0.1.0"}`. `textgroesse` ist eine ganze Prozentzahl und steht nur da, wenn das Feld „Textgröße“ existiert (§11).
 - **Ausnahme von Control-Manifest Z. 194 (Review K1).** Die Regel „Nie `localStorage` für Plätze, Journal oder kleine Einträge“ stammt aus ADR-0002 Alternative 2 und gilt für Spielstand-Daten. Ihre Gründe sind: kein atomarer Wächter, Größe und Dauerhaftigkeit unbelegt. Für Geräte-Einstellungen tragen diese Gründe nicht:
   1. Sie sind kein Spielstand. TR-oberflaeche-013 verlangt sie ausdrücklich getrennt vom Spielstand.
   2. Es gibt einen einzigen Eintrag, der als Ganzes ersetzt wird. Ein Wächter ist nicht nötig; zwei Fenster überschreiben sich höchstens die letzte Wahl.
@@ -150,7 +152,7 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
   4. Der Eintrag ist kleiner als 200 Byte.
   Die Ausnahme gilt nur für den Schlüssel `otd.geraet.v1` und nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`. Für alles, was zum Spielstand gehört, gilt Z. 194 weiter. Beim Accepted braucht das Control-Manifest einen Nachtrag, sonst meldet jede Story-Prüfung einen Verstoß.
 - `geraet_schreiben` gibt `false` zurück, wenn `setItem` eine Ausnahme wirft (Speicher voll, privater Modus, Speicher gesperrt). Die Oberfläche hält die Wahl dann im Arbeitsspeicher bis zum Neuladen und zeigt „Gilt nur bis zum Neuladen.“.
-- Fehlt ein Feld oder ist es ungültig, gilt seine Vorgabe: „System“ für `bewegung_reduzieren`, der Startwert nach EO Regel 25 für `textgroesse`.
+- Fehlt ein Feld oder ist es ungültig, gilt seine Vorgabe: „System“ für `bewegung_reduzieren`, der Startwert nach EO Regel 25 für `textgroesse`. Fehlt `neu_gesehen` oder ist es ungültig, gilt „nichts gemerkt“ (Einstieg Regel 14).
 - Der Geräte-Speicher ist getrennt von `SpeicherPort` (ADR-0002): kein Platz, kein Journal, nicht im Export, nicht in der Welt-Datei; „Neue Welt“ und Import lassen ihn unberührt.
 - Tab und Home-Screen-App haben getrennten Speicher (Spike 3). Das passt zur Lesezeile „Gilt nur auf diesem Gerät.“; die Wahl wird im jeweils anderen Kontext neu getroffen.
 - *Verworfen:* eigene IndexedDB-Datenbank (asynchron und mehr Code für einen einzigen Wert) und `user://` (`FileAccess.close()` bestätigt nichts, Spike 3).

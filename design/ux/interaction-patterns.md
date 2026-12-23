@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-10 (PB-OQ-5 erledigt nach OQ-PJ-7 aus `design/player-journey.md`); zuvor 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
+> **Last Updated**: 2026-12-23 (R1 und E6: „Was ist neu“ unter „Used In“; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-10 (PB-OQ-5 erledigt nach OQ-PJ-7 aus `design/player-journey.md`); zuvor 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), UX-Specs `hauptbildschirm.md`, `brennpunkt.md`, `panels.md`, `kontor.md`, `investieren.md`, `spielstand.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/patterns-block1.png` (Grundform, PB1), `patterns-block2.png` (Rahmen und Eingabe), `patterns-block3.png` (Bestätigung und Lesen)
 > **Mockup-Stand 2026-12-09**: Das Erratum ist behoben. `patterns-block1.png` zeigt PB1 als entschieden (A: Einträge in Sheets mit Feldern `zeile_h`). `patterns-block3.png` zeigt zusätzlich L7 (Nachweis-Warnung) und B4 (Kerbe bei Käufen in Knochen-Zwei); `patterns-block2.png` zeigt E9 mit dem Feld „Bewegung reduzieren“.
@@ -82,7 +82,7 @@ Mockups: `patterns-block1.png` (Sheet-Anatomie), `patterns-block2.png` (R3 bis R
 ### R1 Sheet mit Griff
 
 **Category**: Rahmen
-**Used In**: alle sechs Specs
+**Used In**: alle sechs Specs; „Was ist neu“ (`einstieg.md`), aus dem Kontor ohne Knopfzeile
 
 **Description**: Jede Oberfläche außer Karte und Leiste ist ein Sheet, das von unten über Karte und Leiste fährt. Die Karte bleibt oben sichtbar. Der Abrechnungsbogen ist die einzige Abwandlung: Papier statt Petrol, fest ab `bogen_oben`.
 
@@ -291,7 +291,7 @@ Mockup: `patterns-block2.png`.
 ### E6 Knopfzeile
 
 **Category**: Eingabe
-**Used In**: alle Sheets mit Kommando oder Rückfrage
+**Used In**: alle Sheets mit Kommando oder Rückfrage; „Was ist neu“ nach einem Update (nur „Weiter“)
 
 **Description**: Unten im Sheet, wo vorher die Leiste lag, stehen höchstens zwei Knöpfe.
 
