@@ -42,6 +42,8 @@ const TEXTE: Dictionary = {
 	"schiff_wartet_kai": "Wartet auf Kai",
 	"schiff_wartet_abfahrt": "Wartet auf Abfahrt",
 	"schiff_frei": "Frei auf Reede",
+	"aufteilung": "{zustand}: {n}",
+	"frei_klasse": "davon {klasse}: {n}",
 	"rest": "{n} weitere Ziele: {teu} TEU",
 	"rest_eins": "1 weiteres Ziel: {teu} TEU",
 	"fuss": "Heute abgeliefert: {teu} TEU",

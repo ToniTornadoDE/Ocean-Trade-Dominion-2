@@ -4,7 +4,7 @@
 extends GdUnitTestSuite
 
 ## Kopie von `assets/data/darstellung/schiffs_panel.json` (kein Datei-I/O im Unit-Test).
-const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klasse}", "faehrt": "Fährt auf Linie {linie}", "frei": "Frei auf Reede in Hafen {hafen}", "ausscheidend": "Scheidet aus der Linie {linie} aus", "danach_frei": "Danach frei auf Reede in Hafen {hafen}", "ladung_zurueck": "Ladung geht bei Ankunft zurück an den Hafen.", "ziel": "Ziel {hafen}", "ankunft": "Ankunft in {h} h", "ankunft_kurz": "Ankunft in unter 1 h", "ladung": "{teu} von {kap} TEU", "leer": "leer", "hin": "hin", "zurueck": "zurück", "aufteilung": "{name}: {wert}", "zur_linie": "Zur Linie", "vorschau_dazu": "{n} Schiffe kommen dazu. Erstes am Wendehafen in etwa {h} h.", "vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.", "vorschau_dazu_ohne": "{n} Schiffe kommen dazu.", "vorschau_weg": "{n} Schiffe scheiden aus.", "vorschau_dazu_eins": "1 Schiff kommt dazu. Es ist in etwa {h} h am Wendehafen.", "vorschau_dazu_kurz_eins": "1 Schiff kommt dazu. Es ist in unter 1 h am Wendehafen.", "vorschau_dazu_ohne_eins": "1 Schiff kommt dazu.", "vorschau_weg_eins": "1 Schiff scheidet aus.", "zu_wenig_schiffe": "Nur {n} freie Schiffe.", "zu_wenig_schiffe_eins": "Nur 1 freies Schiff.", "soll_unveraendert": "Diese Schiffszahl gilt schon.", "flotte_max": "Mehr Schiffe gehen nicht.", "linie_weg": "Diese Linie gibt es nicht mehr.", "geht_nicht": "Das geht gerade nicht."}, "infokarte": {"titel": "{name}", "trenner": " – ", "takt": "Takt {h} h", "schiffe": "{n} Schiffe", "schiffe_eins": "1 Schiff", "satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."}}'''
+const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klasse}", "faehrt": "Fährt auf Linie {linie}", "frei": "Frei auf Reede in Hafen {hafen}", "ausscheidend": "Scheidet aus der Linie {linie} aus", "danach_frei": "Danach frei auf Reede in Hafen {hafen}", "ladung_zurueck": "Ladung geht bei Ankunft zurück an den Hafen.", "ziel": "Ziel {hafen}", "ankunft": "Ankunft in {h} h", "ankunft_kurz": "Ankunft in unter 1 h", "ladung": "{teu} von {kap} TEU", "leer": "leer", "hin": "hin", "zurueck": "zurück", "zur_linie": "Zur Linie", "vorschau_dazu": "{n} Schiffe kommen dazu. Erstes am Wendehafen in etwa {h} h.", "vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.", "vorschau_dazu_ohne": "{n} Schiffe kommen dazu.", "vorschau_weg": "{n} Schiffe scheiden aus.", "vorschau_dazu_eins": "1 Schiff kommt dazu. Es ist in etwa {h} h am Wendehafen.", "vorschau_dazu_kurz_eins": "1 Schiff kommt dazu. Es ist in unter 1 h am Wendehafen.", "vorschau_dazu_ohne_eins": "1 Schiff kommt dazu.", "vorschau_weg_eins": "1 Schiff scheidet aus.", "zu_wenig_schiffe": "Nur {n} freie Schiffe.", "zu_wenig_schiffe_eins": "Nur 1 freies Schiff.", "soll_unveraendert": "Diese Schiffszahl gilt schon.", "flotte_max": "Mehr Schiffe gehen nicht.", "linie_weg": "Diese Linie gibt es nicht mehr.", "geht_nicht": "Das geht gerade nicht."}, "infokarte": {"titel": "{name}", "trenner": " – ", "takt": "Takt {h} h", "schiffe": "{n} Schiffe", "schiffe_eins": "1 Schiff", "satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."}}'''
 const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 const LP: Dictionary = {
@@ -148,17 +148,6 @@ func test_schiffs_panel_ac57_ladung_180_von_300_und_ueberfuehrung_leer_ohne_rich
 	p.zeigen(d)
 	assert_str(_text(p, "Ladung")).is_equal("leer")
 	assert_object(p.get_node_or_null("Richtung")).is_null()
-
-
-func test_schiffs_panel_ac57_hafenaufteilung_ohne_zeilen_mit_wert_0() -> void:
-	var zeilen: Array[SchiffsPanel.AufteilungZeile] = []
-	for paar: Array in [["Am Kai", 2], ["Wartet auf Kai", 0], ["Wartet auf Abfahrt", 1], ["Frei auf Reede", 0]]:
-		var z: SchiffsPanel.AufteilungZeile = SchiffsPanel.AufteilungZeile.new()
-		z.name = paar[0]
-		z.wert = paar[1]
-		zeilen.append(z)
-	var aus: PackedStringArray = SchiffsPanel.aufteilung_zeilen(_texte(), zeilen)
-	assert_array(Array(aus)).is_equal(["Am Kai: 2", "Wartet auf Abfahrt: 1"])
 
 
 func test_schiffs_panel_ac57_vorschau_dazu_2_in_6h_und_senken_um_2() -> void:

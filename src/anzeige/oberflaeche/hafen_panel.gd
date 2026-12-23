@@ -13,9 +13,14 @@
 ##
 ## Knotennamen für Oberfläche und Tests: `Titel`, `KaiZeile`, `LastZeile`, `RuhigZeile`, `WartenZeile`, `Schiff0` …
 ## `SchiffN`, `StauZeile`, `UmsteigerZeile`, `Gesamt`, `Balken`, `Teile` mit `Eigen`, `Welt`, `Fremd`, `Ziel0` …
-## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`, `Linien` mit `Eintraege` und darin `Linie0` … `LinieN` und
+## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Zustand0` … `Zustand3` (Index in [enum SchiffLage]), `FreiKlasse0` …
+## `FreiKlasseN`, `Fuss`, `Linien` mit `Eintraege` und darin `Linie0` … `LinieN` und
 ## `SchiffEintrag0` … `SchiffEintragN`.
 ## Entfällt eine Zeile, fehlt ihr Knoten.
+##
+## „Schiffe je Zustand“ (Schiffe und Reisen AC-57, UI Requirements „je Hafen“; UX-Spec `panels.md`, UR5 und UR7) zählt die
+## Einträge der Schiffsliste darunter und steht direkt vor der Fußzeile, die freien Schiffe zusätzlich je Klasse. Zeilen mit
+## Wert 0 entfallen.
 ##
 ## „Linien je Hafen“ (GDD Regel 8; UX-Spec `panels.md`, Linien-Eintrag) ist die Liste unter den Lesezeilen: je eigener
 ## Linie ein Knopf mit Name und Lage, ein Tipp meldet [signal linie_gewaehlt]. Darunter
@@ -171,7 +176,7 @@ class Texte extends RefCounted:
 			"umsteiger", "umsteiger_gebremst", "gesamt", "teil_eigen", "teil_welt", "teil_fremd", "ziel", "ueber",
 			"kein_weg", "rest", "rest_eins", "fuss", "linie", "linie_lage",
 			"schiff_eintrag", "schiff_eintrag_frei", "schiff_am_kai", "schiff_wartet_kai", "schiff_wartet_abfahrt",
-			"schiff_frei"]
+			"schiff_frei", "aufteilung", "frei_klasse"]
 	## Pflichtfelder des Blocks `masse`, Zahlen in dp größer 0.
 	const MASSE: Array[String] = ["eintrag_h", "liste_max_h", "zieh_ab"]
 	## Texte je Schlüssel.
@@ -247,6 +252,7 @@ func zeigen(d: Daten) -> void:
 	_ab = KnotenAbgleich.new(aussen.rolle(_werte.spalt).inhalt())
 	_kai(d)
 	_fracht(d)
+	_aufteilung(d)
 	_zeile("Fuss", _texte.f("fuss", {"teu": teu_runden(d.abgeliefert_heute)}), _werte.groesse_klein,
 			_werte.schrift_leise)
 	_ab.fertig()
@@ -357,6 +363,25 @@ func _fracht(d: Daten) -> void:
 			rest_teu += geordnet[i].teu
 		var rest_n: int = geordnet.size() - ZIELE_MAX
 		_lese("ZielRest", _texte.f("rest_eins" if rest_n == 1 else "rest", {"n": rest_n, "teu": teu_runden(rest_teu)}))
+
+
+# Schiffe je Zustand in der Reihenfolge von [enum SchiffLage], danach die freien je Klasse in Reihenfolge der Schiffsliste.
+func _aufteilung(d: Daten) -> void:
+	var je_lage: Dictionary[SchiffLage, int] = {}
+	var frei_je_klasse: Dictionary[String, int] = {}
+	for s: SchiffEintrag in d.schiffe:
+		je_lage[s.lage] = je_lage.get(s.lage, 0) + 1
+		if s.lage == SchiffLage.FREI:
+			frei_je_klasse[s.klasse] = frei_je_klasse.get(s.klasse, 0) + 1
+	for lage: SchiffLage in SCHIFF_LAGE_TEXT:
+		if je_lage.has(lage):
+			_lese("Zustand%d" % lage, _texte.f("aufteilung", {"zustand": _texte.f(SCHIFF_LAGE_TEXT[lage]),
+					"n": je_lage[lage]}))
+	var i: int = 0
+	for klasse: String in frei_je_klasse:
+		_zeile("FreiKlasse%d" % i, _texte.f("frei_klasse", {"klasse": klasse, "n": frei_je_klasse[klasse]}),
+				_werte.groesse_klein, _werte.schrift_leise)
+		i += 1
 
 
 func _ziel_zeile(i: int, z: Ziel) -> void:
