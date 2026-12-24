@@ -34,6 +34,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Implementation Notes
 
+- Menge für „Umschlag“ aus `startladung_teu`, nicht aus den abgelieferten TEU.
 - Häfen nach GDD Regel 13 bestimmen, nicht aus der Linienliste.
 
 ---
