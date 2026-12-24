@@ -41,6 +41,7 @@ Sichtbar überall: Das Meer bewegt sich leise, und an den Küsten läuft Brandun
 ## Implementation Notes
 
 - Zier-Uhr läuft nur mit `delta` und gibt die Phase als Wert an Zeichnung oder Shader; keine Shader-Zeit `TIME`.
+- HB-18 (`design/ux/hauptbildschirm.md`) belegt AC-49 im Web-Build: Unter einem offenen Sheet sind zwei Bilder der freien Kartenfläche im Abstand von 2 s gleich.
 - Eine Stelle entscheidet je Darstellung über bewegt, stehend, 30 % oder unsichtbar; jedes Element fragt nur sie.
 - `zier_fps` 10 ist ein vorsichtiger Startwert, am iPhone nicht gemessen (OQ-11). Vorarbeit zur Bauart (Neuzeichnen oder Phase im Shader) liefert Paket D.
 - AC-50 nennt Möwen, Lichtkegel und Kielwasser; geprüft wird, was beim Bau vorhanden ist. Die Stories 031 und 032 ergänzen ihren Teil im selben Test.

@@ -45,7 +45,7 @@ Säule 2 (Tiefe in einfacher Hand) bekommt kein eigenes Prinzip. Sie ist eine UX
 
 ### Festlegungen aus der Prüfung des Ankers
 
-- **Palette nach Rollen:** Drei Druckfarben (Petrol, Knochenweiß, Hausfarbe) tragen alles. Zwei Signalfarben haben je genau eine Bedeutung: Messing nur Prognose und nur gestrichelt, Zinnober nur Engpass und nur als kleine gekerbte Marke. Signalfarben sind nie Schmuck, nie Fläche und erscheinen nie auf Plakaten. Die Hausfarben-Palette hält Abstand zu beiden Signalfarben.
+- **Palette nach Rollen:** Drei Druckfarben (Petrol, Knochenweiß, Hausfarbe) tragen alles. Zwei Signalfarben haben je genau eine Bedeutung: Messing nur Prognose und Vorschau (Kurs, der noch nicht gefahren wurde) und nur gestrichelt, Zinnober nur Engpass und nur als kleine gekerbte Marke. Signalfarben sind nie Schmuck, nie Fläche und erscheinen nie auf Plakaten. Die Hausfarben-Palette hält Abstand zu beiden Signalfarben.
 - **Routen:** Die Hausfarbe markiert Besitz, nie die einzelne Route. Routen trennen sich über Linienstärke, Taktringe, Hafenbeschriftung und Lage im Netz. Tonstufen der Hausfarbe dürfen das höchstens verstärken.
 - **Nachweis:** Knochenweiß durchgezogen plus V-Kerbe an der Maßnahme (siehe Section 3), damit er ohne Farbe von Küsten und Text zu unterscheiden ist.
 - **Fremde Reedereien:** Tonstufen von Knochenweiß mit eigenem Flaggenmuster, nie satt. Die Karte hat genau eine satte Farbe, die des Spielers.
@@ -298,7 +298,7 @@ Alle Kontraste nach WCAG, per Skript nachgerechnet am 2026-11-08, ohne Sonnenref
 | Petrol-Grund | `#0C3440` | Bezugswert | Meer, Druckgrund |
 | Knochenweiß | `#ECE4D4` | 10,51:1 | Papier, Nachweis, Text, eigene Rümpfe |
 | Hausfarbe | siehe unten | 4,81 bis 6,87:1 | Besitz, auf der Karte nur auf Routen; gedämpft auf Kisten am Kai (Abschnitt 3, Belebung) |
-| Messing | `#D4A848` | 6,01:1 | nur Prognose, nur gestrichelt |
+| Messing | `#D4A848` | 6,01:1 | nur Prognose und Vorschau der ersten Fernlinie (Karte Regel 22, Entscheidung des Nutzers 2026-12-24, neuer Einstieg), nur gestrichelt |
 | Zinnober | `#EC4C20` | 3,56:1 | nur Engpass, nur kleine Marke |
 
 **Warum diese Farben das in dieser Welt bedeuten:**

@@ -33,7 +33,8 @@ Sichtbar in Übersicht und Nahsicht: Neben jedem fahrenden eigenen Rumpf laufen 
 
 - [ ] **AC-54** (Regel 20, Kielwasser) **GIVEN** ein fahrender eigener Rumpf fern von Häfen, dazu ein stehender eigener und ein fahrender fremder, **WHEN** gezeichnet wird, **THEN** hat nur der erste ein Kielwasser, höchstens 6 dp neben der Rumpfkante und 8 dp hinter dem Heck; seine drei Marken der Heckwelle sind unverändert. Auf dem Hafenpunkt des Starthafens liegt kein Strich.
 - [ ] **Takt** (Regel 20): Mit Kielwasser zeichnet die Karte im Leerlauf so viele Bilder wie ohne, nämlich `welle_fps`. Rumpf und Kielwasser zeigen in jedem Bild denselben Ort.
-- [ ] **Aus** (Regel 9, 17): Bei reduzierter Bewegung und im Lauf fehlt das Kielwasser; Umschalten wirkt sofort.
+- [ ] **Abstand** (Teil von AC-51): Kein Strich liegt näher als 12 dp an Namen, Zahlen, Frachtpunkten, Marken oder Kerben; er entfällt in diesem Bild.
+- [ ] **Aus** (Regel 9, 20): Bei reduzierter Bewegung und im Lauf fehlt das Kielwasser; Umschalten wirkt sofort.
 
 ---
 
