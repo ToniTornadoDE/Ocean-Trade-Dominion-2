@@ -26,6 +26,8 @@ var speicher: FakeSpeicher = null
 var befund: LadeBefund = null
 ## Ergebnis des Starts wie im Host (Adapter und Zähler des Startwegs); `null` vor [method bauen].
 var ergebnis: Host.Ergebnis = null
+## Die Angaben der letzten Gründung ([method gruenden]); der Kern schreibt den wirksamen Vorlauf hinein.
+var gruendung: Gruendung = null
 ## Fehlerarten, die der Start meldete (leer bei gutem Start).
 var startfehler: Array[StringName] = []
 
@@ -60,13 +62,16 @@ static func bauen(uhr_start_s: int = UHR_START_S) -> EchterKernAufbau:
 	return a
 
 
-## Gründet die Welt mit festem Seed und Heimathafen. Liefert true bei Erfolg.
-func gruenden() -> bool:
+## Gründet die Welt mit festem Seed und Heimathafen. [param vorlauf_s] geht in die [Gruendung] (Story 079); 0 ist eine
+## Welt ohne Vorlauf. Liefert true bei Erfolg.
+func gruenden(vorlauf_s: int = 0) -> bool:
 	var g: Gruendung = Gruendung.new()
 	g.name = "Nordsee Linie"
 	g.hausfarbe = &"blau"
 	g.heimathafen = HEIMATHAFEN
 	g.welt_seed = WELT_SEED
+	g.vorlauf_s = vorlauf_s
+	gruendung = g
 	return kern.welt_gruenden(g) >= 0
 
 

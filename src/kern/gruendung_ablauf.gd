@@ -7,7 +7,10 @@
 ## in Systemordnung (identitaet zuerst), danach [method Fachsystem.nach_laden_ableiten], dann
 ## [method SpeicherPort.welt_anlegen]. Der Startzustand entsteht ohne Eintrag im Kommando-Log.
 ##
-## Antwort des Speichers: [code]ok[/code] geht über Nachholen mit 0 Scheiben nach Live;
+## Die Welt entsteht um [member Gruendung.vorlauf_s] vor der Uhr (Story 079, ADR-0001 Nachtrag 2026-12-24).
+##
+## Antwort des Speichers: [code]ok[/code] geht über Nachholen bis Gründungssekunde plus Vorlauf nach Live, ohne Vorlauf mit
+## 0 Scheiben; die Dauer des Schreibens zählt nicht zum Vorlauf;
 ## [code]nicht_verfuegbar[/code] ebenso, aber ohne Sicherung ([method ohne_sicherung]; das Journal
 ## lehnt Spielerkommandos dann mit [code]nicht_gesichert[/code] ab); [code]gescheitert[/code] und
 ## [code]woanders_geoeffnet[/code] lassen den Kern in Laden mit leeren Lesesichten und sperren
@@ -43,6 +46,7 @@ var _offen: bool = false
 var _gesperrt: bool = false
 var _ohne_sicherung: bool = false
 var _welt_seed: int = 0
+var _vorlauf_s: int = 0
 var _im_aufruf: bool = false
 var _vorab: Array[StringName] = []
 var _vor_nachholen: Callable = Callable()
@@ -81,7 +85,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_offen = true
 	_ohne_sicherung = false
 	_welt_seed = gruendung.welt_seed
-	_alte_welt_verwerfen()
+	_alte_welt_verwerfen(gruendung)
 	if _welt_besitz.is_valid() and _welt_fehler.is_valid():
 		gruendung.binden(_welt_besitz.call() as Besitz, _welt_fehler.call() as FehlerPort)
 	_startzustand_anlegen(gruendung)
@@ -96,12 +100,16 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	return _platz_anlegen(_abschnitte_sammeln(), kopf)
 
 
-# Alte Welt verwerfen; der Zustand geht nach Laden (Grund Gründung).
-func _alte_welt_verwerfen() -> void:
+# Alte Welt verwerfen; der Zustand geht nach Laden (Grund Gründung). Die neue Welt beginnt um den Vorlauf vor der Uhr; der
+# wirksame Wert geht in die Gründung zurück, bevor ein Hook sie liest.
+func _alte_welt_verwerfen(gruendung: Gruendung) -> void:
 	if _nachweis != null:
 		_nachweis.zuruecksetzen(null)
 	var uhr_s: int = _uhr.jetzt_s()
-	_verwerfen.call(uhr_s if Spielzeit.ist_gueltig(uhr_s) else 0)
+	var gueltig: bool = Spielzeit.ist_gueltig(uhr_s)
+	_vorlauf_s = gruendung.vorlauf_s if gueltig and gruendung.vorlauf_s >= 0 and gruendung.vorlauf_s <= uhr_s else 0
+	gruendung.vorlauf_s = _vorlauf_s
+	_verwerfen.call(uhr_s - _vorlauf_s if gueltig else 0)
 	# Eine Gründung gilt als neuer Kern: Sie verlässt auch „Sichern hängt“ (Story 051, AC-6).
 	_zustand.zur_gruendung()
 	_status.grund = GRUND_GRUENDUNG
@@ -188,6 +196,11 @@ func welt_seed() -> int:
 	return _welt_seed
 
 
+## Der wirksame Vorlauf der letzten Gründung in Sekunden; 0 vor der ersten und ohne Vorlauf.
+func vorlauf_s() -> int:
+	return _vorlauf_s
+
+
 ## Das Register des Verlaufs (ADR-0005 §3): immer dieselbe Instanz, auch nach einer gescheiterten oder
 ## wiederholten Gründung. Es liest nach dem Verwerfen die neuen Zustände derselben Module.
 func lesesichten() -> LesesichtRegister:
@@ -223,8 +236,8 @@ func _beenden(ergebnis: StringName) -> void:
 		_zustand.geladen()
 		if _vor_nachholen.is_valid():
 			_vor_nachholen.call()
-		# Zielzeit gleich Spielzeit: 0 Scheiben, der Zustand geht sofort nach Live.
-		_nachholen.starten(_spielzeit.sekunden())
+		# Ziel ist die Bestätigung, nicht die Uhr nach dem Schreiben. Ohne Vorlauf: 0 Scheiben, der Zustand geht sofort nach Live.
+		_nachholen.starten(_spielzeit.sekunden() + _vorlauf_s)
 	else:
 		_gesperrt = true
 		# Kein halber Startzustand hinter den Lesesichten (ADR-0001 Entscheidung 7).

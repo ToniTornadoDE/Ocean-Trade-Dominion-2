@@ -10,6 +10,10 @@ var hausfarbe: StringName = &""
 var heimathafen: int = 0
 ## Welt-Seed, 0 bis 2^32 - 1.
 var welt_seed: int = 0
+## Vorlauf in Sekunden (ADR-0001 Entscheidung 7, Nachtrag 2026-12-24): Um so viel liegt die Gründungssekunde vor der
+## Bestätigung; der Kern rechnet diese Zeit vor Live. Ist er nicht möglich (Uhr ungültig, Wert negativ, Gründungssekunde
+## unter 0), schreibt der Kern vor den Hooks 0 hinein, damit alle Systeme den wirksamen Wert lesen.
+var vorlauf_s: int = 0
 
 ## Art des Fehlaufrufs, den [method stammobjekt_vergeben] an den [FehlerPort] meldet (Schlüssel: der Besitzer).
 const FEHLER_STAMMOBJEKT: StringName = &"gruendung_stammobjekt_nicht_vergeben"

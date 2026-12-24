@@ -461,6 +461,12 @@ func _strom_bemessen() -> void:
 		_strom.bemessen(_strom.zeitraffer_us(), abwesenheit_s(), _ereignisse_pro_tag)
 
 
+# Wie _strom_bemessen für das Nachholen nach der Gründung: Die Uhr kann seit dem Verwerfen ungelesen sein, der Vorlauf steht fest.
+func _gruendung_strom_bemessen() -> void:
+	if _strom != null:
+		_strom.bemessen(_strom.zeitraffer_us(), maxi(abwesenheit_s(), _gruendung.vorlauf_s()), _ereignisse_pro_tag)
+
+
 # Legt den Ereignisstrom neu an, sobald puffer_max bekannt ist; ein angemeldeter Abnehmer geht dabei verloren.
 func _strom_bauen() -> void:
 	_strom = null
@@ -850,7 +856,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
 		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2);
 		# die Brücke braucht dafür eine Version.
-		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
+		_gruendung.kern_hilfen_setzen(_gruendung_strom_bemessen, _gruendung_kern_werte)
 		_gruendung.einreihen_setzen(_plan_einreihen)
 		_gruendung.welt_bindung_setzen(besitz, fehler_port)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
@@ -908,6 +914,10 @@ func _woanders_sperren() -> bool:
 # Eine erfolgreiche Gründung hob die Sperre auf; kennt der Wächter „woanders“, endet der Kern in Pausiert.
 # Scheitert die Gründung, bleibt ihr eigener Grund.
 func _auf_gruendung_abgeschlossen(ergebnis: StringName) -> void:
+	# Mit Vorlauf rechnet das Nachholen ab hier (Story 079); [method scheiben_geplant] meldet es wie jedes andere.
+	if _nachholen.laeuft():
+		_nachholen_gestartet = true
+		_scheiben_geplant = -1
 	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar" or ergebnis == GruendungAblauf.GRUND_WOANDERS:
 		_woanders_sperren()
 
@@ -1612,7 +1622,8 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	_platz_log_ende = 0
 	_platz_log_beginn = 0
 	# Die neue Welt beginnt mit zwei bestätigten Plätzen, ihr Takt in Live zählt ab der Gründung.
-	_t_platz_ok_s = start_s
+	# Das ist eine Wanduhrzeit: Sie fällt nicht um den Vorlauf zurück.
+	_t_platz_ok_s = start_s + _gruendung.vorlauf_s()
 	_platz_ok_log_ende = 0
 	_platz_geprueft_s = -1
 	if _lauf != null:
