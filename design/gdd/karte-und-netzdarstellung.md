@@ -114,7 +114,7 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 21. **Eröffnungsfahrt.** Einstieg (19) zeigt nach der Gründung einmal die erste Reise des Startschiffs gerafft. Ablauf, Texte und Dauer gehören 19, die Karte folgt seinen Rufen:
     - Sie fährt in `eroeffnung_ms` 800 (ease-in-out) auf den Start- und den Zielhafen, mit `eroeffnung_faktor` 3,5 mal `massstab_ue`, und am Ende ebenso zurück in die Übersicht.
     - Sie setzt nur das Startschiff auf seinen `rumpf_ort` zur Zeit, die 19 gibt; alles andere bleibt beim Snapshot. 19 darf die Zeit schon vor der Kamerafahrt setzen: Dann steht das Schiff in der Übersicht an diesem Ort, vor dem Ablegen im Starthafen. Namen, Taktringe, Belebung, Heckwelle und Kielwasser sind zu sehen.
-    - Beim Laden und Löschen trägt der Kran Kisten, eine je `teu_je_kiste`, denn Menge und Richtung dieser Reise stehen fest. Was noch nicht geladen ist, steht so lange am Kai.
+    - Beim Laden und Löschen trägt der Kran Kisten, eine je `teu_je_kiste`, denn Menge und Richtung dieser Reise stehen fest. Die Menge übergibt 19 mit dem Ruf; die Karte nimmt sie nicht aus `ladung_teu`, dort steht nach der Ankunft schon die Rückladung. Was noch nicht geladen ist, steht so lange am Kai.
     - Auf Ruf steht neben dem Zielhafen einmal der Betrag, den 19 übergibt, etwa „+ 6 300“. Die Karte rechnet und liest ihn nicht selbst. Ohne Betrag steht kein Text.
     - Sie meldet keinen Treffer. Überspringen und die Rückkehr aus dem Hintergrund führen ohne Übergang ins Bild, das 19 dann ruft (Ankunft). Nach dem Ende steht die Übersicht des aktuellen Snapshots.
     - Bei reduzierter Bewegung steht der Ausschnitt sofort, und jede Szene ist ein stehendes Bild zu der Zeit, die 19 gibt.
