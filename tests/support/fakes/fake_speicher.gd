@@ -541,6 +541,7 @@ func _eintrag_ablegen(log_index: int, kommando: Kommando, beschaedigen: bool) ->
 func _kopf_werte(kopf: PlatzKopf) -> Dictionary:
 	return {
 		&"spielzeit_s": kopf.spielzeit_s,
+		&"gruendungszeit_s": kopf.gruendungszeit_s,
 		&"schema_version": kopf.schema_version,
 		&"regeldaten_version": kopf.regeldaten_version,
 		&"journal_basis": kopf.journal_basis,

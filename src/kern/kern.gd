@@ -45,6 +45,10 @@ const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 ## Die Frist des offenen Journal-Eintrags ist abgelaufen ([signal JournalFrist.haengt_gemeldet]). Der Host
 ## verbindet damit das Ersetzen (Story spielstand/046, AC-4); der Kern kennt den Spielstand nicht.
 signal journal_frist_abgelaufen
+## Der Vorlauf einer neuen Welt ist gerechnet (Story spielstand/055, ADR-0002 §15, Nachtrag 2026-12-24). Kommt genau einmal
+## je Gründung mit Vorlauf, im Zustand Live und bevor der Kern den Platz am Ende des Vorlaufs baut: Eigene Abschnitte, die
+## den Live-Moment brauchen (Besuchsgrenzen im Logbuch), setzen ihn hier. Ohne Vorlauf und nach einem Laden kommt es nicht.
+signal vorlauf_beendet
 
 
 var _einstellungen: KernEinstellungen
@@ -94,6 +98,8 @@ var _lauf: EreignisLauf
 var _dienst: KommandoDienst
 var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
+# true, solange das Ende des Vorlaufs einer neuen Welt noch zu melden ist ([signal vorlauf_beendet]).
+var _vorlauf_offen: bool = false
 var _ereignisse_scheibe: int = 0
 var _lesesichten: LesesichtRegister = KernLesesichten.new(_spielzeit, _geordnet)
 # Am [LesesichtPort] angemeldete Zustandsschlüssel (simulationskern/073); jeder Port des Hauptverlaufs teilt diese Liste.
@@ -761,6 +767,7 @@ func _haupt_rechnen(budget_us: int) -> int:
 	if not _nachholen.laeuft():
 		_nachholen_gestartet = true
 		if not _nachholen.starten(zielzeit_s()):
+			_vorlauf_ende_melden()
 			return 0
 		# Nur im Nachholen mit Rückstand: In Live ist er eine Sekunde; danach (oder nach 0) bemessen, schrumpfte der Puffer
 		# eines laufenden Zeitraffers auf einen Platz und bremste das Rechnen auf ein Ereignis je Bild.
@@ -918,6 +925,7 @@ func _auf_gruendung_abgeschlossen(ergebnis: StringName) -> void:
 	if _nachholen.laeuft():
 		_nachholen_gestartet = true
 		_scheiben_geplant = -1
+		_vorlauf_offen = true
 	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar" or ergebnis == GruendungAblauf.GRUND_WOANDERS:
 		_woanders_sperren()
 
@@ -1641,6 +1649,7 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	_gruendung.nachholen_setzen(_nachholen)
 	_rechnet = true
 	_scheiben_geplant = 0
+	_vorlauf_offen = false
 
 
 # Werte des Abschnitts `kern` für den ersten Platz einer neuen Welt (Platz-Sicht mit Seed und Zufall).
@@ -1703,8 +1712,16 @@ func _auf_platz_beantwortet(ok: bool) -> void:
 		_nachsichern = false
 
 
+# Meldet das Ende des Vorlaufs, sobald das Nachholen der neuen Welt fertig ist; unabhängig davon, ob ein Platz folgt.
+func _vorlauf_ende_melden() -> void:
+	if _vorlauf_offen and not _nachholen.laeuft() and _zustand.zustand() == KernZustand.LIVE:
+		_vorlauf_offen = false
+		vorlauf_beendet.emit()
+
+
 # Ende des Nachholens (Regel 7): ein Platz, sofern die Frist gebunden ist und kein Eintrag offen ist.
 func _nachholen_ende_sichern(war_laufend: bool) -> void:
+	_vorlauf_ende_melden()
 	if not war_laufend or _nachholen.laeuft() or _nachhol_sicherung_s < 1 or _frist_sperrt():
 		return
 	# Läuft noch ein Platz (auch in Scheiben), nimmt der Speicher keinen zweiten an; kein Fehlversuch (wie _nachhol_haken).
@@ -2168,6 +2185,7 @@ func wiedergabe_abbruch() -> int:
 
 # Spielt nach dem Wechsel das Journal ein und beginnt das Nachholen bis zur Zielzeit.
 func _nachholen_beginnen() -> void:
+	_vorlauf_offen = false
 	_maschine_bauen()
 	if _vorlauf != null:
 		_vorlauf.oeffnen()
