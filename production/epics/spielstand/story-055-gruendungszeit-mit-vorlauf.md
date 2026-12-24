@@ -45,12 +45,14 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 
 - Wahrscheinlich reiner Nachweis: Der Kern liefert die Werte aus `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`. Zeigt der Test einen Fehler, wird er hier behoben.
 - Zu (c): `Kern._nachholen_ende_sichern` schreibt am Ende des Nachholens schon heute; im Vorlauf muss dieser Weg greifen.
+- Zu (c): Vor dem Schreiben dieses Platzes muss das Logbuch seine Besuchsgrenzen setzen können (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Regel 18a; ADR-Vorschlag C, Änderung 1). Der Abschluss des Vorlaufs muss also vor dem Bauen des Platzes gemeldet werden.
 - Der Vergleich in (b) braucht den geplanten ersten Zug der KI nach dem Laden aus dem Zustand, nicht neu gerechnet.
 
 ---
 
 ## Out of Scope
 
+- Setzen und Prüfen der Besuchsgrenzen im Logbuch: `production/epics/einstieg/story-028-vorlauf-der-gruendung.md`
 - Verhalten der Oberfläche beim Neustart im Vorlauf (Epic Einstieg)
 
 ---
@@ -79,4 +81,4 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 ## Dependencies
 
 - Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`; Freigabe von ADR-Vorschlag A
-- Unlocks: None
+- Unlocks: `production/epics/einstieg/story-028-vorlauf-der-gruendung.md`
