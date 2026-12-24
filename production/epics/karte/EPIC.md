@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 26 angelegt (2026-12-21, `/create-stories karte`; Stand 2026-12-23: 16 Done, 8 In Review, 2 In Progress); Tabelle unter „Stories“
+> **Stories**: 36 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 036 am 2026-12-24; Stand 2026-12-24: 16 Done, 8 In Review, 2 In Progress, 2 Ready, 8 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -12,7 +12,7 @@
 
 ## Overview
 
-Dieses Epic baut unter `src/anzeige/karte/` die Karte: die Spielwelt als ruhige, gedruckte Seekarte im Hochformat mit Küsten und Häfen, eigenen Routen in Hausfarbe mit Taktringen und Stundenmarken, fahrenden Rümpfen, fremden Linien (auch der KI-Reederei, gedämpft) und den Zeichen einer Entscheidung: Engpass-Marke, Messing-Strichelung der Prognose und Nachweislinie mit Kerbe. Die Karte besitzt keinen Spielzustand und liest den Kern nicht direkt. Sie liest nur Lesesichten der Fachsysteme, zeichnet jedes Bild aus genau einem Snapshot und sendet nie ein Kommando (ADR-0007). Das Epic legt Ebenenfolge 1 bis 14, Platzwahl in Schritten mit Meldung an den Host, Dichte-Stufen, Ausschnitt (Welt fest, Nahsicht per Knopf), Trefferflächen, Render-on-Demand mit `welle_fps`/`rumpf_fps`, Touch mit nur dem ersten Finger und die Ruf-Schnittstellen zu Zeitraffer, Rückkehr, Logbuch (16), Entscheidungs-Oberfläche (17) und Einstieg (19) um. Browser-Zoom, Gesten-Sperren, Safe Area und reduzierte Bewegung kommen aus dem Web-Plattform-Bündel (ADR-0009); die Schließzeiten der Nachweis-Folge aus ADR-0013. Panels, Sheets und Kommandos gehören 17; die Karte meldet nur, was getroffen wurde.
+Dieses Epic baut unter `src/anzeige/karte/` die Karte: die Spielwelt als ruhige, belebte Seekarte im Hochformat mit Küsten und Häfen, eigenen Routen in Hausfarbe mit Taktringen und Stundenmarken, fahrenden Rümpfen, fremden Linien (auch der KI-Reederei, gedämpft) und den Zeichen einer Entscheidung: Engpass-Marke, Messing-Strichelung der Prognose und Nachweislinie mit Kerbe. Die Karte besitzt keinen Spielzustand und liest den Kern nicht direkt. Sie liest nur Lesesichten der Fachsysteme, zeichnet jedes Bild aus genau einem Snapshot und sendet nie ein Kommando (ADR-0007). Das Epic legt Ebenenfolge 1 bis 14, Platzwahl in Schritten mit Meldung an den Host, Dichte-Stufen, Ausschnitt (Welt fest, Nahsicht per Knopf), Trefferflächen, Render-on-Demand mit `welle_fps`/`rumpf_fps`, Touch mit nur dem ersten Finger und die Ruf-Schnittstellen zu Zeitraffer, Rückkehr, Logbuch (16), Entscheidungs-Oberfläche (17) und Einstieg (19) um. Browser-Zoom, Gesten-Sperren, Safe Area und reduzierte Bewegung kommen aus dem Web-Plattform-Bündel (ADR-0009); die Schließzeiten der Nachweis-Folge aus ADR-0013. Panels, Sheets und Kommandos gehören 17; die Karte meldet nur, was getroffen wurde.
 
 ## Governing ADRs
 
@@ -89,6 +89,18 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | In Progress | ADR-0009 |
 | 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
 | 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Review | ADR-0007, ADR-0009 |
+| 027 | [Container am Kai und stehender Kran](story-027-container-und-kran-am-kai.md) | Visual/Feel | Ready | ADR-0007 |
+| 028 | [Kielwasser neben fahrenden eigenen Rümpfen](story-028-kielwasser.md) | Visual/Feel | Ready | ADR-0007, ADR-0009 |
+| 029 | [Zier-Uhr mit Takt, Wellen und Brandung](story-029-zier-uhr-wellen-und-brandung.md) | Visual/Feel | Blocked | ADR-0007, ADR-0003, ADR-0009 |
+| 030 | [Wolken mit Schatten](story-030-wolken.md) | Visual/Feel | Blocked | ADR-0007 |
+| 031 | [Möwen und Fischerboote](story-031-moewen-und-fischerboote.md) | Visual/Feel | Blocked | ADR-0007 |
+| 032 | [Leuchtfeuer am Heimathafen](story-032-leuchtfeuer.md) | Visual/Feel | Blocked | ADR-0007 |
+| 033 | [Der Kran arbeitet, wenn ein Schiff am Kai liegt](story-033-kran-arbeitet.md) | Visual/Feel | Blocked | ADR-0007 |
+| 034 | [Eröffnungsfahrt auf der Karte](story-034-eroeffnungsfahrt-auf-der-karte.md) | Integration | Blocked | ADR-0007 |
+| 035 | [Beleg belebte Karte: leiser als jedes Zeichen](story-035-beleg-belebte-karte.md) | Visual/Feel | Blocked | ADR-0007 |
+| 036 | [Bildrate und Akku der Belebung am iPhone messen](story-036-belebung-am-iphone-messen.md) | Integration | Blocked | ADR-0007, ADR-0008 |
+
+**Belebte Karte (2026-12-24, Entscheidung des Nutzers, neuer Einstieg).** Die Stories 027 bis 036 stehen in Baureihenfolge. 027 bis 034 sind je für sich sichtbar, 035 belegt das Ganze, 036 misst am iPhone. 027 und 028 brauchen nur den Schnitt des Untergrunds (Paket D). 029 bis 033 warten auf den Nachtrag zu ADR-0007 §5 (`adr-vorschlag-b.md`), 034 zusätzlich auf den Ablauf in `design/gdd/einstieg.md`. Neue Kriterien: KN AC-48 bis AC-56 sowie die geänderten AC-8, AC-33 und AC-36.
 
 **Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-47 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
 
@@ -102,7 +114,7 @@ QL-STORY-READY übersprungen (Lean-Modus).
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-47) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
+- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-56) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
 - Logic and Integration stories have passing tests in `tests/unit/karte/` and `tests/integration/karte/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
