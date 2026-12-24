@@ -1,7 +1,7 @@
 # Story 028: Erste Fahrt und Besuchsgrenzen nach dem Vorlauf
 
 > **Epic**: Einstieg
-> **Status**: Blocked — BLOCKED: wartet auf die sechs Stories zum Vorlauf unter Dependencies und auf `adr-vorschlag-a.md` und `adr-vorschlag-c.md` (Notizordner des Koordinators, 2026-12-24), Freigabe durch den Nutzer
+> **Status**: Blocked — BLOCKED: wartet auf die sechs Stories zum Vorlauf unter Dependencies
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -12,14 +12,14 @@
 
 **GDD**: `design/gdd/einstieg.md` (Regel 4; Nachzug N10; AC-4, AC-30)
 **UX**: `design/ux/einstieg.md` (Flow)
-**Requirement**: `TR-einstieg-007`; Vorlauf: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+**Requirement**: `TR-einstieg-007`; `TR-einstieg-012`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Den Vorlauf selbst bauen Simulationskern, Investitionen und die übrigen Fachsysteme. Diese Story prüft sein Ergebnis im Zusammenspiel und setzt die Besuchsgrenzen des Logbuchs auf den Live-Moment. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0001: Simulationskern. Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn (Entscheidung 7). (Version 2026-12-13)
-ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuch` liegen außerhalb der Simulationsprüfsumme (§15); bei L10 wird nichts geschrieben (§17). (Version 2026-12-23)
+ADR-0001: Simulationskern. Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn (Entscheidung 7). (Version 2026-12-24)
+ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuch` liegen außerhalb der Simulationsprüfsumme (§15); bei L10 wird nichts geschrieben (§17). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 

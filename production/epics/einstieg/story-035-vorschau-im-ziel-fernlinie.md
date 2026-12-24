@@ -12,13 +12,13 @@
 
 **GDD**: `design/gdd/einstieg.md` (Regel 15 (Z3, Stufe a))
 **UX**: `design/ux/hauptbildschirm.md`, `design/ux/einstieg.md`
-**Requirement**: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+**Requirement**: `TR-einstieg-014`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Beim Ziel „Erste Fernlinie“ zeigt die Karte gestrichelt, wohin es gehen soll. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 

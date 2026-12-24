@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-23 (R1 und E6: „Was ist neu“ unter „Used In“; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-10 (PB-OQ-5 erledigt nach OQ-PJ-7 aus `design/player-journey.md`); zuvor 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
+> **Last Updated**: 2026-12-24 (neu L8 Zielkarte, L9 Zielzeile, L10 Segmente, L11 Fortschrittsbalken, L12 Kopfzeile der Eröffnung; Animation Standards und Lücken-Tabelle; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 (R1 und E6: „Was ist neu“ unter „Used In“; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-10 (PB-OQ-5 erledigt nach OQ-PJ-7 aus `design/player-journey.md`); zuvor 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), UX-Specs `hauptbildschirm.md`, `brennpunkt.md`, `panels.md`, `kontor.md`, `investieren.md`, `spielstand.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/patterns-block1.png` (Grundform, PB1), `patterns-block2.png` (Rahmen und Eingabe), `patterns-block3.png` (Bestätigung und Lesen)
 > **Mockup-Stand 2026-12-09**: Das Erratum ist behoben. `patterns-block1.png` zeigt PB1 als entschieden (A: Einträge in Sheets mit Feldern `zeile_h`). `patterns-block3.png` zeigt zusätzlich L7 (Nachweis-Warnung) und B4 (Kerbe bei Käufen in Knochen-Zwei); `patterns-block2.png` zeigt E9 mit dem Feld „Bewegung reduzieren“.
@@ -57,6 +57,11 @@ Gemeinsamer Rahmen für alle Muster:
 | L5 | Band im Sheet | Rückmeldung | Umriss-Band mit „!“ und Satz | Kontor, Abrechnungsbogen (Dispo) |
 | L6 | Leerzustand | Datenanzeige | Lesezeile statt leerer Liste | Brennpunkt, Panels, Kontor |
 | L7 | Nachweis-Warnung (N18) | Rückmeldung | Lesezeile mit Nachweis-Zeichen vor dem Bestätigen eines Eingriffs | Brennpunkt, Panels, Kontor, Investieren |
+| L8 | Zielkarte | Datenanzeige | ein nächstes Ziel über der Leiste, sperrt nichts | Einstieg |
+| L9 | Zielzeile | Datenanzeige | eingeklappte Zielkarte, eine Zeile | Einstieg |
+| L10 | Segmente | Datenanzeige | vier Schritte, Fläche oder Umriss | Einstieg |
+| L11 | Fortschrittsbalken | Datenanzeige | Anteil eines Preises mit Zahlen | Einstieg |
+| L12 | Kopfzeile der Eröffnung | Datenanzeige | gezeigte Zeit und Kasse, immer einzeilig | Einstieg |
 
 **Ausgeschlossene Standard-Muster.** Diese Muster der Vorlage gibt es in 17 nicht; jedes hat einen Ersatz.
 
@@ -64,7 +69,7 @@ Gemeinsamer Rahmen für alle Muster:
 - **Dropdown / Select.** Wahlen stehen sichtbar als Felder unter `daumen_oben`, höchstens 3 je Screen (17 Regeln 1 und 3; E3, E4).
 - **Grid Item.** Im Hochformat stehen Einträge einspaltig im Listenbereich (17 Regel 1; E1).
 - **Tooltip.** Touch kennt kein Überfahren; Erklärungen stehen als Lesezeile oder Grund am Element (L1, L3).
-- **Progress Bar.** Kein Spinner, keine Bewegung in Ruhe; Warten zeigt Text („Wird gesichert“, „wird gerechnet“; 17 Visual/Audio; B3, L2).
+- **Progress Bar.** Kein Spinner, keine Bewegung in Ruhe; Warten zeigt Text („Wird gesichert“, „wird gerechnet“; 17 Visual/Audio; B3, L2). Der Balken L11 zeigt einen Preis, kein Warten.
 - **Toast / Notification.** Kein Toast, kein Jubel; Erfolg zeigt die Kerbe am Ort (B4), Spielstand-Zustände das Hinweisband (R4), Ereignisse das Logbuch.
 - **Modal / Confirmation Dialog.** Rückfragen klappen als Streifen im Sheet auf, ohne eigene Ebene (17 Regel 7; B1).
 - **Input Field.** Keine Tastatur (17 Regel 13); einzige Ausnahme ist E7.
@@ -614,6 +619,113 @@ Alle Wechsel ohne Übergang.
 
 ---
 
+### L8 Zielkarte
+
+**Category**: Datenanzeige
+**Used In**: Einstieg (Ziele; `einstieg.md`, Wireframes 9 und 9b)
+
+**Description**: Eine Karte in Ruhe über der Leiste nennt genau ein nächstes Ziel und den Weg dorthin (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Specification**:
+- Fläche Knochenweiß, Radius 12, Breite B − 32, Unterkante 8 dp über der Leiste; Höhe folgt dem Text (`einstieg.md`, Layout Zones).
+- Von oben: Titel, Segmente (L10), höchstens drei Sätze, nur bei einem Ziel mit Preis Lesezeile und Balken (L11), höchstens zwei Knöpfe, Primär rechts.
+- Sie ist kein Sheet und sperrt nichts: Karte, Leiste und Band bleiben bedienbar (17 Regel 27). Ihre eigene Fläche gibt keinen Tipp an die Karte weiter.
+- Knöpfe öffnen nur eine Oberfläche oder klappen die Karte zur Zielzeile (L9) ein; sie senden nie ein Kommando.
+- Zeiten und Preise nur aus Lesesichten; liefert keine Lesesicht den Wert, entfällt der Satz.
+
+**When to Use**: ein nächstes Ziel, das der Spieler in Ruhe liest.
+**When NOT to Use**: Rückfragen (B1), Warnungen (R4, L5), Schritte mit Eingabesperre (Textkarte von 19).
+
+**Zustände**: offen; eingeklappt (L9); Erfüllt-Text mit „Weiter ›“; ausgeblendet unter Sheet, Lauf, Rückkehr, Folge, Szene und Schritt.
+**Accessibility**: Text Petrol auf Knochenweiß; Knöpfe mindestens 44 dp hoch; bei großer Schrift wächst sie nach oben, ab 6 Zeilen scrollt der Text.
+**Umsetzung**: gehört Einstieg (19 Regel 16); 17 meldet Ruhe und öffnet die Oberflächen.
+
+---
+
+### L9 Zielzeile
+
+**Category**: Datenanzeige
+**Used In**: Einstieg (Ziele; `einstieg.md`, Wireframe 10)
+
+**Description**: Die eingeklappte Zielkarte: eine Zeile mit Kurzname und Stand (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Specification**:
+- 44 dp hoch, Breite und Unterkante wie L8; links „Ziel: {Kurzname}“, rechts der Stand und „›“.
+- Immer eine Zeile, nie Auslassungspunkte; reicht die Breite nicht, entfällt der Stand.
+- Die ganze Zeile ist tippbar und öffnet L8. In der Nahsicht der Karte ist sie ausgeblendet.
+
+**When to Use**: jeder spätere Besuch, solange ein Ziel offen ist.
+**When NOT to Use**: Meldungen und Warnungen; mehr als ein Ziel zugleich.
+
+**Zustände**: sichtbar; Druckzustand; ausgeblendet (Nahsicht und wie L8).
+**Accessibility**: Trefferfläche 44 dp; der Stand steht als Wort oder Prozentzahl, nie nur als Farbe.
+**Umsetzung**: wie L8.
+
+---
+
+### L10 Segmente
+
+**Category**: Datenanzeige
+**Used In**: Zielkarte (L8)
+
+**Description**: Vier kurze Balken zeigen, wie viele der Schritte des Einstiegs geschafft sind (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Specification**:
+- Vier gleich breite Balken, 6 dp hoch, 6 dp Abstand: erste Fahrt und die drei Ziele.
+- Erfüllt: Fläche Petrol. Offen, auch das laufende Ziel: Umriss 1,5 dp.
+- Kein Zählen, kein Aufleuchten; der Wechsel erscheint ohne Übergang.
+
+**When to Use**: eine kleine, feste Zahl von Schritten.
+**When NOT to Use**: Anteile und Beträge (L11); Seitenzahlen.
+
+**Zustände**: gefüllt; offen.
+**Accessibility**: Fläche gegen Umriss, in Graustufen lesbar; nicht tippbar.
+**Umsetzung**: Zustand aus der Zielauswahl von Einstieg (19 Regel 15).
+
+---
+
+### L11 Fortschrittsbalken
+
+**Category**: Datenanzeige
+**Used In**: Zielkarte bei Z3 (L8)
+
+**Description**: Ein Balken zeigt, welcher Teil eines Preises schon bezahlt oder in der Kasse ist (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Specification**:
+- 6 dp hoch, Umriss 1,5 dp, Füllung Petrol, höchstens voll.
+- Darüber steht immer die Lesezeile mit den Zahlen („106 300 von 152 000“); offene Erlöse stehen getrennt und zählen nicht.
+- Er ändert sich nur mit dem Snapshot, ohne Übergang.
+
+**When to Use**: ein bekannter Preis, auf den der Spieler spart.
+**When NOT to Use**: Warten, Laden und Rechnen (kein Ersatz für die ausgeschlossene Progress Bar); Ziele ohne Preis.
+
+**Zustände**: leer; teilweise; voll.
+**Accessibility**: Die Zahlen tragen die Aussage, der Balken nur das Bild; Füllung gegen Umriss.
+**Umsetzung**: `ziel_fortschritt` (19 Formulas).
+
+---
+
+### L12 Kopfzeile der Eröffnung
+
+**Category**: Datenanzeige
+**Used In**: Einstieg, Szenen E1 bis E4 (`einstieg.md`, Layout Zones)
+
+**Description**: Eine Zeile oben nennt in der Eröffnung die gezeigte Zeit und die Kasse (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Specification**:
+- Sie steht am Ort der Zeitzeile von 17 und ersetzt sie (17 Regel 26); mit Hinweisband direkt darunter. Fläche Petrol-Tief, 24 dp, Rolle Nebentext.
+- Immer eine Zeile, nie Umbruch, nie Auslassungspunkte. Reicht die Breite nicht, entfallen der Reihe nach „ · Zeitraffer“, „Kasse“, die Zeitangabe.
+- Offener Erlös steht als „+ {Erlös}“ neben der Kasse und wird nie addiert. Im Rückblick steht nur „Rückblick“.
+
+**When to Use**: die Szenen E1 bis E4.
+**When NOT to Use**: Ruhe (Zeitzeile von 17) und der Lauf von 16 (eigener Streifen).
+
+**Zustände**: E1 und E2; E3 mit laufender Uhr; E4 mit Erlös; Rückblick.
+**Accessibility**: keine Bedienung; bei großer Schrift entfallen Teile statt umzubrechen.
+**Umsetzung**: gehört Einstieg (19 Regel 7).
+
+---
+
 ## Animation Standards
 
 Rahmen: 150 bis 250 ms, wie auf der Karte (17 Visual/Audio). Kurven ease-out oder ease-in-out; kein Federn, kein Überschießen, kein Nachschwingen (17 Game Feel). Maßgeblich sind die Dauern dieser Tabelle; wo ein Muster eine Dauer nennt, wiederholt es sie nur. „–“ heißt: Die Quelle nennt keine Kurve; es gilt der Rahmen.
@@ -630,7 +742,8 @@ Rahmen: 150 bis 250 ms, wie auf der Karte (17 Visual/Audio). Kurven ease-out ode
 | Leiste aus und ein (Lauf) | 150 | ease-out | R3 | 17 Visual/Audio; `hauptbildschirm.md` |
 | Hafenwahl: Sheet auf `sheet_min` | 200 | ease-out | E8 | `investieren.md` |
 | Fokus auf der Karte | 200 | – | L4 | `brennpunkt.md` (9 Game Feel) |
-| Hervorhebung von 19 | 150, Einblenden | – | Einstieg | `hauptbildschirm.md` |
+| Hervorhebung von 19 | 150, Einblenden | – | Einstieg Teil 2 | `hauptbildschirm.md` |
+| Zielkarte wird Zielzeile und zurück | 150 | – | L8, L9 | `einstieg.md` |
 | Wahl, Aufheben, Druckzustand, „Wird gesichert“, Kerbe, Prognose-Wechsel, Reiterwechsel, Text des Hinweisbands, neuer Listeneintrag, Nachweis-Warnung und Sprung des Kopfs zu ihr | ohne Übergang | – | E3–E6, R4, R5, B3, B4, L2, L6, L7 | `brennpunkt.md`, `kontor.md` Bewegung |
 | „Text einfügen“ folgt der Tastatur | wie die Tastatur des Systems | wie das System | E7 | `spielstand.md` |
 
@@ -673,7 +786,7 @@ Kein Zustand hängt an einem Ton; jedes Signal hat ein Bild (17 Visual/Audio).
 
 | Muster | Für | Quelle | Hinweis |
 | ---- | ---- | ---- | ---- |
-| Textkarte mit Hervorhebung (Ring, Abdeckung) | Einstieg Teil 1 und 2 | Einstieg UI Requirements | Text nennt das Element; „Überspringen“, „Weiter ›“ |
+| Textkarte mit Hervorhebung (Ring, Abdeckung) | Einstieg Teil 2; in den Szenen E1 bis E4 dieselbe Karte ohne Ring und Abdeckung | Einstieg UI Requirements | Text nennt das Element; „Überspringen“, „Weiter ›“, in T2-1 „Ansehen“ |
 | Zeitraffer-Lauf, unterbrechbar | Zeitraffer, Rückkehr, Logbuch (16) | 16 Regeln 7 bis 9 | ein Tipp beendet; reduzierte Bewegung: kein Lauf |
 | Rückkehr-Liste und Logbuch-Filter „Neu“/„Alle“ | 16 | 16 Regel 16 | prüfen, ob Filter = R5 Reiter |
 | Nachweis-Folge nach dem Zeitraffer | Nachweis (11), Folge (17 Regel 18) | Nachweis UI | Reihenfolge Nachweis → Bogen → Brennpunkte |

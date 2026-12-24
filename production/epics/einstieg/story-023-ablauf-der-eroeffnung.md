@@ -12,13 +12,13 @@
 
 **GDD**: `design/gdd/einstieg.md` (Regeln 5, 7 und 8; AC-7, AC-8, AC-17, AC-31)
 **UX**: `design/ux/einstieg.md` (Tabelle „Titel und Texte der Szenen und Schritte“; EI-UX-AC-6, -33)
-**Requirement**: `TR-einstieg-007`; Szenenfolge: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+**Requirement**: `TR-einstieg-007`; `TR-einstieg-013`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Die Szenen E1 bis E5 als Ablauf ohne Bild: Folge, Dauer, Texte, Werte und die Rufe an die Karte, geprüft mit Fakes. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (vom Nutzer am 2026-12-10 freigegeben nach UX-Review Lauf 1 und Lauf 2; offen bleiben EI-UX-OQ-3, -8 bis -13 und -15 bis -17)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-24 (neuer Einstieg: Eröffnung mit Kopfzeile statt der Schritte 1 bis 5, Zielkarte und Zielzeile, Rückblick; Wireframes 4, 4b, 5, neu 9 und 10, Layout Zones, Texte, States, ACs, neu EI-UX-AC-31 bis -40, EI-UX-OQ-18 bis -20; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 („Was ist neu“ nach 19 Regel 14: Navigation, Eingänge, Ausgänge, States, EI-UX-AC-30; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Schritt 4 ohne Frachtpunkte: Ring um den Heimathafen, neuer Ersatztext; EI-UX-OQ-17 erledigt, weicher Rand 6 dp; Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-10 (UX-Review Lauf 2 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`, letzter Lauf: Blocker 1 und Hinweis 2 nach Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14, entschieden und erledigt): Solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf jedes Hinweisband nichts; Wireframe 1, States, Interaction Map, EI-UX-AC-27 (bei leerem Speicher, L10, Schreibfehler der neuen Welt); Nachzug in S (Regel 18, UI Requirements, Meldungen), 17 (Regel 21), `hauptbildschirm.md` und `spielstand.md`; Hinweis 3 Zeilen des Satzes je Grund und Fixture, L4 auf 320 × 568 mit 3 Zeilen und `sheet_oben` 321,5, Localization; Hinweis 4 als EI-UX-OQ-16; Hinweis 5 Kern als Quelle von Datum und Uhrzeit, Localization-Zeile für den Satz nach „Nein“; Hinweis 6 weicher Rand zwischen Rechteck und Ring, Ring über voller Abdeckung, 6,48:1 gilt (Nachzug 19 als EI-UX-OQ-17); Status bleibt In Design); zuvor 2026-12-10 (UX-Review Lauf 1 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`: Blocker 1 Meldebildschirm und Uhr-Rückfrage als Sheets von 17 über dem Ladebildschirm mit Wireframes 7 und 8, Inventar, Zuständen L4 bis L9, Interaktion und EI-UX-AC-23 bis -26, Nachzug Gaps in `interaction-patterns.md`; Blocker 2 Band „Probe im Browser“ im Tab ab dem Start, ohne Wirkung bis zur Welt, Entscheidung des Nutzers 2026-12-10, EI-UX-AC-27; Blocker 3 Variante Menü ohne Speicher mit gesperrtem „Exportieren“, EI-UX-AC-28; Hinweise 5 und 7 bis 14 eingearbeitet (T2-2 dämpft das Sheet, höchstens drei Sätze mit Nachzug in 19 UI Requirements, ein Maß in EI-UX-AC-11, Auslöser ohne Speicher mit EI-UX-AC-29, HB-OQ-5 als Besitzer, Musterbezüge in EI-UX-OQ-10, Kontraste gerechnet, Textkarte 155 dp, Richtzahlen ergänzt); Hinweise 4 und 6 betreffen nur Mockups; Status bleibt In Design); zuvor 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
+> **Last Updated**: 2026-12-24 (erstes Ziel „Dichterer Takt“, zweites Schiff im Ziel Fernlinie, Zielzeile in der Nahsicht ausgeblendet: Wireframes 9 und 9b, Texte der Ziele, Interaction Map, Data Requirements, EI-UX-AC-36 und -38, EI-UX-OQ-18 und -19 erledigt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-24 (neuer Einstieg: Eröffnung mit Kopfzeile statt der Schritte 1 bis 5, Zielkarte und Zielzeile, Rückblick; Wireframes 4, 4b, 5, neu 9 und 10, Layout Zones, Texte, States, ACs, neu EI-UX-AC-31 bis -40, EI-UX-OQ-18 bis -20; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 („Was ist neu“ nach 19 Regel 14: Navigation, Eingänge, Ausgänge, States, EI-UX-AC-30; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Schritt 4 ohne Frachtpunkte: Ring um den Heimathafen, neuer Ersatztext; EI-UX-OQ-17 erledigt, weicher Rand 6 dp; Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-10 (UX-Review Lauf 2 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`, letzter Lauf: Blocker 1 und Hinweis 2 nach Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14, entschieden und erledigt): Solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf jedes Hinweisband nichts; Wireframe 1, States, Interaction Map, EI-UX-AC-27 (bei leerem Speicher, L10, Schreibfehler der neuen Welt); Nachzug in S (Regel 18, UI Requirements, Meldungen), 17 (Regel 21), `hauptbildschirm.md` und `spielstand.md`; Hinweis 3 Zeilen des Satzes je Grund und Fixture, L4 auf 320 × 568 mit 3 Zeilen und `sheet_oben` 321,5, Localization; Hinweis 4 als EI-UX-OQ-16; Hinweis 5 Kern als Quelle von Datum und Uhrzeit, Localization-Zeile für den Satz nach „Nein“; Hinweis 6 weicher Rand zwischen Rechteck und Ring, Ring über voller Abdeckung, 6,48:1 gilt (Nachzug 19 als EI-UX-OQ-17); Status bleibt In Design); zuvor 2026-12-10 (UX-Review Lauf 1 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`: Blocker 1 Meldebildschirm und Uhr-Rückfrage als Sheets von 17 über dem Ladebildschirm mit Wireframes 7 und 8, Inventar, Zuständen L4 bis L9, Interaktion und EI-UX-AC-23 bis -26, Nachzug Gaps in `interaction-patterns.md`; Blocker 2 Band „Probe im Browser“ im Tab ab dem Start, ohne Wirkung bis zur Welt, Entscheidung des Nutzers 2026-12-10, EI-UX-AC-27; Blocker 3 Variante Menü ohne Speicher mit gesperrtem „Exportieren“, EI-UX-AC-28; Hinweise 5 und 7 bis 14 eingearbeitet (T2-2 dämpft das Sheet, höchstens drei Sätze mit Nachzug in 19 UI Requirements, ein Maß in EI-UX-AC-11, Auslöser ohne Speicher mit EI-UX-AC-29, HB-OQ-5 als Besitzer, Musterbezüge in EI-UX-OQ-10, Kontraste gerechnet, Textkarte 155 dp, Richtzahlen ergänzt); Hinweise 4 und 6 betreffen nur Mockups; Status bleibt In Design); zuvor 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
 > **Journey Phase(s)**: Phase 1 „Erster Kontakt“ (Besuch 1, Tag 0: Installationsanleitung, Gründungsblatt, Eröffnung, erstes Ziel), Phase 2 „Orientierung“ (Ziele) und Beginn von Phase 3 „Erste Meisterschaft“ (Einstieg Teil 2 beim ersten echten Brennpunkt) (`design/player-journey.md`, Phasen 1 und 3, Critical Moments)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -51,7 +51,7 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 
 - Start: **Ladebildschirm** → genau ein Bildschirm nach 19 Regel 2: Karte (L1), **Gründungsblatt** (L2, L10 nach dem Sheet „Speichern nicht möglich“), **Installationsanleitung** (L3), **Meldebildschirm** (L4 bis L7, L12), **Uhr-Rückfrage** (L8, L9).
 - **Installationsanleitung** → „Im Browser probieren“ → **Gründungsblatt** → **Teil 1** (E1 bis E4, im Tab E5) → Ruhe (Hauptbildschirm) mit **Zielkarte**.
-- Ruhe → Zielkarte → „Schiff kaufen“ oder „Investieren“ → Investieren-Blatt von 17; „Ansehen“ → Brennpunktliste von 17; „Später“, „Zur Karte“ → **Zielzeile** → Tipp → Zielkarte (19 Regel 16).
+- Ruhe → Zielkarte → „Takt ändern“ oder „Schiff zuteilen“ → Linien-Panel von 17; „Investieren“ → Investieren-Blatt von 17; „Ansehen“ → Brennpunktliste von 17; „Später“, „Zur Karte“ → **Zielzeile** → Tipp → Zielkarte (19 Regel 16).
 - Ruhe → (Bedingung 19 Regel 9) → **Teil 2**: T2-1 über der Karte → Brennpunkt-Sheet als Ebene 1 mit T2-2 → Sheet bleibt offen.
 - Ruhe (erster Eintritt), neue Version → Sheet **„Was ist neu“** → „Weiter“ → Ruhe (19 Regel 14).
 - Kontor → „Einstieg wiederholen“ → Stapel schließt → **Rückblick** (E2 bis E4, im Tab E5) → ggf. **Teil 2** (19 Regel 13).
@@ -100,7 +100,8 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | Gründungsblatt | Import-Sheet (S Regel 16) | „Spielstand importieren“ | Abbrechen führt zurück aufs Blatt (19 Edge Cases) |
 | E2, E3 | E4, Schlussbild | „Überspringen“ | nie über E4 hinaus (19 Regel 7) |
 | Teil 1 | Ruhe mit Zielkarte | „Weiter ›“ in E4, im Tab „Los geht’s“ in E5 | **setzt `teil1_fertig` true** (19 Regel 8) |
-| Zielkarte | Investieren-Blatt (Ebene 2 über Kontor) | „Schiff kaufen“, „Investieren“ | öffnet nur; das Kommando gibt der Spieler dort (19 Regel 6) |
+| Zielkarte | Linien-Panel (Ebene 1) | „Takt ändern“ (Startlinie), „Schiff zuteilen“ (Fernlinie) | öffnet nur, ohne Vorauswahl; das Kommando gibt der Spieler dort (19 Regel 6) |
+| Zielkarte | Investieren-Blatt (Ebene 2 über Kontor) | „Investieren“ | öffnet nur; das Kommando gibt der Spieler dort (19 Regel 6) |
 | Zielkarte Z2 | Brennpunktliste | „Ansehen“ | nur, wenn die Liste nicht leer ist |
 | Zielkarte | Zielzeile | „Später“, „Zur Karte“ | nichts geschrieben |
 | T2-1 | Brennpunkt-Sheet mit T2-2 | „Ansehen“ | Sheet ersetzt den Stapel (19 Regel 10) |
@@ -382,16 +383,30 @@ y=810  │╰──────────────────────�
 **9 · Zielkarte, Z1 (REF)** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ```text
-y=503,5│ ╭──────────────────────────────────╮ │  Knochenweiß, Radius 12; Karte darüber
-       │ │ Kauf dein zweites Schiff         │ │  bleibt bedienbar, keine Abdeckung
+y=537,5│ ╭──────────────────────────────────╮ │  Knochenweiß, Radius 12; Karte darüber
+       │ │ Fahr doppelt so oft              │ │  bleibt bedienbar, keine Abdeckung
        │ │ ▬▬▬▬▬▬▬ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭  │ │  vier Segmente 6 dp: gefüllt oder Umriss
-       │ │ Ein Küstenfrachter kostet 72 000,│ │
-       │ │ deine Kasse reicht. Arbeit findet │ │  Text, höchstens drei Sätze
-       │ │ er erst auf einer zweiten Linie. …│ │
-       │ │ Kasse 100 000 von 72 000         │ │  Lesezeile 13 dp
-       │ │ ██████████████████████████████   │ │  Balken 6 dp, höchstens voll
+       │ │ Die nächste Abfahrt ab Hamburg   │ │
+       │ │ ist frühestens Do 22:37. Alle 12 │ │  Text, höchstens drei Sätze; kein Balken,
+       │ │ statt 24 Stunden kostet nichts.  │ │  weil der Wechsel nichts kostet
 y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
-       │ │ │   Später   │  │Schiff kaufen │ │ │
+       │ │ │   Später   │  │ Takt ändern  │ │ │
+y=730  │ ╰──────────────────────────────────╯ │
+```
+
+**9b · Zielkarte, Z3 (REF)** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+```text
+y=503,5│ ╭──────────────────────────────────╮ │
+       │ │ Dein Ziel: die erste Fernlinie   │ │
+       │ │ ▬▬▬▬▬▬▬ ▬▬▬▬▬▬▬ ▬▬▬▬▬▬▬ ▭▭▭▭▭▭▭  │ │
+       │ │ Hamburg – New York mit eigenem   │ │
+       │ │ Schiff kostet 152 000. Den Anfang│ │
+       │ │ macht die Region für 60 000.     │ │
+       │ │ 106 300 von 152 000 · offen 6 300│ │  Lesezeile 13 dp
+       │ │ █████████████████████            │ │  Balken 6 dp
+y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
+       │ │ │ Zur Karte  │  │ Investieren  │ │ │
 y=730  │ ╰──────────────────────────────────╯ │
 ```
 
@@ -420,9 +435,9 @@ y=730  │ ╰──────────────────────
 
 **Zielkarte** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Lage und Breite wie die Textkarte, Unterkante 730 / 587 / 488. Höhe bei n Textzeilen: 16 + 20 + 8 + 6 + 8 + n · 19,5 + 12 + 48 + 16 = 134 + n · 19,5 dp, mit Balken 34 dp mehr. Mit Balken und 3 Zeilen 226,5 dp, mit 4 Zeilen 246 dp (320 × 568: Oberkante 242). Höchstens 6 Textzeilen, dann scrollt der Text. Alle Knöpfe liegen wie bei der Textkarte.
 
-**Zielzeile.** 44 dp hoch, Breite B − 32, Unterkante wie die Zielkarte: 686–730 / 543–587 / 444–488. Links „Ziel: {Kurzname}“, rechts der Stand; reicht die Breite nicht, entfällt der Stand.
+**Zielzeile.** 44 dp hoch, Breite B − 32, Unterkante wie die Zielkarte: 686–730 / 543–587 / 444–488. Links „Ziel: {Kurzname}“, rechts der Stand; reicht die Breite nicht, entfällt der Stand. In der Nahsicht der Karte ist sie ausgeblendet; eine offene Zielkarte bleibt stehen, bis der Spieler sie einklappt (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
-Karte und Leiste bleiben neben Zielkarte und Zielzeile bedienbar. Was darunter liegt, ist verdeckt; ein Tipp auf die Fläche trifft nie die Karte (EI-UX-OQ-18).
+Karte und Leiste bleiben neben Zielkarte und Zielzeile bedienbar. Was darunter liegt, ist verdeckt; ein Tipp auf die Fläche trifft nie die Karte. Die Kartenfläche (`kf_unten`) bleibt unverändert (EI-UX-OQ-18).
 
 **Textkarte, Lage (alle Szenen und Schritte außer T2-2).** Breite B − 2 · `rand_ui`, seitlich `rand_ui` 16. Unterkante 8 dp über der Oberkante der Leiste: REF 730, SE 587, 320 × 568 488 (19 Regel 5: „über der Leiste“). Innenrand 16 dp. Aufbau von oben: Titelzeile 20 dp (Titel links, Schrittanzeige rechts), 4 dp, Text (Zeilen à 19,5 dp), 12 dp, Knopfzeile 48 dp, 16 dp. Höhe der Karte bei n Textzeilen: 16 + 20 + 4 + n · 19,5 + 12 + 48 + 16 = 116 + n · 19,5 dp (2 Zeilen 155, 3 Zeilen 174,5, 6 Zeilen 233; nachgerechnet nach Review-Befund 13, die Tabelle nannte vorher 155,5 und 175).
 
@@ -531,9 +546,9 @@ Gibt es „Abbrechen“ (alte Welt, „Laden gescheitert“; 18 UI Requirements)
 | „Überspringen“ | Knopfzeile links | Text-Knopf 48 dp hoch, halbe Breite, Rolle Feld normal, Petrol, kein Umriss | „Überspringen“ | ja | E6 (Textform) |
 | „Weiter ›“, Schlusswort | Knopfzeile rechts | Pille 48 dp, halbe Breite, Fläche Petrol-Grund, Text Knochenweiß fett | „Leinen los“, „Weiter ›“, „Los geht’s“, „Ansehen“, „Verstanden“ | ja | E6 (umgekehrte Farben) |
 | Kopfzeile der Eröffnung | oben, Layout Zones | Fläche Petrol-Tief, 24 dp, 13 dp Schrift | Zeit, Kasse, Erlös | nein | wie Zeitzeile (17) |
-| Zielkarte | über der Leiste | wie Textkarte, dazu Segmente und Balken | Tabelle „Texte der Ziele“ | Knöpfe | neu: Zielkarte (EI-UX-OQ-10) |
-| Segmente | Zielkarte unter dem Titel | vier Balken 6 dp hoch, 6 dp Abstand; erfüllt: Fläche Petrol; offen: Umriss 1,5 dp | erste Fahrt, Z1, Z2, Z3 | nein | neu |
-| Fortschrittsbalken | Zielkarte Z1, Z3 | 6 dp, Umriss 1,5 dp, Füllung Petrol | `ziel_fortschritt` (19 Formulas) | nein | neu |
+| Zielkarte | über der Leiste | wie Textkarte, dazu Segmente und Balken | Tabelle „Texte der Ziele“ | Knöpfe | L8 Zielkarte |
+| Segmente | Zielkarte unter dem Titel | vier Balken 6 dp hoch, 6 dp Abstand; erfüllt: Fläche Petrol; offen: Umriss 1,5 dp | erste Fahrt, Z1, Z2, Z3 | nein | L10 Segmente |
+| Fortschrittsbalken | Zielkarte Z3 | 6 dp, Umriss 1,5 dp, Füllung Petrol | `ziel_fortschritt` (19 Formulas) | nein | L11 Fortschrittsbalken |
 | Zielzeile | über der Leiste | Knochenweiß, Radius 12, 44 dp | Kurzname, Stand, „›“ | ja, ganze Zeile | E1 (Variante) |
 | Führungsring | Karte, Ebene 14; nur T2-1 | offener Bogen 2 dp Knochenweiß | – | nein | L4 (Variante) |
 | Hervorhebung 17 | Band (E5), Prognose-Zeile (T2-2) | geschlossener Umriss 2 dp Knochenweiß, 4 dp Abstand | – | nein | neu (HB-OQ-7) |
@@ -559,25 +574,37 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 
 | Ziel, Stufe | Bedingung | Titel | Text | Knopf links / rechts |
 | ---- | ---- | ---- | ---- | ---- |
-| Z1 a | Kasse reicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, deine Kasse reicht. Arbeit findet er erst auf einer zweiten Linie. Sein Betrieb kostet {Betrieb} am Tag.“ | „Später“ / „Schiff kaufen“ |
-| Z1 a | Kasse reicht nicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, dir fehlen {Fehlbetrag}. Einnahmen kommen zweimal am Tag in die Kasse.“ | – / „Zur Karte“ |
-| Z1 b | Schiff unzugeteilt, jede eigene Linie hat ein Schiff, nur Heimatregion | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es braucht eine zweite Linie, und die braucht eine neue Region. Die Region kostet {Region_Preis}.“ | „Später“ / „Investieren“ |
-| Z1 b | wie oben, weitere Region offen | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es braucht eine zweite Linie. Sie kostet {Linie_Preis}.“ | „Später“ / „Investieren“ |
-| Z1 c | Schiff unzugeteilt, eine eigene Linie ohne Schiff | „Gib deinem Schiff Arbeit“ | „Deine Linie {Linie} wartet auf ein Schiff. Teile ihr dein zweites Schiff zu, dann fährt es los.“ | „Später“ / „Linie ansehen“ |
-| Z1 erfüllt | einmal | „Zwei Schiffe im Dienst“ | „Dein zweites Schiff ist zugeteilt. Seine Linie fährt es von selbst.“ | – / „Weiter ›“ |
+| Z1 a | Ein Schiff der Startlinie wartet auf Abfahrt, noch mindestens 2 Stunden | „Fahr doppelt so oft“ | „Dein Schiff wartet in {Hafen} noch über {Stunden} Stunden auf die nächste Abfahrt. Alle 12 statt 24 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 a | sonst, die nächste freie Abfahrt ab dem ersten Hafen der Linie liegt in der Zukunft (`frei_ab`) | „Fahr doppelt so oft“ | „Die nächste Abfahrt ab {Hafen} ist frühestens {Tag} {Uhrzeit}. Alle 12 statt 24 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 a | sonst | „Fahr doppelt so oft“ | „Deine Linie fährt alle 24 Stunden. Alle 12 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 b | keine eigene aktive Linie | „Bring dein Netz in Fahrt“ | „Du hast gerade keine eigene Linie. Eine neue kostet {Linie_Preis}.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
+| Z1 erfüllt | einmal; aus Stufe (a) auf 12 Stunden, Bedarf gedeckt | „Alle 12 Stunden eine Abfahrt“ | „Die Ringe am Hafen zeigen den dichteren Takt. Dein Schiff fährt jetzt doppelt so oft.“ | – / „Weiter ›“ |
+| Z1 erfüllt | einmal; sonst, Bedarf gedeckt | „Alle {Stunden} Stunden eine Abfahrt“ | „Die Ringe am Hafen zeigen den Takt. So wartet deine Fracht kürzer auf die nächste Abfahrt.“ | – / „Weiter ›“ |
+| Z1 erfüllt | einmal; `schiffe_bedarf` größer als die zugeteilten Schiffe | „Dein Takt: alle {Stunden} Stunden“ | „Dafür braucht die Linie {Bedarf} Schiffe, zugeteilt: {Zahl}. Bis dahin fährt sie seltener.“ | – / „Weiter ›“ |
 | Z2 | Liste leer | „Dein erster Brennpunkt“ | „Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.“ | – / „Zur Karte“ |
 | Z2 | Liste nicht leer, Teil 2 beginnt nicht | „Dein erster Brennpunkt“ | „In der Liste steht ein Brennpunkt. Sieh nach, was dort stockt.“ | „Später“ / „Ansehen“ |
-| Z3 a | nur Heimatregion | „Dein Ziel: die erste Fernlinie“ | „{Hafen A} – {Fernhafen} kostet {Summe}: {Region_Preis} für die Region, {Linie_Preis} für die Linie. Dazu brauchst du ein freies Schiff.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Region deckt |
-| Z3 b | weitere Region offen | „Dein Ziel: die erste Fernlinie“ | „{Region} steht dir offen. Eine Linie dorthin kostet {Linie_Preis}. Dazu brauchst du ein freies Schiff.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
-| Z3 c | Linie ohne Schiff | „Dein Ziel: die erste Fernlinie“ | „Deine Fernlinie steht. Sie fährt, sobald du ihr ein Schiff zuteilst.“ | „Zur Karte“ / – |
+| Z3 a | nur Heimatregion, Kasse deckt die Region nicht | „Dein Ziel: die erste Fernlinie“ | „{Hafen A} – {Fernhafen} mit eigenem Schiff kostet {Summe}. Dein Netz verdient auch, während du weg bist.“ | „Zur Karte“ / – |
+| Z3 a | nur Heimatregion, Kasse deckt die Region | „Dein Ziel: die erste Fernlinie“ | „{Hafen A} – {Fernhafen} mit eigenem Schiff kostet {Summe}. Den Anfang macht die Region für {Region_Preis}.“ | „Zur Karte“ / „Investieren“ |
+| Z3 b | weitere Region offen, kein freies Schiff | „Dein Ziel: die erste Fernlinie“ | „{Region} steht dir offen. Es fehlen noch die Linie für {Linie_Preis} und das Schiff für {Schiff_Preis}.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
+| Z3 b | weitere Region offen, ein Schiff ist frei | „Dein Ziel: die erste Fernlinie“ | „{Region} steht dir offen. Es fehlt noch die Linie für {Linie_Preis}.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
+| Z3 c | Fernlinie ohne Schiff, keines frei | „Dein Ziel: die erste Fernlinie“ | „Deine Fernlinie steht. Ihr fehlt noch ein Schiff, ein Küstenfrachter kostet {Schiff_Preis}.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse das Schiff deckt |
+| Z3 d | Fernlinie ohne Schiff, eines frei | „Dein Ziel: die erste Fernlinie“ | „Deine Fernlinie steht, und ein Schiff ist frei. Teile es ihr zu, dann fährt es los.“ | „Später“ / „Schiff zuteilen“ |
 | Alle erfüllt | einmal | „Deine erste Fernlinie fährt“ | „Ab hier führst du dein Netz selbst. Unter Brennpunkte steht, wo es hakt.“ | – / „Weiter ›“ |
 | Ohne Speicher | L10 | „Hier nur zum Zuschauen“ | „In diesem Fenster wird nichts gesichert. Kaufen und Ändern geht deshalb hier nicht. Öffne das Spiel als App oder in einem normalen Fenster.“ | – / „Zur Karte“ |
 
-Lesezeile über dem Balken: „Kasse {Kasse} von {Preis}“, in Z3 „{bezahlt + Kasse} von {Summe}“; ist ein Erlös offen, folgt „ · offen {Erlös}“. Er zählt nicht in den Balken.
+**Woher die Werte kommen.** {Stunden} der Wartezeit ist die Zahl der vollen Stunden, die sicher überschritten sind (`(t_abfahrt − jetzt − 1) / 3600`, abgerundet); {Tag} {Uhrzeit} kommt aus `frei_ab` in Ortszeit. „12“ und „24“ sind die nächste dichtere und die geltende Stufe der Startlinie, kein fester Text. {Region} ist die erschlossene weitere Region mit der kleinsten Kennung. Preise und {Summe} kommen aus den Lesesichten. Der Text wird beim Erscheinen und danach höchstens einmal je Spielminute neu gebildet.
 
-Kurznamen der Zielzeile: „Zweites Schiff“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 und Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z1 b, Z1 c und Z3 c „Schiff zuteilen“.
+Lesezeile über dem Balken, nur Z3: „{bezahlt + Kasse} von {Summe}“, höchstens {Summe}; ist ein Erlös offen, folgt „ · offen {Erlös}“. Er zählt nicht in den Balken.
 
-**Abweichung vom Entwurf.** Szene b5 begründet den Kauf mit mehr Fracht („mehr Fracht, als ein Schiff schafft“), b6 sagt „Es lädt schon“, b7 und b8 zeigen einen Stau am Kai mit „Abfahrten versetzen“. Die Messung der Startwelt vom 2026-12-24 widerspricht dem: Der erste Brennpunkt ist ein Frachtberg, und ein zweites Schiff fährt mit dem Starttakt nicht öfter (19 Regel 15, OQ-4, OQ-10). Außerdem ist „Abfahrten versetzen“ keine Maßnahme des Spiels. Das Ziel heißt deshalb „Erster Brennpunkt“, und die Texte oben sagen nur, was gilt.
+Kurznamen der Zielzeile: „Dichterer Takt“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 a „kostenlos“, bei Z1 b „Linie fehlt“; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet, bei Z3 d „Schiff zuteilen“.
+
+**Abweichung vom Entwurf.** Vorlage für Z1 bis Z3 ist Variante A des Zielvergleichs vom 2026-12-24 (Takt, Erfüllt-Text, Brennpunkt, Fernlinie). Vier Stellen weichen ab, damit jeder Text stimmt:
+- „über 17 Stunden“ steht nur da, wenn das Schiff wirklich wartet. Direkt nach der Ankunft liegt es noch in Rotterdam; dann nennt die Karte die nächste Abfahrt ab Hamburg.
+- „Der zweite Ring“ heißt „Die Ringe“, weil die Karte bei engen Häfen einen Ring mit Ziffer zeichnet (Karte, `ringe_ueberlappen`).
+- „Dein Netz verdient das auch“ heißt „Dein Netz verdient auch“; ob die Summe zusammenkommt, hängt vom Netz ab.
+- Ein Segment ist erst gefüllt, wenn sein Ziel erfüllt ist; der Entwurf füllt schon das laufende.
+
+Aus dem ersten Entwurf entfallen die Szenen b5 bis b8 (Kauf des zweiten Schiffs, Stau am Kai, „Abfahrten versetzen“): Der erste Brennpunkt ist ein Frachtberg, und ein zweites Schiff fährt mit dem Starttakt nicht öfter (19 Regel 15, OQ-4, OQ-10).
 
 **T2-1 je Art** (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1). Jede Art hat einen eigenen Schlüssel mit dem ganzen Text; nichts wird aus Teilen zusammengesetzt. Den Satz über die Ecke trägt nur der Engpass, weil nur er die gekerbte Zinnober-Raute trägt (`brennpunkt.md`, Component Inventory); die anderen Arten haben auf der Karte kein Warnzeichen (Brennpunkte und Maßnahmen, Visual/Audio). Die Arten und ihre Wörter folgen den Schlüsseln `bm_art_*` (Brennpunkte und Maßnahmen, UI Requirements). Jeder Text nennt den Ort, auch ohne Rechteck (19 Regel 10).
 
@@ -591,7 +618,7 @@ Kurznamen der Zielzeile: „Zweites Schiff“, „Erster Brennpunkt“, „Erste
 
 {Hafen} ist der Hafen des Brennpunkts, {Linie} der Name der Linie („Linie Nord“), wie im Titel des Brennpunkt-Sheets („Hamburg · Frachtberg · Linie Nord“). Länge auf 320 × 568 mit „Rotterdam“ und „Linie Nord“: 2 bis 3 Zeilen; ein Hafenname über etwa 12 Zeichen kann beim Engpass eine 4. Zeile ergeben, dann beginnt die Karte 19,5 dp höher (Layout Zones, Obergrenze 6 Zeilen).
 
-Beispielwerte der Startwelt: {Hafen A} „Hamburg“, {Hafen B} „Rotterdam“, {Fernhafen} „New York“, {teu_je_punkt} „120“, {Erlös} „6 300“, {Preis} „72 000“, {Betrieb} „8 000“, {Region_Preis} „60 000“, {Linie_Preis} „20 000“, {Summe} „80 000“, {Kasse} „100 000“ (Anzeigebetrag von `startkapital` 10 000 000; Währungszeichen offen, 19 Regel 7).
+Beispielwerte der Startwelt: {Hafen A} „Hamburg“, {Hafen B} „Rotterdam“, {Fernhafen} „New York“, {teu_je_punkt} „120“, {Erlös} „6 300“, {Schiff_Preis} „72 000“, {Region_Preis} „60 000“, {Linie_Preis} „20 000“, {Summe} „152 000“, {Kasse} „100 000“ (Anzeigebetrag von `startkapital` 10 000 000; Währungszeichen offen, 19 Regel 7).
 
 **Schrittanzeige (Spec-Entscheidung).** „n / N“ steht nur noch in Teil 2 („1 / 2“, „2 / 2“). E1 bis E5 tragen keine: Die Szenen laufen von selbst, und eine Zählung ließe sie wie eine Prüfung wirken. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
@@ -642,8 +669,9 @@ Meldebildschirm und Uhr-Rückfrage:
 | **Hafen ohne Rechteck** | Karte liefert für einen Hafen der Eröffnung keins | Szene läuft in der Übersicht; Texte und Knöpfe gleich | 19 Edge Cases |
 | **E4 ohne offenen Erlös** | Erlöse der laufenden Periode sind 0 | kein „+“ in der Kopfzeile, Ersatztext; am Hafen steht der Betrag | 19 Edge Cases |
 | **Zielkarte** | Ruhe; nach Teil 1, bei neuem Ziel im laufenden Besuch oder nach Tipp auf die Zielzeile | Wireframe 9; Karte und Leiste bedienbar | 19 Regel 16 |
-| **Zielzeile** | Ruhe; jeder spätere Besuch, nach „Später“ oder „Zur Karte“ | Wireframe 10 | 19 Regel 16 |
+| **Zielzeile** | Ruhe in der Übersicht; jeder spätere Besuch, nach „Später“ oder „Zur Karte“ | Wireframe 10 | 19 Regel 16 |
 | **Ziel ausgeblendet** | Sheet, Lauf, Rückkehr, Folge, Szene, Schritt, „Was ist neu“ | weder Karte noch Zeile | 19 Regel 16 |
+| **Zielzeile in der Nahsicht** | Der Spieler geht in die Nahsicht | Die Zeile fehlt, eine offene Zielkarte bleibt; in der Übersicht steht die Zeile wieder | 19 Regel 16; EI-UX-OQ-18 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | **Alle Ziele erfüllt** | 19 Regel 15 | einmal der Schlusstext, danach nichts mehr | 19 Regel 16 |
 | **T2-1 ohne Rechteck** | Karte liefert für die Marke keins | Karte ohne Ring; Text nennt den Ort; „Ansehen“ öffnet das Sheet trotzdem | 19 Regel 10 |
 | **Überspringen in E2, E3** | „Überspringen“ | sofort Schlussbild von E4 mit Erlös; `teil1_fertig` bleibt false bis zum Ende | 19 Regeln 7, 8 |
@@ -686,8 +714,9 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | „Leinen los“ | Tipp | Druckzustand: Fläche Petrol-Hoch | E2 beginnt, erste Bewegung höchstens 100 ms nach Finger hoch |
 | „Weiter ›“ | Tipp | Druckzustand: Fläche Petrol-Hoch, solange der Finger liegt (Spec-Entscheidung, analog 17 Game Feel) | E4: E5 oder Ende von Teil 1; Zielkarte: nächstes Ziel; bei reduzierter Bewegung nächste Szene |
 | „Ansehen“ (T2-1) | Tipp | Druckzustand | Brennpunkt-Sheet öffnet ≤ 33 ms nach Finger hoch |
-| „Schiff kaufen“, „Investieren“ (Zielkarte) | Tipp | Druckzustand | Investieren-Blatt von 17; kein Kommando |
-| „Linie ansehen“ (Zielkarte Z1 c) | Tipp | Druckzustand | Linien-Panel der eigenen Linie ohne Schiff, bei mehreren der mit der kleinsten `quelle`; kein Kommando |
+| „Takt ändern“ (Zielkarte Z1 a) | Tipp | Druckzustand | Linien-Panel der Startlinie (eigene aktive Linie mit kleinster `quelle`), ohne Vorauswahl; kein Kommando |
+| „Investieren“ (Zielkarte) | Tipp | Druckzustand | Investieren-Blatt von 17; kein Kommando |
+| „Schiff zuteilen“ (Zielkarte Z3 d) | Tipp | Druckzustand | Linien-Panel der Fernlinie ohne Schiff, bei mehreren der mit der kleinsten `quelle`; kein Kommando |
 | „Ansehen“ (Zielkarte) | Tipp | Druckzustand | Brennpunktliste von 17 |
 | „Später“, „Zur Karte“ | Tipp | Druckzustand wie „Überspringen“ | Zielkarte wird in 150 ms zur Zielzeile |
 | Zielzeile | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % | Zielkarte |
@@ -729,10 +758,11 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | System iOS oder anderes | Host | lesen | Text der Anleitung; Erkennung offen (19 OQ-1) |
 | `name`, `heimathafen` | Reederei-Identität, `identitaet_lesen()` | lesen | E1 |
 | Startlinie (eigene Linie mit kleinster `quelle`), Hafennamen | Liniennetz und Takt | lesen | Eröffnung, Z3 (Häfen und Regionen eigener Linien) |
-| Startschiff | Schiffe und Reisen | lesen | Eröffnung; Zahl der Schiffe und `schiffe_zugeteilt` für Z1 und Z3 |
+| Startschiff | Schiffe und Reisen | lesen | Eröffnung; Zustand und `t_abfahrt` für Z1; Schiffe ohne Linie und `schiffe_zugeteilt` für Z3 |
 | `teu_je_punkt` (120) | Karte | lesen | Z2 |
 | Kasse, Hauptbuch-Zeilen der Art Erlös und Erlöse der laufenden Periode als Anzeigebetrag `rund_div(roh, 100)` | Wirtschaft und Abrechnung | lesen | Eröffnung (einmal gelesen, 19 Regel 7), Ziele (je Snapshot) |
-| `kaufpreis`, `betriebskosten_tag`, `region_preis(n)`, `linie_preis`, erschlossene Regionen | Weltdaten, Investitionen und Netzstile | lesen | Z1, Z3 |
+| Je eigener Linie `status`, `takt_h`, `frei_ab`, `schiffe_bedarf`; `start_takt_stufe` | Liniennetz und Takt, Investitionen und Netzstile | lesen | Z1 |
+| `kaufpreis`, `region_preis(n)`, `linie_preis`, erschlossene Regionen | Weltdaten, Investitionen und Netzstile | lesen | Z3; `linie_preis` auch Z1 b |
 | `t_g`, `vorlauf_s` | Gründung (Host), Schiffe und Reisen | lesen | Kopfzeile, gezeigte Zeit (19 Formulas) |
 | Element-Rechtecke | Karte | lesen | Ring, Lage |
 | Brennpunktliste, Ort, Art, annehmbar | Brennpunkte und Maßnahmen | lesen | Teil 2 |
@@ -752,7 +782,7 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | Schrittwechsel | Ruf „Einstieg“ mit Element an die Karte bzw. „Hervorheben“ an 17 | Element |
 | E1 bis E4 | Rufe der Eröffnungsfahrt an die Karte (Karte Regel 21) | Schiff, Häfen, gezeigte Zeit, Umschlag mit Menge in TEU, Erlös, Ende |
 | Ziel wird erfüllt | „Ziel erfüllt“ (für Audio 26) | Ziel |
-| „Schiff kaufen“, „Investieren“, „Linie ansehen“, „Ansehen“ (Zielkarte) | Ruf an 17: Investieren-Blatt, Linien-Panel bzw. Brennpunktliste öffnen | – |
+| „Takt ändern“, „Schiff zuteilen“, „Investieren“, „Ansehen“ (Zielkarte) | Ruf an 17: Linien-Panel, Investieren-Blatt bzw. Brennpunktliste öffnen | Linie bei „Takt ändern“ und „Schiff zuteilen“, sonst – |
 | Beginn von E5 oder Teil 2 in Nahsicht | Ruf „Welt“ an die Karte | – |
 | „Ansehen“ in T2-1 | Ruf an 17: Brennpunkt-Sheet öffnen (ersetzt den Stapel) | Brennpunkt |
 | „Im Browser probieren“ | Ruf an Reederei-Identität: Blatt öffnen | Fall „leer“ |
@@ -847,7 +877,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 ## Localization Considerations
 
 - **Quelltext Deutsch.** Alle Texte dieser Spec sind deutsch und laufen über Sprachschlüssel. Vorschlag für Präfixe: `ei_` (Einstieg: Textkarte, Anleitung, Ladebildschirm). Die Texte des Gründungsblatts gehören 18 (`identitaet.*`). Die Namen der Meldungen (Grund-Zeilen) gehören Spielstand, Kern und Weltdaten; Titel und Sätze von Meldebildschirm und Uhr-Rückfrage legt diese Spec fest (`ei_meldung_*`, `ei_uhr_*`).
-- **Platzhalter** {Hafen}, {Name}, {Hafen A}–{Hafen B}, {teu_je_punkt}, {Kasse}, {Linie} werden eingesetzt, nie im Satz zusammengebaut. Satzstellung und Fall hängen in anderen Sprachen am Platzhalter; jede Sprache braucht ihre ganzen Sätze. T2-1 hat deshalb je Art einen eigenen ganzen Text (`ei_t2_art_engpass`, `ei_t2_art_frachtberg`, `ei_t2_art_hinkt`, `ei_t2_art_unterbesetzt`, `ei_t2_art_leer`; EI-UX-OQ-1, entschieden 2026-12-10); die Platzhalter dort sind {Hafen} und {Linie}, nie das Wort der Art.
+- **Platzhalter** {Hafen}, {Name}, {Hafen A}–{Hafen B}, {teu_je_punkt}, {Kasse}, {Linie}, {Stunden}, {Tag}, {Uhrzeit}, {Bedarf}, {Zahl}, {Region}, {Fernhafen} und die Preise werden eingesetzt, nie im Satz zusammengebaut. Satzstellung und Fall hängen in anderen Sprachen am Platzhalter; jede Sprache braucht ihre ganzen Sätze. T2-1 hat deshalb je Art einen eigenen ganzen Text (`ei_t2_art_engpass`, `ei_t2_art_frachtberg`, `ei_t2_art_hinkt`, `ei_t2_art_unterbesetzt`, `ei_t2_art_leer`; EI-UX-OQ-1, entschieden 2026-12-10); die Platzhalter dort sind {Hafen} und {Linie}, nie das Wort der Art.
 - **Längenreserve +40 %.** Die Textkarte wächst nach oben, höchstens 6 Zeilen, dann scrollt sie; die Knopfzeile bleibt. Richtzahlen (Rolle Feld 15 dp, etwa 6,5 dp je Zeichen):
 
 | Text | Breite auf 320 dp | Richtzahl | Längster deutscher Text |
@@ -917,9 +947,9 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 - [ ] **EI-UX-AC-33 (Überspringen)** „Überspringen“ in E2 und E3 zeigt im nächsten Bild E4 mit Erlös; E1, E4 und E5 haben den Knopf nicht.
 - [ ] **EI-UX-AC-34 (Reduzierte Bewegung)** Mit „Bewegung reduzieren“ An stehen E2 und E3 als Standbild mit „Weiter ›“ und warten auf den Tipp; E4 zeigt den Erlös im ersten Bild; es gibt keine Kamerafahrt.
 - [ ] **EI-UX-AC-35 (Rückblick)** „Einstieg wiederholen“ zeigt E2 bis E4 mit „Rückblick“ in der Kopfzeile; in keinem Bild stehen Kasse oder „+“.
-- [ ] **EI-UX-AC-36 (Texte der Ziele)** Jede Zeile der Tabelle „Texte der Ziele“ erscheint unter ihrer Bedingung wörtlich mit ihren Knöpfen; der Knopf „Investieren“ in Z3 fehlt, solange die Kasse den nächsten Kauf nicht deckt.
+- [ ] **EI-UX-AC-36 (Texte der Ziele)** Jede Zeile der Tabelle „Texte der Ziele“ erscheint unter ihrer Bedingung wörtlich mit ihren Knöpfen; der Knopf „Investieren“ fehlt, solange die Kasse den nächsten Kauf nicht deckt. Z1 nennt eine Zeit nur, wenn die Lesesicht sie liefert; mit `t_abfahrt` 17 h 30 min voraus steht „noch über 17 Stunden“. Bei 6 Stunden und einem Schiff nennt der Erfüllt-Text den Bedarf 2 statt „doppelt so oft“.
 - [ ] **EI-UX-AC-37 (Länge)** Kein Text einer Szene oder eines Ziels hat mehr als drei Sätze. Auf `EO_KLEIN` bei 100 % hat keiner mehr als 5 Zeilen und keiner scrollt.
-- [ ] **EI-UX-AC-38 (Zielkarte, Lage)** Zielkarte und Zielzeile enden bei 730 / 587 / 488 dp. Ein Tipp auf die freie Karte darüber und auf jede Pille der Leiste wirkt wie ohne sie; ein Tipp auf ihre Fläche erreicht die Karte nicht.
+- [ ] **EI-UX-AC-38 (Zielkarte, Lage)** Zielkarte und Zielzeile enden bei 730 / 587 / 488 dp. Ein Tipp auf die freie Karte darüber und auf jede Pille der Leiste wirkt wie ohne sie; ein Tipp auf ihre Fläche erreicht die Karte nicht. In der Nahsicht ist die Zielzeile nicht zu sehen, zurück in der Übersicht steht sie wieder da.
 - [ ] **EI-UX-AC-39 (Kein vorgetäuschter Engpass)** In Z2 mit leerer Liste enthält der Bildschirm weder Raute noch Balken, und der Text nennt weder Ort noch Zeitpunkt.
 - [ ] **EI-UX-AC-40 (Zustand ohne Farbe)** In Graustufen sind gefüllte und offene Segmente an Fläche gegen Umriss zu unterscheiden.
 
@@ -938,7 +968,7 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 | EI-UX-OQ-7 | ~~Schritt 6 im Tab ohne Speicher (L10): Das Band heißt dann „Speichern nicht möglich“, der Text spricht von „Probe im Browser“ und Umzug.~~ **Entschieden (Entscheidung des Nutzers 2026-12-10):** Empfehlung übernommen. Ohne Speicher (L10) entfällt Schritt 6 auch im Tab; Teil 1 hat 5 Schritte. **Erledigt:** Purpose, Schrittanzeige, States & Variants (Tab, 6 Schritte, Ohne Speicher), EI-UX-AC-7, -8, -18; Nachzug in 19 Regel 7. | Schritt 6 ohne Speicher überspringen (Band ohne Umzug-Weg); Nachzug in 19 Regel 7. | `game-designer` | erledigt |
 | EI-UX-OQ-8 | Ist AccessKit im Godot-Web-Export aktiv, auch wenn das MVP keinen Screenreader vorsieht? Dann bräuchte die Sperre des Schritts einen leeren Fokusbaum. | Im UI-Spike prüfen; falls aktiv, Fokus-Reihenfolge aus der Checkliste umsetzen. | `technical-director`, `ui-programmer` | vor dem ersten UI-Spike |
 | EI-UX-OQ-9 | **Für Teil 1 gegenstandslos** seit 2026-12-24 (kein Ring in der Eröffnung). Bleibt für T2-1: Liegt jede Marke in der Übersicht über der Oberkante der Textkarte (555,5 / 412,5 / 313,5 dp bei drei Zeilen)? | Mit den Weltdaten messen; liegt eine darunter, ruft Einstieg „Welt“ mit `sheet_oben` = Oberkante der Textkarte. | `ux-designer`, Karte | vor dem Vertical Slice |
-| EI-UX-OQ-10 | Neue Muster Textkarte, Hervorhebung, nummerierte Lesezeile, Vollbild-Zustand und Tupfen in `interaction-patterns.md` aufnehmen (PB-OQ-2). Dazu die Abweichungen von bestehenden Mustern (Review-Befund 11): der Link „Spielstand importieren“ ist als E1 geführt, E1 ist aber ein Eintrag mit Pfeil (Textform fehlt in der Bibliothek); Anleitung (Variante Start), Meldebildschirm und Uhr-Rückfrage sind Sheets ohne Griff, R1 kennt nur die Variante ohne Knopfzeile; K9 (Knopftext bricht um) steht in `brennpunkt.md`, nicht in der Musterbibliothek; der Grund als eigene Zeile über der Knopfzeile (Wireframe 2c) erweitert L3; „Ja, stimmt“ als unumkehrbare Antwort erweitert die Liste in E6; die Grund-Zeile von Meldebildschirm und Uhr-Rückfrage steht in Rolle Feld halbfett statt Nebentext (L1). | Nach Freigabe dieser Spec. | `ux-designer` | nach Freigabe |
+| EI-UX-OQ-10 | **Teilweise erledigt (2026-12-24):** Zielkarte, Zielzeile, Segmente, Fortschrittsbalken und Kopfzeile der Eröffnung stehen als L8 bis L12 in `interaction-patterns.md`. Offen: Neue Muster Textkarte, Hervorhebung, nummerierte Lesezeile, Vollbild-Zustand und Tupfen in `interaction-patterns.md` aufnehmen (PB-OQ-2). Dazu die Abweichungen von bestehenden Mustern (Review-Befund 11): der Link „Spielstand importieren“ ist als E1 geführt, E1 ist aber ein Eintrag mit Pfeil (Textform fehlt in der Bibliothek); Anleitung (Variante Start), Meldebildschirm und Uhr-Rückfrage sind Sheets ohne Griff, R1 kennt nur die Variante ohne Knopfzeile; K9 (Knopftext bricht um) steht in `brennpunkt.md`, nicht in der Musterbibliothek; der Grund als eigene Zeile über der Knopfzeile (Wireframe 2c) erweitert L3; „Ja, stimmt“ als unumkehrbare Antwort erweitert die Liste in E6; die Grund-Zeile von Meldebildschirm und Uhr-Rückfrage steht in Rolle Feld halbfett statt Nebentext (L1). | Nach Freigabe dieser Spec. | `ux-designer` | nach Freigabe |
 | EI-UX-OQ-11 | Nach Freigabe: OQ-PJ-6 schließen; 19 OQ-9 als beantwortet markieren (Band beendet keinen Schritt); HB-OQ-7 schließen (4 dp); SP-OQ-1 nachprüfen (19 Regel 4 und AC-2 nennen schon „Sheet“). | – | `ux-designer`, Nutzer | nach Freigabe |
 | EI-UX-OQ-12 | Gilt für die Android-Anleitung später `beforeinstallprompt` (19 OQ-2)? Diese Spec zeigt bis dahin den allgemeinen Text. | offen lassen bis zum Spike | `ux-designer` | Prüfpunkt A |
 | EI-UX-OQ-13 | Ohne Speicher (L10) gibt es keine Platzbestätigung; 19 Regel 4 nennt für den Beginn von Teil 1 aber „bestätigt Spielstand beide Plätze“. Die Spec nimmt als Auslöser „Kern Live und Blatt abgeglitten“ (Entry & Exit, States, EI-UX-AC-29; 18 States „Gegründet ohne Platzbestätigung“). | In 19 Regel 4 oder Edge Case „IndexedDB fehlt“ nachziehen: „Ohne Speicher beginnt Teil 1, sobald der Kern Live ist und das Blatt abgeglitten ist.“ (Review-Befund 9) | `game-designer` | vor `/create-epics` |
@@ -946,6 +976,6 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 | EI-UX-OQ-15 | 19 regelt für die Uhr-Rückfrage nur „→ Laden nach … Antwort“ (States) und nicht, was nach „Nein“ zu sehen ist; auch nicht, worüber die Rückfrage mitten im Besuch steht. Die Spec zeigt nach „Nein“ den Hinweis ohne Knöpfe wie bei L9 (der Kern rechnet nicht und fragt beim nächsten Start erneut) und die Rückfrage stets über dem Ladebildschirm, der Karte und Stapel deckt (Spec-Entscheidungen). | In 19 States (Meldung) und UI Requirements nachziehen: nach „Nein“ Hinweis ohne Aktion bis zum neuen Öffnen; Rückfrage über dem Ladebildschirm auch mitten im Besuch. | `game-designer` | vor `/create-epics` |
 | EI-UX-OQ-16 | 19 Interactions with Other Systems (Zeile Spielstand) nennt einen „Import-Auftrag aus der Meldung“; 19 Regel 2 nennt ihre Liste abschließend und gibt dem Meldebildschirm keinen Import, ebenso 19 UI Requirements. Diese Spec folgt Regel 2 (Wireframe 7, Tabelle „Meldung und Uhr-Rückfrage je Grund“). Folge für den Spieler: Nach L5 oder L6 fehlt ein direkter Weg, eine gesicherte `.lws` zurückzuholen; das Gründungsblatt über „Neue Welt“ hat keinen Import-Link, weil der Speicher nicht leer ist (18 Regel 2). Entweder streicht 19 den Satz in Interactions, oder „Importieren“ kommt in die Meldung, mindestens bei L6 (UX-Review Lauf 2, Hinweis 4). | „Importieren ›“ bei L6 in die Meldung aufnehmen, als Eintrag (E1) direkt über „Rohexport ›“; Nachzug in 19 Regel 2 und UI Requirements, der Satz in Interactions bleibt. Grund: Bei L6 sind beide Plätze ungültig, eine früher exportierte `.lws` ist der einzige Weg zurück zum Stand; ohne Eintrag müsste der Spieler erst eine Welt gründen und dann über das Menü importieren. Nicht bei L4 und L5: Der Stand bleibt unverändert und wird mit einem passenden Build wieder lesbar, ein Import würde ihn nach Bestätigung ersetzen. Nicht bei L7: Mit beschädigten Spieldaten startet das Spiel nicht, also lädt auch kein Import (Weltdaten, Edge Cases). Kosten bei L6: Inhalt 275 dp statt `sheet_min` 240, `sheet_oben` 535 / 392 / 293, Import-Eintrag 650–698 / 507–555 / 408–456, unter `daumen_oben` (555,7 / 451,3 / 385,3). Diese Spec ändert Wireframe 7 und Layout Zones erst nach der Entscheidung. | `game-designer` | vor `/create-epics` |
 | EI-UX-OQ-17 | **Entschieden und erledigt (Entscheidung des Nutzers 2026-12-22): 6 dp, in 19 Visual/Audio nachgezogen.** Ursprünglich: 19 Visual/Audio nennt für die Abdeckung „weicher Rand 16 dp wie im Fokus“ und für den Ring 6 dp Abstand zum Rechteck. Läuft der Rand vom Rechteck nach außen, steht der Ring bei 6 bis 8 dp in etwa 31 bis 41 % Abdeckung und hat über Knochenweiß nur 1,80:1 bis 2,25:1, über Knochen-Zwei 2,43:1 bis 2,95:1, also unter 3:1 (UX-Review Lauf 2, Hinweis 6). Die Spec legt den weichen Rand deshalb ganz in den Abstand zwischen Rechteck und Ring (6 dp) und deckt vom Ring an mit vollen 82 % (Spec-Entscheidung; Layout Zones, Accessibility). | In 19 Visual/Audio nachziehen: „weicher Rand im Abstand zwischen Rechteck und Ring, ab dem Ring volle Deckkraft“; die 16 dp des Fokus (Brennpunkte und Maßnahmen) bleiben. Mockup Block 2 beim nächsten Stand anpassen. | `game-designer`, `art-director` | vor `/create-epics` |
-| EI-UX-OQ-18 | Zielkarte und Zielzeile decken den unteren Teil der Karte. In der Übersicht liegt dort meist Meer, in der Nahsicht können Häfen darunter liegen. Soll die Karte ihre Fläche (`kf_unten`) um die Zielzeile verkleinern? | Nein: Übersicht unverändert lassen; in der Nahsicht die Zielzeile ausblenden. Dieselbe Frage steht als HB-OQ-14 in `hauptbildschirm.md`. | `ux-designer`, 15, 17 | vor der Story zur Zielkarte |
-| EI-UX-OQ-19 | Nachzug in 17 Regel 26: Die Zeitzeile weicht in E1 bis E4 der Kopfzeile der Eröffnung (Entwurf vom Nutzer freigegeben am 2026-12-24; HB-OQ-13 in `hauptbildschirm.md`). | Wortlaut liegt beim Koordinator. | 17 | vor Story einstieg/029 |
+| EI-UX-OQ-18 | **Entschieden und erledigt** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): In der Nahsicht ist die Zielzeile ausgeblendet; die Kartenfläche (`kf_unten`) bleibt unverändert. Layout Zones, States, EI-UX-AC-38; 19 Regel 16. HB-OQ-14 in `hauptbildschirm.md` ist ebenfalls erledigt. | – | `ux-designer`, 15, 17 | erledigt |
+| EI-UX-OQ-19 | **Erledigt (2026-12-24):** 17 Regel 26 nennt die Szenen E1 bis E4; die Zeitzeile weicht dort der Kopfzeile der Eröffnung (Entwurf vom Nutzer freigegeben am 2026-12-24; HB-OQ-13 in `hauptbildschirm.md`). | – | 17 | erledigt |
 | EI-UX-OQ-20 | Reichen 3,4 s für E2 und 9 s für E3 zum Lesen, auch bei 200 % Textgröße? | Im Playtest prüfen (19 AC-24). | `ux-designer` | Vertical Slice |

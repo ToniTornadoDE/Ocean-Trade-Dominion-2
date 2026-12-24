@@ -19,7 +19,7 @@ Der neue Einstieg ändert nichts an der Simulation, und jeder Bildschirm ist bel
 
 **ADR Governing Implementation**:
 ADR-0008: Test- und Messinfrastruktur. gdUnit4 headless mit Fakes; Golden-Run für Determinismus. (Version 2026-12-07)
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 

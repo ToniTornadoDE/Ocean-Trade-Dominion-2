@@ -18,7 +18,7 @@
 Der Knopf im ersten Schritt von Teil 2 sagt, was er tut: Er heißt „Ansehen“ statt „Weiter ›“. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 

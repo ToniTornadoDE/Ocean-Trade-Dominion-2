@@ -2,7 +2,7 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-23 (zehnter Kontor-Eintrag „Was ist neu“ nach Einstieg Regel 14; die Mockups `kontor-block1.png` bis `-block3.png` zeigen noch 9 Einträge; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-14 (Freigabe durch den Nutzer: neunter Kontor-Eintrag „Spielstand“ ausdrücklich genannt; Feld im Darstellung-Sheet 80 dp auf allen Bildern; Wortlaut des Dispo-Bands auf Wirtschaft und Abrechnung verwiesen; Petrol-Pille „Weiter“ und Platzhalter-Schrift als Klarstellungen); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-24 („Einstieg wiederholen“ zeigt den Rückblick der Eröffnung statt der Schritte ab 1: Navigation, Interaction Map, Events; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 (zehnter Kontor-Eintrag „Was ist neu“ nach Einstieg Regel 14; die Mockups `kontor-block1.png` bis `-block3.png` zeigen noch 9 Einträge; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-14 (Freigabe durch den Nutzer: neunter Kontor-Eintrag „Spielstand“ ausdrücklich genannt; Feld im Darstellung-Sheet 80 dp auf allen Bildern; Wortlaut des Dispo-Bands auf Wirtschaft und Abrechnung verwiesen; Petrol-Pille „Weiter“ und Platzhalter-Schrift als Klarstellungen); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (`design/player-journey.md`, Phasen 2 „Orientierung“ bis 5 „Gewohnheit“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -47,7 +47,7 @@ Ohne diese Oberflächen hätte der Spieler keinen Ort für Geld und Regeln seine
 
 - Leiste → **Kontor (Ebene 1)** → Abrechnungsbogen, Investieren, Grundsätze-Blatt, Kredit, Tilgen, Darstellung, Was ist neu oder Menü Spielstand (Ebene 2).
 - Kontor → „Logbuch“ → das Blatt von 16 mit Filter „Alle“ ersetzt den Stapel (17 Regel 8; KO9).
-- Kontor → „Einstieg wiederholen“ → der Stapel schließt, der Einstieg startet Teil 1 (Einstieg Regel 13).
+- Kontor → „Einstieg wiederholen“ → der Stapel schließt, der Einstieg zeigt den Rückblick der Eröffnung, Szenen E2 bis E4, im Tab mit Speicher danach E5 (Einstieg Regel 13) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - Folge nach dem Zeitraffer → **Abrechnungsbogen (Ebene 1)** → „Weiter“ → Brennpunktliste; „Investieren“, „Kredit“ → Ebene 2.
 - Hafen-Panel → „Kurz laden einstellen“ → **Grundsätze-Blatt (Ebene 2)**, Reiter Bei Stau.
 
@@ -78,7 +78,7 @@ Mockup: `design/ux/mockups/kontor-block1.png` (Stand 2026-12-09: 9 Einträge mit
 | ---- | ---- | ---- | ---- |
 | Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Darstellung, Was ist neu, Spielstand) | Listeneintrag | – |
 | Kontor | Logbuch-Blatt von 16 | „Logbuch“ | ersetzt den Stapel |
-| Kontor | Einstieg Teil 1 | „Einstieg wiederholen“ | schließt den Stapel |
+| Kontor | Einstieg, Rückblick | „Einstieg wiederholen“ | schließt den Stapel |
 | Abrechnungsbogen (Folge) | Brennpunktliste oder Ruhe | „Weiter“, Griff, Systemgeste | 17 Regel 18, KZ4, UR18 |
 | Abrechnungsbogen | Investieren-Blatt, Kredit-Sheet, Tilgen-Sheet (Ebene 2) | „Investieren“, „Kredit“, „Tilgen“ (nur bei offener Schuld) | Spec `investieren`; KO8 |
 | Kredit-Sheet | Herkunft (Kontor oder Bogen) | Primärknopf, angenommen | **sendet `kredit_aufnehmen`**; das Sheet schließt zur Herkunft (KZ1) |
@@ -308,7 +308,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| Kontor-Eintrag | Tipp | Druckzustand (BP-OQ-8) | Ebene 2; „Logbuch“ ersetzt den Stapel; „Einstieg wiederholen“ schließt ihn und startet Teil 1 |
+| Kontor-Eintrag | Tipp | Druckzustand (BP-OQ-8) | Ebene 2; „Logbuch“ ersetzt den Stapel; „Einstieg wiederholen“ schließt ihn und startet den Rückblick |
 | Segment „System“, „An“, „Aus“ im Feld „Bewegung reduzieren“ | Tipp | Segment gefüllt | wirkt sofort, nur auf diesem Gerät (ohne Speicher bis zum Neuladen, UR4); kein Kommando, kein Bestätigen (BF3 B) |
 | Bogen-Eintrag | Tipp | Druckzustand | Investieren-Blatt, Kredit- oder Tilgen-Sheet als Ebene 2; in der Folge wird der Bogen Ebene 1 |
 | „Weiter“ | Tipp | Druckzustand | Folge geht weiter (17 Regel 18) |
@@ -350,7 +350,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Aktion des Spielers | Signal | Daten |
 | ---- | ---- | ---- |
 | „Logbuch“ | Ruf „Logbuch öffnen“ an 16 | Filter „Alle“ |
-| „Einstieg wiederholen“ | Ruf an Einstieg (19) | Teil 1 ab Schritt 1 |
+| „Einstieg wiederholen“ | Ruf an Einstieg (19) | Rückblick ab Szene E2 |
 | Segment „Bewegung reduzieren“ im Darstellung-Sheet | kein Signal an den Kern; 17 und Karte lesen den neuen Wert beim nächsten Übergang | System, An, Aus |
 | „Weiter“, Griff im Bogen der Folge | Folge weiter (17 Regel 18) | – |
 | Wahl eines Grundsatzes | Kandidat an die Prognose | Fach, Wahl |

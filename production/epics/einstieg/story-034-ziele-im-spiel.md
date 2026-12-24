@@ -1,24 +1,24 @@
 # Story 034: Ziele im Spiel
 
 > **Epic**: Einstieg
-> **Status**: Blocked — BLOCKED: wartet auf Stories 025 und 026 und auf den Nachzug im GDD Entscheidungs-Oberfläche (Zielkarte in Ruhe, Rufe für Investieren-Blatt, Linien-Panel, Brennpunktliste; Wortlaut in `an-koordinator-c.md`)
+> **Status**: Blocked — BLOCKED: wartet auf Stories 025 und 026
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt)
+> **Last Updated**: 2026-12-24 (erstes Ziel „Dichterer Takt“ eingearbeitet)
 
 ## Context
 
 **GDD**: `design/gdd/einstieg.md` (Regeln 6, 15 und 16; AC-35, AC-36, AC-37)
 **UX**: `design/ux/einstieg.md` (States, Interaction Map; EI-UX-AC-38, -39)
-**Requirement**: `TR-einstieg-007`; Ziele: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+**Requirement**: `TR-einstieg-007`; `TR-einstieg-014`, `TR-einstieg-015`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Nach der Ankunft steht immer genau ein nächstes Ziel da, und seine Knöpfe öffnen die richtigen Blätter. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 
@@ -26,9 +26,9 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Sichtbar (GDD AC-36).** Karte oder Zeile steht nur in Ruhe; bei Sheet, Lauf, Rückkehr, Folge, Szene, Schritt und „Was ist neu“ fehlen beide. Tipps auf Karte, Leiste und Band wirken daneben wie sonst. Ein neuer Besuch beginnt mit der Zeile.
-- [ ] **AC-2 Kauf (GDD AC-37).** „Schiff kaufen“ öffnet das Investieren-Blatt ohne Kommando. Nach dem Kauf steht Z1 Stufe (b), mit einer neuen Linie ohne Schiff Stufe (c), nach der Zuteilung einmal der Erfüllt-Text, nach „Weiter ›“ Z2.
-- [ ] **AC-3 Brennpunkt (GDD AC-35, EI-UX-AC-39).** Bei leerer Liste zeigt Z2 nur den Wartetext. „Ansehen“ öffnet die Brennpunktliste; nach Teil 2 steht Z3.
+- [ ] **AC-1 Sichtbar (GDD AC-36).** Karte oder Zeile steht nur in Ruhe; bei Sheet, Lauf, Rückkehr, Folge, Szene, Schritt und „Was ist neu“ fehlen beide, in der Nahsicht fehlt die Zeile. Tipps auf Karte, Leiste und Band wirken daneben wie sonst. Ein neuer Besuch beginnt mit der Zeile.
+- [ ] **AC-2 Takt (GDD AC-37).** „Takt ändern“ öffnet das Linien-Panel der Startlinie ohne Vorauswahl und ohne Kommando. Setzt der Spieler dort 12 Stunden, steht nach dem Schließen einmal der Erfüllt-Text, nach „Weiter ›“ Z2.
+- [ ] **AC-3 Brennpunkt und Fernlinie (GDD AC-35, EI-UX-AC-39).** Bei leerer Liste zeigt Z2 nur den Wartetext. „Ansehen“ öffnet die Brennpunktliste; nach Teil 2 steht Z3, und „Investieren“ öffnet das Blatt, „Schiff zuteilen“ das Linien-Panel der Fernlinie.
 - [ ] **AC-4 Ende (GDD Regel 16).** Sind alle Ziele erfüllt, steht einmal der Schlusstext, danach weder Karte noch Zeile, auch nach einem Neustart.
 
 ---
@@ -36,7 +36,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 ## Implementation Notes
 
 - Hängt nicht an der Eröffnung: Diese Story kann vor 028 und 029 ausgeliefert werden; dann gilt das erste Segment mit `teil1_fertig` als gefüllt.
-- OQ-10 ist vor 025 und 026 zu klären: Mit dem Starttakt kostet das zweite Schiff nur Geld (Messung im GDD).
+- Die Rufe an 17 stehen in `design/gdd/entscheidungs-oberflaeche.md`, Regel 27 (AC-51). Ist die Linie beim Ruf schon aufgelöst, öffnet 17 nichts.
 
 ---
 

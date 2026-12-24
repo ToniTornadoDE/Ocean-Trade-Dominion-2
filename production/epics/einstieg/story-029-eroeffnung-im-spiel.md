@@ -1,7 +1,7 @@
 # Story 029: Eröffnung im Spiel
 
 > **Epic**: Einstieg
-> **Status**: Blocked — BLOCKED: wartet auf Story 028, karte/034 und den Nachzug in 17 Regel 26 (Zeitzeile weicht der Kopfzeile; EI-UX-OQ-19)
+> **Status**: Blocked — BLOCKED: wartet auf Stories 023, 024 und 028 und auf karte/034
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -12,14 +12,14 @@
 
 **GDD**: `design/gdd/einstieg.md` (Regeln 4 bis 8; AC-4, AC-5, AC-7, AC-8)
 **UX**: `design/ux/einstieg.md` (Wireframes 4 und 4b; EI-UX-AC-5, -12, -13, -14)
-**Requirement**: `TR-einstieg-007`, `TR-einstieg-008`; Szenenfolge: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+**Requirement**: `TR-einstieg-007`, `TR-einstieg-008`; `TR-einstieg-012`, `TR-einstieg-013`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Nach der Gründung wartet Hamburg: „Leinen los“, Beladen, Fahrt, Ankunft mit Erlös, auf der echten Karte. Die alten Schritte 1 bis 5 entfallen. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **ADR Governing Implementation**:
-ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
-ADR-0001: Simulationskern. Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn (Entscheidung 7). (Version 2026-12-13)
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-24)
+ADR-0001: Simulationskern. Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn (Entscheidung 7). (Version 2026-12-24)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 
@@ -30,7 +30,7 @@ ADR-0001: Simulationskern. Der Host orchestriert die Gründung; der Kern baut de
 - [ ] **AC-1 Durchlauf (GDD AC-4, AC-7).** Nach jeder Gründung, auch mit `teil1_fertig` true, läuft die Eröffnung mit den Werten der Lesesichten; die alten Schritte 1 bis 5 erscheinen nirgends mehr.
 - [ ] **AC-2 Eingabe (GDD AC-5, EI-UX-AC-12).** Während einer Szene lösen Tipps auf Karte, Leiste und Band nichts aus; nach dem Ende sind alle wieder bedienbar.
 - [ ] **AC-3 Antwort und Stand (EI-UX-AC-13, -14).** Die erste Bewegung beginnt höchstens 100 ms nach „Leinen los“; E1 und E4 stehen nach 10 min unverändert.
-- [ ] **AC-4 Kopfzeile.** In E1 bis E4 steht die Kopfzeile statt der Zeitzeile von 17, danach wieder die Zeitzeile.
+- [ ] **AC-4 Kopfzeile.** In E1 bis E4 steht die Kopfzeile statt der Zeitzeile von 17, danach wieder die Zeitzeile (`design/gdd/entscheidungs-oberflaeche.md`, Regel 26, AC-50).
 
 ---
 
