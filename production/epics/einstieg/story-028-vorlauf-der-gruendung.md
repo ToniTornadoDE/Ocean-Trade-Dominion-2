@@ -30,12 +30,13 @@ ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuc
 - [ ] **AC-1 Erste Fahrt (GDD AC-30).** Nach Live ist die Spielzeit der Gründungszeitpunkt, das Startschiff liegt in Rotterdam am Kai, 120 TEU sind abgeliefert, und der Kern hat kein Spielerkommando erhalten.
 - [ ] **AC-2 Reihenfolge (GDD AC-4).** Vor Live erscheint keine Szene und kein Zeichen des Aufholens; bis dahin steht das Bild der Gründung. Danach beginnt der Einstieg.
 - [ ] **AC-3 Nicht „neu“ (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, AC-2 und AC-40).** Der Vorlauf löst weder Lauf noch Rückkehr-Ansicht aus, und nach 14 h Abwesenheit enthält „Neu“ weder die erste Ankunft noch einen Stichtag aus dem Vorlauf.
+- [ ] **AC-4 Neustart im Vorlauf (Zeitraffer AC-2).** Schließt das Spiel vor dem Platz am Ende des Vorlaufs und startet 2 h später, erscheinen weder Lauf noch Rückkehr-Ansicht.
 
 ---
 
 ## Implementation Notes
 
-- Schließt der Spieler vor der ersten Sicherung in Live, holt der nächste Start ab `t_g` nach (`design/gdd/spielstand.md`, AC-46). Das zählt dann als Abwesenheit, und ein Lauf von System 16 kann erscheinen. Ob nach Live sofort gesichert werden soll, ist offen (`adr-vorschlag-c.md`).
+- Ein geladener Stand mit Spielzeit gleich Gründungszeit war nie Live: wie eine neue Welt behandeln, ohne Lauf und Rückkehr-Ansicht (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Regel 1). Das Fenster schließt der Platz am Ende des Vorlaufs (`design/gdd/spielstand.md`, AC-46).
 - Besuchsgrenzen und Kassenstände beim Übergang nach Live setzen; im ersten Platz stehen sie noch nicht.
 
 ---

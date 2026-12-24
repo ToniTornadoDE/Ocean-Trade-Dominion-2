@@ -386,8 +386,8 @@ y=503,5│ ╭──────────────────────
        │ │ Kauf dein zweites Schiff         │ │  bleibt bedienbar, keine Abdeckung
        │ │ ▬▬▬▬▬▬▬ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭  │ │  vier Segmente 6 dp: gefüllt oder Umriss
        │ │ Ein Küstenfrachter kostet 72 000,│ │
-       │ │ deine Kasse reicht. Mit ihm kannst│ │  Text, höchstens drei Sätze
-       │ │ du eine zweite Linie bedienen. …  │ │
+       │ │ deine Kasse reicht. Arbeit findet │ │  Text, höchstens drei Sätze
+       │ │ er erst auf einer zweiten Linie. …│ │
        │ │ Kasse 100 000 von 72 000         │ │  Lesezeile 13 dp
        │ │ ██████████████████████████████   │ │  Balken 6 dp, höchstens voll
 y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
@@ -559,9 +559,10 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 
 | Ziel, Stufe | Bedingung | Titel | Text | Knopf links / rechts |
 | ---- | ---- | ---- | ---- | ---- |
-| Z1 a | Kasse reicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, deine Kasse reicht. Mit ihm kannst du eine zweite Linie bedienen. Sein Betrieb kostet {Betrieb} am Tag.“ | „Später“ / „Schiff kaufen“ |
+| Z1 a | Kasse reicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, deine Kasse reicht. Arbeit findet er erst auf einer zweiten Linie. Sein Betrieb kostet {Betrieb} am Tag.“ | „Später“ / „Schiff kaufen“ |
 | Z1 a | Kasse reicht nicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, dir fehlen {Fehlbetrag}. Einnahmen kommen zweimal am Tag in die Kasse.“ | – / „Zur Karte“ |
-| Z1 b | Schiff unzugeteilt, jede eigene Linie hat ein Schiff | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es fährt, sobald du es einer Linie zuteilst. Eine zweite Linie kostet {Linie_Preis}.“ | „Später“ / „Investieren“ |
+| Z1 b | Schiff unzugeteilt, jede eigene Linie hat ein Schiff, nur Heimatregion | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es braucht eine zweite Linie, und die braucht eine neue Region. Die Region kostet {Region_Preis}.“ | „Später“ / „Investieren“ |
+| Z1 b | wie oben, weitere Region offen | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es braucht eine zweite Linie. Sie kostet {Linie_Preis}.“ | „Später“ / „Investieren“ |
 | Z1 c | Schiff unzugeteilt, eine eigene Linie ohne Schiff | „Gib deinem Schiff Arbeit“ | „Deine Linie {Linie} wartet auf ein Schiff. Teile ihr dein zweites Schiff zu, dann fährt es los.“ | „Später“ / „Linie ansehen“ |
 | Z1 erfüllt | einmal | „Zwei Schiffe im Dienst“ | „Dein zweites Schiff ist zugeteilt. Seine Linie fährt es von selbst.“ | – / „Weiter ›“ |
 | Z2 | Liste leer | „Dein erster Brennpunkt“ | „Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.“ | – / „Zur Karte“ |
@@ -639,7 +640,7 @@ Meldebildschirm und Uhr-Rückfrage:
 | **E1 bis E4** | nach jeder Gründung | Kopfzeile und Textkarte über der belebten Karte; E2 und E3 enden von selbst, E1 und E4 warten auf den Tipp | 19 Regel 7 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | **E5** | Tab mit Speicher, nach E4 | Übersicht unter Abdeckung, Umriss um das Band, „Los geht’s“ | 19 Regel 7 |
 | **Hafen ohne Rechteck** | Karte liefert für einen Hafen der Eröffnung keins | Szene läuft in der Übersicht; Texte und Knöpfe gleich | 19 Edge Cases |
-| **E4 ohne offenen Erlös** | Erlöse der laufenden Periode sind 0 | kein „+“, Ersatztext | 19 Edge Cases |
+| **E4 ohne offenen Erlös** | Erlöse der laufenden Periode sind 0 | kein „+“ in der Kopfzeile, Ersatztext; am Hafen steht der Betrag | 19 Edge Cases |
 | **Zielkarte** | Ruhe; nach Teil 1, bei neuem Ziel im laufenden Besuch oder nach Tipp auf die Zielzeile | Wireframe 9; Karte und Leiste bedienbar | 19 Regel 16 |
 | **Zielzeile** | Ruhe; jeder spätere Besuch, nach „Später“ oder „Zur Karte“ | Wireframe 10 | 19 Regel 16 |
 | **Ziel ausgeblendet** | Sheet, Lauf, Rückkehr, Folge, Szene, Schritt, „Was ist neu“ | weder Karte noch Zeile | 19 Regel 16 |
@@ -730,7 +731,7 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | Startlinie (eigene Linie mit kleinster `quelle`), Hafennamen | Liniennetz und Takt | lesen | Eröffnung, Z3 (Häfen und Regionen eigener Linien) |
 | Startschiff | Schiffe und Reisen | lesen | Eröffnung; Zahl der Schiffe und `schiffe_zugeteilt` für Z1 und Z3 |
 | `teu_je_punkt` (120) | Karte | lesen | Z2 |
-| Kasse und Erlöse der laufenden Periode als Anzeigebetrag `rund_div(roh, 100)` | Wirtschaft und Abrechnung | lesen | Eröffnung (einmal gelesen, 19 Regel 7), Ziele (je Snapshot) |
+| Kasse, Hauptbuch-Zeilen der Art Erlös und Erlöse der laufenden Periode als Anzeigebetrag `rund_div(roh, 100)` | Wirtschaft und Abrechnung | lesen | Eröffnung (einmal gelesen, 19 Regel 7), Ziele (je Snapshot) |
 | `kaufpreis`, `betriebskosten_tag`, `region_preis(n)`, `linie_preis`, erschlossene Regionen | Weltdaten, Investitionen und Netzstile | lesen | Z1, Z3 |
 | `t_g`, `vorlauf_s` | Gründung (Host), Schiffe und Reisen | lesen | Kopfzeile, gezeigte Zeit (19 Formulas) |
 | Element-Rechtecke | Karte | lesen | Ring, Lage |

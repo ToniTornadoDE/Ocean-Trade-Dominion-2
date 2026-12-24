@@ -26,9 +26,9 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Folge (GDD AC-7).** Aus Kasse 10 000 000 und Erlös 630 000 entstehen E1 bis E4 mit den Werten aus GDD AC-7. E2 endet nach 3 400 ms, E3 nach weiteren 9 000 ms, E1 und E4 warten auf den Tipp. Im Tab mit Speicher folgt E5. Ändert sich die Kasse währenddessen, bleiben die gezeigten Werte.
+- [ ] **AC-1 Folge (GDD AC-7).** Aus Kasse 10 000 000 und Hauptbuch-Erlös 630 000 entstehen E1 bis E4 mit den Werten aus GDD AC-7. E2 endet nach 3 400 ms, E3 nach weiteren 9 000 ms, E1 und E4 warten auf den Tipp. Im Tab mit Speicher folgt E5. Ändert sich die Kasse währenddessen, bleiben die gezeigten Werte.
 - [ ] **AC-2 Überspringen (GDD AC-8, EI-UX-AC-33).** „Überspringen“ gibt es nur in E2 und E3; es führt im nächsten Bild ins Schlussbild von E4, und `teil1_fertig` bleibt false. Erst „Weiter ›“ in E4 (App) oder „Los geht’s“ in E5 (Tab) meldet das Ende.
-- [ ] **AC-3 Ohne Erlös (GDD AC-31).** Eine Kasse von 9 950 000 erscheint als 99 500. Ist der Erlös der laufenden Periode 0, gibt es kein „+“, und E4 trägt den Ersatztext.
+- [ ] **AC-3 Ohne Erlös (GDD AC-31).** Eine Kasse von 9 950 000 erscheint als 99 500. Ist der Erlös der laufenden Periode 0, fehlt das „+“ in den Werten der Kopfzeile, E4 trägt den Ersatztext, und der Ruf „Erlös zeigen“ nennt weiter den Hauptbuch-Betrag.
 - [ ] **AC-4 Rufe (GDD AC-17).** `FAKE_KARTE` erhält Beginn, gezeigte Zeit, Umschlag, Erlös und Ende in dieser Reihenfolge; die gezeigte Zeit läuft nie rückwärts und folgt GDD Formulas `eroeffnung_zeit`. Fehlt ein Hafen-Rechteck, laufen Texte und Knöpfe gleich.
 
 ---
