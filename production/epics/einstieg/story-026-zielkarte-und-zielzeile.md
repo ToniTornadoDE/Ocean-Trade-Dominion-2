@@ -1,0 +1,76 @@
+# Story 026: Zielkarte und Zielzeile
+
+> **Epic**: Einstieg
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-21
+> **Last Updated**: 2026-12-24 (angelegt)
+
+## Context
+
+**GDD**: `design/gdd/einstieg.md` (Regel 16; AC-36)
+**UX**: `design/ux/einstieg.md` (Wireframes 9 und 10, Texte der Ziele; EI-UX-AC-36, -37, -38, -40)
+**Requirement**: keine TR-ID; Nachtrag im Register steht aus (EPIC.md, Untraced Requirements)
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die beiden Formen der Zielanzeige als Baustein: Karte mit Segmenten, Text, Balken und Knöpfen, und die eingeklappte Zeile. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+**ADR Governing Implementation**:
+ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild einen Snapshot über Lesesichten (§2); Einstieg hält nie `KommandoPort`; die Eingabe sperrt die zentrale `EingabeSperre` (§7). (Version 2026-12-11)
+ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduzieren“ kommen über die Plattform-Schicht (§11). (Version 2026-12-14)
+
+**Engine**: Godot 4.7.2 | **Risk**: LOW
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-1 Texte (EI-UX-AC-36, -37).** Jede Zeile der Tabelle „Texte der Ziele“ erscheint wörtlich mit ihren Knöpfen; kein Text hat mehr als drei Sätze, und auf 320 × 568 bei 100 % keiner mehr als fünf Zeilen.
+- [ ] **AC-2 Lage (EI-UX-AC-38).** Karte und Zeile enden bei 730, 587 und 488 dp und nehmen nur auf ihrer eigenen Fläche Tipps an.
+- [ ] **AC-3 Ein- und ausklappen (GDD AC-36).** „Später“ und „Zur Karte“ führen zur Zielzeile, ein Tipp auf die Zeile zur Karte; mit reduzierter Bewegung ohne Übergang.
+- [ ] **AC-4 Ohne Farbe (EI-UX-AC-40).** In Graustufen sind gefüllte und offene Segmente zu unterscheiden.
+
+---
+
+## Implementation Notes
+
+- Aufbau und Knopfstil der Textkarte wiederverwenden (`textkarte.gd`), aber ohne Eingabesperre.
+
+---
+
+## Out of Scope
+
+- Wann sie erscheint und was die Knöpfe öffnen (034)
+
+---
+
+## Files
+
+- `src/anzeige/einstieg/zielkarte.gd`, `src/anzeige/einstieg/zielzeile.gd`, `assets/data/darstellung/einstieg_texte.json`
+- `tests/unit/einstieg/zielkarte_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**:
+- `tests/unit/einstieg/zielkarte_test.gd`
+- `production/qa/evidence/ei-ziel-1.png` bis `ei-ziel-3.png`, `ei-ziel-klein.png`, `ei-zielzeile.png`, `ei-ohne-speicher-ziel.png`
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/einstieg/story-025-zielauswahl-und-fortschritt.md`
+- Unlocks: `production/epics/einstieg/story-034-ziele-im-spiel.md`

@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: In Progress
-> **Stories**: 22 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; Stand 2026-12-23)
+> **Stories**: 36 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; 023 bis 027 Ready, 028 bis 036 Blocked; Stand 2026-12-24)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -21,22 +21,33 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 
 **Geführter Teil.** Die Stories 001 bis 011 decken den Start bis zur Gründung und die Meldungen ab, nicht die Führung selbst. Nach der Gründung sieht ein neuer Spieler deshalb nur die Karte (Beleg: `production/qa/evidence/einstieg-teil1-ist-stand.md`). Die Stories 012 bis 021 (angelegt 2026-12-22) liefern Teil 1, Teil 2 und Wiederholen.
 
+**Neuer Einstieg (2026-12-24, Entscheidung des Nutzers).** Die Stories 023 bis 036 stehen in Baureihenfolge. Sie ersetzen die Schritte 1 bis 5 von Teil 1 durch die Eröffnung mit der ersten Fahrt und ergänzen die Ziele. 023 bis 027 sind sofort baubar. 028 bis 033 hängen am Vorlauf der Gründung (`adr-vorschlag-c.md`, Paket A) und an karte/034. 034 und 035 hängen nur an der Entscheidungs-Oberfläche und an karte/037 und können vorher ausgeliefert werden. Die abgeschlossenen Stories 012 und 014 bis 017 sowie 020 bleiben Complete; ihr Verhalten gilt, bis 029 bis 033 es ablösen. Wo die Tabelle zwei Stories nennt, gilt die spätere für den neuen Wortlaut des Kriteriums.
+
 | GDD-Kriterien | Story |
 |---|---|
-| AC-1 bis AC-4 | 001 bis 005, 008, 010, 011; der Beginn von Schritt 1 aus AC-4 in 014 |
-| AC-5, AC-7, AC-8 | 012, 014 |
+| AC-1 bis AC-4 | 001 bis 005, 008, 010, 011; AC-4 neu in 028 und 029 |
+| AC-5, AC-7, AC-8 | 012, 014; neu 023, 029 |
 | AC-6 | 013 (Teil 1), 019 (T2-2) |
 | AC-9, AC-10 | 009 (Logik), 018 (im Spiel) |
-| AC-11 | 019 |
+| AC-11 | 019; Knopf „Ansehen“ 027 |
 | AC-12 | 002 |
-| AC-13 | 020 |
+| AC-13 | 020; neu 033 |
 | AC-14 | keine Story: Der Link „Spielstand importieren“ auf dem Gründungsblatt ist nur ein Platzhalter (identitaet/009 und /012 nehmen ihn aus). Der Besitzer ist zu klären. |
-| AC-15, AC-16, AC-20 | 015 |
-| AC-17 | 012 (Teil 1), 018 (T2-1) |
+| AC-15, AC-16, AC-20 | 015; neu 030 |
+| AC-17 | 012, neu 023 (Teil 1); 018 (T2-1) |
 | AC-18, AC-19 | 018 |
-| AC-21, AC-25 | 017 |
-| AC-22 bis AC-24 | 021 |
+| AC-21, AC-25 | 017; neu 030 (AC-21), 031 (AC-25) |
+| AC-22 bis AC-24 | 021; neu 036 |
 | AC-26 bis AC-29 | 022 |
+| AC-30 | 028 |
+| AC-31 | 023 |
+| AC-32 | 031 |
+| AC-33, AC-34 | 025 |
+| AC-35 | 025, 034 |
+| AC-36 | 026, 034 |
+| AC-37 | 034 |
+| AC-38 | 025, 032 |
+| AC-39 | 029 (neue Welt), 033 (Rückblick) |
 
 ## Governing ADRs
 
@@ -68,7 +79,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ADR-0009 ✅ |
 | TR-einstieg-011 | „Was ist neu“ einmal nach einem Update, Version im Geräte-Speicher | ADR-0009 §8, ADR-0012 §1 ✅ |
 
-**Untraced Requirements**: Schrittfolge, Textkarte, Schritte von Teil 2 und Wiederholen (GDD Regeln 5, 7, 8, 10, 11, 13) haben keine TR-ID; der Nachtrag im Register steht aus (Befund 2026-12-22). TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
+**Untraced Requirements**: Schrittfolge, Textkarte, Schritte von Teil 2 und Wiederholen (GDD Regeln 5, 7, 8, 10, 11, 13) sowie Vorlauf, Ziele und Zielkarte (Regeln 4, 15, 16, 17) haben keine TR-ID; der Nachtrag im Register steht aus (Befund 2026-12-22). TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
 
 ## Stories
 
@@ -96,6 +107,20 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 020 | Einstieg wiederholen | Integration | Complete | ADR-0007 |
 | 021 | Gleichheit und Belege der Führung | Integration | In Progress | ADR-0008, ADR-0005 |
 | 022 | Was ist neu und Version des Spiels | UI | In Progress | ADR-0009, ADR-0012, ADR-0007 |
+| 023 | Ablauf der Eröffnung | Logic | Ready | ADR-0007 |
+| 024 | Kopfzeile der Eröffnung | UI | Ready | ADR-0007, ADR-0009 |
+| 025 | Zielauswahl und Fortschritt | Logic | Ready | ADR-0007 |
+| 026 | Zielkarte und Zielzeile | UI | Ready | ADR-0007, ADR-0009 |
+| 027 | „Ansehen“ in T2-1 | UI | Ready | ADR-0007 |
+| 028 | Vorlauf der Gründung | Integration | Blocked | ADR-0001, ADR-0002 |
+| 029 | Eröffnung im Spiel | Integration | Blocked | ADR-0007, ADR-0001 |
+| 030 | Eröffnung: Laden und Unterbrechung | Integration | Blocked | ADR-0007, ADR-0002 |
+| 031 | Eröffnung: reduzierte Bewegung und Textgröße | UI | Blocked | ADR-0009, ADR-0007 |
+| 032 | Eröffnung und Ziel ohne Speicher | Integration | Blocked | ADR-0002, ADR-0007 |
+| 033 | Rückblick über „Einstieg wiederholen“ | Integration | Blocked | ADR-0007 |
+| 034 | Ziele im Spiel | Integration | Blocked | ADR-0007 |
+| 035 | Vorschau im Ziel Fernlinie | Integration | Blocked | ADR-0007 |
+| 036 | Gleichheit und Belege des neuen Einstiegs | Integration | Blocked | ADR-0008, ADR-0007 |
 
 ## Definition of Done
 
