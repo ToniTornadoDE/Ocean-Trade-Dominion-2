@@ -211,6 +211,9 @@ var _kai_angemeldet: bool = false
 var _zier_uhr: KarteZierUhr = KarteZierUhr.new()
 var _zier_bilder: int = 0
 var _meer_zier: KarteMeerZier = null
+var _wolken: KarteWolken = null
+# Alle bewegten Zierelemente mit eigenem Takt.
+var _zier: Array[KarteZierElement] = []
 var _meer_grund: KarteMeerZier.Grund = null
 var _meer_suche: KarteMeerZier.Suche = null
 var _meer_platzwahl: Platzwahl = null
@@ -237,6 +240,9 @@ func _init() -> void:
 	_kielwasser = Node2D.new()
 	_kielwasser.name = "Kielwasser"
 	_zier_land.add_child(_kielwasser)
+	_wolken = KarteWolken.new()
+	_zier_land.add_child(_wolken)
+	_zier = [_meer_zier, _wolken]
 	_kielwasser.draw.connect(func() -> void: KarteKielwasser.netz(kielwasser(), zier_deckkraft(), _werte).zeichnen(_kielwasser))
 
 
@@ -280,6 +286,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_werte = werte
 	_hausfarbe_quelle = hausfarbe_quelle
 	_meer_zier.einrichten(werte)
+	_wolken.einrichten(werte)
 	_abdeckung.rand = werte.abdeckung_rand
 	_abdeckung.rand_einstieg = werte.ring_abstand
 	_ausschnitt = KarteAusschnitt.new()
@@ -458,6 +465,11 @@ func meer_zier() -> KarteMeerZier:
 	return _meer_zier
 
 
+## Wolken (Story 030).
+func wolken() -> KarteWolken:
+	return _wolken
+
+
 ## Zahl der Bilder des Zier-Takts seit dem Aufbau; für Tests und Messungen. Sie zeichnen die Karte nicht neu.
 func zier_bilder() -> int:
 	return _zier_bilder
@@ -473,13 +485,27 @@ func _zier_bild() -> void:
 func _zier_anwenden() -> void:
 	var stand: StringName = zier_stand()
 	var phase: float = _werte.zier_ruhe_ms if stand == KarteZierUhr.RUHELAGE else _zier_uhr.phase_ms
-	_meer_zier.anwenden(_bild.transform, phase, zier_deckkraft(), stand != KarteZierUhr.FEHLT)
+	var bild: Rect2 = Rect2(Vector2.ZERO, size)
+	var ue: Vector2 = KarteFormeln.uebersicht_versatz(_bild.kartenflaeche, _bild.massstab)
+	_wolken.feld_setzen(KarteMeerZier.FELD.merge(Rect2((bild.position - ue) / _bild.massstab, bild.size / _bild.massstab)),
+			_bild.massstab)
+	var sichtbar: bool = stand != KarteZierUhr.FEHLT and not _weltdaten_ohne_land()
+	for z: KarteZierElement in _zier:
+		z.anwenden(_bild.transform, phase, zier_deckkraft(), sichtbar)
+
+
+# Ohne Küsten-Daten fehlt die freie Zier: Dann ist auch nicht bekannt, wo Meer ist.
+func _weltdaten_ohne_land() -> bool:
+	return _weltdaten == null or _weltdaten.land_umrisse().is_empty()
 
 
 func _zier_milli() -> int:
-	if zier_stand() != KarteZierUhr.BEWEGT:
+	if zier_stand() != KarteZierUhr.BEWEGT or _weltdaten_ohne_land():
 		return 0
-	return KarteTakt.zier_milli(_meer_zier.im_bild(_bild.transform, Rect2(Vector2.ZERO, size)), _werte)
+	for z: KarteZierElement in _zier:
+		if z.im_bild(_bild.transform, Rect2(Vector2.ZERO, size)):
+			return KarteTakt.zier_milli(true, _werte)
+	return 0
 
 
 # Meer und Land zeichnen nur neu, wenn sich ihre Einträge geändert haben (Ausschnitt, Bildmaß, Farbe).

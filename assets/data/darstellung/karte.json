@@ -136,5 +136,13 @@
   "wellen_deckkraft": 0.95,
   "brandung_b": 18.5,
   "brandung_ms": 6250,
-  "brandung_max": 0.34
+  "brandung_max": 0.34,
+  "wolken_farbe": "#DBEBEB",
+  "wolken_zahl": 6,
+  "wolken_hell": 0.12,
+  "wolken_schatten": 0.15,
+  "wolken_klein": 34,
+  "wolken_gross": 64,
+  "wolken_ms_min": 150000,
+  "wolken_ms_max": 290000
 }

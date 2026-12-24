@@ -6,7 +6,7 @@
 ## genau einmal gemalt, so bleibt die Deckkraft auch in Buchten unter `brandung_max`. Ohne Küsten-Daten ist unbekannt, wo
 ## Meer ist; dann fehlt beides. Die Rechnung läuft in Schritten ([Suche]) mit dem Budget der Platzwahl.
 class_name KarteMeerZier
-extends Node2D
+extends KarteZierElement
 
 ## Kantenlänge einer Zelle des Brandungs-Rasters in Einheiten des Referenzraums.
 const RASTER: float = 5.0
@@ -60,6 +60,7 @@ var _suche: Suche = null
 var _wellen: Array[Vector4] = []
 var _phase_ms: float = -1.0
 var _deckkraft: float = -1.0
+var _massstab: float = -1.0
 var _im_bild: bool = false
 var _im_bild_schluessel: int = 0
 
@@ -382,17 +383,9 @@ func suche_setzen(s: Suche) -> void:
 	_wellen_knoten.queue_redraw()
 
 
-## Stellt die Zier auf das Bild ein: Lage nach [param t], Phase [param phase] in ms, Anteil [param anteil] unter einer
-## Abdeckung. Setzt nur, was sich geändert hat, denn jede Änderung löst ein Bild aus.
-func anwenden(t: KarteTransform, phase: float, anteil: float, sichtbar: bool) -> void:
-	if visible != sichtbar:
-		visible = sichtbar
-	if not sichtbar:
-		return
-	if position != t.versatz:
-		position = t.versatz
-	if scale.x != t.massstab:
-		scale = Vector2.ONE * t.massstab
+func _stellen(t: KarteTransform, phase: float, anteil: float) -> void:
+	if _massstab != t.massstab:
+		_massstab = t.massstab
 		_material_wellen.set_shader_parameter(&"strich", _werte.wellen_strich / t.massstab)
 		_material_wellen.set_shader_parameter(&"pixel", 1.0 / t.massstab)
 	if anteil != _deckkraft:
@@ -417,7 +410,6 @@ func deckkraft() -> float:
 	return _deckkraft
 
 
-## `true`, wenn bei der Transformation [param t] eine Welle oder Brandung im Bild [param bild] (dp) liegt.
 func im_bild(t: KarteTransform, bild: Rect2) -> bool:
 	if _suche == null:
 		return false

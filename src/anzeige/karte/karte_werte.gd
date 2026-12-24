@@ -24,10 +24,11 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"kiel_deckkraft", "teu_je_kiste", "kisten_max", "kiste_reihe", "kiste_b", "kiste_h", "kiste_luft", "kran_b", "kran_h",
 		"kran_strich", "kran_ausleger", "kran_luft", "kran_seil", "kai_deckkraft", "kai_ruecken", "text_kontur",
 		"text_kontur_deckkraft", "zier_fps", "zier_ruhe_ms", "wellen_zahl", "wellen_laenge", "wellen_drift", "wellen_hub",
-		"wellen_strich", "wellen_ms", "wellen_deckkraft", "brandung_b", "brandung_ms", "brandung_max"]
+		"wellen_strich", "wellen_ms", "wellen_deckkraft", "brandung_b", "brandung_ms", "brandung_max",
+		"wolken_klein", "wolken_gross", "wolken_ms_min", "wolken_ms_max"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
-		"zinnober", "petrol_hoch", "kueste"]
+		"zinnober", "petrol_hoch", "kueste", "wolken_farbe"]
 ## Zulässiger Bereich von `bahnenband` in dp (Karte und Netzdarstellung, Tuning Knobs: 18 bis 24).
 const BAHNENBAND_MIN: float = 18.0
 const BAHNENBAND_MAX: float = 24.0
@@ -35,7 +36,7 @@ const BAHNENBAND_MAX: float = 24.0
 const DOPPELTIPP_MS_MIN: float = 200.0
 const DOPPELTIPP_MS_MAX: float = 500.0
 ## Zahlenfelder, die 0 oder größer sein müssen.
-const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse", "kiel_luft"]
+const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse", "kiel_luft", "wolken_zahl", "wolken_hell", "wolken_schatten"]
 
 ## Hausfarbe, wenn die Lesesicht der Reederei-Identität fehlt oder leer ist (Minze, Reederei-Identität Edge Cases).
 var hausfarbe_rueckfall: Color = Color.BLACK
@@ -283,6 +284,16 @@ var wellen_deckkraft: float = 0.0
 var brandung_b: float = 0.0
 var brandung_ms: float = 0.0
 var brandung_max: float = 0.0
+## Wolken (Regel 18; Story 030): Zahl, höchste Aufhellung in der Übersicht (Nahsicht die Hälfte) und höchster Schatten, Größe
+## in Einheiten des Referenzraums, Dauer eines Zugs über die Karte in ms.
+var wolken_farbe: Color = Color.BLACK
+var wolken_zahl: float = 0.0
+var wolken_hell: float = 0.0
+var wolken_schatten: float = 0.0
+var wolken_klein: float = 0.0
+var wolken_gross: float = 0.0
+var wolken_ms_min: float = 0.0
+var wolken_ms_max: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -308,9 +319,10 @@ static func aus_text(roh: String) -> KarteWerte:
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
 	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0 or w.text_kontur_deckkraft > 1.0 \
-			or w.wellen_deckkraft > 1.0 or w.brandung_max > 1.0:
+			or w.wellen_deckkraft > 1.0 or w.brandung_max > 1.0 \
+			or w.wolken_hell > 1.0 or w.wolken_schatten > 1.0:
 		return null
-	for ganz: float in [w.zier_fps, w.wellen_zahl, w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
+	for ganz: float in [w.zier_fps, w.wellen_zahl, w.wolken_zahl, w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
 		if ganz != floorf(ganz):
 			return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):

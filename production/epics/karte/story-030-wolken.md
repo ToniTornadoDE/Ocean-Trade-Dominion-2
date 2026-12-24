@@ -1,7 +1,7 @@
 # Story 030: Wolken mit Schatten
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
@@ -31,9 +31,9 @@ Sichtbar vor allem in der Übersicht: Sechs weiche Wolken ziehen langsam über d
 
 ## Acceptance Criteria
 
-- [ ] **Lesbarkeit** (Regel 17, 18): In 12 gleichmäßig verteilten Phasen hat jeder Hafenname gegen seine Kontur mindestens 4,5:1 und jede Route gegen das Meer daneben mindestens 3:1; die Aufhellung bleibt in der Übersicht bis 12 %, in der Nahsicht bis 6 %, der Schatten bis 15 %.
-- [ ] **Zug** (Regel 18): Jede Wolke braucht 150 bis 290 s über die Karte, tritt außerhalb des Bildes ein und aus und überlagert in keiner Phase eine andere.
-- [ ] **Stehen** (Regel 17): Bei reduzierter Bewegung und unter einem offenen Sheet stehen die Wolken an ihrem Ort.
+- [x] **Lesbarkeit** (Regel 17, 18): In 12 gleichmäßig verteilten Phasen hat jeder Hafenname gegen seine Kontur mindestens 4,5:1 und jede Route gegen das Meer daneben mindestens 3:1; die Aufhellung bleibt in der Übersicht bis 12 %, in der Nahsicht bis 6 %, der Schatten bis 15 %.
+- [x] **Zug** (Regel 18): Jede Wolke braucht 150 bis 290 s über die Karte, tritt außerhalb des Bildes ein und aus und überlagert in keiner Phase eine andere.
+- [x] **Stehen** (Regel 17): Bei reduzierter Bewegung und unter einem offenen Sheet stehen die Wolken an ihrem Ort.
 
 ---
 
@@ -70,7 +70,7 @@ Sichtbar vor allem in der Übersicht: Sechs weiche Wolken ziehen langsam über d
 **Story Type**: Visual/Feel
 **Required evidence**: `tests/unit/karte/karte_wolken_test.gd` besteht; `production/qa/evidence/kn-wolken.png` + Sign-off in `production/qa/evidence/karte-030-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] In Review: `tests/unit/karte/karte_wolken_test.gd` besteht (8 Fälle); Bilder in `production/qa/evidence/karte-030-evidence.md`; Sign-off `art-director` offen
 
 ---
 
