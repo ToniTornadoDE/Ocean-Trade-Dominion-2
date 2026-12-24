@@ -329,6 +329,14 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-fracht-013
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "`startladung(besitzer, hafen, ziel, menge)` liefert den Posten der ersten Fahrt; nur im Startzustand, ohne Kommando-Log (Regel 16)."
+  created: 2026-12-24
+  revised: ""
+  status: active
+
 - id: TR-schiffe-001
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
@@ -596,9 +604,9 @@ requirements:
 - id: TR-spielstand-002
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 12 int64-LE-Felder (100 Byte; Sicherungszeit und Gründungszeit nach Spielzeit, Entscheidungen des Nutzers 2026-12-09 und 2026-12-22), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert (SP:33-34, AC-01..04 SP:390-393)."
+  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 12 int64-LE-Felder (100 Byte; Sicherungszeit und Gründungszeit nach Spielzeit, Entscheidungen des Nutzers 2026-12-09 und 2026-12-22), die Gründungszeit ist die Gründungssekunde `t_g` vor dem Vorlauf; Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert (SP:33-34, AC-01..04 SP:390-393)."
   created: 2026-12-06
-  revised: "2026-12-22"
+  revised: "2026-12-24"
   status: active
 
 - id: TR-spielstand-003
@@ -1108,9 +1116,9 @@ requirements:
 - id: TR-investitionen-010
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge (Linie, dann Schiff, dann Zuteilung), nach `identitaet` (Z.59; Kern Z.83)."
+  requirement: "Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge (Linie, dann Schiff, dann Zuteilung mit Startladung), nach `identitaet` (Z.59; Kern Z.83)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-24"
   status: active
 
 - id: TR-investitionen-011
@@ -1156,9 +1164,9 @@ requirements:
 - id: TR-ki-002
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60 (nach Stichtag 50, vor Kommandos 255), Quelle = `quelle` des KI-Kontos (für Besitzer 2: 2 · 2^23 + (2^23 − 1) = 25 165 823), Takt `ki_takt_s` 3 600 s, erster Zug auf der nächsten vollen Stunde (Z.36, Formel Z.105–119, Z.444). OQ 1 ist durch ADR-0005 beantwortet (Z.552)."
+  requirement: "Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60 (nach Stichtag 50, vor Kommandos 255), Quelle = `quelle` des KI-Kontos (für Besitzer 2: 2 · 2^23 + (2^23 − 1) = 25 165 823), Takt `ki_takt_s` 3 600 s, erster Zug auf der ersten vollen Stunde nach dem Ende des Vorlaufs der Gründung (Z.36, Formel Z.105–119, Z.444). OQ 1 ist durch ADR-0005 beantwortet (Z.552)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-24"
   status: active
 
 - id: TR-ki-003
@@ -1348,9 +1356,9 @@ requirements:
 - id: TR-karte-003
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Render-on-Demand: Neu gezeichnet wird nur bei neuem Snapshot, Übergang oder Ziehen. Im Leerlauf gilt `welle_fps` 10 bei eigenem fahrendem Rumpf im Bild, sonst `rumpf_fps` 1, ohne Bewegung 0. Am Gerät: 10 ± 1 Bilder/s, ohne eigenen Rumpf ≤ 1."
+  requirement: "Render-on-Demand: Neu gezeichnet wird nur bei neuem Snapshot, Übergang oder Ziehen. Im Leerlauf gilt `welle_fps` 10 bei eigenem fahrendem Rumpf im Bild, sonst `rumpf_fps` 1, ohne Bewegung 0; bewegte Zier läuft mit `zier_fps` in eigenen Knoten, die Eröffnungsfahrt zeichnet je Bild. Am Gerät: 10 ± 1 Bilder/s, ohne eigenen Rumpf ≤ 1."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-24"
   status: active
 
 - id: TR-karte-004
@@ -1388,9 +1396,9 @@ requirements:
 - id: TR-karte-008
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Schnittstellen: Ruf-Eingänge Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Sheet-Oberkante (von 17), Lauf, `t_lauf`, Ende und Halbblatt-Oberkante (von 16), Einstieg und Welt (von 19). Ausgänge: Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand, Element-Rechtecke in Bildschirm-dp (auch für Rumpf und Frachtpunkte), „Tipp im Lauf“, „Ende der Einsetz-Folge“."
+  requirement: "Schnittstellen: Ruf-Eingänge Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Sheet-Oberkante (von 17), Lauf, `t_lauf`, Ende und Halbblatt-Oberkante (von 16), Einstieg, Welt, Eröffnungsfahrt und Umschlag mit Menge (von 19). Ausgänge: Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand, Element-Rechtecke in Bildschirm-dp (auch für Rumpf und Frachtpunkte), „Tipp im Lauf“, „Ende der Einsetz-Folge“."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-24"
   status: active
 
 - id: TR-karte-009
@@ -1412,17 +1420,17 @@ requirements:
 - id: TR-karte-011
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Reduzierte Bewegung schaltet die Heckwelle und alle Übergänge ab; es erscheint nur das Schlussbild. Ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang. Die Quelle ist das Feld „Bewegung reduzieren“ im Sheet „Darstellung“ von 17 (System / An / Aus, Vorgabe „System“ folgt `prefers-reduced-motion`; EO Regeln 8 und 24, UR2); die Karte liest nur den wirksamen Wert."
+  requirement: "Reduzierte Bewegung schaltet die Heckwelle, alle bewegte Zier und alle Übergänge ab; es erscheint nur das Schlussbild. Ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang. Die Quelle ist das Feld „Bewegung reduzieren“ im Sheet „Darstellung“ von 17 (System / An / Aus, Vorgabe „System“ folgt `prefers-reduced-motion`; EO Regeln 8 und 24, UR2); die Karte liest nur den wirksamen Wert."
   created: 2026-12-06
-  revised: "2026-12-09"
+  revised: "2026-12-24"
   status: active
 
 - id: TR-karte-012
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Feste Ebenenfolge 1 bis 14. Innerhalb einer Ebene ist nach `quelle` sortiert, damit nichts flackert. Die Zeichenliste ist für Tests lesbar."
+  requirement: "Feste Ebenenfolge 1 bis 14. Innerhalb einer Ebene ist nach `quelle` sortiert, damit nichts flackert. Die Zeichenliste ist für Tests lesbar; bewegte Zier liegt in eigenen Knoten außerhalb der Liste."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-24"
   status: active
 
 - id: TR-zeitraffer-001
@@ -1785,6 +1793,38 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-einstieg-012
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Der Host setzt den Vorlauf der Gründung; die Eröffnung beginnt erst, wenn der Kern Live ist und das Blatt abgeglitten ist (Regel 4)."
+  created: 2026-12-24
+  revised: ""
+  status: active
+
+- id: TR-einstieg-013
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Eröffnung in den Szenen E1 bis E4 mit gezeigter Zeit; Erlös und Menge kommen aus den Lesesichten (Regel 7)."
+  created: 2026-12-24
+  revised: ""
+  status: active
+
+- id: TR-einstieg-014
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Immer genau ein Ziel, bei jedem Snapshot aus den Lesesichten abgeleitet, nichts gespeichert; kein vorgetäuschter Brennpunkt (Regel 15)."
+  created: 2026-12-24
+  revised: ""
+  status: active
+
+- id: TR-einstieg-015
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Zielkarte und Zielzeile stehen in Ruhe und sperren keine Eingabe (Regel 16)."
+  created: 2026-12-24
+  revised: ""
+  status: active
+
 - id: TR-messung-001
   system: messung
   gdd: design/gdd/test-messung.md
@@ -1964,9 +2004,9 @@ requirements:
 - id: TR-kern-012
   system: kern
   gdd: design/gdd/simulationskern.md
-  requirement: "Zustände Laden, Nachholen, Live, Pausiert; eine Gründung läuft im Zustand Laden und lehnt Spielerkommandos ab, nach bestätigtem Anlegen beider Plätze über Nachholen mit 0 Scheiben nach Live, ohne Speicher sofort nach Live, nach gescheitertem Anlegen bis zum Neuladen in Laden (States and Transitions, Nachzug 2026-12-11)"
+  requirement: "Zustände Laden, Nachholen, Live, Pausiert; eine Gründung läuft im Zustand Laden und lehnt Spielerkommandos ab, nach bestätigtem Anlegen beider Plätze über Nachholen des Vorlaufs (`vorlauf_s`, sonst 0 Scheiben) nach Live, ohne Speicher sofort nach Live, nach gescheitertem Anlegen bis zum Neuladen in Laden (States and Transitions, Nachzug 2026-12-11)"
   created: 2026-12-06
-  revised: "2026-12-11"
+  revised: "2026-12-24"
   status: active
 
 - id: TR-kern-013

@@ -34,7 +34,7 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
-2026-12-11 (Inhalt des Ereignisstroms gegen ZR, KI-Reederei und Ereignisse (klein); Seams gegen ADR-0008 §6; im Nachtrag Hausfarbe gegen ADR-0004 §4 und Reederei-Identität Edge Cases, `PrognosePort` gegen ADR-0006 §2, Gründungsweg gegen ADR-0002 §16)
+2026-12-24 — Nachträge „Belebung“ und „Eröffnungsfahrt“ (§5; neuer Einstieg): Takt der Zier und die Fahrt im Zeitraffer als weitere Zeichenfälle. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-24 („Ja“). Davor: 2026-12-11 (Inhalt des Ereignisstroms gegen ZR, KI-Reederei und Ereignisse (klein); Seams gegen ADR-0008 §6; im Nachtrag Hausfarbe gegen ADR-0004 §4 und Reederei-Identität Edge Cases, `PrognosePort` gegen ADR-0006 §2, Gründungsweg gegen ADR-0002 §16)
 
 ## Decision Makers
 
@@ -194,9 +194,13 @@ Anlass: §3 und ADR-0005 §7 nannten „Zusammenfassungen“, legten aber weder 
   - ein Übergang läuft (Tween);
   - ein Finger zieht;
   - Bewegungstakt im Leerlauf nach der Formel `bildrate` (KN): `welle_fps` mit eigenem fahrendem Rumpf im Bild, sonst `rumpf_fps` bei irgendeinem fahrenden Rumpf, sonst 0.
+  - Takt der Belebung nach der Formel `bildrate` (KN, `rate_zier`): `zier_fps`, solange sich Belebung nach KN Regel 17 bewegt und im Bild ist, sonst 0. Er ruft `queue_redraw()` nur auf den Zier-Knoten oder ändert nur deren Lage und Shader-Parameter, nie auf dem Knoten der Karte selbst. Einzige Ausnahme: Schaukeln stehende eigene Rümpfe (KN Regel 23), zeichnet auch die Karte in diesem Takt neu. (Nachtrag 2026-12-24)
+  - Eröffnungsfahrt: Solange Einstieg die Szenen E2 bis E4 zeigt, gilt die gezeigte Zeit als Übergang (siehe unten). (Nachtrag 2026-12-24)
 - Den Bewegungstakt rechnet die Karte als ganzzahligen Abstand in Millisekunden (`1000 / welle_fps` bzw. `1000 / rumpf_fps`) und zählt ihn mit der Bildzeit `delta`. `rumpf_fps` ist im GDD ein Bruchwert (0,2 bis 2). In der Datei steht er nach ADR-0004 Abschnitt 2 als Ganzzahl in Tausendsteln unter `rumpf_fps_milli` (Startwert `"1000"`, Bereich 200 bis 2 000); der Abstand ist `1 000 000 / rumpf_fps_milli` ms, ganzzahlig geteilt.
+- **Belebung (Nachtrag 2026-12-24).** Bewegte Zier liegt in eigenen CanvasItems zwischen Meer und Land, zwischen Land und fremden Linien sowie zwischen eigenen Routen und Häfen (KN Regeln 17 und 23). Sie steht nicht in der Zeichenliste, liest höchstens den Snapshot und schreibt nie. Ihr Takt ist ein ganzzahliger Abstand `1000 / zier_fps` ms, gezählt mit `delta`. Sind Bewegungstakt und Zier-Takt beide aktiv, richtet sich der langsamere nach den Bildern des schnelleren; die Raten addieren sich nicht. Die Phase kommt aus einer eigenen Zier-Uhr, die nur mit `delta` läuft und als Wert an Zeichnung oder Shader geht. Die eingebaute Shader-Zeit `TIME` wird nicht verwendet, weil Tests feste Bilder brauchen. Bildrate und Akku am iPhone sind nicht gemessen (KN OQ-11).
+- **Eröffnungsfahrt (Nachtrag 2026-12-24).** Solange Einstieg die Szenen E2 bis E4 zeigt, gilt die gezeigte Zeit als Übergang: Die Karte ruft `queue_redraw()` je Bild. Das Startschiff steht dabei an seinem Ort zur gezeigten Zeit, alles andere bleibt beim aktuellen Snapshot. Das ist die einzige Ausnahme von „ein Bild, ein Stand“ (KN Regeln 2 und 21). Einstieg hält weiter keinen `KommandoPort`.
 - Zwischen zwei Snapshots interpoliert die Karte nur fahrende Rümpfe (KN Regel 9).
-- **Zusammenspiel mit ADR-0003:** Die Karte weiß im Bild N, ob sie im Bild N+1 zeichnen wird (Ziehen, Übergang, Takt fällig). Sie meldet das mit `Host.zeichnen_angekuendigt(true)`. Der Host rechnet dann mit `render_us` statt `render_leer_us`. Ein Rechentakt ohne Zeichnen bleibt Sache des Hosts; die Karte erzwingt nie ein Bild, um den Kern rechnen zu lassen.
+- **Zusammenspiel mit ADR-0003:** Die Karte weiß im Bild N, ob sie im Bild N+1 zeichnen wird (Ziehen, Übergang, Bewegungstakt oder Zier-Takt fällig). Sie meldet das mit `Host.zeichnen_angekuendigt(true)`. Der Host rechnet dann mit `render_us` statt `render_leer_us`. Ein Rechentakt ohne Zeichnen bleibt Sache des Hosts; die Karte erzwingt nie ein Bild, um den Kern rechnen zu lassen.
 - Im versteckten Tab zeichnet die Karte nichts, weil die Schleife steht. Nach der Rückkehr und bei einem Snapshot, der in der Zeit zurückspringt, erscheint das neue Bild ohne Übergang (KN Edge Cases).
 - **Antwortbudget auf Tippen: 100 ms.** Auf einen Tipp steht die sichtbare Antwort höchstens 100 ms nach dem Tipp. Gemessen wird vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort, im Web-Build auf dem iPhone 18 Pro; berichtet wird das Maximum, die Werte liegen als JSON in `production/qa/evidence/` (FN AC-68; EG AC-39 mit 20 Tipps). Das gilt für Stufe und Bestätigen (LN Z.330, AC-74), Hafen-Panel und Linienfilter (FN Z.332, AC-68), Plus, Minus und „Auf Bedarf“ (Schiffe Z.391, AC-58), eine Wahl im Fach (EG Z.396, AC-39), jede Schaltfläche der Wirtschaft (WA Z.392, Z.786) und das erste Bild des Brennpunkte-Sheets (BM AC Z.625). Die Antwort kommt vom Bedienelement und wartet nicht auf den Kern (LN Z.330); sie liest aus dem Snapshot des Bildes (Abschnitt 1). Ein Kommando wartet weiter auf die Journal-Bestätigung (Abschnitt 2; Schiffe AC-58). Den Messweg beschreibt ADR-0008 Abschnitt 7.
 - **Schiffe AC-62 misst die Zeichen-Fähigkeit, nicht die Leerlauf-Rate (W-D).** AC-62 verlangt mit 150 eigenen fahrenden Rümpfen mit Heckwelle mindestens 3 564 Bilder in 60 s (TR-schiffe-008). Im Leerlauf zeichnet die Karte mit eigenem fahrendem Rumpf im Bild nur mit `welle_fps` (siehe oben). AC-62 misst deshalb, wie viele Bilder die Karte bei erzwungenem Zeichnen schafft, also wenn der Testaufbau sie dauerhaft zeichnen lässt (Ziehen oder erzwungenes Zeichnen). Die Leerlauf-Rate misst AC-62 nicht.
@@ -382,7 +386,7 @@ func nachweis_folge_begonnen(t_z: int) -> void
 |------------|-------------|--------------------------|
 | TR-karte-001 | Karte liest nur Lesesichten, schreibt nie | Abschnitte 1 und 2; Architektur-Scan |
 | TR-karte-002 | Ein Bild, ein Snapshot; Interpolation nur fahrender Rümpfe | Abschnitte 1, 5 und 6 |
-| TR-karte-003 | Render-on-Demand mit `welle_fps`, `rumpf_fps`, 0 | Abschnitt 5 |
+| TR-karte-003 | Render-on-Demand mit `welle_fps`, `zier_fps`, `rumpf_fps`, 0 | Abschnitt 5 |
 | TR-karte-004 | Nur der erste Finger, Touch-ID merken | Abschnitt 7 |
 | TR-karte-006 | Platzwahl nur bei geänderter Geometrie, ≤ 16 ms | Abschnitt 6 |
 | TR-karte-007 | ≥ 55 FPS beim Ziehen, Treffer im selben Bild | Abschnitte 5 bis 7; Leerlauf ohne Takt-Deckel (ADR-0003) |
