@@ -28,6 +28,9 @@ const SICHT_FRACHT: StringName = &"fracht"
 const SICHT_ENGPASS: StringName = &"engpass"
 ## Budget eines Platzwahl-Schritts, bis der Host den Klasse-B-Wert `platzwahl_bild_us` übergibt (Platzhalter ADR-0007).
 const PLATZWAHL_BILD_US_RUECKFALL: int = 4000
+## So viele dp unter der Bildhöhe gilt ein Blatt noch als geschlossen: Der Zeitraffer meldet die Höhe auf ganze dp
+## abgeschnitten.
+const ZU_TOLERANZ: float = 1.0
 
 ## Arten des Treffers (Karte Regel 15, Vorrang von oben nach unten). `kerbe`: Kerbe des Nachweises; `brennpunkt`: Hafen oder
 ## Linie mit Brennpunkt, gemeldet mit Kennung und Ort (`kennungen = [kennung, ort]`, `ort` ist
@@ -450,9 +453,8 @@ func _zeichnen() -> void:
 func zier_stand() -> StringName:
 	if _bild == null:
 		return KarteZierUhr.FEHLT
-	var grenze: float = size.y - 0.5
-	return KarteZierUhr.stand(_lauf_zustand.sichtbar(), _bild.bewegung_reduziert, _abdeckung.aktiv() or _sheet_oben < grenze
-			or _halbblatt_oben < grenze or _folgen.phase != KarteFolgen.PHASE_KEINE)
+	return KarteZierUhr.stand(_lauf_zustand.sichtbar(), _bild.bewegung_reduziert, _abdeckung.aktiv() or _deckt(_sheet_oben)
+			or _deckt(_halbblatt_oben) or _folgen.phase != KarteFolgen.PHASE_KEINE)
 
 
 ## Uhr der Belebung; jedes Zierelement liest nur ihre Phase.
@@ -1215,7 +1217,17 @@ func _versatz_ziel(b: KarteBild) -> float:
 
 
 func _offen(oberkante: float) -> bool:
-	return oberkante > 0.0 and oberkante < size.y - 0.5
+	return oberkante > 0.0 and _deckt(oberkante)
+
+
+# Steht ein Blatt mit dieser Oberkante im Bild, auch eines über der ganzen Karte (0)?
+func _deckt(oberkante: float) -> bool:
+	return oberkante < size.y - ZU_TOLERANZ
+
+
+# Gemeldete Oberkante [param dp]; ab der Bildhöhe `INF`. So bleibt ein geschlossenes Blatt zu, wenn das Bild später wächst.
+func _oberkante(dp: float) -> float:
+	return dp if _deckt(dp) else INF
 
 
 ## Ruf von 17: Linienfilter für [param linie] (States „Linienfilter“; Story 012). Abdeckung wie beim Fokus; frei bleiben
@@ -1309,7 +1321,7 @@ func leiste_h_setzen(dp: float) -> void:
 func sheet_oberkante(dp: float) -> void:
 	if _offen(dp) and not _offen(_sheet_oben):
 		_folgen_schliessen()
-	_sheet_oben = dp
+	_sheet_oben = _oberkante(dp)
 	_versatz_offen = true
 	queue_redraw()
 
@@ -1793,7 +1805,7 @@ func _lauf_beenden() -> void:
 ## Hochziehen zum Logbuch 0: Beide Fälle, also ≤ 0 und ≥ Bildhöhe, heißen „Karte fährt zurück“ (`dy` 0). Offen bilden die Bahnen der Nachweise aus
 ## [method nachweis_bahnen_quelle_setzen] das Fokus-Rechteck; ohne Bahn ist `dy` 0.
 func halbblatt_oberkante(dp: float) -> void:
-	_halbblatt_oben = dp
+	_halbblatt_oben = _oberkante(dp)
 	_versatz_offen = true
 	queue_redraw()
 

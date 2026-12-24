@@ -223,3 +223,28 @@ func test_zier_folgt_dem_ausschnitt() -> void:
 		var t: KarteTransform = karte.bild().transform
 		assert_vector(karte.meer_zier().position).is_equal_approx(t.versatz, Vector2.ONE * 0.01)
 		assert_vector(karte.meer_zier().scale).is_equal_approx(Vector2.ONE * t.massstab, Vector2.ONE * 0.001)
+
+
+# Ein geschlossenes Blatt bleibt zu, wenn das Bild danach höher wird (Browserleiste klappt ein, Drehen).
+func test_geschlossenes_blatt_bleibt_zu_wenn_das_bild_waechst() -> void:
+	var karte: Karte = _karte()
+	for blatt: Callable in [karte.sheet_oberkante, karte.halbblatt_oberkante]:
+		karte.size.y = 844.0
+		blatt.call(500.0)
+		assert_bool(karte.frei()).is_false()
+		blatt.call(844.0)
+		karte.size.y = 932.0
+		assert_str(karte.zier_stand()).is_equal(KarteZierUhr.BEWEGT)
+		assert_bool(karte.frei()).is_true()
+
+
+# Der Zeitraffer meldet eine gebrochene Bildhöhe auf ganze dp abgeschnitten; auch das heißt „zu“.
+func test_geschlossenes_blatt_bei_gebrochener_bildhoehe() -> void:
+	var karte: Karte = _karte()
+	karte.size.y = 920.73
+	for blatt: Callable in [karte.sheet_oberkante, karte.halbblatt_oberkante]:
+		blatt.call(500.0)
+		assert_str(karte.zier_stand()).is_equal(KarteZierUhr.STEHT)
+		blatt.call(920.0)
+		assert_str(karte.zier_stand()).is_equal(KarteZierUhr.BEWEGT)
+		assert_bool(karte.frei()).is_true()
