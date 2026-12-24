@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: 79 stories created (79 Story-Dateien im Ordner, Stand 2026-12-24: 73 Complete, 5 In Review, 1 Blocked; 079 am 2026-12-24 für den neuen Einstieg angelegt; 074 bis 078 am 2026-12-22 angelegt; 073 am 2026-12-21 aus der Zeitraffer-Session angelegt; 069 bis 072 am 2026-12-20 nach ADR-0015 angelegt; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
+> **Stories**: 79 stories created (79 Story-Dateien im Ordner, Stand 2026-12-24: 73 Complete, 5 In Review, 1 Ready; 079 am 2026-12-24 für den neuen Einstieg angelegt; 074 bis 078 am 2026-12-22 angelegt; 073 am 2026-12-21 aus der Zeitraffer-Session angelegt; 069 bis 072 am 2026-12-20 nach ADR-0015 angelegt; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
 
 ## Overview
 
@@ -134,7 +134,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 076 | [Ein langes Bild zählt höchstens 100 ms auf die Speicherfristen](story-076-frist-bei-langen-bildern.md) | Integration | In Review | ADR-0003 |
 | 077 | [Offene Ereignisse der Sekunde laufen vor der Vergabe des Log-Index](story-077-log-index-bei-offenen-ereignissen.md) | Integration | In Review | ADR-0001, ADR-0002 |
 | 078 | [Nachholen auf langsamen Geräten braucht weniger Bilder](story-078-nachholen-langsame-geraete.md) | Integration | In Review | ADR-0003 |
-| 079 | [Vorlauf der Gründung vor Live](story-079-vorlauf-der-gruendung.md) | Integration | Blocked | ADR-0001 |
+| 079 | [Vorlauf der Gründung vor Live](story-079-vorlauf-der-gruendung.md) | Integration | Ready | ADR-0001 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 

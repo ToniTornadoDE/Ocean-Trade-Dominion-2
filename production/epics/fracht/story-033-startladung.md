@@ -1,24 +1,24 @@
 # Story 033: `startladung`: Ladung an Bord bei der Gründung
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0005 §8 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
 **GDD**: `design/gdd/fracht-und-nachfrage.md` (Regel 16; AC-77)
-**Requirement**: `TR-fracht-???` (neuer Eintrag nötig, Vorschlag im Bericht von Paket A)
+**Requirement**: `TR-fracht-013`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Das Startschiff legt beladen ab. Fracht erzeugt dafür im Startzustand eine fahrende Ladung und gibt den Posten zurück.
 
-**ADR Governing Implementation**: ADR-0005: §8 Zugriffsmatrix (mit Nachtrag aus ADR-Vorschlag A)
+**ADR Governing Implementation**: ADR-0005: §8 Zugriffsmatrix (Nachtrag 2026-12-24)
 **ADR Decision Summary**: Neue Zeile Investitionen → Fracht: `startladung`, nur im Startzustand, ohne Kommando-Log.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -79,5 +79,5 @@ Das Startschiff legt beladen ab. Fracht erzeugt dafür im Startzustand eine fahr
 
 ## Dependencies
 
-- Depends on: Freigabe von ADR-Vorschlag A
+- Depends on: None
 - Unlocks: `production/epics/investitionen/story-018-startladung-und-vorlauf.md`, `production/epics/schiffe/story-037-startschiff-legt-beladen-ab.md`

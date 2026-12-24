@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/fracht-und-nachfrage.md
 > **Architecture Module**: `src/systeme/fracht/` (Core-Fachsystem Fracht)
 > **Status**: Ready
-> **Stories**: 33 stories (033 Blocked, 2026-12-24; siehe Abschnitt „Stories“; story-032 Complete 2026-12-20 für die KI-Reederei)
+> **Stories**: 33 stories (033 Ready, 2026-12-24; siehe Abschnitt „Stories“; story-032 Complete 2026-12-20 für die KI-Reederei)
 
 ## Overview
 
@@ -82,7 +82,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 030 | Fracht meldet Fehlaufrufe über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 | 031 | Fracht ohne fremde Klassen, tiefe Kopie in der Lesesicht, Zählung E | Logic | Complete | ADR-0005 |
 | 032 | Lesesicht: Welt-Ladung je Hafen und Ziel (für die KI) | Logic | Complete | ADR-0005 |
-| 033 | `startladung`: Ladung an Bord bei der Gründung | Logic | Blocked | ADR-0005 |
+| 033 | `startladung`: Ladung an Bord bei der Gründung | Logic | Ready | ADR-0005 |
 
 Hinweise zu den Stories:
 

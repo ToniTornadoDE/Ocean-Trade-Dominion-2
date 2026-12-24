@@ -1,12 +1,12 @@
 # Story 018: Startladung im Startzustand und Ableitung von `vorlauf_s`
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0005 §1 und §8 und ADR-0003 §2 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
@@ -16,9 +16,9 @@
 
 Diese Story verbindet die Teile: neuer Regeldatenwert, Startladung für jedes Startschiff, reine Funktion für den Vorlauf und der Host, der ihn in die Gründung schreibt.
 
-**ADR Governing Implementation**: ADR-0005: §1 und §8; ADR-0003: §2 (mit Nachträgen aus ADR-Vorschlag A)
+**ADR Governing Implementation**: ADR-0005: §1 und §8; ADR-0003: §2 (Nachtrag 2026-12-24)
 **ADR Decision Summary**: Der Host setzt `vorlauf_s` aus der reinen Funktion von Investitionen; Investitionen ruft im Startzustand `startladung` und übergibt den Posten an Schiffe.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -85,5 +85,5 @@ Diese Story verbindet die Teile: neuer Regeldatenwert, Startladung für jedes St
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`, `production/epics/fracht/story-033-startladung.md`, `production/epics/schiffe/story-037-startschiff-legt-beladen-ab.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`; Freigabe von ADR-Vorschlag A
+- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`, `production/epics/fracht/story-033-startladung.md`, `production/epics/schiffe/story-037-startschiff-legt-beladen-ab.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`
 - Unlocks: Eröffnung im Epic Einstieg

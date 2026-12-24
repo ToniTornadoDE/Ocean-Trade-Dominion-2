@@ -1,12 +1,12 @@
 # Story 037: Startschiff legt beladen ab
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0005 §8 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
@@ -16,9 +16,9 @@
 
 Die Startzuteilung nimmt einen Posten an, den das Schiff beim sofortigen Ablegen an Bord hat.
 
-**ADR Governing Implementation**: ADR-0005: §8 Zugriffsmatrix (mit Nachtrag aus ADR-Vorschlag A)
+**ADR Governing Implementation**: ADR-0005: §8 Zugriffsmatrix (Nachtrag 2026-12-24)
 **ADR Decision Summary**: Investitionen übergibt Schiffe im Startzustand die Zuteilung mit dem Posten der Startladung.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -78,5 +78,5 @@ Die Startzuteilung nimmt einen Posten an, den das Schiff beim sofortigen Ablegen
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-033-startladung.md`; Freigabe von ADR-Vorschlag A
+- Depends on: `production/epics/fracht/story-033-startladung.md`
 - Unlocks: `production/epics/investitionen/story-018-startladung-und-vorlauf.md`

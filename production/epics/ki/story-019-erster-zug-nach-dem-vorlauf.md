@@ -1,24 +1,24 @@
 # Story 019: Erster Zug der KI erst nach dem Vorlauf
 
 > **Epic**: KI-Reederei
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0005 §1 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
 **GDD**: `design/gdd/ki-reederei.md` (Regeln 2 und 3; Formel `ki_erster_zug`; AC-4, AC-50)
-**Requirement**: `TR-ki-002` (Wortlaut zum ersten Zug überholt)
+**Requirement**: `TR-ki-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Ohne diese Story kauft die KI ihre erste Region noch vor dem ersten Blick des Spielers (am echten Kern gemessen: 2 h 20 min vor Live).
 
-**ADR Governing Implementation**: ADR-0005: §1 Startzustand (mit Nachtrag aus ADR-Vorschlag A)
+**ADR Governing Implementation**: ADR-0005: §1 Startzustand (Nachtrag 2026-12-24)
 **ADR Decision Summary**: Die KI liest `vorlauf_s` im Hook und plant ihren ersten Zug auf die erste volle Stunde nach `t_g + vorlauf_s`.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -78,5 +78,5 @@ Ohne diese Story kauft die KI ihre erste Region noch vor dem ersten Blick des Sp
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md` (Feld `vorlauf_s`); Freigabe von ADR-Vorschlag A
+- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md` (Feld `vorlauf_s`)
 - Unlocks: `production/epics/investitionen/story-018-startladung-und-vorlauf.md`

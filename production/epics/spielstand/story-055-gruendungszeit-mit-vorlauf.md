@@ -1,12 +1,12 @@
 # Story 055: Gründungszeit und Neustart mit Vorlauf
 
 > **Epic**: Spielstand
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0002 §7 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
@@ -16,9 +16,9 @@
 
 Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevor Live gesichert ist, muss der nächste Start dasselbe Ergebnis liefern.
 
-**ADR Governing Implementation**: ADR-0002: §7 Gründungszeit (mit Nachtrag aus ADR-Vorschlag A), §15, §16
+**ADR Governing Implementation**: ADR-0002: §7 Gründungszeit (Nachtrag 2026-12-24), §15, §16
 **ADR Decision Summary**: Die Gründungszeit im Kopf ist `t_g`; der Besuchssatz trägt weiter die Wanduhr der Bestätigung.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -45,7 +45,7 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 
 - Wahrscheinlich reiner Nachweis: Der Kern liefert die Werte aus `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`. Zeigt der Test einen Fehler, wird er hier behoben.
 - Zu (c): `Kern._nachholen_ende_sichern` schreibt am Ende des Nachholens schon heute; im Vorlauf muss dieser Weg greifen.
-- Zu (c): Vor dem Schreiben dieses Platzes muss das Logbuch seine Besuchsgrenzen setzen können (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Regel 18a; ADR-Vorschlag C, Änderung 1). Der Abschluss des Vorlaufs muss also vor dem Bauen des Platzes gemeldet werden.
+- Zu (c): Vor dem Schreiben dieses Platzes muss das Logbuch seine Besuchsgrenzen setzen können (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Regel 18a; ADR-0002 §15, Nachtrag 2026-12-24). Der Abschluss des Vorlaufs muss also vor dem Bauen des Platzes gemeldet werden.
 - Der Vergleich in (b) braucht den geplanten ersten Zug der KI nach dem Laden aus dem Zustand, nicht neu gerechnet.
 
 ---
@@ -80,5 +80,5 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`; Freigabe von ADR-Vorschlag A
+- Depends on: `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`
 - Unlocks: `production/epics/einstieg/story-028-vorlauf-der-gruendung.md`

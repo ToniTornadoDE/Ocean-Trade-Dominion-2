@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/schiffe-und-reisen.md
 > **Architecture Module**: `src/systeme/schiffe/` (Core-Fachsystem Schiffe)
 > **Status**: Ready
-> **Stories**: 37 stories (037 Blocked, 2026-12-24; siehe Abschnitt Stories)
+> **Stories**: 37 stories (037 Ready, 2026-12-24; siehe Abschnitt Stories)
 
 ## Overview
 
@@ -87,7 +87,7 @@ Keine.
 | 034 | Ereignisbudget je System messen und `flotte_max` festlegen | Integration | Complete | ADR-0005, ADR-0008 |
 | 035 | Umlaufzeit `umlauf_s` als Quelle für Liniennetz und Takt | Logic | Ready | ADR-0005 |
 | 036 | `SchiffZustand` und `am_kai()` in die Lesesicht | Logic | Complete | ADR-0005 |
-| 037 | Startschiff legt beladen ab | Integration | Blocked | ADR-0005 |
+| 037 | Startschiff legt beladen ab | Integration | Ready | ADR-0005 |
 
 ## Definition of Done
 

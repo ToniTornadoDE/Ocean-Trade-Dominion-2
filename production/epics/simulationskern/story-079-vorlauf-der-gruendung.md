@@ -1,24 +1,24 @@
 # Story 079: Vorlauf der Gründung vor Live
 
 > **Epic**: Simulationskern
-> **Status**: Blocked — BLOCKED: Nachtrag zu ADR-0001 Entscheidung 7 steht aus; ADR-Vorschlag A (Vorlauf der Gründung und Startladung) ist vom Nutzer noch nicht freigegeben
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+> **Last Updated**: 2026-12-24 (ADR-Nachträge vom Nutzer freigegeben, Ready; angelegt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ## Context
 
 **GDD**: `design/gdd/simulationskern.md` (States and Transitions, Absatz Gründung; AC-86)
-**Requirement**: `TR-kern-012` (Wortlaut „mit 0 Scheiben“ überholt); Nachtrag im Bericht von Paket A vorgeschlagen
+**Requirement**: `TR-kern-012`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Der neue Einstieg zeigt die echte erste Fahrt. Dafür entsteht die Welt um `vorlauf_s` vor der Bestätigung, und der Kern rechnet diese Zeit, bevor er Live meldet.
 
-**ADR Governing Implementation**: ADR-0001: Entscheidung 7 (mit Nachtrag aus ADR-Vorschlag A)
+**ADR Governing Implementation**: ADR-0001: Entscheidung 7 (Nachtrag 2026-12-24)
 **ADR Decision Summary**: Der Kern baut den Startzustand bei `t_g` = Uhr − `vorlauf_s`, wartet auf die Plätze, holt bis `t_g + vorlauf_s` nach und geht dann nach Live.
-**ADR Version**: nach Annahme des Nachtrags eintragen
+**ADR Version**: 2026-12-24
 
 **Engine**: Godot 4.7.2 | **Risk**: LOW
 **Engine Notes**: Keine Post-Cutoff-API; nur GDScript und `RefCounted`.
@@ -84,5 +84,5 @@ Der neue Einstieg zeigt die echte erste Fahrt. Dafür entsteht die Welt um `vorl
 
 ## Dependencies
 
-- Depends on: Freigabe von ADR-Vorschlag A
+- Depends on: None
 - Unlocks: `production/epics/investitionen/story-018-startladung-und-vorlauf.md`, `production/epics/ki/story-019-erster-zug-nach-dem-vorlauf.md`, `production/epics/spielstand/story-055-gruendungszeit-mit-vorlauf.md`
