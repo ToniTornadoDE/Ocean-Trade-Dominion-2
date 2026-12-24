@@ -60,3 +60,8 @@ func schritte() -> int:
 ## Ergebnis des Laufs; vollständig erst nach [method fertig].
 func ergebnis() -> Platzwahl:
 	return _ergebnis
+
+
+## Eingaben des Laufs in seiner festen Reihenfolge (für die Zier, die nach allen Häfen wählt; Story 027).
+func eingaben() -> Array[PlatzwahlHafen.Eingabe]:
+	return _folge

@@ -21,7 +21,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
 		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich", "ziffer_luft",
 		"zier_luft", "zier_abdeckung", "kiel_striche", "kiel_strich_l", "kiel_strich_b", "kiel_neben", "kiel_hinten",
-		"kiel_deckkraft"]
+		"kiel_deckkraft", "teu_je_kiste", "kisten_max", "kiste_reihe", "kiste_b", "kiste_h", "kiste_luft", "kran_b", "kran_h",
+		"kran_strich", "kran_ausleger", "kran_luft", "kran_seil", "kai_deckkraft", "kai_ruecken"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober", "petrol_hoch", "kueste"]
@@ -240,6 +241,25 @@ var kiel_luft: float = 0.0
 var kiel_neben: float = 0.0
 var kiel_hinten: float = 0.0
 var kiel_deckkraft: float = 0.0
+## Container am Kai (Regel 19; Story 027): wartende TEU mit Weg je Kiste, höchstens gezeigte Kisten, Kisten je Reihe, Maße
+## einer Kiste und Luft dazwischen in dp.
+var teu_je_kiste: float = 0.0
+var kisten_max: float = 0.0
+var kiste_reihe: float = 0.0
+var kiste_b: float = 0.0
+var kiste_h: float = 0.0
+var kiste_luft: float = 0.0
+## Kran am Kai: Breite des Portals, Höhe, Strich, Überstand des Auslegers zum Hafen, Luft zum Stapel und Seil in dp;
+## Deckkraft von Kran und Kisten.
+var kran_b: float = 0.0
+var kran_h: float = 0.0
+var kran_strich: float = 0.0
+var kran_ausleger: float = 0.0
+var kran_luft: float = 0.0
+var kran_seil: float = 0.0
+var kai_deckkraft: float = 0.0
+## Weitester Weg nach außen in dp, den Kran und Container auf der Suche nach einem freien Platz rücken.
+var kai_ruecken: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -264,8 +284,11 @@ static func aus_text(roh: String) -> KarteWerte:
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
-	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kiel_striche != floorf(w.kiel_striche):
+	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0:
 		return null
+	for ganz: float in [w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
+		if ganz != floorf(ganz):
+			return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
 		return null
 	# `bahnenband` 18 bis 24 dp: darunter hat die vierte Bahn keinen Platz (Tuning Knobs; Nutzerentscheidung 8a, 2026-12-22).

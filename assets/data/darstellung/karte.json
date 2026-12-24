@@ -108,5 +108,19 @@
   "kiel_luft": 2,
   "kiel_neben": 6,
   "kiel_hinten": 8,
-  "kiel_deckkraft": 0.5
+  "kiel_deckkraft": 0.5,
+  "teu_je_kiste": 30,
+  "kisten_max": 16,
+  "kiste_reihe": 4,
+  "kiste_b": 4,
+  "kiste_h": 2.5,
+  "kiste_luft": 0.5,
+  "kran_b": 4,
+  "kran_h": 14,
+  "kran_strich": 1,
+  "kran_ausleger": 4,
+  "kran_luft": 1.5,
+  "kran_seil": 4,
+  "kai_deckkraft": 0.7,
+  "kai_ruecken": 32
 }

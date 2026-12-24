@@ -196,6 +196,13 @@ var _meer_eintraege: Array[Zeichenliste.Eintrag] = []
 var _land_eintraege: Array[Zeichenliste.Eintrag] = []
 # Kielwasser (Regel 20; Story 028): ein CanvasItem über dem Land, das mit der Karte neu zeichnet.
 var _kielwasser: Node2D = null
+# Kran und Container (Regel 19; Story 027): eigenes CanvasItem, Plätze des letzten Platzwahl-Laufs (Versatz vom Hafenkern)
+# und Schlüssel des zuletzt gezeichneten Stands.
+var _kai_knoten: Node2D = null
+var _kai_plaetze: Dictionary[int, Vector2] = {}
+var _kai_gezeichnet: int = 0
+var _kai_suche: KarteKaiZier.Suche = null
+var _kai_angemeldet: bool = false
 
 
 # Meer (Ebene 1) und Land (Ebene 2) sind eigene CanvasItems hinter der Karte (`show_behind_parent`, Reihenfolge im Baum).
@@ -207,6 +214,12 @@ func _init() -> void:
 	_zier_land = _untergrund_anlegen("ZierUeberLand")
 	_meer.draw.connect(func() -> void: _untergrund_zeichnen(_meer, _meer_eintraege))
 	_land.draw.connect(func() -> void: _untergrund_zeichnen(_land, _land_eintraege))
+	_kai_knoten = Node2D.new()
+	_kai_knoten.name = "KaiZier"
+	_zier_land.add_child(_kai_knoten)
+	_kai_knoten.draw.connect(func() -> void:
+		if _bild != null:
+			KarteKaiZier.netz(_bild.kai, _bild.hausfarbe, zier_deckkraft(), _werte).zeichnen(_kai_knoten))
 	_kielwasser = Node2D.new()
 	_kielwasser.name = "Kielwasser"
 	_zier_land.add_child(_kielwasser)
@@ -356,7 +369,10 @@ func _process(delta: float) -> void:
 	_marken_einsetzen(b.zeichenliste)
 	_abdeckung.anwenden(b.zeichenliste, _schiff_linie_fn(b.snapshot))
 	_fuehrungsring_anhaengen(b)
+	_kai_suchen()
+	b.kai = _kai_lesen(b)
 	_bild = b
+	_kai_pruefen()
 	_versatz_pruefen(b)
 	var signatur: int = _sichtbare_signatur(b)
 	var zeichnen: bool = signatur != _gezeichnet_signatur or size != _gezeichnet_groesse or _uebergang_laeuft() \
@@ -545,6 +561,57 @@ func zier_deckkraft() -> float:
 		return 1.0
 	var voll: float = _werte.einstieg_deckkraft if _abdeckung.art == KarteAbdeckung.ART_EINSTIEG else _werte.abdeckung_deckkraft
 	return lerpf(1.0, _werte.zier_abdeckung, clampf(_abdeckung.deckkraft.jetzt() / voll, 0.0, 1.0))
+
+
+## Kran und Container im letzten Bild (Regel 19; Story 027): je Hafen einer eigenen Linie mit freiem Platz, nur in der
+## Nahsicht; leer im Lauf.
+func kai_zier() -> Array[KarteKaiZier.Kai]:
+	return _bild.kai if _bild != null else [] as Array[KarteKaiZier.Kai]
+
+
+# Platzsuche nach dem Platzwahl-Lauf, mit demselben Budget und derselben Anmeldung im Bild davor; bis dahin fehlt die Zier.
+func _kai_suchen() -> void:
+	if _kai_suche == null:
+		return
+	if _kai_angemeldet:
+		_kai_angemeldet = false
+		_kai_suche.schritt(_werte, _platzwahl_bild_us, _messgeraet if _messgeraet.is_valid() else Time.get_ticks_usec)
+	if _kai_suche.fertig():
+		_kai_plaetze = _kai_suche.plaetze
+		_kai_suche = null
+		return
+	if _host != null:
+		_host.bildkosten_anmelden(_platzwahl_bild_us)
+	_kai_angemeldet = true
+
+
+func _kai_lesen(b: KarteBild) -> Array[KarteKaiZier.Kai]:
+	var aus: Array[KarteKaiZier.Kai] = []
+	if _weltdaten == null or _ausschnitt == null or not _ausschnitt.nah or _lauf_zustand.sichtbar():
+		return aus
+	var fracht: FrachtLesesicht = _sicht(b.snapshot, SICHT_FRACHT) as FrachtLesesicht
+	for h: int in _kai_plaetze:
+		var k: KarteKaiZier.Kai = KarteKaiZier.Kai.new()
+		k.hafen = h
+		k.mitte = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2) + _kai_plaetze[h]
+		k.seite = 1.0 if _kai_plaetze[h].x >= 0.0 else -1.0
+		if fracht != null:
+			k.kisten = KarteKaiZier.kisten(fracht.wartend_gesamt(h) - _wartend_ohne_weg(fracht, h), _werte)
+		aus.append(k)
+	return aus
+
+
+# Kran und Container zeichnen nur neu, wenn sich Zahl, Platz, Farbe oder Deckkraft geändert haben.
+func _kai_pruefen() -> void:
+	var schluessel: int = 0
+	if not _bild.kai.is_empty():
+		var teile: Array = [_bild.hausfarbe, zier_deckkraft()]
+		for k: KarteKaiZier.Kai in _bild.kai:
+			teile.append([k.hafen, k.mitte, k.kisten])
+		schluessel = hash(teile)
+	if schluessel != _kai_gezeichnet:
+		_kai_gezeichnet = schluessel
+		_kai_knoten.queue_redraw()
 
 
 ## Striche des Kielwassers im letzten Bild (Regel 20; Story 028): neben fahrenden eigenen Rümpfen, leer bei reduzierter
@@ -1730,6 +1797,11 @@ func _platzwahl_fortsetzen(b: KarteBild) -> bool:
 		_lauf_angemeldet = false
 	if _lauf.fertig():
 		_platzwahl_tauschen(_lauf.ergebnis(), b)
+		_kai_plaetze = {}
+		_kai_suche = null
+		if _ausschnitt != null and _ausschnitt.nah:
+			_kai_suche = KarteKaiZier.Suche.starten(_platzwahl, _lauf.eingaben(), _werte)
+			_kai_angemeldet = false
 		_platzwahl_schluessel = schluessel
 		_lauf = null
 		return true
@@ -2036,17 +2108,24 @@ func _frachtpunkte(b: KarteBild) -> Array[Zeichenliste.Element]:
 			aus.append_array(EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form,
 					fracht.linie_wartend(filter, Linie.Richtung.ZURUECK, h), 0, 1, _werte, erg.fracht_radius))
 			continue
-		var ohne_weg: int = 0
-		var je_ziel: Dictionary[int, int] = fracht.wartend_je_ziel(h)
-		for ziel: int in je_ziel:
-			if not fracht.weg_besteht(_weltdaten.spieler, h, ziel):
-				ohne_weg += je_ziel[ziel]
+		var ohne_weg: int = _wartend_ohne_weg(fracht, h)
 		var wartend: int = fracht.wartend_gesamt(h)
 		var neu: Array[Zeichenliste.Element] = EbeneFracht.bauen(h, kern, erg.fracht_sektor, erg.fracht_form, wartend,
 				ohne_weg, 0, _werte, erg.fracht_radius)
 		aus.append_array(neu)
 		aus.append_array(_schwindende(b, h, wartend, kern, erg))
 	return aus
+
+
+# Wartende TEU am Hafen [param h], für die im Netz des Spielers kein Weg besteht (Umriss-Punkte; die übrigen füllen Punkte und
+# Kisten).
+func _wartend_ohne_weg(fracht: FrachtLesesicht, h: int) -> int:
+	var ohne_weg: int = 0
+	var je_ziel: Dictionary[int, int] = fracht.wartend_je_ziel(h)
+	for ziel: int in je_ziel:
+		if not fracht.weg_besteht(_weltdaten.spieler, h, ziel):
+			ohne_weg += je_ziel[ziel]
+	return ohne_weg
 
 
 # Schwinden (Fracht AC-62; Story 020): Sinkt die Punktzahl eines Hafens, während ein eigenes Schiff dort am Kai liegt, blenden

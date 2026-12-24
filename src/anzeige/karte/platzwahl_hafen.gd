@@ -519,6 +519,25 @@ static func _reede_sektor(e: Eingabe, w: KarteWerte, routen: Array[int], fest: A
 	return -1
 
 
+## Reede-Feld im Sektor [param s] des Hafens [param ort] in Bild-dp; mit [param zeilen] über 1 samt den weiteren Rümpfen, die
+## [method EbeneStehend.reede_mitte] vom Hafen weg untereinander stellt.
+static func reede_feld(ort: Vector2, s: int, w: KarteWerte, zeilen: int = 1) -> Rect2:
+	var mass: Vector2 = Vector2(RUMPF_L_MAX + w.zeile_h, w.zeile_h)
+	var feld: Rect2 = _rect(ort, s, w.platz_abstand, mass)
+	var letzte: Vector2 = EbeneStehend.reede_mitte(ort, s, zeilen - 1, w) - EbeneStehend.reede_mitte(ort, s, 0, w)
+	return feld.merge(Rect2(feld.position + letzte, mass))
+
+
+## `true`, wenn [param feld] (Bild-dp) am Hafen [param e] nach allen Zeichen noch frei ist: im Feld der Karte, mit
+## `platz_luft` zu [param belegt], anderen Häfen, jeder Route und zu Korridor und Bahnenband der eigenen Routen. Für Zier, die
+## zuletzt wählt (Story 027); ändert [param e] nicht. Gilt nach [method rechnen].
+static func feld_frei(e: Eingabe, w: KarteWerte, feld: Rect2, belegt: Array[Rect2]) -> bool:
+	var rects: Array[Rect2] = [feld]
+	var leer: Array[int] = []
+	return _korridor_treffer(e, w, rects, feld, true, 0) == 0 \
+			and _kollisionen_rects(e, w, leer, leer, belegt, rects, -1, false, 0, w.platz_luft) == 0
+
+
 # Bleibt neben [param gewaehlt] Platz für das Reede-Feld? An einem Hafen ohne eigene Route verkehrt kein eigenes Schiff;
 # dort hält der Name das Feld nicht frei.
 static func _reede_bleibt(e: Eingabe, w: KarteWerte, routen: Array[int], fest: Array[int], gewaehlt: Array[Rect2],

@@ -48,6 +48,8 @@ var zeichenliste: Zeichenliste = null
 var sicht_ms: int = 0
 ## Fahrtstrecke je fahrendem Schiff ab dem Kern seines Starthafens in dp (Kielwasser, Story 028).
 var rumpf_wege: Dictionary[int, float] = {}
+## Kran und Container dieses Bildes (Zier, Story 027); nie in der Zeichenliste.
+var kai: Array[KarteKaiZier.Kai] = []
 
 
 ## Baut die Ebenen der Zeichenliste, alle mit der Kennung von [member snapshot_id].

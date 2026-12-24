@@ -1,7 +1,7 @@
 # Story 027: Container am Kai und stehender Kran
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -31,9 +31,9 @@ Sichtbar in der Nahsicht: Neben jedem Hafen einer eigenen Linie stehen ein Kran 
 
 ## Acceptance Criteria
 
-- [ ] **AC-52** (Regel 19, Container) **GIVEN** ein Hafen einer eigenen Linie in der Nahsicht, **WHEN** 0, 29, 30, 120, 480 und 900 TEU mit Weg warten, **THEN** stehen dort 0, 0, 1, 4, 16 und 16 Kisten. 120 TEU ohne Weg ergeben 0. In der Übersicht und an einem Hafen ohne eigene Linie steht keine Kiste.
-- [ ] **Platz** (Regel 17 und 19): Kran und Stapel wählen nach dem Reede-Feld, immer mit der Ausdehnung von 16 Kisten. Ist kein Platz frei, entfallen beide zusammen. Platzwahl von Name, Frachtpunkten, Marke und Reede-Feld ist mit und ohne Kai-Zier gleich.
-- [ ] **Zeichenliste und Treffer** (Teil von AC-48): Zeichenliste, Treffer, Kommando-Log und Prüfsumme sind mit und ohne Kai-Zier gleich.
+- [x] **AC-52** (Regel 19, Container) **GIVEN** ein Hafen einer eigenen Linie in der Nahsicht, **WHEN** 0, 29, 30, 120, 480 und 900 TEU mit Weg warten, **THEN** stehen dort 0, 0, 1, 4, 16 und 16 Kisten. 120 TEU ohne Weg ergeben 0. In der Übersicht und an einem Hafen ohne eigene Linie steht keine Kiste.
+- [x] **Platz** (Regel 17 und 19): Kran und Stapel wählen nach dem Reede-Feld, immer mit der Ausdehnung von 16 Kisten. Ist kein Platz frei, entfallen beide zusammen. Platzwahl von Name, Frachtpunkten, Marke und Reede-Feld ist mit und ohne Kai-Zier gleich.
+- [x] **Zeichenliste und Treffer** (Teil von AC-48): Zeichenliste, Treffer, Kommando-Log und Prüfsumme sind mit und ohne Kai-Zier gleich.
 
 ---
 
@@ -73,7 +73,7 @@ Sichtbar in der Nahsicht: Neben jedem Hafen einer eigenen Linie stehen ein Kran 
 **Story Type**: Visual/Feel
 **Required evidence**: `tests/unit/karte/karte_kai_zier_test.gd` besteht; `production/qa/evidence/kn-kai.png` + Sign-off in `production/qa/evidence/karte-027-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] In Review: `tests/unit/karte/karte_kai_zier_test.gd` besteht (11 Fälle); Bilder in `production/qa/evidence/karte-027-evidence.md`; Sign-off `art-director` offen
 
 ---
 
