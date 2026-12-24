@@ -13,5 +13,33 @@
   "Öffne Ocean Trade Dominion vom Startbildschirm."
  ],
  "anleitung_haltbarkeit": "Im Browser bleibt dein Stand womöglich nur einige Tage.",
- "anleitung_knopf": "Im Browser probieren"
+ "anleitung_knopf": "Im Browser probieren",
+ "eroeffnung": {
+  "szenen": {
+   "bereit": {
+    "titel": "{hafen_a} wartet auf dich",
+    "text": "Deine Reederei {name} ist gegründet: ein Schiff, eine Linie, {kasse} in der Kasse."
+   },
+   "beladen": {
+    "titel": "Deine erste Fahrt",
+    "text": "{hafen_a} belädt deinen Küstenfrachter."
+   },
+   "fahrt": {
+    "titel": "Leinen los nach {hafen_b}",
+    "text": "In echt dauert das fast drei Stunden. Heute siehst du es im Zeitraffer."
+   },
+   "ankunft": {
+    "titel": "Angekommen in {hafen_b}",
+    "text": "Die Ladung geht an Land und bringt Einnahmen. In die Kasse kommen sie mit der nächsten Abrechnung."
+   },
+   "ankunft_gebucht": {
+    "titel": "Angekommen in {hafen_b}",
+    "text": "Die Ladung geht an Land. Die Einnahmen sind schon in deiner Kasse."
+   }
+  },
+  "leinen_los": "Leinen los",
+  "beladen_ms": 3400,
+  "fahrt_ms": 9000,
+  "loeschen_ms": 4400
+ }
 }

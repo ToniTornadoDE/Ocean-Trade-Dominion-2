@@ -1,12 +1,12 @@
 # Story 023: Ablauf der Eröffnung
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt)
+> **Last Updated**: 2026-12-24 (gebaut, In Review)
 
 ## Context
 
@@ -38,6 +38,8 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 - Neue Klasse neben `einstieg_teil1.gd`; die alte bleibt bis Story 029 im Spiel und fällt dort weg.
 - Dauern kommen aus den Regeldaten (GDD Tuning Knobs), die Zeit kommt als `delta` herein, nie aus der Uhr.
 - Betrag und Kasse nur aus der Lesesicht lesen, nie rechnen oder fest eintragen.
+- **Gebaut 2026-12-24:** Texte und Dauern stehen zusammen im Objekt `eroeffnung` von `einstieg_texte.json`, weil sie reine Darstellung sind (GDD Tuning Knobs, Klasse B). `eroeffnung_anschluss.gd` ist die Naht für 029: Der Host liest dort die Lesesichten einmal und setzt die Rufe an die Karte um (karte/034). `bereit_zeigen` setzt das Schiff vor der Kamerafahrt, `beginnen` startet sie.
+- Zeigt der erste Snapshot keine abgeschlossene erste Fahrt, entfällt die Eröffnung (GDD Edge Cases); das prüft `beginnen`.
 
 ---
 
@@ -49,7 +51,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Files
 
-- `src/anzeige/einstieg/eroeffnung.gd`, `assets/data/darstellung/einstieg_texte.json`
+- `src/anzeige/einstieg/eroeffnung.gd`, `eroeffnung_anschluss.gd`, `eroeffnung_werte.gd`, `assets/data/darstellung/einstieg_texte.json`
 - `tests/unit/einstieg/einstieg_eroeffnung_test.gd`
 
 ---
@@ -66,7 +68,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 **Required evidence**:
 - `tests/unit/einstieg/einstieg_eroeffnung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/einstieg/einstieg_eroeffnung_test.gd`: 21 Tests bestehen (2026-12-24)
 
 ---
 
