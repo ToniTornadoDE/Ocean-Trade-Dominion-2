@@ -255,6 +255,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 - **If der Spieler die einzige Fernlinie auflöst, ihr alle Schiffe nimmt oder wieder weniger als zwei Schiffe zugeteilt sind**: Z3 beziehungsweise Z1 ist wieder offen; beim nächsten Eintritt in Ruhe steht die Zielzeile, nicht die Karte.
 - **If ein Ziel erfüllt wird, während ein Sheet offen ist** (der Regelfall beim Kauf): Der Erfüllt-Text erscheint erst in Ruhe, nach Folge und Schließen eines Nachweises.
 - **If zwei Ziele im selben Besuch erfüllt werden, bevor Ruhe eintritt**: Nur der Erfüllt-Text des zuletzt erfüllten Ziels erscheint.
+- **If das Spiel nach dem Schreiben der neuen Welt, aber vor der ersten Sicherung in Live schließt** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Der nächste Start holt ab `t_g` nach (Spielstand, Edge Cases). Das zählt als Abwesenheit, also können Lauf und Rückkehr-Ansicht von 16 kommen; danach gilt der Fall „gültiger Stand mit `teil1_fertig` false“.
 - **If das Spiel zwischen Erfüllung und Erfüllt-Text geschlossen wird**: Der Text entfällt; der nächste Besuch beginnt mit der Zielzeile des nächsten Ziels.
 - **If ein Kauf nicht möglich ist, obwohl die Kasse reicht** (etwa Kern in Nachholen): Das Sheet von 17 nennt den Grund; die Zielkarte wiederholt ihn nicht.
 - **If der Spieler zuerst eine andere Region als die von `ziel_fernhafen` erschließt**: Z3 steht in Stufe (b) und nennt keinen Zielhafen mehr; die Vorschau entfällt.
@@ -318,7 +319,7 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 | N6 | Nachweis | Dependencies-Zeile Einstieg: „Einstieg offen“ hält die Folge an |
 | N7 | Zeitraffer, Rückkehr, Logbuch; Schiffe und Reisen | Zeile Einstieg ergänzen (weich, liest Lauf-Zustand beziehungsweise Startschiff) |
 | N9 | Karte und Netzdarstellung | Eingearbeitet nach Freigabe des Nutzers (Review 2026-11-19, Blocker 3): Pflichten, Element-Rechtecke auch für Rumpf und Frachtpunkte eines Hafens samt leerem Platz; Freistellung im Zustand „Einstieg“ für diese Elemente; Interactions: 19 ruft vor einem Teil „Welt“ |
-| N10 | Investitionen und Netzstile, Schiffe und Reisen, Fracht und Nachfrage, KI-Reederei, Simulationskern | Offen (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Vorlauf der Gründung, beladene erste Abfahrt, Uhr der KI-Reedereien ab Live. ADR-0001 Entscheidung 7 braucht dafür einen Nachtrag |
+| N10 | Investitionen und Netzstile, Schiffe und Reisen, Fracht und Nachfrage, KI-Reederei, Simulationskern | Offen (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Vorlauf der Gründung, beladene erste Abfahrt, Uhr der KI-Reedereien ab Live. Die Regeln schreibt Paket A; ADR-0001 Entscheidung 7 braucht dafür einen Nachtrag |
 | N11 | Karte und Netzdarstellung | Eingearbeitet (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Karte Regeln 21 (Eröffnungsfahrt, auch als Rückblick ohne Schiff) und 22 (Vorschau für Z3) |
 | N12 | Entscheidungs-Oberfläche | Offen (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Kopfzeile der Eröffnung statt der Zeitzeile (Regel 26), Platz für Zielkarte und Zielzeile in Ruhe, Rufe von 19 für Investieren-Blatt, Linien-Panel und Brennpunktliste |
 | N13 | Zeitraffer, Rückkehr, Logbuch | Eingearbeitet (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Der Vorlauf ist kein „Öffnen“; die Besuchsgrenze beginnt bei Live |

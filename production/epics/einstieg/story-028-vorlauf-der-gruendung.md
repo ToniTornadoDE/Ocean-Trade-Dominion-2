@@ -28,7 +28,7 @@ ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuc
 ## Acceptance Criteria
 
 - [ ] **AC-1 Erste Fahrt (GDD AC-30).** Nach Live ist die Spielzeit der Gründungszeitpunkt, das Startschiff liegt in Rotterdam am Kai, 120 TEU sind abgeliefert, und der Kern hat kein Spielerkommando erhalten.
-- [ ] **AC-2 Reihenfolge (GDD AC-4).** Vor der zweiten Platzbestätigung erscheint keine Szene. Der erste geschriebene Platz trägt schon die Spielzeit nach dem Vorlauf: Schließen direkt danach und neu Laden löst keinen Lauf von System 16 aus.
+- [ ] **AC-2 Reihenfolge (GDD AC-4).** Vor der zweiten Platzbestätigung erscheint keine Szene. Beide ersten Plätze tragen `t_g`; danach rechnet der Kern den Vorlauf, ohne „Öffnen“ zu melden, und geht nach Live (`design/gdd/simulationskern.md`, AC-86).
 - [ ] **AC-3 Nicht „neu“ (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, AC-2 und AC-40).** Der Vorlauf löst weder Lauf noch Rückkehr-Ansicht aus, und nach 14 h Abwesenheit enthält „Neu“ weder die erste Ankunft noch einen Stichtag aus dem Vorlauf.
 - [ ] **AC-4 KI.** Im Vorlauf steht kein Kommando einer KI-Reederei im Log; ihr erster Zug folgt nach Live.
 
@@ -36,6 +36,7 @@ ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuc
 
 ## Implementation Notes
 
+- Schließt der Spieler vor der ersten Sicherung in Live, holt der nächste Start ab `t_g` nach (`design/gdd/spielstand.md`, AC-46). Das zählt dann als Abwesenheit, und ein Lauf von System 16 kann erscheinen. Ob nach Live sofort gesichert werden soll, ist offen (`adr-vorschlag-c.md`).
 - `vorlauf_s` ist `reise_s` der Startlinie, keine feste Zahl; ohne zweiten Hafen 0.
 - Legt Paket A dafür eine eigene Story im Simulationskern an, bleibt hier nur der Anteil von Host und `logbuch`.
 
