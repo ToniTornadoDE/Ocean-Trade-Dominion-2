@@ -2,7 +2,7 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-21; `/ux-review` nicht gelaufen)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus). Der Nutzer hat am 2026-12-21 angewiesen, ohne Rückfrage weiterzuarbeiten. Alle Entscheidungen dieser Spec sind deshalb Empfehlungen des Entwurfs und als solche markiert (ZR-UX-E1 bis E8). Die Freigabe bleibt beim Nutzer.
-> **Last Updated**: 2026-12-21
+> **Last Updated**: 2026-12-24 (Abgrenzung zur Eröffnungsfahrt: States, ZR-UX-12; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-21
 > **Journey Phase(s)**: Beginn jedes Besuchs; Schlüsselerlebnis „erster Zeitraffer“ in Phase 2 „Orientierung“ (`design/player-journey.md`, Key experience; Tabelle der kritischen Momente)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, Touch mit einem Finger; im Web zusätzlich Tastatur (Leertaste, Escape)
 > **Template**: UX Spec
@@ -157,6 +157,7 @@ LAUF                                   RÜCKKEHR-HALBBLATT                 LOGBU
 | „Ältere Einträge nicht gehalten“ | erste Zeile von VERLAUF bzw. des Logbuchs „Alle“, Glyphe drei Lochungspunkte, Text Knochen-Zwei | `zeitraffer-5-logbuch-alle.png` | 16 F7, Edge Cases |
 | Lange Abwesenheit | Strichregel F3, ab 7 Tagen keine Stichtags-Marken, „40 T“ | `zeitraffer-7-lauf-40-tage.png` | 16 F3, F4 |
 | Nicht gesichert | Hinweisband von 17 über allem; keine Pille im Kopf | `zeitraffer-6-logbuch-neu-leer.png` | 16 Regel 20 |
+| Neue Welt | nichts von dieser Spec: kein Streifen, kein Aufholen, kein Halbblatt. Die Eröffnungsfahrt mit eigener Kopfzeile gehört `einstieg.md` (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) | — | 16 Regel 1 |
 | Reduzierte Bewegung | kein Streifen; Aufholen (falls nötig), Halbblatt ohne Fahrt (0 ms) | — | 16 Regel 9 |
 
 ---
@@ -282,6 +283,7 @@ Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`).
 - [ ] **ZR-UX-9 (Hinweisband)** Bei „nicht gesichert“ steht das Hinweisband über Halbblatt und Logbuch; deren Köpfe tragen keine Pille (16 AC-27).
 - [ ] **ZR-UX-10 (Graustufen)** In Graustufen sind die vier Glyphen und die Lochungspunkte unterscheidbar (16 AC-36).
 - [ ] **ZR-UX-11 (Reduzierte Bewegung)** Kein Bild zeigt den Streifen; Halbblatt erscheint ohne Fahrt (16 AC-15).
+- [ ] **ZR-UX-12 (Neue Welt)** Von „Reederei gründen“ bis zum Ende der Eröffnung zeigt kein Bild den Streifen, die Pille „Netz holt auf …“ oder das Halbblatt (16 AC-2).
 
 QA-Screenshots nach 16 Visual: `zr-lauf.png`, `zr-warten.png`, `zr-aufholen.png`, `zr-rueckkehr.png`, `zr-rueckkehr-gerechnet.png`, `zr-logbuch-alle.png`, `zr-40-tage.png`, `zr-graustufen.png`.
 

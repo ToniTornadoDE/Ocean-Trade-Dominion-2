@@ -2,15 +2,15 @@
 
 > **Status**: Approved (vom Nutzer am 2026-12-10 freigegeben nach UX-Review Lauf 1 und Lauf 2; offen bleiben EI-UX-OQ-3, -8 bis -13 und -15 bis -17)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-23 („Was ist neu“ nach 19 Regel 14: Navigation, Eingänge, Ausgänge, States, EI-UX-AC-30; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Schritt 4 ohne Frachtpunkte: Ring um den Heimathafen, neuer Ersatztext; EI-UX-OQ-17 erledigt, weicher Rand 6 dp; Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-10 (UX-Review Lauf 2 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`, letzter Lauf: Blocker 1 und Hinweis 2 nach Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14, entschieden und erledigt): Solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf jedes Hinweisband nichts; Wireframe 1, States, Interaction Map, EI-UX-AC-27 (bei leerem Speicher, L10, Schreibfehler der neuen Welt); Nachzug in S (Regel 18, UI Requirements, Meldungen), 17 (Regel 21), `hauptbildschirm.md` und `spielstand.md`; Hinweis 3 Zeilen des Satzes je Grund und Fixture, L4 auf 320 × 568 mit 3 Zeilen und `sheet_oben` 321,5, Localization; Hinweis 4 als EI-UX-OQ-16; Hinweis 5 Kern als Quelle von Datum und Uhrzeit, Localization-Zeile für den Satz nach „Nein“; Hinweis 6 weicher Rand zwischen Rechteck und Ring, Ring über voller Abdeckung, 6,48:1 gilt (Nachzug 19 als EI-UX-OQ-17); Status bleibt In Design); zuvor 2026-12-10 (UX-Review Lauf 1 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`: Blocker 1 Meldebildschirm und Uhr-Rückfrage als Sheets von 17 über dem Ladebildschirm mit Wireframes 7 und 8, Inventar, Zuständen L4 bis L9, Interaktion und EI-UX-AC-23 bis -26, Nachzug Gaps in `interaction-patterns.md`; Blocker 2 Band „Probe im Browser“ im Tab ab dem Start, ohne Wirkung bis zur Welt, Entscheidung des Nutzers 2026-12-10, EI-UX-AC-27; Blocker 3 Variante Menü ohne Speicher mit gesperrtem „Exportieren“, EI-UX-AC-28; Hinweise 5 und 7 bis 14 eingearbeitet (T2-2 dämpft das Sheet, höchstens drei Sätze mit Nachzug in 19 UI Requirements, ein Maß in EI-UX-AC-11, Auslöser ohne Speicher mit EI-UX-AC-29, HB-OQ-5 als Besitzer, Musterbezüge in EI-UX-OQ-10, Kontraste gerechnet, Textkarte 155 dp, Richtzahlen ergänzt); Hinweise 4 und 6 betreffen nur Mockups; Status bleibt In Design); zuvor 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
-> **Journey Phase(s)**: Phase 1 „Erster Kontakt“ (Besuch 1, Tag 0: Installationsanleitung, Gründungsblatt, Einstieg Teil 1) und Beginn von Phase 3 „Erste Meisterschaft“ (Einstieg Teil 2 beim ersten echten Brennpunkt) (`design/player-journey.md`, Phasen 1 und 3, Critical Moments)
+> **Last Updated**: 2026-12-24 (neuer Einstieg: Eröffnung mit Kopfzeile statt der Schritte 1 bis 5, Zielkarte und Zielzeile, Rückblick; Wireframes 4, 4b, 5, neu 9 und 10, Layout Zones, Texte, States, ACs, neu EI-UX-AC-31 bis -40, EI-UX-OQ-18 bis -20; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 („Was ist neu“ nach 19 Regel 14: Navigation, Eingänge, Ausgänge, States, EI-UX-AC-30; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Schritt 4 ohne Frachtpunkte: Ring um den Heimathafen, neuer Ersatztext; EI-UX-OQ-17 erledigt, weicher Rand 6 dp; Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-10 (UX-Review Lauf 2 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`, letzter Lauf: Blocker 1 und Hinweis 2 nach Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14, entschieden und erledigt): Solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf jedes Hinweisband nichts; Wireframe 1, States, Interaction Map, EI-UX-AC-27 (bei leerem Speicher, L10, Schreibfehler der neuen Welt); Nachzug in S (Regel 18, UI Requirements, Meldungen), 17 (Regel 21), `hauptbildschirm.md` und `spielstand.md`; Hinweis 3 Zeilen des Satzes je Grund und Fixture, L4 auf 320 × 568 mit 3 Zeilen und `sheet_oben` 321,5, Localization; Hinweis 4 als EI-UX-OQ-16; Hinweis 5 Kern als Quelle von Datum und Uhrzeit, Localization-Zeile für den Satz nach „Nein“; Hinweis 6 weicher Rand zwischen Rechteck und Ring, Ring über voller Abdeckung, 6,48:1 gilt (Nachzug 19 als EI-UX-OQ-17); Status bleibt In Design); zuvor 2026-12-10 (UX-Review Lauf 1 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`: Blocker 1 Meldebildschirm und Uhr-Rückfrage als Sheets von 17 über dem Ladebildschirm mit Wireframes 7 und 8, Inventar, Zuständen L4 bis L9, Interaktion und EI-UX-AC-23 bis -26, Nachzug Gaps in `interaction-patterns.md`; Blocker 2 Band „Probe im Browser“ im Tab ab dem Start, ohne Wirkung bis zur Welt, Entscheidung des Nutzers 2026-12-10, EI-UX-AC-27; Blocker 3 Variante Menü ohne Speicher mit gesperrtem „Exportieren“, EI-UX-AC-28; Hinweise 5 und 7 bis 14 eingearbeitet (T2-2 dämpft das Sheet, höchstens drei Sätze mit Nachzug in 19 UI Requirements, ein Maß in EI-UX-AC-11, Auslöser ohne Speicher mit EI-UX-AC-29, HB-OQ-5 als Besitzer, Musterbezüge in EI-UX-OQ-10, Kontraste gerechnet, Textkarte 155 dp, Richtzahlen ergänzt); Hinweise 4 und 6 betreffen nur Mockups; Status bleibt In Design); zuvor 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
+> **Journey Phase(s)**: Phase 1 „Erster Kontakt“ (Besuch 1, Tag 0: Installationsanleitung, Gründungsblatt, Eröffnung, erstes Ziel), Phase 2 „Orientierung“ (Ziele) und Beginn von Phase 3 „Erste Meisterschaft“ (Einstieg Teil 2 beim ersten echten Brennpunkt) (`design/player-journey.md`, Phasen 1 und 3, Critical Moments)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/einstieg.md` (19), `design/gdd/reederei-identitaet.md` (18), `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/spielstand.md` (S), `design/gdd/karte-und-netzdarstellung.md` (15), `design/player-journey.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md` Abschnitte 2 bis 4, `design/registry/entities.yaml`
-> **Mockups**: `design/ux/mockups/einstieg-block1.png` (Laden, Anleitung, Gründungsblatt; Band im Tab ab dem Start), `einstieg-block2.png` (Teil 1, Ovale um Linie und Fracht), `einstieg-block3.png` (Teil 2, Variante A nach Entscheidung des Nutzers 2026-12-10, T2-1 für die Art Engpass), `einstieg-block4.png` (Meldung L4 und L7, Uhr-Rückfrage L8 und nach „Nein“, Anleitung aus dem Menü ohne Speicher; Stand UX-Review Lauf 1). Bei Abweichungen gelten Wireframes und Tabellen dieser Spec
+> **Mockups**: `design/ux/mockups/einstieg-block1.png` (Laden, Anleitung, Gründungsblatt; Band im Tab ab dem Start), `einstieg-block2.png` (früherer Teil 1, seit 2026-12-24 ersetzt; nur Schritt 6 gilt noch, jetzt E5), `einstieg-block3.png` (Teil 2, Variante A nach Entscheidung des Nutzers 2026-12-10, T2-1 für die Art Engpass), `einstieg-block4.png` (Meldung L4 und L7, Uhr-Rückfrage L8 und nach „Nein“, Anleitung aus dem Menü ohne Speicher; Stand UX-Review Lauf 1). Bei Abweichungen gelten Wireframes und Tabellen dieser Spec
 > **Baut auf**: `design/ux/hauptbildschirm.md` (Leiste, Zonen, Schriftrollen, Hinweisband, Hervorhebung), `design/ux/brennpunkt.md` (Brennpunkt-Sheet, Prognose-Zeile, Feldhöhe), `design/ux/spielstand.md` (Menü Spielstand, Sheet „Speichern nicht möglich“, Umzug), `design/ux/interaction-patterns.md` (R1, R4, E6, E7, L1, L3)
 
-Diese Spec deckt die Bildschirme von Einstieg ab: Ladebildschirm, Installationsanleitung (beim Start und aus dem Menü Spielstand), Meldebildschirm und Uhr-Rückfrage (Sheets von 17 über dem Ladebildschirm, 19 Visual/Audio; Wireframes 7 und 8), die Textkarte mit Schrittanzeige und Ziel-Hervorhebung für Teil 1 und Teil 2 sowie den Platz des Gründungsblatts im Ablauf (19, UI Requirements). Das Gründungsblatt selbst gehört Reederei-Identität; diese Spec zeigt es nur im Ablauf des Einstiegs. Ablauf, Bedingungen und Zustände gehören dem GDD; diese Spec legt Texte, Form, Ort und Maße fest (19 Regel 7: „Texte sind vorläufig und gehören in die UX-Spezifikation“).
+Diese Spec deckt die Bildschirme von Einstieg ab: Ladebildschirm, Installationsanleitung (beim Start und aus dem Menü Spielstand), Meldebildschirm und Uhr-Rückfrage (Sheets von 17 über dem Ladebildschirm, 19 Visual/Audio; Wireframes 7 und 8), die Eröffnung mit Kopfzeile und Textkarte, die Zielkarte und die Zielzeile, die Textkarte mit Schrittanzeige für Teil 2 sowie den Platz des Gründungsblatts im Ablauf (19, UI Requirements). Das Gründungsblatt selbst gehört Reederei-Identität; diese Spec zeigt es nur im Ablauf des Einstiegs. Ablauf, Bedingungen und Zustände gehören dem GDD; diese Spec legt Texte, Form, Ort und Maße fest (19 Regel 7: „Texte sind vorläufig und gehören in die UX-Spezifikation“).
 
 **Kennzeichnung.** „Spec-Entscheidung“ heißt: Das GDD lässt die Frage offen, diese Spec entscheidet sie und nennt den Grund. Wo die Spec dem GDD widersprechen müsste, steht stattdessen eine Open Question mit Empfehlung.
 
@@ -22,11 +22,13 @@ Diese Spec deckt die Bildschirme von Einstieg ab: Ladebildschirm, Installationsa
 
 **Gründungsblatt im Ablauf.** Der Spieler gibt seiner Reederei Name und Hausfarbe; der Heimathafen ist im MVP fest Hamburg (18 Summary). Es ist die einzige Abfrage des Einstiegs (19 Overview). Emotionaler Kern: „Das ist meine Reederei.“ (`player-journey.md`, Critical Moments).
 
-**Textkarte, Teil 1.** Der Spieler fragt: *„Was ist das hier, und muss ich mich jetzt um etwas kümmern?“* (`player-journey.md`, Phase 1). Ein Lotse zeigt in 5 Schritten (im Tab 6, im Tab ohne Speicher 5) Heimathafen, Startlinie, Küstenfrachter, wartende Fracht und Leiste (19 Regel 7). Danach muss der Spieler mindestens sagen können, wofür Frachtpunkte und die Pille „Brennpunkte“ stehen (19 AC-24).
+**Eröffnung, Teil 1** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Der Spieler fragt: *„Was ist das hier, und muss ich mich jetzt um etwas kümmern?“* (`player-journey.md`, Phase 1). Er tippt „Leinen los“ und sieht in etwa 17 Sekunden, was das Spiel ausmacht: Ladung an Bord, Fahrt, Ankunft, Einnahmen (19 Regel 7). Im Tab folgt der Hinweis auf den begrenzten Speicher (E5).
+
+**Ziele** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Danach fragt er: *„Und jetzt?“* Die Zielkarte nennt immer genau einen nächsten Schritt mit Stand (19 Regeln 15 und 16). Vor dem ersten Brennpunkt erklärt sie auch, wofür Frachtpunkte und die Pille „Brennpunkte“ stehen (19 AC-24).
 
 **Textkarte, Teil 2.** Beim ersten echten Brennpunkt fragt der Spieler: *„Was hilft hier, und was würde es bringen?“* (`player-journey.md`, Phase 3; `brennpunkt.md`). Der Lotse zeigt die Marke und die Prognose-Zeile und lässt dann los: Der Spieler wählt selbst oder schließt (19 Regeln 10, 11).
 
-Gefühl über alle Bildschirme: ein Lotse, der zeigt und wartet; nichts drängt, nichts läuft von allein weiter (19 Game Feel).
+Gefühl über alle Bildschirme: „Leinen los“, dann ein Lotse, der zeigt und wartet; nichts drängt. Von allein laufen nur Beladen und Fahrt, beide überspringbar (19 Game Feel).
 
 ---
 
@@ -36,9 +38,10 @@ Gefühl über alle Bildschirme: ein Lotse, der zeigt und wartet; nichts drängt,
 - **Installationsanleitung:** Erster Start im Tab, Speicher leer (19 Regel 2, L3); oder später im Tab über Menü Spielstand → „In die App umziehen“ (19 Regel 3; `spielstand.md`, Navigation). Stimmung: neugierig und vorsichtig skeptisch; der Spieler kennt mobile Reedereispiele mit Timern (`player-journey.md`, Phase 1).
 - **Meldebildschirm und Uhr-Rückfrage:** beim Start nach L4 bis L9 (19 Regel 2), die Uhr-Rückfrage auch mitten im Besuch, wenn der Kern beim Übergang nach Nachholen eine unplausible Uhr findet (19 Edge Cases, Unterbrechungen). Stimmung: verunsichert, „ist mein Spiel weg?“; der erste Satz sagt deshalb, dass der Stand unverändert ist, wo das stimmt.
 - **Gründungsblatt:** direkt nach der Anleitung („Im Browser probieren“) oder beim ersten Start in der App (L2), nach L10 ohne Speicher, oder aus der Meldung über „Neue Welt“ (19 Regel 2; 18 Regel 2).
-- **Teil 1:** direkt nach dem Abgleiten des Gründungsblatts, wenn `teil1_fertig` false ist (19 Regel 4); später auch beim ersten Eintritt in Ruhe nach einem Abbruch (19 Edge Cases) oder über Kontor → „Einstieg wiederholen“ (19 Regel 13). Der Spieler sieht die Startlinie schon in seiner Hausfarbe (18 Visual).
+- **Teil 1 (Eröffnung):** direkt nach dem Abgleiten des Gründungsblatts, bei jeder neuen Welt (19 Regel 4). Nach dem Laden läuft sie nie nach (19 Edge Cases). Als Rückblick über Kontor → „Einstieg wiederholen“ (19 Regel 13). (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- **Ziele:** in Ruhe, direkt nach der Eröffnung als Karte, in späteren Besuchen als Zeile (19 Regel 16). Stimmung: „Das kann ich als Nächstes tun“, ohne Frist.
 - **Teil 2:** frühestens im Besuch nach der Gründung, vielleicht erst Tage später (19 OQ-4; `player-journey.md`, OQ-PJ-1). Der Spieler kommt aus Lauf, Rückkehr und Folge (16, 17 Regel 18) und ist in Ruhe. Stimmung: aufmerksam, „zum ersten Mal klemmt etwas“ (`player-journey.md`, Phase 3).
-- **Freiwillig oder geschickt:** Alles außer „Einstieg wiederholen“ kommt von selbst. Jeder Schritt außer T2-2 lässt sich überspringen (19 Regeln 5, 10).
+- **Freiwillig oder geschickt:** Alles außer „Einstieg wiederholen“ kommt von selbst. Überspringen lassen sich E2, E3 und T2-1; die Zielkarte klappt mit „Später“ oder „Zur Karte“ ein (19 Regeln 7, 10, 16).
 
 ---
 
@@ -47,10 +50,11 @@ Gefühl über alle Bildschirme: ein Lotse, der zeigt und wartet; nichts drängt,
 Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine eigene Ebene im Stapel von 17 (19 Overview).
 
 - Start: **Ladebildschirm** → genau ein Bildschirm nach 19 Regel 2: Karte (L1), **Gründungsblatt** (L2, L10 nach dem Sheet „Speichern nicht möglich“), **Installationsanleitung** (L3), **Meldebildschirm** (L4 bis L7, L12), **Uhr-Rückfrage** (L8, L9).
-- **Installationsanleitung** → „Im Browser probieren“ → **Gründungsblatt** → **Teil 1** → Ruhe (Hauptbildschirm).
+- **Installationsanleitung** → „Im Browser probieren“ → **Gründungsblatt** → **Teil 1** (E1 bis E4, im Tab E5) → Ruhe (Hauptbildschirm) mit **Zielkarte**.
+- Ruhe → Zielkarte → „Schiff kaufen“ oder „Investieren“ → Investieren-Blatt von 17; „Ansehen“ → Brennpunktliste von 17; „Später“, „Zur Karte“ → **Zielzeile** → Tipp → Zielkarte (19 Regel 16).
 - Ruhe → (Bedingung 19 Regel 9) → **Teil 2**: T2-1 über der Karte → Brennpunkt-Sheet als Ebene 1 mit T2-2 → Sheet bleibt offen.
 - Ruhe (erster Eintritt), neue Version → Sheet **„Was ist neu“** → „Weiter“ → Ruhe (19 Regel 14).
-- Kontor → „Einstieg wiederholen“ → Stapel schließt → **Teil 1** ab Schritt 1 → ggf. **Teil 2** (19 Regel 13).
+- Kontor → „Einstieg wiederholen“ → Stapel schließt → **Rückblick** (E2 bis E4, im Tab E5) → ggf. **Teil 2** (19 Regel 13).
 - Menü Spielstand (nur Tab) → „In die App umziehen“ → **Installationsanleitung, Variante Menü** als Ebene 2 (Spec-Entscheidung: rückt nach 17 Regel 5 nach wie jeder Menü-Eintrag; `spielstand.md`, Navigation).
 
 ---
@@ -69,12 +73,13 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | Ladebildschirm | L4 bis L7, L12 (gescheitert) | Meldebildschirm (Wireframe 7) | 19 Regel 2 |
 | Ladebildschirm | L8 (Uhr unplausibel), L9 (Ungültige Geräteuhr) | Uhr-Rückfrage (Wireframe 8) | 19 Regel 2 |
 | Karte, ein Schritt oder ein Sheet | Kern wechselt nach Laden mit Uhr-Rückfrage | Ladebildschirm mit Uhr-Rückfrage; ein Schritt endet, Werte unverändert | 19 Edge Cases (Unterbrechungen) |
-| Gründungsblatt | Bestätigung beider Plätze, Kern Live, Blatt abgeglitten | Teil 1, Schritt 1 (wenn `teil1_fertig` false) | 19 Regel 4 |
-| Gründungsblatt (ohne Speicher, L10) | Kern Live, Blatt abgeglitten; keine Platzbestätigung, weil nichts geschrieben wird (Spec-Entscheidung, Nachzug in 19 offen: EI-UX-OQ-13) | Teil 1, Schritt 1 (wenn `teil1_fertig` false) | 19 Edge Cases „IndexedDB fehlt“; 18 States „Gegründet ohne Platzbestätigung“ |
+| Gründungsblatt | Bestätigung beider Plätze, Kern Live, Blatt abgeglitten | Teil 1, E1 (bei jeder Gründung) | 19 Regel 4 |
+| Gründungsblatt (ohne Speicher, L10) | Kern Live, Blatt abgeglitten; keine Platzbestätigung, weil nichts geschrieben wird (Spec-Entscheidung, Nachzug in 19 offen: EI-UX-OQ-13) | Teil 1, E1 | 19 Edge Cases „IndexedDB fehlt“; 18 States „Gegründet ohne Platzbestätigung“ |
 | Ruhe | Bedingung 19 Regel 9 an einem der vier Prüfzeitpunkte | Teil 2, T2-1 | 19 Regel 9 |
-| Ruhe (erster Eintritt) | gültiger Stand mit `teil1_fertig` false | Teil 1, Schritt 1 | 19 Edge Cases |
+| Ruhe (erster Eintritt) | gültiger Stand mit `teil1_fertig` false | im Tab mit Speicher nur E5, danach Zielkarte; in der App sofort Zielkarte | 19 Edge Cases |
+| Ruhe | ein Ziel ist offen | Zielkarte oder Zielzeile | 19 Regel 16 |
 | Ruhe (erster Eintritt) | gültiger Stand mit `teil1_fertig` true, Version höher als die gemerkte | Sheet „Was ist neu“ (Ebene 1), vor Teil 2 | 19 Regel 14 |
-| Kontor | „Einstieg wiederholen“ | Teil 1, Schritt 1 | 19 Regel 13 |
+| Kontor | „Einstieg wiederholen“ | Rückblick ab E2 | 19 Regel 13 |
 | Kontor | „Was ist neu“ | Sheet „Was ist neu“ (Ebene 2), alle Versionen | 19 Regel 14; `kontor.md` |
 | Menü Spielstand (Tab) | „In die App umziehen“ | Installationsanleitung, Variante Menü | 19 Regel 3; `spielstand.md` |
 
@@ -93,8 +98,12 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | Uhr-Rückfrage (L8) | Uhr-Rückfrage im Zustand „Nein“ (Hinweis ohne Knöpfe) | „Nein“ | Antwort an Spielstand; der Kern rechnet nicht und fragt beim nächsten Start erneut (Spec-Entscheidung zum Bild danach, EI-UX-OQ-15) |
 | Uhr-Rückfrage (L9, nach „Nein“) | – | keiner | nur durch neues Öffnen des Spiels (19 UI Requirements: „bei ungültiger Uhr keine“) |
 | Gründungsblatt | Import-Sheet (S Regel 16) | „Spielstand importieren“ | Abbrechen führt zurück aufs Blatt (19 Edge Cases) |
-| Teil 1 | Ruhe | „Los geht’s“ oder „Überspringen“ | **setzt `teil1_fertig` true** (19 Regel 8) |
-| T2-1 | Brennpunkt-Sheet mit T2-2 | „Weiter ›“ | Sheet ersetzt den Stapel (19 Regel 10) |
+| E2, E3 | E4, Schlussbild | „Überspringen“ | nie über E4 hinaus (19 Regel 7) |
+| Teil 1 | Ruhe mit Zielkarte | „Weiter ›“ in E4, im Tab „Los geht’s“ in E5 | **setzt `teil1_fertig` true** (19 Regel 8) |
+| Zielkarte | Investieren-Blatt (Ebene 2 über Kontor) | „Schiff kaufen“, „Investieren“ | öffnet nur; das Kommando gibt der Spieler dort (19 Regel 6) |
+| Zielkarte Z2 | Brennpunktliste | „Ansehen“ | nur, wenn die Liste nicht leer ist |
+| Zielkarte | Zielzeile | „Später“, „Zur Karte“ | nichts geschrieben |
+| T2-1 | Brennpunkt-Sheet mit T2-2 | „Ansehen“ | Sheet ersetzt den Stapel (19 Regel 10) |
 | T2-1 | Ruhe | „Überspringen“ | **setzt `teil2_fertig` true** (19 Regel 11) |
 | T2-2 | Brennpunkt-Sheet, volle Kontrolle | „Verstanden“ | **setzt `teil2_fertig` true**; Sheet bleibt offen (19 Regel 11) |
 | „Was ist neu“ (Ebene 1) | Ruhe | „Weiter“, Griff, Tipp auf die freie Karte, Systemgeste | die Version ist seit dem Öffnen gemerkt (19 Regel 14) |
@@ -235,53 +244,32 @@ y=844  └───────────────────────�
 
 Auf 320 × 568 stehen die Tupfen in zwei Reihen (4 + 3), weil 7 × 48 = 336 dp nicht in 320 − 2 · `rand_ui` = 288 dp passen (Spec-Entscheidung; 18 UI Requirements verlangt 48 × 48 dp je Tupfen). Auf SE und 320 × 568 liegt `daumen_oben` des Blatts höher als das Drittel (Layout Zones, Gründungsblatt).
 
-**4 · Textkarte, Teil 1, Schritt 4 „Wartende Fracht“ (Tab, REF)**
+**4 · Eröffnung, E3 „Fahrt“ (App, REF)** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ```text
 y=0    ┌──────────────────────────────────────┐
-       │ 9:41                          ●●● ▮  │
-y=47   │ ╭──────────────────────────────────╮ │
-       │ │ (!) Probe im Browser · …       › │ │  Band über der Abdeckung, ohne Wirkung
-y=79   │ ╰──────────────────────────────────╯ │
-       │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  Abdeckung Petrol-Grund 82 %
-       │░░░░░░░░░░ ◜ ●●● ◝ ░░░░░░░░░░░░░░░░░░░│  offener Ring (Oval) um die
-       │░░░░░░░░░░ ◟ Hamburg ░░░░░░░░░░░░░░░░░│  Frachtpunkte, Lücke 60° oben rechts,
-       │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  6 dp Abstand; Element freigestellt
-       │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-y=575  │ ╭──────────────────────────────────╮ │  Textkarte Knochenweiß, Radius 12
-       │ │ Wartende Fracht            4 / 6 │ │  Titel 15 fett · Schrittanzeige 13
-       │ │ Hier wartet Fracht. Jeder Punkt  │ │  Text 15, Petrol
-       │ │ steht für 120 TEU.               │ │
-y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
-       │ │ │Überspringen│  │   Weiter ›   │ │ │  Knopfzeile 48: Text-Knopf links,
-y=714  │ │ ╰────────────╯  ╰──────────────╯ │ │  Petrol-Pille rechts
-y=730  │ ╰──────────────────────────────────╯ │  8 dp über der Leiste
-y=738  ├──────────────────────────────────────┤  Leiste liegt über der Abdeckung
-       │ ╭───────────╮ ╭──────────╮ ╭────────╮│  (19 Visual/Audio); Tipps ohne
-       │ │Brennpunkte│ │  Kontor  │ │  Nah   ││  Wirkung (19 Regel 6)
-y=810  │ ╰───────────╯ ╰──────────╯ ╰────────╯│
-y=844  └──────────────────────────────────────┘
-```
-
-**4b · Textkarte, Teil 1, Schritt 5 „Leiste“ (App, REF)**
-
-```text
-y=555,5│ ╭──────────────────────────────────╮ │
-       │ │ Leiste                     5 / 5 │ │
-       │ │ Braucht dich das Netz, zeigt es  │ │
-       │ │ hier Brennpunkte. Im Kontor:     │ │
-       │ │ Kasse 100 000 und Spielstand.    │ │  3 Zeilen → Karte beginnt bei 555,5
-y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
-       │ │ │Überspringen│  │  Los geht’s  │ │ │  Schlusswort statt „Weiter ›“
+y=47   │ Do 00:02 · Zeitraffer    Kasse 100 000│  Kopfzeile der Eröffnung, 24 dp,
+y=71   ├──────────────────────────────────────┤  immer eine Zeile (Layout Zones)
+       │                                      │
+       │   Hamburg ●                          │  Ausschnitt mit beiden Häfen,
+       │            ╲                         │  keine Abdeckung, kein Ring;
+       │             ▶                        │  Bild gehört der Karte (Regel 21)
+       │               ╲                      │
+       │                ● Rotterdam           │
+y=555,5│ ╭──────────────────────────────────╮ │  Textkarte wie bisher
+       │ │ Leinen los nach Rotterdam        │ │  Titel ohne Schrittanzeige
+       │ │ In echt dauert das fast drei     │ │
+       │ │ Stunden. Heute siehst du es im   │ │
+       │ │ Zeitraffer.                      │ │
+y=666  │ │ ╭────────────╮                   │ │  nur „Überspringen“; bei reduzierter
+       │ │ │Überspringen│                   │ │  Bewegung rechts „Weiter ›“
 y=730  │ ╰──────────────────────────────────╯ │
-y=734  │ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓│  Hervorhebung von 17: geschlossener
-       │ ┃╭───────────╮ ╭──────────╮ ╭──────╮┃│  Umriss Knochenweiß 2 dp, 4 dp Abstand
-       │ ┃│Brennpunkte│ │  Kontor  │ │ Nah  │┃│  um die Pillenreihe, Radius 26
-       │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛│
-y=844  └──────────────────────────────────────┘
+y=738  ├──────────────────────────────────────┤  Leiste ohne Wirkung
 ```
 
-Bei drei Textzeilen ist die Karte 174,5 dp hoch (Oberkante 555,5); damit 4 dp Luft zur Hervorhebung bleiben, rückt die Hervorhebung nicht, sondern die Textkarte endet 8 dp über der Leiste und der Umriss liegt in diesen 8 dp (Spec-Entscheidung: Abstand Umriss–Pille 4 dp, Linie 2 dp, 2 dp Luft zur Karte).
+E1 trägt „Leinen los“ rechts, E4 „Weiter ›“ rechts; beide haben links keinen Knopf. In E4 zeigt die Kopfzeile „Do 01:20“ und „Kasse 100 000 + 6 300“.
+
+**4b · Eröffnung im Tab** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Das Band „Probe im Browser“ bleibt bei 47–79. Die Kopfzeile steht darunter bei 79–103 (SE und 320 × 568: 52–76). E5 zeigt die Übersicht unter der Abdeckung, der Umriss von 17 umgibt das Band, die Textkarte steht unten mit „Los geht’s“ rechts.
 
 **5 · Teil 2, T2-1 „Marke“ (REF, Art Engpass)**
 
@@ -296,7 +284,7 @@ y=555,5│ ╭──────────────────────
        │ │ etwas. In Rotterdam ist ein      │ │  Ecke nur bei Engpass (Raute),
        │ │ Engpass.                         │ │  sonst „Hier stockt etwas.“
 y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
-       │ │ │Überspringen│  │   Weiter ›   │ │ │
+       │ │ │Überspringen│  │   Ansehen    │ │ │
 y=730  │ ╰──────────────────────────────────╯ │
 y=738  ├──────────────────────────────────────┤  Leiste, ohne Hervorhebung
 ```
@@ -391,9 +379,52 @@ y=638  ││ Dein Gerät meldet ein Datum, mit    ││  „Uhr unplausibel.�
 y=810  │╰────────────────────────────────────╯│  kein Bedienelement
 ```
 
+**9 · Zielkarte, Z1 (REF)** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+```text
+y=503,5│ ╭──────────────────────────────────╮ │  Knochenweiß, Radius 12; Karte darüber
+       │ │ Kauf dein zweites Schiff         │ │  bleibt bedienbar, keine Abdeckung
+       │ │ ▬▬▬▬▬▬▬ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭ ▭▭▭▭▭▭▭  │ │  vier Segmente 6 dp: gefüllt oder Umriss
+       │ │ Ein Küstenfrachter kostet 72 000,│ │
+       │ │ deine Kasse reicht. Mit ihm kannst│ │  Text, höchstens drei Sätze
+       │ │ du eine zweite Linie bedienen. …  │ │
+       │ │ Kasse 100 000 von 72 000         │ │  Lesezeile 13 dp
+       │ │ ██████████████████████████████   │ │  Balken 6 dp, höchstens voll
+y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
+       │ │ │   Später   │  │Schiff kaufen │ │ │
+y=730  │ ╰──────────────────────────────────╯ │
+```
+
+**10 · Zielzeile (REF)** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+```text
+y=686  │ ╭──────────────────────────────────╮ │  44 dp, ganze Zeile tippbar
+       │ │ Ziel: Erste Fernlinie   35 % ›   │ │
+y=730  │ ╰──────────────────────────────────╯ │
+```
+
 ### Layout Zones
 
-**Textkarte, Lage (alle Schritte außer T2-2).** Breite B − 2 · `rand_ui`, seitlich `rand_ui` 16. Unterkante 8 dp über der Oberkante der Leiste: REF 730, SE 587, 320 × 568 488 (19 Regel 5: „über der Leiste“). Innenrand 16 dp. Aufbau von oben: Titelzeile 20 dp (Titel links, Schrittanzeige rechts), 4 dp, Text (Zeilen à 19,5 dp), 12 dp, Knopfzeile 48 dp, 16 dp. Höhe der Karte bei n Textzeilen: 16 + 20 + 4 + n · 19,5 + 12 + 48 + 16 = 116 + n · 19,5 dp (2 Zeilen 155, 3 Zeilen 174,5, 6 Zeilen 233; nachgerechnet nach Review-Befund 13, die Tabelle nannte vorher 155,5 und 175).
+**Kopfzeile der Eröffnung** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Sie steht in E1 bis E4 am Ort der Zeitzeile von 17 und ersetzt sie dort; mit Hinweisband steht sie direkt darunter. Deckende Fläche Petrol-Tief wie die Zeitzeile, 24 dp, seitlich 16 dp, Rolle Nebentext 13 dp, Uhrzeit und Kasse halbfett. Links Zeit, rechts Geld, mindestens 12 dp Abstand.
+
+**Immer eine Zeile, nie Umbruch, nie Auslassungspunkte.** Reicht die Breite (REF 358, SE 343, 320 × 568 288 dp) nicht, entfallen Teile in dieser Reihenfolge, bis es passt: erstens „ · Zeitraffer“, zweitens das Wort „Kasse“, drittens die ganze Zeitangabe. Gemessen wird der gesetzte Text mit der größten Breite der Szene, damit in E3 nichts springt.
+
+| Szene | Links | Rechts |
+| ---- | ---- | ---- |
+| E1, E2 | „{Tag} {Uhrzeit}“ zur Zeit `t_g` | „Kasse {Kasse}“ |
+| E3 | „{Tag} {Uhrzeit} · Zeitraffer“ | „Kasse {Kasse}“ |
+| E4 | „{Tag} {Uhrzeit}“ der Ankunft | „Kasse {Kasse} + {Erlös}“; ohne Erlös „Kasse {Kasse}“ |
+| Rückblick | „Rückblick“ | – |
+
+**Textkarte in E1 bis E4.** Lage und Maße wie unten; kein Ring, keine Abdeckung, keine Schrittanzeige.
+
+**Zielkarte** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Lage und Breite wie die Textkarte, Unterkante 730 / 587 / 488. Höhe bei n Textzeilen: 16 + 20 + 8 + 6 + 8 + n · 19,5 + 12 + 48 + 16 = 134 + n · 19,5 dp, mit Balken 34 dp mehr. Mit Balken und 3 Zeilen 226,5 dp, mit 4 Zeilen 246 dp (320 × 568: Oberkante 242). Höchstens 6 Textzeilen, dann scrollt der Text. Alle Knöpfe liegen wie bei der Textkarte.
+
+**Zielzeile.** 44 dp hoch, Breite B − 32, Unterkante wie die Zielkarte: 686–730 / 543–587 / 444–488. Links „Ziel: {Kurzname}“, rechts der Stand; reicht die Breite nicht, entfällt der Stand.
+
+Karte und Leiste bleiben neben Zielkarte und Zielzeile bedienbar. Was darunter liegt, ist verdeckt; ein Tipp auf die Fläche trifft nie die Karte (EI-UX-OQ-18).
+
+**Textkarte, Lage (alle Szenen und Schritte außer T2-2).** Breite B − 2 · `rand_ui`, seitlich `rand_ui` 16. Unterkante 8 dp über der Oberkante der Leiste: REF 730, SE 587, 320 × 568 488 (19 Regel 5: „über der Leiste“). Innenrand 16 dp. Aufbau von oben: Titelzeile 20 dp (Titel links, Schrittanzeige rechts), 4 dp, Text (Zeilen à 19,5 dp), 12 dp, Knopfzeile 48 dp, 16 dp. Höhe der Karte bei n Textzeilen: 16 + 20 + 4 + n · 19,5 + 12 + 48 + 16 = 116 + n · 19,5 dp (2 Zeilen 155, 3 Zeilen 174,5, 6 Zeilen 233; nachgerechnet nach Review-Befund 13, die Tabelle nannte vorher 155,5 und 175).
 
 | Text | Höhe der Karte | Oberkante REF / SE / 320 | Knöpfe REF / SE / 320 |
 | ---- | ---- | ---- | ---- |
@@ -498,23 +529,53 @@ Gibt es „Abbrechen“ (alte Welt, „Laden gescheitert“; 18 UI Requirements)
 | Titel der Karte | Kartenkopf links | Rolle Feld fett, Petrol | Tabelle unten | nein | – |
 | Schrittanzeige | Kartenkopf rechts | Rolle Nebentext 13 dp, Petrol 75 % (Spec-Entscheidung; Kontrast siehe Accessibility) | „n / N“ | nein | neu |
 | „Überspringen“ | Knopfzeile links | Text-Knopf 48 dp hoch, halbe Breite, Rolle Feld normal, Petrol, kein Umriss | „Überspringen“ | ja | E6 (Textform) |
-| „Weiter ›“, Schlusswort | Knopfzeile rechts | Pille 48 dp, halbe Breite, Fläche Petrol-Grund, Text Knochenweiß fett | „Weiter ›“, „Los geht’s“, „Verstanden“ | ja | E6 (umgekehrte Farben) |
-| Führungsring | Karte, Ebene 14 | offener Bogen 2 dp Knochenweiß | – | nein | L4 (Variante) |
-| Hervorhebung 17 | Leiste, Band, Prognose-Zeile | geschlossener Umriss 2 dp Knochenweiß, 4 dp Abstand | – | nein | neu (HB-OQ-7) |
+| „Weiter ›“, Schlusswort | Knopfzeile rechts | Pille 48 dp, halbe Breite, Fläche Petrol-Grund, Text Knochenweiß fett | „Leinen los“, „Weiter ›“, „Los geht’s“, „Ansehen“, „Verstanden“ | ja | E6 (umgekehrte Farben) |
+| Kopfzeile der Eröffnung | oben, Layout Zones | Fläche Petrol-Tief, 24 dp, 13 dp Schrift | Zeit, Kasse, Erlös | nein | wie Zeitzeile (17) |
+| Zielkarte | über der Leiste | wie Textkarte, dazu Segmente und Balken | Tabelle „Texte der Ziele“ | Knöpfe | neu: Zielkarte (EI-UX-OQ-10) |
+| Segmente | Zielkarte unter dem Titel | vier Balken 6 dp hoch, 6 dp Abstand; erfüllt: Fläche Petrol; offen: Umriss 1,5 dp | erste Fahrt, Z1, Z2, Z3 | nein | neu |
+| Fortschrittsbalken | Zielkarte Z1, Z3 | 6 dp, Umriss 1,5 dp, Füllung Petrol | `ziel_fortschritt` (19 Formulas) | nein | neu |
+| Zielzeile | über der Leiste | Knochenweiß, Radius 12, 44 dp | Kurzname, Stand, „›“ | ja, ganze Zeile | E1 (Variante) |
+| Führungsring | Karte, Ebene 14; nur T2-1 | offener Bogen 2 dp Knochenweiß | – | nein | L4 (Variante) |
+| Hervorhebung 17 | Band (E5), Prognose-Zeile (T2-2) | geschlossener Umriss 2 dp Knochenweiß, 4 dp Abstand | – | nein | neu (HB-OQ-7) |
 | Abdeckung | Karte | Petrol-Grund 82 % | – | nein (Tipps verfallen) | L4 (Variante) |
 
-**Titel und Texte der Schritte** (Texte wörtlich aus 19 Regeln 7 und 10; T2-1 je Art und T2-2 nach Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1 und -6, in 19 Regel 10 nachgezogen; Titel und Anzeige sind Spec-Entscheidungen)
+**Titel und Texte der Szenen und Schritte** (E1 bis E5 nach 19 Regel 7 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg); T2-1 je Art und T2-2 nach Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1 und -6)
 
-| Nr | Titel | Text | Schlusswort |
+| Nr | Titel | Text | Knopf links / rechts |
 | ---- | ---- | ---- | ---- |
-| 1 | Heimathafen | „{Hafen}, dein Heimathafen. Hier beginnt die Reederei {Name}.“ | – |
-| 2 | Startlinie | „Deine erste Linie: {Hafen A}–{Hafen B}. Die Ringe am Hafen zeigen den Takt.“ | – |
-| 3 | Küstenfrachter | „Dein Küstenfrachter. Er fährt die Linie hin und zurück, im Takt.“ | – |
-| 4 | Wartende Fracht | „Hier wartet Fracht. Jeder Punkt steht für {teu_je_punkt} TEU.“; bei `punkte` = 0: „Wartet hier Fracht, stehen Punkte am Hafen. Jeder Punkt steht für {teu_je_punkt} TEU.“ | – |
-| 5 | Leiste | „Braucht dich das Netz, zeigt es hier Brennpunkte. Im Kontor: Kasse {Kasse} und Spielstand.“ | „Los geht’s“ in der App |
-| 6 (nur Tab, nicht ohne Speicher) | Probe im Browser | „Im Browser bleibt dein Stand womöglich nur einige Tage. Über dieses Band ziehst du in die App um.“ | „Los geht’s“ |
-| T2-1 | Brennpunkt | je Art ein ganzer Text, Tabelle „T2-1 je Art“ | – |
-| T2-2 | Prognose | „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“ | „Verstanden“, kein „Überspringen“ |
+| E1 | „{Hafen A} wartet auf dich“ | „Deine Reederei {Name} ist gegründet: ein Schiff, eine Linie, {Kasse} in der Kasse.“ | – / „Leinen los“ |
+| E2 | „Deine erste Fahrt“ | „{Hafen A} belädt deinen Küstenfrachter.“ | „Überspringen“ / – |
+| E3 | „Leinen los nach {Hafen B}“ | „In echt dauert das fast drei Stunden. Heute siehst du es im Zeitraffer.“ | „Überspringen“ / – |
+| E4 | „Angekommen in {Hafen B}“ | „Die Ladung geht an Land und bringt Einnahmen. In die Kasse kommen sie mit der nächsten Abrechnung.“ | – / „Weiter ›“ |
+| E4 ohne offenen Erlös | wie E4 | „Die Ladung geht an Land. Die Einnahmen sind schon in deiner Kasse.“ | – / „Weiter ›“ |
+| E4 im Rückblick | wie E4 | „So begann deine Reederei. Die Ladung geht an Land und bringt Einnahmen.“ | – / „Weiter ›“ |
+| E5 (nur Tab, nicht ohne Speicher) | „Probe im Browser“ | „Im Browser bleibt dein Stand womöglich nur einige Tage. Über dieses Band ziehst du in die App um.“ | – / „Los geht’s“ |
+| T2-1 | „Brennpunkt“ | je Art ein ganzer Text, Tabelle „T2-1 je Art“ | „Überspringen“ / „Ansehen“ |
+| T2-2 | „Prognose“ | „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“ | – / „Verstanden“ |
+
+Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
+
+**Texte der Ziele** (19 Regeln 15 bis 17 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg); je höchstens drei Sätze, je Zeile ein eigener Schlüssel `ei_ziel_*`)
+
+| Ziel, Stufe | Bedingung | Titel | Text | Knopf links / rechts |
+| ---- | ---- | ---- | ---- | ---- |
+| Z1 a | Kasse reicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, deine Kasse reicht. Mit ihm kannst du eine zweite Linie bedienen. Sein Betrieb kostet {Betrieb} am Tag.“ | „Später“ / „Schiff kaufen“ |
+| Z1 a | Kasse reicht nicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, dir fehlen {Fehlbetrag}. Einnahmen kommen zweimal am Tag in die Kasse.“ | – / „Zur Karte“ |
+| Z1 b | Schiff unzugeteilt | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es fährt, sobald du es einer Linie zuteilst. Auf deiner ersten Linie hilft es nur mit einem dichteren Takt.“ | „Später“ / „Linie ansehen“ |
+| Z1 erfüllt | einmal | „Zwei Schiffe im Dienst“ | „Dein zweites Schiff ist zugeteilt. Seine Linie fährt es von selbst.“ | – / „Weiter ›“ |
+| Z2 | Liste leer | „Dein erster Brennpunkt“ | „Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.“ | – / „Zur Karte“ |
+| Z2 | Liste nicht leer, Teil 2 beginnt nicht | „Dein erster Brennpunkt“ | „In der Liste steht ein Brennpunkt. Sieh nach, was dort stockt.“ | „Später“ / „Ansehen“ |
+| Z3 a | nur Heimatregion | „Dein Ziel: die erste Fernlinie“ | „{Hafen A} – {Fernhafen} kostet {Summe}: {Region_Preis} für die Region, {Linie_Preis} für die Linie. Dazu brauchst du ein freies Schiff.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Region deckt |
+| Z3 b | weitere Region offen | „Dein Ziel: die erste Fernlinie“ | „{Region} steht dir offen. Eine Linie dorthin kostet {Linie_Preis}. Dazu brauchst du ein freies Schiff.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
+| Z3 c | Linie ohne Schiff | „Dein Ziel: die erste Fernlinie“ | „Deine Fernlinie steht. Sie fährt, sobald du ihr ein Schiff zuteilst.“ | „Zur Karte“ / – |
+| Alle erfüllt | einmal | „Deine erste Fernlinie fährt“ | „Ab hier führst du dein Netz selbst. Unter Brennpunkte steht, wo es hakt.“ | – / „Weiter ›“ |
+| Ohne Speicher | L10 | „Hier nur zum Zuschauen“ | „In diesem Fenster wird nichts gesichert. Kaufen und Ändern geht deshalb hier nicht. Öffne das Spiel als App oder in einem normalen Fenster.“ | – / „Zur Karte“ |
+
+Lesezeile über dem Balken: „Kasse {Kasse} von {Preis}“, in Z3 „{bezahlt + Kasse} von {Summe}“; ist ein Erlös offen, folgt „ · offen {Erlös}“. Er zählt nicht in den Balken.
+
+Kurznamen der Zielzeile: „Zweites Schiff“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 und Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z1 b und Z3 c „Schiff zuteilen“.
+
+**Abweichung vom Entwurf.** Szene b5 begründet den Kauf mit mehr Fracht („mehr Fracht, als ein Schiff schafft“), b6 sagt „Es lädt schon“, b7 und b8 zeigen einen Stau am Kai mit „Abfahrten versetzen“. Die Messung der Startwelt vom 2026-12-24 widerspricht dem: Der erste Brennpunkt ist ein Frachtberg, und ein zweites Schiff fährt mit dem Starttakt nicht öfter (19 Regel 15, OQ-4, OQ-10). Außerdem ist „Abfahrten versetzen“ keine Maßnahme des Spiels. Das Ziel heißt deshalb „Erster Brennpunkt“, und die Texte oben sagen nur, was gilt.
 
 **T2-1 je Art** (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1). Jede Art hat einen eigenen Schlüssel mit dem ganzen Text; nichts wird aus Teilen zusammengesetzt. Den Satz über die Ecke trägt nur der Engpass, weil nur er die gekerbte Zinnober-Raute trägt (`brennpunkt.md`, Component Inventory); die anderen Arten haben auf der Karte kein Warnzeichen (Brennpunkte und Maßnahmen, Visual/Audio). Die Arten und ihre Wörter folgen den Schlüsseln `bm_art_*` (Brennpunkte und Maßnahmen, UI Requirements). Jeder Text nennt den Ort, auch ohne Rechteck (19 Regel 10).
 
@@ -528,9 +589,9 @@ Gibt es „Abbrechen“ (alte Welt, „Laden gescheitert“; 18 UI Requirements)
 
 {Hafen} ist der Hafen des Brennpunkts, {Linie} der Name der Linie („Linie Nord“), wie im Titel des Brennpunkt-Sheets („Hamburg · Frachtberg · Linie Nord“). Länge auf 320 × 568 mit „Rotterdam“ und „Linie Nord“: 2 bis 3 Zeilen; ein Hafenname über etwa 12 Zeichen kann beim Engpass eine 4. Zeile ergeben, dann beginnt die Karte 19,5 dp höher (Layout Zones, Obergrenze 6 Zeilen).
 
-Beispielwerte der Startwelt: {Hafen} „Hamburg“, {Hafen A}–{Hafen B} „Hamburg–Rotterdam“, {teu_je_punkt} „120“, {Kasse} „100 000“ (Anzeigebetrag von `startkapital` 10 000 000; Währungszeichen offen, 19 Regel 7).
+Beispielwerte der Startwelt: {Hafen A} „Hamburg“, {Hafen B} „Rotterdam“, {Fernhafen} „New York“, {teu_je_punkt} „120“, {Erlös} „6 300“, {Preis} „72 000“, {Betrieb} „8 000“, {Region_Preis} „60 000“, {Linie_Preis} „20 000“, {Summe} „80 000“, {Kasse} „100 000“ (Anzeigebetrag von `startkapital` 10 000 000; Währungszeichen offen, 19 Regel 7).
 
-**Schrittanzeige (Spec-Entscheidung).** „n / N“: N ist die Zahl der Schritte, für die die Karte beim Beginn des Teils ein Rechteck liefert (Teil 1: 5 in der App, 6 im Tab, 5 im Tab ohne Speicher; Teil 2: 2). Ohne Speicher (L10) zählt Schritt 6 nicht mit, obwohl das Band ein Rechteck liefert (EI-UX-OQ-7). Fällt ein Element während des Teils weg (19 Edge Cases, kein Rechteck), sinkt N beim nächsten Schritt ohne Bewegung; n zählt nur gezeigte Schritte. Grund: „4 / 6“ sagt dem Spieler, wie lange der Lotse noch spricht; eine Lücke („1 / 5“, dann „3 / 5“) sähe wie ein Fehler aus.
+**Schrittanzeige (Spec-Entscheidung).** „n / N“ steht nur noch in Teil 2 („1 / 2“, „2 / 2“). E1 bis E5 tragen keine: Die Szenen laufen von selbst, und eine Zählung ließe sie wie eine Prüfung wirken. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 **Meldung und Uhr-Rückfrage je Grund** (Review-Befund 1). Die Grund-Zeile übernimmt den Namen der Meldung wörtlich aus S (UI Requirements, Meldungstabelle) und dem Kern (UI Requirements), mit Punkt. L7 übernimmt den ganzen Text aus Weltdaten (Edge Cases, UI Requirements, AC-22) wörtlich: Der erste Satz steht als Grund-Zeile, der Rest als Satz, zusammen genau der Text von Weltdaten. Aktionen nach 19 Regel 2 und UI Requirements. Titel und alle übrigen Sätze sind Spec-Entscheidungen; sie versprechen nichts, was keine Quelle deckt (etwa nicht, dass „Neu laden“ eine neue Version holt).
 
@@ -572,23 +633,27 @@ Meldebildschirm und Uhr-Rückfrage:
 
 | Zustand / Variante | Auslöser | Was sich ändert | Quelle |
 | ---- | ---- | ---- | ---- |
-| **Tab** | `display-mode` nicht `standalone` | Bei leerem Speicher zuerst die Anleitung (L3); Hinweisband „Probe im Browser“ steht ab dem Start (S Regel 18), auch über Ladebildschirm, Anleitung, Gründungsblatt, Meldebildschirm und Uhr-Rückfrage; solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp darauf nichts, wie während eines Schritts (Entscheidung des Nutzers 2026-12-10, Review-Befund 2); dasselbe gilt für jedes andere Band ohne Welt (Zeile „Ohne Welt: jedes Band“; Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14), nachgezogen in S, 17, `hauptbildschirm.md` und `spielstand.md`); Teil 1 hat 6 Schritte (ohne Speicher 5, siehe unten); Menü Spielstand hat „In die App umziehen“ | 19 Regeln 2, 3, 7 |
-| **Installierte App** | `display-mode: standalone` | Keine Anleitung; bei leerem Speicher direkt das Gründungsblatt mit „Spielstand importieren“ (L2); Teil 1 hat 5 Schritte; kein Band „Probe im Browser“ | 19 Regel 2, Edge Cases Umzug |
-| **5 Schritte** | App | Schritt 5 trägt „Los geht’s“, Anzeige „5 / 5“ | 19 Regel 7 |
-| **6 Schritte** | Tab mit Speicher | Schritt 5 trägt „Weiter ›“; Schritt 6 zeigt das Band (Hervorhebung oben, Karte unten), trägt „Los geht’s“, Anzeige „6 / 6“ | 19 Regel 7 |
-| **Schritt ohne Rechteck** | Karte liefert für ein Element von Teil 1 keins | Schritt entfällt ohne Text; ist es der letzte, endet der Teil wie mit dem Schlusswort; N sinkt (Schrittanzeige) | 19 Edge Cases |
-| **Schritt 4 ohne Punkte** | `punkte` = 0 am Heimathafen | Ring um den Heimathafen wie in Schritt 1, Ersatztext | 19 Regel 7 (Entscheidung des Nutzers 2026-12-22) |
-| **T2-1 ohne Rechteck** | Karte liefert für die Marke keins | Karte ohne Ring; Text nennt den Ort; „Weiter ›“ öffnet das Sheet trotzdem | 19 Regel 10 |
-| **Überspringen in Teil 1** | „Überspringen“ in Schritt 1 bis 5/6 | Abdeckung blendet in 200 ms aus, Karte weg, `teil1_fertig` true; sofort Prüfung von 19 Regel 9 | 19 Regeln 8, 9 |
+| **Tab** | `display-mode` nicht `standalone` | Bei leerem Speicher zuerst die Anleitung (L3); Hinweisband „Probe im Browser“ steht ab dem Start (S Regel 18), auch über Ladebildschirm, Anleitung, Gründungsblatt, Meldebildschirm und Uhr-Rückfrage; solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp darauf nichts, wie während eines Schritts (Entscheidung des Nutzers 2026-12-10, Review-Befund 2); dasselbe gilt für jedes andere Band ohne Welt (Zeile „Ohne Welt: jedes Band“; Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14), nachgezogen in S, 17, `hauptbildschirm.md` und `spielstand.md`); Teil 1 endet mit E5 (ohne Speicher mit E4); Menü Spielstand hat „In die App umziehen“ | 19 Regeln 2, 3, 7 |
+| **Installierte App** | `display-mode: standalone` | Keine Anleitung; bei leerem Speicher direkt das Gründungsblatt mit „Spielstand importieren“ (L2); Teil 1 endet mit E4; kein Band „Probe im Browser“ | 19 Regel 2, Edge Cases Umzug |
+| **E1 bis E4** | nach jeder Gründung | Kopfzeile und Textkarte über der belebten Karte; E2 und E3 enden von selbst, E1 und E4 warten auf den Tipp | 19 Regel 7 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
+| **E5** | Tab mit Speicher, nach E4 | Übersicht unter Abdeckung, Umriss um das Band, „Los geht’s“ | 19 Regel 7 |
+| **Hafen ohne Rechteck** | Karte liefert für einen Hafen der Eröffnung keins | Szene läuft in der Übersicht; Texte und Knöpfe gleich | 19 Edge Cases |
+| **E4 ohne offenen Erlös** | Erlöse der laufenden Periode sind 0 | kein „+“, Ersatztext | 19 Edge Cases |
+| **Zielkarte** | Ruhe; nach Teil 1, bei neuem Ziel im laufenden Besuch oder nach Tipp auf die Zielzeile | Wireframe 9; Karte und Leiste bedienbar | 19 Regel 16 |
+| **Zielzeile** | Ruhe; jeder spätere Besuch, nach „Später“ oder „Zur Karte“ | Wireframe 10 | 19 Regel 16 |
+| **Ziel ausgeblendet** | Sheet, Lauf, Rückkehr, Folge, Szene, Schritt, „Was ist neu“ | weder Karte noch Zeile | 19 Regel 16 |
+| **Alle Ziele erfüllt** | 19 Regel 15 | einmal der Schlusstext, danach nichts mehr | 19 Regel 16 |
+| **T2-1 ohne Rechteck** | Karte liefert für die Marke keins | Karte ohne Ring; Text nennt den Ort; „Ansehen“ öffnet das Sheet trotzdem | 19 Regel 10 |
+| **Überspringen in E2, E3** | „Überspringen“ | sofort Schlussbild von E4 mit Erlös; `teil1_fertig` bleibt false bis zum Ende | 19 Regeln 7, 8 |
 | **Überspringen in T2-1** | „Überspringen“ | Abdeckung aus, `teil2_fertig` true, kein Sheet | 19 Regel 11 |
-| **Abbruch durch Lauf** | Tab versteckt, bei Rückkehr beginnt 16 einen Lauf oder die Rückkehr-Ansicht | Schritt endet, Werte unverändert; Teil beginnt beim nächsten Eintritt in Ruhe bei Schritt 1 (Teil 2 nur, wenn Regel 9 noch gilt). Ohne Lauf steht derselbe Schritt | 19 Edge Cases |
-| **Wiederaufnahme nach Schließen** | App während Teil 1 oder 2 geschlossen | Werte nicht gesetzt; beim nächsten Start Teil 1 nach Lauf, Folge und Schließen eines Nachweises ab Schritt 1. Keine Lesezeile „Weiter, wo du warst“ (Spec-Entscheidung: der Teil dauert 30 bis 45 s, ein Neubeginn kostet weniger als eine Erklärung) | 19 Edge Cases |
+| **Abbruch durch Lauf** | Tab versteckt, bei Rückkehr meldet der Kern „Öffnen“ | E1 bis E4: Teil 1 endet, `teil1_fertig` true, im Tab folgt in Ruhe noch E5. E5 und Teil 2: Werte unverändert, neu beim nächsten Eintritt in Ruhe. Ohne „Öffnen“: E1 bleibt, E2 bis E4 zeigen das Schlussbild von E4, ein Schritt steht weiter | 19 Edge Cases |
+| **Neuladen in der Eröffnung** | App oder Tab während Teil 1 geschlossen | Die Eröffnung läuft nicht nach; im Tab E5, dann das aktuelle Ziel. Teil 2 beginnt wie sonst neu. Keine Lesezeile dazu (Spec-Entscheidung) | 19 Edge Cases |
 | **Gründungsblatt geschlossen** | App schließt bei offenem Blatt | Eingabe verloren; nächster Start zeigt wieder Anleitung (Tab) bzw. Blatt (App) | 18 Edge Cases |
 | **Speicher gelöscht (Safari)** | Spielstand meldet „leer“ | Anleitung wie beim ersten Start, ohne Hinweis auf den Verlust | 19 Edge Cases |
-| **Ohne Speicher (L10)** | IndexedDB fehlt | Sheet „Speichern nicht möglich“ (SP4), dann Gründungsblatt; Link „Spielstand importieren“ gesperrt (40 %, Grund „In diesem Fenster wird nichts gesichert.“); danach Teil 1, sobald der Kern Live ist und das Blatt abgeglitten ist; eine Platzbestätigung gibt es nicht, weil nichts geschrieben wird (Spec-Entscheidung nach Review-Befund 9; 18 States „Gegründet ohne Platzbestätigung“; Nachzug in 19 Regel 4: EI-UX-OQ-13); Band „Speichern nicht möglich“ statt „Probe im Browser“, in App und Tab; über dem Gründungsblatt bewirkt ein Tipp darauf nichts, nach der Gründung läuft die Welt im Arbeitsspeicher, und nach Teil 1 öffnet der Tipp das Menü Spielstand ohne Speicher (UR15; Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)). Schritt 6 entfällt auch im Tab: Teil 1 hat 5 Schritte, Schritt 5 trägt „Los geht’s“, Anzeige „5 / 5“; das Band hat keinen Umzug-Weg, und der Text von Schritt 6 träfe nicht zu (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-7) | 19 Edge Cases, Regel 7; `spielstand.md` UR15 |
+| **Ohne Speicher (L10)** | IndexedDB fehlt | Sheet „Speichern nicht möglich“ (SP4), dann Gründungsblatt; Link „Spielstand importieren“ gesperrt (40 %, Grund „In diesem Fenster wird nichts gesichert.“); danach Teil 1, sobald der Kern Live ist und das Blatt abgeglitten ist; eine Platzbestätigung gibt es nicht, weil nichts geschrieben wird (Spec-Entscheidung nach Review-Befund 9; 18 States „Gegründet ohne Platzbestätigung“; Nachzug in 19 Regel 4: EI-UX-OQ-13); Band „Speichern nicht möglich“ statt „Probe im Browser“, in App und Tab; über dem Gründungsblatt bewirkt ein Tipp darauf nichts, nach der Gründung läuft die Welt im Arbeitsspeicher, und nach Teil 1 öffnet der Tipp das Menü Spielstand ohne Speicher (UR15; Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)). E5 entfällt auch im Tab, weil das Band keinen Umzug-Weg hat (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-7). Danach steht statt eines Ziels die Karte „Hier nur zum Zuschauen“ (19 Regel 17) | 19 Edge Cases, Regel 7; `spielstand.md` UR15 |
 | **Schreiben der neuen Welt scheitert** | Regel 4 | Ladebildschirm mit Sheet „Speichern nicht möglich“, dann mit Band; ein Tipp auf das Band bewirkt nichts (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)); kein Teil 1, kein Weg zum Blatt bis zum Neuladen | 19 Regel 4; `spielstand.md` Zustand 5 |
 | **Ohne Welt: jedes Band** | ein Hinweisband steht, solange keine Welt angelegt oder geladen ist: Ladebildschirm, Anleitung (Variante Start), Gründungsblatt vor dem Gründen, Meldebildschirm, Uhr-Rückfrage, Ladebildschirm nach gescheitertem Schreiben bis zum Neuladen | Ein Tipp auf das Band bewirkt nichts, ohne Druckzustand; das gilt für „Probe im Browser“, „Speichern nicht möglich“ (nach L10, nach gescheitertem Schreiben), „Exportiert, weiter in der App“ (Export aus der Meldung im Tab) und jedes andere Band. Mit der ersten angelegten oder geladenen Welt öffnet der Tipp wieder das Menü Spielstand (S, Meldungen), außer während eines Schritts (19 Regel 6) | Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14); S Regel 18, UI Requirements; 17 Regel 21 |
-| **Band mit Aktion während eines Schritts** | „Speicher voll“ oder „Nicht gesichert“ erscheint | Schritt bleibt; Band über der Abdeckung, Tipp ohne Wirkung. Der Weg zum Export ist ein Tipp auf „Überspringen“ (Spec-Entscheidung, beantwortet 19 OQ-9) | 19 Regel 6 |
+| **Band mit Aktion während eines Schritts** | „Speicher voll“ oder „Nicht gesichert“ erscheint | Schritt bleibt; Band über der Abdeckung, Tipp ohne Wirkung. Nach dem Ende des Schritts oder der Szene ist der Export wieder erreichbar (Spec-Entscheidung, beantwortet 19 OQ-9) | 19 Regel 6 |
 | **Kern nicht Live** | Nachholen | Schritt bleibt; in T2-2 zeigt der verdeckte Primärknopf „Netz holt auf“ (unsichtbar unter der Karte, sichtbar nach „Verstanden“) | 19 Edge Cases; `brennpunkt.md` Zustand 7 |
 | **Uhr-Rückfrage, „woanders geöffnet“** | Kern lädt mit Rückfrage; Sperre von Spielstand | Schritt endet sofort, Werte unverändert; Rückfrage bzw. Sperre steht. Die Rückfrage steht auch mitten im Besuch über dem Ladebildschirm, der Karte und Stapel deckt (Spec-Entscheidung: der Kern steht in Laden; EI-UX-OQ-15) | 19 Edge Cases |
 | **Anleitung, Menü ohne Speicher** | Tab, L10, Menü Spielstand → „In die App umziehen“ | Satz „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ statt des Export-Hinweises; „Exportieren“ 40 % ohne Wirkung, Grund „In diesem Fenster wird nichts gesichert.“ direkt über der Knopfzeile; „Schließen“ und „‹ Zurück“ wie sonst (Wireframe 2c; Spec-Entscheidung des Nutzers 2026-12-10, Review-Befund 3; `spielstand.md` und S unverändert, der Menü-Eintrag bleibt frei) | `spielstand.md` UR15; L3 |
@@ -600,13 +665,13 @@ Meldebildschirm und Uhr-Rückfrage:
 | **Uhr-Rückfrage L9** | Ungültige Geräteuhr | Titel „Geräteuhr prüfen“, Grund, Satz; keine Knöpfe (Wireframe 8b) | 19 Regel 2, UI Requirements |
 | **Meldung, Gründungsblatt offen** | „Neue Welt“ in L4 bis L6 | Blatt mit „Abbrechen“ (Layout Zones, Gründungsblatt); „Abbrechen“ führt zur Meldung zurück | 18 Regel 2, AC-19, AC-20 |
 | **Prognose rechnet in T2-2** | erster Messpunkt fehlt | Umriss um „wird gerechnet“; Text der Karte gleich | 19 Edge Cases |
-| **Brennpunkt verschwindet vor „Weiter ›“** | Liste ändert sich in T2-1 | Schritt endet ohne `teil2_fertig`; nächster passender Brennpunkt ab T2-1 oder Ruhe | 19 Edge Cases |
-| **Bewegung reduzieren** | Kontor → „Darstellung“ → „Bewegung reduzieren“ An oder System mit Systemwert | Abdeckung, Ring, Karte und Übergänge sofort im Endzustand; Wartezeit nach Nachweis 0 ms | 19 Visual/Audio, Regel 9; BF3 B |
-| **Querformat** | Gerät quer | Hinweis von 17 über allem; im Hochformat derselbe Schritt | 19 Edge Cases |
-| **Kleines Gerät 320 × 568** | B = 320 | Textkarte 288 dp breit, Text 256 dp (etwa 39 Zeichen je Zeile): Schritte 5, 6, T2-2 und T2-1 bei Engpass, Frachtberg und Unterbesetzt haben 3 Zeilen, T2-1 bei Hinkt und Fährt fast leer 2 Zeilen; Karte endet bei 488, Knöpfe 424–472; Tupfen in zwei Reihen; Anleitungsschritte brechen auf 2 Zeilen um | Layout Zones |
+| **Brennpunkt verschwindet vor „Ansehen“** | Liste ändert sich in T2-1 | Schritt endet ohne `teil2_fertig`; nächster passender Brennpunkt ab T2-1 oder Ruhe | 19 Edge Cases |
+| **Bewegung reduzieren** | Kontor → „Darstellung“ → „Bewegung reduzieren“ An oder System mit Systemwert | Abdeckung, Ring, Karte und Übergänge sofort im Endzustand; E2 und E3 als Standbild mit „Weiter ›“, Ausschnitt ohne Kamerafahrt, E4 sofort mit Erlös; Wartezeit nach Nachweis 0 ms | 19 Visual/Audio, Regel 9; BF3 B |
+| **Querformat** | Gerät quer | Hinweis von 17 über allem; im Hochformat derselbe Schritt, eine Szene läuft an derselben Stelle weiter | 19 Edge Cases |
+| **Kleines Gerät 320 × 568** | B = 320 | Textkarte und Zielkarte 288 dp breit, Text 256 dp (etwa 39 Zeichen je Zeile): Zielkarten bis 5 Zeilen; E1, E4, E5, T2-2 und T2-1 bei Engpass, Frachtberg und Unterbesetzt haben 3 Zeilen, T2-1 bei Hinkt und Fährt fast leer 2 Zeilen; Karte endet bei 488, Knöpfe 424–472; Tupfen in zwei Reihen; Anleitungsschritte brechen auf 2 Zeilen um | Layout Zones |
 | **Größere Schrift (bis 200 %)** | Textgröße nach 17 Regel 25 (Systemgröße oder Feld „Textgröße“; Testbuild × 1,3 bis × 2,0) | Karte wächst auch über 130 % nach oben, Text höchstens 6 Zeilen, dann Scrollen in der Karte; Knopfzeile unverändert; „Überspringen“ und „Los geht’s“ stehen ungekürzt (brechen nach K9 im Knopf um) | 19 UI Requirements; BF2 A |
 | **Was ist neu** | erster Eintritt in Ruhe nach einem Update | Sheet R1 mit Titel, Version und Datum, den Neuerungen (ohne eigene Überschrift) und dem Abschnitt „Behoben“; der Text scrollt, „Weiter“ (E6) steht fest unten. Bei mehreren verpassten Versionen stehen sie untereinander, neueste oben. Folgt der Textgröße bis 200 % | 19 Regel 14 |
-| **Einstieg wiederholen** | Kontor-Eintrag | Stapel schließt; Karte ruft „Welt“, wenn Nahsicht; Teil 1 ab Schritt 1; Werte bleiben true | 19 Regeln 5, 13 |
+| **Rückblick** | Kontor → „Einstieg wiederholen“ | Stapel schließt; E2 bis E4 mit „Rückblick“ in der Kopfzeile, ohne Kasse und „+“; im Tab E5; Werte und Ziele unverändert | 19 Regel 13 |
 
 ---
 
@@ -616,11 +681,18 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| „Weiter ›“ | Tipp | Druckzustand: Fläche Petrol-Hoch, solange der Finger liegt (Spec-Entscheidung, analog 17 Game Feel) | nächster Schritt; Ring blendet in 200 ms über, Text tauscht ohne Bewegung (19 Visual/Audio). In T2-1: Sheet öffnet ≤ 33 ms nach Finger hoch |
+| „Leinen los“ | Tipp | Druckzustand: Fläche Petrol-Hoch | E2 beginnt, erste Bewegung höchstens 100 ms nach Finger hoch |
+| „Weiter ›“ | Tipp | Druckzustand: Fläche Petrol-Hoch, solange der Finger liegt (Spec-Entscheidung, analog 17 Game Feel) | E4: E5 oder Ende von Teil 1; Zielkarte: nächstes Ziel; bei reduzierter Bewegung nächste Szene |
+| „Ansehen“ (T2-1) | Tipp | Druckzustand | Brennpunkt-Sheet öffnet ≤ 33 ms nach Finger hoch |
+| „Schiff kaufen“, „Investieren“ (Zielkarte) | Tipp | Druckzustand | Investieren-Blatt von 17; kein Kommando |
+| „Linie ansehen“ (Zielkarte Z1 b) | Tipp | Druckzustand | Linien-Panel der Startlinie; gibt es sie nicht mehr, die eigene Linie mit der kleinsten `quelle`; kein Kommando |
+| „Ansehen“ (Zielkarte) | Tipp | Druckzustand | Brennpunktliste von 17 |
+| „Später“, „Zur Karte“ | Tipp | Druckzustand wie „Überspringen“ | Zielkarte wird in 150 ms zur Zielzeile |
+| Zielzeile | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % | Zielkarte |
 | „Los geht’s“ | Tipp | Druckzustand | Teil 1 endet, `teil1_fertig` true, Abdeckung 200 ms aus |
-| „Überspringen“ | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % hinter dem Text (wie UR7) | Teil endet; Werte nach 19 Regeln 8, 11. Keine Rückfrage (Spec-Entscheidung: „Einstieg wiederholen“ holt alles zurück) |
+| „Überspringen“ | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % hinter dem Text (wie UR7) | E2, E3: Schlussbild von E4; T2-1: Teil 2 endet (19 Regeln 7, 11). Keine Rückfrage (Spec-Entscheidung) |
 | „Verstanden“ | Tipp | Druckzustand | `teil2_fertig` true; Karte und Hervorhebung weg; Sheet offen, Knopfzeile des Sheets sichtbar |
-| Karte, Leiste, Band, Sheet | jede | keine | nichts, solange ein Schritt steht (19 Regel 6) |
+| Karte, Leiste, Band, Sheet | jede | keine | nichts, solange eine Szene oder ein Schritt steht (19 Regel 6); neben Zielkarte und Zielzeile wie sonst |
 | „Im Browser probieren“ | Tipp | Druckzustand | Gründungsblatt (200 ms von unten) |
 | „Exportieren“ (Anleitung, Menü) | Tipp | Druckzustand | Export-Sheet als Ebene 2 (`spielstand.md`) |
 | „Schließen“, „‹ Zurück“ (Anleitung, Menü) | Tipp | Druckzustand | Menü Spielstand |
@@ -639,7 +711,7 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 
 - Loslassen außerhalb eines Knopfs ist kein Tipp. Doppeltipp, Langdruck und Pinch haben keine Wirkung.
 - Ein Tipp während einer Überblendung setzt sie ans Ende; der Tipp gilt im Endzustand (19 Game Feel).
-- Kein Zeitgeber: Ein Schritt steht, bis der Spieler tippt (19 Game Feel, „Kein Selbstlauf“).
+- Zeitgeber nur in E2 und E3 (19 Tuning Knobs): Alles andere steht, bis der Spieler tippt (19 Game Feel, „Kein Selbstlauf“).
 
 ---
 
@@ -651,19 +723,21 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | Datum und Uhrzeit der Geräteuhr | Simulationskern (UI Requirements, Meldung „Uhr unplausibel“: „Angezeigtes Datum“) | lesen | Datumszeile der Uhr-Rückfrage, Format nach Gebietsschema |
 | Antwort auf die Uhr-Rückfrage (Ja, Nein) | Spielstand | **geben** | 19 Interactions; kein Kommando an den Kern (19 Regel 6) |
 | Gültiger Platz vorhanden | Spielstand | lesen | Eintrag „Exportieren“ oder „Rohexport“ (L6) |
-| Tab oder App (`display-mode`) | Spielstand (Regel 18) | lesen | Anleitung, Zahl der Schritte |
+| Tab oder App (`display-mode`) | Spielstand (Regel 18) | lesen | Anleitung, E5 |
 | System iOS oder anderes | Host | lesen | Text der Anleitung; Erkennung offen (19 OQ-1) |
-| `name`, `heimathafen` | Reederei-Identität, `identitaet_lesen()` | lesen | Schritt 1 |
-| Startlinie (eigene Linie mit kleinster `quelle`), Hafennamen | Liniennetz und Takt | lesen | Schritt 2 |
-| Startschiff | Schiffe und Reisen | lesen | Schritt 3 |
-| `punkte` am Heimathafen, `teu_je_punkt` (120) | Karte | lesen | Schritt 4 |
-| Kasse als Anzeigebetrag `rund_div(roh, 100)` | Wirtschaft und Abrechnung | lesen | Schritt 5 |
-| Element-Rechtecke | Karte | lesen | Ring, Lage, Schrittanzeige |
+| `name`, `heimathafen` | Reederei-Identität, `identitaet_lesen()` | lesen | E1 |
+| Startlinie (eigene Linie mit kleinster `quelle`), Hafennamen | Liniennetz und Takt | lesen | Eröffnung, Z3 (Häfen und Regionen eigener Linien) |
+| Startschiff | Schiffe und Reisen | lesen | Eröffnung; Zahl der Schiffe und `schiffe_zugeteilt` für Z1 und Z3 |
+| `teu_je_punkt` (120) | Karte | lesen | Z2 |
+| Kasse und Erlöse der laufenden Periode als Anzeigebetrag `rund_div(roh, 100)` | Wirtschaft und Abrechnung | lesen | Eröffnung (einmal gelesen, 19 Regel 7), Ziele (je Snapshot) |
+| `kaufpreis`, `betriebskosten_tag`, `region_preis(n)`, `linie_preis`, erschlossene Regionen | Weltdaten, Investitionen und Netzstile | lesen | Z1, Z3 |
+| `t_g`, `vorlauf_s` | Gründung (Host), Schiffe und Reisen | lesen | Kopfzeile, gezeigte Zeit (19 Formulas) |
+| Element-Rechtecke | Karte | lesen | Ring, Lage |
 | Brennpunktliste, Ort, Art, annehmbar | Brennpunkte und Maßnahmen | lesen | Teil 2 |
 | Ruhe, Lauf, Folge, Nachweis-Zustand, Kern Live | 17, 16, Nachweis, Kern | lesen | Bedingung Regel 9 |
 | Bewegung reduzieren | Geräte-Einstellung (Kontor → Darstellung) | lesen | Übergänge, Wartezeit |
 | `teil1_fertig`, `teil2_fertig` | Abschnitt `einstieg` | **schreiben** (sofort im Speicher, gesichert mit dem nächsten Platz) | 19 Regel 12; kein Kommando |
-| aktueller Schritt, N | Einstieg | eigener Zustand | nicht gespeichert (Wiederaufnahme beginnt bei 1) |
+| aktueller Schritt, N | Einstieg | eigener Zustand | nicht gespeichert; das aktuelle Ziel wird abgeleitet (19 Regel 15) |
 
 ---
 
@@ -671,11 +745,14 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 
 | Aktion | Signal | Daten |
 | ---- | ---- | ---- |
-| Schritt erscheint | „Schritt gezeigt“ (für Audio 26) | Teil, Nummer, Element |
-| „Los geht’s“, „Überspringen“, „Verstanden“ | „Teil beendet“; Ende des Rufs an Karte und 17 | Teil, Art des Endes (Schlusswort oder Überspringen) |
+| Szene oder Schritt erscheint | „Schritt gezeigt“ (für Audio 26) | Teil, Nummer, Element |
+| „Weiter ›“ in E4, „Los geht’s“, „Überspringen“ in T2-1, „Verstanden“ | „Teil beendet“; Ende des Rufs an Karte und 17 | Teil, Art des Endes (Schlusswort oder Überspringen) |
 | Schrittwechsel | Ruf „Einstieg“ mit Element an die Karte bzw. „Hervorheben“ an 17 | Element |
-| Beginn eines Teils in Nahsicht | Ruf „Welt“ an die Karte | – |
-| „Weiter ›“ in T2-1 | Ruf an 17: Brennpunkt-Sheet öffnen (ersetzt den Stapel) | Brennpunkt |
+| E1 bis E4 | Rufe der Eröffnungsfahrt an die Karte (Karte Regel 21) | Schiff, Häfen, gezeigte Zeit, Umschlag, Erlös, Ende |
+| Ziel wird erfüllt | „Ziel erfüllt“ (für Audio 26) | Ziel |
+| „Schiff kaufen“, „Investieren“, „Linie ansehen“, „Ansehen“ (Zielkarte) | Ruf an 17: Investieren-Blatt, Linien-Panel bzw. Brennpunktliste öffnen | – |
+| Beginn von E5 oder Teil 2 in Nahsicht | Ruf „Welt“ an die Karte | – |
+| „Ansehen“ in T2-1 | Ruf an 17: Brennpunkt-Sheet öffnen (ersetzt den Stapel) | Brennpunkt |
 | „Im Browser probieren“ | Ruf an Reederei-Identität: Blatt öffnen | Fall „leer“ |
 | „Exportieren“ (Anleitung, Menü) | Ruf an Spielstand: Export öffnen | – |
 | „Exportieren ›“, „Rohexport ›“ (Meldung) | Ruf an Spielstand: Export öffnen | Art (Export, Rohexport) |
@@ -701,14 +778,19 @@ Keine Analytik im MVP; die Test-Messung schreibt nichts aus Einstieg (19 Interac
 | T2-2: Dämpfung des Sheets | mit der Hervorhebung 150 ms ein; nach „Verstanden“ mit der Textkarte aus | sofort | Spec (Review-Befund 5) |
 | Anleitung → Gründungsblatt | Anleitung schließt 150 ms, Blatt 200 ms von unten | sofort | 18 Game Feel |
 | Blatt gleitet ab, Abdeckung aus | 250 ms | sofort | 18 Game Feel |
-| Beginn eines Teils | Abdeckung ein 200 ms, dann Ring 150 ms, Textkarte 150 ms von unten | sofort | 19 Visual/Audio |
+| E1 → E2 | Kamerafahrt 800 ms (Karte Regel 21); Text tauscht ohne Bewegung | Ausschnitt steht sofort | 19 Regel 7 |
+| E2, E3, E4 | 3 400, 9 000, 4 400 ms (19 Tuning Knobs); E4 bleibt danach stehen | Standbilder, weiter per Tipp | 19 Regel 7 |
+| E4 → E5 oder Ruhe | Karte fährt 800 ms zur Übersicht, Textkarte und Kopfzeile sofort aus | sofort | Karte Regel 21 |
+| Zielkarte erscheint, Zielzeile ↔ Zielkarte | 150 ms, ease-out | sofort | Spec |
+| Balken, Segmente | ohne Bewegung, kein Hochzählen | – | Wirtschaft, Visual/Audio |
+| Beginn von E5 oder T2-1 | Abdeckung ein 200 ms, dann Ring 150 ms, Textkarte 150 ms von unten | sofort | 19 Visual/Audio |
 | Schrittwechsel | Ring 200 ms Überblendung; Text, Titel, Anzeige ohne Bewegung | sofort | 19 Visual/Audio |
 | Hervorhebung von 17 | 150 ms Einblenden | sofort | `interaction-patterns.md` |
 | T2-1 → T2-2 | Textkarte und Ring sofort aus; Sheet 200 ms von unten mit Fokus; danach Hervorhebung 150 ms und Textkarte 150 ms von unten an ihrem neuen Ort (Spec-Entscheidung) | sofort | 19 Regel 10; `brennpunkt.md` |
-| Ende eines Teils | Abdeckung 200 ms aus, Karte gleichzeitig aus (Spec-Entscheidung) | sofort | 19 Regel 8 |
+| Ende von E5 oder Teil 2 | Abdeckung 200 ms aus, Karte gleichzeitig aus (Spec-Entscheidung) | sofort | 19 Regel 8 |
 | Druckzustand | im nächsten Bild | – | 19 Game Feel |
 
-Kein Pulsieren, kein Federn, keine Bewegung im Stand (19 Visual/Audio).
+Textkarte, Kopfzeile, Zielkarte und Zielzeile pulsieren und federn nie und bewegen sich nicht im Stand (19 Visual/Audio). Für die Karte gilt ihre Regel 17.
 
 ---
 
@@ -722,7 +804,7 @@ Unterstützt ist nur Touch, wie `hauptbildschirm.md`. Tastatur, Gamepad und Maus
 - [x] Jedes Ziel misst mindestens 44 × 44 dp: Knöpfe der Karte 48 hoch und halbe Breite (REF 155 dp, 320 dp 120 dp), Link 44, Knöpfe der Anleitung 48, Tupfen 48 × 48.
 - [x] Der Druckzustand ist sichtbar, solange der Finger liegt; Loslassen außerhalb ist kein Tipp.
 - [x] Ein Finger genügt; kein Ziehen nötig (Griff nur in der Menü-Variante, mit „Schließen“ als Alternative).
-- [x] Kein Zeitdruck: kein Selbstlauf, keine Frist.
+- [x] Kein Zeitdruck: keine Frist; E2 und E3 laufen von selbst weiter, ihr Text steht bei reduzierter Bewegung bis zum Tipp und ist über den Rückblick wiederholbar.
 - [x] Ein Schritt sperrt alle anderen Eingaben; der Querformat-Hinweis liegt über allem.
 - [x] Das Namensfeld des Gründungsblatts liegt über `daumen_oben`; es gilt als Ausnahme von 17 Regel 1 nach E7, weil beim Tippen die Tastatur den Daumenbereich belegt. Tupfen, Knopf und Link liegen unter `daumen_oben` des Blatts (Layout Zones; EI-UX-OQ-5, entschieden 2026-12-10).
 - [x] Meldebildschirm und Uhr-Rückfrage: Eintrag und Knöpfe liegen auf allen Fixtures unter `daumen_oben` (Layout Zones), jedes Ziel 48 dp hoch, Knöpfe halbe Breite 175 / 140 dp.
@@ -730,7 +812,7 @@ Unterstützt ist nur Touch, wie `hauptbildschirm.md`. Tastatur, Gamepad und Maus
 
 **VoiceOver / AccessKit (nicht MVP, Vorgabe für später)**
 
-- [ ] Fokus-Reihenfolge der Textkarte: Titel, Schrittanzeige („Schritt 4 von 6“), Text, „Weiter“, „Überspringen“ (19 UI Requirements: „liest Titel und Text der Textkarte und dann ‚Weiter‘“). Der Pfeil „›“ wird nicht vorgelesen.
+- [ ] Fokus-Reihenfolge der Textkarte: Titel, Schrittanzeige („Schritt 1 von 2“), Text, „Weiter“, „Überspringen“ (19 UI Requirements: „liest Titel und Text der Textkarte und dann ‚Weiter‘“). Der Pfeil „›“ wird nicht vorgelesen.
 - [ ] Solange ein Schritt steht, sind Karte, Leiste, Band und Sheet aus dem Fokusbaum genommen, außer dem hervorgehobenen Element als Lesetext; kein Fokus auf gesperrte Elemente.
 - [ ] Anleitung: Titel, Satz, Schritte 1 bis 3, Haltbarkeit, Knopf. Das Teilen-Symbol hat den Vorlesetext „Teilen-Symbol“.
 - [ ] Ist AccessKit im Web-Export aktiv, ohne dass das MVP es pflegt, darf kein Fokus auf Elemente unter der Abdeckung fallen (EI-UX-OQ-8).
@@ -751,11 +833,11 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Meldebildschirm, Uhr-Rückfrage | Knochenweiß auf Petrol-Hoch 7,51:1; Grund-Zeile und Satz in Knochenweiß; „Neue Welt“ und „Ja, stimmt“ als Umriss ohne Signalfarbe, unumkehrbar zeigt bei „Ja, stimmt“ das Icon und der Satz „Die Spielzeit kann danach nicht zurück.“ | `brennpunkt.md`; E6 |
 | „Exportieren“ gesperrt (Menü ohne Speicher) | 40 % (WCAG 1.4.3 ausgenommen), Grund in voller Deckkraft Knochenweiß 7,51:1 | L3 |
 | Zustand nie nur über Farbe | Der Text nennt jedes Element; die Schrittanzeige ist Text; der gewählte Tupfen hat Ring, Häkchen und Farbnamen (18 Visual) | Graustufen-Probe |
-| Signalfarbe | keine in Teil 1, Anleitung, Ladebildschirm; Zinnober nur an der echten Marke in T2-1, Messing nur an der echten Prognose-Zeile in T2-2 | 19 Visual/Audio |
+| Signalfarbe | keine in Teil 1, Zielkarte, Zielzeile, Anleitung, Ladebildschirm; Zinnober nur an der echten Marke in T2-1, Messing nur an der echten Prognose-Zeile in T2-2 | 19 Visual/Audio |
 | Textgröße | nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße oder Feld „Textgröße“, bis 200 %; die Textkarte wächst nach oben, die Knopfzeile bleibt; ersetzt „feste Größen, 130 %“ (BF2 A) | Builds × 1,3 und × 2,0 auf 320 × 568; Einstieg AC-25 |
 | Reduzierte Bewegung | alles sofort; Wartezeit nach Nachweis 0 ms | Schalter „Darstellung“ (BF3 B) |
-| Lesezeit | kein Selbstlauf; jeder Teil wiederholbar (Kontor → „Einstieg wiederholen“) | 19 Game Feel |
-| Kognitive Last | ein Element je Schritt, höchstens 6 Schritte; höchstens drei Sätze je Karte, T2-1 hat drei (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1; Review-Befund 7; nachgezogen in 19 UI Requirements) | – |
+| Lesezeit | Selbstlauf nur in E2 (4 Wörter und Titel, 3,4 s) und E3 (13 Wörter und Titel, 9 s); jeder Teil wiederholbar (Kontor → „Einstieg wiederholen“) | 19 Game Feel |
+| Kognitive Last | ein Element je Schritt, ein Ziel zur Zeit; höchstens drei Sätze je Karte, T2-1 hat drei (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1; Review-Befund 7; nachgezogen in 19 UI Requirements) | – |
 | Screenreader | nicht im MVP (17 OQ-3); Reihenfolge oben als Vorgabe | HB-OQ-9 |
 
 ---
@@ -768,8 +850,8 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 | Text | Breite auf 320 dp | Richtzahl | Längster deutscher Text |
 | ---- | ---- | ---- | ---- |
-| Text der Textkarte | 256 dp | etwa 39 Zeichen je Zeile, 6 Zeilen | T2-2, 106 Zeichen (3 Zeilen; +40 % 148, 4 Zeilen); T2-1 Engpass mit „Rotterdam“ 103 Zeichen (3 Zeilen; +40 % 144, 4 Zeilen) |
-| Titel der Karte (fett) | 256 dp minus Anzeige 40 dp | etwa 28 Zeichen | „Wartende Fracht“, 15 |
+| Text der Textkarte | 256 dp | etwa 39 Zeichen je Zeile, 6 Zeilen | Zielkarten: siehe EI-UX-AC-37. T2-2, 106 Zeichen (3 Zeilen; +40 % 148, 4 Zeilen); T2-1 Engpass mit „Rotterdam“ 103 Zeichen (3 Zeilen; +40 % 144, 4 Zeilen) |
+| Titel der Karte (fett) | 256 dp minus Anzeige 40 dp | etwa 28 Zeichen | „Leinen los nach Rotterdam“, 25; Zielkarte ohne Anzeige „Dein Ziel: die erste Fernlinie“, 30 (etwa 35 Zeichen passen) |
 | Knopf halbe Breite | 120 dp minus Innenrand 24 | etwa 14 Zeichen je Zeile, 2 Zeilen (K9) | „Überspringen“, 12 |
 | Anleitungsschritt | 288 − 24 − 8 = 256 dp | 2 Zeilen à etwa 39 | „Öffne Ocean Trade Dominion vom Home-Bildschirm.“, 47 (2 Zeilen) |
 | „Im Browser probieren“ | 288 dp | einzeilig | 20 |
@@ -786,10 +868,11 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Satz nach „Nein“ (Uhr-Rückfrage, `ei_uhr_*`) | 288 dp | etwa 44 Zeichen je Zeile | „Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht.“, 95 (REF und SE 2 Zeilen, 320 × 568 3 Zeilen; +40 % 133: REF 3, 320 × 568 4 Zeilen; Inhalt bleibt unter `sheet_min` 240) |
 | Datumszeile (Rolle Titel fett) | 288 dp | etwa 39 Zeichen | „10. Dezember 2026, 14:32“, 24; Format nach Gebietsschema |
 | Knöpfe der Meldung, halbe Breite | 140 dp minus Innenrand 24 | etwa 17 Zeichen je Zeile, 2 Zeilen | „Ja, stimmt“, 10; „Neue Welt“, 9 |
-| Name in Schritt 1 | – | bis 24 Zeichen (`name_max`) | Schritt 1 mit 24 Zeichen: 3 Zeilen auf 320 |
+| Name in E1 | – | bis 24 Zeichen (`name_max`) | E1 mit 24 Zeichen: 3 bis 4 Zeilen auf 320 |
+| Kopfzeile der Eröffnung | 288 dp | eine Zeile, Kürzung nach Layout Zones | „Do 00:02 · Zeitraffer“ und „Kasse 100 000“ |
 
 - **Begriffe des Systems.** „Zum Home-Bildschirm“ und das Teilen-Symbol sind Wortlaute von iOS und ändern sich mit der Sprache und der iOS-Version; der Text der Anleitung muss sie je Sprache aus dem System übernehmen (EI-UX-OQ-3).
-- **Zahlen** mit Tausendertrennung nach Gebietsschema („100 000“); Währungszeichen offen.
+- **Zahlen** mit Tausendertrennung wie im übrigen Spiel, Leerzeichen statt des Punkts im Entwurf („100 000“); Währungszeichen offen.
 
 ---
 
@@ -801,32 +884,42 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 - [ ] **EI-UX-AC-2 (Anleitung, Start)** Im Tab mit leerem Speicher steht das Sheet mit dem Titel „Als App installieren“, dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“, genau drei nummerierten Schritten, dem Satz „Im Browser bleibt dein Stand womöglich nur einige Tage.“ und genau einem Knopf „Im Browser probieren“ als Umriss, 48 dp hoch, Oberkante unter `daumen_oben`. Kein Griff; Ziehen am Kopf schließt nichts.
 - [ ] **EI-UX-AC-3 (Anleitung, Menü)** Im Tab mit Speicher steht aus Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit „‹ Zurück“, dem Export-Hinweis über den Schritten und der Knopfzeile „Schließen“ links, „Exportieren“ rechts; „Im Browser probieren“ fehlt. „Exportieren“ öffnet das Export-Sheet.
 - [ ] **EI-UX-AC-4 (Gründungsblatt im Ablauf)** In der App mit leerem Speicher steht das Blatt mit dem Titel „Deine Reederei“, ohne „Abbrechen“ und mit der 44 dp hohen Zeile „Spielstand importieren“ unter „Reederei gründen“. Auf `EO_KLEIN` stehen die 7 Tupfen in zwei Reihen (4 + 3), jeder mit 48 × 48 dp Trefferfläche. Bei geschlossener Tastatur beginnt das Blatt bei 439 / 296 / 149 dp, die Tupfen bei 587 / 444 / 297 dp, also nicht über `daumen_oben` des Blatts (555,7 / 444 / 297); das Namensfeld liegt bei 483 / 340 / 193 dp darüber (Ausnahme nach E7).
-- [ ] **EI-UX-AC-5 (Lage der Textkarte)** In jedem Schritt von Teil 1 und in T2-1 endet die Textkarte 8 dp über der Leiste (730 / 587 / 488 dp) und ist B − 32 dp breit; ihre Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp.
-- [ ] **EI-UX-AC-6 (Texte Teil 1)** Mit der Welt „Nordlicht“ in der App zeigen die Schritte 1 bis 5 wörtlich: „Hamburg, dein Heimathafen. Hier beginnt die Reederei Nordlicht.“, „Deine erste Linie: Hamburg–Rotterdam. Die Ringe am Hafen zeigen den Takt.“, „Dein Küstenfrachter. Er fährt die Linie hin und zurück, im Takt.“, „Hier wartet Fracht. Jeder Punkt steht für 120 TEU.“, „Braucht dich das Netz, zeigt es hier Brennpunkte. Im Kontor: Kasse 100 000 und Spielstand.“, mit den Titeln aus Component Inventory.
-- [ ] **EI-UX-AC-7 (Schrittanzeige)** In der App zeigen die Schritte „1 / 5“ bis „5 / 5“, im Tab „1 / 6“ bis „6 / 6“. Liefert `FAKE_KARTE` beim Beginn für die Linie kein Rechteck, zeigen die Schritte „1 / 4“ bis „4 / 4“ und die Linie erscheint nicht. Im Tab mit `FAKE_SPIELSTAND` L10 zeigen die Schritte „1 / 5“ bis „5 / 5“, und kein Schritt zeigt das Band.
-- [ ] **EI-UX-AC-8 (Schlusswort)** In der App und im Tab ohne Speicher trägt Schritt 5 „Los geht’s“ statt „Weiter ›“; im Tab mit Speicher trägt Schritt 5 „Weiter ›“ und Schritt 6 „Los geht’s“. T2-2 trägt „Verstanden“ am Ort von „Weiter ›“ und kein „Überspringen“.
-- [ ] **EI-UX-AC-9 (Hervorhebung 17)** In Schritt 5 umgibt ein geschlossener Knochenweiß-Umriss 2 dp die Pillenreihe mit 4 dp Abstand; in Schritt 6 das Hinweisband mit 4 dp Abstand; in T2-2 Zeile 2 des ersten nicht gesperrten Felds mit 4 dp Abstand und Radius 6.
-- [ ] **EI-UX-AC-10 (Ring)** In den Schritten 1 bis 4 und T2-1 hat der Ring 2 dp, eine Lücke von 60° oben rechts und 6 dp Abstand zum Rechteck aus `FAKE_KARTE`; außer dem Element liegt die Karte unter 82 % Petrol-Grund.
+- [ ] **EI-UX-AC-5 (Lage der Textkarte)** In E1 bis E5 und in T2-1 endet die Textkarte 8 dp über der Leiste (730 / 587 / 488 dp) und ist B − 32 dp breit; ihre Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp.
+- [ ] **EI-UX-AC-6 (Texte der Eröffnung)** Mit der Welt „Nordlicht“, Kasse 100 000 und Erlös 6 300 zeigen E1 bis E4 Titel, Text und Knöpfe der Tabelle „Titel und Texte der Szenen und Schritte“ wörtlich; im Tab folgt E5. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- [ ] **EI-UX-AC-7 (Schrittanzeige)** T2-1 zeigt „1 / 2“, T2-2 „2 / 2“; E1 bis E5 und die Zielkarte zeigen keine Anzeige „n / N“. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- [ ] **EI-UX-AC-8 (Schlusswort)** In der App und im Tab ohne Speicher endet Teil 1 mit „Weiter ›“ in E4, im Tab mit Speicher mit „Los geht’s“ in E5. T2-2 trägt „Verstanden“ am Ort von „Ansehen“ und kein „Überspringen“. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- [ ] **EI-UX-AC-9 (Hervorhebung 17)** In E5 umgibt ein geschlossener Knochenweiß-Umriss 2 dp das Hinweisband mit 4 dp Abstand; in T2-2 Zeile 2 des ersten nicht gesperrten Felds mit 4 dp Abstand und Radius 6.
+- [ ] **EI-UX-AC-10 (Ring)** In T2-1 hat der Ring 2 dp, eine Lücke von 60° oben rechts und 6 dp Abstand zum Rechteck aus `FAKE_KARTE`; außer dem Element liegt die Karte unter 82 % Petrol-Grund. In E1 bis E4 gibt es weder Ring noch Abdeckung.
 - [ ] **EI-UX-AC-11 (T2-2 Lage)** Auf `EO_REF` (Sheet eines Hafens, `zeile_h` 60), `EO_SE` und `EO_KLEIN` (`zeile_h` 80) beginnt die Textkarte in T2-2 nicht über der Unterkante des Umrisses um die Prognose-Zeile + 8 dp, also nicht über 626 / 447 / 348 dp (ein Maß für alle Fixtures, Review-Befund 8). Außer der hervorgehobenen Zeile samt Umriss liegt das Sheet unter 82 % Petrol-Grund. Die Hervorhebung der Prognose-Zeile ist in keinem Fixture verdeckt. Die Knopfzeile der Karte liegt in Ebene über der Knopfzeile des Sheets und deckt sie (746–794 / 603–651 / 504–552 dp); Tipps dort erreichen das Sheet nicht.
-- [ ] **EI-UX-AC-12 (Eingabe gesperrt)** Während eines Schritts lösen Tipps auf Karte, Leiste, Band und Sheet in `FAKE_17` und `FAKE_KARTE` keinen Treffer aus; nur „Weiter ›“, Schlusswort und „Überspringen“ wirken.
-- [ ] **EI-UX-AC-13 (Antwortzeit)** Nach „Weiter ›“ beginnt die Überblendung des Rings im nächsten Bild (≤ 16 ms bei 60 Bildern/s); nach „Weiter ›“ in T2-1 beginnt das Sheet ≤ 33 ms später.
-- [ ] **EI-UX-AC-14 (Kein Selbstlauf)** Ein Schritt steht nach 10 min unverändert (zwei Screenshots gleich).
+- [ ] **EI-UX-AC-12 (Eingabe gesperrt)** Während einer Szene oder eines Schritts lösen Tipps auf Karte, Leiste, Band und Sheet in `FAKE_17` und `FAKE_KARTE` keinen Treffer aus; nur die Knöpfe der Textkarte wirken.
+- [ ] **EI-UX-AC-13 (Antwortzeit)** Nach „Leinen los“ beginnt die erste Bewegung ≤ 100 ms später; nach „Ansehen“ in T2-1 beginnt das Sheet ≤ 33 ms später.
+- [ ] **EI-UX-AC-14 (Selbstlauf nur in E2 und E3)** E1, E4 nach dem Ende der Bewegung, E5, T2-1, T2-2 und die Zielkarte stehen nach 10 min unverändert (Textkarte in zwei Screenshots gleich).
 - [ ] **EI-UX-AC-15 (Bewegung reduzieren)** Mit „Bewegung reduzieren“ An zeigt der erste Screenshot nach dem Tipp schon den Endzustand von Abdeckung, Ring und Textkarte; die Antwortzeiten aus EI-UX-AC-13 gelten unverändert.
-- [ ] **EI-UX-AC-16 (130 % auf 320)** Mit Schriftrollen × 1,3 auf `EO_KLEIN` steht in T2-2 und Schritt 6 kein abgeschnittener Bedientext; die Knöpfe liegen unverändert bei 424–472 dp bzw. über der Sheet-Knopfzeile; überlanger Text scrollt in der Karte.
-- [ ] **EI-UX-AC-17 (Wiederaufnahme)** Wird die App in Schritt 3 geschlossen und neu gestartet, beginnt Teil 1 nach Lauf und Folge bei „1 / 5“; `teil1_fertig` ist false.
-- [ ] **EI-UX-AC-18 (Ohne Speicher)** Mit `FAKE_SPIELSTAND` L10 steht nach „Verstanden“ das Gründungsblatt; „Spielstand importieren“ steht mit 40 % und dem Grund „In diesem Fenster wird nichts gesichert.“ und öffnet nichts. Nach der Gründung im Tab hat Teil 1 5 Schritte; „Los geht’s“ in Schritt 5 beendet ihn, und das Band „Speichern nicht möglich“ wird nie hervorgehoben.
-- [ ] **EI-UX-AC-19 (Band mit Aktion)** Erscheint in Schritt 2 das Band „Speicher voll“, bleibt Schritt 2 stehen, ein Tipp aufs Band öffnet nichts, und nach „Überspringen“ öffnet ein Tipp aufs Band das Menü Spielstand.
-- [ ] **EI-UX-AC-20 (Farbe)** In Teil 1, Anleitung und Ladebildschirm kommt kein Pixel in Zinnober oder Messing vor, außer in der Karte unter der Abdeckung (19 Visual/Audio).
-- [ ] **EI-UX-AC-21 (Belege)** Screenshots `ei-laden.png`, `ei-anleitung.png`, `ei-anleitung-menue.png`, `ei-gruendung.png`, `ei-gruendung-klein.png`, `ei-schritt-1.png` bis `ei-schritt-6.png`, `ei-t2-1.png`, `ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`, `ei-klein-130.png`, `ei-meldung-l4.png` bis `ei-meldung-l7.png`, `ei-meldung-klein.png`, `ei-uhr-l8.png`, `ei-uhr-nein.png`, `ei-uhr-l9.png`, `ei-anleitung-menue-ohne-speicher.png` liegen in `production/qa/evidence/`, im Tab und in der App, auf dem iPhone von Hand bestätigt (19 AC-23).
+- [ ] **EI-UX-AC-16 (130 % auf 320)** Mit Schriftrollen × 1,3 auf `EO_KLEIN` steht in T2-2, E5 und jeder Zielkarte kein abgeschnittener Bedientext; die Knöpfe liegen unverändert bei 424–472 dp bzw. über der Sheet-Knopfzeile; überlanger Text scrollt in der Karte.
+- [ ] **EI-UX-AC-17 (Neuladen)** Wird das Spiel in E3 geschlossen und neu gestartet, erscheint keine Szene; im Tab steht in Ruhe E5, danach die Zielkarte; in der App sofort die Zielkarte. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- [ ] **EI-UX-AC-18 (Ohne Speicher)** Mit `FAKE_SPIELSTAND` L10 steht nach „Verstanden“ das Gründungsblatt; „Spielstand importieren“ steht mit 40 % und dem Grund „In diesem Fenster wird nichts gesichert.“ und öffnet nichts. Nach der Gründung im Tab endet Teil 1 mit E4, danach steht „Hier nur zum Zuschauen“ ohne Segmente, Balken und Kaufknopf, und das Band „Speichern nicht möglich“ wird nie hervorgehoben.
+- [ ] **EI-UX-AC-19 (Band mit Aktion)** Erscheint in E3 das Band „Speicher voll“, läuft die Szene weiter, die Kopfzeile rückt darunter, ein Tipp aufs Band öffnet nichts, und nach dem Ende von Teil 1 öffnet er das Menü Spielstand.
+- [ ] **EI-UX-AC-20 (Farbe)** In Kopfzeile, Textkarte von E1 bis E5, Zielkarte, Zielzeile, Anleitung und Ladebildschirm kommt kein Pixel in Zinnober oder Messing vor (19 Visual/Audio).
+- [ ] **EI-UX-AC-21 (Belege)** Screenshots `ei-laden.png`, `ei-anleitung.png`, `ei-anleitung-menue.png`, `ei-gruendung.png`, `ei-gruendung-klein.png`, `ei-eroeffnung-1.png` bis `ei-eroeffnung-5.png`, `ei-eroeffnung-klein.png`, `ei-ziel-1.png` bis `ei-ziel-3.png`, `ei-ziel-klein.png`, `ei-zielzeile.png`, `ei-ohne-speicher-ziel.png`, `ei-t2-1.png`, `ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`, `ei-klein-130.png`, `ei-meldung-l4.png` bis `ei-meldung-l7.png`, `ei-meldung-klein.png`, `ei-uhr-l8.png`, `ei-uhr-nein.png`, `ei-uhr-l9.png`, `ei-anleitung-menue-ohne-speicher.png` liegen in `production/qa/evidence/`, im Tab und in der App, auf dem iPhone von Hand bestätigt (19 AC-23).
 - [ ] **EI-UX-AC-22 (Texte Teil 2)** Mit `FAKE_BRENNPUNKTE` zeigt T2-1 je Art wörtlich den Text aus der Tabelle „T2-1 je Art“: Engpass Rotterdam „Dein erster Brennpunkt. Eine Ecke auf der Karte heißt: hier stockt etwas. In Rotterdam ist ein Engpass.“; Frachtberg Hamburg, Linie Nord „Dein erster Brennpunkt. Hier stockt etwas. In Hamburg türmt sich Fracht für Linie Nord.“; Linie Süd hinkt, unterbesetzt, fast leer mit den Texten der Tabelle. Nur der Engpass-Text enthält „Ecke“. T2-2 zeigt „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“
 - [ ] **EI-UX-AC-23 (Meldebildschirm)** Mit `FAKE_SPIELSTAND` L4, L5, L6 und L7, je im Tab und in der App, steht über dem Ladebildschirm ein Sheet ohne Griff mit dem Titel „Laden gescheitert“, der Grund-Zeile „Bitte aktualisieren.“, „Migration gescheitert.“, „Beide Spielstandplätze ungültig.“ bzw. „Spieldaten beschädigt.“ und dem Satz aus der Tabelle „Meldung und Uhr-Rückfrage je Grund“ wörtlich; bei L7 ergeben Grund-Zeile und Satz zusammen genau den Text aus Weltdaten AC-22. L4 bis L6 zeigen „Neue Welt“ links als Umriss und „Neu laden“ rechts; L7 nur „Neu laden“ in voller Breite. L6 zeigt den Eintrag „Rohexport ›“, die anderen „Exportieren ›“. L12 trägt Grund-Zeile und Satz aus derselben Tabelle, keinen Eintrag und nur „Neu laden“ in voller Breite. Auf `EO_REF` liegen Eintrag und Knöpfe bei 698–746 und 746–794 dp, auf `EO_KLEIN` bei 456–504 und 504–552 dp, also unter `daumen_oben` (555,7 / 385,3). Ziehen am Kopf und die Systemgeste schließen nichts.
 - [ ] **EI-UX-AC-24 (Wege aus der Meldung)** In L4 öffnet „Exportieren ›“ das Export-Sheet als Ebene 2; „‹ Zurück“ führt zur Meldung, nie auf den leeren Ladebildschirm. In L6 öffnet „Rohexport ›“ das Export-Sheet im Zustand Rohexport. „Neue Welt“ öffnet das Gründungsblatt mit „Abbrechen“; „Abbrechen“ führt zur Meldung zurück, und beide Plätze bleiben bytegleich (18 AC-20). „Neu laden“ zeigt danach den Ladebildschirm und die Verteilung neu.
 - [ ] **EI-UX-AC-25 (Uhr-Rückfrage)** Mit `FAKE_SPIELSTAND` L8 und der Geräteuhr auf dem 10. Dezember 2026, 14:32 steht ein Sheet ohne Griff mit „Stimmt das Datum?“, „Uhr unplausibel.“, der Datumszeile „10. Dezember 2026, 14:32“, dem Satz „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ und den Knöpfen „Nein“ links, „Ja, stimmt“ rechts als Umriss mit Icon, ohne Zinnober; auf `EO_REF` bei 746–794 dp. „Ja, stimmt“ gibt Spielstand die Antwort Ja; „Nein“ gibt Nein, danach steht ohne Knöpfe „Geräteuhr prüfen“, „Uhr unplausibel.“ und „Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht.“; kein Tipp löst danach etwas aus. Mit L9 steht „Geräteuhr prüfen“, „Ungültige Geräteuhr.“, der Satz aus der Tabelle und kein Knopf.
-- [ ] **EI-UX-AC-26 (Uhr-Rückfrage mitten im Besuch)** Wechselt der Kern während Schritt 2 oder bei offenem Sheet nach Laden mit Uhr-Rückfrage, deckt der Ladebildschirm Karte und Stapel, die Rückfrage aus EI-UX-AC-25 steht darüber, und `teil1_fertig` und `teil2_fertig` sind unverändert (19 AC-20).
+- [ ] **EI-UX-AC-26 (Uhr-Rückfrage mitten im Besuch)** Wechselt der Kern während E3 oder bei offenem Sheet nach Laden mit Uhr-Rückfrage, deckt der Ladebildschirm Karte und Stapel, die Rückfrage aus EI-UX-AC-25 steht darüber, und `teil1_fertig` und `teil2_fertig` sind unverändert (19 AC-20).
 - [ ] **EI-UX-AC-27 (Band vor der Welt)** Im Tab (Chromium ohne `display-mode: standalone`) mit leerem Speicher steht das Band „Probe im Browser“ schon über dem Ladebildschirm (mit `FAKE_SPIELSTAND`-Verzug 2 s), über der Anleitung und über dem Gründungsblatt, auf `EO_REF` bei 47–79 dp; mit L4 und L8 auch über Meldebildschirm und Uhr-Rückfrage. Ein Tipp darauf öffnet in keinem dieser Bildschirme etwas, und das Bild bleibt pixelgleich. Nach der Gründung und dem Ende von Teil 1 öffnet derselbe Tipp das Menü Spielstand. In der App steht bei leerem Speicher vor der Gründung kein Band. Mit `FAKE_SPIELSTAND` L10 steht in App und Tab über dem Gründungsblatt das Band „Speichern nicht möglich“; ein Tipp darauf öffnet nichts, und das Bild bleibt pixelgleich; nach der Gründung und dem Ende von Teil 1 öffnet derselbe Tipp das Menü Spielstand ohne Speicher (`spielstand.md`, UR15). Scheitert das Schreiben der neuen Welt (19 AC-4), öffnet ein Tipp auf das Band „Speichern nicht möglich“ über dem Ladebildschirm nichts. Meldet `FAKE_SPIELSTAND` im Tab nach einem Export aus der Meldung L4 das Band „Exportiert, weiter in der App“, öffnet auch ein Tipp darauf nichts. Die Regel gilt für jedes Band, solange keine Welt angelegt oder geladen ist (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **EI-UX-AC-28 (Anleitung, Menü ohne Speicher)** Im Tab mit `FAKE_SPIELSTAND` L10 öffnet Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit dem Satz „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ statt des Export-Hinweises; „Exportiere zuerst deinen Stand“ kommt nicht vor. „Exportieren“ steht mit 40 % rechts in der Knopfzeile, direkt darüber der Grund „In diesem Fenster wird nichts gesichert.“ in voller Deckkraft (`EO_REF` 722–746 dp); ein Tipp auf „Exportieren“ öffnet nichts. „Schließen“ und „‹ Zurück“ führen ins Menü.
-- [ ] **EI-UX-AC-29 (Ohne Speicher: Übergang)** Mit `FAKE_SPIELSTAND` L10 beginnt Teil 1 nach „Reederei gründen“, sobald der Kern Live ist und das Blatt abgeglitten ist, ohne dass `FAKE_SPIELSTAND` eine Platzbestätigung meldet; vor dem Abgleiten erscheint kein Schritt.
+- [ ] **EI-UX-AC-29 (Ohne Speicher: Übergang)** Mit `FAKE_SPIELSTAND` L10 beginnt Teil 1 nach „Reederei gründen“, sobald der Kern Live ist und das Blatt abgeglitten ist, ohne dass `FAKE_SPIELSTAND` eine Platzbestätigung meldet; vor dem Abgleiten erscheint keine Szene.
 - [ ] **EI-UX-AC-30 (Was ist neu)** Auf `EO_REF`, `EO_KLEIN` und `EO_KLEIN` mit Textgröße 200 % steht nach einem Update das Sheet „Was ist neu“ mit Version, Neuerungen, „Behoben“ und „Weiter“; „Weiter“ liegt ganz im Bild unter `daumen_oben`, kein Text ist abgeschnitten, und der letzte Punkt ist durch Scrollen erreichbar. Belege `was-ist-neu-393.png` (393 × 852), `was-ist-neu-320.png`, `was-ist-neu-320-200.png` in `production/qa/evidence/`.
+- [ ] **EI-UX-AC-31 (Kopfzeile einzeilig)** Auf `EO_REF`, `EO_SE` und `EO_KLEIN`, mit und ohne Band, bei 100 %, 130 % und 200 % und mit Kasse 100 000 und 9 999 999, ist die Kopfzeile in E1 bis E4 genau eine Textzeile hoch, kein Zeichen ist abgeschnitten, und zwischen links und rechts liegen mindestens 12 dp. Entfällt ein Teil, dann nur in der Reihenfolge aus Layout Zones. (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+- [ ] **EI-UX-AC-32 (Kopfzeile, Werte)** In E3 läuft die Uhrzeit von `t_g` bis zur Ankunft, nie rückwärts; in E4 steht „Kasse 100 000 + 6 300“, nie „106 300“. Die Zeitzeile von 17 ist in E1 bis E4 nicht zu sehen.
+- [ ] **EI-UX-AC-33 (Überspringen)** „Überspringen“ in E2 und E3 zeigt im nächsten Bild E4 mit Erlös; E1, E4 und E5 haben den Knopf nicht.
+- [ ] **EI-UX-AC-34 (Reduzierte Bewegung)** Mit „Bewegung reduzieren“ An stehen E2 und E3 als Standbild mit „Weiter ›“ und warten auf den Tipp; E4 zeigt den Erlös im ersten Bild; es gibt keine Kamerafahrt.
+- [ ] **EI-UX-AC-35 (Rückblick)** „Einstieg wiederholen“ zeigt E2 bis E4 mit „Rückblick“ in der Kopfzeile; in keinem Bild stehen Kasse oder „+“.
+- [ ] **EI-UX-AC-36 (Texte der Ziele)** Jede Zeile der Tabelle „Texte der Ziele“ erscheint unter ihrer Bedingung wörtlich mit ihren Knöpfen; der Knopf „Investieren“ in Z3 fehlt, solange die Kasse den nächsten Kauf nicht deckt.
+- [ ] **EI-UX-AC-37 (Länge)** Kein Text einer Szene oder eines Ziels hat mehr als drei Sätze. Auf `EO_KLEIN` bei 100 % hat keiner mehr als 5 Zeilen und keiner scrollt.
+- [ ] **EI-UX-AC-38 (Zielkarte, Lage)** Zielkarte und Zielzeile enden bei 730 / 587 / 488 dp. Ein Tipp auf die freie Karte darüber und auf jede Pille der Leiste wirkt wie ohne sie; ein Tipp auf ihre Fläche erreicht die Karte nicht.
+- [ ] **EI-UX-AC-39 (Kein vorgetäuschter Engpass)** In Z2 mit leerer Liste enthält der Bildschirm weder Raute noch Balken, und der Text nennt weder Ort noch Zeitpunkt.
+- [ ] **EI-UX-AC-40 (Zustand ohne Farbe)** In Graustufen sind gefüllte und offene Segmente an Fläche gegen Umriss zu unterscheiden.
 
 ---
 
@@ -842,7 +935,7 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 | EI-UX-OQ-6 | ~~T2-2 „so viel bringt die Maßnahme voraussichtlich“ klingt nach einem Betrag; die Prognose zeigt nie eine Zahl (Säule 3; `player-journey.md`, Phase 3).~~ **Entschieden (Entscheidung des Nutzers 2026-12-10):** Empfehlung übernommen, T2-2 „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“ **Erledigt:** Component Inventory, Wireframe 6, Localization, EI-UX-AC-22; Nachzug in 19 Regel 10. | „so wirkt die Maßnahme voraussichtlich“. Nachzug in 19 Regel 10. | `game-designer` | erledigt |
 | EI-UX-OQ-7 | ~~Schritt 6 im Tab ohne Speicher (L10): Das Band heißt dann „Speichern nicht möglich“, der Text spricht von „Probe im Browser“ und Umzug.~~ **Entschieden (Entscheidung des Nutzers 2026-12-10):** Empfehlung übernommen. Ohne Speicher (L10) entfällt Schritt 6 auch im Tab; Teil 1 hat 5 Schritte. **Erledigt:** Purpose, Schrittanzeige, States & Variants (Tab, 6 Schritte, Ohne Speicher), EI-UX-AC-7, -8, -18; Nachzug in 19 Regel 7. | Schritt 6 ohne Speicher überspringen (Band ohne Umzug-Weg); Nachzug in 19 Regel 7. | `game-designer` | erledigt |
 | EI-UX-OQ-8 | Ist AccessKit im Godot-Web-Export aktiv, auch wenn das MVP keinen Screenreader vorsieht? Dann bräuchte die Sperre des Schritts einen leeren Fokusbaum. | Im UI-Spike prüfen; falls aktiv, Fokus-Reihenfolge aus der Checkliste umsetzen. | `technical-director`, `ui-programmer` | vor dem ersten UI-Spike |
-| EI-UX-OQ-9 | Liegen Heimathafen, Startlinie, Startschiff und Frachtpunkte in der Übersicht auf allen Fixtures über der Oberkante der Textkarte (555,5 / 412,5 / 313,5 dp bei drei Zeilen)? Regel 6 verbietet das Verschieben der Karte während eines Schritts. | Mit den Weltdaten im Mockup messen; liegt ein Element darunter, ruft Einstieg vor dem Teil „Welt“ mit `sheet_oben` = Oberkante der Textkarte (Karte, `auto_versatz`). Nachzug in 15 und 19. | `ux-designer`, Karte | vor dem Vertical Slice |
+| EI-UX-OQ-9 | **Für Teil 1 gegenstandslos** seit 2026-12-24 (kein Ring in der Eröffnung). Bleibt für T2-1: Liegt jede Marke in der Übersicht über der Oberkante der Textkarte (555,5 / 412,5 / 313,5 dp bei drei Zeilen)? | Mit den Weltdaten messen; liegt eine darunter, ruft Einstieg „Welt“ mit `sheet_oben` = Oberkante der Textkarte. | `ux-designer`, Karte | vor dem Vertical Slice |
 | EI-UX-OQ-10 | Neue Muster Textkarte, Hervorhebung, nummerierte Lesezeile, Vollbild-Zustand und Tupfen in `interaction-patterns.md` aufnehmen (PB-OQ-2). Dazu die Abweichungen von bestehenden Mustern (Review-Befund 11): der Link „Spielstand importieren“ ist als E1 geführt, E1 ist aber ein Eintrag mit Pfeil (Textform fehlt in der Bibliothek); Anleitung (Variante Start), Meldebildschirm und Uhr-Rückfrage sind Sheets ohne Griff, R1 kennt nur die Variante ohne Knopfzeile; K9 (Knopftext bricht um) steht in `brennpunkt.md`, nicht in der Musterbibliothek; der Grund als eigene Zeile über der Knopfzeile (Wireframe 2c) erweitert L3; „Ja, stimmt“ als unumkehrbare Antwort erweitert die Liste in E6; die Grund-Zeile von Meldebildschirm und Uhr-Rückfrage steht in Rolle Feld halbfett statt Nebentext (L1). | Nach Freigabe dieser Spec. | `ux-designer` | nach Freigabe |
 | EI-UX-OQ-11 | Nach Freigabe: OQ-PJ-6 schließen; 19 OQ-9 als beantwortet markieren (Band beendet keinen Schritt); HB-OQ-7 schließen (4 dp); SP-OQ-1 nachprüfen (19 Regel 4 und AC-2 nennen schon „Sheet“). | – | `ux-designer`, Nutzer | nach Freigabe |
 | EI-UX-OQ-12 | Gilt für die Android-Anleitung später `beforeinstallprompt` (19 OQ-2)? Diese Spec zeigt bis dahin den allgemeinen Text. | offen lassen bis zum Spike | `ux-designer` | Prüfpunkt A |
@@ -851,3 +944,6 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 | EI-UX-OQ-15 | 19 regelt für die Uhr-Rückfrage nur „→ Laden nach … Antwort“ (States) und nicht, was nach „Nein“ zu sehen ist; auch nicht, worüber die Rückfrage mitten im Besuch steht. Die Spec zeigt nach „Nein“ den Hinweis ohne Knöpfe wie bei L9 (der Kern rechnet nicht und fragt beim nächsten Start erneut) und die Rückfrage stets über dem Ladebildschirm, der Karte und Stapel deckt (Spec-Entscheidungen). | In 19 States (Meldung) und UI Requirements nachziehen: nach „Nein“ Hinweis ohne Aktion bis zum neuen Öffnen; Rückfrage über dem Ladebildschirm auch mitten im Besuch. | `game-designer` | vor `/create-epics` |
 | EI-UX-OQ-16 | 19 Interactions with Other Systems (Zeile Spielstand) nennt einen „Import-Auftrag aus der Meldung“; 19 Regel 2 nennt ihre Liste abschließend und gibt dem Meldebildschirm keinen Import, ebenso 19 UI Requirements. Diese Spec folgt Regel 2 (Wireframe 7, Tabelle „Meldung und Uhr-Rückfrage je Grund“). Folge für den Spieler: Nach L5 oder L6 fehlt ein direkter Weg, eine gesicherte `.lws` zurückzuholen; das Gründungsblatt über „Neue Welt“ hat keinen Import-Link, weil der Speicher nicht leer ist (18 Regel 2). Entweder streicht 19 den Satz in Interactions, oder „Importieren“ kommt in die Meldung, mindestens bei L6 (UX-Review Lauf 2, Hinweis 4). | „Importieren ›“ bei L6 in die Meldung aufnehmen, als Eintrag (E1) direkt über „Rohexport ›“; Nachzug in 19 Regel 2 und UI Requirements, der Satz in Interactions bleibt. Grund: Bei L6 sind beide Plätze ungültig, eine früher exportierte `.lws` ist der einzige Weg zurück zum Stand; ohne Eintrag müsste der Spieler erst eine Welt gründen und dann über das Menü importieren. Nicht bei L4 und L5: Der Stand bleibt unverändert und wird mit einem passenden Build wieder lesbar, ein Import würde ihn nach Bestätigung ersetzen. Nicht bei L7: Mit beschädigten Spieldaten startet das Spiel nicht, also lädt auch kein Import (Weltdaten, Edge Cases). Kosten bei L6: Inhalt 275 dp statt `sheet_min` 240, `sheet_oben` 535 / 392 / 293, Import-Eintrag 650–698 / 507–555 / 408–456, unter `daumen_oben` (555,7 / 451,3 / 385,3). Diese Spec ändert Wireframe 7 und Layout Zones erst nach der Entscheidung. | `game-designer` | vor `/create-epics` |
 | EI-UX-OQ-17 | **Entschieden und erledigt (Entscheidung des Nutzers 2026-12-22): 6 dp, in 19 Visual/Audio nachgezogen.** Ursprünglich: 19 Visual/Audio nennt für die Abdeckung „weicher Rand 16 dp wie im Fokus“ und für den Ring 6 dp Abstand zum Rechteck. Läuft der Rand vom Rechteck nach außen, steht der Ring bei 6 bis 8 dp in etwa 31 bis 41 % Abdeckung und hat über Knochenweiß nur 1,80:1 bis 2,25:1, über Knochen-Zwei 2,43:1 bis 2,95:1, also unter 3:1 (UX-Review Lauf 2, Hinweis 6). Die Spec legt den weichen Rand deshalb ganz in den Abstand zwischen Rechteck und Ring (6 dp) und deckt vom Ring an mit vollen 82 % (Spec-Entscheidung; Layout Zones, Accessibility). | In 19 Visual/Audio nachziehen: „weicher Rand im Abstand zwischen Rechteck und Ring, ab dem Ring volle Deckkraft“; die 16 dp des Fokus (Brennpunkte und Maßnahmen) bleiben. Mockup Block 2 beim nächsten Stand anpassen. | `game-designer`, `art-director` | vor `/create-epics` |
+| EI-UX-OQ-18 | Zielkarte und Zielzeile decken den unteren Teil der Karte. In der Übersicht liegt dort meist Meer, in der Nahsicht können Häfen darunter liegen. Soll die Karte ihre Fläche (`kf_unten`) um die Zielzeile verkleinern? | Nein: Übersicht unverändert lassen; in der Nahsicht die Zielzeile ausblenden. Braucht einen Nachzug bei 17 und Karte. | `ux-designer`, 15, 17 | vor der Story zur Zielkarte |
+| EI-UX-OQ-19 | Nachzug in 17 Regel 26: Die Zeitzeile weicht in E1 bis E4 der Kopfzeile der Eröffnung (Entwurf vom Nutzer freigegeben am 2026-12-24; HB-OQ-13 in `hauptbildschirm.md`). | Wortlaut liegt beim Koordinator. | 17 | vor Story einstieg/029 |
+| EI-UX-OQ-20 | Reichen 3,4 s für E2 und 9 s für E3 zum Lesen, auch bei 200 % Textgröße? | Im Playtest prüfen (19 AC-24). | `ux-designer` | Vertical Slice |
