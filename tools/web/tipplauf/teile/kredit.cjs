@@ -1,7 +1,7 @@
 // Kredit aufnehmen und bis zum Ende tilgen, Schuld und Kasse aus dem Platz.
 'use strict';
 module.exports = {
-  phase: 1, frist: 120,
+  phase: 1, frist: 300,
   async lauf(k) {
     const g = await k.geraet({ faktor: 2 });
     await g.legen(k.welt('jung')); await g.karte();

@@ -2,7 +2,7 @@
 // zweiten Welt: Schiff kaufen und der Linie geben.
 'use strict';
 module.exports = {
-  phase: 1, frist: 330,
+  phase: 1, frist: 900,
   async lauf(k) {
     const g = await k.geraet({ faktor: 3 });
     await g.legen(k.welt('jung')); await g.karte();

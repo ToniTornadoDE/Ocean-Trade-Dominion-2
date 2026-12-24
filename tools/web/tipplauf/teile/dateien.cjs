@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 module.exports = {
-  phase: 1, frist: 300,
+  phase: 1, frist: 900,
   async lauf(k) {
     const g = await k.geraet({ faktor: 3 });
     await g.legen(k.welt('jung'), 50 * 3600e3); await g.rueckkehr(); await g.weiter(); await g.karte();

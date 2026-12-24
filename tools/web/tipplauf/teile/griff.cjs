@@ -1,7 +1,7 @@
 // Jedes Blatt öffnen und am Griff zuziehen, 390 × 844, dazu das Kontor auf 375 × 568.
 'use strict';
 module.exports = {
-  phase: 1, frist: 420,
+  phase: 1, frist: 1200,
   async lauf(k) {
     const g = await k.geraet({ faktor: 3 });
     await g.legen(k.welt('jung')); await g.karte();

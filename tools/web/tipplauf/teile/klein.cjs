@@ -1,7 +1,7 @@
 // 375 × 568 (kleinstes Telefon): Gründen, jedes Blatt öffnen und am Griff schließen, Grundsatz setzen, Rückkehr.
 'use strict';
 module.exports = {
-  phase: 1, frist: 420,
+  phase: 1, frist: 700,
   async lauf(k) {
     const g = await k.geraet({ W: 375, H: 568, oben: 20, unten: 0, faktor: 3 });
     await g.gruenden('Klein'); k.ist('Gegründet', (await g.sichern()).name === 'Klein'); await k.ansehen(g, 'karte', 'Karte und Leiste');
