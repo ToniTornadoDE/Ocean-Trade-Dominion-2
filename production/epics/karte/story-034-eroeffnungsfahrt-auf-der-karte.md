@@ -41,6 +41,7 @@ Sichtbar einmal nach der Gründung: Die Karte fährt auf Start- und Zielhafen, d
 - Rufe von 19: Beginn mit Schiff und beiden Häfen, gezeigte Zeit je Bild, Umschlag, Erlös, Ende.
 - Nur das Startschiff steht zur gezeigten Zeit, alles andere beim Snapshot; Rümpfe über `rumpf_ort` (Story 004).
 - Die Menge (TEU) übergibt 19 mit dem Umschlag, nicht `ladung_teu` lesen: Dort steht nach der Ankunft schon die Rückladung.
+- Kisten auf dem Rumpf zählen nach der Menge von 19 mal dem Anteil des Umschlags (Regel 23).
 - Den Betrag übergibt 19 fertig; die Karte liest Wirtschaft und Abrechnung nicht.
 - Alle Werte liegen in `assets/data/darstellung/karte.json`; alle Formen werden selbst gezeichnet, ohne fremde Assets.
 
@@ -80,5 +81,5 @@ Sichtbar einmal nach der Gründung: Die Karte fährt auf Start- und Zielhafen, d
 
 ## Dependencies
 
-- Depends on: `production/epics/karte/story-027-container-und-kran-am-kai.md`, `production/epics/karte/story-028-kielwasser.md`, `production/epics/karte/story-033-kran-arbeitet.md`
+- Depends on: `production/epics/karte/story-027-container-und-kran-am-kai.md`, `production/epics/karte/story-028-kielwasser.md`, `production/epics/karte/story-033-kran-arbeitet.md`, `production/epics/karte/story-039-ladung-auf-dem-rumpf.md`
 - Unlocks: None (Paket C baut darauf auf)

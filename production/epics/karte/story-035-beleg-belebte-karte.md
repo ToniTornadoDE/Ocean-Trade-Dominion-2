@@ -1,7 +1,7 @@
 # Story 035: Beleg belebte Karte: leiser als jedes Zeichen
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Blocked — BLOCKED: wartet auf die Stories 029 bis 033
+> **Status**: Blocked — BLOCKED: wartet auf die Stories 029 bis 033 und 040 bis 042
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -31,8 +31,8 @@ Belegt mit allen Zierelementen zusammen, dass die Belebung nichts verdeckt, nich
 
 ## Acceptance Criteria
 
-- [ ] **AC-48** (Regel 17, leiser als jedes Zeichen) **GIVEN** `KN_M` mit allen Zeichenarten und feste Zier-Phasen, **WHEN** mit und ohne Belebung gezeichnet und an 50 Punkten getippt wird, **THEN** sind Zeichenliste, Platzwahl und Treffer gleich, Kommando-Log und Prüfsumme unverändert, und jedes Zierelement liegt auf Z1 oder Z2.
-- [ ] **AC-51** (Regel 17, Abstand und Kontrast) **GIVEN** `KN_M` und `KN_S1` in Übersicht und Nahsicht, **WHEN** 12 gleichmäßig verteilte Phasen geprüft werden, **THEN** hält jede Welle, jedes Fischerboot, jede Möwe und jeder Strich des Kielwassers 12 dp zu Namen, Zahlen, Frachtpunkten, Marken, Kerben und Bahnenband, kein Boot liegt näher als 12 dp an einer Route, und jeder Name hat gegen den Untergrund mindestens 4,5:1.
+- [ ] **AC-48** (Regel 17, leiser als jedes Zeichen) **GIVEN** `KN_M` mit allen Zeichenarten und feste Zier-Phasen, **WHEN** mit und ohne Belebung gezeichnet und an 50 Punkten getippt wird, **THEN** sind Zeichenliste, Platzwahl und Treffer gleich, Kommando-Log und Prüfsumme unverändert, und jedes Zierelement liegt auf Z1, Z2 oder Z3. Die Kisten auf Rümpfen zählen als Teil des Rumpfs und stehen in beiden Zeichenlisten.
+- [ ] **AC-51** (Regel 17, Abstand und Kontrast) **GIVEN** `KN_M` und `KN_S1` in Übersicht und Nahsicht, **WHEN** 12 gleichmäßig verteilte Phasen geprüft werden, **THEN** hält jede Welle, jedes Fischerboot, jede Möwe und jeder Strich des Kielwassers 12 dp zu Namen, Zahlen, Frachtpunkten, Marken, Kerben und Bahnenband, kein Boot liegt näher als 12 dp an einer Route, jeder Name hat gegen seine Kontur über dem tatsächlichen Hintergrund mindestens 4,5:1 und jede Route gegen das Meer daneben mindestens 3:1.
 - [ ] **AC-56** (Visual) `kn-belebt.png`, `kn-belebt-nah.png` und `kn-belebt-grau.png` **GIVEN** `KN_M` mit einem Engpass, einer Prognose und einem Nachweis, **WHEN** aufgenommen, **THEN** sind Route, Engpass-Marke, Prognose, Nachweis und Rümpfe auch in Graustufen von jeder Zier zu unterscheiden, und keine Zier hat einen spitzen Winkel. Ob der Blick zuerst auf die Marke fällt, beurteilt der Nutzer am Bild.
 - [ ] **HB-19** (`design/ux/hauptbildschirm.md`): Ein Tipp auf eine Möwe, eine Wolke, ein Fischerboot oder einen Kran bewirkt dasselbe wie an derselben Stelle ohne Belebung.
 
@@ -77,5 +77,5 @@ Belegt mit allen Zierelementen zusammen, dass die Belebung nichts verdeckt, nich
 
 ## Dependencies
 
-- Depends on: Stories 027 bis 033
+- Depends on: Stories 027 bis 033 und 038 bis 042
 - Unlocks: Story 036

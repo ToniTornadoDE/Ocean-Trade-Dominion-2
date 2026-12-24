@@ -32,7 +32,7 @@ Sichtbar am Heimathafen: Ein Lichtpunkt an der Küste mit einem weichen Kegel, d
 ## Acceptance Criteria
 
 - [ ] **Umlauf** (Regel 18): Der Kegel dreht sich in 9 s einmal gleichmäßig; Punkt und Kegel blinken nie. Keine Fläche wechselt mehr als 3-mal je Sekunde.
-- [ ] **Ausblenden** (Regel 17, 18): In Richtung von Land, Namen und Marken ist der Kegel unsichtbar; jeder Name hat in 12 Phasen mindestens 4,5:1.
+- [ ] **Ausblenden** (Regel 17, 18): In Richtung von Land, Namen und Marken ist der Kegel unsichtbar; jeder Name hat in 12 Phasen gegen seine Kontur mindestens 4,5:1.
 - [ ] **Reduzierte Bewegung** (Teil von AC-50): Der Kegel fehlt, der Punkt steht. Ohne Heimathafen in der Lesesicht fehlen beide.
 
 ---

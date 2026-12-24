@@ -190,7 +190,7 @@ Das eine Unterscheidungsmerkmal je Klasse ist die **Anzahl der Laderaum-Segmente
 | Klasse 2, groß (MVP) | etwa 22 × 8 dp | 2, ein Querschnitt von 2 dp |
 | Spätere Klassen | länger | je ein Segment mehr |
 
-- **Eigene Rümpfe:** volles Knochenweiß, ungemustert. Jeder Rumpf trägt einen Petrol-Rand von 2 dp, der die Linie unterbricht, denn gegen die Hausfarbe hat Knochenweiß nur 1,53:1 bis 2,19:1. Das Schiff ist neutraler Arbeiter, das Netz gehört mir: Besitz liest man am Netz, Lage am Abstand. Ausnahme: Eigene Schiffe, die nicht zum Takt zählen (unzugeteilt, in Überführung, ausscheidend), erscheinen als Umriss (Entscheidung des Nutzers, GDD Schiffe und Reisen).
+- **Eigene Rümpfe:** volles Knochenweiß, ungemustert. Sie tragen ihre Ladung als kleine Kisten in gedämpfter Hausfarbe, eine je 30 TEU (Karte Regel 23); der Trenner der Laderaum-Segmente bleibt frei und zählbar (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Jeder Rumpf trägt einen Petrol-Rand von 2 dp, der die Linie unterbricht, denn gegen die Hausfarbe hat Knochenweiß nur 1,53:1 bis 2,19:1. Das Schiff ist neutraler Arbeiter, das Netz gehört mir: Besitz liest man am Netz, Lage am Abstand. Ausnahme: Eigene Schiffe, die nicht zum Takt zählen (unzugeteilt, in Überführung, ausscheidend), erscheinen als Umriss (Entscheidung des Nutzers, GDD Schiffe und Reisen).
 - **Fremde Rümpfe:** gedämpfte Tonstufe Fremd 1 bis 3 plus Rumpfmuster als Verkleinerung des Flaggenmusters, weil eine Flagge bei 14 dp nicht lesbar ist. Muster: Längsstreifen, Heckkappe oder Bugkappe. Die Flagge selbst erscheint nur im Detail-Panel.
 - **Routenstärke:** höchstens 5 dp, damit der Rumpf (6 bis 8 dp breit) immer über die Linie hinaussteht.
 - **Profil für Plakate:** dieselbe Segmentzahl und dieselben Abstände wie die Draufsicht. Die Regel gilt ab jetzt, auch wenn das Profil erst später gebraucht wird.
@@ -203,26 +203,29 @@ Das eine Unterscheidungsmerkmal je Klasse ist die **Anzahl der Laderaum-Segmente
 
 ### Belebung
 
-(Entscheidung des Nutzers 2026-12-24, neuer Einstieg; Regeln, Zustände und Werte in Karte und Netzdarstellung, Regeln 17 bis 21)
+(Entscheidung des Nutzers 2026-12-24, neuer Einstieg; Regeln, Zustände und Werte in Karte und Netzdarstellung, Regeln 17 bis 24)
 
 Die Belebung ist die Landschaft unter dem Netz. Sie zeigt, dass die Welt lebt, und sagt nie, wie es steht. Alle Formen sind selbst gezeichnet, es gibt keine fremden Assets.
 
 | Element | Form | Ton | Bewegung |
 | ---- | ---- | ---- | ---- |
 | Wellen | kurze, weiche Wellenlinie | Küstenlinie oder dunkler | hebt und senkt sich, wandert langsam |
-| Brandung | zwei weiche Säume vor der Küste | Küstenlinie, höchstens 20 % | läuft auf die Küste zu |
-| Wolken | weicher Fleck mit versetztem Schatten | Aufhellung höchstens 6 %, Schatten höchstens 15 % | zieht in Minuten über die Karte, nie zwei übereinander |
+| Brandung | zwei weiche Säume vor der Küste | Küstenlinie, höchstens 34 %, an Routen ausgeblendet | läuft auf die Küste zu |
+| Wolken | weicher Fleck mit versetztem Schatten | Aufhellung höchstens 12 % (Nahsicht 6 %), Schatten höchstens 15 % | zieht in Minuten über die Karte, nie zwei übereinander |
 | Möwen | zwei verbundene weiche Bögen | Knochen-Zwei, 50 % | kreist langsam |
 | Fischerboote | Seitenansicht, ein Segel, alle Ecken gerundet | Knochen-Zwei, 50 % | dümpelt |
 | Leuchtfeuer | Punkt mit weichem Lichtkegel | warmes Weiß, Punkt 40 %, Kegel höchstens 25 % | dreht sich gleichmäßig, blinkt nie |
 | Kran | Portal aus geraden Strichen | Knochen-Zwei, 70 % | Haken fährt nur, wenn ein Schiff am Kai liegt |
 | Container am Kai | gestapelte Rechtecke, höchstens 16 | Hausfarbe und Knochen-Zwei, je 70 % | keine |
 | Kielwasser | kurze Striche schräg hinter dem Bug | Knochen-Zwei, 50 % | wandert nach hinten und blendet aus |
+| Eigene Rümpfe | unverändert | unverändert | schaukeln sanft, höchstens 3 Grad |
+| Laufstriche | kurze Striche auf der eigenen Linie | Knochenweiß, 75 % | laufen langsam |
+| Hafenring | ein dünner Ring um den eigenen Hafen | Knochen-Zwei, höchstens 50 % | läuft bei Ankunft und Ablegen einmal aus |
 
-- **Leiser als jedes Zeichen.** Belebung liegt unter allen Linien, Häfen, Rümpfen, Marken und Namen. Freie Zier hat höchstens 3,14:1 gegen den Petrol-Grund, Kran und Container höchstens 4,59:1. Messing, Zinnober und volles Knochenweiß sind für sie gesperrt.
+- **Leiser als jedes Zeichen.** Belebung liegt unter allen Linien, Häfen, Rümpfen, Marken und Namen; nur Laufstriche und Hafenring liegen über den Routen, aber unter Häfen, Rümpfen, Marken und Namen. Freie Zier hat höchstens 3,14:1 gegen den Petrol-Grund, Kran und Container höchstens 4,59:1. Messing, Zinnober und volles Knochenweiß sind für sie gesperrt.
 - **Rund bleibt rund.** „Ecke heißt Aussage“ gilt weiter: kein spitzer Winkel in Segel, Möwe oder Wolke. Die rechten Winkel von Kran und Kisten sind erlaubt, weil nur Winkel unter 90 Grad reserviert sind. Die Spitze des Lichtkegels liegt unter dem Leuchtpunkt.
 - **Kein Verwechseln.** Rümpfe stehen in Draufsicht auf einer Linie, Fischerboote in Seitenansicht abseits jeder Linie. Ein Boot trägt weder Bug noch Laderaum-Segment.
-- **Hausfarbe an den Kisten** heißt: Fracht, die dein Netz erreicht. Das ist die einzige Stelle neben der Route, und nur gedämpft.
+- **Hausfarbe an den Kisten** heißt: Fracht, die dein Netz erreicht. Neben der Route steht sie nur hier und auf der Ladung eigener Rümpfe, immer gedämpft.
 
 *Test: Halte das Bild in Graustufen an. Findest du die Engpass-Marke zuerst, ist die Belebung leise genug.*
 
@@ -358,12 +361,15 @@ Alle drei Stufen liegen unter der dunkelsten Hausfarbe (4,81:1). Das eigene Netz
 | Messing auf Petrol-Hoch | 4,29:1 | zulässig |
 | Fremd 2 und 3 auf Petrol-Hoch | 2,82:1 und 2,52:1 | unter 3:1, Routen meiden Land |
 | Zinnober gegen Messing | 1,69:1 | Helligkeit trennt kaum, die Form trennt |
-| Name (Knochen-Zwei) auf Petrol-Hoch unter Wolke mit 6 % Aufhellung | 4,54:1 | Grenze für Wolken; bei 12 % wären es 3,92:1 |
-| Name auf Petrol-Grund über Brandung mit 20 % | 5,31:1 | zulässig; ab 30 % unter 4,5:1 |
-| Zinnober auf Petrol-Grund unter Wolke mit 6 % | 3,04:1 | gerade zulässig, der Knochenweiß-Rand trägt mit |
+| Name (Knochen-Zwei) gegen seine Kontur (Petrol 85 %) auf Petrol-Hoch unter Wolke mit 12 % | 6,73:1 | zulässig; ohne Kontur nur 3,92:1 und höchstens 6 % Wolke |
+| Name gegen seine Kontur über Brandung mit 34 % und Wolke mit 12 % | 6,54:1 | zulässig; ohne Kontur nur 3,21:1 |
+| Dunkelste Hausfarbe / Fremd 1 auf Petrol-Grund unter Wolke mit 12 % | 3,48:1 / 3,33:1 | zulässig; mit Brandung dazu unter 3:1, deshalb blendet sie an Routen aus |
+| Kisten auf eigenem Rumpf (Hausfarbe, halb Petrol) | 3,65:1 bis 4,74:1 | zulässig |
+| Laufstriche (Knochenweiß 75 %) auf Hausfarbe | 1,35:1 bis 1,82:1 | reine Zier |
+| Engpass-Marke auf Petrol-Grund unter Wolke mit 12 %: Rand / Füllung | 7,61:1 / 2,57:1 | zulässig, der Knochenweiß-Rand trägt |
 | Knochen-Zwei 50 % / 70 % auf Petrol-Grund | 2,95:1 / 4,39:1 | Töne der Belebung |
 
-Die vier letzten Zeilen sind am 2026-12-24 per Skript nach WCAG gerechnet.
+Die sechs letzten Zeilen sind am 2026-12-24 per Skript nach WCAG gerechnet.
 
 ### Bereiche und Ozeane
 

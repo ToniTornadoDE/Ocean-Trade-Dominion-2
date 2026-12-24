@@ -34,7 +34,7 @@ Sichtbar überall: Das Meer bewegt sich leise, und an den Küsten läuft Brandun
 - [ ] **AC-8, Anteil Belebung** (`bildrate`): Bewegt sich Belebung im Bild und ist `zier_fps` 10, ist die Bildrate 10 mit und ohne fahrende Rümpfe, nie 11 oder 20. Bei stehender Belebung gelten die Werte aus Story 009 unverändert.
 - [ ] **AC-49** (Regel 17, Zustände) **GIVEN** laufende Belebung, **WHEN** nacheinander Ruhe, offenes Sheet, Fokus, Nachweis-Folge, Lauf und wieder Ruhe gelten, **THEN** bewegt sie sich, steht, steht mit 30 % Deckkraft, steht, fehlt und läuft von derselben Phase weiter. Nach 60 s im Hintergrund ist die Phase dieselbe wie davor.
 - [ ] **AC-50** (Regel 17, reduzierte Bewegung) **GIVEN** laufende Belebung, **WHEN** reduzierte Bewegung eingeschaltet wird, **THEN** sind zwei Bilder im Abstand von 2 s ohne fahrende Rümpfe gleich; Möwen, Lichtkegel und Kielwasser fehlen, der Punkt des Leuchtfeuers steht.
-- [ ] **Wellen und Brandung** (Regel 18): Kein Wellenstrich berührt Land; jeder hält 12 dp Abstand nach Regel 17. Die Brandung überschreitet 20 % Deckkraft in keiner Phase.
+- [ ] **Wellen und Brandung** (Regel 18): Kein Wellenstrich berührt Land; jeder hält 12 dp Abstand nach Regel 17. Die Brandung überschreitet 34 % Deckkraft in keiner Phase und fehlt näher als 12 dp an einer Route.
 
 ---
 
@@ -82,5 +82,5 @@ Sichtbar überall: Das Meer bewegt sich leise, und an den Küsten läuft Brandun
 
 ## Dependencies
 
-- Depends on: Schnitt des Untergrunds aus Paket D (`Karte.zier_ueber_meer()`, `Karte.zier_ueber_land()`; beim Anlegen dieser Story noch nicht committet), Freigabe von `adr-vorschlag-b.md`, `production/epics/karte/story-009-bildrate-und-render-on-demand.md`
-- Unlocks: Stories 030 bis 033, 036
+- Depends on: Schnitt des Untergrunds aus Paket D (`Karte.zier_ueber_meer()`, `Karte.zier_ueber_land()`; beim Anlegen dieser Story noch nicht committet), Freigabe von `adr-vorschlag-b.md`, `production/epics/karte/story-038-kontur-der-kartentexte.md`, `production/epics/karte/story-009-bildrate-und-render-on-demand.md`
+- Unlocks: Stories 030 bis 033, 036, 040 bis 042

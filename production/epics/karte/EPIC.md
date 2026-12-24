@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 37 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 037 am 2026-12-24; Stand 2026-12-24: 16 Done, 8 In Review, 2 In Progress, 3 Ready, 8 Blocked); Tabelle unter „Stories“
+> **Stories**: 42 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 042 am 2026-12-24; Stand 2026-12-24: 16 Done, 8 In Review, 2 In Progress, 5 Ready, 11 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -100,8 +100,13 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 035 | [Beleg belebte Karte: leiser als jedes Zeichen](story-035-beleg-belebte-karte.md) | Visual/Feel | Blocked | ADR-0007 |
 | 036 | [Bildrate und Akku der Belebung am iPhone messen](story-036-belebung-am-iphone-messen.md) | Integration | Blocked | ADR-0007, ADR-0008 |
 | 037 | [Vorschau der ersten Fernlinie](story-037-vorschau-der-ersten-fernlinie.md) | Visual/Feel | Ready | ADR-0007 |
+| 038 | [Dunkle Kontur um alle Kartentexte](story-038-kontur-der-kartentexte.md) | Visual/Feel | Ready | ADR-0007 |
+| 039 | [Ladung auf eigenen Rümpfen](story-039-ladung-auf-dem-rumpf.md) | Visual/Feel | Ready | ADR-0007 |
+| 040 | [Eigene Rümpfe schaukeln sanft](story-040-ruempfe-schaukeln.md) | Visual/Feel | Blocked | ADR-0007 |
+| 041 | [Laufstriche auf eigenen Linien](story-041-laufstriche.md) | Visual/Feel | Blocked | ADR-0007 |
+| 042 | [Ring bei Ankunft und Ablegen](story-042-hafenring.md) | Visual/Feel | Blocked | ADR-0007 |
 
-**Belebte Karte (2026-12-24, Entscheidung des Nutzers, neuer Einstieg).** Die Stories 027 bis 036 stehen in Baureihenfolge; 037 ist unabhängig und kann jederzeit gebaut werden. 027 bis 034 sind je für sich sichtbar, 035 belegt das Ganze, 036 misst am iPhone. 027 und 028 brauchen nur den Schnitt des Untergrunds (Paket D). 029 bis 033 warten auf den Nachtrag zu ADR-0007 §5 (`adr-vorschlag-b.md`), 034 zusätzlich auf den Vorlauf der Gründung (`design/gdd/einstieg.md`, N10). Neue Kriterien: KN AC-48 bis AC-57 sowie die geänderten AC-8, AC-33 und AC-36.
+**Belebte Karte (2026-12-24, Entscheidung des Nutzers, neuer Einstieg).** Baureihenfolge: 038, 039, 027, 028, dann 029 bis 033, 040 bis 042, 034, zuletzt 035 und 036; 037 ist unabhängig. 027 bis 034 und 037 bis 042 sind je für sich sichtbar, 035 belegt das Ganze, 036 misst am iPhone. 027 und 028 brauchen nur den Schnitt des Untergrunds (Paket D). 029 bis 033 und 040 bis 042 warten auf den Nachtrag zu ADR-0007 §5 (`adr-vorschlag-b.md`), 034 zusätzlich auf den Vorlauf der Gründung (`design/gdd/einstieg.md`, N10). Neue Kriterien: KN AC-48 bis AC-62 sowie die geänderten AC-8, AC-33 und AC-36.
 
 **Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-47 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
 
@@ -115,7 +120,7 @@ QL-STORY-READY übersprungen (Lean-Modus).
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-57) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
+- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-62) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
 - Logic and Integration stories have passing tests in `tests/unit/karte/` and `tests/integration/karte/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)

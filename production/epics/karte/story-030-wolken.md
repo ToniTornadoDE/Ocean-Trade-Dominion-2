@@ -31,7 +31,7 @@ Sichtbar vor allem in der Übersicht: Sechs weiche Wolken ziehen langsam über d
 
 ## Acceptance Criteria
 
-- [ ] **Lesbarkeit** (Regel 17, 18): In 12 gleichmäßig verteilten Phasen hat jeder Hafenname über Land, Meer und Brandung mindestens 4,5:1; die Aufhellung bleibt bis 6 %, der Schatten bis 15 %.
+- [ ] **Lesbarkeit** (Regel 17, 18): In 12 gleichmäßig verteilten Phasen hat jeder Hafenname gegen seine Kontur mindestens 4,5:1 und jede Route gegen das Meer daneben mindestens 3:1; die Aufhellung bleibt in der Übersicht bis 12 %, in der Nahsicht bis 6 %, der Schatten bis 15 %.
 - [ ] **Zug** (Regel 18): Jede Wolke braucht 150 bis 290 s über die Karte, tritt außerhalb des Bildes ein und aus und überlagert in keiner Phase eine andere.
 - [ ] **Stehen** (Regel 17): Bei reduzierter Bewegung und unter einem offenen Sheet stehen die Wolken an ihrem Ort.
 
@@ -39,7 +39,7 @@ Sichtbar vor allem in der Übersicht: Sechs weiche Wolken ziehen langsam über d
 
 ## Implementation Notes
 
-- Grenzwerte aus der Art Bible, Abschnitt 4: Name auf Land unter 6 % Aufhellung 4,54:1, zwei Wolken übereinander nur 3,95:1.
+- Die 12 % brauchen die Kontur aus Story 038; ohne sie hielte ein Name auf Land nur bis 6 %. Die Grenze gilt für die Summe der Teilflecken einer Wolke.
 - Alle Werte liegen in `assets/data/darstellung/karte.json`; alle Formen werden selbst gezeichnet, ohne fremde Assets.
 
 ---
