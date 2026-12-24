@@ -13,8 +13,10 @@ const SCHIFF_1: int = 12_582_913
 const MAX_BILDER: int = 200
 ## Schritt der Uhr; unter `lauf_min_s` (1800), damit kein Lauf des Zeitraffers beginnt.
 const SCHRITT_S: int = 1000
-## Schritte während der ersten Reise (9750 s).
+## Schritte während der Rückreise (9750 s).
 const SCHRITTE: int = 8
+## Obergrenze der Schritte, bis das Schiff in Rotterdam wieder ablegt: zwei Takte der Stufe 0.
+const ABFAHRT_SCHRITTE: int = 173
 ## Zulässige Abweichung des Orts vom erwarteten Anteil der Strecke.
 const TOLERANZ: float = 0.03
 ## Weg ab dem Kern des Starthafens in dp (Karte AC-47, Küstenfrachter): darunter ist noch keine Marke der Heckwelle neben dem
@@ -68,6 +70,33 @@ func _starten(reduziert: bool) -> Host:
 	return host
 
 
+# Rückt die Uhr um einen Schritt vor, bis der Kern sie live erreicht hat.
+func _schritt(host: Host) -> void:
+	var kern: Kern = host.start_ergebnis().kern
+	_uhr_s += SCHRITT_S
+	for _b: int in MAX_BILDER:
+		await get_tree().process_frame
+		if kern.spielzeit_s() == _uhr_s and kern.zustand() == KernZustand.LIVE:
+			break
+	await _bilder(3)
+
+
+func _schiff(host: Host) -> SchiffeLesesicht.SchiffSicht:
+	return (host.start_ergebnis().kern.lesesicht_register().sicht(&"schiffe") as SchiffeLesesicht).schiff(SCHIFF_1)
+
+
+# Die erste Reise liegt im Vorlauf der Gründung (investitionen/018): Beim Öffnen liegt das Startschiff in Rotterdam. Wartet
+# auf die Abfahrt der Rückreise.
+func _bis_rueckreise(host: Host) -> void:
+	assert_int(_schiff(host).hafen).is_equal(ROTTERDAM)
+	assert_int(_eintraege(host, false).size()).is_equal(0)
+	for _i: int in ABFAHRT_SCHRITTE:
+		if _schiff(host).ziel_hafen == HAMBURG:
+			break
+		await _schritt(host)
+	assert_int(_schiff(host).ziel_hafen).is_equal(HAMBURG)
+
+
 func _bilder(n: int) -> void:
 	for _i: int in n:
 		await get_tree().process_frame
@@ -87,23 +116,19 @@ func _hafen(host: Host, hafen: int) -> Vector2:
 	return karte.bild().transform.nach_bild(karte.weltdaten().hafen_lage(hafen) as Vector2)
 
 
-func test_das_startschiff_rueckt_auf_der_karte_von_hamburg_nach_rotterdam() -> void:
+func test_das_startschiff_rueckt_auf_der_karte_von_rotterdam_nach_hamburg() -> void:
 	var host: Host = await _starten(false)
 	var kern: Kern = host.start_ergebnis().kern
-	var schiff: SchiffeLesesicht.SchiffSicht = (kern.lesesicht_register().sicht(&"schiffe") as SchiffeLesesicht).schiff(SCHIFF_1)
-	var von: Vector2 = _hafen(host, HAMBURG)
-	var strecke: Vector2 = _hafen(host, ROTTERDAM) - von
+	await _bis_rueckreise(host)
+	var schiff: SchiffeLesesicht.SchiffSicht = _schiff(host)
+	var von: Vector2 = _hafen(host, ROTTERDAM)
+	var strecke: Vector2 = _hafen(host, HAMBURG) - von
 	var vorher: float = -1.0
 	var mit_welle: int = 0
 
 	for i: int in SCHRITTE + 1:
 		if i > 0:
-			_uhr_s += SCHRITT_S
-			for _b: int in MAX_BILDER:
-				await get_tree().process_frame
-				if kern.spielzeit_s() == _uhr_s and kern.zustand() == KernZustand.LIVE:
-					break
-			await _bilder(3)
+			await _schritt(host)
 		var ruempfe: Array[Zeichenliste.Eintrag] = _eintraege(host, false)
 		assert_int(ruempfe.size()).override_failure_message("Nach %d s: kein fahrender Rumpf" % (i * SCHRITT_S)).is_equal(1)
 		if ruempfe.size() != 1:
@@ -126,5 +151,6 @@ func test_das_startschiff_rueckt_auf_der_karte_von_hamburg_nach_rotterdam() -> v
 
 func test_mit_reduzierter_bewegung_rueckt_das_schiff_ohne_heckwelle() -> void:
 	var host: Host = await _starten(true)
+	await _bis_rueckreise(host)
 	assert_int(_eintraege(host, false).size()).is_equal(1)
 	assert_int(_eintraege(host, true).size()).is_equal(0)

@@ -14,6 +14,7 @@ const WirtschaftProtokollKlasse := preload("res://tests/support/investitionen/in
 const SrDoubleKlasse := preload("res://tests/support/investitionen/in_sr_double.gd")
 const EgDoubleKlasse := preload("res://tests/support/investitionen/in_eg_double.gd")
 const LtDoubleKlasse := preload("res://tests/support/investitionen/in_lt_double.gd")
+const FrachtDoubleKlasse := preload("res://tests/support/investitionen/in_fracht_double.gd")
 const KiDoubleKlasse := preload("res://tests/support/investitionen/in_ki_double.gd")
 
 ## Weltsekunde "+0" (00:00 Weltzeit).
@@ -64,6 +65,7 @@ class Geruest:
 	var schiffe: SrDoubleKlasse = null
 	var liniennetz: LtDoubleKlasse = null
 	var engpass: EgDoubleKlasse = null
+	var fracht: FrachtDoubleKlasse = null
 
 	## Angebot für [ApiRegister] (Schlüssel aus [method ApiRegister.angebot_schluessel]).
 	func angebot() -> Dictionary:
@@ -72,6 +74,7 @@ class Geruest:
 			ApiRegister.angebot_schluessel(&"schiffe", &"SchiffeApi"): schiffe,
 			ApiRegister.angebot_schluessel(&"liniennetz", &"LiniennetzApi"): liniennetz.api,
 			ApiRegister.angebot_schluessel(&"engpass", &"EngpassApi"): engpass,
+			ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht,
 		}
 
 	## Verdrahtet [param system] über [method register] wie der Kern in `apis_verdrahten` (Matrix ADR-0005 §8).
@@ -91,6 +94,7 @@ static func geruest_bauen() -> Geruest:
 	g.schiffe = SrDoubleKlasse.new(g.protokoll)
 	g.liniennetz = LtDoubleKlasse.new(g.protokoll)
 	g.engpass = EgDoubleKlasse.new(g.protokoll)
+	g.fracht = FrachtDoubleKlasse.new(g.protokoll)
 	return g
 
 

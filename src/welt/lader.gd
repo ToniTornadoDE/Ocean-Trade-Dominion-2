@@ -204,8 +204,8 @@ func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
 			return Verstoss.neu(_STUFE_INHALT, pi.art, IdentitaetRegeldaten.ABSCHNITT, pi.fehler[0],
 					String(pi.fehler[0]))
 		fertig[IdentitaetRegeldaten.ABSCHNITT] = pi.regeldaten
-	# Investitionen nach Liniennetz (Story investitionen/002): Taktstufen und `linien_max` kommen von dort, Regionenzahl und
-	# `start_kais` je Hafen aus der Welt. Wie bei den übrigen Fachsystem-Abschnitten ist ein fehlender Abschnitt hier kein
+	# Investitionen nach Liniennetz (Story investitionen/002): Taktstufen und `linien_max` kommen von dort, Regionenzahl,
+	# `start_kais` je Hafen und die `kapazitaet` des Küstenfrachters aus der Welt. Wie bei den übrigen Fachsystem-Abschnitten ist ein fehlender Abschnitt hier kein
 	# Verstoß (ADR-0004 §5 macht keinen Abschnitt außer `welt` zur Pflicht); `Kern.starten` lehnt den Start ohne System ab.
 	var investitionen: Dictionary = _abschnitt(b, InvestitionenRegeldaten.ABSCHNITT)
 	if not investitionen.is_empty():
@@ -219,8 +219,13 @@ func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
 			var gk: GanzzahlErgebnis = Ganzzahl.lesen((roh as Dictionary)["start_kais"])
 			assert(gk.ok, "start_kais der Welt ist nach Stufe 2 lesbar")
 			start_kais.append(gk.wert)
+		var kapazitaet_k: int = 0
+		for roh: Variant in welt["schiffsklassen"] as Array:
+			if Ganzzahl.lesen((roh as Dictionary)["id"]).wert == Investitionen.KLASSE_KUESTENFRACHTER:
+				kapazitaet_k = Ganzzahl.lesen((roh as Dictionary)["kapazitaet"]).wert
 		var pv: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(investitionen,
-				(welt["regionen"] as Array).size(), start_kais, ln.takt_stufen_s().size(), ln.linien_max())
+				(welt["regionen"] as Array).size(), start_kais, ln.takt_stufen_s().size(), ln.linien_max(),
+				kapazitaet_k)
 		if not pv.ok():
 			return _fach_verstoss(InvestitionenRegeldaten.ABSCHNITT, pv.fehler, investitionen)
 		fertig[InvestitionenRegeldaten.ABSCHNITT] = pv.regeldaten

@@ -22,6 +22,17 @@ static func reise_s(distanz: int, geschwindigkeit: int, zeit_faktor_pm: int,
 	return Festkomma.rund_div(distanz * SEKUNDEN_FAKTOR * zeit_faktor_pm, geschwindigkeit, fehler)
 
 
+## [method reise_s] mit dem Zeitfaktor aus [param regeldaten] als [code]func(distanz: int, geschwindigkeit: int) ->
+## int[/code]. Der Host reicht sie an [method Investitionen.vorlauf_s] weiter: Investitionen nennt keine Klasse von
+## Schiffe und Reisen. Ohne Regeldaten ist die Quelle ungültig (leeres Callable).
+static func reise_quelle(regeldaten: SchiffeRegeldaten) -> Callable:
+	if regeldaten == null:
+		return Callable()
+	var zeit_faktor_pm: int = regeldaten.zeit_faktor_pm
+	return func(distanz: int, geschwindigkeit: int) -> int:
+		return reise_s(distanz, geschwindigkeit, zeit_faktor_pm, Fehlerzaehler.new())
+
+
 ## Liegezeit in Sekunden: `grund_s + je_teu_s · (geloescht_teu + geladen_teu)`.
 static func liegezeit_s(grund_s: int, je_teu_s: int, geloescht_teu: int, geladen_teu: int) -> int:
 	return grund_s + je_teu_s * (geloescht_teu + geladen_teu)

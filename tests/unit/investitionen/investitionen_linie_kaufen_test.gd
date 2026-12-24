@@ -6,7 +6,7 @@ const Szenario := preload("res://tests/support/investitionen/in_szenario.gd")
 const IN0: Dictionary = {
 	&"linie_preis": 2000000, &"kai_preis": 3000000, &"region_basis": 6000000, &"region_faktor_pm": 1800,
 	&"start_takt_stufe": 0, &"stil_min_linien": 4, &"stil_min_haefen": 4, &"stil_direkt_max_pm": 400,
-	&"stil_hub_min_pm": 650, &"kais_max": 4,
+	&"stil_hub_min_pm": 650, &"kais_max": 4, &"startladung_teu": 0,
 }
 const PREIS: int = 2_000_000
 const QUELLE: int = 8_388_609
@@ -19,7 +19,7 @@ var _zaehler: Fehlerzaehler
 func before_test() -> void:
 	_g = Szenario.geruest_bauen()
 	var start_kais: Array[int] = [1, 1, 1, 1]
-	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(IN0, 6, start_kais, 4, 12)
+	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(IN0, 6, start_kais, 4, 12, 120)
 	assert_array(p.fehler).is_empty()
 	_huelle = Investitionen.new([1, 2], p.regeldaten, null)
 	_zaehler = Fehlerzaehler.new()

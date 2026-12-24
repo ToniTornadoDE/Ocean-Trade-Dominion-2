@@ -15,7 +15,8 @@ const SUCHE_MAX_S: int = 172_800
 
 
 func _gegruendet() -> EchterKernAufbau:
-	var e: EchterKernAufbau = EchterKernAufbau.bauen()
+	# `IN0`: ohne Startladung; beladen prüft es investitionen_startladung_test.
+	var e: EchterKernAufbau = EchterKernAufbau.bauen(EchterKernAufbau.UHR_START_S, 0)
 	assert_bool(e.gruenden()).is_true()
 	assert_array(e.startfehler).is_empty()
 	return e

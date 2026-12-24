@@ -285,8 +285,11 @@ func test_gescheiterte_gruendung_laesst_keinen_startzustand_stehen() -> void:
 	var host: Host = _hauptszene(FakeAdapter.new())
 	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
 	await _bild()
-	# Die Uhr behält der Kern auch nach dem Scheitern; hier zählt nur der Stand der Fachsysteme.
-	_kern(host)._spielzeit.zuruecksetzen(_uhr_s)
+	# Die Uhr behält der Kern auch nach dem Scheitern (Gründungszeit: Uhr minus Vorlauf); hier zählt nur der Stand der
+	# Fachsysteme.
+	var befund: LadeBefund = host.start_ergebnis().befund
+	_kern(host)._spielzeit.zuruecksetzen(_uhr_s - Investitionen.vorlauf_s(befund.regeln.welt,
+			befund.identitaet_regeldaten.spieler_heimathafen, SchiffeFormeln.reise_quelle(befund.schiffe_regeldaten)))
 	var leer: Dictionary[String, String] = _fachstand(host)
 
 	# Act + Assert: erste Gründung scheitert

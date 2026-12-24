@@ -33,11 +33,12 @@ var startfehler: Array[StringName] = []
 
 
 ## Baut Kern und Systeme wie der Spielstart und startet sie. [param uhr_start_s] ist die Startzeit der Fake-Uhr.
+## [param startladung_teu] ab 0 ersetzt den ausgelieferten Wert (`IN0`: 0, `IN0-Start`: 120); -1 behält ihn.
 ## Liefert den Aufbau; bei Fehlern steht der Grund in [member startfehler] und [member kern] bleibt ungestartet.
-static func bauen(uhr_start_s: int = UHR_START_S) -> EchterKernAufbau:
+static func bauen(uhr_start_s: int = UHR_START_S, startladung_teu: int = -1) -> EchterKernAufbau:
 	var a: EchterKernAufbau = EchterKernAufbau.new()
 	a.befund = RegeldatenLader.new().laden(
-			FileAccess.get_file_as_string(DATEN + "regeldaten/regeldaten.json"),
+			regeldaten_text(startladung_teu),
 			FileAccess.get_file_as_string(DATEN + "stellschrauben/vorgaben.json"),
 			FileAccess.get_file_as_string(DATEN + "stellschrauben/stellschrauben.json"),
 			FileAccess.get_file_as_string(DATEN + "darstellung/weltkarte.json"))
@@ -60,6 +61,19 @@ static func bauen(uhr_start_s: int = UHR_START_S) -> EchterKernAufbau:
 	var senke: Callable = func(art: StringName) -> void: a.startfehler.append(art)
 	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen, UnicodeFixture.tabellen()), a.befund.regeln.welt, senke)
 	return a
+
+
+## Die ausgelieferten Regeldaten als Text; [param startladung_teu] ab 0 ersetzt den Wert im Abschnitt `investitionen`.
+static func regeldaten_text(startladung_teu: int = -1) -> String:
+	var text: String = FileAccess.get_file_as_string(DATEN + "regeldaten/regeldaten.json")
+	if startladung_teu < 0:
+		return text
+	var baum: Dictionary = JSON.parse_string(text) as Dictionary
+	var abschnitt: Dictionary = baum["investitionen"] as Dictionary
+	abschnitt["startladung_teu"] = str(startladung_teu)
+	abschnitt.erase("abdruck")
+	abschnitt["abdruck"] = Abdruck.rechnen(abschnitt)
+	return JSON.stringify(baum)
 
 
 ## Gründet die Welt mit festem Seed und Heimathafen. [param vorlauf_s] geht in die [Gruendung] (Story 079); 0 ist eine

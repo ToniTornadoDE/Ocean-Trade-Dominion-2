@@ -21,7 +21,8 @@ const ERLAUBT: Dictionary = {
 	"engpass": ["SchiffeApi", "WirtschaftApi"],
 	"ereignisse": ["FrachtApi"],
 	"identitaet": [],
-	"investitionen": ["WirtschaftApi", "SchiffeApi", "LiniennetzApi", "EngpassApi", "IdentitaetApi"],
+	"investitionen": ["WirtschaftApi", "SchiffeApi", "LiniennetzApi", "EngpassApi", "IdentitaetApi",
+			"FrachtApi"],
 	"ki": [],
 	# messung (Test-Messung, ADR-0005 §7 Zeile Test-Messung): liest die Nachweis-Lesesicht; `NachweisZustand` sind die
 	# Werte ihres Felds `zustand` (Fenster Bereit, Gesehen, Im Logbuch).

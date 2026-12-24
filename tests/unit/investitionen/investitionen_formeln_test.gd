@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const IN0: Dictionary = {
 	&"linie_preis": 2000000, &"kai_preis": 3000000, &"region_basis": 6000000, &"region_faktor_pm": 1800,
 	&"start_takt_stufe": 0, &"stil_min_linien": 4, &"stil_min_haefen": 4, &"stil_direkt_max_pm": 400,
-	&"stil_hub_min_pm": 650, &"kais_max": 4,
+	&"stil_hub_min_pm": 650, &"kais_max": 4, &"startladung_teu": 0,
 }
 const PREIS_K: int = 7200000
 const PREIS_H: int = 24000000
@@ -16,7 +16,7 @@ func _regeldaten(aenderung: Dictionary = {}) -> InvestitionenRegeldaten:
 	for name: StringName in aenderung:
 		w[name] = aenderung[name]
 	var start_kais: Array[int] = [1, 1, 1, 1]
-	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(w, 6, start_kais, 4, 12)
+	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(w, 6, start_kais, 4, 12, 120)
 	assert_array(p.fehler).is_empty()
 	return p.regeldaten
 
@@ -188,7 +188,7 @@ func test_grosse_preise_nahe_zehn_hoch_13() -> void:
 	w[&"kai_preis"] = 1000000000000
 	w[&"kais_max"] = 11
 	var start_kais: Array[int] = [1, 1, 1, 1]
-	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(w, 4, start_kais, 4, 12)
+	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.pruefen(w, 4, start_kais, 4, 12, 120)
 	assert_array(p.fehler).is_empty()
 	var r: InvestitionenRegeldaten = p.regeldaten
 	assert_int(InvestitionenFormeln.region_preis(r, 1)).is_equal(1000000000000)

@@ -28,6 +28,7 @@ const MATRIX: PackedStringArray = [
 	"investitionen>schiffe>SchiffeApi",
 	"investitionen>engpass>EngpassApi",
 	"investitionen>identitaet>IdentitaetApi",
+	"investitionen>fracht>FrachtApi",
 	"engpass>wirtschaft>WirtschaftApi",
 ]
 

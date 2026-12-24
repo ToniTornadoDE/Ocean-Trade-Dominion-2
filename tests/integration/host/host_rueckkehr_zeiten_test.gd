@@ -98,6 +98,10 @@ func _gruenden_und_schliessen() -> int:
 	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
 	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
 	await _bis_live(host)
+	# Zwei Bilder in Live: Der letzte Snapshot der Darstellung liegt sonst noch im Vorlauf der Gründung. Die Besuchsgrenzen
+	# genau am Ende des Vorlaufs setzt einstieg/028.
+	await _bild()
+	await _bild()
 	host.start_ergebnis().kern.sichtbarkeit_setzen(false)
 	for _i: int in 60:
 		await _bild()
@@ -187,8 +191,8 @@ func test_host_liest_den_versatz_bei_jedem_oeffnen_neu() -> void:
 	await _bild()
 	# Assert
 	assert_int(a.ortszeit.versatz_s).is_equal(7200)
-	# Die erste Zeile stammt von 05:50 Weltzeit.
-	assert_str((a.logbuch.find_child("Zeile0", true, false).find_child("Zeit", true, false) as Label).text).is_equal("07:50")
+	# Die erste Zeile stammt von der Gründungssekunde: 05:50 Weltzeit minus Vorlauf von 9750 s (investitionen/018).
+	assert_str((a.logbuch.find_child("Zeile0", true, false).find_child("Zeit", true, false) as Label).text).is_equal("05:07")
 
 
 func test_host_neuladen_im_selben_besuch_zeigt_das_blatt_nicht_erneut() -> void:

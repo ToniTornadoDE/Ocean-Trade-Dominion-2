@@ -9,6 +9,8 @@ const UHR_START_S: int = 1_700_000_000
 const SCHEIBEN_SCHRITT_US: int = 1000
 const VERZUG_MS: int = 1000
 const MAX_SCHRITTE: int = 14
+## Obergrenze der Bilder, in denen der Kern den Vorlauf nachholt.
+const VORLAUF_BILDER: int = 200
 const NAME: String = "Nordsee Linie"
 const NEUER_NAME: String = "Andere Linie"
 
@@ -62,6 +64,7 @@ func _gruenden(host: Host) -> void:
 	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
 	assert_bool(host.gruendung_bestaetigen(NAME, &"blau", 3)).is_true()
 	await _bis_karte(host)
+	await _bis_vorlauf_gesichert(host)
 
 
 func _bis_karte(host: Host) -> void:
@@ -71,6 +74,19 @@ func _bis_karte(host: Host) -> void:
 		if host.start_ergebnis().einstieg.bildschirm() == Verteilung.Bildschirm.KARTE:
 			break
 	assert_int(host.start_ergebnis().einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.KARTE)
+
+
+# Der Kern holt den Vorlauf nach der Gründung nach und sichert an seinem Ende noch einmal (spielstand/055); erst danach
+# stehen die Plätze still.
+func _bis_vorlauf_gesichert(host: Host) -> void:
+	var kern: Kern = host.start_ergebnis().kern
+	for _i: int in VORLAUF_BILDER:
+		if kern.zustand() == KernZustand.LIVE:
+			break
+		await get_tree().process_frame
+	assert_str(String(kern.zustand())).is_equal(String(KernZustand.LIVE))
+	for _i: int in MAX_SCHRITTE:
+		await get_tree().process_frame
 
 
 func _o(host: Host) -> Oberflaeche:

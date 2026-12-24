@@ -95,6 +95,8 @@ var _identitaet: IdentitaetApi = null
 # Liniennetz und Schiffe für den Startzustand; null bis [method apis_verdrahten] (oder ohne Anmeldung durch den Host).
 var _liniennetz: LiniennetzApi = null
 var _schiffe: SchiffeApi = null
+# Fracht für die Startladung (Story 018); null bis [method apis_verdrahten].
+var _fracht: FrachtApi = null
 # Besitzer (aufsteigend) auf seine aufsteigend sortierte Regionsliste (Array[int]).
 var _regionen: Dictionary = {}
 
@@ -227,7 +229,7 @@ func ereignisarten() -> Array[StringName]:
 	return []
 
 
-## Holt die [WirtschaftApi], die [SchiffeApi] und die [LiniennetzApi] (ADR-0005 §8, Matrix `investitionen>wirtschaft`,
+## Holt die [WirtschaftApi], die [SchiffeApi], die [LiniennetzApi] und für die Startladung die [FrachtApi] (ADR-0005 §8, Matrix `investitionen>wirtschaft`,
 ## `investitionen>schiffe` und `investitionen>liniennetz`) und baut den Kaufrahmen. Der Kern ruft den Hook auch an
 ## Fork-Kopien auf. Liefert das Register eine der APIs nicht, bleibt der Rahmen aus; der Kern lässt den Start dann
 ## scheitern (ADR-0005 §1, Nachtrag 2026-12-16).
@@ -237,6 +239,7 @@ func apis_verdrahten(register: ApiRegister) -> void:
 	_liniennetz = register.api(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
 	var engpass: EngpassApi = register.api(&"engpass", &"EngpassApi") as EngpassApi
 	_schiffe = schiffe
+	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
 	_identitaet = register.api_wenn_angemeldet(&"identitaet", &"IdentitaetApi") as IdentitaetApi
 	if wirtschaft == null or schiffe == null or _liniennetz == null or engpass == null:
 		push_warning("Investitionen: WirtschaftApi, SchiffeApi, LiniennetzApi oder EngpassApi fehlt im Register: %s" % register.fehler())
@@ -308,7 +311,8 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 ## Legt den Startzustand nach GDD Regel 15 an, in Bereich 1, ohne Kosten und ohne Kommando-Log. Besitzer in aufsteigender
 ## Reihenfolge, je Besitzer: Heimatregion erschlossen, Linie Heimathafen zum nächsten Hafen der Region auf
 ## `start_takt_stufe` (`quelle` aus [method Gruendung.stammobjekt_vergeben]), Küstenfrachter am Heimathafen (nächste
-## `quelle`), Zuteilung mit der Teilwirkung `schiffszahl_setzen(linie, 1)`; das Schiff legt dabei sofort leer ab. Hat die Region nur einen Hafen, entstehen
+## `quelle`), Zuteilung mit der Teilwirkung `schiffszahl_setzen(linie, 1)`; das Schiff legt dabei sofort ab, beladen mit
+## `startladung_teu` zum zweiten Hafen (Story 018) oder leer bei 0. Hat die Region nur einen Hafen, entstehen
 ## Schiff und Linie nicht zugeteilt: das Schiff bleibt unzugeteilt, es gibt keine Linie. Ohne Regeldaten, Weltdaten oder
 ## verdrahtete APIs (Tests der Hülle) bleibt es bei leeren Regionslisten.
 func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
@@ -370,7 +374,7 @@ func _besitzer_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister, b: 
 		return
 	var liste: Array[int] = [region]
 	_regionen[b] = liste
-	var ziel: int = _naechster_hafen(hafen, region)
+	var ziel: int = _naechster_hafen(_welt, hafen, region)
 	var linie: int = Kennungen.KEINE_QUELLE
 	if ziel >= 1:
 		linie = gruendung.stammobjekt_vergeben(b, Kennungen.BEREICH_ANDERE)
@@ -383,18 +387,43 @@ func _besitzer_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister, b: 
 		return
 	_schiffe.schiff_anlegen(schiff, b, hafen, KLASSE_KUESTENFRACHTER)
 	if linie != Kennungen.KEINE_QUELLE:
-		_schiffe.startzuteilung_setzen(b, linie, 1)
+		var menge: int = _regeldaten.startladung_teu()
+		if menge < 1:
+			_schiffe.startzuteilung_setzen(b, linie, 1)
+		elif _fracht == null:
+			fehler_melden(FEHLER_STARTZUSTAND, b)
+			_schiffe.startzuteilung_setzen(b, linie, 1)
+		else:
+			# Den Posten reicht Investitionen nur durch; er bleibt Sache von Fracht und Schiffe (ADR-0005 §8).
+			_schiffe.startzuteilung_setzen(b, linie, 1, _fracht.startladung(b, hafen, ziel, menge))
+
+
+## Vorlauf der Gründung in Sekunden (Story 018, GDD Formel `vorlauf_s`): die Fahrzeit des Küstenfrachters auf der Startlinie
+## von Besitzer 1 mit [param heimathafen]; unter 1 gilt derselbe Rückfall wie im Startzustand. 0 ohne Startlinie, ohne
+## Weltdaten oder ohne Fahrzeit. [param reise] ist [code]func(distanz: int, geschwindigkeit: int) -> int[/code] von
+## Schiffe und Reisen. Reine Funktion: Der Host setzt damit `vorlauf_s` der [Gruendung] (ADR-0003 §2, Nachtrag 2026-12-24).
+static func vorlauf_s(welt: WeltLeser, heimathafen: int, reise: Callable) -> int:
+	if welt == null or not reise.is_valid():
+		return 0
+	var hafen: int = heimathafen if heimathafen >= 1 else HEIMATHAFEN_RUECKFALL
+	if not welt.hat_kennung(WeltLeser.ART_HAFEN, hafen) \
+			or not welt.hat_kennung(WeltLeser.ART_KLASSE, KLASSE_KUESTENFRACHTER):
+		return 0
+	var ziel: int = _naechster_hafen(welt, hafen, welt.feld(WeltLeser.ART_HAFEN, hafen, &"region_id"))
+	if ziel < 1:
+		return 0
+	return reise.call(welt.distanz(hafen, ziel), welt.feld(WeltLeser.ART_KLASSE, KLASSE_KUESTENFRACHTER, &"geschwindigkeit"))
 
 
 # Nächster anderer Hafen der Region nach Distanz, bei Gleichstand die kleinere Kennung; 0, wenn es keinen gibt.
-func _naechster_hafen(hafen: int, region: int) -> int:
+static func _naechster_hafen(welt: WeltLeser, hafen: int, region: int) -> int:
 	var bester: int = 0
 	var beste_distanz: int = 0
-	for kandidat: int in _welt.haefen():
-		if kandidat == hafen or _welt.feld(WeltLeser.ART_HAFEN, kandidat, &"region_id") != region \
-				or not _welt.hat_distanz(hafen, kandidat):
+	for kandidat: int in welt.haefen():
+		if kandidat == hafen or welt.feld(WeltLeser.ART_HAFEN, kandidat, &"region_id") != region \
+				or not welt.hat_distanz(hafen, kandidat):
 			continue
-		var d: int = _welt.distanz(hafen, kandidat)
+		var d: int = welt.distanz(hafen, kandidat)
 		if bester == 0 or d < beste_distanz or (d == beste_distanz and kandidat < bester):
 			bester = kandidat
 			beste_distanz = d

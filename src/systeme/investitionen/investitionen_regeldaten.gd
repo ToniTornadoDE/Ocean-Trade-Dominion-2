@@ -2,11 +2,11 @@
 ## „Startwerte“ und „Wertebereiche beim Laden der Regeldaten“, AC-3, AC-4, AC-35, ADR-0004 Abschnitt 2 und 5,
 ## TR-investitionen-013).
 ##
-## Das Objekt hält die zehn Werte des Abschnitts `investitionen` als Ganzzahlen und ist nach dem Bau unveränderlich.
+## Das Objekt hält die elf Werte des Abschnitts `investitionen` als Ganzzahlen und ist nach dem Bau unveränderlich.
 ## [method pruefen] und [method aus_abschnitt] sind reine Funktionen: Ein Verstoß nennt den Namen des Werts und liefert
 ## keine Regeldaten, einen stillen Rückfall gibt es nicht. Die Werte anderer Systeme für die Kreuzprüfungen
 ## (Regionenzahl und `start_kais` je Hafen aus den Weltdaten, Zahl der Taktstufen und `linien_max` aus dem
-## Liniennetz) kommen als Zahlen herein. Der Abschnitt ist wie die übrigen Fachsystem-Abschnitte im Bündel optional (ADR-0004 §5);
+## Liniennetz, `kapazitaet` des Küstenfrachters aus den Weltdaten) kommen als Zahlen herein. Der Abschnitt ist wie die übrigen Fachsystem-Abschnitte im Bündel optional (ADR-0004 §5);
 ## fehlt er, bleibt das Objekt am Befund `null`; dieses System nennt keine Klasse eines anderen Systems.
 class_name InvestitionenRegeldaten
 extends RefCounted
@@ -17,7 +17,7 @@ const ABSCHNITT: StringName = &"investitionen"
 ## Namen der Werte in der Reihenfolge, in der sie gelesen und gemeldet werden.
 const WERTE: Array[StringName] = [
 	&"linie_preis", &"kai_preis", &"region_basis", &"region_faktor_pm", &"start_takt_stufe", &"stil_min_linien",
-	&"stil_min_haefen", &"stil_direkt_max_pm", &"stil_hub_min_pm", &"kais_max",
+	&"stil_min_haefen", &"stil_direkt_max_pm", &"stil_hub_min_pm", &"kais_max", &"startladung_teu",
 ]
 ## Name der Kreuzprüfung: `region_preis(regionen_zahl − 1)` über der Preisgrenze.
 const KREUZ_REGION_PREIS: StringName = &"kreuz.region_preis"
@@ -56,6 +56,7 @@ var _stil_min_haefen: int = 0
 var _stil_direkt_max_pm: int = 0
 var _stil_hub_min_pm: int = 0
 var _kais_max: int = 0
+var _startladung_teu: int = 0
 
 
 ## Ergebnis einer Prüfung: `fehler` nennen die Namen der verletzten Werte in fester Reihenfolge ([constant WERTE], dann
@@ -121,6 +122,11 @@ func kais_max() -> int:
 	return _kais_max
 
 
+## Ladung des Startschiffs bei der Gründung in TEU (Regel 15); 0: Es legt leer ab.
+func startladung_teu() -> int:
+	return _startladung_teu
+
+
 ## `region_preis(regionen_zahl − 1)` für die Ladeprüfung: Die Folge `region_preis(n) = rund_div(region_preis(n − 1) ·
 ## faktor_pm, 1000)` ab `basis`, iterativ mit [method Festkomma.rund_div]. Liefert -1, sobald ein Glied
 ## [constant SUMME_MAX] übersteigt; so ist das Zwischenprodukt höchstens 10^13 · 3000 und läuft nicht über.
@@ -137,11 +143,11 @@ static func region_preis_pruefwert(basis: int, faktor_pm: int, regionen_zahl: in
 	return preis
 
 
-## Prüft die zehn Werte in [param w] (Name auf Ganzzahl) und die vier Kreuzprüfungen. [param regionen_zahl] und
+## Prüft die elf Werte in [param w] (Name auf Ganzzahl) und die vier Kreuzprüfungen. [param regionen_zahl] und
 ## [param start_kais] (je Hafen) stammen aus den Weltdaten, [param takt_stufen_zahl] und [param linien_max] aus dem
-## Liniennetz. Fehlt ein Wert in [param w], gilt er als verletzt.
+## Liniennetz, [param kapazitaet_k] ist die `kapazitaet` des Küstenfrachters. Fehlt ein Wert in [param w], gilt er als verletzt.
 static func pruefen(w: Dictionary, regionen_zahl: int, start_kais: Array[int], takt_stufen_zahl: int,
-		linien_max: int) -> Pruefung:
+		linien_max: int, kapazitaet_k: int) -> Pruefung:
 	var p: Pruefung = Pruefung.new()
 	for name: StringName in WERTE:
 		if not (w.get(name) is int):
@@ -159,6 +165,7 @@ static func pruefen(w: Dictionary, regionen_zahl: int, start_kais: Array[int], t
 	_bereich(p, w, &"stil_direkt_max_pm", 0, PROMILLE_MAX)
 	_bereich(p, w, &"stil_hub_min_pm", 0, PROMILLE_MAX)
 	_bereich(p, w, &"kais_max", KAIS_MAX_MIN, KAIS_MAX_MAX)
+	_bereich(p, w, &"startladung_teu", 0, kapazitaet_k)
 	if not p.fehler.has(&"stil_direkt_max_pm") and not p.fehler.has(&"stil_hub_min_pm") \
 			and (w[&"stil_direkt_max_pm"] as int) >= (w[&"stil_hub_min_pm"] as int):
 		p.fehler.append(&"stil_hub_min_pm")
@@ -189,6 +196,7 @@ static func pruefen(w: Dictionary, regionen_zahl: int, start_kais: Array[int], t
 		r._stil_direkt_max_pm = w[&"stil_direkt_max_pm"]
 		r._stil_hub_min_pm = w[&"stil_hub_min_pm"]
 		r._kais_max = kais_max
+		r._startladung_teu = w[&"startladung_teu"]
 		p.regeldaten = r
 	return p
 
@@ -196,7 +204,7 @@ static func pruefen(w: Dictionary, regionen_zahl: int, start_kais: Array[int], t
 ## Liest den Abschnitt `investitionen` (Zahlen als Text, ADR-0004 Abschnitt 2) und prüft ihn. Ein fehlender oder nicht
 ## ganzzahliger Wert ist ein Fehler mit dem Namen des Werts; Folgefehler aus fehlenden Werten werden nicht gemeldet.
 static func aus_abschnitt(abschnitt: Dictionary, regionen_zahl: int, start_kais: Array[int], takt_stufen_zahl: int,
-		linien_max: int) -> Pruefung:
+		linien_max: int, kapazitaet_k: int) -> Pruefung:
 	var lesefehler: Array[StringName] = []
 	var w: Dictionary = {}
 	for name: StringName in WERTE:
@@ -209,7 +217,7 @@ static func aus_abschnitt(abschnitt: Dictionary, regionen_zahl: int, start_kais:
 		var p: Pruefung = Pruefung.new()
 		p.fehler = lesefehler
 		return p
-	return pruefen(w, regionen_zahl, start_kais, takt_stufen_zahl, linien_max)
+	return pruefen(w, regionen_zahl, start_kais, takt_stufen_zahl, linien_max, kapazitaet_k)
 
 
 static func _bereich(p: Pruefung, w: Dictionary, name: StringName, untergrenze: int, obergrenze: int) -> void:

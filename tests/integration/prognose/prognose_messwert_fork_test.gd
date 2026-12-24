@@ -19,7 +19,8 @@ var _a: EchterKernAufbau
 var _uhr: int = 0
 
 
-## Spion an `fracht_abgeliefert`: reicht an die echte Wirtschaft durch und merkt sich Sekunde und Erlös.
+## Spion an `fracht_abgeliefert`: reicht an die echte Wirtschaft durch und merkt sich Sekunde und Erlös des Spielers; die
+## Prognose misst nur ihn, nicht die KI-Reederei.
 class Spion extends WirtschaftApi:
 	var echt: WirtschaftApi
 	var fork: KernFork
@@ -36,12 +37,14 @@ class Spion extends WirtschaftApi:
 
 	func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> int:
 		var erloes: int = echt.fracht_abgeliefert(besitzer, herkunft, ziel, menge)
-		abgeliefert.append(Vector2i(fork.spielzeit_s(), erloes))
+		if besitzer == SPIELER:
+			abgeliefert.append(Vector2i(fork.spielzeit_s(), erloes))
 		return erloes
 
 
 func before_test() -> void:
-	_a = EchterKernAufbau.bauen()
+	# Ohne Startladung: Sie käme bei +9750 an und läge vor den Messpunkten zur Zeit ohne Erlös.
+	_a = EchterKernAufbau.bauen(EchterKernAufbau.UHR_START_S, 0)
 	assert_array(_a.startfehler).is_empty()
 	assert_bool(_a.gruenden()).is_true()
 	_a.bestuecken()

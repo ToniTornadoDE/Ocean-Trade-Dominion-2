@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const IN0: Dictionary = {
 	&"linie_preis": 2000000, &"kai_preis": 3000000, &"region_basis": 6000000, &"region_faktor_pm": 1800,
 	&"start_takt_stufe": 0, &"stil_min_linien": 4, &"stil_min_haefen": 4, &"stil_direkt_max_pm": 400,
-	&"stil_hub_min_pm": 650, &"kais_max": 4,
+	&"stil_hub_min_pm": 650, &"kais_max": 4, &"startladung_teu": 0,
 }
 const ZEHN_HOCH_12: int = 1000000000000
 
@@ -16,7 +16,7 @@ func _pruefen(aenderung: Dictionary, start_kais: Array[int] = [1, 1, 1, 1]) -> I
 	var w: Dictionary = IN0.duplicate()
 	for name: StringName in aenderung:
 		w[name] = aenderung[name]
-	return InvestitionenRegeldaten.pruefen(w, 6, start_kais, 4, 12)
+	return InvestitionenRegeldaten.pruefen(w, 6, start_kais, 4, 12, 120)
 
 
 func _abschnitt(aenderung: Dictionary) -> Dictionary:
@@ -123,8 +123,8 @@ func test_kai_kreuzpruefung_nimmt_den_kleinsten_start_kais() -> void:
 
 # AC-4: start_kais an Hafen 3 <= kais_max.
 func test_start_kais_darf_kais_max_nicht_uebersteigen() -> void:
-	_angenommen({&"kais_max": 4}, [1, 1, 4, 1])
-	_abgelehnt({&"kais_max": 4}, &"kreuz.start_kais", [1, 1, 5, 1])
+	_angenommen({&"kais_max": 4, &"startladung_teu": 0}, [1, 1, 4, 1])
+	_abgelehnt({&"kais_max": 4, &"startladung_teu": 0}, &"kreuz.start_kais", [1, 1, 5, 1])
 	_abgelehnt({&"kais_max": 3}, &"kreuz.start_kais", [1, 1, 4, 1])
 
 
@@ -133,6 +133,13 @@ func test_kais_max_grenzen() -> void:
 	_angenommen({&"kais_max": 16, &"kai_preis": 1000000})
 	_abgelehnt({&"kais_max": 1}, &"kais_max")
 	_abgelehnt({&"kais_max": 17}, &"kais_max")
+
+
+func test_ac4_startladung_teu_von_0_bis_kapazitaet() -> void:
+	_angenommen({&"startladung_teu": 0})
+	_angenommen({&"startladung_teu": 120})
+	_abgelehnt({&"startladung_teu": -1}, &"startladung_teu")
+	_abgelehnt({&"startladung_teu": 121}, &"startladung_teu")
 
 
 func test_start_takt_stufe_ist_gueltiger_index() -> void:
@@ -168,7 +175,7 @@ func test_schwellenpaar() -> void:
 
 # Abschnitt als Text lesen (ADR-0004 Abschnitt 2).
 func test_aus_abschnitt_liest_texte() -> void:
-	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(_abschnitt({}), 6, [1, 1], 4, 12)
+	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(_abschnitt({}), 6, [1, 1], 4, 12, 120)
 	assert_array(p.fehler).is_empty()
 	assert_int(p.regeldaten.region_basis()).is_equal(6000000)
 
@@ -177,8 +184,8 @@ func test_aus_abschnitt_meldet_fehlenden_und_nicht_ganzzahligen_wert() -> void:
 	var a: Dictionary = _abschnitt({})
 	a.erase("kai_preis")
 	a["linie_preis"] = "2.5"
-	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(a, 6, [1, 1], 4, 12)
+	var p: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(a, 6, [1, 1], 4, 12, 120)
 	assert_array(p.fehler).is_equal([&"linie_preis", &"kai_preis"])
 	assert_object(p.regeldaten).is_null()
 	a["linie_preis"] = 2000000
-	assert_array(InvestitionenRegeldaten.aus_abschnitt(a, 6, [1, 1], 4, 12).fehler).contains([&"linie_preis"])
+	assert_array(InvestitionenRegeldaten.aus_abschnitt(a, 6, [1, 1], 4, 12, 120).fehler).contains([&"linie_preis"])

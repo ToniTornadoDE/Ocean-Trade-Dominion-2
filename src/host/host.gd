@@ -1097,6 +1097,14 @@ func _gruendung_ausfuehren() -> void:
 	var g: Gruendung = _gruendung_vorgemerkt
 	_gruendung_vorgemerkt = null
 	g.welt_seed = _seed_ziehen()
+	# Die Welt entsteht um die Fahrzeit der Startlinie vor der Bestätigung (investitionen/018, ADR-0003 §2).
+	var befund: LadeBefund = _start_ergebnis.befund if _start_ergebnis != null else null
+	if befund != null and befund.regeln != null:
+		# Der Heimathafen der Welt kommt aus den Regeldaten (Reederei-Identität Regel 6), nicht aus der Gründung.
+		var hafen: int = befund.identitaet_regeldaten.spieler_heimathafen if befund.identitaet_regeldaten != null \
+				else g.heimathafen
+		g.vorlauf_s = Investitionen.vorlauf_s(befund.regeln.welt, hafen,
+				SchiffeFormeln.reise_quelle(befund.schiffe_regeldaten))
 	var auftrag: int = _kern.welt_gruenden(g)
 	_gruendung_offen = auftrag >= 0
 	if auftrag < 0:

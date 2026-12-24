@@ -21,6 +21,8 @@ var _max_fps_vorher: int = 0
 var _groesse_vorher: Vector2i = Vector2i.ZERO
 var _einstieg: EinstiegFortschritt = null
 var _neu_geladen: int = 0
+## Gründungssekunde der Welt: Bestätigung minus Vorlauf (investitionen/018), aus den Regeldaten gerechnet.
+var _gruendung_s: int = 0
 
 
 func before_test() -> void:
@@ -82,11 +84,21 @@ func _gegruendet() -> Host:
 	host.start_ergebnis().einstieg.gruendung_blatt_abgeglitten()
 	_adapter.standard_plan = FakeAdapter.Fehlerplan.neu(FakeAdapter.Modus.NORMAL, VERZUG_MS)
 	assert_bool(host.gruendung_bestaetigen("Nordsee Linie", &"blau", 3)).is_true()
+	var befund: LadeBefund = host.start_ergebnis().befund
+	var vorlauf_s: int = Investitionen.vorlauf_s(befund.regeln.welt, befund.identitaet_regeldaten.spieler_heimathafen,
+			SchiffeFormeln.reise_quelle(befund.schiffe_regeldaten))
+	assert_int(vorlauf_s).is_greater(0)
+	_gruendung_s = _uhr_s - vorlauf_s
 	await get_tree().process_frame
 	await _bis_live(host)
 	for _i: int in 4:
 		await _bild()
 	return host
+
+
+# Alter der Welt nach [method _gelaufene_welt]: Laufzeit seit der Bestätigung plus Vorlauf.
+func _alter_s() -> int:
+	return ALTER_S + UHR_START_S - _gruendung_s
 
 
 func _schliessen(host: Host) -> void:
@@ -121,7 +133,7 @@ func _plaetze_altern(version: int) -> void:
 # Eine Welt, die [constant ALTER_S] gelaufen ist; danach ist der Host geschlossen und der Stand gesichert.
 func _gelaufene_welt() -> void:
 	var host: Host = await _gegruendet()
-	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(UHR_START_S)
+	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(_gruendung_s)
 	_uhr_s += ALTER_S
 	for _i: int in MAX_SCHRITTE:
 		await _bild()
@@ -156,14 +168,14 @@ func test_neue_welt_traegt_die_gruendungszeit_in_beiden_plaetzen_und_behaelt_sie
 	await _gelaufene_welt()
 	for name: String in ["A", "B"]:
 		assert_int(_platz(name).formatversion).is_equal(2)
-		assert_int(_platz(name).gruendungszeit).is_equal(UHR_START_S)
+		assert_int(_platz(name).gruendungszeit).is_equal(_gruendung_s)
 	_uhr_s += 100
 	var host: Host = await _neu_laden()
-	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(UHR_START_S)
+	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(_gruendung_s)
 	await _sichern(host)
-	assert_int(_platz("A").gruendungszeit).is_equal(UHR_START_S)
-	assert_int(_platz("B").gruendungszeit).is_equal(UHR_START_S)
-	assert_int(_export_dauer(host)).is_between(ALTER_S, ALTER_S + 200)
+	assert_int(_platz("A").gruendungszeit).is_equal(_gruendung_s)
+	assert_int(_platz("B").gruendungszeit).is_equal(_gruendung_s)
+	assert_int(_export_dauer(host)).is_between(_alter_s(), _alter_s() + 200)
 
 
 func test_alter_platz_rechnet_die_gruendung_beim_laden_zurueck_und_schreibt_sie(version: int, _test_parameters := [[0], [1]]) -> void:
@@ -172,12 +184,12 @@ func test_alter_platz_rechnet_die_gruendung_beim_laden_zurueck_und_schreibt_sie(
 	var host: Host = _hauptszene()
 	await _bis_live(host)
 	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).override_failure_message("Version %d" % version) \
-			.is_equal(UHR_START_S)
+			.is_equal(_gruendung_s)
 	await _sichern(host)
 	for name: String in ["A", "B"]:
 		assert_int(_roh(name).decode_s64(4)).is_equal(2)
-		assert_int(_platz(name).gruendungszeit).is_equal(UHR_START_S)
-	assert_int(_export_dauer(host)).is_equal(ALTER_S)
+		assert_int(_platz(name).gruendungszeit).is_equal(_gruendung_s)
+	assert_int(_export_dauer(host)).is_equal(_alter_s())
 	await _schliessen(host)
 
 
@@ -212,7 +224,10 @@ func test_import_eines_alten_exports() -> void:
 
 	_adapter = FakeAdapter.new()
 	_adapter.ist_app = true
+	# Erwartet ist unten die Gründungszeit der exportierten Welt, nicht die der zweiten.
+	var export_gruendung_s: int = _gruendung_s
 	var host: Host = await _gegruendet()
+	_gruendung_s = export_gruendung_s
 	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
 	o.spielstand_import_text_geprueft.emit(text)
 	await _bild()
@@ -229,7 +244,7 @@ func test_import_eines_alten_exports() -> void:
 	await _schliessen(host)
 
 	host = await _neu_laden()
-	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(UHR_START_S)
+	assert_int(host.start_ergebnis().kern.gruendungszeit_s()).is_equal(_gruendung_s)
 	await _sichern(host)
-	assert_int(_platz("A").gruendungszeit).is_equal(UHR_START_S)
-	assert_int(_platz("B").gruendungszeit).is_equal(UHR_START_S)
+	assert_int(_platz("A").gruendungszeit).is_equal(_gruendung_s)
+	assert_int(_platz("B").gruendungszeit).is_equal(_gruendung_s)

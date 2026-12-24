@@ -116,6 +116,10 @@ func test_ac4_kai_kreuzpruefung_und_kais_max() -> void:
 	_angenommen({"kais_max": 16, "kai_preis": 1000000})
 	_abgelehnt({"kais_max": 1}, "kais_max")
 	_abgelehnt({"kais_max": 17}, "kais_max")
+	_angenommen({"startladung_teu": 0})
+	_angenommen({"startladung_teu": 120})
+	_abgelehnt({"startladung_teu": -1}, "startladung_teu")
+	_abgelehnt({"startladung_teu": 121}, "startladung_teu")
 
 
 # AC-4: start_kais an Hafen 3 aus den Weltdaten (Schema: 1 bis 4).
@@ -214,9 +218,16 @@ func test_ac35_ausgelieferte_regeldaten_entsprechen_den_startwerten() -> void:
 	assert_int(welt.feld(WeltLeser.ART_KLASSE, 2, &"kaufpreis")).is_equal(24000000)
 
 
-# Ladepfad-Regel: Die Fixture IN0 trägt dieselben Werte wie der Bestand.
+# Ladepfad-Regel: Die Fixture IN0 trägt dieselben Werte wie der Bestand, nur ohne Startladung (GDD, Testvoraussetzungen).
 func test_fixture_in0_gleicht_dem_bestand_im_abschnitt() -> void:
-	assert_dict(_buendel()[ABSCHNITT] as Dictionary).is_equal(_buendel(BESTAND_PFAD)[ABSCHNITT] as Dictionary)
+	var fixture: Dictionary = _buendel()[ABSCHNITT] as Dictionary
+	var bestand: Dictionary = _buendel(BESTAND_PFAD)[ABSCHNITT] as Dictionary
+	assert_str(fixture["startladung_teu"] as String).is_equal("0")
+	assert_str(bestand["startladung_teu"] as String).is_equal("120")
+	for abschnitt: Dictionary in [fixture, bestand]:
+		abschnitt.erase("startladung_teu")
+		abschnitt.erase("abdruck")
+	assert_dict(fixture).is_equal(bestand)
 
 
 # Host-Aufbau: Investitionen erhält die Regeldaten, Engpass `kais_max` aus dem Abschnitt.

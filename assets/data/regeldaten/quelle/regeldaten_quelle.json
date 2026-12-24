@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "14",
+ "regeldaten_version": "15",
  "welt": {
   "regionen": [
    {
@@ -719,7 +719,8 @@
   "stil_min_haefen": "4",
   "stil_direkt_max_pm": "400",
   "stil_hub_min_pm": "650",
-  "kais_max": "4"
+  "kais_max": "4",
+  "startladung_teu": "120"
  },
  "ki": {
   "ki_takt_s": "3600",
