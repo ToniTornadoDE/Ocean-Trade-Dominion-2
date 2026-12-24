@@ -23,7 +23,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"zier_luft", "zier_abdeckung", "kiel_striche", "kiel_strich_l", "kiel_strich_b", "kiel_neben", "kiel_hinten",
 		"kiel_deckkraft", "teu_je_kiste", "kisten_max", "kiste_reihe", "kiste_b", "kiste_h", "kiste_luft", "kran_b", "kran_h",
 		"kran_strich", "kran_ausleger", "kran_luft", "kran_seil", "kai_deckkraft", "kai_ruecken", "text_kontur",
-		"text_kontur_deckkraft"]
+		"text_kontur_deckkraft", "zier_fps", "zier_ruhe_ms", "wellen_zahl", "wellen_laenge", "wellen_drift", "wellen_hub",
+		"wellen_strich", "wellen_ms", "wellen_deckkraft", "brandung_b", "brandung_ms", "brandung_max"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober", "petrol_hoch", "kueste"]
@@ -264,6 +265,24 @@ var kai_ruecken: float = 0.0
 ## Kontur der Kartentexte (Regel 24; Story 038): Breite in dp neben dem Zeichen und Deckkraft in Petrol-Grund.
 var text_kontur: float = 0.0
 var text_kontur_deckkraft: float = 0.0
+## Bilder je Sekunde für die Belebung (Regel 16, Formel `bildrate`); am iPhone nicht gemessen (OQ-11).
+var zier_fps: float = 0.0
+## Phase in ms, in der die Belebung bei reduzierter Bewegung steht.
+var zier_ruhe_ms: float = 0.0
+## Wellen (Regel 18; Story 029): Zahl in der Welt, Länge, Drift je Hebung und Hub in Einheiten des Referenzraums, Strich in
+## dp, mittlere Dauer einer Hebung in ms, höchste Deckkraft im Ton der Küstenlinie.
+var wellen_zahl: float = 0.0
+var wellen_laenge: float = 0.0
+var wellen_drift: float = 0.0
+var wellen_hub: float = 0.0
+var wellen_strich: float = 0.0
+var wellen_ms: float = 0.0
+var wellen_deckkraft: float = 0.0
+## Brandung (Regel 18; Story 029): Breite des Saums weit vor der Küste in Einheiten (halb davon liegt unter Land), Dauer eines
+## Zulaufs in ms und höchste Deckkraft.
+var brandung_b: float = 0.0
+var brandung_ms: float = 0.0
+var brandung_max: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -288,9 +307,10 @@ static func aus_text(roh: String) -> KarteWerte:
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
-	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0 or w.text_kontur_deckkraft > 1.0:
+	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0 or w.text_kontur_deckkraft > 1.0 \
+			or w.wellen_deckkraft > 1.0 or w.brandung_max > 1.0:
 		return null
-	for ganz: float in [w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
+	for ganz: float in [w.zier_fps, w.wellen_zahl, w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
 		if ganz != floorf(ganz):
 			return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):

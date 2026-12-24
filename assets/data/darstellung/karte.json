@@ -124,5 +124,17 @@
   "kai_deckkraft": 0.7,
   "kai_ruecken": 32,
   "text_kontur": 1.5,
-  "text_kontur_deckkraft": 0.85
+  "text_kontur_deckkraft": 0.85,
+  "zier_fps": 10,
+  "zier_ruhe_ms": 1560,
+  "wellen_zahl": 380,
+  "wellen_laenge": 10,
+  "wellen_drift": 17,
+  "wellen_hub": 1.1,
+  "wellen_strich": 1,
+  "wellen_ms": 7000,
+  "wellen_deckkraft": 0.95,
+  "brandung_b": 18.5,
+  "brandung_ms": 6250,
+  "brandung_max": 0.34
 }

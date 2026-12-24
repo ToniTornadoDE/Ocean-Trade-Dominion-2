@@ -207,6 +207,14 @@ var _kai_plaetze: Dictionary[int, Vector2] = {}
 var _kai_gezeichnet: int = 0
 var _kai_suche: KarteKaiZier.Suche = null
 var _kai_angemeldet: bool = false
+# Belebung (Regeln 17 und 18; Story 029): Uhr, Wellen und Brandung, ihre Suche nach der Platzwahl und deren Schlüssel.
+var _zier_uhr: KarteZierUhr = KarteZierUhr.new()
+var _zier_bilder: int = 0
+var _meer_zier: KarteMeerZier = null
+var _meer_grund: KarteMeerZier.Grund = null
+var _meer_suche: KarteMeerZier.Suche = null
+var _meer_platzwahl: Platzwahl = null
+var _meer_angemeldet: bool = false
 
 
 # Meer (Ebene 1) und Land (Ebene 2) sind eigene CanvasItems hinter der Karte (`show_behind_parent`, Reihenfolge im Baum).
@@ -218,6 +226,8 @@ func _init() -> void:
 	_zier_land = _untergrund_anlegen("ZierUeberLand")
 	_meer.draw.connect(func() -> void: _untergrund_zeichnen(_meer, _meer_eintraege))
 	_land.draw.connect(func() -> void: _untergrund_zeichnen(_land, _land_eintraege))
+	_meer_zier = KarteMeerZier.new()
+	_zier_meer.add_child(_meer_zier)
 	_kai_knoten = Node2D.new()
 	_kai_knoten.name = "KaiZier"
 	_zier_land.add_child(_kai_knoten)
@@ -269,6 +279,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_host = host
 	_werte = werte
 	_hausfarbe_quelle = hausfarbe_quelle
+	_meer_zier.einrichten(werte)
 	_abdeckung.rand = werte.abdeckung_rand
 	_abdeckung.rand_einstieg = werte.ring_abstand
 	_ausschnitt = KarteAusschnitt.new()
@@ -288,6 +299,10 @@ func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
 	_marken_neu = true
 	_platzwahl = null
 	_lauf = null
+	_meer_grund = null
+	_meer_suche = null
+	_meer_platzwahl = null
+	_meer_zier.suche_setzen(null)
 	_gezeichnet_signatur = 0
 
 
@@ -352,6 +367,8 @@ func _process(delta: float) -> void:
 			_lauf_zustand.anteil.fortschreiten(int(delta_ms))
 		if _folgen_lief:
 			_folgen.fortschreiten(int(delta_ms))
+	# Ohne Zier im Bild gibt es keine Zier-Bilder; dann steht auch die Uhr.
+	_zier_uhr.weiter(delta_ms, KarteZierUhr.BEWEGT if _zier_milli() > 0 else KarteZierUhr.STEHT, _werte.pause_ms)
 	b.transform = _transform_lesen(b)
 	_folgen_pruefen(b)
 	_marken_pruefen(b)
@@ -359,6 +376,9 @@ func _process(delta: float) -> void:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44). Ausnahme: Im Lauf des
 		# Zeitraffers stehen weder Namen noch Marken noch Frachtpunkte, das Bild braucht die Platzwahl also nicht. Es gilt
 		# nur `an`: Beim Ausblenden danach wartet das Bild wieder, sonst erschienen Namen an alten Plätzen.
+		# Die Belebung läuft über dem stehenden Bild weiter.
+		if _takt.gemeinsam(delta_ms, _rumpf_milli(), _zier_milli()) & KarteTakt.ZIER:
+			_zier_bild()
 		_ankuendigen(delta_ms)
 		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 		_abdeckung_lief = _abdeckung.laeuft()
@@ -377,12 +397,16 @@ func _process(delta: float) -> void:
 	b.kai = _kai_lesen(b)
 	_bild = b
 	_kai_pruefen()
+	_meer_suchen()
 	_versatz_pruefen(b)
 	var signatur: int = _sichtbare_signatur(b)
 	var zeichnen: bool = signatur != _gezeichnet_signatur or size != _gezeichnet_groesse or _uebergang_laeuft() \
 			or (_eingabe != null and _eingabe.zieht()) or (_seams != null and _seams.erzwungen()) or _lauf_zustand.an
-	if _takt.faellig(delta_ms, _bildrate_milli()):
+	var faellig: int = _takt.gemeinsam(delta_ms, _rumpf_milli(), _zier_milli())
+	if faellig & KarteTakt.RUMPF:
 		zeichnen = true
+	if faellig & KarteTakt.ZIER:
+		_zier_bild()
 	if zeichnen:
 		_gezeichnet_signatur = signatur
 		_gezeichnet_groesse = size
@@ -396,9 +420,9 @@ func _process(delta: float) -> void:
 
 
 ## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
-## Kartenfläche, eigene mit Heckwelle nur ohne reduzierte Bewegung.
+## Kartenfläche, eigene mit Heckwelle nur ohne reduzierte Bewegung, und bewegte Belebung im Bild.
 func bildrate_milli() -> int:
-	return _bildrate_milli()
+	return maxi(_rumpf_milli(), _zier_milli())
 
 
 ## Zahl der Zeichen-Anforderungen (`queue_redraw`) aus [method _process] seit dem Aufbau; für Tests und Messungen.
@@ -411,6 +435,51 @@ func _zeichnen() -> void:
 	queue_redraw()
 	_kielwasser.queue_redraw()
 	_untergrund_pruefen()
+	_zier_anwenden()
+
+
+## Verhalten der Belebung in der geltenden Darstellung (Regel 17, AC-49): eine der Konstanten von [KarteZierUhr]. Ein Sheet
+## oder Halbblatt hält sie auch an, wenn es die ganze Karte deckt (Oberkante 0, Logbuch).
+func zier_stand() -> StringName:
+	if _bild == null:
+		return KarteZierUhr.FEHLT
+	var grenze: float = size.y - 0.5
+	return KarteZierUhr.stand(_lauf_zustand.sichtbar(), _bild.bewegung_reduziert, _abdeckung.aktiv() or _sheet_oben < grenze
+			or _halbblatt_oben < grenze or _folgen.phase != KarteFolgen.PHASE_KEINE)
+
+
+## Uhr der Belebung; jedes Zierelement liest nur ihre Phase.
+func zier_uhr() -> KarteZierUhr:
+	return _zier_uhr
+
+
+## Wellen und Brandung (Story 029).
+func meer_zier() -> KarteMeerZier:
+	return _meer_zier
+
+
+## Zahl der Bilder des Zier-Takts seit dem Aufbau; für Tests und Messungen. Sie zeichnen die Karte nicht neu.
+func zier_bilder() -> int:
+	return _zier_bilder
+
+
+func _zier_bild() -> void:
+	_zier_bilder += 1
+	_zier_uhr.bild()
+	_zier_anwenden()
+
+
+# Stellt alle Zierelemente auf das letzte Bild ein: im Zier-Takt und mit jedem Bild der Karte (Ziehen, Übergang).
+func _zier_anwenden() -> void:
+	var stand: StringName = zier_stand()
+	var phase: float = _werte.zier_ruhe_ms if stand == KarteZierUhr.RUHELAGE else _zier_uhr.phase_ms
+	_meer_zier.anwenden(_bild.transform, phase, zier_deckkraft(), stand != KarteZierUhr.FEHLT)
+
+
+func _zier_milli() -> int:
+	if zier_stand() != KarteZierUhr.BEWEGT:
+		return 0
+	return KarteTakt.zier_milli(_meer_zier.im_bild(_bild.transform, Rect2(Vector2.ZERO, size)), _werte)
 
 
 # Meer und Land zeichnen nur neu, wenn sich ihre Einträge geändert haben (Ausschnitt, Bildmaß, Farbe).
@@ -453,7 +522,7 @@ func _untergrund_zeichnen(ziel: CanvasItem, eintraege: Array[Zeichenliste.Eintra
 		_eintrag_zeichnen(e, schrift, ziel)
 
 
-func _bildrate_milli() -> int:
+func _rumpf_milli() -> int:
 	if _bild == null or _bild.zeichenliste == null:
 		return 0
 	var eigen: bool = false
@@ -468,7 +537,7 @@ func _bildrate_milli() -> int:
 			eigen = true
 		elif e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
 			fremd = true
-	return KarteTakt.bildrate_milli(eigen, fremd, _bild.bewegung_reduziert, _werte)
+	return KarteTakt.rumpf_milli(eigen, fremd, _bild.bewegung_reduziert, _werte)
 
 
 func _uebergang_laeuft() -> bool:
@@ -494,7 +563,7 @@ func _ankuendigen(delta_ms: float) -> void:
 	if _host == null:
 		return
 	var ja: bool = _uebergang_laeuft() or _lauf_zustand.an or (_eingabe != null and _eingabe.zieht()) \
-			or (_seams != null and _seams.erzwungen()) or _takt.bald(delta_ms, _bildrate_milli())
+			or (_seams != null and _seams.erzwungen()) or _takt.bald(delta_ms, bildrate_milli())
 	_host.zeichnen_angekuendigt(ja)
 
 
@@ -587,6 +656,61 @@ func _kai_suchen() -> void:
 	if _host != null:
 		_host.bildkosten_anmelden(_platzwahl_bild_us)
 	_kai_angemeldet = true
+
+
+# Wellen und Brandung nach einer neuen Platzwahl, nach der Suche von Kran und Container, mit demselben Budget. Bis zum Ende
+# gilt der alte Stand.
+func _meer_suchen() -> void:
+	if _platzwahl == null or _kai_suche != null or _weltdaten == null:
+		return
+	if _platzwahl != _meer_platzwahl:
+		_meer_platzwahl = _platzwahl
+		_meer_suche = _meer_suche_neu()
+		_meer_angemeldet = false
+	if _meer_suche == null:
+		return
+	if _meer_angemeldet:
+		_meer_angemeldet = false
+		_meer_suche.schritt(_werte, _platzwahl_bild_us, _messgeraet if _messgeraet.is_valid() else Time.get_ticks_usec)
+	if _meer_suche.fertig():
+		_meer_zier.suche_setzen(_meer_suche)
+		_meer_suche = null
+		return
+	if _host != null:
+		_host.bildkosten_anmelden(_platzwahl_bild_us)
+	_meer_angemeldet = true
+
+
+# Routen, Bahnenbänder und Sperren des letzten Bildes im Referenzraum; `null` ohne Küsten.
+func _meer_suche_neu() -> KarteMeerZier.Suche:
+	if _weltdaten.land_umrisse().is_empty() or _bild.transform_ruhe == null:
+		return null
+	if _meer_grund == null:
+		_meer_grund = KarteMeerZier.Grund.neu(_weltdaten.land_umrisse())
+	var m: float = _bild.transform_ruhe.massstab
+	var routen: Array[PackedVector2Array] = []
+	var baender: Array[PackedVector2Array] = []
+	for r: EbeneLinien.Route in _routen_lesen(_bild.snapshot):
+		var punkte: PackedVector2Array = EbeneLinien.polylinie(r, _weltdaten.bogen, _weltdaten.hafen_lage)
+		if punkte.size() < 2:
+			continue
+		routen.append(punkte)
+		if r.besitzer == _weltdaten.spieler:
+			baender.append(versetzt(punkte, (_werte.eigene_strich + _werte.bahnenband) * 0.5 / m))
+	var sperren: Array[Rect2] = []
+	for h: int in _platzwahl.ergebnisse:
+		var ort: Vector2 = _weltdaten.hafen_lage(h) as Vector2
+		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[h]
+		var felder: Array[Rect2] = erg.plaetze.duplicate()
+		if erg.reede_sektor >= 0:
+			felder.append(PlatzwahlHafen.reede_feld(Vector2.ZERO, erg.reede_sektor, _werte, KarteKaiZier.REEDE_ZEILEN))
+		for f: Rect2 in felder:
+			sperren.append(Rect2(ort + f.position / m, f.size / m))
+	# Was sonst gerade im Bild steht: Zahlen an Rümpfen, Kerben.
+	for s: KarteKielwasser.Sperre in _zier_sperren():
+		var masse: Vector2 = s.rechteck.size / m
+		sperren.append(Rect2(_bild.transform.nach_referenz(s.rechteck.get_center()) - masse * 0.5, masse))
+	return KarteMeerZier.Suche.starten(_meer_grund, routen, baender, sperren, m, _werte)
 
 
 func _kai_lesen(b: KarteBild) -> Array[KarteKaiZier.Kai]:

@@ -1,7 +1,7 @@
 # Story 029: Zier-Uhr mit Takt, Wellen und Brandung
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
@@ -31,10 +31,10 @@ Sichtbar überall: Das Meer bewegt sich leise, und an den Küsten läuft Brandun
 
 ## Acceptance Criteria
 
-- [ ] **AC-8, Anteil Belebung** (`bildrate`): Bewegt sich Belebung im Bild und ist `zier_fps` 10, ist die Bildrate 10 mit und ohne fahrende Rümpfe, nie 11 oder 20. Bei stehender Belebung gelten die Werte aus Story 009 unverändert.
-- [ ] **AC-49** (Regel 17, Zustände) **GIVEN** laufende Belebung, **WHEN** nacheinander Ruhe, offenes Sheet, Fokus, Nachweis-Folge, Lauf und wieder Ruhe gelten, **THEN** bewegt sie sich, steht, steht mit 30 % Deckkraft, steht, fehlt und läuft von derselben Phase weiter. Nach 60 s im Hintergrund ist die Phase dieselbe wie davor.
-- [ ] **AC-50** (Regel 17, reduzierte Bewegung) **GIVEN** laufende Belebung, **WHEN** reduzierte Bewegung eingeschaltet wird, **THEN** sind zwei Bilder im Abstand von 2 s ohne fahrende Rümpfe gleich; Möwen, Lichtkegel und Kielwasser fehlen, der Punkt des Leuchtfeuers steht.
-- [ ] **Wellen und Brandung** (Regel 18): Kein Wellenstrich berührt Land; jeder hält 12 dp Abstand nach Regel 17. Die Brandung überschreitet 34 % Deckkraft in keiner Phase und fehlt näher als 12 dp an einer Route.
+- [x] **AC-8, Anteil Belebung** (`bildrate`): Bewegt sich Belebung im Bild und ist `zier_fps` 10, ist die Bildrate 10 mit und ohne fahrende Rümpfe, nie 11 oder 20. Bei stehender Belebung gelten die Werte aus Story 009 unverändert.
+- [x] **AC-49** (Regel 17, Zustände) **GIVEN** laufende Belebung, **WHEN** nacheinander Ruhe, offenes Sheet, Fokus, Nachweis-Folge, Lauf und wieder Ruhe gelten, **THEN** bewegt sie sich, steht, steht mit 30 % Deckkraft, steht, fehlt und läuft von derselben Phase weiter. Nach 60 s im Hintergrund ist die Phase dieselbe wie davor.
+- [x] **AC-50** (Regel 17, reduzierte Bewegung) **GIVEN** laufende Belebung, **WHEN** reduzierte Bewegung eingeschaltet wird, **THEN** sind zwei Bilder im Abstand von 2 s ohne fahrende Rümpfe gleich; Möwen, Lichtkegel und Kielwasser fehlen, der Punkt des Leuchtfeuers steht.
+- [x] **Wellen und Brandung** (Regel 18): Kein Wellenstrich berührt Land; jeder hält 12 dp Abstand nach Regel 17. Die Brandung überschreitet 34 % Deckkraft in keiner Phase und fehlt näher als 12 dp an einer Route.
 
 ---
 
@@ -76,7 +76,7 @@ Sichtbar überall: Das Meer bewegt sich leise, und an den Küsten läuft Brandun
 **Story Type**: Visual/Feel
 **Required evidence**: beide neuen Testdateien bestehen; `production/qa/evidence/kn-meer.png` + Sign-off in `production/qa/evidence/karte-029-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] In Review: `tests/unit/karte/karte_zier_takt_test.gd` (12 Fälle) und `tests/unit/karte/karte_zier_meer_test.gd` (10 Fälle) bestehen; Bilder und Bildraten in `production/qa/evidence/karte-029-evidence.md`; Sign-off `art-director` offen
 
 ---
 
