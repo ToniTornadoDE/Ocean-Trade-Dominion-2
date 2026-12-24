@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-24 (Regeln 2 und 5, AC-15 und AC-35: Das Startschiff legt beladen ab; Kielwasser, Eröffnungsfahrt und Ausnahme für den Erlös der ersten Ankunft in Visual/Audio und Game Feel, AC-52; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 (Verweis auf die Ausnahme für kurze Strecken bei der Dichte-Tabelle und in AC-50, Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Regeln 2, 5 und 11, Zustandstabelle, AC-15 und AC-35: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-22 (Lesesicht um `t_abfahrt` ergänzt, AC-46; Entscheidung des Nutzers 2026-12-22 zur Zeitzeile); zuvor 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-12-24 (Regeln 2 und 5, AC-15, AC-35 und AC-49: Das Startschiff legt beladen ab; Kielwasser, Eröffnungsfahrt, Kisten der Ladung, Schaukeln, Ring bei Ankunft und Ablegen in Visual/Audio und Game Feel, AC-52; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 (Verweis auf die Ausnahme für kurze Strecken bei der Dichte-Tabelle und in AC-50, Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Regeln 2, 5 und 11, Zustandstabelle, AC-15 und AC-35: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-22 (Lesesicht um `t_abfahrt` ergänzt, AC-46; Entscheidung des Nutzers 2026-12-22 zur Zeitzeile); zuvor 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -319,7 +319,7 @@ Alle Werte stehen in der Regeldatei von Schiffe und Reisen. Die Bereiche sind di
 
 `art-director` konsultiert. Alle dp- und ms-Werte sind Startwerte. Das Zeichnen gehört Karte und Netzdarstellung; dieses GDD legt die Bedeutung fest. Taktringe, Stundenmarken und Lage der Linie regelt Liniennetz und Takt.
 
-**Grundsatz** (Art Bible Abschnitte 1 und 3): Ort, Bugrichtung und Bewegung sagen, was ein Schiff tut. Dieses System nutzt weder Hausfarbe am Rumpf noch Zinnober, Messing, Pulsieren oder Glow.
+**Grundsatz** (Art Bible Abschnitte 1 und 3): Ort, Bugrichtung und Bewegung sagen, was ein Schiff tut. Dieses System nutzt weder Zinnober noch Messing, Pulsieren oder Glow. Hausfarbe steht am Rumpf nur gedämpft auf den Kisten der Ladung (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
 **Zustände auf der Karte** (Entscheidung des Nutzers: Umriss für Schiffe außerhalb des Takts)
 
@@ -347,7 +347,7 @@ Alle Werte stehen in der Regeldatei von Schiffe und Reisen. Die Bereiche sind di
 | Küstenfrachter gegen Hochseefrachter | 1 gegen 2 Laderaum-Segmente | Länge 14 gegen 22 dp, Breite 6 gegen 8 dp |
 | Eigen gegen fremd, auf einer Linie | volles Knochenweiß gegen Fremd 1 bis 3 | Helligkeit, Rumpfmuster, Linie 3 bis 5 gegen 2 dp, Ringe und Marken nur bei eigenen Linien |
 | Eigen gegen fremd, ohne Linie | eigen ungemustert, fremd gemustert | Helligkeit und Muster |
-| Beladung | nicht auf der Karte | das Panel nennt `ladung_teu` |
+| Beladung eigener Schiffe | Kisten auf dem Rumpf, eine je angefangene 30 TEU aus `ladung_teu` (Karte und Netzdarstellung, Regel 23) | Anzahl; das Panel nennt `ladung_teu` |
 
 Fremde Schiffe folgen denselben Ortsregeln, sind immer gefüllt und haben keinen Umriss. Ihre Reede zeigt höchstens einen Rumpf plus Ziffer, unzugeteilte fremde Schiffe werden nicht gezeichnet.
 
@@ -367,14 +367,14 @@ Die Ziffer steht in Knochen-Zwei und nennt die Gesamtzahl der Gruppe. Am Kai lie
 
 | Moment | Sichtbar, live | Im Nachholen |
 | ---- | ---- | ---- |
-| Ankunft | Rumpf erreicht Kai oder Kettenende, kein Akzent; Aufrücken der Kette 200 ms | nur Ankunftspunkte auf dem Logstreifen |
+| Ankunft | Rumpf erreicht Kai oder Kettenende, am Hafen ein leiser Ring (Karte und Netzdarstellung, Regel 23); Aufrücken der Kette 200 ms | nur Ankunftspunkte auf dem Logstreifen |
 | Ablegen | Rumpf setzt sich in Bewegung; aus der Abfahrtsreihe 200 ms auf die Route | keine |
 | Zuteilung | Umriss füllt sich in 200 ms bei direktem Kai; bei Überführung beim Eintreffen am Wendehafen | kommt nicht vor |
 | Ausscheiden, Befehl | Füllung geht in 200 ms zum Umriss; sofort Unzugeteilte gleiten 200 ms ins Reede-Feld | kommt nicht vor |
 | Ausscheiden, Abschluss | Gleiten ins Reede-Feld 200 ms, ohne Akzent | keine, Rumpf steht im Endzustand |
 | Rückholung | Umriss füllt sich in 200 ms | kommt nicht vor |
 
-Mehrere Schiffe eines Befehls wechseln gleichzeitig. Reduzierte Bewegung zeigt nur das Schlussbild. Fremde Schiffe haben keine Übergänge. Ein Schiff erzeugt bis zu 34 Ereignisse je Tag; Einzelakzente für Ankunft und Ablegen gibt es im laufenden Spiel nicht, sie widersprächen der geforderten Ruhe. Einzige Ausnahme ist die Eröffnungsfahrt des Startschiffs: Dort zeigt die Karte bei der Ankunft einmal den Erlös dieser Fahrt (Karte und Netzdarstellung, Regel 21; Wirtschaft und Abrechnung, Visual/Audio) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+Mehrere Schiffe eines Befehls wechseln gleichzeitig. Reduzierte Bewegung zeigt nur das Schlussbild. Fremde Schiffe haben keine Übergänge. Ein Schiff erzeugt bis zu 34 Ereignisse je Tag; Ankunft und Ablegen eines eigenen Schiffs zeigen nur einen leisen, einmal auslaufenden Ring am Hafen, höchstens einen je Hafen zugleich (Karte und Netzdarstellung, Regel 23). In der Eröffnungsfahrt steht dazu bei der Ankunft einmal der Erlös dieser Fahrt (Regel 21; Wirtschaft und Abrechnung, Visual/Audio) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
 **Heckwelle** (Entscheidung des Nutzers). Jeder fahrende eigene Rumpf (Fährt, Überführung, auch `ausscheidend`) zeigt hinter dem Heck drei Marken im Abstand von 8 dp, die in 1,6 s um 8 dp nach hinten wandern und dabei ausblenden. Auf der Route sind es Striche von 2 × 4 dp in Petrol (6,9:1 gegen die Hausfarbe), auf einer Überführung ohne Route Punkte von 2 dp in Knochen-Zwei. Die Phase je Rumpf ist `quelle mod 1600` ms, damit die Wellen nicht im Gleichschritt laufen. Stehende und fremde Rümpfe haben keine Welle. Kurz nach dem Ablegen gilt die Ausnahme am Starthafen in Karte und Netzdarstellung, Regel 9 (Entscheidung des Nutzers 2026-12-23). Bei reduzierter Bewegung und im Zeitraffer der Rückkehr ist sie aus, in der Eröffnungsfahrt ist sie an (Karte und Netzdarstellung, Regel 21; Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Sie ist reine Darstellung ohne Einfluss auf die Simulation und zeichnet alle Rümpfe in einem Durchgang. Ob sie bei 150 Rümpfen ruhig bleibt und das Budget hält, zeigt erst der Test auf dem iPhone 18 Pro. `art-director` hat diese Form nicht geprüft.
 
@@ -400,7 +400,7 @@ Alle ms-Werte sind Startwerte, auf dem iPhone 18 Pro zu messen.
 
 **Gewicht.** Plus und Minus statt Schieberegler, dazu „Auf Bedarf“ als Abkürzung auf `schiffe_bedarf`. Senken fragt nicht nach, weil ausscheidende Schiffe zurückgeholt werden können. Es gibt kein Rückgängig.
 
-**Bewegung.** Die Karte interpoliert Rümpfe linear zwischen `t_start` und `t_ankunft`, ohne Beschleunigung und ohne Einfluss auf die Simulation. Reisen dauern reale Stunden: Auf 300 dp bei 27,9 h bewegt sich ein Rumpf in 3 Minuten um 0,5 dp. Damit das Netz auch live lebt, zeigt jeder fahrende eigene Rumpf eine rein dekorative Heckwelle und ein Kielwasser (Entscheidungen des Nutzers, zuletzt 2026-12-24, neuer Einstieg; Form in Visual/Audio Requirements). Die Strecke selbst sieht der Spieler im Zeitraffer beim Besuch und einmal in der Eröffnungsfahrt.
+**Bewegung.** Die Karte interpoliert Rümpfe linear zwischen `t_start` und `t_ankunft`, ohne Beschleunigung und ohne Einfluss auf die Simulation. Reisen dauern reale Stunden: Auf 300 dp bei 27,9 h bewegt sich ein Rumpf in 3 Minuten um 0,5 dp. Damit das Netz auch live lebt, zeigt jeder fahrende eigene Rumpf eine rein dekorative Heckwelle und ein Kielwasser (Entscheidungen des Nutzers, zuletzt 2026-12-24, neuer Einstieg; Form in Visual/Audio Requirements). Die Strecke selbst sieht der Spieler im Zeitraffer beim Besuch und einmal in der Eröffnungsfahrt. Eigene Rümpfe schaukeln sanft, ohne dass sich ihr Ort ändert (Karte und Netzdarstellung, Regel 23).
 
 **Während der Wirkung.** Rümpfe springen nie. Reisen und Liegezeiten laufen zu Ende, eine Änderung der Schiffszahl unterbricht keine Fahrt.
 
@@ -696,7 +696,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 
 **UI und Visual** (Screenshots im Hochformat des iPhone 18 Pro)
 
-- **AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
+- **AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Zinnober, Messing oder Glow; Hausfarbe steht nur gedämpft auf den Kisten gefüllter eigener Rümpfe mit Ladung (Karte und Netzdarstellung, Regel 23).
 - **AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet. Die Tabelle gilt für Häfen, die im Bild mindestens 106 dp auseinander liegen; darunter gilt Karte und Netzdarstellung, Regel 10 und AC-46.
 
 | Stufe | Schiffe je Gruppe | Kette Wartet auf Kai | Abfahrtsreihe | Reede-Feld |
