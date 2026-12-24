@@ -50,10 +50,10 @@ func _init(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRege
 ## [ZuteilungAuswahl.erhoehen]), zur Sekunde [param zeit]. Steigt die Zahl der zugeteilten Schiffe von 0
 ## auf mindestens 1, folgt im selben Schritt genau ein `linie_bedient(linie, ja)`.
 ## [param sofort_ablegen] gilt nur für das Startschiff bei der Gründung (Investitionen und Netzstile Regel 15): Ein Schiff,
-## das schon am Wendehafen liegt, legt in der Sekunde [param zeit] leer ab, ohne Kai und ohne Liegezeit. Es braucht das
-## Liniennetz. Die Regelprüfung ist Sache des Aufrufers.
+## das schon am Wendehafen liegt, legt in der Sekunde [param zeit] ab, ohne Kai und ohne Liegezeit. Es braucht das
+## Liniennetz. [param startposten] ist die Startladung (Story 037); das erste so ablegende Schiff nimmt sie an Bord. Die Regelprüfung ist Sache des Aufrufers.
 func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, zeit: int,
-		sofort_ablegen: bool = false) -> void:
+		sofort_ablegen: bool = false, startposten: Posten = null) -> void:
 	var vorher: int = SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
 	var ls: LiniennetzLesesicht.LinienSicht = sicht.linie(linie) if sicht != null else null
 	if ls == null or ls.haefen.is_empty():
@@ -65,7 +65,8 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 		if s.ausscheidend:
 			s.ausscheidend = false
 		else:
-			_zuteilen(sicht, s, linie, ls.haefen, zeit, sofort_ablegen)
+			if _zuteilen(sicht, s, linie, ls.haefen, zeit, sofort_ablegen, startposten):
+				startposten = null
 	if vorher == 0 and SchiffszahlPruefung.zugeteilt(_abschnitt, linie) >= 1:
 		_fracht.linie_bedient(linie, true)
 
@@ -155,7 +156,7 @@ func _stornieren(besitzer: int, linie: int, richtung: LiniennetzApi.Richtung, ze
 
 # Teilt ein unzugeteiltes Schiff zu; false (Schiff bleibt unzugeteilt), wenn die Distanz fehlt.
 func _zuteilen(sicht: LiniennetzLesesicht, s: Schiff, linie: int, haefen: Array[int], zeit: int,
-		sofort_ablegen: bool) -> bool:
+		sofort_ablegen: bool, startposten: Posten) -> bool:
 	var erster: int = haefen[0]
 	var letzter: int = haefen[haefen.size() - 1]
 	var ziel: int = ZuteilungZiel.ziel(_welt, s.hafen, haefen)
@@ -172,7 +173,7 @@ func _zuteilen(sicht: LiniennetzLesesicht, s: Schiff, linie: int, haefen: Array[
 	if s.hafen == ziel:
 		s.abschnitt = haefen.size() - 1 if hin else 0
 		if sofort_ablegen:
-			_startfahrt(sicht, s, zeit)
+			_startfahrt(sicht, s, zeit, startposten)
 		else:
 			_am_wendehafen(sicht, s, zeit)
 		return true
@@ -183,10 +184,13 @@ func _zuteilen(sicht: LiniennetzLesesicht, s: Schiff, linie: int, haefen: Array[
 	return true
 
 
-# Startschiff bei der Gründung: Die erste Liegezeit entfällt, also weder Kai-Anfrage noch Laden. Es reserviert die Abfahrt
+# Startschiff bei der Gründung: Die erste Liegezeit entfällt, also weder Kai-Anfrage noch Laden; [param startposten] ist
+# schon an Bord, wenn es ablegt. Es reserviert die Abfahrt
 # in die Linie hinein und legt gleich ab, nicht über ein Ereignis: Die Gründungssekunde ist beim Einreihen schon gerechnet.
 # Liegt die reservierte Zeit später (ein weiteres Schiff derselben Linie), wartet es auf seine Abfahrt.
-func _startfahrt(sicht: LiniennetzLesesicht, s: Schiff, zeit: int) -> void:
+func _startfahrt(sicht: LiniennetzLesesicht, s: Schiff, zeit: int, startposten: Posten) -> void:
+	if startposten != null:
+		s.posten.append(startposten)
 	s.richtung = Linie.Richtung.HIN if s.abschnitt == 0 else Linie.Richtung.ZURUECK
 	s.t_abfahrt = _liniennetz.abfahrt_reservieren(s.linie, s.richtung, zeit).t_abfahrt
 	s.zustand = SchiffZustand.Wert.WARTET_AUF_ABFAHRT

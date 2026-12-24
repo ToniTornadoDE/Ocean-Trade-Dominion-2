@@ -198,15 +198,17 @@ func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 
 
 ## Startzuteilung bei der Gründung (Investitionen und Netzstile Regel 15): wie [method schiffszahl_teilwirkung] beim
-## Erhöhen, aber das Schiff am Wendehafen legt in der Gründungssekunde leer ab, ohne Kai und ohne Liegezeit. Ohne
+## Erhöhen, aber das Schiff am Wendehafen legt in der Gründungssekunde ab, ohne Kai und ohne Liegezeit, mit [param posten]
+## an Bord (Story 037) oder leer bei `null`. Ohne
 ## verdrahtete Nachbarn oder Lesesicht geschieht nichts als ein Fehlaufruf.
-func startzuteilung(besitzer: int, linie: int, soll: int) -> void:
+func startzuteilung(besitzer: int, linie: int, soll: int, posten: Posten = null) -> void:
 	if _fracht == null or _engpass == null or _liniennetz == null or _lesesichten == null:
 		fehler_melden(FEHLER_ANWENDEN, besitzer)
 		return
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	SchiffeZuteilung.new(_abschnitt, _welt, _regeldaten, _fracht, _engpass, fehler_melden, zaehler, _liniennetz).zuteilen(
-			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll, _lesesichten.laufzeit_s(), true)
+			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll, _lesesichten.laufzeit_s(), true,
+			posten)
 
 
 ## Je Schiff in Überführung oder Fahrt ein `ankunft` zu `t_ankunft` (Quelle = Schiff, Nummer = Zähler der
@@ -331,5 +333,5 @@ class Aufrufe:
 			_haus.fehler_melden(SchiffeSystem.FEHLER_ANLEGEN, quelle)
 
 
-	func startzuteilung_setzen(besitzer: int, linie: int, soll: int) -> void:
-		_haus.startzuteilung(besitzer, linie, soll)
+	func startzuteilung_setzen(besitzer: int, linie: int, soll: int, posten: Posten = null) -> void:
+		_haus.startzuteilung(besitzer, linie, soll, posten)

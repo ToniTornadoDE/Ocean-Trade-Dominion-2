@@ -38,5 +38,9 @@ func schiff_anlegen(quelle: int, besitzer: int, hafen: int, klasse: int) -> void
 	protokoll.eintragen(&"schiff_anlegen", [quelle, besitzer, hafen, klasse])
 
 
-func startzuteilung_setzen(besitzer: int, linie: int, soll: int) -> void:
-	protokoll.eintragen(&"startzuteilung_setzen", [besitzer, linie, soll])
+func startzuteilung_setzen(besitzer: int, linie: int, soll: int, posten: Posten = null) -> void:
+	var argumente: Array = [besitzer, linie, soll]
+	# Der Posten der Startladung steht nur im Protokoll, wenn es ihn gibt.
+	if posten != null:
+		argumente.append(posten)
+	protokoll.eintragen(&"startzuteilung_setzen", argumente)

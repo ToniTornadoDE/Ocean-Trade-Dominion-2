@@ -35,10 +35,11 @@ const NUTZ_SOLL = SchiffeSystem.NUTZ_SOLL
 @abstract func schiff_anlegen(quelle: int, besitzer: int, hafen: int, klasse: int) -> void
 ## Startzuteilung (Investitionen Regel 15, Matrix `investitionen>schiffe`, Nachtrag 2026-12-12): Teilwirkung von
 ## `schiffszahl_setzen` ohne Kommando und ohne Prüfung; setzt die Zahl der zugeteilten Schiffe der [param linie] auf
-## [param soll]. Das Startschiff legt dabei sofort leer ab: Die erste Liegezeit entfällt nur hier (Entscheidung des Nutzers
+## [param soll]. Das Startschiff legt dabei sofort ab, mit [param posten] der Startladung an Bord oder leer bei `null`
+## (Nachtrag 2026-12-24, Story 037): Die erste Liegezeit entfällt nur hier (Entscheidung des Nutzers
 ## 2026-12-22); gekaufte Schiffe haben weiter die volle Liegezeit. Der Name weicht von der Matrix (`schiffszahl_setzen`) ab, damit er nicht mit der Kommandoart kollidiert.
 ## Bewusst kein `@abstract`: Doubles anderer Epics überschreiben die Methode nicht und bleiben so ladbar;
 ## [SchiffeSystem] überschreibt sie. Ein Aufruf auf einem Double ohne Überschreibung ist ein Fehler im Aufbau.
-func startzuteilung_setzen(_besitzer: int, _linie: int, _soll: int) -> void:
+func startzuteilung_setzen(_besitzer: int, _linie: int, _soll: int, _posten: Posten = null) -> void:
 	push_error("SchiffeApi.startzuteilung_setzen: nicht überschrieben (Double ohne Startzuteilung)")
 	return
