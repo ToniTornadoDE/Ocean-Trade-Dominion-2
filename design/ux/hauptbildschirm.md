@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-24 (Belebte Karte und Eröffnungsfahrt: Information Hierarchy, States, Transitions, Accessibility, HB-11, neu HB-18, HB-19 und HB-OQ-13; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-22 (Zeitzeile oben, Variante A, Entscheidung des Nutzers 2026-12-22: Layout Zones, Component Inventory, Information Hierarchy, States, Data Requirements, Transitions, Accessibility, Localization, HB-11, neu HB-14 bis HB-17); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen; HB-OQ-1 erledigt; neu HB-OQ-12); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Last Updated**: 2026-12-24 (Belebte Karte und Eröffnungsfahrt: Information Hierarchy, States, Transitions, Accessibility, HB-11, neu HB-18, HB-19, HB-OQ-13 und HB-OQ-14, Zielkarte und Zielzeile; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-22 (Zeitzeile oben, Variante A, Entscheidung des Nutzers 2026-12-22: Layout Zones, Component Inventory, Information Hierarchy, States, Data Requirements, Transitions, Accessibility, Localization, HB-11, neu HB-14 bis HB-17); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen; HB-OQ-1 erledigt; neu HB-OQ-12); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -165,10 +165,11 @@ Es gibt keine Schrift unter 12 dp. Die Zeilenhöhe ist 1,3 × Schriftgröße. Di
 1. **Ist etwas zu tun?** Engpass-Marken auf der Karte und die Zahl in der Brennpunkte-Pille. Die Pille ist nur bei N > 0 gefüllt; sie ist dann die einzige helle Fläche der Leiste.
 2. **Läuft es?** Das eigene Netz (Routen, Taktringe) und die fahrenden Rümpfe (Art Bible, Hero-Formen Rang 2 und 3).
 3. **Ist der Spielstand sicher?** Das Hinweisband, nur wenn Spielstand eins meldet.
-4. **Wie spät ist es, und was kommt als Nächstes?** Die Zeitzeile, leise und ohne eigene Bewegung.
-5. **Werkzeuge:** Kontor und Nah/Welt als Umriss-Pillen.
-6. **Orientierung:** Hafennamen, fremde Linien, Küste.
-7. **Leben:** die Belebung der Karte (Wellen, Brandung, Wolken, Möwen, Fischerboote, Leuchtfeuer; in der Nahsicht Kran und Container). Sie sagt nichts aus und liegt unter allem anderen (Karte Regeln 17 bis 20).
+4. **Was kann ich als Nächstes tun?** Zielkarte oder Zielzeile von 19, solange ein Ziel offen ist (`einstieg.md`, Regel 16) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+5. **Wie spät ist es, und was kommt als Nächstes?** Die Zeitzeile, leise und ohne eigene Bewegung.
+6. **Werkzeuge:** Kontor und Nah/Welt als Umriss-Pillen.
+7. **Orientierung:** Hafennamen, fremde Linien, Küste.
+8. **Leben:** die Belebung der Karte (Wellen, Brandung, Wolken, Möwen, Fischerboote, Leuchtfeuer; in der Nahsicht Kran und Container). Sie sagt nichts aus und liegt unter allem anderen (Karte Regeln 17 bis 20).
 
 Ist nichts zu tun, gibt es kein Zeichen, das etwas verlangt; nur Rümpfe und die leise Belebung bewegen sich (Art Bible, Prinzip 3) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
@@ -189,7 +190,8 @@ Mockup: `design/ux/mockups/hauptbildschirm-block3.png` (Stand 2026-12-09: mit Dr
 | Lauf (16) | neuer Besuch mit Lauf | Leiste aus; Karte in Petrol-Tief ohne Namen; 17 nimmt keine Eingabe an |
 | Folge | Ende der Rückkehr (17 Regel 18) | Nachweis-Folge auf der freien Karte mit Leiste, dann öffnen Bogen und Liste als Ebene 1 von selbst |
 | Einstieg: Hervorheben | ein Schritt von 19 steht | Abdeckung 82 % über der Karte (19); das gerufene Element trägt einen geschlossenen Knochenweiß-Umriss 2 dp im Radius des Elements (19, Visual/Audio; Abstand zum Element im Mockup 4 dp, Wert von 19 offen); die Textkarte steht über der Leiste. Tipps auf Leiste und Band bleiben ohne Wirkung (17, Zustand Einstieg) |
-| Eröffnungsfahrt (19) | einmal nach der Gründung | Karte nah auf Start- und Zielhafen, Startschiff gerafft, Belebung an; die Textkarte von 19 steht unten mit „Überspringen“; Leiste und Karte nehmen keine Eingabe an (Karte Regel 21; Ablauf in `einstieg.md`) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
+| Eröffnungsfahrt (19) | einmal nach der Gründung | Karte nah auf Start- und Zielhafen, Startschiff gerafft, Belebung an; die Textkarte von 19 steht unten mit „Überspringen“; Leiste und Karte nehmen keine Eingabe an (Karte Regel 21; Ablauf in `einstieg.md`) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). In E1 bis E4 steht die Kopfzeile der Eröffnung am Ort der Zeitzeile, mit Hinweisband direkt darunter; die Zeitzeile fehlt so lange (`einstieg.md`, Layout Zones). Zu Beginn (E1) steht noch die Übersicht |
+| Zielkarte und Zielzeile (19) | Ruhe, solange ein Ziel offen ist | Unterkante 8 dp über der Leiste (730 / 587 / 488), Breite B − 32; die Zielzeile ist 44 dp hoch. Karte und Leiste daneben nehmen Eingaben an, die Belebung läuft weiter. Unter jedem Sheet, im Lauf und in der Rückkehr fehlen beide (`einstieg.md`, Regel 16) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | Querformat | Gerät quer | Petrol-Grund über allem, Hinweis in Rolle Titel; keine Eingabe; Stapel, Wahl und Simulation bleiben (17 Regel 23) |
 | Kleines Bild (320 dp) | Bildbreite unter 380 dp und Text passt nicht | Brennpunkte-Pille so breit wie ihr Text plus 24 dp, die beiden anderen teilen den Rest (17 Edge Cases) |
 
@@ -268,7 +270,7 @@ Keine Analytik im MVP. Die Test-Messung zählt Besuche und Eingriffe, keine Tipp
 | Belebung der Karte | dauerhaft in Ruhe, langsam und weich; steht still unter Sheet, Fokus, Einstieg und Folge; im Fokus und Einstieg blendet sie in 200 ms auf 30 % (Karte Regel 17) | steht still; Möwen, Lichtkegel und Kielwasser entfallen |
 | Kamerafahrt der Eröffnungsfahrt | 800 ms, ease-in-out (Karte Regel 21) | entfällt |
 
-Alle Kurven sind ease-out oder ease-in-out, nie federnd (17, Game Feel). Kein Bedienelement und kein Zeichen pulsiert oder glüht, und es gibt keinen Spinner. In Ruhe bewegen sich nur fahrende Rümpfe und die Belebung der Karte; Leiste, Band und Zeitzeile bewegen sich nie von selbst (Art Bible, Prinzip 3) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+Alle Kurven sind ease-out oder ease-in-out, nie federnd (17, Game Feel). Kein Bedienelement und kein Zeichen pulsiert oder glüht, und es gibt keinen Spinner. In Ruhe bewegen sich nur fahrende Rümpfe und die Belebung der Karte; Leiste, Band, Zeitzeile, Zielkarte und Zielzeile bewegen sich nie von selbst (Art Bible, Prinzip 3) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
 ---
 
@@ -341,7 +343,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 - [ ] **HB-8 (Einstieg)** Ruft `FAKE_19` „Hervorheben“ für die Pille Kontor, trägt sie einen geschlossenen Umriss 2 dp in Knochenweiß. Tipps auf Leiste, Band und Karte öffnen nichts.
 - [ ] **HB-9 (Querformat)** Bei 844 × 390 zeigt das Bild nur den Hinweis und nimmt keine Eingabe an. Zurück im Hochformat ist der vorherige Zustand unverändert.
 - [ ] **HB-10 (Lauf)** Von Beginn des Laufs bis „Ende der Rückkehr“ (`FAKE_16`) ist die Leiste nicht sichtbar und nicht tippbar. Danach erscheint sie in 150 ms. Der Fall mit Nachweis-Folge nach dem Ende der Rückkehr ist hier nicht geprüft; die Leiste ist dann sichtbar, die Wirkung eines Pillen-Tipps ist offen (HB-OQ-11).
-- [ ] **HB-11 (Ruhe)** In Ruhe ohne fahrende Rümpfe und ohne Übergang bewegt sich nur die Belebung der Karte. Mit reduzierter Bewegung sind zwei Screenshots im Abstand von 2 s innerhalb derselben Spielminute gleich. Ohne reduzierte Bewegung sind Leiste, Band und Zeitzeile in beiden gleich (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+- [ ] **HB-11 (Ruhe)** In Ruhe ohne fahrende Rümpfe und ohne Übergang bewegt sich nur die Belebung der Karte. Mit reduzierter Bewegung sind zwei Screenshots im Abstand von 2 s innerhalb derselben Spielminute gleich. Ohne reduzierte Bewegung sind Leiste, Band, Zeitzeile, Zielkarte und Zielzeile in beiden gleich (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - [ ] **HB-12 (Belege)** Screenshots `hb-ruhe.png`, `hb-leer.png`, `hb-band.png`, `hb-einstieg.png`, `hb-querformat.png` und `hb-klein.png` liegen in `production/qa/evidence/`. Mit reduzierter Bewegung springt jeder Übergang aus Transitions in den Endzustand.
 - [ ] **HB-13 (Lesesicht fehlt)** Zeigt die Pille „3 Brennpunkte“ und liefert `FAKE_LS` danach keine oder eine ungültige Lesesicht von 9, zeigt die Pille weiter „3 Brennpunkte“. Mit dem nächsten gültigen Snapshot zeigt sie dessen Wert. Nach einem Neuladen ohne gültigen Wert zeigt sie den Umriss „Brennpunkte“ (UR1).
 - [ ] **HB-14 (Zeitzeile, Inhalt)** Di 22:14, ein eigener Küstenfrachter mit voraussichtlicher Abfahrt 22:26, kein Band: links steht „Di 22:14“, rechts „Küstenfrachter legt in 12 min ab“. Kommt ein anderes eigenes Schiff früher an, steht dessen Ankunft. Fremde Schiffe zählen nicht. Ohne kommendes Ereignis steht nur die Uhrzeit.
@@ -369,7 +371,8 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 | HB-OQ-10 | Ist die Leiste im Freien von der Karte zu trennen (Petrol-Tief gegen Petrol-Grund 1,11:1, Kante 1,40:1)? | `art-director` | Gerätetest |
 | HB-OQ-11 | Pillen-Tipp während der Nachweis-Folge: Die Leiste ist sichtbar (States, Folge), aber 17 Regel 18 regelt nur den Tipp auf die Karte. Öffnet ein Pillen-Tipp sein Ziel und beendet die Folge, oder bleibt er ohne Wirkung? Danach HB-10 um diesen Fall ergänzen. | Nutzer, `ux-designer` | vor `/create-epics` |
 | HB-OQ-12 | Journey-Abgleich, erster Besuch: Player Context sagt, das Spiel schicke den Spieler „nur am Ende der Folge“ hierher. Die Journey führt in Phase 1 „Erster Kontakt“ nach Einstieg Teil 1 auf den Hauptbildschirm in Ruhe (`design/player-journey.md`, Phase 1, Wichtigste Oberflächen), ebenso die Eingangstabelle dieser Spec (Einstieg (19), „Schritt endet“). Soll der Satz in Player Context den Einstieg als zweiten geschickten Weg nennen? | `ux-designer` | vor `/create-epics` |
-| HB-OQ-13 | In der Eröffnung (Szenen von 19) steht im Kopf Uhrzeit und Kasse, bei der Ankunft mit „+“ und dem offenen Erlös (`einstieg.md`, Regel 7), sonst weiter die Zeitzeile (HB-14). Offen ist der Nachzug in 17 Regel 26 (`einstieg.md`, N12) und der Platz für Zielkarte und Zielzeile über der Leiste. | `ux-designer` mit 17 und 19 | vor der Umsetzung der Eröffnungsfahrt |
+| HB-OQ-13 | In der Eröffnung (Szenen von 19) steht im Kopf Uhrzeit und Kasse, bei der Ankunft mit „+“ und dem offenen Erlös (`einstieg.md`, Regel 7), sonst weiter die Zeitzeile (HB-14). Offen ist der Nachzug in 17 Regel 26 (`einstieg.md`, N12). | `ux-designer` mit 17 und 19 | vor der Umsetzung der Eröffnungsfahrt |
+| HB-OQ-14 | Wird die Kartenfläche in der Nahsicht um die Zielzeile kleiner, oder ist die Zielzeile dort ausgeblendet? Empfehlung: ausblenden, dann bleiben Kartenfläche und Platzwahl unverändert (`einstieg.md`, EI-UX-OQ-18). | `ux-designer` mit 19 | vor der Umsetzung der Zielzeile |
 
 **GDD-Nachzüge aus dem UX-Review 2026-12-09 (nicht in dieser Spec geändert):**
 
