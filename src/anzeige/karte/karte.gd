@@ -39,6 +39,8 @@ const TREFFER_HAFEN: StringName = &"hafen"
 const TREFFER_EIGENE_LINIE: StringName = &"eigene_linie"
 const TREFFER_FREMDE_LINIE: StringName = &"fremde_linie"
 const TREFFER_LEER: StringName = &"leer"
+## Quelle der Vorschau in Ebene 6; negativ, damit sie keiner Eingriffs-ID und keinem Fensterbeginn gleicht (Story 037).
+const VORSCHAU_QUELLE: int = -1
 ## Arten des Elements im Ruf [method einstieg] (States „Einstieg“; Story 013).
 const EINSTIEG_HAFEN: StringName = &"hafen"
 const EINSTIEG_LINIE: StringName = &"linie"
@@ -167,6 +169,8 @@ var _halbblatt_oben: float = INF
 var _versatz_offen: bool = false
 var _versatz_sofort: bool = false
 var _nachweis_bahnen_quelle: Callable = Callable()
+# Vorschau der ersten Fernlinie (Regel 22; Story 037): die zwei Häfen des Rufs von 19; leer ohne Ruf.
+var _vorschau: Array[int] = []
 # Einstieg (Story 013): Art und Kennung des gerufenen Elements und sein Rechteck in Bildschirm-dp zum Zeitpunkt des Rufs.
 var _einstieg_art: StringName = &""
 var _einstieg_rechteck: Rect2 = Rect2()
@@ -1644,6 +1648,41 @@ func halbblatt_oberkante(dp: float) -> void:
 	queue_redraw()
 
 
+## Ruf von 19: Vorschau der ersten Fernlinie zwischen den Häfen [param von] und [param nach] (Regel 22; Story 037). Die Karte
+## zeichnet den Bogen einer Route als stehende Messing-Strichelung der kleinsten Prognose-Stufe auf Ebene 6, ohne Tipp-Ziel.
+## Der Ruf gilt bis [method vorschau_beenden] oder zum nächsten Ruf; gezeichnet wird nur in Ruhe
+## ([method vorschau_sichtbar]) und nur, solange keine eigene Linie beide Häfen anläuft.
+func vorschau(von: int, nach: int) -> void:
+	_vorschau = [von, nach]
+
+
+## Ruf von 19: beendet die Vorschau; ohne Vorschau ohne Wirkung.
+func vorschau_beenden() -> void:
+	_vorschau = []
+
+
+## `true`, wenn die Karte eine gerufene Vorschau zeigen darf: frei ([method frei]) und keine Folge läuft.
+func vorschau_sichtbar() -> bool:
+	return not _vorschau.is_empty() and frei() and _folgen.phase == KarteFolgen.PHASE_KEINE
+
+
+# Striche der Vorschau in Bild-dp (Ebene 6); sie wechseln nur mit Ruf, Ruhe, Ausschnitt oder Linien.
+func _vorschau_zeichen(b: KarteBild, routen: Array[EbeneLinien.Route]) -> Array[Zeichenliste.Element]:
+	var leer: Array[Zeichenliste.Element] = []
+	if not vorschau_sichtbar() or _vorschau[0] == _vorschau[1]:
+		return leer
+	for r: EbeneLinien.Route in routen:
+		if r.besitzer == _weltdaten.spieler and r.haefen.has(_vorschau[0]) and r.haefen.has(_vorschau[1]):
+			return leer
+	var kurs: EbeneLinien.Route = EbeneLinien.Route.new()
+	kurs.besitzer = _weltdaten.spieler
+	kurs.haefen = _vorschau
+	var punkte: PackedVector2Array = EbeneLinien.polylinie(kurs, _weltdaten.bogen, _weltdaten.hafen_lage)
+	if punkte.size() < 2:
+		return leer
+	return EbeneBahnen.strichelung(VORSCHAU_QUELLE, b.transform.punkte_nach_bild(punkte), 1, _werte.messing, _werte)
+
+
 ## Ruf von 19: Abdeckung und Führungsring für ein Element (States „Einstieg“; Story 013). [param auftrag] hat die Schlüssel
 ## `"art"` (`EINSTIEG_HAFEN`, `EINSTIEG_LINIE`, `EINSTIEG_RUMPF` (Kennung = Schiff), `EINSTIEG_FRACHTPUNKTE` (Kennung =
 ## Hafen), `EINSTIEG_MARKE` (Brennpunkt-Marke, Kennung = Hafen) oder `EINSTIEG_KEINS`) und `"kennung"` (int). Die Karte legt
@@ -1939,6 +1978,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
 	elemente.append_array(_takt_zeichen(b, routen))
+	elemente.append_array(_vorschau_zeichen(b, routen))
 	elemente.append_array(_bahnen_zeichen(b))
 	elemente.append_array(_hafenwahl_zeichen(b))
 	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).

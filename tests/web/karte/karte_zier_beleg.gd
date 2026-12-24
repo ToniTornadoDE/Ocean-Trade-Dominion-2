@@ -6,6 +6,8 @@
 ## [br]- `r27_kai`: Nahsicht um Hamburg mit eigenen Häfen Hamburg (1, 120 TEU mit Weg, dazu 240 ohne), Rotterdam (2, 900 TEU)
 ##   und Lissabon (3, ohne Ladung); Rotterdam hat zwei Routen (AC-52). `r27_kai_fokus`: mit Hafenauswahl; `r27_kai_reduziert`;
 ##   `r27_kai_uebersicht`: dieselbe Welt in der Übersicht.
+## [br]- `r37_vorschau`: Vorschau Hamburg–New York ohne eigene Linie dazwischen (AC-57); `r37_vorschau_fokus`: mit
+##   Hafenauswahl; `r37_vorschau_linie`: mit eigener Linie zwischen beiden.
 ## Zusatz `_lupe<q>`: fünffach um den Rumpf `q`, bei `r27_` um Kran und Kisten des Hafens `q` (Control-Skalierung, die Zeichenliste bleibt gleich).
 ## Nach dem Bild meldet die Szene Konsolenzeilen `KARTE_BELEG_ZIER`. Nur Testgerüst.
 extends RefCounted
@@ -37,6 +39,11 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 	var kai: bool = basis.begins_with("r27_")
 	if kai:
 		port.sichten[Karte.SICHT_FRACHT] = _kai_welt(netz, schiffe)
+	elif basis.begins_with("r37_"):
+		netz.linie_dazu(10, SPIELER, [1, 2, 3])
+		_schiff(schiffe, 1, SPIELER, 1, 2, &"1", 50)
+		if basis.ends_with("_linie"):
+			netz.linie_dazu(30, SPIELER, [1, 6])
 	else:
 		_kielwasser_welt(netz, schiffe)
 	var karte: Karte = Karte.new()
@@ -56,6 +63,8 @@ static func zeigen(wurzel: Control, fall: String) -> void:
 	if kai and not basis.ends_with("_uebersicht"):
 		karte.nah()
 		await wurzel.get_tree().create_timer(0.8).timeout
+	if basis.begins_with("r37_"):
+		karte.vorschau(1, 6)
 	if basis.ends_with("_fokus"):
 		karte.hafenauswahl(1)
 	await wurzel.get_tree().create_timer(0.8).timeout
@@ -125,6 +134,10 @@ static func _pruefen(karte: Karte) -> Array[String]:
 	var halb: float = KarteFakes.werte().kiel_strich_b * 0.5
 	aus.append("bildrate_milli=%d deckkraft=%.2f striche=%d" % [karte.bildrate_milli(), karte.zier_deckkraft(),
 			karte.kielwasser().size()])
+	var bahnen: int = 0
+	for e: Zeichenliste.Eintrag in karte.bild().zeichenliste.eintraege():
+		bahnen += int(e.ebene == Zeichenliste.EBENE_BAHNEN)
+	aus.append("striche_ebene_6=%d" % bahnen)
 	for k: KarteKaiZier.Kai in karte.kai_zier():
 		aus.append("kai=%s kisten=%d abstand_dp=%.0f" % [NAMEN[k.hafen], k.kisten,
 				k.mitte.distance_to(karte.bild().transform.nach_bild(karte.weltdaten().hafen_lage(k.hafen) as Vector2))])

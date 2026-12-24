@@ -1,7 +1,7 @@
 # Story 037: Vorschau der ersten Fernlinie
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
@@ -31,7 +31,7 @@ Sichtbar in Ruhe, solange das Ziel „erste Fernlinie“ steht: Eine stehende Me
 
 ## Acceptance Criteria
 
-- [ ] **AC-57** (Regel 22, Vorschau) **GIVEN** `FAKE_19` ruft die Vorschau Hamburg–New York ohne eigene Linie dazwischen, **WHEN** gezeichnet, getippt und danach eine Linie zwischen beiden angelegt wird, **THEN** steht zuerst eine Messing-Strichelung auf Ebene 6, die sich zwischen zwei Bildern nicht bewegt, ein Tipp darauf meldet keine Vorschau, und mit der Linie ist sie weg.
+- [x] **AC-57** (Regel 22, Vorschau) **GIVEN** `FAKE_19` ruft die Vorschau Hamburg–New York ohne eigene Linie dazwischen, **WHEN** gezeichnet, getippt und danach eine Linie zwischen beiden angelegt wird, **THEN** steht zuerst eine Messing-Strichelung auf Ebene 6, die sich zwischen zwei Bildern nicht bewegt, ein Tipp darauf meldet keine Vorschau, und mit der Linie ist sie weg.
 - [ ] **Nur in Ruhe** (Regel 22): In Lauf, Fokus, Einstieg, Eröffnungsfahrt und Nachweis-Folge fehlt die Vorschau; in Ruhe steht sie wieder da. Ruf und Ende lösen je genau eine Neuzeichnung aus.
 
 ---
@@ -70,7 +70,7 @@ Sichtbar in Ruhe, solange das Ziel „erste Fernlinie“ steht: Eine stehende Me
 **Story Type**: Visual/Feel
 **Required evidence**: `tests/unit/karte/karte_vorschau_test.gd` besteht; `production/qa/evidence/kn-vorschau.png` + Sign-off in `production/qa/evidence/karte-037-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] In Review: `tests/unit/karte/karte_vorschau_test.gd` besteht (10 Fälle); Bilder in `production/qa/evidence/karte-037-evidence.md`; Eröffnungsfahrt erst mit Story 034 prüfbar; Sign-off `art-director` offen
 
 ---
 
