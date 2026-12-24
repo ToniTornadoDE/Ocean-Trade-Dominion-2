@@ -356,7 +356,7 @@ func test_ziffern_am_wendehafen_halten_eine_ziffernbreite_abstand() -> void:
 class SpionKarte extends Karte:
 	var folge: Array = []
 
-	func _eintrag_zeichnen(e: Zeichenliste.Eintrag, _schrift: Font) -> void:
+	func _eintrag_zeichnen(e: Zeichenliste.Eintrag, _schrift: Font, _ziel: CanvasItem) -> void:
 		folge.append(e)
 
 

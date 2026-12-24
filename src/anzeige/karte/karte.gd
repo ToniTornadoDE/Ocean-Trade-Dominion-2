@@ -186,6 +186,45 @@ var _gemeldet: Dictionary[int, bool] = {}
 # `true` ab dem ersten Besuch (`lauf(true)` oder `ende()` von 16): Erst dann beginnt eine Schließ-Folge im Besuch (Nachweis,
 # Zustand Bereit: Auslöser beim ersten Öffnen danach).
 var _besuch_offen: bool = false
+# Untergrund hinter der Karte, von unten nach oben: Meer, Zier über dem Meer, Land, Zier über dem Land.
+var _meer: Node2D = null
+var _zier_meer: Node2D = null
+var _land: Node2D = null
+var _zier_land: Node2D = null
+# Einträge, mit denen Meer und Land zuletzt gezeichnet wurden.
+var _meer_eintraege: Array[Zeichenliste.Eintrag] = []
+var _land_eintraege: Array[Zeichenliste.Eintrag] = []
+
+
+# Meer (Ebene 1) und Land (Ebene 2) sind eigene CanvasItems hinter der Karte (`show_behind_parent`, Reihenfolge im Baum).
+# So kann bewegte Zier zwischen ihnen liegen, ohne dass Karte, Meer oder Land neu zeichnen.
+func _init() -> void:
+	_meer = _untergrund_anlegen("Meer")
+	_zier_meer = _untergrund_anlegen("ZierUeberMeer")
+	_land = _untergrund_anlegen("Land")
+	_zier_land = _untergrund_anlegen("ZierUeberLand")
+	_meer.draw.connect(func() -> void: _untergrund_zeichnen(_meer, _meer_eintraege))
+	_land.draw.connect(func() -> void: _untergrund_zeichnen(_land, _land_eintraege))
+
+
+func _untergrund_anlegen(name_: String) -> Node2D:
+	var knoten: Node2D = Node2D.new()
+	knoten.name = name_
+	knoten.show_behind_parent = true
+	add_child(knoten)
+	return knoten
+
+
+## Platz für bewegte Zier über dem Meer und unter dem Land. Die Kinder liegen in Bild-dp und zeichnen im eigenen Takt; sie
+## stehen nicht in der [Zeichenliste] und zählen nicht zur Bildrate der Karte.
+func zier_ueber_meer() -> Node2D:
+	return _zier_meer
+
+
+## Platz für bewegte Zier über dem Land und unter allen Zeichen der Karte ab Ebene 3 (Linien, Häfen, Rümpfe, Namen,
+## Marken); sonst wie [method zier_ueber_meer].
+func zier_ueber_land() -> Node2D:
+	return _zier_land
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -344,6 +383,47 @@ func zeichen_anforderungen() -> int:
 func _zeichnen() -> void:
 	_anforderungen += 1
 	queue_redraw()
+	_untergrund_pruefen()
+
+
+# Meer und Land zeichnen nur neu, wenn sich ihre Einträge geändert haben (Ausschnitt, Bildmaß, Farbe).
+func _untergrund_pruefen() -> void:
+	var meer: Array[Zeichenliste.Eintrag] = []
+	var land: Array[Zeichenliste.Eintrag] = []
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_MEER:
+			meer.append(e)
+		elif e.ebene == Zeichenliste.EBENE_LAND:
+			land.append(e)
+		else:
+			break
+	if not _gleich_gezeichnet(meer, _meer_eintraege):
+		_meer_eintraege = meer
+		_meer.queue_redraw()
+	if not _gleich_gezeichnet(land, _land_eintraege):
+		_land_eintraege = land
+		_land.queue_redraw()
+
+
+# Ergeben [param a] und [param b] dasselbe Bild? Vergleicht alle Felder, die [method _eintrag_zeichnen] liest.
+static func _gleich_gezeichnet(a: Array[Zeichenliste.Eintrag], b: Array[Zeichenliste.Eintrag]) -> bool:
+	if a.size() != b.size():
+		return false
+	for i: int in a.size():
+		var x: Zeichenliste.Eintrag = a[i]
+		var y: Zeichenliste.Eintrag = b[i]
+		if x.quelle != y.quelle or x.form != y.form or x.farbe != y.farbe or x.strich != y.strich \
+				or x.groesse != y.groesse or x.breite != y.breite or x.segmente != y.segmente or x.umriss != y.umriss \
+				or x.abdeckung != y.abdeckung or x.text != y.text or x.punkte != y.punkte \
+				or x.abdeckung_punkte != y.abdeckung_punkte:
+			return false
+	return true
+
+
+func _untergrund_zeichnen(ziel: CanvasItem, eintraege: Array[Zeichenliste.Eintrag]) -> void:
+	var schrift: Font = get_theme_default_font()
+	for e: Zeichenliste.Eintrag in eintraege:
+		_eintrag_zeichnen(e, schrift, ziel)
 
 
 func _bildrate_milli() -> int:
@@ -408,7 +488,8 @@ func kartenflaeche() -> Rect2:
 	return _bild.kartenflaeche if _bild != null else Rect2()
 
 
-# Zeichnet nur aus der Zeichenliste des letzten Bildes (Regel 8); keine Lesesicht, kein Snapshot.
+# Zeichnet nur aus der Zeichenliste des letzten Bildes (Regel 8); keine Lesesicht, kein Snapshot. Meer und Land (Ebenen 1
+# und 2) zeichnen die eigenen CanvasItems dahinter.
 func _draw() -> void:
 	if _bild == null or _bild.zeichenliste == null:
 		return
@@ -418,6 +499,8 @@ func _draw() -> void:
 	var wellen_fertig: bool = false
 	var eintraege: Array[Zeichenliste.Eintrag] = _bild.zeichenliste.eintraege()
 	for e: Zeichenliste.Eintrag in eintraege:
+		if e.ebene <= Zeichenliste.EBENE_LAND:
+			continue
 		if KarteWellen.ist_welle(e.form):
 			# Alle Heckwellen des Bildes in einem Aufruf an der Stelle der ersten Marke (Schiffe AC-62): Sie liegen damit
 			# unter allen Rümpfen ihrer Ebene, nicht nur unter dem eigenen.
@@ -425,7 +508,7 @@ func _draw() -> void:
 				wellen_fertig = true
 				_wellen_zeichnen(eintraege)
 			continue
-		_eintrag_zeichnen(e, schrift)
+		_eintrag_zeichnen(e, schrift, self)
 
 
 # Ein Zeichenaufruf (Dreiecks-Array) für alle Marken der Heckwellen in [param eintraege].
@@ -2299,7 +2382,7 @@ func _richtung_ab(b: KarteBild, von: int, nach: int, orte: Dictionary[int, Vecto
 	return g.normalized() if g.length_squared() > 0.0 else Vector2.RIGHT
 
 
-func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
+func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font, ziel: CanvasItem) -> void:
 	if e.punkte.is_empty():
 		return
 	var farbe: Color = e.farbe
@@ -2309,55 +2392,55 @@ func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
 		farben.resize(e.punkte.size())
 		for i: int in e.punkte.size():
 			farben[i] = Color(e.farbe.lerp(_werte.petrol, e.abdeckung_punkte[i]), e.farbe.a)
-		draw_polyline_colors(e.punkte, farben, e.strich)
+		ziel.draw_polyline_colors(e.punkte, farben, e.strich)
 		return
 	if e.abdeckung > 0.0:
 		# Abdeckung (Regel 12): Petrol-Grund mit dem Anteil über dem Eintrag, Deckkraft des Eintrags bleibt.
 		farbe = Color(e.farbe.lerp(_werte.petrol, e.abdeckung), e.farbe.a)
-	_form_zeichnen(e, farbe, schrift)
+	_form_zeichnen(e, farbe, schrift, ziel)
 
 
-func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> void:
+func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font, ziel: CanvasItem) -> void:
 	match e.form:
 		Zeichenliste.FORM_FLAECHE:
 			if e.punkte.size() > 1:
-				draw_rect(Rect2(e.punkte[0], e.punkte[1]), farbe)
+				ziel.draw_rect(Rect2(e.punkte[0], e.punkte[1]), farbe)
 		Zeichenliste.FORM_LINIE:
 			if e.punkte.size() > 1:
-				draw_polyline(e.punkte, farbe, e.strich)
+				ziel.draw_polyline(e.punkte, farbe, e.strich)
 		Zeichenliste.FORM_KREIS:
 			if e.umriss:
 				# Umriss-Punkt (Story 019): innen Petrol, Kontur `strich` in der Farbe.
-				draw_circle(e.punkte[0], e.groesse * 0.5, Color(_werte.petrol, farbe.a))
-				draw_arc(e.punkte[0], (e.groesse - e.strich) * 0.5, 0.0, TAU, 24, farbe, e.strich)
+				ziel.draw_circle(e.punkte[0], e.groesse * 0.5, Color(_werte.petrol, farbe.a))
+				ziel.draw_arc(e.punkte[0], (e.groesse - e.strich) * 0.5, 0.0, TAU, 24, farbe, e.strich)
 			else:
-				draw_circle(e.punkte[0], e.groesse * 0.5, farbe)
+				ziel.draw_circle(e.punkte[0], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_RING:
-			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, farbe, e.strich)
+			ziel.draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, farbe, e.strich)
 		Zeichenliste.FORM_RUMPF:
-			_rumpf_zeichnen(e, farbe)
+			_rumpf_zeichnen(e, farbe, ziel)
 		Zeichenliste.FORM_WELLE_STRICH:
 			if e.punkte.size() > 1 and e.punkte[1] != Vector2.ZERO:
 				var mitte: Vector2 = e.punkte[0] + e.punkte[1]
 				var halb_w: Vector2 = e.punkte[1].normalized() * e.groesse * 0.5
-				draw_line(mitte - halb_w, mitte + halb_w, farbe, e.strich)
+				ziel.draw_line(mitte - halb_w, mitte + halb_w, farbe, e.strich)
 		Zeichenliste.FORM_WELLE_PUNKT:
 			if e.punkte.size() > 1:
-				draw_circle(e.punkte[0] + e.punkte[1], e.groesse * 0.5, farbe)
+				ziel.draw_circle(e.punkte[0] + e.punkte[1], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_TEXT:
-			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
+			ziel.draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
 		Zeichenliste.FORM_FUEHRUNGSRING:
 			if e.punkte.size() > 1:
-				draw_polyline(fuehrungsring_punkte(e.punkte[0], e.punkte[1], e.groesse), farbe, e.strich)
+				ziel.draw_polyline(fuehrungsring_punkte(e.punkte[0], e.punkte[1], e.groesse), farbe, e.strich)
 		Zeichenliste.FORM_MARKE:
 			if e.punkte.size() > 3:
 				# Füllung Zinnober, Rand Knochenweiß (unter Abdeckung gleich gemischt, Deckkraft des Eintrags).
 				var rand: Color = Color(_werte.knochen_1.lerp(_werte.petrol, e.abdeckung), farbe.a)
-				draw_colored_polygon(e.punkte.slice(0, e.punkte.size() - 1), farbe)
-				draw_polyline(e.punkte, rand, e.strich)
+				ziel.draw_colored_polygon(e.punkte.slice(0, e.punkte.size() - 1), farbe)
+				ziel.draw_polyline(e.punkte, rand, e.strich)
 		Zeichenliste.FORM_LAND:
 			if e.punkte.size() > 2:
-				RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _weltdaten.land_dreiecke()[e.quelle / 2],
+				RenderingServer.canvas_item_add_triangle_array(ziel.get_canvas_item(), _weltdaten.land_dreiecke()[e.quelle / 2],
 						e.punkte, PackedColorArray([farbe]))
 
 
@@ -2374,28 +2457,28 @@ static func rumpf_punkte(mitte: Vector2, richtung: Vector2, laenge: float, breit
 
 # Rumpf nach Schiffe und Reisen (Story 018): gefüllt in [param farbe] mit Laderaum-Trennern in Petrol, oder Umriss mit
 # Kontur `strich` in [param farbe], innen Petrol und außen dem Petrol-Rand `rumpf_rand`; Trenner als Querstrich.
-func _rumpf_zeichnen(e: Zeichenliste.Eintrag, farbe: Color) -> void:
+func _rumpf_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, ziel: CanvasItem) -> void:
 	var richtung: Vector2 = e.punkte[1] if e.punkte.size() > 1 else Vector2.RIGHT
 	if e.breite <= 0.0:
 		var halb: Vector2 = richtung.normalized() * e.groesse * 0.5
-		draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
+		ziel.draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
 		return
 	var umriss: PackedVector2Array = rumpf_punkte(e.punkte[0], richtung, e.groesse, e.breite)
 	var flaeche: PackedVector2Array = umriss.slice(0, umriss.size() - 1)
 	var grund: Color = Color(_werte.petrol, farbe.a)
 	if e.umriss:
-		draw_polyline(umriss, grund, e.strich + 2.0 * _werte.rumpf_rand)
-		draw_colored_polygon(flaeche, grund)
-		draw_polyline(umriss, farbe, e.strich)
+		ziel.draw_polyline(umriss, grund, e.strich + 2.0 * _werte.rumpf_rand)
+		ziel.draw_colored_polygon(flaeche, grund)
+		ziel.draw_polyline(umriss, farbe, e.strich)
 	else:
-		draw_colored_polygon(flaeche, farbe)
+		ziel.draw_colored_polygon(flaeche, farbe)
 	# Laderaum-Trenner zwischen den Segmenten, zwischen Heck und Schulter gleich verteilt.
 	var r: Vector2 = richtung.normalized() if richtung != Vector2.ZERO else Vector2.RIGHT
 	var n: Vector2 = r.orthogonal() * e.breite * 0.5
 	var raum: float = e.groesse - e.breite * 0.5
 	for i: int in range(1, maxi(1, e.segmente)):
 		var q: Vector2 = e.punkte[0] - r * e.groesse * 0.5 + r * raum * float(i) / float(e.segmente)
-		draw_line(q + n, q - n, farbe if e.umriss else grund, e.strich if e.umriss else 1.0)
+		ziel.draw_line(q + n, q - n, farbe if e.umriss else grund, e.strich if e.umriss else 1.0)
 
 
 ## Punkte des offenen Führungsrings um [param mitte] mit den Halbachsen [param halb]: Die Lücke von [param luecke_grad] Grad
