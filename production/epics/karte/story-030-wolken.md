@@ -1,7 +1,7 @@
 # Story 030: Wolken mit Schatten
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Blocked — BLOCKED: wartet auf den Takt der Belebung in ADR-0007 §5; Wortlaut in `adr-vorschlag-b.md` (Notizordner des Koordinators, 2026-12-24), Freigabe durch den Nutzer
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
