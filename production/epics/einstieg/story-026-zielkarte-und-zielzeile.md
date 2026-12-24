@@ -1,7 +1,7 @@
 # Story 026: Zielkarte und Zielzeile
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Blocked — BLOCKED: wartet auf die Entscheidung des Nutzers zu GDD OQ-10 (erstes Ziel)
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -36,6 +36,7 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 
 ## Implementation Notes
 
+- **Vor dem Bau klären:** GDD OQ-10 (ist das zweite Schiff das richtige erste Ziel?). Eine andere Antwort ändert Bedingung, Stufen, Fortschritt und Texte von Z1.
 - Aufbau und Knopfstil der Textkarte wiederverwenden (`textkarte.gd`), aber ohne Eingabesperre.
 
 ---

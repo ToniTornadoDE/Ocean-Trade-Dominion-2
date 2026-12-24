@@ -28,7 +28,7 @@ ADR-0002: Spielstand und Speicher-Port. Eigene Abschnitte `einstieg` und `logbuc
 ## Acceptance Criteria
 
 - [ ] **AC-1 Neu laden (GDD AC-15, EI-UX-AC-17).** Nach dem Laden läuft nie eine Szene E1 bis E4. Mit `teil1_fertig` false zeigt der Tab nur E5, die App nichts; Bestandswelten verhalten sich gleich.
-- [ ] **AC-2 Versteckter Tab (GDD AC-16).** Rückkehr ohne „Öffnen“ zeigt das Schlussbild von E4, in E1 weiter E1; mit „Öffnen“ endet Teil 1 mit `teil1_fertig` true.
+- [ ] **AC-2 Versteckter Tab (GDD AC-16).** Rückkehr ohne „Öffnen“ zeigt das Schlussbild von E4, in E1 weiter E1; mit „Öffnen“ kommt keine Szene mehr. In der App ist `teil1_fertig` dann true; im Tab mit Speicher folgt in Ruhe E5, und erst danach ist es true.
 - [ ] **AC-3 Kern und Sperre (GDD AC-20).** Uhr-Rückfrage und fremder Tab beenden die Szene, beide Werte bleiben unverändert.
 - [ ] **AC-4 Drehen und Band (GDD AC-21, EI-UX-AC-19).** Quer hält die Szene an, hoch läuft sie an derselben Stelle weiter. Ein neues Hinweisband schiebt die Kopfzeile nach unten und öffnet nichts.
 

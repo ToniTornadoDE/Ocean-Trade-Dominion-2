@@ -561,7 +561,8 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 | ---- | ---- | ---- | ---- | ---- |
 | Z1 a | Kasse reicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, deine Kasse reicht. Mit ihm kannst du eine zweite Linie bedienen. Sein Betrieb kostet {Betrieb} am Tag.“ | „Später“ / „Schiff kaufen“ |
 | Z1 a | Kasse reicht nicht | „Kauf dein zweites Schiff“ | „Ein Küstenfrachter kostet {Preis}, dir fehlen {Fehlbetrag}. Einnahmen kommen zweimal am Tag in die Kasse.“ | – / „Zur Karte“ |
-| Z1 b | Schiff unzugeteilt | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es fährt, sobald du es einer Linie zuteilst. Auf deiner ersten Linie hilft es nur mit einem dichteren Takt.“ | „Später“ / „Linie ansehen“ |
+| Z1 b | Schiff unzugeteilt, jede eigene Linie hat ein Schiff | „Gib deinem Schiff Arbeit“ | „Dein zweites Schiff liegt auf Reede. Es fährt, sobald du es einer Linie zuteilst. Eine zweite Linie kostet {Linie_Preis}.“ | „Später“ / „Investieren“ |
+| Z1 c | Schiff unzugeteilt, eine eigene Linie ohne Schiff | „Gib deinem Schiff Arbeit“ | „Deine Linie {Linie} wartet auf ein Schiff. Teile ihr dein zweites Schiff zu, dann fährt es los.“ | „Später“ / „Linie ansehen“ |
 | Z1 erfüllt | einmal | „Zwei Schiffe im Dienst“ | „Dein zweites Schiff ist zugeteilt. Seine Linie fährt es von selbst.“ | – / „Weiter ›“ |
 | Z2 | Liste leer | „Dein erster Brennpunkt“ | „Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.“ | – / „Zur Karte“ |
 | Z2 | Liste nicht leer, Teil 2 beginnt nicht | „Dein erster Brennpunkt“ | „In der Liste steht ein Brennpunkt. Sieh nach, was dort stockt.“ | „Später“ / „Ansehen“ |
@@ -573,7 +574,7 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 
 Lesezeile über dem Balken: „Kasse {Kasse} von {Preis}“, in Z3 „{bezahlt + Kasse} von {Summe}“; ist ein Erlös offen, folgt „ · offen {Erlös}“. Er zählt nicht in den Balken.
 
-Kurznamen der Zielzeile: „Zweites Schiff“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 und Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z1 b und Z3 c „Schiff zuteilen“.
+Kurznamen der Zielzeile: „Zweites Schiff“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 und Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z1 b, Z1 c und Z3 c „Schiff zuteilen“.
 
 **Abweichung vom Entwurf.** Szene b5 begründet den Kauf mit mehr Fracht („mehr Fracht, als ein Schiff schafft“), b6 sagt „Es lädt schon“, b7 und b8 zeigen einen Stau am Kai mit „Abfahrten versetzen“. Die Messung der Startwelt vom 2026-12-24 widerspricht dem: Der erste Brennpunkt ist ein Frachtberg, und ein zweites Schiff fährt mit dem Starttakt nicht öfter (19 Regel 15, OQ-4, OQ-10). Außerdem ist „Abfahrten versetzen“ keine Maßnahme des Spiels. Das Ziel heißt deshalb „Erster Brennpunkt“, und die Texte oben sagen nur, was gilt.
 
@@ -646,7 +647,7 @@ Meldebildschirm und Uhr-Rückfrage:
 | **T2-1 ohne Rechteck** | Karte liefert für die Marke keins | Karte ohne Ring; Text nennt den Ort; „Ansehen“ öffnet das Sheet trotzdem | 19 Regel 10 |
 | **Überspringen in E2, E3** | „Überspringen“ | sofort Schlussbild von E4 mit Erlös; `teil1_fertig` bleibt false bis zum Ende | 19 Regeln 7, 8 |
 | **Überspringen in T2-1** | „Überspringen“ | Abdeckung aus, `teil2_fertig` true, kein Sheet | 19 Regel 11 |
-| **Abbruch durch Lauf** | Tab versteckt, bei Rückkehr meldet der Kern „Öffnen“ | E1 bis E4: Teil 1 endet, `teil1_fertig` true, im Tab folgt in Ruhe noch E5. E5 und Teil 2: Werte unverändert, neu beim nächsten Eintritt in Ruhe. Ohne „Öffnen“: E1 bleibt, E2 bis E4 zeigen das Schlussbild von E4, ein Schritt steht weiter | 19 Edge Cases |
+| **Abbruch durch Lauf** | Tab versteckt, bei Rückkehr meldet der Kern „Öffnen“ | E1 bis E4: Die Eröffnung endet. In der App und ohne Speicher wird `teil1_fertig` true; im Tab mit Speicher bleibt es false, bis E5 in Ruhe beendet ist. E5 und Teil 2: Werte unverändert, neu beim nächsten Eintritt in Ruhe. Ohne „Öffnen“: E1 bleibt, E2 bis E4 zeigen das Schlussbild von E4, ein Schritt steht weiter | 19 Edge Cases |
 | **Neuladen in der Eröffnung** | App oder Tab während Teil 1 geschlossen | Die Eröffnung läuft nicht nach; im Tab E5, dann das aktuelle Ziel. Teil 2 beginnt wie sonst neu. Keine Lesezeile dazu (Spec-Entscheidung) | 19 Edge Cases |
 | **Gründungsblatt geschlossen** | App schließt bei offenem Blatt | Eingabe verloren; nächster Start zeigt wieder Anleitung (Tab) bzw. Blatt (App) | 18 Edge Cases |
 | **Speicher gelöscht (Safari)** | Spielstand meldet „leer“ | Anleitung wie beim ersten Start, ohne Hinweis auf den Verlust | 19 Edge Cases |
@@ -685,7 +686,7 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | „Weiter ›“ | Tipp | Druckzustand: Fläche Petrol-Hoch, solange der Finger liegt (Spec-Entscheidung, analog 17 Game Feel) | E4: E5 oder Ende von Teil 1; Zielkarte: nächstes Ziel; bei reduzierter Bewegung nächste Szene |
 | „Ansehen“ (T2-1) | Tipp | Druckzustand | Brennpunkt-Sheet öffnet ≤ 33 ms nach Finger hoch |
 | „Schiff kaufen“, „Investieren“ (Zielkarte) | Tipp | Druckzustand | Investieren-Blatt von 17; kein Kommando |
-| „Linie ansehen“ (Zielkarte Z1 b) | Tipp | Druckzustand | Linien-Panel der Startlinie; gibt es sie nicht mehr, die eigene Linie mit der kleinsten `quelle`; kein Kommando |
+| „Linie ansehen“ (Zielkarte Z1 c) | Tipp | Druckzustand | Linien-Panel der eigenen Linie ohne Schiff, bei mehreren der mit der kleinsten `quelle`; kein Kommando |
 | „Ansehen“ (Zielkarte) | Tipp | Druckzustand | Brennpunktliste von 17 |
 | „Später“, „Zur Karte“ | Tipp | Druckzustand wie „Überspringen“ | Zielkarte wird in 150 ms zur Zielzeile |
 | Zielzeile | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % | Zielkarte |

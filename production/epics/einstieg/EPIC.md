@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: In Progress
-> **Stories**: 36 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; 023 bis 027 Ready, 028 bis 036 Blocked; Stand 2026-12-24)
+> **Stories**: 36 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; 023, 024 und 027 Ready, 025, 026 und 028 bis 036 Blocked; Stand 2026-12-24)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -21,7 +21,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 
 **Geführter Teil.** Die Stories 001 bis 011 decken den Start bis zur Gründung und die Meldungen ab, nicht die Führung selbst. Nach der Gründung sieht ein neuer Spieler deshalb nur die Karte (Beleg: `production/qa/evidence/einstieg-teil1-ist-stand.md`). Die Stories 012 bis 021 (angelegt 2026-12-22) liefern Teil 1, Teil 2 und Wiederholen.
 
-**Neuer Einstieg (2026-12-24, Entscheidung des Nutzers).** Die Stories 023 bis 036 stehen in Baureihenfolge. Sie ersetzen die Schritte 1 bis 5 von Teil 1 durch die Eröffnung mit der ersten Fahrt und ergänzen die Ziele. 023 bis 027 sind sofort baubar. 028 bis 033 hängen am Vorlauf der Gründung (`adr-vorschlag-c.md`, Paket A) und an karte/034. 034 und 035 hängen nur an der Entscheidungs-Oberfläche und an karte/037 und können vorher ausgeliefert werden. Die abgeschlossenen Stories 012 und 014 bis 017 sowie 020 bleiben Complete; ihr Verhalten gilt, bis 029 bis 033 es ablösen. Wo die Tabelle zwei Stories nennt, gilt die spätere für den neuen Wortlaut des Kriteriums.
+**Neuer Einstieg (2026-12-24, Entscheidung des Nutzers).** Baureihenfolge: 023, 024, 027, 025, 026, 034, 035, 028, 029, 030, 031, 033, 032, 036. Die Stories ersetzen die Schritte 1 bis 5 von Teil 1 durch die Eröffnung mit der ersten Fahrt und ergänzen die Ziele. 023, 024 und 027 sind sofort baubar. 025 und 026 warten auf GDD OQ-10 (erstes Ziel). 028 bis 033 hängen am Vorlauf der Gründung (simulationskern/079, investitionen/018, fracht/033, schiffe/037, ki/019, spielstand/055; `adr-vorschlag-a.md`, `adr-vorschlag-c.md`) und an karte/034. 034 und 035 hängen nur an 025, 026, der Entscheidungs-Oberfläche und an karte/037 und können vorher ausgeliefert werden. Die abgeschlossenen Stories 012 und 014 bis 017 sowie 020 bleiben Complete; ihr Verhalten gilt, bis 029 bis 033 es ablösen. Wo die Tabelle zwei Stories nennt, gilt die spätere für den neuen Wortlaut des Kriteriums.
 
 | GDD-Kriterien | Story |
 |---|---|
@@ -109,10 +109,10 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 022 | Was ist neu und Version des Spiels | UI | In Progress | ADR-0009, ADR-0012, ADR-0007 |
 | 023 | Ablauf der Eröffnung | Logic | Ready | ADR-0007 |
 | 024 | Kopfzeile der Eröffnung | UI | Ready | ADR-0007, ADR-0009 |
-| 025 | Zielauswahl und Fortschritt | Logic | Ready | ADR-0007 |
-| 026 | Zielkarte und Zielzeile | UI | Ready | ADR-0007, ADR-0009 |
+| 025 | Zielauswahl und Fortschritt | Logic | Blocked | ADR-0007 |
+| 026 | Zielkarte und Zielzeile | UI | Blocked | ADR-0007, ADR-0009 |
 | 027 | „Ansehen“ in T2-1 | UI | Ready | ADR-0007 |
-| 028 | Vorlauf der Gründung | Integration | Blocked | ADR-0001, ADR-0002 |
+| 028 | Erste Fahrt und Besuchsgrenzen nach dem Vorlauf | Integration | Blocked | ADR-0001, ADR-0002 |
 | 029 | Eröffnung im Spiel | Integration | Blocked | ADR-0007, ADR-0001 |
 | 030 | Eröffnung: Laden und Unterbrechung | Integration | Blocked | ADR-0007, ADR-0002 |
 | 031 | Eröffnung: reduzierte Bewegung und Textgröße | UI | Blocked | ADR-0009, ADR-0007 |

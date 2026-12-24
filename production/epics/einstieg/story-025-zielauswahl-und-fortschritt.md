@@ -1,7 +1,7 @@
 # Story 025: Zielauswahl und Fortschritt
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Blocked — BLOCKED: wartet auf die Entscheidung des Nutzers zu GDD OQ-10 (erstes Ziel)
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -26,7 +26,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Auswahl (GDD AC-33).** Alle Zeilen der Tabelle in GDD AC-33 ergeben Ziel und Segmente wie dort. Mit zwei Schiffen, davon einem auf Reede, gilt Z1 Stufe (b). Eine andere `ziel_reihenfolge` in den Regeldaten ändert die Reihenfolge ohne Codeänderung.
+- [ ] **AC-1 Auswahl (GDD AC-33).** Alle Zeilen der Tabelle in GDD AC-33 ergeben Ziel und Segmente wie dort. Mit zwei Schiffen, davon einem auf Reede, gilt Z1 Stufe (b), mit einer eigenen Linie ohne Schiff Stufe (c). Eine andere `ziel_reihenfolge` in den Regeldaten ändert die Reihenfolge ohne Codeänderung.
 - [ ] **AC-2 Fortschritt (GDD AC-34).** Die Werte aus GDD AC-34 stimmen; offene Erlöse ändern den Fortschritt nie, und der Kauf der Region setzt ihn nicht zurück.
 - [ ] **AC-3 Kein vorgetäuschter Engpass (GDD AC-35).** Z2 mit leerer Liste liefert weder Ort noch Zeit noch Fortschritt. Mit einem Brennpunkt ohne annehmbare Maßnahme liefert es die Stufe „Ansehen“.
 - [ ] **AC-4 Ohne Speicher (GDD AC-38).** Bei L10 liefert die Auswahl statt eines Ziels die Ersatzkarte.
@@ -36,7 +36,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 ## Implementation Notes
 
 - Reine Funktion über einen Snapshot und `teil2_fertig`; Preise aus Weltdaten und Lesesicht, nicht aus Konstanten.
-- OQ-10 (ist das zweite Schiff das richtige erste Ziel?) ändert nur Regeldaten und Texte, nicht diese Logik, solange die Ziele dieselben bleiben.
+- **Vor dem Bau klären:** GDD OQ-10 (ist das zweite Schiff das richtige erste Ziel?). Eine andere Antwort ändert Bedingung, Stufen, Fortschritt und Texte von Z1.
 
 ---
 
