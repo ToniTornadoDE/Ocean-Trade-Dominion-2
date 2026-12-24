@@ -2,11 +2,11 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-22 (Entscheidung des Nutzers 2026-12-22: Eingang zum Linien-Panel über „Zur Linie“ im Sheet mit den Ergebniskarten); zuvor 2026-12-14 (Freigabe durch den Nutzer: PN-OQ-11 entschieden, „Zur Linie ›“ beim ausscheidenden Schiff, solange die Linie besteht; Infokarte Fremde Linie und Platzhalter-Schrift als bekannte offene Punkte); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-24 (Eingang zum Linien-Panel über die Zielkarte von Einstieg, „Takt ändern“ und „Schiff zuteilen“: Player Context, Navigation, Eingänge, States, Interaction Map, neu PN-17; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-22 (Entscheidung des Nutzers 2026-12-22: Eingang zum Linien-Panel über „Zur Linie“ im Sheet mit den Ergebniskarten); zuvor 2026-12-14 (Freigabe durch den Nutzer: PN-OQ-11 entschieden, „Zur Linie ›“ beim ausscheidenden Schiff, solange die Linie besteht; Infokarte Fremde Linie und Platzhalter-Schrift als bekannte offene Punkte); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“, Schwerpunkt Phase 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
-> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/ereignisse.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/ki-reederei.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/investitionen-und-netzstile.md`, `design/gdd/nachweis.md` (N18), `design/art/art-bible.md`
+> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/ereignisse.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/ki-reederei.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/investitionen-und-netzstile.md`, `design/gdd/nachweis.md` (N18), `design/gdd/einstieg.md` (19), `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/panels-*.png`
 > **Baut auf**: `design/ux/hauptbildschirm.md` (Schriftrollen, Zonen, Pille, Druckzustand), `design/ux/brennpunkt.md` (Feld, Prognose-Zeile, Feldhöhe nach Bildbreite, Knopftext)
 
@@ -32,7 +32,8 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 
 - **Wann:** in jedem Besuch, meist vor oder nach dem Bearbeiten der Brennpunkte. Der Spieler tippt auf der Karte etwas an, das ihm auffällt, oder kommt aus einem Brennpunkt-Sheet („Hafen ansehen“).
 - **Stimmung:** Neugier statt Auftrag. Er will verstehen, bevor er eingreift. Kein Zeitdruck (Säule 4).
-- **Freiwillig oder geschickt:** immer freiwillig. Das Spiel öffnet keines dieser Panels von selbst. Auch Einstieg (19) öffnet keines: Er ruft die Karte und in Teil 2 über 17 das Brennpunkt-Sheet (Einstieg, Regeln 5 und 10).
+- **Freiwillig oder geschickt:** immer freiwillig. Das Spiel öffnet keines dieser Panels von selbst. Auch Einstieg (19) öffnet keines von selbst: Er ruft die Karte und in Teil 2 über 17 das Brennpunkt-Sheet (Einstieg, Regeln 5 und 10). Das Linien-Panel öffnet er nur, wenn der Spieler auf der Zielkarte „Takt ändern“ oder „Schiff zuteilen“ tippt (17 Regel 27; Einstieg Regeln 6, 15 und 16) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+- **Aus der Zielkarte:** Der Spieler kommt mit einem Vorschlag, oft in seinen ersten Minuten: Er soll den Takt verdichten oder einer Linie ohne Schiff eines geben. Das Panel steht wie nach einem Kartentreffer, ohne Vorauswahl; Stufe und Zahl wählt er selbst.
 
 *Journey:* Hafen- und Linien-Panel sind wichtigste Oberflächen in Phase 4 „Tiefenentdeckung“, mit einer Ankunft, bei der die eigene Arbeitsweise steht und ihre Grenzen sichtbar werden, und der Frage „Wohin wächst mein Netz, und gibt es einen besseren Weg?“; die fremde Linie belebt die Karte schon ab Phase 2 „Orientierung“ (`design/player-journey.md`, Phasen 2 und 4, Critical Moments „Erstes angekündigtes Ereignis“ und „KI-Reederei wird Maßstab“).
 
@@ -42,6 +43,7 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 
 - Karte → **Hafen-Panel (Ebene 1)** → Linien- oder Schiffs-Panel (Ebene 2; der Stapel rückt nach, 17 Regel 5).
 - Karte → **Linien-Panel (Ebene 1)** → Schiffs-Panel (Ebene 2).
+- Zielkarte von Einstieg → „Takt ändern“ oder „Schiff zuteilen“ → **Linien-Panel (Ebene 1)** (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - Brennpunkt-Sheet → **Hafen-Panel (Ebene 2)**.
 - Schiffs-Panel → „Zur Linie“ → **Linien-Panel (Ebene 2)**; das Schiffs-Panel wird Ebene 1.
 - Karte → **Fremde Linie (Ebene 1)**; von dort geht es nicht weiter.
@@ -59,6 +61,8 @@ Mockup: `design/ux/mockups/panels-block1.png`. Errata (behoben im Bild vom 2026-
 | Hafen-Panel | Karte | Treffer Hafen; ein Rumpf ohne Linie (Überführung, Reede) trifft den nächsten Hafen (Karte Regel 15) | Hafenauswahl |
 | Hafen-Panel | Brennpunkt-Sheet eines Hafens | „Hafen ansehen“ (liegt am Hafen ein Brennpunkt, meldet die Karte den Brennpunkt) | Hafenauswahl |
 | Linien-Panel | Karte | Treffer eigene Linie, auch über einen Rumpf | Linienfilter |
+| Linien-Panel (Ebene 1) | Zielkarte von Einstieg | „Takt ändern“: Startlinie, ersatzweise die eigene aktive Linie mit Schiff und kleinster `quelle` (`einstieg.md`, Interaction Map; 17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) | Linienfilter |
+| Linien-Panel (Ebene 1) | Zielkarte von Einstieg | „Schiff zuteilen“: eigene Linie ohne Schiff, beim Ziel Fernlinie die Fernlinie, bei mehreren die mit der kleinsten `quelle` (`einstieg.md`, Interaction Map; 17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) | Linienfilter |
 | Linien-Panel | Hafen-Panel | Eintrag in „Linien je Hafen“ | Linienfilter |
 | Linien-Panel | Schiffs-Panel | „Zur Linie“ | Linienfilter |
 | Linien-Panel (Ebene 2) | Sheet mit den Ergebniskarten | „Zur Linie“ unter der Karte; Umriss-Knopf wie im Schiffs-Panel, volle Breite, mindestens 48 dp hoch (Entscheidung des Nutzers 2026-12-22) | Linienfilter |
@@ -194,6 +198,8 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8; Stand 2026-12-09:
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
 | Ohne Wahl | Panel öffnet | Takt-Feld zeigt „Takt wählen“, Schiffszahl-Feld „Bedarf N“. Kein Lauf der Prognose (17 Regel 14); Primärknopf „Takt setzen“ gesperrt |
+| Aus der Zielkarte | „Takt ändern“ oder „Schiff zuteilen“ | wie „Ohne Wahl“: keine Stufe und keine Zahl vorgewählt, nichts gesendet. Die Zielkarte ist ausgeblendet, solange der Stapel offen ist, und kommt mit Ruhe wieder (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
+| Linie vor dem Öffnen aufgelöst | Tipp auf „Takt ändern“, die Linie besteht nicht mehr | 17 öffnet nichts und bleibt in Ruhe; Einstieg bestimmt sein Ziel mit dem nächsten Snapshot neu (17 Edge Cases) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | Takt gewählt | Tipp auf einen Chip | Chip mit Umriss 3 dp; Prognose-Zeile im Takt-Feld; Primärknopf „Takt setzen“ frei. Zweiter Tipp hebt auf, Tipp auf einen anderen Chip wechselt. Eine Wahl im Schiffszahl-Feld ist verworfen (eine Wahl je Panel, 17 Regel 10) |
 | Schiffszahl gewählt | Ziel ≠ aktuell über −, + oder „Auf Bedarf“ | Feld mit Umriss 3 dp, Anzeige „4 → 6 Schiffe“, Vorschau-Satz, Prognose-Zeile; Primärknopf „Schiffszahl setzen“. Ziel zurück auf aktuell hebt die Wahl auf (P8). Eine Takt-Wahl ist verworfen |
 | Nachweis-Warnung (N18) | Wahl besteht (Takt oder Schiffszahl) und die Lesesicht meldet `verdraengt_bei_naechstem_eingriff` | Warnung als unterste Lesezeile des Kopfs über `daumen_oben`: Nachweis-Zeichen und Hinweistext des Nachweises („Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“). Sie sperrt nichts und kostet keinen Tipp; der Primärknopf bleibt frei. Erscheint sie, springt der Kopf ohne Animation an sein Ende, damit sie auch auf 320 × 568 sichtbar ist (UR14, Entscheidung des Nutzers 2026-12-09). Ohne Wahl oder nach Aufheben der Wahl entfällt sie (17 Regel 10, Nachweis N18) |
@@ -256,6 +262,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | „Maßnahmen ansehen“ | Tipp | Druckzustand | Brennpunkt-Sheet als Ebene 2 |
 | „Kai bauen“ | Tipp | Druckzustand | Investieren-Blatt als Ebene 2 mit dem Kai dieses Hafens und offenem Bestätigungsstreifen |
 | „Kurz laden einstellen“ | Tipp | Druckzustand | Grundsätze-Blatt als Ebene 2, Reiter Bei Stau |
+| „Takt ändern“, „Schiff zuteilen“ (Zielkarte von Einstieg) | Tipp | Druckzustand (`einstieg.md`) | Linien-Panel als Ebene 1 ohne Wahl; kein Kommando (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | Takt-Chip | Tipp | Druckzustand, dann Umriss 3 dp | wählt die Stufe; zweiter Tipp hebt auf |
 | Chip „gilt“ | Tipp | keine | nichts |
 | − / + | Tipp | Druckzustand | Ziel −1 / +1; jeder Tipp zählt (P8); an der Grenze ohne Wirkung |
@@ -396,6 +403,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **PN-14 (Belege)** Screenshots `pn-hafen.png`, `pn-hafen-ohne-bp.png`, `pn-linie.png`, `pn-takt-gewaehlt.png`, `pn-zaehler-grenze.png`, `pn-gesetzt.png`, `pn-abgelehnt.png`, `pn-streifen.png`, `pn-schiff.png`, `pn-schiff-ausscheidend.png`, `pn-fremd.png`, `pn-klein.png`, `pn-n18.png` (Fixture `EO_REF`, `FAKE_LS` wahr), `pn-n18-klein.png` (`EO_KLEIN`), `pn-n18-streifen.png`, `pn-klein-130.png` liegen in `production/qa/evidence/`.
 - [ ] **PN-15 (Nachweis-Warnung, N18)** Mit `FAKE_LS` `verdraengt_bei_naechstem_eingriff` = wahr: Ohne Wahl steht keine Warnung. Nach Tipp auf „8 h“ steht sie als unterste Lesezeile des Kopfs über `daumen_oben`, mit Nachweis-Zeichen und Hinweistext; „Takt setzen“ ist frei, `daumen_oben` bleibt 474. Auf `EO_KLEIN` (320 × 568) mit zweizeiligem Titel springt der Kopf nach dem Tipp ohne Animation an sein Ende; die letzte Zeile der Warnung ist ohne Scrollen sichtbar und endet über `daumen_oben` (Beleg `pn-n18-klein.png`; UR14, im Linien-Panel ohne Hinweis „Ohne eigenen Nachweis“, daher gilt der Sprung nach UR16 hier nicht). Aufheben der Wahl nimmt sie weg. Im Streifen „Linie auflösen“ steht sie als Zeile im Text, „Auflösen“ ist frei. Mit „falsch“ steht sie nirgends.
 - [ ] **PN-16 (Reserve 130 %)** Auf `EO_KLEIN` mit Schriftrollen × 1,3 (BF2 A) zeigen Linien-Panel (beide Felder, Chips mit Schrift 12) und Hafen-Panel keinen abgeschnittenen Bedientext; nichts überlappt; Titel und Felder bleiben stehen, die Lesezeilen scrollen.
+- [ ] **PN-17 (Aus der Zielkarte)** Ruft `FAKE_19` das Linien-Panel der Startlinie für „Takt ändern“ oder das einer Linie ohne Schiff für „Schiff zuteilen“, steht es als Ebene 1 ohne „‹ Zurück“; keine Stufe und keine Zahl ist gewählt, der Primärknopf ist gesperrt, `FAKE_KARTE` erhält den Linienfilter und `FAKE_KERN` kein Kommando (17 AC-51). (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ---
 

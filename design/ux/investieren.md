@@ -2,11 +2,11 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: Linien-Vorschau im Takt-Schritt; Wortlaute von Region und Nach dem Schiffskauf auf Investitionen und Netzstile verwiesen; Platzhalter-Schrift als bekannter offener Punkt); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-24 (Eingang über „Investieren“ der Zielkarte von Einstieg und Weg zur ersten Fernlinie: Player Context, Navigation, Eingänge, States, Interaction Map, neu IV-15; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-14 (Freigabe durch den Nutzer: Linien-Vorschau im Takt-Schritt; Wortlaute von Region und Nach dem Schiffskauf auf Investitionen und Netzstile verwiesen; Platzhalter-Schrift als bekannter offener Punkt); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: Besuche mit Geld in der Kasse oder mit einem Engpass, den nur ein Kauf löst (`design/player-journey.md`, Phasen 2 „Orientierung“ und 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
-> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/investitionen-und-netzstile.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/wirtschaft-und-abrechnung.md`, `design/gdd/brennpunkte-und-massnahmen.md`, `design/gdd/prognose.md`, `design/art/art-bible.md`
+> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/investitionen-und-netzstile.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/wirtschaft-und-abrechnung.md`, `design/gdd/brennpunkte-und-massnahmen.md`, `design/gdd/prognose.md`, `design/gdd/einstieg.md` (19), `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/investieren-*.png`
 > **Baut auf**: `design/ux/hauptbildschirm.md`, `design/ux/brennpunkt.md` (Feld, Prognose-Zeile, Feldhöhe, Knopftext), `design/ux/panels.md` (Bestätigungsstreifen, Stufen-Chips, Zähler), `design/ux/kontor.md` (Einstieg aus Kontor und Bogen, Dispo)
 
@@ -34,6 +34,7 @@ Ohne diese Oberflächen könnte der Spieler sein Netz nicht wachsen lassen; Maß
 
 - **Aus Kontor oder Bogen:** freiwillig, mit Geld in der Kasse und einem Plan; oft nach einer guten Abrechnung.
 - **Aus einem Brennpunkt oder dem Hafen-Panel:** gezielt, mit einem Engpass vor Augen („Kai bauen“, „Schiff kaufen“, „Größere Klasse“, „Direkte Linie planen“). Der Spieler erwartet den passenden Kauf schon vorbereitet.
+- **Aus der Zielkarte von Einstieg:** mit einem Ziel, meist der ersten Fernlinie. Der Spieler weiß, was ihm noch fehlt (Region, Linie, Schiff), und die Kasse deckt den nächsten Kauf, sonst steht der Knopf „Investieren“ nicht da (Einstieg Regel 15). Das Blatt wählt ihm nichts vor (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - **Stimmung:** ruhig und abwägend. Käufe sind die größten und meist unumkehrbaren Eingriffe des Spiels; kein Zeitdruck (Säule 4).
 
 *Journey:* Die erste Ankunft liegt in Phase 2 „Orientierung“, interessiert, aber noch ohne Aufgabe, mit der Frage „Wohin mit dem Geld?“ und dem Ziel „Jede Unterschrift ist sofort auf der Karte zu sehen.“; in Phase 4 „Tiefenentdeckung“ kommen Linie anlegen und Region erschließen dazu, wenn die Grenzen der eigenen Arbeitsweise sichtbar werden (`design/player-journey.md`, Phasen 2 und 4, Critical Moments „Erster Kauf“ und „Erste neue Region“).
@@ -43,8 +44,17 @@ Ohne diese Oberflächen könnte der Spieler sein Netz nicht wachsen lassen; Maß
 ## Navigation Position
 
 - Kontor, Abrechnungsbogen (Eintrag „Investieren“), Hafen-Panel („Kai bauen“), Brennpunkt-Sheet (Verweis) → **Investieren-Blatt (Ebene 2)**.
+- Zielkarte von Einstieg → „Investieren“ → **Investieren-Blatt (Ebene 2)** mit dem Kontor als Ebene 1 (17 Regeln 8 und 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - Im Blatt: **Bestätigungsstreifen** (keine eigene Ebene), Zustand **Linie anlegen** (Hafenwahl → Takt → Streifen), **Region** (Streifen, Karte zeigt die Häfen).
 - Nach angenommenem `schiff_kaufen` ersetzt **Nach dem Schiffskauf (Ebene 2)** das Blatt (17 Tabelle der Oberflächen).
+
+**Weg zur ersten Fernlinie** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Die Zielkarte führt über dieses Blatt, der Spieler kauft jeden Teil selbst (Einstieg Regel 15):
+
+1. „Nächste Region“ → Streifen → „Kaufen“. Das Blatt bleibt offen, die Häfen der Region sind wählbar.
+2. „Neue Linie“ → Hafenwahl → Takt → Streifen → „Kaufen“. Ohne freies Schiff entsteht die Linie ohne Schiffe.
+3. Schiff kaufen → **Nach dem Schiffskauf** → die Fernlinie wählen → „Schiffszahl setzen“.
+
+Region, Linie und Schiff dürfen in verschiedenen Besuchen gekauft werden; reicht die Kasse nicht weiter, schließt der Spieler das Blatt. In Ruhe nennt die Zielkarte dann den nächsten offenen Teil. Ist schon ein Schiff frei, führt sie mit „Schiff zuteilen“ zum Linien-Panel der Fernlinie statt hierher (`panels.md`).
 
 Mockup: `design/ux/mockups/investieren-block1.png`.
 
@@ -58,6 +68,7 @@ Mockup: `design/ux/mockups/investieren-block1.png`.
 | ---- | ---- | ---- | ---- |
 | Kontor | Eintrag „Investieren“ | Liste | Ebene 2 |
 | Abrechnungsbogen | Eintrag „Investieren“ | Liste | Ebene 2 (`kontor.md`, KO7) |
+| Zielkarte von Einstieg | „Investieren“ | Liste, ohne Vorauswahl | Ebene 2 mit dem Kontor als Ebene 1; nichts gesendet (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | Hafen-Panel | „Kai bauen“ | Eintrag Kai dieses Hafens, Streifen offen | Ebene 2 |
 | Brennpunkt-Sheet | „Kai bauen“, „Schiff kaufen“, „Größere Klasse“ | passender Eintrag, Streifen offen | Ebene 2; „Größere Klasse“ = Hochseefrachter (17 Regel 8) |
 | Brennpunkt-Sheet | „Direkte Linie planen“ | Zustand Linie anlegen, Hafen des Brennpunkts als Hafen 1 | Ebene 2 |
@@ -210,7 +221,7 @@ Mockup: `design/ux/mockups/investieren-block3.png` (Bilder 1 bis 6, IZ1 bis IZ3)
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| Standard | Eintrag „Investieren“ in Kontor oder Bogen | Kopf: Kasse und Netzstil; Einträge Schiffe, Linien, Kais, Regionen |
+| Standard | Eintrag „Investieren“ in Kontor oder Bogen; „Investieren“ auf der Zielkarte von Einstieg (17 Regel 27) | Kopf: Kasse und Netzstil; Einträge Schiffe, Linien, Kais, Regionen |
 | Mit Verweisen | „Investieren ›“ im Brennpunkt-Sheet | Verweise mit zitierter Raute oben, dann die Liste (17 Regel 8) |
 | Eintrag nicht gedeckt | `kauf_vorpruefen` meldet zu wenig Kasse | Name 40 %, Unterzeile „fehlen N“ (IV5; L3); ein Tipp öffnet den Streifen mit gesperrtem „Kaufen“ |
 | 1 · Kasse unter null | Dispo | alle Einträge wie „nicht gedeckt“; das Dispo-Band steht im Kopf von Kontor und Abrechnungsbogen, nicht im Blatt (17 Regel 22; KO6) |
@@ -270,7 +281,8 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| Kauf-Eintrag, Verweis | Tipp | Druckzustand | öffnet den Streifen (150 ms); bei Schiff und Kai aus Kontor oder Bogen erst die Hafenwahl mit einem Hafen (H A) |
+| Kauf-Eintrag, Verweis | Tipp | Druckzustand | öffnet den Streifen (150 ms); bei Schiff und Kai aus Kontor, Bogen oder Zielkarte erst die Hafenwahl mit einem Hafen (H A) |
+| „Investieren“ (Zielkarte von Einstieg) | Tipp | Druckzustand (`einstieg.md`) | Blatt mit der Liste als Ebene 2 über dem Kontor; „‹ Zurück“ führt zum Kontor; kein Kommando (17 Regel 27) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg) |
 | „Neue Linie“ | Tipp | Druckzustand | Linie anlegen, Hafenwahl |
 | Hafen-Eintrag „Hafen: X · ändern ›“ | Tipp | Druckzustand | Hafenwahl mit einem Hafen; der Streifen schließt, nichts gesendet |
 | Hafen auf der Karte (Hafenwahl) | Tipp | Ziffer bzw. Ring erscheint oder verschwindet | hängt an oder nimmt heraus (Linie; Entfernen nur durch erneutes Antippen, keine Entfernen-Einträge, UR12); wählt bzw. ersetzt die Wahl (ein Hafen) |
@@ -411,6 +423,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **IV-12 (Farbe, Belege)** In Graustufen-Screenshots sind nicht gedeckt, Verweis, gewählt, gesetzt und gesperrt unterscheidbar. Screenshots `iv-blatt.png`, `iv-blatt-verweis.png`, `iv-streifen.png`, `iv-streifen-preis.png`, `iv-streifen-kasse.png`, `iv-hafenwahl.png`, `iv-takt.png`, `iv-region.png`, `iv-nach-schiffskauf.png`, `iv-keine-linie.png`, `iv-klein.png`, `iv-streifen-warnung.png`, `iv-reserve-130.png` liegen in `production/qa/evidence/`.
 - [ ] **IV-13 (Reaktionszeit)** **GIVEN** iPhone 18 Pro, Safari-Tab und Home-Screen-App, **WHEN** 20 Mal ein Kauf-Eintrag, „Neue Linie“, „Hafen: X · ändern ›“ und der Eintrag „Investieren“ im Kontor getippt werden, **THEN** beginnen Streifen, Hafenwahl beziehungsweise Blatt jedes Mal im selben oder nächsten Bild zu öffnen, höchstens 33 ms nach dem Tipp. Eigener Zielwert dieser Spec, übertragen von 17 AC-40 (dort ab der Meldung der Karte); 17 Game Feel nennt für die Antwort auf einen Tipp das nächste Bild (höchstens 16 ms), Abgleich als GDD-Nachzug. Gemessen wird der Beginn des Öffnens, nicht das Ende der Bewegung.
 - [ ] **IV-14 (Reserve 130 %)** Auf `EO_KLEIN` (320 × 568) mit Schriftrollen × 1,3 zeigen Blatt, Streifen, Hafenwahl, Takt und Nach dem Schiffskauf keinen abgeschnittenen Bedientext, und nichts überlappt (`design/accessibility-requirements.md`, Reserve 130 %, BF2 A).
+- [ ] **IV-15 (Aus der Zielkarte)** Ruft `FAKE_19` das Investieren-Blatt, steht es als Ebene 2 mit der Liste; kein Eintrag ist gewählt, kein Streifen und keine Hafenwahl ist offen, `FAKE_KERN` hat kein Kommando erhalten. „‹ Zurück“ zeigt das Kontor (17 Regeln 8 und 27). (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 ---
 
