@@ -122,5 +122,7 @@
   "kran_luft": 1.5,
   "kran_seil": 4,
   "kai_deckkraft": 0.7,
-  "kai_ruecken": 32
+  "kai_ruecken": 32,
+  "text_kontur": 1.5,
+  "text_kontur_deckkraft": 0.85
 }

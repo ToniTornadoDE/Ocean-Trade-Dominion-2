@@ -1,7 +1,7 @@
 # Story 038: Dunkle Kontur um alle Kartentexte
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S
@@ -31,8 +31,8 @@ Sichtbar an jedem Hafennamen und jeder Zahl: ein schmaler dunkler Saum wie im En
 
 ## Acceptance Criteria
 
-- [ ] **AC-62** (Regel 24, Kontur) **GIVEN** jeder Text der Karte, **WHEN** er über Meer, Land, Brandung mit 34 % und Wolke mit 12 % liegt, **THEN** hat er gegen seine Kontur mindestens 4,5:1; Platzwahl und Zeichenliste-Rechtecke sind mit und ohne Kontur gleich.
-- [ ] **Größe und Lage**: Schriftgröße, Lage und Abstände aller Texte sind mit und ohne Kontur gleich.
+- [x] **AC-62** (Regel 24, Kontur) **GIVEN** jeder Text der Karte, **WHEN** er über Meer, Land, Brandung mit 34 % und Wolke mit 12 % liegt, **THEN** hat er gegen seine Kontur mindestens 4,5:1; Platzwahl und Zeichenliste-Rechtecke sind mit und ohne Kontur gleich.
+- [x] **Größe und Lage**: Schriftgröße, Lage und Abstände aller Texte sind mit und ohne Kontur gleich.
 
 ---
 
@@ -71,7 +71,7 @@ Sichtbar an jedem Hafennamen und jeder Zahl: ein schmaler dunkler Saum wie im En
 **Story Type**: Visual/Feel
 **Required evidence**: `tests/unit/karte/karte_textkontur_test.gd` besteht; `production/qa/evidence/kn-kontur.png` + Sign-off in `production/qa/evidence/karte-038-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] In Review: `tests/unit/karte/karte_textkontur_test.gd` besteht (4 Fälle); Bilder in `production/qa/evidence/karte-038-evidence.md`; Sign-off `art-director` offen
 
 ---
 

@@ -22,7 +22,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich", "ziffer_luft",
 		"zier_luft", "zier_abdeckung", "kiel_striche", "kiel_strich_l", "kiel_strich_b", "kiel_neben", "kiel_hinten",
 		"kiel_deckkraft", "teu_je_kiste", "kisten_max", "kiste_reihe", "kiste_b", "kiste_h", "kiste_luft", "kran_b", "kran_h",
-		"kran_strich", "kran_ausleger", "kran_luft", "kran_seil", "kai_deckkraft", "kai_ruecken"]
+		"kran_strich", "kran_ausleger", "kran_luft", "kran_seil", "kai_deckkraft", "kai_ruecken", "text_kontur",
+		"text_kontur_deckkraft"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober", "petrol_hoch", "kueste"]
@@ -260,6 +261,9 @@ var kran_seil: float = 0.0
 var kai_deckkraft: float = 0.0
 ## Weitester Weg nach außen in dp, den Kran und Container auf der Suche nach einem freien Platz rücken.
 var kai_ruecken: float = 0.0
+## Kontur der Kartentexte (Regel 24; Story 038): Breite in dp neben dem Zeichen und Deckkraft in Petrol-Grund.
+var text_kontur: float = 0.0
+var text_kontur_deckkraft: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -284,7 +288,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
 		return null
-	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0:
+	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kai_deckkraft > 1.0 or w.text_kontur_deckkraft > 1.0:
 		return null
 	for ganz: float in [w.kiel_striche, w.teu_je_kiste, w.kisten_max, w.kiste_reihe]:
 		if ganz != floorf(ganz):

@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 42 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 042 am 2026-12-24; Stand 2026-12-24: 16 Done, 11 In Review, 2 In Progress, 10 Ready, 3 Blocked); Tabelle unter „Stories“
+> **Stories**: 42 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 042 am 2026-12-24; Stand 2026-12-24: 16 Done, 12 In Review, 2 In Progress, 9 Ready, 3 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -100,7 +100,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 035 | [Beleg belebte Karte: leiser als jedes Zeichen](story-035-beleg-belebte-karte.md) | Visual/Feel | Blocked | ADR-0007 |
 | 036 | [Bildrate und Akku der Belebung am iPhone messen](story-036-belebung-am-iphone-messen.md) | Integration | Blocked | ADR-0007, ADR-0008 |
 | 037 | [Vorschau der ersten Fernlinie](story-037-vorschau-der-ersten-fernlinie.md) | Visual/Feel | In Review | ADR-0007 |
-| 038 | [Dunkle Kontur um alle Kartentexte](story-038-kontur-der-kartentexte.md) | Visual/Feel | Ready | ADR-0007 |
+| 038 | [Dunkle Kontur um alle Kartentexte](story-038-kontur-der-kartentexte.md) | Visual/Feel | In Review | ADR-0007 |
 | 039 | [Ladung auf eigenen Rümpfen](story-039-ladung-auf-dem-rumpf.md) | Visual/Feel | Ready | ADR-0007 |
 | 040 | [Eigene Rümpfe schaukeln sanft](story-040-ruempfe-schaukeln.md) | Visual/Feel | Ready | ADR-0007 |
 | 041 | [Laufstriche auf eigenen Linien](story-041-laufstriche.md) | Visual/Feel | Ready | ADR-0007 |

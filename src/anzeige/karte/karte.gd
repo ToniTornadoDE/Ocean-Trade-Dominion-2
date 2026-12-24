@@ -2603,6 +2603,10 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font, ziel: 
 			if e.punkte.size() > 1:
 				ziel.draw_circle(e.punkte[0] + e.punkte[1], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_TEXT:
+			var kontur: int = textkontur_groesse(_werte)
+			if kontur > 0:
+				ziel.draw_string_outline(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)),
+						kontur, textkontur_farbe(farbe.a, _werte))
 			ziel.draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
 		Zeichenliste.FORM_FUEHRUNGSRING:
 			if e.punkte.size() > 1:
@@ -2617,6 +2621,17 @@ func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font, ziel: 
 			if e.punkte.size() > 2:
 				RenderingServer.canvas_item_add_triangle_array(ziel.get_canvas_item(), _weltdaten.land_dreiecke()[e.quelle / 2],
 						e.punkte, PackedColorArray([farbe]))
+
+
+## Farbe der Kontur eines Kartentexts mit der Deckkraft [param deckkraft] (Regel 24; Story 038): Petrol-Grund. Eine
+## Abdeckung mischt sie wie den Text zum Petrol-Grund, ändert sie also nicht.
+static func textkontur_farbe(deckkraft: float, w: KarteWerte) -> Color:
+	return Color(w.petrol, w.text_kontur_deckkraft * deckkraft)
+
+
+## Konturgröße für `draw_string_outline`: Der Textserver zieht je 4 Einheiten 1 dp neben das Zeichen (gemessen im Test).
+static func textkontur_groesse(w: KarteWerte) -> int:
+	return roundi(w.text_kontur * 4.0)
 
 
 ## Umriss eines Rumpfs mit Mitte [param mitte], Bugrichtung [param richtung], Länge [param laenge] und Breite [param breite]
