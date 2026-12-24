@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug UX-Review 2026-12-09)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-22 (Regel 15 und AC-22: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-09 (Nachzug UX-Review 2026-12-09, `design/ux/reviews/investieren-review-log.md`: Nachweis-Zeile nur bei Käufen mit Eingriffs-ID ungleich 0 in UI-2 und Game Feel „Ehrliche Kosten“, Reihenfolge mit der N18-Warnung, IV-OQ-7; Kerbe nach dem Kauf nur bei Kai und Linie, Farbe Knochen-Zwei, in Game Feel „Kein Jubel“, IV-OQ-8; Entscheidungen des Nutzers 2026-12-09); zuvor 2026-12-08 (Nachzüge aus der UX-Spec `investieren.md`: IV3 bis IV6, IV9, IV11, IV12, IV-OQ-2; Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (AC-27 und UI Requirements: `preis_abweichend`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-12-24 (Regel 15, Formel `vorlauf_s`, Startwert `startladung_teu`, Edge Cases, AC-4, AC-22, AC-23, AC-35, AC-38 und AC-39: Das Startschiff legt beladen ab, und die Welt entsteht um seine erste Etappe vor dem Gründungszeitpunkt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-22 (Regel 15 und AC-22: Das Startschiff legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-09 (Nachzug UX-Review 2026-12-09, `design/ux/reviews/investieren-review-log.md`: Nachweis-Zeile nur bei Käufen mit Eingriffs-ID ungleich 0 in UI-2 und Game Feel „Ehrliche Kosten“, Reihenfolge mit der N18-Warnung, IV-OQ-7; Kerbe nach dem Kauf nur bei Kai und Linie, Farbe Knochen-Zwei, in Game Feel „Kein Jubel“, IV-OQ-8; Entscheidungen des Nutzers 2026-12-09); zuvor 2026-12-08 (Nachzüge aus der UX-Spec `investieren.md`: IV3 bis IV6, IV9, IV11, IV12, IV-OQ-2; Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (AC-27 und UI Requirements: `preis_abweichend`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -56,7 +56,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 
 **Startzustand**
 
-15. Dieses System legt den Startzustand fest, in Bereich 1 und ohne Kosten, für jeden Besitzer, der bei der Anlage der Welt ein Konto bekommt. Die Heimatregion ist erschlossen. Zuerst entsteht eine Linie vom Heimathafen zum nächstgelegenen anderen Hafen seiner Region (bei gleicher Distanz die kleinere Kennung) auf der Stufe `start_takt_stufe`, danach ein Küstenfrachter am Heimathafen (`schiff_anlegen`), der ihr mit `schiffszahl_setzen(linie, 1)` zugeteilt wird; das löst `linie_bedient(linie, ja)` aus. Das Startschiff legt bei der Gründung sofort ab (Entscheidung des Nutzers 2026-12-22): Seine erste Liegezeit entfällt, und es fährt ab der Gründungssekunde leer zum zweiten Hafen der Linie. Das gilt für jeden Besitzer, auch für die KI, und nur für dieses Schiff bei der Gründung; jede spätere Liegezeit und jedes gekaufte Schiff folgen Schiffe und Reisen Regeln 5 und 10. Bestehende Welten ändern sich nicht. Der Aufbau ruft diese Teilwirkungen ohne Kommando-Log (Schiffe und Reisen Regel 2; Cross-Review W8). Diese Reihenfolge legt die `quelle`-Werte fest. Den Heimathafen liefert Reederei-Identität, für die KI-Reederei deren GDD. Einstieg zeigt den Startzustand nur.
+15. Dieses System legt den Startzustand fest, in Bereich 1 und ohne Kosten, für jeden Besitzer, der bei der Anlage der Welt ein Konto bekommt. Die Heimatregion ist erschlossen. Zuerst entsteht eine Linie vom Heimathafen zum nächstgelegenen anderen Hafen seiner Region (bei gleicher Distanz die kleinere Kennung) auf der Stufe `start_takt_stufe`, danach ein Küstenfrachter am Heimathafen (`schiff_anlegen`), der ihr mit `schiffszahl_setzen(linie, 1)` zugeteilt wird; das löst `linie_bedient(linie, ja)` aus. Das Startschiff legt bei der Gründung sofort ab (Entscheidung des Nutzers 2026-12-22): Seine erste Liegezeit entfällt, und es fährt ab der Gründungssekunde zum zweiten Hafen der Linie. Es legt beladen ab (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Fracht und Nachfrage erzeugt mit `startladung` eine Ladung vom Heimathafen zum zweiten Hafen über `startladung_teu`, und das Schiff nimmt sie mit der Startzuteilung an Bord. Die Ladung kostet nichts und bringt bei der Ankunft den gewöhnlichen Erlös. Die Welt entsteht außerdem um den Vorlauf `vorlauf_s` (Formulas) vor dem Gründungszeitpunkt, sodass das Startschiff von Besitzer 1 genau zum Gründungszeitpunkt am zweiten Hafen ankommt; den Vorlauf rechnet der Kern, bevor er Live meldet (Simulationskern, States and Transitions). Beladung und Ablegen gelten für jeden Besitzer, auch für die KI, und nur für dieses Schiff bei der Gründung; alle Besitzer haben dieselbe Gründungssekunde und dieselbe Menge; jede spätere Liegezeit und jedes gekaufte Schiff folgen Schiffe und Reisen Regeln 5 und 10. Bestehende Welten ändern sich nicht. Der Aufbau ruft diese Teilwirkungen ohne Kommando-Log (Schiffe und Reisen Regel 2; Cross-Review W8). Diese Reihenfolge legt die `quelle`-Werte fest. Den Heimathafen liefert Reederei-Identität, für die KI-Reederei deren GDD. Einstieg zeigt den Startzustand nur.
 
 **Netzstil**
 
@@ -96,7 +96,8 @@ Kaufkommandos haben keinen eigenen Zustand. Ob gekauft werden kann, folgt aus de
 | Simulationskern | nutzt | Kommandos, Prüfung, Vormerkung von `quelle`, Eingriffs-IDs, Zustand `investitionen`, Startzustand | Kern |
 | Weltdaten | liest | Regionen, Häfen je Region, Distanzen, `kaufpreis` je Klasse | Weltdaten |
 | Wirtschaft und Abrechnung | ruft | `kauf_pruefen`, `kauf_buchen` mit `art` `schiff`, `linie`, `kai`, `region` | Wirtschaft |
-| Schiffe und Reisen | ruft | Teilprüfung und Teilwirkung `schiff_anlegen` | Schiffe |
+| Schiffe und Reisen | ruft | Teilprüfung und Teilwirkung `schiff_anlegen`; im Startzustand die Startzuteilung mit dem Posten der Startladung | Schiffe |
+| Fracht und Nachfrage | ruft | `startladung` im Startzustand (Regel 15) | Fracht |
 | Liniennetz und Takt | ruft, liest | Teilprüfung und Teilwirkung `linie_anlegen`; legt Kosten und Eingriffs-ID von `linie_aufloesen` fest; aktive Linien je Besitzer für das Stilmaß | Liniennetz (Teilwirkung, `linie_aufloesen`), Investitionen (Erschließung) |
 | Engpass und Grundsätze | ruft, liefert | Teilprüfung und Teilwirkung `kais_setzen`; liefert `kais_max` | Engpass (Teilwirkung), Investitionen (`kais_max`) |
 | Brennpunkte und Maßnahmen | wird verlinkt | „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“ öffnen Kaufabläufe | Investitionen |
@@ -119,6 +120,7 @@ Alle Formeln sind ganzzahlig. Geldwerte sind Rohzahlen mit `skala_geld` 100 aus 
 | `kai_preis` | 30 000 | 3 000 000 | 42 % von K, etwa 2,5 Tage Ertrag. Unter K, damit der Hub über den Preis nicht weiter zurückfällt. |
 | `region_basis` | 60 000 | 6 000 000 | 83 % von K. Mit dem Startkapital knapp bezahlbar, aber nicht neben dem zweiten K: die erste Abwägung. |
 | `region_faktor_pm` | Faktor 1,8 | 1800 | Bleibt nach der Sättigung mit Schiffen eine spürbare Senke. |
+| `startladung_teu` | 120 TEU | 120 | Volle Ladung eines Küstenfrachters. Auf der Startlinie sind das 6 300 Geld Erlös bei der ersten Ankunft (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). |
 | `start_takt_stufe` | Index 0 (86 400 s) | 0 | Startlinie 65 sm: `schiffe_bedarf` ist 1, ein Küstenfrachter reicht genau. Stufe 1 zeigte am ersten Tag `hinkt`. |
 | `stil_min_linien` | 4 Linien | 4 | Darunter sagt das Stilmaß nichts. |
 | `stil_min_haefen` | 4 Häfen | 4 | Das Startnetz mit 2 Häfen wäre sonst „reiner Hub“. |
@@ -126,7 +128,27 @@ Alle Formeln sind ganzzahlig. Geldwerte sind Rohzahlen mit `skala_geld` 100 aus 
 | `stil_hub_min_pm` | 650 ‰ | 650 | Grenze für das Etikett „Hub“. |
 | `kais_max` | 4 Kais | 4 | Übernommen aus Engpass und Grundsätze; Obergrenze je Besitzer und Hafen, Hub bis 4 Kais. |
 
-**Wertebereiche beim Laden der Regeldaten.** `linie_preis`, `kai_preis` und `region_basis` liegen in 1 bis 10^12, `region_faktor_pm` in 1001 bis 3000, `kais_max` in 2 bis 16, `start_takt_stufe` ist ein gültiger Index von `takt_stufen_s`, `stil_min_linien` liegt in 1 bis `linien_max`, `stil_min_haefen` in 2 bis 12, die beiden Schwellen in 0 bis 1000 mit `stil_direkt_max_pm` < `stil_hub_min_pm`. Kreuzprüfungen: `region_preis(regionen_zahl − 1)` ≤ 10^13; `region_basis · (region_faktor_pm − 1000)` ≥ 500, damit die Rundung die Folge nie stehen lässt; `kai_preis · (kais_max − start_kais)` ≤ 10^13 mit dem kleinsten `start_kais` aller Häfen; `start_kais` ≤ `kais_max` für jeden Hafen. Ein Verstoß lässt das Laden scheitern wie in Weltdaten Regel 13. Mit diesen Grenzen ist jeder Einzelpreis ≤ 10^13; die Summen in Konto und Hauptbuch sättigen nach Wirtschaft erst bei 2^63−1.
+**Wertebereiche beim Laden der Regeldaten.** `linie_preis`, `kai_preis` und `region_basis` liegen in 1 bis 10^12, `region_faktor_pm` in 1001 bis 3000, `kais_max` in 2 bis 16, `start_takt_stufe` ist ein gültiger Index von `takt_stufen_s`, `startladung_teu` liegt in 0 bis `kapazitaet` des Küstenfrachters (0: das Startschiff legt leer ab), `stil_min_linien` liegt in 1 bis `linien_max`, `stil_min_haefen` in 2 bis 12, die beiden Schwellen in 0 bis 1000 mit `stil_direkt_max_pm` < `stil_hub_min_pm`. Kreuzprüfungen: `region_preis(regionen_zahl − 1)` ≤ 10^13; `region_basis · (region_faktor_pm − 1000)` ≥ 500, damit die Rundung die Folge nie stehen lässt; `kai_preis · (kais_max − start_kais)` ≤ 10^13 mit dem kleinsten `start_kais` aller Häfen; `start_kais` ≤ `kais_max` für jeden Hafen. Ein Verstoß lässt das Laden scheitern wie in Weltdaten Regel 13. Mit diesen Grenzen ist jeder Einzelpreis ≤ 10^13; die Summen in Konto und Hauptbuch sättigen nach Wirtschaft erst bei 2^63−1.
+
+### Vorlauf der Gründung
+
+*Entscheidung des Nutzers 2026-12-24, neuer Einstieg.*
+
+The vorlauf_s formula is defined as:
+
+`vorlauf_s = reise_s(d, v_K)`, ohne Startlinie 0; `t_g = t_gruendung − vorlauf_s`, für `t_gruendung` < `vorlauf_s` gilt `vorlauf_s` = 0
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| d | int | Distanzen der Weltdaten | data file | Distanz der Startlinie von Besitzer 1 in sm |
+| v_K | int | Weltdaten | data file | `geschwindigkeit` des Küstenfrachters; `reise_s` steht in Schiffe und Reisen |
+| t_gruendung | int | 0 bis 2^33 − 1 | Uhr | Weltzeit, zu der die Gründung bestätigt wird |
+| vorlauf_s | int | 0 bis zur längsten `reise_s` innerhalb einer Region | calculated | Spielzeit, die der Kern vor Live rechnet |
+| t_g | int | 0 bis t_gruendung | calculated | Gründungssekunde der Welt: Konten, Startzustand und Ablegen aller Startschiffe |
+
+**Output Range:** Es zählt nur die Startlinie von Besitzer 1. Das Startschiff der KI fährt seine eigene Strecke und kann bei Live noch unterwegs sein.
+**Example:** Hamburg–Rotterdam, 65 sm: `vorlauf_s` = 9 750 (2 h 42 min 30 s). Eine Gründung um 21:38:00 Weltzeit ergibt `t_g` = 18:55:30. Die KI fährt Santos–Buenos Aires, 100 sm, in 15 000 s und kommt 5 250 s nach dem Gründungszeitpunkt an.
 
 ### Preis je Kaufart
 
@@ -241,7 +263,8 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 - **If eine neue Regeldaten-Version Regionen oder Häfen ergänzt**: Sie sind für alle Besitzer nicht erschlossen. `n` zählt die erschlossenen Regionen weiter, der Preis der nächsten Region folgt der Kurve.
 - **If eine Regeldaten-Version eine erschlossene Region entfernt**: Die Kennung bleibt im Zustand und in der Prüfsumme, wird aber beim Lesen übergangen und zählt nicht in `n` (Weltdaten, Edge Cases „entfernte Kennung“).
 - **If eine Regeldaten-Version die Heimatregion entfernt und n dadurch 0 wäre**: Es gilt n = 1, der nächste Regionspreis ist `region_basis` (Formulas, `region_preis`).
-- **If eine Heimatregion nur einen Hafen hat**: Der Startzustand hat keine Linie; das Schiff liegt unzugeteilt am Heimathafen. Im MVP hat jede Region zwei Häfen.
+- **If eine Heimatregion nur einen Hafen hat**: Der Startzustand hat keine Linie; das Schiff liegt unzugeteilt am Heimathafen, es entsteht keine Startladung, und bei Besitzer 1 ist `vorlauf_s` 0. Im MVP hat jede Region zwei Häfen.
+- **If ein Stichtag im Vorlauf liegt**: Er läuft wie jeder andere und bucht die Betriebskosten seit `t_g`. Bei Live liegt die Kasse dann etwas unter dem `startkapital`. Mit 9 750 s Vorlauf betrifft das die Gründungen in den 9 750 s ab 06:00 und ab 18:00 Weltzeit; am echten Kern gemessen blieben 9 909 731 bis 9 999 991. Fällt die Ankunft genau auf die Stichtagssekunde, ist der Erlös schon gebucht: Die Kasse steht bei 10 539 722, die Erlöse der laufenden Periode bei 0. Es gibt keine Ausnahme und keinen Ausgleich; wer Beträge zeigt, liest sie (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - **If Reederei-Identität keinen Heimathafen liefert**: Kommt nicht vor. Reederei-Identität legt `identitaet` bei der Anlage der Welt als Erstes an, mit `spieler_heimathafen` (MVP Hamburg, 1), und dieses System liest den Heimathafen nur bei der Anlage (Reederei-Identität Regeln 6 und 8, Edge Cases). Die KI-Reederei hat den Heimathafen Santos (5), bei Kollision mit der Heimatregion des Spielers Hamburg (1) (KI-Reederei Regel 2, `ki_heimathaefen`, `ki_heimathafen_ersatz`).
 
 **Nachweis und Kontrollverlauf**
@@ -271,7 +294,8 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | Simulationskern | hart | Kommandos, Prüfung, Vormerkung von `quelle`, Eingriffs-IDs, Zustand `investitionen`, Startzustand in Bereich 1 | Approved | ja |
 | Weltdaten | hart | Regionen, Häfen je Region, Distanzen, `kaufpreis` je Klasse | Approved | ja |
 | Wirtschaft und Abrechnung | hart | `kauf_pruefen`, `kauf_buchen` mit `art` `schiff`, `linie`, `kai`, `region` | Approved | ja |
-| Schiffe und Reisen | hart | Prüfung und Wirkung von `schiff_anlegen` | Approved | ja |
+| Schiffe und Reisen | hart | Prüfung und Wirkung von `schiff_anlegen`; Startzuteilung mit Startladung | Approved | ja |
+| Fracht und Nachfrage | hart | `startladung` im Startzustand (Regel 15) | Approved | ja (Nachzug 2026-12-24) |
 | Liniennetz und Takt | hart | Prüfung und Wirkung von `linie_anlegen`, `linie_aufloesen`; aktive Linien je Besitzer | Approved | ja |
 | Engpass und Grundsätze | hart | Prüfung und Wirkung von `kais_setzen`; Kais je Besitzer und Hafen | Approved | ja |
 | Reederei-Identität | weich | Heimathafen des Spielers aus `identitaet` (MVP Hamburg, 1), gelesen bei der Anlage der Welt (Regel 15) | Approved | ja |
@@ -316,6 +340,7 @@ Die sicheren Bereiche sind Schätzungen aus dem Frühpfad. Der Zeitraffer-Spike 
 | `region_basis` | 6 000 000 | 3 000 000 bis 12 000 000 | erster Schritt in den Direkt-Weg | Regionen sind schon am Tag 1 kaufbar | erste Region erst nach etwa einer Woche |
 | `region_faktor_pm` | 1800 | 1500 bis 2200 | wie lange Regionen eine Geldsenke bleiben (Zeitpunkt im Spike messen, Cross-Review D4) | Senke früh erschöpft | letzte Region praktisch unerreichbar |
 | `kais_max` | 4 | 3 bis 6 (Ladebereich 2 bis 16) | Obergrenze des Hub-Wegs je Hafen | Hub stößt früh an die Decke | Kai-Last fällt unter 400 ‰, der Engpass Kai verschwindet |
+| `startladung_teu` | 120 | 60 bis 120 (Ladebereich 0 bis `kapazitaet` K) | Erlös der ersten Fahrt | die erste Ankunft bringt kaum etwas | mehr passt nicht an Bord |
 | `start_takt_stufe` | 0 | 0 bis 1 | Takt der Startlinie | — | dichterer Takt braucht mehr Schiffe als der Start hat |
 | `stil_min_linien`, `stil_min_haefen` | 4, 4 | 3 bis 6 | ab wann das Stilmaß ein Etikett zeigt | Etikett springt im Startnetz | Etikett erst spät |
 | `stil_direkt_max_pm`, `stil_hub_min_pm` | 400, 650 | 300 bis 500, 600 bis 750 | Grenzen der Etiketten | — | „gemischt“ wird zu breit oder zu schmal |
@@ -405,7 +430,7 @@ UI-2 und UI-3 sind keine eigenen Ansichten. UI-2 ist der Bestätigungsstreifen i
 
 - **Fixture `IN-Welt`** in `tests/fixtures/investitionen-und-netzstile/`: Regionen und Häfen wie im MVP der Weltdaten, also Region r mit den Häfen 2r − 1 und 2r, Hamburg (1) und Rotterdam (2) in Region 1. Alle Distanzen sind 100 sm, nur d(1, 2) ist 65. Klassen K (`kaufpreis` 7 200 000) und H (24 000 000). Die Kennung 99 ist ein unbekannter Hafen, eine unbekannte Region und eine unbekannte Klasse.
 - **Fixture `IN-Gleich`**: Region 1 mit den Häfen 1, 2 und 3, d(1, 2) = d(1, 3) = 100. Die Variante `IN-Gleich-90` hat d(1, 3) = 90. **Fixture `IN-Solo`**: Region 1 mit nur Hafen 1.
-- **Regeldaten `IN0`** sind die Startwerte dieses GDD: `linie_preis` 2 000 000, `kai_preis` 3 000 000, `region_basis` 6 000 000, `region_faktor_pm` 1800, `start_takt_stufe` 0, `stil_min_linien` 4, `stil_min_haefen` 4, `stil_direkt_max_pm` 400, `stil_hub_min_pm` 650, `kais_max` 4. Dazu `start_kais` 1 (Weltdaten), `R1` aus Liniennetz und Takt (`takt_stufen_s` [86400, 43200, 28800, 21600], `linien_max` 12), `S1` aus Schiffe und Reisen (`flotte_max` 150) und `WA0` aus Wirtschaft und Abrechnung (`startkapital` 10 000 000, `skala_geld` 100).
+- **Regeldaten `IN0`** sind die Startwerte dieses GDD, mit einer Ausnahme: `startladung_teu` ist 0, damit Kriterien mit `aufkommen` 0 ohne Erlöse rechnen. **`IN0-Start`** ist `IN0` mit `startladung_teu` 120. Fixtures anderer GDDs, die den Wert nicht nennen, setzen ebenfalls 0. `vorlauf_s` ist 0, wo ein Kriterium nichts anderes nennt. Die Werte: `linie_preis` 2 000 000, `kai_preis` 3 000 000, `region_basis` 6 000 000, `region_faktor_pm` 1800, `start_takt_stufe` 0, `stil_min_linien` 4, `stil_min_haefen` 4, `stil_direkt_max_pm` 400, `stil_hub_min_pm` 650, `kais_max` 4. Dazu `start_kais` 1 (Weltdaten), `R1` aus Liniennetz und Takt (`takt_stufen_s` [86400, 43200, 28800, 21600], `linien_max` 12), `S1` aus Schiffe und Reisen (`flotte_max` 150) und `WA0` aus Wirtschaft und Abrechnung (`startkapital` 10 000 000, `skala_geld` 100).
 - **Besitzer:** 1 ist der Spieler mit Heimathafen 1 (Reederei-Identität, `spieler_heimathafen`), 2 die KI-Reederei mit Heimathafen 5 (KI-Reederei Regel 2). Beide bekommen bei der Anlage der Welt ein Konto.
 - **Zeit:** `T_W` = 1 794 096 000 liegt auf 00:00 Weltzeit (wie Wirtschaft und Abrechnung); „+x“ heißt `T_W` + x. Konten und Startzustand entstehen bei +0, Stichtage liegen bei +21 600 und +64 800. Zustände werden am Ende der genannten Sekunde gelesen.
 - **Abkürzungen:** E ist der Fehlerzähler des Kerns, P die Zustandsprüfsumme. „Kaufzeile“ ist die Hauptbuch-Zeile der Art `kauf` der laufenden Periode; Wirtschaft führt je Periode und Art nur eine Zeile, mehrere Käufe summieren sich.
@@ -443,6 +468,7 @@ UI-2 und UI-3 sind keine eigenen Ansichten. UI-2 ist der Bestätigungsstreifen i
 | `start_kais` an Hafen 3 (mit `kais_max` 4) | 4 | 5 |
 | `kais_max` | 2; 16 | 1; 17 |
 | `start_takt_stufe` | 0; 3 | −1; 4 |
+| `startladung_teu` (mit `kapazitaet` 120 für K) | 0; 120 | −1; 121 |
 | `stil_min_linien` | 1; 12 | 0; 13 |
 | `stil_min_haefen` | 2; 12 | 1; 13 |
 | (`stil_direkt_max_pm`, `stil_hub_min_pm`) | (400, 650); (0, 1000); (649, 650) | (650, 650); (651, 650); (−1, 650); (400, 1001) |
@@ -493,14 +519,23 @@ UI-2 und UI-3 sind keine eigenen Ansichten. UI-2 ist der Bestätigungsstreifen i
 
 **Startzustand (Regel 15)**
 
-- **AC-22** (Logic; Heimathafen aus Reederei-Identität; Besitzer 2 erfüllt durch KI-Reederei AC-4) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Beide Startschiffe sind im Zustand Fährt mit `t_start` +0, `t_ankunft` = `reise_s` des ersten Abschnitts und ohne Ladung; `letzte_abfahrt` und `letzte_gefahren` der Richtung `hin` sind +0, die der Richtung `zurueck` −1. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
-- **AC-23** (Logic) **GIVEN** `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, **WHEN** der Startzustand von Besitzer 1 entsteht, **THEN** ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1, und E ist 0.
+- **AC-22** (Logic; Heimathafen aus Reederei-Identität; Besitzer 2 erfüllt durch KI-Reederei AC-4) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Beide Startschiffe sind im Zustand Fährt mit `t_start` +0, `t_ankunft` = `reise_s` des ersten Abschnitts und ohne Ladung (`startladung_teu` 0; mit Ladung AC-38); `letzte_abfahrt` und `letzte_gefahren` der Richtung `hin` sind +0, die der Richtung `zurueck` −1. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
+- **AC-23** (Logic) **GIVEN** `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, **WHEN** der Startzustand von Besitzer 1 entsteht, **THEN** ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1 und ohne Ladung, auch mit `IN0-Start`, `vorlauf_s` ist 0, und E ist 0.
 
 **Stilmaß, Zustand und Lesesicht (Regeln 16 bis 19)**
 
 - **AC-24** (Logic) **GIVEN** Szenario `IN` zweimal, einmal mit `IN0` und einmal mit `stil_min_linien` 1, `stil_min_haefen` 2, `stil_direkt_max_pm` 0 und `stil_hub_min_pm` 1, **WHEN** beide 7 Tage laufen, **THEN** sind P, Log, Hauptbuch und alle Abschnitte bitgleich; nur das gelesene Etikett unterscheidet sich. Der Abschnitt `investitionen` enthält kein Stilmaß. 1000 Lesungen des Stilmaßes lassen P und E unverändert.
 - **AC-25** (Logic) **GIVEN** zwei Zustände, in denen Besitzer 1 die Regionen 3 und 2 beziehungsweise 2 und 3 erschlossen hat, **WHEN** gespeichert wird, **THEN** sind Abschnitt `investitionen` (Version 1) und P bitgleich: je Besitzer eine aufsteigende Liste der Regionskennungen. Kais, Schiffe und Linien stehen nicht darin. Erschließt Besitzer 1 zusätzlich Region 4, unterscheidet sich P. Speichern und Laden ergibt denselben Abschnitt.
 - **AC-26** (Logic) **GIVEN** den Startzustand und `kasse` 10 000 000, **WHEN** die Lesesicht von Besitzer 1 gelesen wird, **THEN** zeigt sie Regionen [1]; `erschlossen(1)` und `erschlossen(2)` wahr, `erschlossen(3)` falsch; Preise K 7 200 000, H 24 000 000, Linie 2 000 000, ein zusätzlicher Kai 3 000 000 je Hafen, nächste Region 6 000 000; gedeckt K ja, H nein, Linie ja, Kai ja, Region ja; Stilmaß 0, „zu klein“. Bei `kasse` 2 999 999 ist nur die Linie gedeckt. Sind alle Regionen erschlossen, zeigt „nächste Region“ „keine“. 1000 Lesungen lassen P, E und Log unverändert.
+
+- **AC-38** (Logic, Regel 15; Entscheidung des Nutzers 2026-12-24, neuer Einstieg) **GIVEN** `IN-Welt` und `IN0-Start`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat jedes Startschiff genau einen Posten über 120 TEU mit dem zweiten Hafen seiner Linie als Ausstieg und ist im Zustand Fährt mit `t_start` +0; `kasse` ist 10 000 000 ohne Hauptbuch-Zeile, keine Eingriffs-ID ist verbraucht, die `quelle`-Werte sind die aus AC-22, und E ist 0.
+- **AC-39** (Integration, Formel `vorlauf_s`; Entscheidung des Nutzers 2026-12-24, neuer Einstieg) **GIVEN** den echten Kern mit `IN0-Start`, `aufkommen` 0 und Heimathafen Hamburg, **WHEN** eine Welt zu `t_gruendung` entsteht und der Kern Live meldet, **THEN** ist `vorlauf_s` 9 750, das Startschiff von Besitzer 1 Am Kai an Hafen 2 mit `t_start` = `t_g` und `t_ankunft` = `t_gruendung`, und es gilt:
+
+| `t_gruendung` (Weltzeit) | `kasse` | Erlöse der laufenden Periode | Hauptbuch, Erlöse gesamt |
+| ---- | ---- | ---- | ---- |
+| 21:38:00 | 10 000 000 | 630 000 | 630 000 |
+| 06:20:00 | 9 920 833 | 630 000 | 630 000 |
+| 06:00:00 | 10 539 722 | 0 | 630 000 |
 
 **Ablehnungsgründe**
 
@@ -544,7 +579,7 @@ Wo die Tabelle keinen Kaufpreis nennt, tragen die Nutzdaten den aktuellen Preis.
 
 **Config**
 
-- **AC-35** (Config) **GIVEN** die ausgelieferten Regeldaten, **WHEN** der Smoke-Check läuft, **THEN** entsprechen die Werte den Startwerten, bestehen alle Prüfungen aus AC-4 einschließlich der Kreuzprüfungen (`region_preis(5)` = 62 985 600 ≤ 10^13; 6 000 000 · 800 ≥ 500; 3 000 000 · 3 ≤ 10^13), `kaufpreis` ist 7 200 000 für K und 24 000 000 für H, und `kais_max` ist 4. Ein Verstoß bricht den Bau ab.
+- **AC-35** (Config) **GIVEN** die ausgelieferten Regeldaten, **WHEN** der Smoke-Check läuft, **THEN** entsprechen die Werte den Startwerten, bestehen alle Prüfungen aus AC-4 einschließlich der Kreuzprüfungen (`region_preis(5)` = 62 985 600 ≤ 10^13; 6 000 000 · 800 ≥ 500; 3 000 000 · 3 ≤ 10^13), `kaufpreis` ist 7 200 000 für K und 24 000 000 für H, `kais_max` ist 4 und `startladung_teu` 120. Ein Verstoß bricht den Bau ab.
 
 **UI** (vorläufig: `/ux-design`)
 

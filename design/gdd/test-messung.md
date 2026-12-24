@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-12-23 (Sheet „Messung teilen“ in der Form des Export-Sheets, Variante A; AC-25 Messung der Übernahme in Paketen, ADR-0008 §7; beides vom Nutzer freigegeben); zuvor 2026-12-22 (Nachtrag Regel 3: Besuchssatz der Gründung im ersten Platz der neuen Welt, ADR-0002 §15, vom Nutzer freigegeben); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
+> **Last Updated**: 2026-12-24 (Regel 3 und AC-27: Der Vorlauf der Gründung ist kein Besuch; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-23 (Sheet „Messung teilen“ in der Form des Export-Sheets, Variante A; AC-25 Messung der Übernahme in Paketen, ADR-0008 §7; beides vom Nutzer freigegeben); zuvor 2026-12-22 (Nachtrag Regel 3: Besuchssatz der Gründung im ersten Platz der neuen Welt, ADR-0002 §15, vom Nutzer freigegeben); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -33,7 +33,7 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 3. Ein Besuch beginnt bei einem dieser drei Auslöser; die Test-Messung legt keinen eigenen fest:
    - der Kern meldet ein Öffnen (Simulationskern Regel 17 mit `besuch_pause_s`, AC-40 und AC-62);
    - Spielstand geht nach einer bestätigten neuen Welt nach Bereit und der Kern nach Live (Spielstand, States and Transitions und Edge Case „neue Welt angelegt“). Das deckt den ersten Start und den Weltwechsel ab;
-     *Nachtrag 2026-12-22 (vom Nutzer freigegeben am 2026-12-22):* Der Besuchssatz dieses Auslösers steht schon im ersten Platz der neuen Welt, mit der Wanduhr und den übrigen Werten der Gründung (ADR-0002 §15). So geht er nicht verloren, wenn der Tab vor dem nächsten Sicherungspunkt schließt. Beim Übergang nach Live kommt kein zweiter Satz dazu, auch wenn der Kern dabei ein Öffnen meldet;
+     *Nachtrag 2026-12-22 (vom Nutzer freigegeben am 2026-12-22):* Der Besuchssatz dieses Auslösers steht schon im ersten Platz der neuen Welt, mit der Wanduhr und den übrigen Werten der Gründung (ADR-0002 §15). So geht er nicht verloren, wenn der Tab vor dem nächsten Sicherungspunkt schließt. Beim Übergang nach Live kommt kein zweiter Satz dazu, auch wenn der Kern dabei ein Öffnen meldet oder vorher den Vorlauf der Gründung rechnet. `wand_utc_s` ist der Zeitpunkt der Bestätigung, nicht die frühere Gründungssekunde der Welt (Entscheidung des Nutzers 2026-12-24, neuer Einstieg);
    - ein Import ist geladen (Spielstand Regel 16), und der Kern hat beim selben Laden kein Öffnen gemeldet.
 
    Je Laden oder Weltstart entsteht höchstens ein Besuchssatz. Je Besuchsbeginn hängt sie einen **Besuchssatz** an:
@@ -373,7 +373,7 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 
 - **AC-26** (Regel 3, Sicherung) **GIVEN** eine Welt, deren letzter Besuch 1 Tag zurückliegt, und ein Fake-Speicher, der beim Verstecken nicht schreibt, **WHEN** die App geöffnet, nach 30 s sichtbarer Zeit ohne Eingriff geschlossen und danach neu geladen wird, **THEN** enthält die Messung den Besuchssatz dieses Besuchs.
 
-- **AC-27** (Regel 3, Auslöser) **GIVEN** ein leerer Speicher, **WHEN** der Spieler eine neue Welt anlegt und der Kern nach Live geht, **THEN** steht genau ein Besuchssatz, und `start_utc_s` ist gesetzt. **GIVEN** ein Importblock, dessen `zuletzt_aktiv` weniger als `besuch_pause_s` zurückliegt, **WHEN** er geladen ist, **THEN** kommt genau ein Besuchssatz dazu. **GIVEN** ein Importblock, nach dem der Kern beim Laden ein Öffnen meldet, **THEN** kommt ebenfalls genau ein Besuchssatz dazu, nicht zwei.
+- **AC-27** (Regel 3, Auslöser) **GIVEN** ein leerer Speicher, **WHEN** der Spieler eine neue Welt anlegt und der Kern nach Live geht, **THEN** steht genau ein Besuchssatz, und `start_utc_s` ist gesetzt; mit `vorlauf_s` 9 750 tragen beide den Zeitpunkt der Bestätigung. **GIVEN** ein Importblock, dessen `zuletzt_aktiv` weniger als `besuch_pause_s` zurückliegt, **WHEN** er geladen ist, **THEN** kommt genau ein Besuchssatz dazu. **GIVEN** ein Importblock, nach dem der Kern beim Laden ein Öffnen meldet, **THEN** kommt ebenfalls genau ein Besuchssatz dazu, nicht zwei.
 
 ### UI: Web-Build hochkant 390 × 844, Playwright (`playwright@claude-plugins-official`), Screenshots in `production/qa/evidence/`
 

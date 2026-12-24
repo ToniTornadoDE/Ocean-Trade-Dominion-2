@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-12-09"
+last_updated: "2026-12-24"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -317,6 +317,25 @@ formulas:
     notes: "Planungsgröße für die Anzeige, kein Zustand. umlauf_s nutzt reise_s und halt_s der Bezugsklasse aus Schiffe und Reisen."
     added: 2026-11-09
     revised: 2026-11-10
+  - name: vorlauf_s
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/simulationskern.md
+      - design/gdd/ki-reederei.md
+      - design/gdd/liniennetz-und-takt.md
+      - design/gdd/spielstand.md
+      - design/gdd/test-messung.md
+      - design/gdd/einstieg.md
+    variables:
+      - distanz
+      - geschwindigkeit
+    output_range: [0, 9750]
+    expression: "reise_s(Startlinie von Besitzer 1, Küstenfrachter); 0 ohne Startlinie"
+    notes: "Vorlauf der Gründung: t_g = Zeitpunkt der Bestätigung - vorlauf_s. Obergrenze für den Heimathafen Hamburg (65 sm); andere Heimathäfen ergeben andere Werte."
+    added: 2026-12-24
+    revised: ""
   - name: reise_s
     status: active
     source: design/gdd/schiffe-und-reisen.md
@@ -1215,6 +1234,18 @@ constants:
     value: 1800
     unit: Promille-Faktor je weiterer Region (region_preis)
     added: 2026-11-14
+    revised: ""
+  - name: startladung_teu
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/ki-reederei.md
+    value: 120
+    unit: TEU an Bord jedes Startschiffs bei der Gründung (0 bis kapazitaet des Küstenfrachters)
+    added: 2026-12-24
     revised: ""
   - name: start_takt_stufe
     status: active

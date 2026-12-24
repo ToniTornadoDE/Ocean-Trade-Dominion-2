@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Re-Reviews eingearbeitet; Nachtrag T_min_s 1800 und Player Fantasy)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W9, W19, A7, W7); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-12-24 (Regel 16 `startladung`, Zustand Fährt, Startwerte und AC-77: Die Startschiffe legen beladen ab; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W9, W19, A7, W7); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-12
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -41,13 +41,14 @@ Der Spieler steuert keine einzelne Ladung (Säule 1). Er sieht wartende Fracht a
 13. **Zustand.** Abschnitt `fracht`, Version 1: Gewichte, Faktoren, wartende und fahrende Ladungen, Zähler je Hafen, Index je Hafen, die Menge der bedienten Linien und die Zähler abgelieferter TEU (gesamt je Besitzer, heute je Besitzer und Zielhafen). Wegpläne gehören nicht zum Zustand; sie werden nach dem Laden eines Spielstands aus dem Liniennetz und den bedienten Linien neu gerechnet.
 14. **Lesesicht.** Je Hafen wartende TEU gesamt, aufgeteilt in Welt-Ladung und Ladung je Besitzer, und je Ziel; je Besitzer, Hafen und Ziel die erste Linie des Wegplans oder „kein Weg“; je Linie und Richtung die wartenden TEU, deren Wegplan des Linienbesitzers diese Linie nennt (Welt-Ladung und eigene Ladung; sichtbare Nachfrage, Lehre aus dem Prototyp); je Besitzer und Hafenpaar, ob ein Weg besteht; abgelieferte TEU gesamt je Besitzer und heute je Besitzer und Zielhafen. `nachfrage_wandel` setzt die Tageszähler um 00:00 Weltzeit auf 0, bevor es das Wachstum anwendet.
 15. **`linie_bedient(linie, bedient)`.** Schiffe und Reisen ruft es im selben Schritt, in dem `schiffe_zugeteilt` einer Linie von 0 auf mindestens 1 steigt (`bedient` ja) oder auf 0 fällt (nein). Fracht und Nachfrage führt die Menge der bedienten Linien im Zustand und rechnet den Wegplan des Linienbesitzers nach Regel 8 neu. Eigene wartende Ladung ohne Weg mehr wird nach Regel 7 Welt-Ladung; Posten auf Schiffen bleiben unberührt. Ein Ruf, der nichts ändert, rechnet nichts neu.
+16. **`startladung(besitzer, hafen, ziel, menge)`** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Investitionen und Netzstile ruft es nur im Startzustand einer neuen Welt, je Startschiff höchstens einmal (dort Regel 15). Es legt eine fahrende Ladung an: `herkunft` und `lade_hafen` sind der Heimathafen, `ziel` ist der zweite Hafen der Startlinie, `besitzer` ist der Besitzer des Schiffs, `warten_seit` die Gründungssekunde. Die Kennung kommt aus dem Zähler des Heimathafens wie bei jeder Ladung. Zurück kommt der Posten mit Kennung, Menge und Ausstiegshafen. Es zieht keinen Zufall, erhöht keinen Ereigniszähler und zählt nicht zum Deckel, weil die Ladung nicht wartet. Die Ankunft läuft nach Regel 10 mit gewöhnlichem Erlös. Bei `menge` 0 entsteht nichts.
 
 ### States and Transitions
 
 | Zustand | Bedeutung | Übergänge |
 | ---- | ---- | ---- |
 | Wartet (Welt) | am Hafen, `besitzer` 0 | → Fährt bei `ladung_holen` |
-| Fährt | Posten auf einem Schiff | → Abgeliefert bei `ladung_abgeben` oder `ladung_zurueck` am Ziel; → Wartet (Besitzer) sonst |
+| Fährt | Posten auf einem Schiff; entsteht durch `ladung_holen`, bei der Gründung auch durch `startladung` (Regel 16) | → Abgeliefert bei `ladung_abgeben` oder `ladung_zurueck` am Ziel; → Wartet (Besitzer) sonst |
 | Wartet (Besitzer) | am Umstieg- oder Rückgabehafen | → Fährt bei `ladung_holen` desselben Besitzers; → Wartet (Welt), wenn dessen Netz keinen Weg mehr hat |
 | Abgeliefert | gemeldet und entfernt | Ende |
 
@@ -59,6 +60,7 @@ Der Spieler steuert keine einzelne Ladung (Säule 1). Er sieht wartende Fracht a
 | Weltdaten | Fracht liest | Häfen, Kennungen, Distanzen |
 | Liniennetz und Takt | Fracht liest | Linien je Besitzer mit Hafenfolge; Signale `linie_angelegt` und `linie_aufgeloest` |
 | Schiffe und Reisen | ruft Fracht | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient` |
+| Investitionen und Netzstile | ruft Fracht | `startladung`, nur im Startzustand (Regel 16) |
 | Wirtschaft und Abrechnung | Fracht meldet | `fracht_abgeliefert` |
 | Engpass und Grundsätze | Fracht ruft | `lade_regeln(besitzer, hafen)` für Regel 9: Umsteige-Bremse, Ladefolge, Höchstmenge |
 | Ereignisse (klein) | ruft Fracht | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` |
@@ -200,7 +202,7 @@ The fracht_ereignisse_tag formula is defined as:
 | Perth | Ozeanien | 160 | 40 |
 | Summe | | 4500 | 1000 |
 
-Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen Hafen. Ein Küstenfrachter bietet auf der Startlinie Hamburg–Rotterdam (65 sm) etwa 420 TEU je Richtung und Tag: 86 400 / (2 · `reise_s` 9750 + 2 · `liegezeit_s` 2640) · 120, Werte aus Schiffe und Reisen. Die Ströme von 183 und 210 TEU füllen ihn zu 44 und 50 %; der Rest der Starthäfen will nach Übersee und bildet den ersten Frachtberg. Kein Startbestand.
+Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen Hafen. Ein Küstenfrachter bietet auf der Startlinie Hamburg–Rotterdam (65 sm) etwa 420 TEU je Richtung und Tag: 86 400 / (2 · `reise_s` 9750 + 2 · `liegezeit_s` 2640) · 120, Werte aus Schiffe und Reisen. Die Ströme von 183 und 210 TEU füllen ihn zu 44 und 50 %; der Rest der Starthäfen will nach Übersee und bildet den ersten Frachtberg. An den Häfen gibt es keinen Startbestand; nur die Startschiffe haben eine Ladung an Bord (Regel 16).
 
 ## Edge Cases
 
@@ -256,6 +258,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | ---- | ---- | ---- | ---- |
 | Schiffe und Reisen | hart | ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`; Posten mit Kennung, Menge, Ausstiegshafen; ruft `linie_bedient(linie, bedient)` | genannt (`linie_bedient` mit dieser Überarbeitung nachgezogen) |
 | Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` | Approved (Stand 2026-11-22) |
+| Investitionen und Netzstile | hart | ruft `startladung` im Startzustand (Regel 16) | Approved (Nachzug 2026-12-24) |
 | Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Approved |
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Approved (`design/gdd/ereignisse.md`) |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | Approved (`design/gdd/ki-reederei.md`) |
@@ -537,6 +540,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 
 **Determinismus, Nachholen, Zustand, Fork (Regeln 12, 13)**
 
+- **AC-77** (Logic, Regel 16; Entscheidung des Nutzers 2026-12-24, neuer Einstieg) **GIVEN** `FN-Welt12` im Startzustand, **WHEN** `startladung(1, 1, 2, 120)` läuft, **THEN** gibt es genau eine Ladung: fahrend, `herkunft` und `lade_hafen` 1, `ziel` 2, `besitzer` 1, `warten_seit` gleich der Gründungssekunde; die wartenden TEU aller Häfen bleiben 0, das Zufallsprotokoll zählt 0 Aufrufe, und die geplanten `fracht_entsteht` sind dieselben wie ohne den Ruf. **WHEN** der Posten an Hafen 2 abgegeben wird, **THEN** kommt genau einmal `fracht_abgeliefert(1, 1, 2, 120)`. Mit `menge` 0 entsteht keine Ladung. E bleibt 0.
 - **AC-42** (Integration) **GIVEN** `FN-Welt12`, `R0`, Startlinie Hamburg–Rotterdam von Besitzer 1, `ZW-Stub` nur mit Rückfallwerten, **WHEN** derselbe Verlauf zweimal in getrennten Instanzen 7 Spieltage rechnet, **THEN** sind die Listen aller Ladungen (Kennung, herkunft, ziel, menge, besitzer, hafen, warten_seit) und P beider Läufe gleich.
 - **AC-43** (Integration) **GIVEN** den Verlauf aus AC-42, **WHEN** einmal live in Sekundenschritten und einmal als Nachholen von 48 Stunden in einem Aufruf gerechnet wird, **THEN** sind Ladungsliste, alle `aufkommen`, n und Kennungszähler je Hafen sowie P gleich; `nachfrage_wandel` lief in beiden Läufen genau zweimal, in Tagesreihenfolge (Edge Case „Spieltag mehrfach nachgeholt“, Simulationskern Regel 20).
 - **AC-44** (Logic) **GIVEN** eine Implementierung, **WHEN** der Quelltext von Fracht und Nachfrage geprüft wird, **THEN** enthält er keinen Typ `float`, keine Fließkomma-Literale und keinen `/`-Operator auf Ganzzahlen außerhalb von `rund_div` und `ab_div`, `ab_div` wird nur an den drei in Formulas genannten Stellen aufgerufen, und jede Iteration über Ladungen, Häfen oder Linien läuft über nach Kennung geordnete Listen (statische Prüfung per Skript in `tests/unit/fracht_und_nachfrage/`).

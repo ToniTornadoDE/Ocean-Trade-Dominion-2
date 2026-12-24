@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-22 (Regel 2 und AC-4: Auch das Startschiff der KI legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (vier Abweichungen aus der Umsetzung ki/012 bis ki/015 in AC-26, AC-35, AC-41 und Szenario `IN`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
+> **Last Updated**: 2026-12-24 (Regeln 2 und 3, Formel `ki_erster_zug`, AC-4 und AC-50: Startladung wie beim Spieler, erster Zug erst nach dem Vorlauf der Gründung; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-22 (Regel 2 und AC-4: Auch das Startschiff der KI legt bei der Gründung sofort ab, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (vier Abweichungen aus der Umsetzung ki/012 bis ki/015 in AC-26, AC-35, AC-41 und Szenario `IN`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
@@ -29,11 +29,11 @@ Für den Spieler ist sie in den ersten Tagen vor allem Kartenbelebung und ein be
 **Besitz und Start**
 
 1. **Besitzer.** Im MVP gibt es genau eine KI-Reederei mit Besitzer 2; der Spieler ist Besitzer 1. Stufe 1 nutzt die Besitzer 2, 3 und 4. Diese Zuordnung ist normativ und ersetzt die vorläufigen Angaben in den Fixtures anderer GDDs (Entscheidung des Nutzers, 2026-11-14). Jede KI-Reederei bekommt bei der Anlage der Welt ein Konto mit `startkapital` (Investitionen und Netzstile Regel 15; Wirtschaft und Abrechnung Regel 1). Es gibt keinen Geldbonus und kein Handicap. Sie ist etwas schwächer als ein aufmerksamer Spieler, weil sie nur einmal je Stunde handelt und feste Regeln befolgt, nicht wegen anderer Zahlen.
-2. **Heimathafen.** Der Heimathafen kommt aus der Regeldaten-Liste `ki_heimathaefen` mit einem Eintrag je KI-Besitzer (MVP: Besitzer 2 → Santos, 5, Region 3; Stufe 1 nennt die Häfen der Besitzer 3 und 4). „`ki_heimathafen`“ meint in diesem GDD den Eintrag des jeweiligen Besitzers. Daraus ergibt sich nach Investitionen und Netzstile Regel 15 der Startzustand: Region 3 ist erschlossen, es gibt die Linie [5, 6] auf `start_takt_stufe` und einen Küstenfrachter in Santos, der wie das Startschiff des Spielers in der Gründungssekunde ablegt. Liegt `ki_heimathafen` in der Heimatregion des Spielers, gilt Edge Cases.
+2. **Heimathafen.** Der Heimathafen kommt aus der Regeldaten-Liste `ki_heimathaefen` mit einem Eintrag je KI-Besitzer (MVP: Besitzer 2 → Santos, 5, Region 3; Stufe 1 nennt die Häfen der Besitzer 3 und 4). „`ki_heimathafen`“ meint in diesem GDD den Eintrag des jeweiligen Besitzers. Daraus ergibt sich nach Investitionen und Netzstile Regel 15 der Startzustand: Region 3 ist erschlossen, es gibt die Linie [5, 6] auf `start_takt_stufe` und einen Küstenfrachter in Santos, der wie das Startschiff des Spielers in der Gründungssekunde ablegt, mit derselben Startladung (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Liegt `ki_heimathafen` in der Heimatregion des Spielers, gilt Edge Cases.
 
 **Der Zug**
 
-3. **Ereignis.** Die KI handelt nur im Ereignis `ki_zug`. Es hat die Ereignisart-ID 30 (ADR-0005; fest mit Accepted) und die Phase 60, also nach dem Stichtag (50) und vor den Kommandos (255). Die Quelle ist die `quelle` des KI-Kontos. Der erste Zug liegt auf der ersten vollen Stunde Weltzeit nach der Anlage der Welt. Jeder Zug plant den nächsten genau `ki_takt_s` (3600 s) später. Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf (Simulationskern Regel 13).
+3. **Ereignis.** Die KI handelt nur im Ereignis `ki_zug`. Es hat die Ereignisart-ID 30 (ADR-0005; fest mit Accepted) und die Phase 60, also nach dem Stichtag (50) und vor den Kommandos (255). Die Quelle ist die `quelle` des KI-Kontos. Der erste Zug liegt auf der ersten vollen Stunde Weltzeit nach dem Ende des Vorlaufs der Gründung (Investitionen und Netzstile, Formulas `vorlauf_s`), also nachdem der Spieler die Welt zum ersten Mal sieht. Im Vorlauf handelt die KI nicht; ihr Startschiff fährt (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Jeder Zug plant den nächsten genau `ki_takt_s` (3600 s) später. Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf (Simulationskern Regel 13).
 4. **Ein Kommando je Zug.** Ein Zug liest nur Lesesichten und gibt höchstens ein Kommando. Es trägt die Eingriffs-ID 0. Damit gilt Investitionen und Netzstile Regel 1 (höchstens ein Kaufkommando je Besitzer und Sekunde) ohne eigene Sperre. Jedes Kommando sieht beim nächsten Zug die Wirkung des vorigen; ein frisch gekauftes Schiff wird also erst im folgenden Zug zugeteilt.
 5. **Prüfleiter.** Der Zug geht die Stufen S1 bis S8 in dieser Reihenfolge durch. Eine Stufe *greift*, wenn ihre Bedingung gilt. Dann baut sie ihr Kommando und ruft `kommando_pruefen`, bei Käufen vorher `kauf_vorpruefen`. Besteht beides, gibt der Zug dieses Kommando und endet. Sonst geht er zur nächsten Stufe. Greift keine Stufe, gibt der Zug kein Kommando („Ruhe“). Jede Stufe prüft höchstens ein Kommando, ein Zug also höchstens acht `kommando_pruefen` und vier `kauf_vorpruefen` (S3, S4, S6, S7).
    - **S1 Zuteilen.** Die KI hat unzugeteilte Schiffe, und eine eigene Linie hat einen Fehlbestand `schiffe_bedarf − schiffe_zugeteilt > 0`. Die Linie mit dem größten Fehlbestand bekommt `schiffszahl_setzen` (bei Gleichstand die kleinere `quelle`). Das Soll ist zugeteilt plus min(frei, Fehlbestand).
@@ -104,19 +104,20 @@ Alle Formeln sind ganzzahlig. Divisionen nutzen `rund_div`, nur an den mit `ab_d
 
 The ki_naechster_zug formula is defined as:
 
-`ki_erster_zug = (ab_div(t_anlage, 3600) + 1) · 3600`; `ki_naechster_zug = t_zug + ki_takt_s`
+`ki_erster_zug = (ab_div(t_anlage + vorlauf_s, 3600) + 1) · 3600`; `ki_naechster_zug = t_zug + ki_takt_s`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | t_anlage | int | 0 bis 2^40 | calculated | Weltzeit der Anlage des KI-Kontos (Anlage der Welt, Regel 1) |
+| vorlauf_s | int | 0 bis zur längsten `reise_s` innerhalb einer Region | Investitionen und Netzstile | Vorlauf der Gründung; ohne Vorlauf 0 |
 | t_zug | int | 3600 bis 2^40 | calculated | Sekunde des laufenden `ki_zug` |
 | ki_takt_s | int | 1800 bis 86 400, Teiler von 86 400, Start 3600 | data file | Abstand zweier Züge, Klasse A |
-| ki_erster_zug | int | t_anlage + 1 bis t_anlage + 3600 | calculated | erste volle Stunde echt nach der Anlage |
+| ki_erster_zug | int | t_anlage + vorlauf_s + 1 bis t_anlage + vorlauf_s + 3600 | calculated | erste volle Stunde echt nach dem Vorlauf |
 | ki_naechster_zug | int | t_zug + ki_takt_s | calculated | Termin des nächsten Zugs, Phase 60, Quelle = `quelle` des KI-Kontos |
 
-**Output Range:** `ki_erster_zug` liegt immer echt nach `t_anlage` und höchstens 3600 s später. Fällt die Anlage genau auf eine volle Stunde, liegt der erste Zug eine Stunde später, nie in derselben Sekunde. Weil `ki_takt_s` 86 400 teilt, liegen alle Züge auf vollen Stunden, also auch auf den Stichtagen 06:00 und 18:00. Dort arbeitet der Zug in Phase 60 nach dem Stichtag (Phase 50), wie Regel 10 es voraussetzt. Je KI-Besitzer gibt es 86 400 / `ki_takt_s` Züge am Tag, beim Startwert 24.
-**Example:** `t_anlage` = 1 794 097 234 ergibt `ab_div` = 498 360, also `ki_erster_zug` = 1 794 099 600 (01:00 Weltzeit). Bei `t_anlage` = 1 794 096 000 (Mitternacht) ist es ebenfalls 1 794 099 600. Der nächste Zug folgt bei 1 794 103 200.
+**Output Range:** `ki_erster_zug` liegt immer echt nach `t_anlage + vorlauf_s` und höchstens 3600 s später. Fällt das Ende des Vorlaufs genau auf eine volle Stunde, liegt der erste Zug eine Stunde später, nie in derselben Sekunde. Weil `ki_takt_s` 86 400 teilt, liegen alle Züge auf vollen Stunden, also auch auf den Stichtagen 06:00 und 18:00. Dort arbeitet der Zug in Phase 60 nach dem Stichtag (Phase 50), wie Regel 10 es voraussetzt. Je KI-Besitzer gibt es 86 400 / `ki_takt_s` Züge am Tag, beim Startwert 24.
+**Example:** Mit `vorlauf_s` 0: `t_anlage` = 1 794 097 234 ergibt `ab_div` = 498 360, also `ki_erster_zug` = 1 794 099 600 (01:00 Weltzeit). Bei `t_anlage` = 1 794 096 000 (Mitternacht) ist es ebenfalls 1 794 099 600. Der nächste Zug folgt bei 1 794 103 200. Mit `vorlauf_s` 9 750 ergibt `t_anlage` = 1 794 097 234 den ersten Zug bei 1 794 110 400 (04:00 Weltzeit).
 
 ### Fehlbestand und Soll (S1, S4)
 
@@ -453,12 +454,13 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 **Zeitpunkt des Zugs (Regel 3, `ki_naechster_zug`)**
 
 - **AC-1** (Logic) **GIVEN** `KI0`, **WHEN** das KI-Konto bei +0, +3599 beziehungsweise +3600 angelegt wird, **THEN** liegt der erste `ki_zug` bei +3600, +3600 beziehungsweise +7200, mit Phase 60 und Quelle `q(K2)`. Bei `t_anlage` 1 794 097 234 liegt er bei 1 794 099 600, der nächste bei 1 794 103 200. Ein erster Zug in der Anlagesekunde kommt nie vor.
+- **AC-50** (Logic, Regel 3; Entscheidung des Nutzers 2026-12-24, neuer Einstieg) **GIVEN** `KI0` und `vorlauf_s` 9 750 beziehungsweise 10 800, **WHEN** das KI-Konto bei +0 angelegt wird, **THEN** liegt der erste `ki_zug` bei +10 800 beziehungsweise +14 400, der nächste 3600 s später, und bis zum Ende des Vorlaufs steht kein Kommando im Log. `KI0` nennt keinen Vorlauf; alle anderen Kriterien rechnen mit `vorlauf_s` 0.
 - **AC-2** (Logic) **GIVEN** `KI-Welt` mit Anlage bei +0, **WHEN** der Kern bis +86 400 rechnet, **THEN** gibt es genau 24 `ki_zug` (+3600, +7200 … +86 400); jeder plant genau einen Nachfolger 3600 s später. In der Sekunde +21 600 läuft der `stichtag` (Phase 50) vor dem `ki_zug` (Phase 60), dieser vor jedem Spielerkommando (Phase 255).
 - **AC-3** (Logic, Regeldatenwechsel) **GIVEN** `KI-Welt`, **WHEN** bei +5000 Regeldaten mit `ki_takt_s` 7200 geladen werden, **THEN** bleibt der Zug +7200 bestehen; die nächsten liegen bei +14 400, +21 600 und +28 800.
 
 **Besitz und Start (Regeln 1, 2)**
 
-- **AC-4** (Logic; erfüllt Investitionen AC-22 für Besitzer 2) **GIVEN** `KI-Welt`, `KI0` und `IN0`, **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2: `kasse` 10 000 000 (gleich dem `startkapital` von Besitzer 1, ohne Bonus, ohne Kaufzeile), `schuld` 0; Region 3 erschlossen; Linie [5, 6] auf Stufe 0 (86 400 s) mit `quelle` 20 971 520; einen K mit `quelle` 20 971 521, der Linie zugeteilt und seit +0 von Hafen 5 aus in Fahrt; Grundsätze `zuerst_da`, `aelteste`, `voll_laden`; Schlüssel `ki` mit `grundsatz_seit` (Beim Laden 0, Bei Stau 0). E ist 0, keine Eingriffs-ID ist verbraucht.
+- **AC-4** (Logic; erfüllt Investitionen AC-22 für Besitzer 2) **GIVEN** `KI-Welt`, `KI0` und `IN0`, **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2: `kasse` 10 000 000 (gleich dem `startkapital` von Besitzer 1, ohne Bonus, ohne Kaufzeile), `schuld` 0; Region 3 erschlossen; Linie [5, 6] auf Stufe 0 (86 400 s) mit `quelle` 20 971 520; einen K mit `quelle` 20 971 521, der Linie zugeteilt und seit +0 von Hafen 5 aus in Fahrt, mit `IN0-Start` statt `IN0` mit einem Posten über 120 TEU nach Hafen 6 an Bord wie Besitzer 1; Grundsätze `zuerst_da`, `aelteste`, `voll_laden`; Schlüssel `ki` mit `grundsatz_seit` (Beim Laden 0, Bei Stau 0). E ist 0, keine Eingriffs-ID ist verbraucht.
 - **AC-5** (Logic, Ersatzhafen) **GIVEN** `KI-Welt` und Besitzer 1 mit Heimathafen 6 (Region 3), **WHEN** die Welt bei +0 entsteht, **THEN** hat Besitzer 2 den Heimathafen 1: Region 1 erschlossen, Linie [1, 2] (65 sm) mit `quelle` 20 971 520, ein K mit 20 971 521 an Hafen 1. Besitzer 1 hat Region 3 und die Linie [6, 5]. Die KI-Regeln bleiben unverändert.
 - **AC-6** (Logic, Ladeprüfung) **GIVEN** `KI0`, **WHEN** je ein Wert geändert geladen wird, **THEN** gilt die Spalte; eine Ablehnung lässt das Laden scheitern, die alten Regeldaten bleiben gültig.
 
