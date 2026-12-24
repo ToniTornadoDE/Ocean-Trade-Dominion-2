@@ -310,7 +310,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | Spielstand | hart für dieses System | Abschnitt `investitionen`, Version 1 | Approved |
 | Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | Approved |
 | Prognose | weich | Käufe bekommen keine Prognose (Prognose, Detailed Design) | Approved |
-| Einstieg | weich | zeigt den Startzustand | Approved |
+| Einstieg | hart für die Eröffnung, sonst weich | zeigt den Startzustand; die Eröffnung braucht Vorlauf und Startladung (Regel 15) | Approved |
 | Test-Messung | weich | Stilmaß `hub_pm`, erschlossene Regionen | Approved |
 | Fortschritt (Alpha) | hart | erschlossene Regionen, weitere Senken | nicht entworfen |
 | Chronik (Alpha) | weich | Stilmaß, Käufe aus dem Hauptbuch | nicht entworfen |

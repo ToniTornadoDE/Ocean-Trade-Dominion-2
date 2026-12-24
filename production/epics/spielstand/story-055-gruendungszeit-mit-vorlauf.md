@@ -36,6 +36,7 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 
 - [ ] **AC-46 (a)** Gründung bei Uhr U mit `vorlauf_s` 9 750: Beide Plätze tragen Spielzeit und Gründungszeit U − 9 750.
 - [ ] **AC-46 (b)** Schließen ohne weitere Sicherung und Neustart bei U + 7 200: Die Prüfsumme bei U + 7 200 ist gleich der eines Laufs ohne Unterbrechung, die Gründungszeit bleibt U − 9 750.
+- [ ] **AC-46 (c)** Ohne Schließen schreibt der Kern am Ende des Vorlaufs genau einen Platz mit der Spielzeit U.
 - [ ] **Test-Messung AC-27** Nach der Gründung steht genau ein Besuchssatz; `start_utc_s` und `wand_utc_s` sind U.
 
 ---
@@ -43,6 +44,7 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 ## Implementation Notes
 
 - Wahrscheinlich reiner Nachweis: Der Kern liefert die Werte aus `production/epics/simulationskern/story-079-vorlauf-der-gruendung.md`. Zeigt der Test einen Fehler, wird er hier behoben.
+- Zu (c): `Kern._nachholen_ende_sichern` schreibt am Ende des Nachholens schon heute; im Vorlauf muss dieser Weg greifen.
 - Der Vergleich in (b) braucht den geplanten ersten Zug der KI nach dem Laden aus dem Zustand, nicht neu gerechnet.
 
 ---
