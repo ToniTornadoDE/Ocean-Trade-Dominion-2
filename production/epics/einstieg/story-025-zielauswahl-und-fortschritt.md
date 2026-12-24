@@ -1,7 +1,7 @@
 # Story 025: Zielauswahl und Fortschritt
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -26,10 +26,10 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Auswahl (GDD AC-33).** Alle Zeilen der Tabelle in GDD AC-33 ergeben Ziel, Stufe und Segmente wie dort. Eine andere `ziel_reihenfolge` in den Regeldaten ändert die Reihenfolge ohne Codeänderung.
-- [ ] **AC-2 Fernlinie (GDD AC-34).** Fortschritt und Stufen (a) bis (d) stimmen mit GDD AC-34 überein; ein freies Schiff zählt als bezahlt, offene Erlöse ändern nie etwas.
-- [ ] **AC-3 Kein vorgetäuschter Engpass (GDD AC-35).** Z2 mit leerer Liste liefert weder Ort noch Zeit noch Fortschritt. Mit einem Brennpunkt ohne annehmbare Maßnahme liefert es die Stufe „Ansehen“.
-- [ ] **AC-4 Ohne Speicher (GDD AC-38).** Bei L10 liefert die Auswahl statt eines Ziels die Ersatzkarte.
+- [x] **AC-1 Auswahl (GDD AC-33).** Alle Zeilen der Tabelle in GDD AC-33 ergeben Ziel, Stufe und Segmente wie dort. Eine andere `ziel_reihenfolge` in den Regeldaten ändert die Reihenfolge ohne Codeänderung.
+- [x] **AC-2 Fernlinie (GDD AC-34).** Fortschritt und Stufen (a) bis (d) stimmen mit GDD AC-34 überein; ein freies Schiff zählt als bezahlt, offene Erlöse ändern nie etwas.
+- [x] **AC-3 Kein vorgetäuschter Engpass (GDD AC-35).** Z2 mit leerer Liste liefert weder Ort noch Zeit noch Fortschritt. Mit einem Brennpunkt ohne annehmbare Maßnahme liefert es die Stufe „Ansehen“.
+- [x] **AC-4 Ohne Speicher (GDD AC-38).** Bei L10 liefert die Auswahl statt eines Ziels die Ersatzkarte.
 
 ---
 
@@ -49,8 +49,9 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Files
 
-- `src/anzeige/einstieg/ziele.gd`, Regeldaten für `ziel_reihenfolge` und `ziel_fernhafen`
-- `tests/unit/einstieg/einstieg_ziele_test.gd`
+- `src/anzeige/einstieg/ziele.gd` (Klasse `EinstiegZiele`), `src/anzeige/einstieg/ziele_werte.gd`
+- `assets/data/darstellung/ziele.json` für `ziel_reihenfolge` und `ziel_fernhafen`: Klasse B (GDD Tuning Knobs), deshalb bei den Darstellungsdaten und nicht im Regeldatenbündel
+- `tests/unit/einstieg/einstieg_ziele_test.gd`, `tests/integration/einstieg/einstieg_ziele_lesesicht_test.gd`
 
 ---
 
@@ -66,7 +67,9 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 **Required evidence**:
 - `tests/unit/einstieg/einstieg_ziele_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, green (2026-12-24)
+- `tests/unit/einstieg/einstieg_ziele_test.gd`: AC-1 bis AC-4 über feste Sichten, 25 Fälle
+- `tests/integration/einstieg/einstieg_ziele_lesesicht_test.gd`: Lesewege an den echten Systemen nach der Gründung, 4 Fälle
 
 ---
 

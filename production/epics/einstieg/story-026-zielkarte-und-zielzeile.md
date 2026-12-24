@@ -1,7 +1,7 @@
 # Story 026: Zielkarte und Zielzeile
 
 > **Epic**: Einstieg
-> **Status**: Blocked — BLOCKED: wartet auf Story 025
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
