@@ -35,7 +35,8 @@ func ladung_einfuegen(ladung: Ladung) -> void:
 
 ## NUR TESTBAU (Test-Seam des GDD, Testvoraussetzungen): legt eine Ladung an, ohne Regel 7
 ## anzuwenden. Kennung: `quelle` = `herkunft`, Zähler = nächster Kennungszähler des Hafens.
-## Gibt die neue Ladung zurück. Das Spiel legt Ladung nur über `fracht_entsteht` an (Story 012).
+## Gibt die neue Ladung zurück. Das Spiel legt Ladung nur über `fracht_entsteht` (Story 012) und
+## `startladung` (Story 033) an.
 func ladung_anlegen(herkunft: int, ziel: int, menge: int, besitzer: int, hafen: int,
 		warten_seit: int) -> Ladung:
 	var zaehler: int = naechster_kennungszaehler(herkunft)

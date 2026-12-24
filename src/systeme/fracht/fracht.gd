@@ -774,3 +774,14 @@ class Aufrufe:
 	func nachfrage_faktor(hafen: int, faktor_pm: int, dauer_s: int) -> bool:
 		var jetzt: int = _haus._lesesichten.laufzeit_s() if _haus._lesesichten != null else 0
 		return NachfrageFaktor.setzen(_haus._zustand, hafen, faktor_pm, dauer_s, jetzt)
+
+
+	## Fahrende Ladung des Startschiffs (Story 033, Regel 16). Der leere Abschnitt entsteht in der Systemordnung vor
+	## Investitionen, die Ladung bleibt also stehen.
+	func startladung(besitzer: int, hafen: int, ziel: int, menge: int) -> Posten:
+		if menge < 1:
+			return null
+		var jetzt: int = _haus._lesesichten.laufzeit_s() if _haus._lesesichten != null else 0
+		var l: Ladung = _haus._zustand.ladung_anlegen(hafen, ziel, menge, besitzer, 0, jetzt)
+		l.lade_hafen = hafen
+		return Posten.neu(FrachtLaden.posten_kennung(l.kennung_quelle, l.kennung_zaehler), menge, ziel)
