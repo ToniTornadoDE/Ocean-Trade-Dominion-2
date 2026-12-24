@@ -45,5 +45,124 @@
   "beladen_ms": 3400,
   "fahrt_ms": 9000,
   "loeschen_ms": 4400
+ },
+ "ziele": {
+  "texte": {
+   "ei_ziel_takt_wartet": {
+    "titel": "Fahr doppelt so oft",
+    "text": "Dein Schiff wartet in {hafen} noch über {stunden} Stunden auf die nächste Abfahrt. Alle {takt_neu} statt {takt_alt} Stunden kostet nichts.",
+    "links": "spaeter", "rechts": "takt_aendern", "zeile": "Ziel: Dichterer Takt", "stand": "kostenlos"
+   },
+   "ei_ziel_takt_abfahrt": {
+    "titel": "Fahr doppelt so oft",
+    "text": "Die nächste Abfahrt ab {hafen} ist frühestens {abfahrt}. Alle {takt_neu} statt {takt_alt} Stunden kostet nichts.",
+    "links": "spaeter", "rechts": "takt_aendern", "zeile": "Ziel: Dichterer Takt", "stand": "kostenlos"
+   },
+   "ei_ziel_takt_ohne_zeit": {
+    "titel": "Fahr doppelt so oft",
+    "text": "Deine Linie fährt alle {takt_alt} Stunden. Alle {takt_neu} Stunden kostet nichts.",
+    "links": "spaeter", "rechts": "takt_aendern", "zeile": "Ziel: Dichterer Takt", "stand": "kostenlos"
+   },
+   "ei_ziel_takt_keine_linie": {
+    "titel": "Bring dein Netz in Fahrt",
+    "text": "Du hast gerade keine eigene Linie. Eine neue kostet {preis_linie}.",
+    "links": "zur_karte", "rechts": "investieren", "zeile": "Ziel: Dichterer Takt", "stand": "Linie fehlt"
+   },
+   "ei_ziel_takt_ohne_schiff": {
+    "titel": "Bring dein Netz in Fahrt",
+    "text": "Deine Linie hat kein Schiff, deshalb fährt nichts. Teile ihr eines zu.",
+    "links": "zur_karte", "rechts": "schiff_zuteilen", "zeile": "Ziel: Dichterer Takt", "stand": "Schiff zuteilen"
+   },
+   "ei_ziel_takt_erfuellt_doppelt": {
+    "titel": "Alle {takt_neu} Stunden eine Abfahrt",
+    "text": "Die Ringe am Hafen zeigen den dichteren Takt. Dein Schiff fährt jetzt doppelt so oft.",
+    "links": "", "rechts": "weiter", "zeile": "", "stand": ""
+   },
+   "ei_ziel_takt_erfuellt": {
+    "titel": "Alle {takt_neu} Stunden eine Abfahrt",
+    "text": "Die Ringe am Hafen zeigen den Takt. So wartet deine Fracht kürzer auf die nächste Abfahrt.",
+    "links": "", "rechts": "weiter", "zeile": "", "stand": ""
+   },
+   "ei_ziel_takt_erfuellt_bedarf": {
+    "titel": "Dein Takt: alle {takt_neu} Stunden",
+    "text": "Dafür braucht die Linie {bedarf} Schiffe, zugeteilt: {schiffe}. Bis dahin fährt sie seltener.",
+    "links": "", "rechts": "weiter", "zeile": "", "stand": ""
+   },
+   "ei_ziel_brennpunkt_ruhig": {
+    "titel": "Dein erster Brennpunkt",
+    "text": "Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.",
+    "links": "", "rechts": "zur_karte", "zeile": "Ziel: Erster Brennpunkt", "stand": "gerade ruhig"
+   },
+   "ei_ziel_brennpunkt_ansehen": {
+    "titel": "Dein erster Brennpunkt",
+    "text": "In der Liste steht ein Brennpunkt. Sieh nach, was dort stockt.",
+    "links": "spaeter", "rechts": "ansehen", "zeile": "Ziel: Erster Brennpunkt", "stand": "Ansehen"
+   },
+   "ei_ziel_fern_sparen": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "{hafen} – {fernhafen} mit eigenem Schiff kostet {summe}. Dein Netz verdient auch, während du weg bist.",
+    "links": "zur_karte", "rechts": "", "zeile": "Ziel: Erste Fernlinie", "stand": "{prozent} %"
+   },
+   "ei_ziel_fern_region": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "{hafen} – {fernhafen} mit eigenem Schiff kostet {summe}. Den Anfang macht die Region für {preis_region}.",
+    "links": "zur_karte", "rechts": "investieren", "zeile": "Ziel: Erste Fernlinie", "stand": "{prozent} %"
+   },
+   "ei_ziel_fern_linie_und_schiff": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "{region} steht dir offen. Es fehlen noch die Linie für {preis_linie} und das Schiff für {preis_schiff}.",
+    "links": "zur_karte", "rechts": "investieren", "zeile": "Ziel: Erste Fernlinie", "stand": "{prozent} %"
+   },
+   "ei_ziel_fern_linie": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "{region} steht dir offen. Es fehlt noch die Linie für {preis_linie}.",
+    "links": "zur_karte", "rechts": "investieren", "zeile": "Ziel: Erste Fernlinie", "stand": "{prozent} %"
+   },
+   "ei_ziel_fern_schiff": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "Deine Fernlinie steht. Ihr fehlt noch ein Schiff, ein Küstenfrachter kostet {preis_schiff}.",
+    "links": "zur_karte", "rechts": "investieren", "zeile": "Ziel: Erste Fernlinie", "stand": "{prozent} %"
+   },
+   "ei_ziel_fern_zuteilen": {
+    "titel": "Dein Ziel: die erste Fernlinie",
+    "text": "Deine Fernlinie steht, und ein Schiff ist frei. Teile es ihr zu, dann fährt es los.",
+    "links": "spaeter", "rechts": "schiff_zuteilen", "zeile": "Ziel: Erste Fernlinie", "stand": "Schiff zuteilen"
+   },
+   "ei_ziel_alle_erfuellt": {
+    "titel": "Deine erste Fernlinie fährt",
+    "text": "Ab hier führst du dein Netz selbst. Unter Brennpunkte steht, wo es hakt.",
+    "links": "", "rechts": "weiter", "zeile": "", "stand": ""
+   },
+   "ei_ziel_ohne_speicher": {
+    "titel": "Hier nur zum Zuschauen",
+    "text": "In diesem Fenster wird nichts gesichert. Kaufen und Ändern geht deshalb hier nicht. Öffne das Spiel als App oder in einem normalen Fenster.",
+    "links": "", "rechts": "zur_karte", "zeile": "Nur zum Zuschauen", "stand": ""
+   }
+  },
+  "knoepfe": {
+   "spaeter": "Später",
+   "zur_karte": "Zur Karte",
+   "takt_aendern": "Takt ändern",
+   "investieren": "Investieren",
+   "schiff_zuteilen": "Schiff zuteilen",
+   "ansehen": "Ansehen",
+   "weiter": "Weiter ›"
+  },
+  "lesezeile": "{gespart} von {summe}",
+  "lesezeile_offen": "{gespart} von {summe} · offen {offen}",
+  "zeile_pfeil": "›",
+  "zeile_druck": "#C8C0B0",
+  "zeile_druck_deckkraft": 0.25,
+  "titel_luft": 8,
+  "segment_h": 6,
+  "segment_abstand": 6,
+  "segment_luft": 8,
+  "strich": 1.5,
+  "lesezeile_oben": 6,
+  "lesezeile_h": 18,
+  "balken_oben": 4,
+  "zeile_h": 44,
+  "zeile_luft": 12,
+  "wechsel_ms": 150
  }
 }

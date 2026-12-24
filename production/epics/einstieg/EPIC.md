@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: In Progress
-> **Stories**: 36 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; 023, 024, 025 und 027 In Review; 026 Ready, 028 bis 036 Blocked, nur durch andere Stories; Stand 2026-12-24)
+> **Stories**: 36 angelegt (001 bis 018 und 020 Complete; 019, 021 und 022 In Progress; 023 bis 027 In Review; 028 bis 036 Blocked, nur durch andere Stories; Stand 2026-12-24)
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -114,7 +114,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 023 | Ablauf der Eröffnung | Logic | In Review | ADR-0007 |
 | 024 | Kopfzeile der Eröffnung | UI | In Review | ADR-0007, ADR-0009 |
 | 025 | Zielauswahl und Fortschritt | Logic | In Review | ADR-0007 |
-| 026 | Zielkarte und Zielzeile | UI | Ready | ADR-0007, ADR-0009 |
+| 026 | Zielkarte und Zielzeile | UI | In Review | ADR-0007, ADR-0009 |
 | 027 | „Ansehen“ in T2-1 | UI | In Review | ADR-0007 |
 | 028 | Erste Fahrt und Besuchsgrenzen nach dem Vorlauf | Integration | Blocked | ADR-0001, ADR-0002 |
 | 029 | Eröffnung im Spiel | Integration | Blocked | ADR-0007, ADR-0001 |

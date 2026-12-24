@@ -1,7 +1,7 @@
 # Story 026: Zielkarte und Zielzeile
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -27,10 +27,10 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Texte (EI-UX-AC-36, -37).** Jede Zeile der Tabelle „Texte der Ziele“ erscheint wörtlich mit ihren Knöpfen, der Balken nur bei Z3; kein Text hat mehr als drei Sätze, und auf 320 × 568 bei 100 % keiner mehr als fünf Zeilen.
-- [ ] **AC-2 Lage (EI-UX-AC-38).** Karte und Zeile enden bei 730, 587 und 488 dp und nehmen nur auf ihrer eigenen Fläche Tipps an.
-- [ ] **AC-3 Ein- und ausklappen (GDD AC-36).** „Später“ und „Zur Karte“ führen zur Zielzeile, ein Tipp auf die Zeile zur Karte; mit reduzierter Bewegung ohne Übergang.
-- [ ] **AC-4 Ohne Farbe (EI-UX-AC-40).** In Graustufen sind gefüllte und offene Segmente zu unterscheiden.
+- [x] **AC-1 Texte (EI-UX-AC-36, -37).** Jede Zeile der Tabelle „Texte der Ziele“ erscheint wörtlich mit ihren Knöpfen, der Balken nur bei Z3; kein Text hat mehr als drei Sätze, und auf 320 × 568 bei 100 % keiner mehr als fünf Zeilen.
+- [x] **AC-2 Lage (EI-UX-AC-38).** Karte und Zeile enden bei 730, 587 und 488 dp und nehmen nur auf ihrer eigenen Fläche Tipps an.
+- [x] **AC-3 Ein- und ausklappen (GDD AC-36).** „Später“ und „Zur Karte“ führen zur Zielzeile, ein Tipp auf die Zeile zur Karte; mit reduzierter Bewegung ohne Übergang.
+- [x] **AC-4 Ohne Farbe (EI-UX-AC-40).** In Graustufen sind gefüllte und offene Segmente zu unterscheiden.
 
 ---
 
@@ -50,8 +50,8 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 
 ## Files
 
-- `src/anzeige/einstieg/zielkarte.gd`, `src/anzeige/einstieg/zielzeile.gd`, `assets/data/darstellung/einstieg_texte.json`
-- `tests/unit/einstieg/zielkarte_test.gd`
+- `src/anzeige/einstieg/zielkarte.gd`, `src/anzeige/einstieg/zielzeile.gd`, `src/anzeige/einstieg/zielkarte_werte.gd` (Texte und Maße prüfen), `assets/data/darstellung/einstieg_texte.json` (Objekt `ziele`)
+- `tests/unit/einstieg/zielkarte_test.gd`; Belegszene `tests/web/ziele_szene.gd`, `tests/web/testgeruest_web.gd`
 
 ---
 
@@ -68,7 +68,7 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 - `tests/unit/einstieg/zielkarte_test.gd`
 - `production/qa/evidence/ei-ziel-1.png` bis `ei-ziel-3.png`, `ei-ziel-klein.png`, `ei-zielzeile.png`, `ei-ohne-speicher-ziel.png`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, green (2026-12-24); 17 Fälle. Bilder aus einer Testszene, siehe `production/qa/evidence/einstieg-026-evidence.md`; Bilder aus dem Spiel erst mit Story 034
 
 ---
 

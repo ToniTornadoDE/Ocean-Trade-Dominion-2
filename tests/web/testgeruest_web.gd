@@ -132,6 +132,11 @@ const EO_BLAETTER_SZENE: String = "res://tests/web/eo_blaetter_szene.tscn"
 ## Startparameter der Blätter-Szene.
 const PARAMETER_EO_BLAETTER: String = "szene=eo_blaetter"
 
+## Belegszene von Zielkarte und Zielzeile (einstieg/026), erreichbar über `?szene=ziele&fall=…`.
+const ZIELE_SZENE: String = "res://tests/web/ziele_szene.tscn"
+## Startparameter der Ziele-Szene.
+const PARAMETER_ZIELE: String = "szene=ziele"
+
 ## Startparameter der Belegszene der Zeichenliste.
 const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
 
@@ -207,6 +212,8 @@ static func waehle_szene(suche: String) -> String:
 			return EO_OBERFLAECHE_SZENE
 		if teil == PARAMETER_EO_BLAETTER:
 			return EO_BLAETTER_SZENE
+		if teil == PARAMETER_ZIELE:
+			return ZIELE_SZENE
 		if ZR_SZENEN.has(teil):
 			return ZR_SZENEN[teil]
 	return ""
