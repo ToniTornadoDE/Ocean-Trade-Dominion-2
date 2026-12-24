@@ -1,7 +1,7 @@
 # Story 019: Erster Zug der KI erst nach dem Vorlauf
 
 > **Epic**: KI-Reederei
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
@@ -72,7 +72,7 @@ Ohne diese Story kauft die KI ihre erste Region noch vor dem ersten Blick des Sp
 **Story Type**: Logic
 **Required evidence**: automatisierter Test unter `tests/unit/ki/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ki/ki_erster_zug_vorlauf_test.gd` und `tests/integration/ki/ki_vorlauf_kern_test.gd`, grün
 
 ---
 

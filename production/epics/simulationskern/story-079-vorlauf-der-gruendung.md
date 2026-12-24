@@ -1,7 +1,7 @@
 # Story 079: Vorlauf der Gründung vor Live
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
@@ -78,7 +78,7 @@ Der neue Einstieg zeigt die echte erste Fahrt. Dafür entsteht die Welt um `vorl
 **Story Type**: Integration
 **Required evidence**: automatisierter Test unter `tests/integration/simulationskern/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/simulationskern/simulationskern_vorlauf_test.gd`, grün
 
 ---
 

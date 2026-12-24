@@ -1,7 +1,7 @@
 # Story 037: Startschiff legt beladen ab
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S
@@ -72,7 +72,7 @@ Die Startzuteilung nimmt einen Posten an, den das Schiff beim sofortigen Ablegen
 **Story Type**: Integration
 **Required evidence**: automatisierter Test unter `tests/integration/schiffe/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/schiffe/schiffe_startladung_test.gd`, grün
 
 ---
 

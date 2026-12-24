@@ -1,7 +1,7 @@
 # Story 018: Startladung im Startzustand und Ableitung von `vorlauf_s`
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
@@ -79,7 +79,7 @@ Diese Story verbindet die Teile: neuer Regeldatenwert, Startladung für jedes St
 **Story Type**: Integration
 **Required evidence**: automatisierter Test unter `tests/integration/investitionen/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/investitionen/investitionen_startladung_test.gd`, `investitionen_regeldaten_laden_test.gd` und `tests/unit/investitionen/investitionen_regeldaten_test.gd`, grün
 
 ---
 

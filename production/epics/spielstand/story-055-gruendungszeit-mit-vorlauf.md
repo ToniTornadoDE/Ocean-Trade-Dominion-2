@@ -1,7 +1,7 @@
 # Story 055: Gründungszeit und Neustart mit Vorlauf
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -74,7 +74,7 @@ Die Plätze der neuen Welt tragen die Gründungssekunde. Schließt der Tab, bevo
 **Story Type**: Integration
 **Required evidence**: automatisierter Test unter `tests/integration/spielstand/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/spielstand/spielstand_vorlauf_test.gd`, grün
 
 ---
 

@@ -1,7 +1,7 @@
 # Story 033: `startladung`: Ladung an Bord bei der Gründung
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
@@ -73,7 +73,7 @@ Das Startschiff legt beladen ab. Fracht erzeugt dafür im Startzustand eine fahr
 **Story Type**: Logic
 **Required evidence**: automatisierter Test unter `tests/unit/fracht/`, muss grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_startladung_test.gd`, grün
 
 ---
 
