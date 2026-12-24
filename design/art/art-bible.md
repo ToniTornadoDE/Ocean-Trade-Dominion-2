@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-12-09 (Abschnitt 4, UI-Palette: Kontrast der Leiste, Knochenweiß auf Petrol-Tief 11,64:1, nachgerechnet); zuvor 2026-11-08
+> **Last Updated**: 2026-12-24 (Belebte Karte: Prinzip 3 gelockert, Ruhiger Netzbetrieb, Engpass, Einstieg, Übersicht der Zustände, Umgebung mit neuem Abschnitt „Belebung“, Knochenweiß-Familie, Grenzwerte; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-09 (Abschnitt 4, UI-Palette: Kontrast der Leiste, Knochenweiß auf Petrol-Tief 11,64:1, nachgerechnet); zuvor 2026-11-08
 > **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-11-08 — lean mode
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -35,9 +35,11 @@ Prognose und Nachweis erscheinen nur dort, wo der Spieler entscheidet. Plakate z
 
 **Prinzip 3: Ruhe ist der Normalzustand** (Säule 1, Läuft von selbst, und Säule 4, Kurzer Besuch, volle Wirkung)
 
-Läuft das Netz, ist das Bild still: kein Dauer-Alarm, keine pulsierende Aufforderung, kein Plakat vor einem Engpass oder einer offenen Entscheidung. Das einzige Warnzeichen ist die kleine Zinnober-Marke am Engpass. Der Spieler soll in drei Sekunden sehen, ob etwas zu tun ist. Plakate lassen sich sofort wegtippen und kosten nie Besuchszeit. Dieses Prinzip nimmt den Inhalt von „Stolz wartet auf die Arbeit“ aus dem Anker auf.
+Läuft das Netz, verlangt das Bild nichts: Das Meer lebt leise, aber kein Zeichen drängt sich auf. Es gibt keinen Dauer-Alarm, keine pulsierende Aufforderung und kein Plakat vor einem Engpass oder einer offenen Entscheidung. Das einzige Warnzeichen ist die kleine Zinnober-Marke am Engpass. Der Spieler soll in drei Sekunden sehen, ob etwas zu tun ist. Plakate lassen sich sofort wegtippen und kosten nie Besuchszeit. Dieses Prinzip nimmt den Inhalt von „Stolz wartet auf die Arbeit“ aus dem Anker auf.
 
-*Test: Wenn unklar ist, ob etwas Aufmerksamkeit bekommen soll, wähle Stille, außer es ist ein Engpass, den eine Regel lösen muss.*
+**Zier darf sich bewegen, Zeichen nicht** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Wellen, Wolken, Möwen und Ähnliches beleben die Karte. Sie bleiben leiser als jedes Zeichen einer Entscheidung: tiefer in der Ebene, schwächer im Kontrast, langsam, ohne Signalfarbe und ohne Bedeutung (Abschnitt 3, Belebung). Wo der Spieler abwägt, steht auch die Zier still.
+
+*Test: Wenn unklar ist, ob etwas Aufmerksamkeit bekommen soll, wähle Stille, außer es ist ein Engpass, den eine Regel lösen muss. Wenn eine Zier den Blick vor der Engpass-Marke fängt, ist sie zu laut.*
 
 Säule 2 (Tiefe in einfacher Hand) bekommt kein eigenes Prinzip. Sie ist eine UX-Grenze und gehört in die UX-Specs.
 
@@ -59,15 +61,15 @@ Wärme kommt aus Hausfarbe und Chronik; Taktwerk allein wirkt kühl.
 
 ## 2. Mood & Atmosphere
 
-Das Spiel hat keine Kämpfe und kein 3D-Licht. Lichtcharakter heißt hier Flächen-Temperatur und Kontrast, an die Stelle von Kampf, Sieg und Niederlage treten Besuchs- und Entscheidungszustände. Stimmung entsteht nur über vier Hebel: Grundton, Kontrast, Dichte, Bewegungstempo. Rote Vignetten, Zinnober-Flächen, Pulsieren und Glow sind ausgeschlossen.
+Das Spiel hat keine Kämpfe und kein 3D-Licht. Lichtcharakter heißt hier Flächen-Temperatur und Kontrast, an die Stelle von Kampf, Sieg und Niederlage treten Besuchs- und Entscheidungszustände. Stimmung entsteht nur über vier Hebel: Grundton, Kontrast, Dichte, Bewegungstempo. Rote Vignetten, Zinnober-Flächen, Pulsieren und Glow sind ausgeschlossen. Die Belebung der Karte (Abschnitt 3) ist Landschaft, kein fünfter Hebel: Sie ändert sich nie mit der Lage des Netzes.
 
 ### Ruhiger Netzbetrieb
 
 - **Gefühlsziel:** Die stille Zufriedenheit, einem Werk zuzusehen, das ohne einen läuft. Nichts verlangt etwas.
 - **Fläche:** Petrol-Grund `#0C3440`, kühl, mittlerer Kontrast. Einzige satte Farbe ist die Hausfarbe.
-- **Adjektive:** gleichmäßig, gedruckt, getragen, sachlich.
+- **Adjektive:** gleichmäßig, lebendig, getragen, sachlich.
 - **Energie:** niedrig und konstant.
-- **Träger:** knochenweiße Rümpfe in gleichmäßigem Abstand auf der Hausfarben-Linie, entlang der Stundenmarken. Das Standbild sagt dasselbe wie die Bewegung.
+- **Träger:** knochenweiße Rümpfe in gleichmäßigem Abstand auf der Hausfarben-Linie, entlang der Stundenmarken. Das Standbild sagt dasselbe wie die Bewegung. Darunter lebt leise die See (Abschnitt 3, Belebung) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
 ### Zeitraffer und Rückkehr beim Öffnen
 
@@ -104,7 +106,7 @@ Offen: Der Rand der Abdeckung darf keine sichtbare Kreisform in die Landfläche 
 ### Engpass
 
 - **Gefühlsziel:** Sachliche Dringlichkeit: Hier klemmt etwas, und ich kann es mit einer Regel lösen. Keine Angst, denn laut Säule 4 bremst der Engpass nur auf ein stabiles Niveau.
-- **Fläche:** identisch zum Ruhebetrieb. Weder Grund noch Kontrast ändern sich.
+- **Fläche:** identisch zum Ruhebetrieb. Weder Grund noch Kontrast ändern sich, auch die Belebung nicht.
 - **Adjektive:** präzise, verknotet, nüchtern.
 - **Energie:** niedrig mit einem örtlichen Knoten.
 - **Träger:** höchstens drei gekerbte Zinnober-Rhomben, dazu sichtbar ungleicher Schiffsabstand an den Stundenmarken. Die Marke setzt beim Öffnen einmal ein und bleibt dann ruhig. Dieser Zustand hat bewusst den kleinsten Abstand zum Ruhebetrieb, weil Prinzip 3 das verlangt.
@@ -140,6 +142,7 @@ Offen: Der Rand der Abdeckung darf keine sichtbare Kreisform in die Landfläche 
 - **Adjektive:** geleitet, geduldig, übersichtlich.
 - **Energie:** niedrig, schrittweise.
 - **Träger:** offener Knochenweiß-Führungsring um das gezeigte Element. Keine Signalfarbe, außer ein echter Engpass oder eine echte Prognose wird erklärt.
+- **Eröffnungsfahrt** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Vor dem ersten Schritt sieht der Spieler einmal die erste Reise seines Schiffs, nah und gerafft, ohne Abdeckung und mit voller Belebung. Energie: mittel, einmalig. Am Zielhafen steht der Erlös als Knochenweiß-Text, ohne Jubelform.
 
 **Speicher-Warnung im Tab:** kein eigener Zustand, sondern ein Hinweisband im Ruhebetrieb. Petrol-Hoch mit Knochenweiß-Text und Umriss-Icon, sachlich und ohne Schuldton. Kein Zinnober, weil Section 1 die Zinnober-Marke zum einzigen Warnzeichen macht.
 
@@ -147,14 +150,15 @@ Offen: Der Rand der Abdeckung darf keine sichtbare Kreisform in die Landfläche 
 
 | Zustand | Grund | Kontrast | Dichte | Bewegung |
 | ---- | ---- | ---- | ---- | ---- |
-| Ruhebetrieb | Petrol-Grund | mittel | normal | ruhig, gleichmäßig |
+| Ruhebetrieb | Petrol-Grund | mittel | normal | ruhig, gleichmäßig; Belebung leise darunter |
 | Zeitraffer | Petrol-Tief plus Knochenweiß-Logstreifen links | hoch am Streifen, mittel auf der Karte | Karte ohne Namen, plus Streifen | schnell, gerichtet; Standbild über den Streifen lesbar |
-| Brennpunkt | abgedeckt | lokal hoch | ein Ort | fast still |
+| Brennpunkt | abgedeckt | lokal hoch | ein Ort | fast still, Belebung steht |
 | Engpass | Petrol-Grund | mittel | plus Marke | örtlich ungleich |
 | Abrechnung | Knochenweiß-Bogen | hoch | Bogen | statisch |
 | Nachweis | Petrol-Grund | örtlich hoch | plus eine Linie | einmaliger Akzent |
 | Plakat (nach MVP) | Hausfarbe | maximal | minimal | keine |
-| Einstieg | abgedeckt | lokal mittel | ein Element | schrittweise |
+| Einstieg | abgedeckt | lokal mittel | ein Element | schrittweise, Belebung steht |
+| Eröffnungsfahrt | Petrol-Grund | mittel | zwei Häfen, ein Schiff | gerafft, einmalig |
 
 ## 3. Shape Language
 
@@ -194,8 +198,33 @@ Das eine Unterscheidungsmerkmal je Klasse ist die **Anzahl der Laderaum-Segmente
 ### Umgebung
 
 - **Küsten:** vereinfacht aus wenigen weichen Kurven, aber mit erkennbarem Umriss (Test: Erkennt man ohne Beschriftung die Weltkarte?). Keine Rasterwinkel.
-- **Häfen als Zeichen:** gefüllter runder Kern in Knochen-Zwei, darum die Taktringe. Keine Stadt, keine Kräne.
+- **Häfen als Zeichen:** gefüllter runder Kern in Knochen-Zwei, darum die Taktringe. Keine Stadt. In der Nahsicht stehen neben dem Zeichen eines eigenen Hafens ein Kran und wenige Kisten als Zier; der Hafen bleibt das Zeichen, und eine Hafenansicht entsteht nicht (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - **Routen:** liegen über dem Meer und meiden Landflächen. Das ist auch eine Kontrastbedingung, siehe Section 4.
+
+### Belebung
+
+(Entscheidung des Nutzers 2026-12-24, neuer Einstieg; Regeln, Zustände und Werte in Karte und Netzdarstellung, Regeln 17 bis 21)
+
+Die Belebung ist die Landschaft unter dem Netz. Sie zeigt, dass die Welt lebt, und sagt nie, wie es steht. Alle Formen sind selbst gezeichnet, es gibt keine fremden Assets.
+
+| Element | Form | Ton | Bewegung |
+| ---- | ---- | ---- | ---- |
+| Wellen | kurze, weiche Wellenlinie | Küstenlinie oder dunkler | hebt und senkt sich, wandert langsam |
+| Brandung | zwei weiche Säume vor der Küste | Küstenlinie, höchstens 20 % | läuft auf die Küste zu |
+| Wolken | weicher Fleck mit versetztem Schatten | Aufhellung höchstens 6 %, Schatten höchstens 15 % | zieht in Minuten über die Karte, nie zwei übereinander |
+| Möwen | zwei verbundene weiche Bögen | Knochen-Zwei, 50 % | kreist langsam |
+| Fischerboote | Seitenansicht, ein Segel, alle Ecken gerundet | Knochen-Zwei, 50 % | dümpelt |
+| Leuchtfeuer | Punkt mit weichem Lichtkegel | warmes Weiß, Punkt 40 %, Kegel höchstens 25 % | dreht sich gleichmäßig, blinkt nie |
+| Kran | Portal aus geraden Strichen | Knochen-Zwei, 70 % | Haken fährt nur, wenn ein Schiff am Kai liegt |
+| Container am Kai | gestapelte Rechtecke, höchstens 16 | Hausfarbe und Knochen-Zwei, je 70 % | keine |
+| Kielwasser | kurze Striche schräg hinter dem Bug | Knochen-Zwei, 50 % | wandert nach hinten und blendet aus |
+
+- **Leiser als jedes Zeichen.** Belebung liegt unter allen Linien, Häfen, Rümpfen, Marken und Namen. Freie Zier hat höchstens 3,14:1 gegen den Petrol-Grund, Kran und Container höchstens 4,59:1. Messing, Zinnober und volles Knochenweiß sind für sie gesperrt.
+- **Rund bleibt rund.** „Ecke heißt Aussage“ gilt weiter: kein spitzer Winkel in Segel, Möwe oder Wolke. Die rechten Winkel von Kran und Kisten sind erlaubt, weil nur Winkel unter 90 Grad reserviert sind. Die Spitze des Lichtkegels liegt unter dem Leuchtpunkt.
+- **Kein Verwechseln.** Rümpfe stehen in Draufsicht auf einer Linie, Fischerboote in Seitenansicht abseits jeder Linie. Ein Boot trägt weder Bug noch Laderaum-Segment.
+- **Hausfarbe an den Kisten** heißt: Fracht, die dein Netz erreicht. Das ist die einzige Stelle neben der Route, und nur gedämpft.
+
+*Test: Halte das Bild in Graustufen an. Findest du die Engpass-Marke zuerst, ist die Belebung leise genug.*
 
 ### UI-Formgrammatik
 
@@ -211,6 +240,7 @@ Das eine Unterscheidungsmerkmal je Klasse ist die **Anzahl der Laderaum-Segmente
 | 4 | Hafenzeichen, Beschriftung | Orientierung |
 | 5 | Fremde Linien und Schiffe | Markt, nicht Hauptsache |
 | 6 | Küste, Land | Bühne |
+| 7 | Belebung | Leben ohne Aussage |
 
 Die eigenen Rümpfe sind die hellsten bewegten Körper. Die Route bleibt Hero durch Länge und Durchgang. Das bleibt ein Risiko für Prinzip 3 und ist bei Zieldichte zu prüfen.
 
@@ -243,7 +273,7 @@ Taktringe und Stundenmarken stehen in Hausfarbe und gelten als Teile der Route (
 | Hafenkern | Knochen-Zwei `#C8C0B0` (7,35:1) | gefüllter Kreis | Mitte der Taktringe, 2 dp Abstand zu ihnen | etwa 10 dp | steht | 8 im MVP |
 | Engpass-Rand | `#ECE4D4` (10,51:1) | 2-dp-Kontur | nur um den Zinnober-Rhombus | 14 bis 16 dp | steht | höchstens 3 |
 
-Nachweis gegen eigenen Rumpf ist das heikelste Paar, denn der Ton ist gleich. Es trennt allein die Form: offener Strich gegen Körper, neben der Linie gegen auf der Linie, V-Knick, steht gegen fährt. Damit das auch im Standbild gilt, ist die Mindestlänge „2 × längster Rumpf“ verbindlich und wächst mit neuen Schiffsklassen.
+Nachweis gegen eigenen Rumpf ist das heikelste Paar, denn der Ton ist gleich. Es trennt allein die Form: offener Strich gegen Körper, neben der Linie gegen auf der Linie, V-Knick, steht gegen fährt. Belebung gehört nicht zu dieser Familie: Sie nutzt nur gedämpftes Knochen-Zwei und liegt unter allen Elementen der Tabelle (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Damit das auch im Standbild gilt, ist die Mindestlänge „2 × längster Rumpf“ verbindlich und wächst mit neuen Schiffsklassen.
 
 ### Beschriftung und Freiraum
 
@@ -267,7 +297,7 @@ Alle Kontraste nach WCAG, per Skript nachgerechnet am 2026-11-08, ohne Sonnenref
 | ---- | ---- | ---- | ---- |
 | Petrol-Grund | `#0C3440` | Bezugswert | Meer, Druckgrund |
 | Knochenweiß | `#ECE4D4` | 10,51:1 | Papier, Nachweis, Text, eigene Rümpfe |
-| Hausfarbe | siehe unten | 4,81 bis 6,87:1 | Besitz, auf der Karte nur auf Routen |
+| Hausfarbe | siehe unten | 4,81 bis 6,87:1 | Besitz, auf der Karte nur auf Routen; gedämpft auf Kisten am Kai (Abschnitt 3, Belebung) |
 | Messing | `#D4A848` | 6,01:1 | nur Prognose, nur gestrichelt |
 | Zinnober | `#EC4C20` | 3,56:1 | nur Engpass, nur kleine Marke |
 
@@ -328,6 +358,12 @@ Alle drei Stufen liegen unter der dunkelsten Hausfarbe (4,81:1). Das eigene Netz
 | Messing auf Petrol-Hoch | 4,29:1 | zulässig |
 | Fremd 2 und 3 auf Petrol-Hoch | 2,82:1 und 2,52:1 | unter 3:1, Routen meiden Land |
 | Zinnober gegen Messing | 1,69:1 | Helligkeit trennt kaum, die Form trennt |
+| Name (Knochen-Zwei) auf Petrol-Hoch unter Wolke mit 6 % Aufhellung | 4,54:1 | Grenze für Wolken; bei 12 % wären es 3,92:1 |
+| Name auf Petrol-Grund über Brandung mit 20 % | 5,31:1 | zulässig; ab 30 % unter 4,5:1 |
+| Zinnober auf Petrol-Grund unter Wolke mit 6 % | 3,04:1 | gerade zulässig, der Knochenweiß-Rand trägt mit |
+| Knochen-Zwei 50 % / 70 % auf Petrol-Grund | 2,95:1 / 4,39:1 | Töne der Belebung |
+
+Die vier letzten Zeilen sind am 2026-12-24 per Skript nach WCAG gerechnet.
 
 ### Bereiche und Ozeane
 

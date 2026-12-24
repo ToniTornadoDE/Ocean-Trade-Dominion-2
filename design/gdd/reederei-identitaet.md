@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-10 (Nachzüge aus der UX-Spec `einstieg.md`: Titel „Deine Reederei“ (EI-UX-OQ-4), Namensfeld als Ausnahme vom Daumenbereich nach E7 und Tupfen unter `daumen_oben` (EI-UX-OQ-5); Entscheidung des Nutzers 2026-12-10); zuvor 2026-12-08 (Nachzüge aus der UX-Spec `spielstand.md`: SL4, SP4; Entscheidung des Nutzers 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
+> **Last Updated**: 2026-12-24 (Nach dem Gründen: belebte Karte und Eröffnungsfahrt; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-10 (Nachzüge aus der UX-Spec `einstieg.md`: Titel „Deine Reederei“ (EI-UX-OQ-4), Namensfeld als Ausnahme vom Daumenbereich nach E7 und Tupfen unter `daumen_oben` (EI-UX-OQ-5); Entscheidung des Nutzers 2026-12-10); zuvor 2026-12-08 (Nachzüge aus der UX-Spec `spielstand.md`: SL4, SP4; Entscheidung des Nutzers 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 5 (Meine Reederei)
 
@@ -196,7 +196,7 @@ The `name_gueltig` formula is defined as:
 - **Tupfen:** sieben Kreise mit 40 dp Durchmesser, jeder mit einem Petrol-Rand von 2 dp (Art Bible: kein direkter Kontakt zwischen Hausfarbe und Knochenweiß). Der gewählte Tupfen bekommt einen Knochenweiß-Ring von 3 dp und einen weiteren Petrol-Ring von 2 dp, dazu ein Petrol-Häkchen. Den Farbnamen zeigt die Zeile „Hausfarbe: Minze“. So ist die Auswahl nie allein an der Farbe erkennbar.
 - **Hinweise unter dem Feld:** Petrol-Text mit einem Strich in Küstenlinie `#648084`. Zinnober und Messing kommen nie vor, beide sind laut Art Bible reserviert.
 - **Hausfarben-Kennung** (für Leser wie den Bogenkopf): ein senkrechter Strich von 4 × 22 dp in Hausfarbe auf Petrol, mit Petrol-Rand. Eine Fläche in Hausfarbe gibt es im MVP nicht, sie bleibt dem Plakat vorbehalten.
-- **Nach dem Gründen:** Die Karte zeigt die Startlinie sofort in Hausfarbe. Sie wird nicht gezeichnet, und es gibt weder Glühen noch Pulsieren (Karte und Netzdarstellung, Visual Requirements).
+- **Nach dem Gründen:** Die Karte zeigt die Startlinie sofort in Hausfarbe. Sie wird nicht gezeichnet, und es gibt weder Glühen noch Pulsieren (Karte und Netzdarstellung, Visual Requirements). Die Karte ist dabei belebt, und Einstieg beginnt von dort die Eröffnungsfahrt (Karte und Netzdarstellung, Regeln 17 bis 21) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 - **Audio:** keines im MVP, Audio ist System 26 in Alpha.
 
 ## Game Feel

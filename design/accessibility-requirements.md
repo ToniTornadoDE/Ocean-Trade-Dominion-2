@@ -2,7 +2,7 @@
 
 > **Status**: Committed · Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-09 (Nachzug UR2 in 17 und Palette erledigt: 11,64:1 in der Art Bible belegt, 17 nennt 5,25:1 bis 11,64:1); zuvor 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
+> **Last Updated**: 2026-12-24 (Belebte Karte: Lichtblitze, Reduzierte Bewegung, Kontrast Text, System 15, Testplan; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-09 (Nachzug UR2 in 17 und Palette erledigt: 11,64:1 in der Art Bible belegt, 17 nennt 5,25:1 bis 11,64:1); zuvor 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
 > **Accessibility Tier Target**: Standard, Touch-Zuschnitt (Entscheidung BF1)
 > **Platform(s)**: iOS (Safari, Home-Screen-App über den Godot-Web-Export), Hochformat, nur Touch. Android ist nicht geprüft.
 > **External Standards Targeted**:
@@ -60,15 +60,15 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 | Mindestschrift Bedien-Text | Standard | alle Sheets, Panels, Blätter, Leiste | Spezifiziert | Titel 17, Feld 15, Neben 13 dp, nie unter 12 dp (Hafenname). Schrift schrumpft nie (17). |
 | Mindestschrift Karte | Standard | Hafennamen, Zahlen auf der Karte | Spezifiziert | 12 dp; bei Platzmangel wandert, bricht oder kürzt der Name, die Größe bleibt (Art Bible, Platzwahl). |
 | Textgröße einstellbar | Standard | – | Spezifiziert (17 Regel 25, ersetzt BF2 A, 2026-12-14) | Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`). Bisher: feste Größen, 130 % als Reserve (BF2 A, W2); die folgenden Angaben zu 130 % gelten nur noch als untere Prüfstufe. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). Die Schriften auf der Karte (Hafennamen, Zahlen) bleiben fest (17 Regel 25, Entscheidung des Nutzers 2026-12-23). |
-| Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25; Art Bible, UI-Palette; 17 UI Requirements). |
+| Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25; Art Bible, UI-Palette; 17 UI Requirements). Über der Belebung der Karte behält jeder Hafenname in jeder Phase mindestens 4,5:1 (Karte Regel 17, AC-51). |
 | Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1 auf Petrol-Grund; auf Petrol-Hoch (Land) nur 2,54:1, dort ist die Kante in Knochenweiß Pflicht (Art Bible, Grenzwerte; `brennpunkt.md`). Küstenlinie 3,14:1 trägt keine Bedienung. |
 | Farbfehlsicht | Standard | alle farbcodierten Zustände | Spezifiziert, ohne eigenen Modus | Form und Strichart tragen jede Unterscheidung (Audit unten). Simulation Machado 1,0 im Mockup; Test mit Betroffenen offen. |
 | Farbe nie allein | Basic | ganze UI und Karte | Spezifiziert | siehe Audit-Tabelle. |
 | UI-Skalierung, Browser-Zoom | Standard | – | N/A, Lücke | Ein Gerätetyp, Layout in dp an Safe Area, geprüft auf 390 × 844, 375 × 667, 320 × 568. Browser-Zoom und Doppeltipp-Zoom sind gesperrt (Karte); das verfehlt WCAG 1.4.4 und steht in Known Intentional Limitations. |
 | Hochkontrast | Comprehensive | – | Nicht geplant | Palette liegt schon bei mindestens 5,25:1 für Text. |
 | Helligkeit, Gamma | Basic | – | N/A | Gerät regelt die Helligkeit; Blendung im Freien braucht einen Gerätetest (Art Bible). |
-| Lichtblitze | Basic | alle Übergänge | Spezifiziert | Kein Blitz, kein Puls, kein Glow (17 Game Feel, Liniennetz). Keine Fläche wechselt mehr als 3-mal je Sekunde. Kein Warnbildschirm nötig. |
-| Reduzierte Bewegung | Comprehensive (hier zugesagt) | alle Übergänge, Heckwelle, Zeitraffer-Lauf | Spezifiziert | Feld „Bewegung reduzieren“ in Kontor → „Darstellung“: System (Vorgabe) / An / Aus (BF3 B, UR2). Kann der Geräte-Speicher die Wahl nicht schreiben, wirkt sie trotzdem sofort und gilt bis zum Neuladen; die Lesezeile lautet dann „Gilt nur bis zum Neuladen.“ (UR4). „An“: jeder Übergang springt ins Schlussbild, Heckwelle aus, kein Zeitraffer-Lauf (Zeitraffer Regel 9). Zeitziele für die erste Antwort gelten unverändert. |
+| Lichtblitze | Basic | alle Übergänge | Spezifiziert | Kein Blitz, kein Puls, kein Glow (17 Game Feel, Liniennetz). Keine Fläche wechselt mehr als 3-mal je Sekunde. Das Leuchtfeuer der Karte dreht sich einmal in 9 s mit weichem Rand und blinkt nie (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Kein Warnbildschirm nötig. |
+| Reduzierte Bewegung | Comprehensive (hier zugesagt) | alle Übergänge, Heckwelle, Kielwasser, Belebung der Karte, Zeitraffer-Lauf, Eröffnungsfahrt | Spezifiziert | Feld „Bewegung reduzieren“ in Kontor → „Darstellung“: System (Vorgabe) / An / Aus (BF3 B, UR2). Kann der Geräte-Speicher die Wahl nicht schreiben, wirkt sie trotzdem sofort und gilt bis zum Neuladen; die Lesezeile lautet dann „Gilt nur bis zum Neuladen.“ (UR4). „An“: jeder Übergang springt ins Schlussbild, Heckwelle und Kielwasser aus, kein Zeitraffer-Lauf (Zeitraffer Regel 9), keine Kamerafahrt und keine geraffte Eröffnungsfahrt (Karte Regel 21). Die Belebung der Karte steht still; Möwen und Lichtkegel entfallen (Karte Regel 17). Damit ist das Feld zugleich der Schalter zum Anhalten dauerhafter Bewegung (WCAG 2.2.2) (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Zeitziele für die erste Antwort gelten unverändert. |
 | Untertitel | Basic, Standard, Comprehensive | – | N/A | Keine Sprache im Spiel. |
 
 ### Color-as-Only-Indicator Audit
@@ -183,7 +183,7 @@ Die 20 MVP-Systeme aus `systems-index.md`. „Addressed“ heißt: Die Belange s
 | 12 Investitionen und Netzstile | – | Kaufstreifen | Kosten gegen Kasse abwägen | – | Ja | investieren.md. |
 | 13 KI-Reederei | fremde Hausfarben | – | Mitbewerber erkennen | – | Teilweise | BF-OQ-3: Hausfarben gegen Fremd-Töne in Farbfehlsicht. |
 | 14 Ereignisse | – | – | Ursache verstehen | – | Ja | Logbuch-Zeile als Satz. |
-| 15 Karte und Netzdarstellung | dünne Linien, Blendung, Antialiasing | Trefferradius 22 dp, kein Pinch | Dichte der Zeichen | – | Teilweise | Gerätetest im Freien und Ringstärke offen (Karte OQ). Keine Textalternative im MVP. |
+| 15 Karte und Netzdarstellung | dünne Linien, Blendung, Antialiasing, dauerhafte Bewegung der Belebung | Trefferradius 22 dp, kein Pinch | Dichte der Zeichen, Ablenkung durch Belebung | – | Teilweise | Belebung liegt unter allen Zeichen, steht beim Abwägen still und lässt sich abschalten (Karte Regel 17). Gerätetest im Freien und Ringstärke offen (Karte OQ). Keine Textalternative im MVP. |
 | 16 Zeitraffer, Rückkehr, Logbuch | Lauf mit Bewegung | Tipp beendet | viel Neues nach Abwesenheit | – | Ja | Reduzierte Bewegung: kein Lauf. |
 | 17 Entscheidungs-Oberfläche | Schrift, Kontrast | Einhand, 44 dp | 2 Ebenen, 3 Maßnahmen | – | Ja | Grundlage dieses Dokuments. |
 | 18 Reederei-Identität | 7 Hausfarben | Textfeld Name | – | – | Ja | Tastatur nur beim Namen und bei „Text einfügen“. |
@@ -204,10 +204,10 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 | Trefferflächen | Playwright: Bounding Box jedes bedienbaren Knotens | alle Sheets auf drei Fixtures | jede Fläche ≥ 44 × 44 dp | qa-tester | Not Started |
 | Einhand | Playwright: Oberkante jedes bedienbaren Knotens | alle Sheets auf drei Fixtures | Oberkante ≥ `daumen_oben`, außer Griff, „‹ Zurück“, Band (17 Regel 1); die Reiter liegen seit Entscheidung R unter `daumen_oben` | qa-tester | Not Started |
 | Reserve 130 % (BF2 A) | Build mit Schriftrollen × 1,3 | Kontor, Brennpunkt-Sheet, Panels (`design/ux/panels.md`), Sheets mit Feldern, Investieren, Spielstand auf 320 × 568 | kein abgeschnittener Bedientext, nichts überlappt; Leiste ausgenommen | ux-designer | Mockup verfehlt das Kriterium (Titel gekürzt statt umgebrochen, „Bestätigen“ statt „Maßnahme bestätigen“), siehe BF-OQ-5 |
-| Reduzierte Bewegung | „Bewegung reduzieren“ auf „An“; Bildaufnahme alle 100 ms | jeder Übergang, Heckwelle, Rückkehr nach 14 h | kein Zwischenbild, kein Zeitraffer-Lauf (Zeitraffer AC-15) | qa-tester | Not Started |
+| Reduzierte Bewegung | „Bewegung reduzieren“ auf „An“; Bildaufnahme alle 100 ms | jeder Übergang, Heckwelle, Kielwasser, Belebung, Eröffnungsfahrt, Rückkehr nach 14 h | kein Zwischenbild, stehende Belebung (Karte AC-50), kein Zeitraffer-Lauf (Zeitraffer AC-15) | qa-tester | Not Started |
 | Systemwert reduzierte Bewegung | iPhone mit „Bewegung reduzieren“ in den Bedienungshilfen, Feld „Bewegung reduzieren“ auf „System“ | Safari-Tab und Home-Screen-App | Spiel verhält sich wie „An“; sonst BF-OQ-1 | godot-specialist | Not Started |
 | Kein Zeitdruck | Durchsicht der GDDs und Specs | alle Hinweise, Bänder, Folgen | kein Element mit Inhalt verschwindet von selbst; keine Eingabe mit Frist | ux-designer | Durchsicht 2026-12-08 bestanden |
-| Lichtblitze | Bildaufnahme | Nachweis, Zeitraffer-Lauf, Übergänge | keine Fläche wechselt öfter als 3-mal je Sekunde stark die Helligkeit | qa-tester | Not Started |
+| Lichtblitze | Bildaufnahme | Nachweis, Zeitraffer-Lauf, Übergänge, Leuchtfeuer | keine Fläche wechselt öfter als 3-mal je Sekunde stark die Helligkeit | qa-tester | Not Started |
 | Blendung im Freien | Gerätetest am Referenzgerät | Karte mit Linien, Hafennamen, Raute | Linien und Namen bei voller Helligkeit im Tageslicht lesbar | producer | Not Started |
 | Tastatur im Namensfeld | manuell auf dem Gerät | Gründungsblatt, „Text einfügen“ | Feld und Knopf über der Tastatur (Identität AC-17, spielstand.md SP-6) | qa-tester | Not Started |
 

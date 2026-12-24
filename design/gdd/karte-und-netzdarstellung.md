@@ -2,20 +2,20 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-24 (Frachtpunkte rücken vor dem Rückfall auf einen Punkt nach außen: Regel 10; Entscheidung des Nutzers 2026-12-24); zuvor 2026-12-23 (Heckwelle am Starthafen: Regel 9, AC-47; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 (beide wartenden Gruppen auf kurzen Strecken mit gemeinsamer Zahl: Regel 10, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 („Wartet auf Kai“ auf kurzen Strecken: Regel 10, `dichte_stufe`, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 (Abfahrtsreihe auf kurzen Strecken: Regel 10, `dichte_stufe`, Edge Cases, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Zeitzeile von System 17 im Rand oben, UI Requirements, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (Nachzug aus Nachweis AC-72 und Game Feel: Kerbe als Treffer-Ziel in Regel 15, Formel `treffer`, Edge Cases und AC-45; Entscheidung des Nutzers 2026-12-21); zuvor 2026-12-08 (Nachzüge aus den UX-Specs hauptbildschirm und investieren: `rand_oben_band` (W3), Hafennamen 12 dp (D2), Hafenwahl „ein Hafen“ (IV10); Entscheidungen des Nutzers 2026-12-06 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
+> **Last Updated**: 2026-12-24 (Belebte Karte und Eröffnungsfahrt: neue Regeln 17 bis 21, Regeln 2, 6 und 16, Zustände, `bildrate`, Edge Cases, Knöpfe, Visual/Audio, AC-8, AC-25, AC-33, AC-36, neu AC-48 bis AC-56, OQ-5, OQ-11; Entscheidung des Nutzers 2026-12-24, neuer Einstieg); zuvor 2026-12-24 (Frachtpunkte rücken vor dem Rückfall auf einen Punkt nach außen: Regel 10; Entscheidung des Nutzers 2026-12-24); zuvor 2026-12-23 (Heckwelle am Starthafen: Regel 9, AC-47; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 (beide wartenden Gruppen auf kurzen Strecken mit gemeinsamer Zahl: Regel 10, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 („Wartet auf Kai“ auf kurzen Strecken: Regel 10, `dichte_stufe`, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-23 (Abfahrtsreihe auf kurzen Strecken: Regel 10, `dichte_stufe`, Edge Cases, AC-46; Entscheidung des Nutzers 2026-12-23); zuvor 2026-12-22 (Zeitzeile von System 17 im Rand oben, UI Requirements, Entscheidung des Nutzers 2026-12-22); zuvor 2026-12-21 (Nachzug aus Nachweis AC-72 und Game Feel: Kerbe als Treffer-Ziel in Regel 15, Formel `treffer`, Edge Cases und AC-45; Entscheidung des Nutzers 2026-12-21); zuvor 2026-12-08 (Nachzüge aus den UX-Specs hauptbildschirm und investieren: `rand_oben_band` (W3), Hafennamen 12 dp (D2), Hafenwahl „ein Hafen“ (IV10); Entscheidungen des Nutzers 2026-12-06 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
 
 ## Summary
 
-Karte und Netzdarstellung zeichnet das Netz des Spielers als ruhige, gedruckte Seekarte im Hochformat: Häfen, eigene Routen mit Takt, fahrende Rümpfe, fremde Linien und die wenigen Zeichen einer Entscheidung (Engpass-Marke, Prognose, Nachweis). Sie besitzt keinen Spielzustand, liest nur die Lesesichten der Fachsysteme und regelt Ebenen, Platzwahl, Ausschnitt (ganze Welt plus Nahsicht per Knopf), Trefferflächen für Einhandbedienung, Abdeckung im Fokus und eine sparsame Bildrate. So sieht der Spieler auf einen Blick, wo es klemmt und was ein Eingriff bewirkt hat (Säule 3), ohne dass die Karte Akku oder Ruhe kostet.
+Karte und Netzdarstellung zeichnet das Netz des Spielers als ruhige, belebte Seekarte im Hochformat: Häfen, eigene Routen mit Takt, fahrende Rümpfe, fremde Linien und die wenigen Zeichen einer Entscheidung (Engpass-Marke, Prognose, Nachweis). Sie besitzt keinen Spielzustand, liest nur die Lesesichten der Fachsysteme und regelt Ebenen, Platzwahl, Ausschnitt (ganze Welt plus Nahsicht per Knopf), Trefferflächen für Einhandbedienung, Abdeckung im Fokus und eine sparsame Bildrate. So sieht der Spieler auf einen Blick, wo es klemmt und was ein Eingriff bewirkt hat (Säule 3), ohne dass die Karte Akku oder Ruhe kostet.
 
 > **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis`
 
 ## Overview
 
-Karte und Netzdarstellung zeichnet die Spielwelt als ruhige, gedruckte Seekarte im Hochformat. Darauf stehen Küsten und Häfen, die eigenen Routen in Hausfarbe mit Taktringen und Stundenmarken, die fahrenden Rümpfe, fremde Linien und die wenigen Zeichen einer Entscheidung: Engpass-Marke, Messing-Strichelung der Prognose und Nachweislinie mit Kerbe. Das System besitzt keinen Spielzustand und liest den Simulationskern nicht direkt. Es liest nur die Lesesichten der Fachsysteme und setzt sie nach der Art Bible zu einem Bild zusammen. Die Bedeutung jedes Zeichens legt das Fachsystem fest, dem es gehört. Dieses GDD legt fest, wie die Zeichen zusammenkommen: Ebenenfolge und Platzwahl, Dichte, Ausschnitt (ganze Welt fest, dazu eine Nahsicht per Knopf), Trefferflächen, Abdeckung im Fokus, Bildrate und die Schnittstellen zu Zeitraffer, Rückkehr, Logbuch (16), Entscheidungs-Oberfläche (17) und Einstieg (19).
+Karte und Netzdarstellung zeichnet die Spielwelt als ruhige, belebte Seekarte im Hochformat: Wellen, Brandung, Wolken, Möwen und Fischerboote bewegen sich leise, ohne etwas zu melden (Regeln 17 bis 20). Darauf stehen Küsten und Häfen, die eigenen Routen in Hausfarbe mit Taktringen und Stundenmarken, die fahrenden Rümpfe, fremde Linien und die wenigen Zeichen einer Entscheidung: Engpass-Marke, Messing-Strichelung der Prognose und Nachweislinie mit Kerbe. Das System besitzt keinen Spielzustand und liest den Simulationskern nicht direkt. Es liest nur die Lesesichten der Fachsysteme und setzt sie nach der Art Bible zu einem Bild zusammen. Die Bedeutung jedes Zeichens legt das Fachsystem fest, dem es gehört. Dieses GDD legt fest, wie die Zeichen zusammenkommen: Ebenenfolge und Platzwahl, Dichte, Ausschnitt (ganze Welt fest, dazu eine Nahsicht per Knopf), Trefferflächen, Abdeckung im Fokus, Bildrate und die Schnittstellen zu Zeitraffer, Rückkehr, Logbuch (16), Entscheidungs-Oberfläche (17) und Einstieg (19).
 
 Der Spieler bedient die Karte mit einem Daumen: Er tippt einen Hafen, eine Linie oder einen Brennpunkt an und verschiebt in der Nahsicht mit einem Finger. Die Karte meldet nur, was getroffen wurde; Panels, Sheets und Kommandos gehören System 17. Ohne dieses System gäbe es keinen Drei-Sekunden-Blick darauf, ob das Netz im Takt läuft, wo etwas klemmt und wo die eigenen Eingriffe stehen (Säule 3, Art Bible Prinzip 3). Das gewünschte Gefühl ist die stille Zufriedenheit, einem Werk zuzusehen, das ohne einen läuft: Solange nichts Eckiges zu sehen ist, ist nichts zu tun.
 
@@ -28,14 +28,14 @@ Der Spieler bedient die Karte mit einem Daumen: Er tippt einen Hafen, eine Linie
 **Lesen statt besitzen**
 
 1. **Nur Lesesichten.** Die Karte liest Weltdaten (nur Darstellungsdaten und Namen), Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze (nur für den Besitzer des Spielers), Fracht und Nachfrage, Brennpunkte und Maßnahmen, Prognose (stehende und gewählte Strichelung), Nachweis, Ereignisse und Reederei-Identität (Hausfarbe). Sie schreibt nie, erzeugt kein Kommando und hat keinen Einfluss auf die Simulation.
-2. **Ein Bild, ein Stand.** Alle Elemente eines Bildes stammen aus demselben Snapshot. Nur fahrende Rümpfe werden zwischen zwei Snapshots nach Regel 9 weiterbewegt.
+2. **Ein Bild, ein Stand.** Alle Elemente eines Bildes stammen aus demselben Snapshot. Nur fahrende Rümpfe werden zwischen zwei Snapshots nach Regel 9 weiterbewegt. Zwei Ausnahmen (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Freie Zier hängt an keinem Snapshot (Regel 17), und in der Eröffnungsfahrt steht das Startschiff am Ort der gezeigten Zeit (Regel 21).
 
 **Ausschnitt** (Entscheidung des Nutzers: Übersicht und Nahsicht im MVP)
 
 3. **Referenzraum und Kartenfläche.** Weltdaten liegen im Referenzraum 390 × 844 dp. Die Kartenfläche ist der Bildschirm ohne Safe Area oben, ohne die gesperrten Ränder `rand_oben` und `rand_seite` (Regel 14) und ohne Freihaltezone unten (Regel 13); sie deckt sich mit den Zonen in UI Requirements. So liegt in der Übersicht kein Hafen in einem gesperrten Rand, und in der Nahsicht lässt sich jeder Hafen aus den Rändern ziehen.
 4. **Übersicht.** Die ganze Welt passt mit dem Maßstab `massstab_ue` (F) mittig in die Kartenfläche. Sie ist der Grundzustand jedes Besuchs; in ihr gibt es kein Ziehen.
 5. **Nahsicht.** Maßstab `nah_faktor · massstab_ue` (Startwert 2). Ein Finger verschiebt die Karte (Regel 14), der Rand der Welt bremst (F). Mitte beim Einschalten ist der zuletzt angetippte Hafen oder Linienpunkt dieses Besuchs, sonst die Mitte der Kartenfläche (Entscheidung des Nutzers). System 17 stellt den Knopf in seiner Leiste („Nah“ beziehungsweise „Welt“) und ruft die Karte; die Karte besitzt Zustand, Mitte und Verschieben (Entscheidung des Nutzers). Wechsel in 250 ms.
-6. **Nur Positionen skalieren.** In Übersicht, Nahsicht und bei der Stauchung im Zeitraffer skalieren nur Positionen. Strichstärken, Zeichengrößen und Schrift bleiben in dp gleich (Art Bible: „Die Schriftgröße schrumpft nicht“).
+6. **Nur Positionen skalieren.** In Übersicht, Nahsicht und bei der Stauchung im Zeitraffer skalieren nur Positionen. Strichstärken, Zeichengrößen und Schrift bleiben in dp gleich (Art Bible: „Die Schriftgröße schrumpft nicht“). Die Regel gilt für Zeichen. Freie Zier gehört zur Landschaft und darf mitskalieren (Regel 18).
 7. **Auto-Versatz beim Sheet** (Entscheidung des Nutzers). Öffnet System 17 ein Sheet, meldet es dessen Oberkante. Die Karte bildet das Fokus-Rechteck aus den freigestellten Elementen und verschiebt sich in 200 ms (ease-out) so, dass es über dem Sheet liegt (F). Sie zoomt dabei nicht. Passt das Rechteck nicht, steht seine Oberkante am oberen Rand der Kartenfläche. Schließt das Sheet, fährt die Karte in 200 ms zurück. Der Versatz gilt in Übersicht und Nahsicht gleich. Dasselbe gilt für das Rückkehr-Halbblatt von System 16: 16 meldet dessen Oberkante. Das Fokus-Rechteck bilden die Bahnen der Nachweise, die das Halbblatt im Block NACHWEIS zeigt. Ohne solche Bahnen verschiebt sich die Karte nicht. Schließt das Halbblatt oder zieht der Spieler es zum Logbuch hoch, fährt die Karte in 200 ms zurück (Nachzug Zeitraffer, 2026-11-21).
 
 **Bildaufbau**
@@ -79,7 +79,43 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 
 **Takt und Akku**
 
-16. **Render-on-Demand.** Neu gezeichnet wird nur bei neuem Snapshot, während eines Übergangs oder beim Ziehen, für die Bewegung der Rümpfe mit höchstens `rumpf_fps` 1 Bild/s und für die Heckwelle mit `welle_fps` 10 Bildern/s, solange ein eigener Rumpf fährt und im Bild ist. Fahren nur fremde Rümpfe im Bild, zeichnet die Karte mit `rumpf_fps`; ohne fahrende Rümpfe im Bild und ohne Übergang ruht sie (Formel `bildrate`). Reduzierte Bewegung schaltet Heckwelle und alle Übergänge der Karte ab; es erscheint nur das Schlussbild.
+16. **Render-on-Demand.** Neu gezeichnet wird nur bei neuem Snapshot, während eines Übergangs oder beim Ziehen, für die Bewegung der Rümpfe mit höchstens `rumpf_fps` 1 Bild/s und für die Heckwelle mit `welle_fps` 10 Bildern/s, solange ein eigener Rumpf fährt und im Bild ist. Fahren nur fremde Rümpfe im Bild, zeichnet die Karte mit `rumpf_fps`; ohne fahrende Rümpfe im Bild und ohne Übergang ruht sie (Formel `bildrate`). Reduzierte Bewegung schaltet Heckwelle und alle Übergänge der Karte ab; es erscheint nur das Schlussbild. Die Belebung zeichnet mit `zier_fps`, solange sie sich bewegt (Regel 17); ihr Takt fällt mit dem der Heckwelle zusammen, sodass beide zusammen nie mehr Bilder kosten als der schnellere allein (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+**Belebung** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+17. **Zier bleibt leiser als jedes Zeichen.** Zier belebt die Karte und meldet nichts. Für alle Elemente gilt:
+    - **Ebene.** Zier liegt nur in zwei Zierebenen: **Z1** zwischen Ebene 1 (Meer) und 2 (Land und Küste), **Z2** zwischen Ebene 2 und 3 (fremde Linien). Sie liegt damit unter jeder Linie, jedem Hafen, jedem Rumpf, jeder Marke und jedem Namen. Die Ebenen 1 bis 14 und ihre Zeichenliste sind mit und ohne Zier gleich.
+    - **Kein Ziel.** Ein Tipp auf Zier trifft, was ohne sie dort läge (Regel 15).
+    - **Platz.** Zier wählt zuletzt und ändert nie die Platzwahl (Regel 10). Wellen, Fischerboote und Möwen halten mit ihrer ganzen Bahn `zier_luft` 12 dp Abstand zu Namen, Zahlen, Frachtpunkten, Engpass-Marke, Kerbe und dem Bahnenband; Fischerboote auch zu Routen. Findet ein Element keinen Platz, entfällt es. Neu geprüft wird das nur zusammen mit der Platzwahl (Regel 11).
+    - **Ton.** Nie Messing, nie Zinnober, nie volles Knochenweiß. Freie Zier hat höchstens 3,14:1 gegen den Petrol-Grund (Ton der Küstenlinie), Kran und Container am Kai höchstens 4,59:1 (Fremd 1). Jeder Name behält über Zier in jeder Phase mindestens 4,5:1.
+    - **Kein Einfluss.** Zier liest höchstens Lesesichten, schreibt nie und ändert weder Prüfsumme noch Spielstand. Lage und Phase kommen aus festen Darstellungsdaten und einer eigenen Zier-Uhr, nie aus dem Zufall der Simulation; gleiche Phase ergibt das gleiche Bild.
+    - **Wann sie sich bewegt.** Nur in den Darstellungen Ruhe (ohne offenes Sheet, Panel, Halbblatt oder Bogen) und Eröffnungsfahrt. In Rückkehr-Einsetzen und Nachweis-Folge und unter einem offenen Sheet steht sie still, damit das Zeichen allein spricht. In Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg steht sie still und ihre Deckkraft fällt mit der Abdeckung in 200 ms auf 30 %. Im Lauf fehlt sie. Im Hintergrund steht die Zier-Uhr; danach läuft sie an derselben Stelle weiter, ohne nachzuholen. Heckwelle und Kielwasser folgen Regel 9 und 20.
+    - **Reduzierte Bewegung.** Wellen, Brandung, Wolken, Fischerboote, Kran und Container stehen in ihrer Ruhelage. Möwen, Lichtkegel und Kielwasser entfallen, vom Leuchtfeuer bleibt der Punkt.
+    - **Graustufen.** Zier unterscheidet sich von Zeichen durch Form, Ort und geringeren Kontrast, nie nur durch den Farbton.
+18. **Freie Zier.** Maße in Einheiten des Referenzraums (Regel 3); alle Werte sind Startwerte aus dem Entwurf.
+
+    | Element | Ebene | Zu sehen | Form und Bewegung | Grenze |
+    | ---- | ---- | ---- | ---- | ---- |
+    | Wellen | Z1 | Übersicht, Nahsicht | kurze, weiche Wellenstriche, etwa 10 Einheiten lang, heben und senken sich versetzt und wandern langsam; höchstens `wellen_zahl` 380 in der Welt | nur auf dem Meer |
+    | Brandung | Z1 | Übersicht, Nahsicht | zwei helle Säume laufen in rund 6 s auf die Küste zu und blenden dabei auf und ab, Deckkraft höchstens 20 % | unter Land und Küstenlinie |
+    | Fischerboote | Z1 | Übersicht, Nahsicht | `boote_zahl` 7 kleine Boote mit Segel in Seitenansicht, höchstens 8 dp, Ecken gerundet; dümpeln in einem Feld von 14 × 9 Einheiten | nie auf oder an einer Route; tragen weder Bug noch Laderaum-Segment eines Rumpfs |
+    | Wolken | Z2 | Übersicht, Nahsicht | `wolken_zahl` 6 weiche Flecken mit versetztem Schatten, ziehen in 150 bis 290 s über die Karte; Aufhellung höchstens 6 %, Schatten höchstens 15 % | unter allen Zeichen; über Land und Meer; zwei Wolken überlagern sich nie |
+    | Möwen | Z2 | Übersicht, Nahsicht | `moewen_zahl` 9 weiche Bögen, kreisen langsam um Häfen; der Flügelschlag ist klein | ohne spitzen Winkel; ihre Bahn ist frei von Namen und Marken |
+    | Leuchtfeuer | Z2 | Übersicht, Nahsicht | ein heller Punkt an der Küste nahe dem Heimathafen, ein weicher Lichtkegel dreht sich in `leucht_ms` 9 000 einmal; Deckkraft des Punkts 40 %, des Kegels höchstens 25 % | der Kegel blendet über Land und in Richtung von Namen und Marken aus; kein Blinken |
+
+    In der Übersicht sind Fischerboote und Möwen mit `zier_klein` 0,5 gezeichnet.
+19. **Kran und Container am Kai.** Beide stehen auf Z2 in der Nahsicht und in der Eröffnungsfahrt, nur an Häfen einer eigenen Linie, in der Übersicht nie. Sie zeigen nie etwas, das der Simulation widerspricht:
+    - **Container.** `kisten = min(kisten_max, ab_div(teu_mit_weg, teu_je_kiste))` mit `teu_je_kiste` 30 und `kisten_max` 16; `teu_mit_weg` sind die wartenden TEU mit Weg im eigenen Netz, dieselbe Quelle wie die gefüllten Frachtpunkte. 0 bis 29 TEU zeigen keine Kiste, ab 480 TEU bleibt es bei 16. Die Zahl wechselt nur mit dem Snapshot, ohne Übergang. Genau zählen die Frachtpunkte.
+    - **Kran.** Der Haken bewegt sich nur, solange ein eigenes Schiff im Zustand „Am Kai“ an diesem Hafen liegt; sonst steht der Kran still. Er trägt keine Kiste, weil die Lesesicht nicht sagt, ob gelöscht oder geladen wird. Ausnahme: Eröffnungsfahrt (Regel 21).
+    - **Platz.** Beide wählen nach dem Reede-Feld einen freien Platz neben dem Hafen, immer mit der Ausdehnung von 16 Kisten. Ist keiner frei, entfallen beide zusammen.
+20. **Kielwasser.** Neben jedem fahrenden eigenen Rumpf laufen auf Z2 je Seite bis zu drei kurze helle Striche vom Bug schräg nach hinten und blenden aus, mit derselben Dauer und Phase wie die Heckwelle (Schiffe und Reisen) und mit `welle_fps`. Es bleibt innerhalb von 6 dp neben der Rumpfkante und 8 dp hinter dem Heck. Wie die Heckwelle (Regel 9) beginnt es erst neben dem Hafenpunkt des Starthafens. Die drei Marken der Heckwelle bleiben unverändert. Stehende und fremde Rümpfe haben kein Kielwasser.
+21. **Eröffnungsfahrt.** Einstieg (19) zeigt nach der Gründung einmal die erste Reise des Startschiffs gerafft. Ablauf, Texte und Dauer gehören 19, die Karte folgt seinen Rufen:
+    - Sie fährt in `eroeffnung_ms` 800 (ease-in-out) auf den Start- und den Zielhafen, mit `eroeffnung_faktor` 3,5 mal `massstab_ue`, und am Ende ebenso zurück in die Übersicht.
+    - Sie setzt nur das Startschiff auf seinen `rumpf_ort` zur Zeit, die 19 je Bild gibt; alles andere bleibt beim Snapshot. Namen, Taktringe, Belebung, Heckwelle und Kielwasser sind zu sehen.
+    - Beim Laden und Löschen trägt der Kran Kisten, eine je `teu_je_kiste`, denn Menge und Richtung dieser Reise stehen fest. Was noch nicht geladen ist, steht so lange am Kai.
+    - Auf Ruf steht neben dem Zielhafen einmal der Erlös dieser Reise, etwa „+ 6.300“, mit dem Wert aus der Lesesicht von Wirtschaft und Abrechnung. Fehlt der Wert, entfällt der Text.
+    - Sie meldet keinen Treffer. Endet oder überspringt 19 die Fahrt, steht das Bild des aktuellen Snapshots.
+    - Bei reduzierter Bewegung gibt es weder Kamerafahrt noch geraffte Fahrt. War der Tab im Hintergrund, steht danach das Schlussbild.
 
 ### States and Transitions
 
@@ -98,7 +134,7 @@ Zwei unabhängige Achsen.
 | Zustand | Was anders ist | Hinein | Hinaus |
 | ---- | ---- | ---- | ---- |
 | Ruhe | Grundbild | Standard | – |
-| Lauf (Zeitraffer) | Petrol-Tief; Positionen waagrecht gestaucht für den 56-dp-Streifen von System 16; keine Namen, Marken, Frachtpunkte, Prognose, Nachweis, Heckwelle; ein Tipp meldet nur „Lauf beenden“ an 16; Ausschnitt fest auf Übersicht | Ruf von 16 beim Öffnen | 16 meldet Ende: Streifen hinaus (16), Karte in 150 ms auf volle Breite und Petrol-Grund |
+| Lauf (Zeitraffer) | Petrol-Tief; Positionen waagrecht gestaucht für den 56-dp-Streifen von System 16; keine Namen, Marken, Frachtpunkte, Prognose, Nachweis, Heckwelle, Belebung; ein Tipp meldet nur „Lauf beenden“ an 16; Ausschnitt fest auf Übersicht | Ruf von 16 beim Öffnen | 16 meldet Ende: Streifen hinaus (16), Karte in 150 ms auf volle Breite und Petrol-Grund |
 | Rückkehr-Einsetzen | Marken und Frachtpunkte setzen ein (Engpass und Grundsätze, 200 ms), danach schließt der Nachweis (Folge in Nachweis) | Meldung „Ende“ von 16, nach Lauf, nach Aufholen oder ohne Lauf (Zeitraffer, Zustände) | Ende der Folge, oder Tipp: sofort Schlussbild. In beiden Fällen meldet die Karte 16 einmal „Ende der Einsetz-Folge“, ohne bereiten Nachweis direkt nach den Marken, bei reduzierter Bewegung im selben Bild wie das Schlussbild |
 | Nachweis-Folge (im Besuch) | Folge des Schließens nach Nachweis (Visual/Audio), ohne Einsetzen der Marken | ein Nachweis wird Bereit, während die Karte frei ist (kein Sheet, Fokus, Einstieg, Halbblatt), oder die Karte wird mit einem bereiten Nachweis frei, auch direkt nach dem Schließen des Halbblatts (Nachweis, „Ergebnis wird während eines Besuchs fertig“; Zeitraffer, Edge Cases) | Ende der Folge, oder Tipp: sofort Schlussbild. Keine Meldung; 17 wartet nach seiner Regel 18 |
 | Fokus | Abdeckung, Freistellung nach Brennpunkte und Maßnahmen | Ruf von 17 mit Brennpunkt | Ruf von 17, 200 ms |
@@ -106,8 +142,9 @@ Zwei unabhängige Achsen.
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
 | Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „ein Hafen“ (Schiffs- und Kaikauf): Abdeckung wie „Wählen“; frei bleiben die wählbaren Häfen, nicht wählbare stehen hohl, der gewählte trägt einen Ring statt einer Ziffer; Treffer wertet 17 (Entscheidungs-Oberfläche Regel 19; UX-Spec `investieren.md`, IV10, Entscheidung des Nutzers 2026-12-08, kein neues Verhalten der Karte außer dieser Kennzeichnung). Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
 | Einstieg | Abdeckung neutral und höher; frei bleibt nur das gerufene Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens oder Brennpunkt-Marke) samt Führungsring | Ruf von 19 | Ruf von 19 |
+| Eröffnungsfahrt | Ausschnitt auf Start- und Zielhafen, Startschiff zur Zeit von 19, Belebung an (Regel 21; Entscheidung des Nutzers 2026-12-24, neuer Einstieg) | Ruf von 19 nach der Gründung | Ruf von 19, 800 ms zur Übersicht; bei „Überspringen“ ohne Übergang |
 
-Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt. Kommt während Rückkehr-Einsetzen oder Nachweis-Folge ein solcher Ruf, steht zuerst das Schlussbild, dann gilt der Ruf.
+Lauf und Eröffnungsfahrt schließen alle anderen Darstellungen aus. Wie sich die Belebung je Darstellung verhält, steht in Regel 17. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt. Kommt während Rückkehr-Einsetzen oder Nachweis-Folge ein solcher Ruf, steht zuerst das Schlussbild, dann gilt der Ruf.
 
 ### Interactions with Other Systems
 
@@ -123,10 +160,11 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 | Nachweis | liest | Bahnen mit Nachweis, Zustand Bereit oder Gesehen, Reihenfolge | Nachweis |
 | Ereignisse (klein) | liest | Ereignis je Hafen: angekündigt oder aktiv, Schub oder Flaute | Ereignisse |
 | KI-Reederei | indirekt | Linien und Rümpfe über Liniennetz und Schiffe; Fremd 1, Linie 2 dp (beantwortet KI-Reederei Open Question 6) | Karte |
-| Reederei-Identität (18) | liest | Hausfarbe | Reederei-Identität |
+| Reederei-Identität (18) | liest | Hausfarbe; Heimathafen für das Leuchtfeuer (Regel 18) | Reederei-Identität |
+| Wirtschaft und Abrechnung | liest | Erlös der laufenden Periode, nur für die Eröffnungsfahrt (Regel 21) | Wirtschaft und Abrechnung |
 | Zeitraffer, Rückkehr, Logbuch (16) | gibt und erhält | 16 ruft Lauf, gibt die Zeit des gezeigten Stands, meldet Ende und die Halbblatt-Oberkante (Regel 7); die Karte meldet „Tipp im Lauf“ und „Ende der Einsetz-Folge“ | Karte |
 | Entscheidungs-Oberfläche (17) | gibt und erhält | 17 ruft Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, meldet Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte |
-| Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element und vor einem Teil „Welt“; die Karte liefert dessen Rechteck | Karte |
+| Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element und vor einem Teil „Welt“; die Karte liefert dessen Rechteck. Für die Eröffnungsfahrt (Regel 21) ruft 19 Beginn mit Schiff und beiden Häfen, die gezeigte Zeit je Bild, Umschlag, Erlös und Ende | Karte |
 | Audio (26) | – | Die Karte spielt keine Töne | – |
 
 **Abgleich:** Brennpunkte und Maßnahmen (Visual/Audio, Zeile „Karte, `grundsatz_setzen`“) und Prognose (Visual/Audio, Entscheidung des Nutzers 2026-11-14) zeichnen beide einen offenen Messing-Bogen um den Hafen; die Karte folgt Prognose. Der Nachzug in Brennpunkte und Maßnahmen ist ausgeführt (2026-11-16).
@@ -280,17 +318,24 @@ Ein Hafen oder eine Linie mit Brennpunkt hat Rang 1. Liegt der Tipp im Kreis `r_
 
 The bildrate formula is defined as:
 
-`bildrate_ruhe = welle_fps` falls ein eigener fahrender Rumpf im Bild ist und keine reduzierte Bewegung gilt; sonst `rumpf_fps` falls irgendein fahrender Rumpf im Bild ist; sonst 0. Während Übergang oder Ziehen: Bildrate des Geräts.
+`bildrate_ruhe = max(rate_rumpf, rate_zier)`
+
+`rate_rumpf = welle_fps` falls ein eigener fahrender Rumpf im Bild ist und keine reduzierte Bewegung gilt; sonst `rumpf_fps` falls irgendein fahrender Rumpf im Bild ist; sonst 0.
+
+`rate_zier = zier_fps` falls sich Belebung nach Regel 17 bewegt und mindestens eines ihrer Elemente im Bild ist; sonst 0 (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
+
+Der langsamere Takt fällt auf Bilder des schnelleren; die Raten addieren sich nie. Während Übergang oder Ziehen: Bildrate des Geräts.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | welle_fps | int | 4 bis 15 | data file | Bilder je Sekunde für die Heckwelle, Startwert 10 (Entscheidung des Nutzers; Gerätetest entscheidet) |
+| zier_fps | int | 4 bis 15 | data file | Bilder je Sekunde für die Belebung, vorsichtiger Startwert 10: nicht mehr als die Heckwelle heute; am iPhone nicht gemessen (OQ-11) |
 | rumpf_fps | float | 0,2 bis 2 | data file | Bilder je Sekunde für die Rumpfbewegung, Startwert 1 |
 | welle_weg | float | 8 | constant | Weg einer Wellenmarke in 1,6 s (Schiffe und Reisen) |
 
 **Output Range:** 0 bis 15 Bilder/s im Leerlauf. Schrittweite der Welle `welle_weg / 1,6 / welle_fps` = 0,5 dp bei 10/s, 1,25 dp bei 4/s.
-**Example:** Ein Rumpf fährt 300 dp in 27,9 h, also 0,5 dp in 3 Minuten; bei 1 Bild/s bewegt er sich 0,003 dp je Bild. Mit Welle: 10 statt 60 Bildern/s, ein Sechstel.
+**Example:** Ein Rumpf fährt 300 dp in 27,9 h, also 0,5 dp in 3 Minuten; bei 1 Bild/s bewegt er sich 0,003 dp je Bild. Mit Welle: 10 statt 60 Bildern/s, ein Sechstel. Mit Belebung und Welle bei je 10: weiter 10, nicht 20. Neu ist: Die Karte ruht mit Belebung auch ohne fahrende Rümpfe nicht mehr, sie zeichnet dann 10 statt 0 bis 1 Bilder/s.
 
 ### rumpf_ort
 
@@ -366,7 +411,11 @@ The stauchung_x formula is defined as:
 - **If beim Ziehen ein neuer Snapshot kommt**: Der Inhalt aktualisiert sich, der Ausschnitt folgt weiter dem Finger.
 - **If in der Nahsicht eine Linie angelegt oder aufgelöst wird**: Die Platzwahl läuft (Regel 11), der Ausschnitt bleibt.
 - **If der Tab im Hintergrund liegt**: Die Karte zeichnet nichts. Bei der Rückkehr kommt das Bild aus dem aktuellen Snapshot ohne Übergang; ob ein Lauf startet, entscheidet System 16.
-- **If reduzierte Bewegung während eines Besuchs umgeschaltet wird**: Die Heckwelle hört sofort auf; Übergänge gelten ab dem nächsten.
+- **If reduzierte Bewegung während eines Besuchs umgeschaltet wird**: Heckwelle, Kielwasser und Belebung hören sofort auf (Regel 17); Übergänge gelten ab dem nächsten.
+- **If die Lesesicht der Fracht fehlt**: An diesem Hafen stehen keine Container; der Kran steht still. Die freie Zier läuft weiter.
+- **If ein Schiff mit leerem Umschlag am Kai liegt**: Der Kran bewegt sich trotzdem, denn das Schiff belegt den Kai; er trägt nie eine Kiste (Regel 19).
+- **If die Platzwahl neu läuft, während sich Belebung bewegt**: Elemente ohne freie Bahn entfallen, neue erscheinen, beides zusammen mit der neuen Platzwahl und ohne Sprung der übrigen.
+- **If `teu_je_kiste` und `teu_je_punkt` verschieden grob zählen**: Es können Kisten stehen, bevor der erste Frachtpunkt erscheint (30 bis 119 TEU). Das ist gewollt; beide steigen und fallen mit derselben Menge.
 - **If eine Nachweis-Bahn außerhalb des Ausschnitts liegt**: Schlussbild ohne Animation, kein Nachholen (Nachweis, Schließen der Striche).
 
 ## Dependencies
@@ -387,7 +436,8 @@ Mockup: `.playwright-mcp/kn-deps.png`.
 | Fracht und Nachfrage | weich | Wartende TEU je Hafen mit und ohne Weg, je Linie und Richtung; `teu_je_punkt` | Approved; nennt dieses System |
 | Ereignisse (klein) | weich | Ereignis je Hafen (Lesesicht Regel 13) | Approved; nennt dieses System |
 | KI-Reederei | weich, indirekt | über Liniennetz und Schiffe; Linie 2 dp in Fremd 1 (beantwortet deren Open Question 6) | Approved; nennt dieses System |
-| Reederei-Identität (18) | weich | Hausfarbe (`hausfarbe_hex`); ohne sie Minze `#40D0B0` | Approved (Nachzug 2026-11-21); weicher Kreis 15 ↔ 18: die Karte liest nur einen Farbwert, 18 zeichnet über die Karte |
+| Reederei-Identität (18) | weich | Hausfarbe (`hausfarbe_hex`); ohne sie Minze `#40D0B0` | Approved (Nachzug 2026-11-21); weicher Kreis 15 ↔ 18: die Karte liest nur Farbwert und Heimathafen (Leuchtfeuer, Regel 18; ohne ihn entfällt es), 18 zeichnet über die Karte |
+| Wirtschaft und Abrechnung | weich | Erlös der laufenden Periode, nur für die Eröffnungsfahrt (Regel 21); ohne ihn entfällt der Text | Approved; nennt die Eröffnungsfahrt (Visual/Audio) |
 
 Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weiter (Edge Cases, Daten).
 
@@ -398,7 +448,7 @@ Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weite
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Darstellung Lauf (Stauchung, ohne Namen, Marken, Prognose), Ende des Laufs, Rückkehr-Einsetzen mit Meldung „Ende der Einsetz-Folge“, Auto-Versatz bei Halbblatt-Oberkante |
 | Entscheidungs-Oberfläche (17) | hart | Treffer, Ruf Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Auto-Versatz bei Sheet-Oberkante, Element-Rechtecke, Freihaltezone |
 | Reederei-Identität (18) | hart | Karte als Fläche, auf der die Hausfarbe sichtbar wird |
-| Einstieg (19) | hart | Abdeckung Einstieg, Führungsring, Element-Rechtecke |
+| Einstieg (19) | hart | Abdeckung Einstieg, Führungsring, Element-Rechtecke, Eröffnungsfahrt (Regel 21) |
 | Audio (26, Alpha) | weich | Nichts; die Karte spielt keine Töne |
 
 **Nachzüge in anderen GDDs** (je eigene Freigabe des Nutzers; alle fünf am 2026-11-16 freigegeben und eingetragen)
@@ -417,6 +467,16 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | ---- | ---- | ---- | ---- | ---- | ---- |
 | `nah_faktor` | 2 | 1,5 bis 3 | Überblick geht beim Ziehen verloren | Nahsicht bringt kaum Platz | `ring_luft` (in der Nahsicht überlappen Stapel seltener) |
 | `welle_fps` | 10/s | 4 bis 15 | Akkulast | Welle ruckelt (1,25 dp je Bild bei 4) | `rumpf_fps`; Gerätetest entscheidet (Entscheidung des Nutzers) |
+| `zier_fps` | 10/s | 4 bis 15 | Akkulast; über `welle_fps` steigt die Bildrate der ganzen Karte | Wellen und Möwen ruckeln | `welle_fps` (es gilt der höhere Wert); OQ-11. Höher erst nach der Messung am iPhone |
+| `wellen_zahl` | 380 | 0 bis 600 | Unruhe, Zeichenkosten | Meer wirkt leer | `zier_luft` |
+| `wolken_zahl` / `moewen_zahl` / `boote_zahl` | 6 / 9 / 7 | 0 bis 12 je Art | Zier lenkt vom Netz ab | Karte wirkt leer | `zier_luft` |
+| `zier_luft` | 12 dp | 8 bis 24 | Kaum noch Zier an dichten Häfen | Zier rückt an Namen und Marken | Platzwahl |
+| `zier_klein` | 0,5 | 0,3 bis 1 | Möwen und Boote konkurrieren in der Übersicht mit Rümpfen | nicht mehr erkennbar | `nah_faktor` |
+| `leucht_ms` | 9 000 ms | 6 000 bis 20 000 | Kegel wirkt still | Kegel wirkt wie ein Signal | – |
+| `teu_je_kiste` | 30 | 10 bis 60 | Stapel ändert sich selten | `kisten_max` früh erreicht | `teu_je_punkt`, `kisten_max` |
+| `kisten_max` | 16 | 8 bis 24 | Stapel braucht mehr freien Platz am Hafen | Stapel wirkt immer voll | `teu_je_kiste` |
+| `eroeffnung_faktor` | 3,5 | 2 bis 4 | Häfen rücken aus dem Bild | Umschlag nicht erkennbar | `nah_faktor` |
+| `eroeffnung_ms` | 800 ms | 400 bis 1 500 | Einstieg zieht sich | Kamerafahrt wirkt wie ein Sprung | – |
 | `rumpf_fps` | 1/s | 0,2 bis 2 | Akkulast ohne sichtbaren Gewinn | Rümpfe springen sichtbar | `welle_fps` (ist sie aktiv, gilt ihre Rate) |
 | `r_hafen` | 22 dp | 18 bis 28 | Linien nahe Häfen nicht mehr tippbar | Ziel unter 44 dp (Säule 2) | `r_linie` |
 | `r_linie` | 22 dp | 14 bis 28 | Falsche Linie an Knoten | Linie schwer zu treffen | `r_hafen` (ein großer Hafenradius überdeckt Linien in Hafennähe) |
@@ -437,7 +497,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 
 ## Visual/Audio Requirements
 
-`art-director`-Linse angewendet (Lean-Modus, nicht eigens konsultiert). Mockup: `.playwright-mcp/kn-visual.png`. Gilt: Art Bible Abschnitte 1 bis 4, besonders „Ecke heißt Aussage“, „Ruhe ist Normalzustand“ sowie „Beschriftung und Freiraum“. Farben, Strichstärken und Formen der Zeichen legt das Fachsystem fest, dem das Zeichen gehört; die Karte übernimmt sie und fügt keine eigenen hinzu.
+`art-director`-Linse angewendet (Lean-Modus, nicht eigens konsultiert). Mockup: `.playwright-mcp/kn-visual.png`. Gilt: Art Bible Abschnitte 1 bis 4, besonders „Ecke heißt Aussage“, „Ruhe ist Normalzustand“ sowie „Beschriftung und Freiraum“. Farben, Strichstärken und Formen der Zeichen legt das Fachsystem fest, dem das Zeichen gehört; die Karte übernimmt sie und fügt keine eigenen Zeichen hinzu. Eigene Formen der Karte sind nur die Belebung (Regeln 17 bis 20): Sie ist Zier und kein Zeichen (Entscheidung des Nutzers 2026-12-24, neuer Einstieg).
 
 **Eigene Ereignisse der Karte**
 
@@ -449,10 +509,14 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | Platzwahl-Wechsel im Besuch | Name, Frachtpunkte oder Reede gleiten in den neuen Sektor (Entscheidung des Nutzers) | 150 ms, ease-out | Springen ohne Übergang |
 | Ende des Laufs | Karte auf volle Breite, Grund von Petrol-Tief zu Petrol-Grund | 150 ms, ease-out | Schlussbild sofort |
 | Heckwelle eigener Rümpfe | Gestalt nach Schiffe und Reisen, am Starthafen nach Regel 9, gezeichnet mit `welle_fps` | dauerhaft, solange gefahren wird | aus |
+| Kielwasser eigener Rümpfe | Regel 20, gezeichnet mit `welle_fps` | dauerhaft, solange gefahren wird | aus |
+| Belebung (Wellen, Brandung, Wolken, Möwen, Fischerboote, Leuchtfeuer) | Regeln 17 und 18, gezeichnet mit `zier_fps` | dauerhaft in Ruhe, langsam und weich | steht still; Möwen und Lichtkegel entfallen |
+| Kran | Haken bewegt sich, solange ein eigenes Schiff am Kai liegt (Regel 19) | dauerhaft während der Liegezeit | steht still |
+| Kamerafahrt der Eröffnungsfahrt | Regel 21 | 800 ms, ease-in-out | entfällt |
 
 **Grenzen des Stils**
 
-- Kein Pulsieren, kein Glow, kein Schatten, keine Partikel, kein Wackeln. Kein Ereignis der Karte nutzt Messing, Zinnober oder Hausfarbe als Signal; diese Farben tragen nur die Zeichen ihrer Fachsysteme.
+- **Zeichen** pulsieren, glühen und wackeln nie und werfen keinen Schatten; kein Ereignis löst Partikel aus. Das gilt ausdrücklich auch für Engpass-Marke, Taktringe und Routen. Bewegen darf sich daneben nur die Belebung in den Grenzen der Regeln 17 bis 20; Wolkenschatten und Lichtkegel sind die einzigen Ausnahmen für Schatten und Licht (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). Kein Ereignis der Karte nutzt Messing, Zinnober oder Hausfarbe als Signal; diese Farben tragen nur die Zeichen ihrer Fachsysteme.
 - Die Nahsicht hat kein eigenes Kennzeichen auf der Karte. Der Knopf in der Leiste von System 17 zeigt dann „Welt“ statt „Nah“ (Entscheidung des Nutzers). Eine Mini-Übersicht gibt es nicht.
 - Auswahl zeigt sich nur über die Abdeckung (Fokus, Linienfilter, Hafenauswahl). Die Karte zeichnet keinen eigenen Auswahlring; den Führungsring des Einstiegs legt System 19 fest.
 - Fremde Linien stehen 2 dp in Fremd 1 unter allen eigenen Zeichen (Ebenenfolge, Regel 3).
@@ -461,7 +525,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 
 - Graustufentest: Route, fremde Linie, Prognose (gestrichelt), Nachweis und Engpass-Marke müssen ohne Farbe unterscheidbar bleiben (AC-28). Unterscheidung tragen Strichart und Form, nicht der Farbton.
 - Farbfehlsicht: Die Engpass-Marke trägt ihre Form (Raute mit Kante in Knochenweiß) in mindestens 16 dp; am Referenzgerät prüfen. Godot 4.7 zeichnet CanvasItem-Linien ohne Antialiasing-Saum, daher wirken 1,5-dp-Ringe dünner als im Mockup (Open Question).
-- Reduzierte Bewegung: siehe Tabelle; nur Schlussbilder, Heckwelle aus.
+- Reduzierte Bewegung: siehe Tabelle; nur Schlussbilder, Heckwelle und Kielwasser aus, Belebung steht (Regel 17).
 
 **Audio**
 
@@ -471,7 +535,7 @@ Die Karte spielt keine eigenen Töne. Töne zu Ereignissen gehören den Fachsyst
 
 ## Game Feel
 
-Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruhig unter dem Finger liegt und sofort antwortet, aber nie zappelt.
+Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruhig unter dem Finger liegt und sofort antwortet, auf der leise das Meer lebt, aber nie etwas zappelt.
 
 | Ziel | Wert | Messung |
 | ---- | ---- | ---- |
@@ -479,7 +543,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 | Erste sichtbare Antwort auf einen Tipp | höchstens 100 ms nach Finger hoch; der Übergang (Abdeckung, Auto-Versatz) beginnt im nächsten Bild | Bildaufnahme am Referenzgerät |
 | Ziehen in der Nahsicht | Karte folgt dem Finger 1:1, höchstens ein Bild Versatz, mit der Bildrate des Geräts | Bildaufnahme am Referenzgerät |
 | Loslassen nach dem Ziehen | kein Schwung: die Karte steht sofort (Entscheidung des Nutzers); Weltrand bremst hart, kein Gummiband (F2) | Sichtprüfung |
-| Bewegungsübergänge | nur zwischen 150 und 250 ms (Tabelle in Visual/Audio); einzige kürzere Blende ist das Einblenden der Namen mit 100 ms nach dem Nahsicht-Wechsel | Sichtprüfung |
+| Bewegungsübergänge | nur zwischen 150 und 250 ms (Tabelle in Visual/Audio), außer der Kamerafahrt der Eröffnungsfahrt (Regel 21); einzige kürzere Blende ist das Einblenden der Namen mit 100 ms nach dem Nahsicht-Wechsel | Sichtprüfung |
 
 - **Kein eigenes Tipp-Echo.** Die Karte zeigt beim Tipp keinen Ring, Puls oder Farbblitz. Die Antwort ist die Abdeckung der Karte oder das Sheet von System 17. Ein Tipp auf „leer“ ohne offenes Panel zeigt nichts.
 - **Gewicht.** Die Karte wirkt schwer und still: keine Feder, kein Nachschwingen, kein Überschießen. Alle Kurven sind ease-out oder ease-in-out, nie elastisch.
@@ -553,7 +617,7 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 - **AC-5** (`dichte_stufe`) **GIVEN** einen Hafen, dessen Korridor eine fremde Route berührt, **WHEN** die Platzwahl läuft, **THEN** ist die Stufe 2. Wird die Route entfernt und ist der Korridor nur ohne `dichte_puffer` frei, bleibt Stufe 2; ist er mit Puffer frei, ist die Stufe beim nächsten Lauf 1. Ankünfte und Abfahrten ohne Platzwahl ändern die Stufe nie. Ohne Platz für Reihe und Reede ist die Stufe 3.
 - **AC-6** (`ringe_ueberlappen`) **GIVEN** Hamburg und Rotterdam mit eigenen wendenden Linien, **WHEN** bei den Maßstäben 0,790, 0,653 und 0,536 gerechnet wird, **THEN** ist das Ergebnis falsch, wahr und wahr. Bei genau 40 dp Abstand ist es falsch.
 - **AC-7** (`treffer`) **GIVEN** `KN_M` in der Übersicht, **WHEN** getippt wird, **THEN** gilt: 10 dp neben Rotterdam und 6 dp neben der Route Rotterdam–Dakar → Hafen Rotterdam; dasselbe mit Engpass in Rotterdam → Brennpunkt; auf einen fahrenden Rumpf → seine Linie; auf einen Rumpf im Reede-Feld → nächster Hafen; 23 dp neben allem → leer; gleicher Abstand zu zwei Häfen → kleinere Kennung; ist die Linie Rotterdam–Dakar aus dem Takt, meldet ein Tipp 10 dp neben Rotterdam den Hafen und ein Tipp auf den Bogen außerhalb beider Hafenkreise den Brennpunkt der Linie; bei x = 20 oder in der Freihaltezone → keine Meldung.
-- **AC-8** (`bildrate`) **GIVEN** Fake-Lesesichten, **WHEN** die Bildrate im Leerlauf bestimmt wird, **THEN** ist sie 10 mit einem fahrenden eigenen Rumpf im Bild, 1 mit nur fremden fahrenden, 0 ohne fahrende und 1 bei reduzierter Bewegung mit eigenem fahrenden Rumpf.
+- **AC-8** (`bildrate`) **GIVEN** Fake-Lesesichten, **WHEN** die Bildrate im Leerlauf bestimmt wird, **THEN** ist sie 10 mit einem fahrenden eigenen Rumpf im Bild, 1 mit nur fremden fahrenden, 0 ohne fahrende und 1 bei reduzierter Bewegung mit eigenem fahrenden Rumpf. Diese Werte gelten bei stehender Belebung. Bewegt sich Belebung im Bild und ist `zier_fps` 10, ist die Bildrate in den ersten drei Fällen 10, nie 11 oder 20; bei reduzierter Bewegung bleibt sie 1 beziehungsweise 0.
 - **AC-9** (`rumpf_ort`) **GIVEN** einen Abschnitt von 10 000 s auf einem Bogen von 120 dp, **WHEN** `t − t_start` 3600 ist, **THEN** steht der Rumpf 43,2 dp hinter dem Start. Bei `t_ankunft = t_start` steht er am Ziel, bei `t < t_start` am Start, bei `t > t_ankunft` am Ziel.
 - **AC-10** (`stauchung_x`) **GIVEN** 390 dp Breite im Lauf, **WHEN** gestaucht wird, **THEN** ist der Faktor 0,856, Bild-x 0 der Übersicht liegt bei 56 dp, Referenz-x 0 bei 91,0 dp, und Strichstärken und Zeichengrößen der Zeichenliste sind unverändert.
 - **AC-11** (Regel 14, Gesten) **GIVEN** eine Fake-Eingabe mit Touch-ID −160538692, **WHEN** Bewegungen von 11 und 12 dp sowie Dauern von 499 und 500 ms gesendet werden, **THEN** ist nur 11 dp bei 499 ms ein Tipp. In der Übersicht ändert Ziehen den Ausschnitt nicht, in der Nahsicht folgt er 1:1 ohne Nachlauf. Ein zweiter Finger ändert nichts.
@@ -576,7 +640,7 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 **Integration**
 
 - **AC-24** (Regel 7, 17) **GIVEN** `KN_REF`, `FAKE_17` und den Brennpunkt Rotterdam (Fokus-Rechteck 160 bis 520), **WHEN** `FAKE_17` Fokus ruft und die Sheet-Oberkante 470 meldet, **THEN** verschiebt sich die Karte in 200 ms um −66 dp, die Abdeckung liegt mit 70 % auf den Ebenen 3 bis 12; beim Schließen fährt sie in 200 ms zurück. Bei reduzierter Bewegung beides ohne Übergang.
-- **AC-25** (Lauf, 16) **GIVEN** `FAKE_16` ruft Lauf auf `KN_M` mit Engpass, Prognose, Nachweis und fahrenden Rümpfen, **WHEN** gezeichnet wird, **THEN** enthält die Zeichenliste keine Namen, Marken, Frachtpunkte, Bahnen und keine Heckwelle, der Grund ist `#082C38`, und ein Tipp sendet „Lauf beenden“. Meldet `FAKE_16` das Ende, ist die Karte nach 150 ms auf voller Breite, und die Marken setzen nach Engpass und Grundsätze ein.
+- **AC-25** (Lauf, 16) **GIVEN** `FAKE_16` ruft Lauf auf `KN_M` mit Engpass, Prognose, Nachweis und fahrenden Rümpfen, **WHEN** gezeichnet wird, **THEN** enthält die Zeichenliste keine Namen, Marken, Frachtpunkte, Bahnen und keine Heckwelle, beide Zierebenen sind unsichtbar, der Grund ist `#082C38`, und ein Tipp sendet „Lauf beenden“. Meldet `FAKE_16` das Ende, ist die Karte nach 150 ms auf voller Breite, und die Marken setzen nach Engpass und Grundsätze ein.
 - **AC-26** (KI-Reederei, Engpass) **GIVEN** eine KI-Linie mit Stau und eine eigene Linie, **WHEN** gezeichnet wird, **THEN** ist die KI-Linie 2 dp in `#9C9888` ohne Ringe, Stundenmarken, Messing, Nachweis und Engpass-Marke.
 - **AC-27** (Einstieg, 19) **GIVEN** `FAKE_19` ruft den Führungsring für Hafen Hamburg, **WHEN** die Karte antwortet, **THEN** liefert sie das Element-Rechteck von Hamburg samt Ringen und Name, und Fokus oder Linienfilter enden (der letzte Ruf gilt).
 
@@ -590,10 +654,10 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 
 **Leistung und Gerät** (iPhone 18 Pro, Safari-Tab, Web-Build)
 
-- **AC-33** **GIVEN** `KN_S1` mit fahrenden eigenen Rümpfen, **WHEN** 60 s Leerlauf gemessen werden, **THEN** liegt die Bildrate bei 10 ± 1; ohne fahrende eigene Rümpfe bei höchstens 1; beim Ziehen in der Nahsicht bei mindestens 55 FPS.
+- **AC-33** **GIVEN** `KN_S1` mit fahrenden eigenen Rümpfen, **WHEN** 60 s Leerlauf gemessen werden, **THEN** liegt die Bildrate bei 10 ± 1, mit und ohne bewegte Belebung; ohne fahrende eigene Rümpfe und bei stehender Belebung bei höchstens 1; beim Ziehen in der Nahsicht bei mindestens 55 FPS.
 - **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; jeder Platzwahl-Schritt endet nach dem Hafen, mit dem `platzwahl_bild_us` erreicht ist, gemessen mit einem eingespeisten Messgerät statt der Wanduhr. Die Summe eines Laufs von höchstens 16 ms ist ein Messwert am Referenzgerät beim Bau der Karte (vorläufig, Open Questions OQ-1) und kein Teil dieses Tests.
 - **AC-35** **GIVEN** den Safari-Tab, **WHEN** gepincht, doppelt getippt, oben nach unten gezogen und vom linken Rand gewischt wird, **THEN** ändert sich der Seitenzoom nicht, die Seite lädt nicht neu, und die Karte meldet nichts; beim Doppeltipp meldet sie höchstens einen Treffer, den des ersten Tipps, im selben Bild (Entscheidung des Nutzers 2026-12-22).
-- **AC-36** (Advisory) **GIVEN** 30 min Leerlauf mit und ohne Heckwelle, **WHEN** der Akkuverbrauch gemessen wird, **THEN** stehen beide Werte im Beleg `kn-akku.md`; über das 1,5-fache entscheidet der Nutzer über `welle_fps`.
+- **AC-36** (Advisory) **GIVEN** 30 min Leerlauf ohne Heckwelle und Belebung, nur mit Heckwelle und mit beiden, **WHEN** der Akkuverbrauch gemessen wird, **THEN** stehen alle drei Werte im Beleg `kn-akku.md`; über das 1,5-fache des ersten Werts entscheidet der Nutzer über `welle_fps` und `zier_fps`.
 - **AC-37** (Hafenauswahl) **GIVEN** `KN_M` und `FAKE_17`, **WHEN** `FAKE_17` Hafenauswahl für Rotterdam ruft, **THEN** liegt in 200 ms die Abdeckung mit 70 % auf den Ebenen 3 bis 12, frei bleiben Rotterdam, seine Marke und die eigenen Routen, die Rotterdam anlaufen; ein folgender Ruf Fokus ersetzt die Hafenauswahl (der letzte Ruf gilt).
 - **AC-38** (Platzwahl-Wechsel) **GIVEN** `KN_M` mit dem Namen Rotterdam in Sektor 2, **WHEN** ein neuer Snapshot eine Route durch Sektor 2 legt, **THEN** gleitet der Name in 150 ms in seinen neuen Sektor; bei reduzierter Bewegung steht er im nächsten Bild dort.
 - **AC-39** (Game Feel) **GIVEN** Nahsicht und ein Ziehen von 100 dp, **WHEN** der Finger losgelassen wird, **THEN** ändert sich der Versatz im nächsten Bild nicht mehr (kein Schwung), und während des Ziehens weicht der Versatz höchstens ein Bild vom Finger ab.
@@ -606,6 +670,18 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 - **AC-46** (Regel 10, kurze Strecke; Entscheidung des Nutzers 2026-12-23) **GIVEN** zwei Häfen mit eigener Linie und Kernen 48 dp auseinander, **WHEN** ein Küstenfrachter auf Abfahrt wartet, **THEN** beginnt sein Rumpf 10 dp und endet 24 dp vom eigenen Kern, entlang der Route gemessen, ohne Zahl. **WHEN** drei Schiffe warten, **THEN** steht dort ein Rumpf und die Zahl 3 daneben, von der Route weg, auch in Stufe 1. Bei 32 dp beginnt der Rumpf 7 dp vom Kern. Bei 106 dp gilt die Reihe ab 31 dp mit bis zu drei Rümpfen. Bei 48 dp berühren weder Name, Marke noch Frachtpunkte den Korridor, solange ein freier Platz bleibt; der Korridor endet dort 29 dp vom Kern. **WHEN** statt auf Abfahrt ein Küstenfrachter auf einen Kai wartet, **THEN** steht sein Rumpf bei 48 und bei 32 dp an denselben Plätzen, Bug zum Hafen, ohne Zahl; bei zwei Schiffen steht dort ein Rumpf und die Zahl 2 daneben, in den Stufen 1 bis 3. **WHEN** bei 48 dp ein Schiff auf Abfahrt und zwei auf einen Kai warten, **THEN** steht in den Stufen 1 und 2 dort genau ein Rumpf und die Zahl 3 daneben. Bei 106 dp gilt die Kette auf der Route ab 31 dp mit bis zu drei Rümpfen.
 - **AC-47** (Regel 9, Heckwelle am Starthafen; Entscheidung des Nutzers 2026-12-23) **GIVEN** ein fahrender eigener Küstenfrachter zur Phase 0, **WHEN** er 17, 19, 27 und 35 dp vom Kern des Starthafens entfernt ist, **THEN** zeigt er 0, 1, 2 und 3 Marken, und keine liegt auf oder hinter dem Hafenpunkt. Das gilt in jedem Maßstab der Karte, gemessen im Bild.
 
+**Belebung und Eröffnungsfahrt** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
+
+- **AC-48** (Regel 17, leiser als jedes Zeichen) **GIVEN** `KN_M` mit allen Zeichenarten und feste Zier-Phasen, **WHEN** mit und ohne Belebung gezeichnet und an 50 Punkten getippt wird, **THEN** sind Zeichenliste, Platzwahl und Treffer gleich, Kommando-Log und Prüfsumme unverändert, und jedes Zierelement liegt auf Z1 oder Z2.
+- **AC-49** (Regel 17, Zustände) **GIVEN** laufende Belebung, **WHEN** nacheinander Ruhe, offenes Sheet, Fokus, Nachweis-Folge, Lauf und wieder Ruhe gelten, **THEN** bewegt sie sich, steht, steht mit 30 % Deckkraft, steht, fehlt und läuft von derselben Phase weiter. Nach 60 s im Hintergrund ist die Phase dieselbe wie davor.
+- **AC-50** (Regel 17, reduzierte Bewegung) **GIVEN** laufende Belebung, **WHEN** reduzierte Bewegung eingeschaltet wird, **THEN** sind zwei Bilder im Abstand von 2 s ohne fahrende Rümpfe gleich; Möwen, Lichtkegel und Kielwasser fehlen, der Punkt des Leuchtfeuers steht.
+- **AC-51** (Regel 17, Abstand und Kontrast) **GIVEN** `KN_M` und `KN_S1` in Übersicht und Nahsicht, **WHEN** 12 gleichmäßig verteilte Phasen geprüft werden, **THEN** hält jede Welle, jedes Fischerboot und jede Möwe 12 dp zu Namen, Zahlen, Frachtpunkten, Marken, Kerben und Bahnenband, kein Boot liegt näher als 12 dp an einer Route, und jeder Name hat gegen den Untergrund mindestens 4,5:1.
+- **AC-52** (Regel 19, Container) **GIVEN** ein Hafen einer eigenen Linie in der Nahsicht, **WHEN** 0, 29, 30, 120, 480 und 900 TEU mit Weg warten, **THEN** stehen dort 0, 0, 1, 4, 16 und 16 Kisten. 120 TEU ohne Weg ergeben 0. In der Übersicht und an einem Hafen ohne eigene Linie steht keine Kiste.
+- **AC-53** (Regel 19, Kran) **GIVEN** ein Hafen einer eigenen Linie, **WHEN** kein eigenes Schiff, eines in „Wartet auf Kai“, eines „Am Kai“ und eines in „Wartet auf Abfahrt“ dort liegt, **THEN** bewegt sich der Haken nur im dritten Fall, und er trägt keine Kiste.
+- **AC-54** (Regel 20, Kielwasser) **GIVEN** ein fahrender eigener Rumpf fern von Häfen, dazu ein stehender eigener und ein fahrender fremder, **WHEN** gezeichnet wird, **THEN** hat nur der erste ein Kielwasser, höchstens 6 dp neben der Rumpfkante und 8 dp hinter dem Heck; seine drei Marken der Heckwelle sind unverändert. Auf dem Hafenpunkt des Starthafens liegt kein Strich.
+- **AC-55** (Regel 21, Eröffnungsfahrt) **GIVEN** `FAKE_19` ruft die Eröffnungsfahrt Hamburg–Rotterdam mit 120 TEU und einem Erlös von 6 300, **WHEN** er Laden, Fahrt, Löschen, Erlös und Ende ruft, **THEN** liegen beide Häfen im Bild, das Startschiff steht zur Mitte der Reisezeit auf der halben Bogenlänge, der Kran bewegt je Umschlag 4 Kisten, „+ 6.300“ steht einmal neben Rotterdam, kein Tipp meldet einen Treffer, und 800 ms nach dem Ende steht die Übersicht des aktuellen Snapshots. Ohne Erlöswert fehlt der Text. Bei reduzierter Bewegung gibt es kein Zwischenbild.
+- **AC-56** (Visual) `kn-belebt.png`, `kn-belebt-nah.png` und `kn-belebt-grau.png` **GIVEN** `KN_M` mit einem Engpass, einer Prognose und einem Nachweis, **WHEN** aufgenommen, **THEN** sind Route, Engpass-Marke, Prognose, Nachweis und Rümpfe auch in Graustufen von jeder Zier zu unterscheiden, und keine Zier hat einen spitzen Winkel. Ob der Blick zuerst auf die Marke fällt, beurteilt der Nutzer am Bild.
+
 ## Open Questions
 
 Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 und steht dort.
@@ -616,9 +692,10 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | OQ-2 | Erkennt ein Spieler in drei Sekunden, wo es klemmt („Drei-Sekunden-Blick“)? | `game-designer` | erster MVP-Spieltest |
 | OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). Für 19 beantwortet (Einstieg, Interactions, 2026-11-19: Ruf mit oder ohne Element, Rechteck, Ende des Rufs; Ring als offener Bogen). Für 16 beantwortet (Zeitraffer, Rückkehr, Logbuch, Interactions, 2026-11-21: Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; Meldungen „Tipp im Lauf“ und „Ende der Einsetz-Folge“). | `game-designer` | `/design-system` für 16 und 19 |
 | OQ-4 | Wie werden Browser-Zoom und Doppeltipp-Zoom im Web-Export technisch gesperrt? | `technical-director` (ADR) | vor `/create-epics` |
-| OQ-5 | Wie viel Akku kostet die Heckwelle mit `welle_fps` 10 (AC-36)? Über dem 1,5-fachen entscheidet der Nutzer über `welle_fps`. | `performance-analyst` | Prüfpunkt A |
+| OQ-5 | Wie viel Akku kostet die Heckwelle mit `welle_fps` 10 (AC-36)? Über dem 1,5-fachen entscheidet der Nutzer über `welle_fps`. Seit 2026-12-24 misst AC-36 auch die Belebung (OQ-11). | `performance-analyst` | Prüfpunkt A |
 | OQ-6 | Wirken 1,5-dp-Ringe in Godot 4.7 ohne Antialiasing-Saum zu dünn? | `technical-artist` | Gerätetest vor `/create-epics` |
 | OQ-7 | Reicht die Engpass-Marke mit 16 dp bei Farbfehlsicht am Gerät? | `art-director` | Gerätetest vor `/create-epics` |
 | OQ-8 | Braucht die Karte eine Textalternative (Liste der Häfen, Linien, Brennpunkte) für Screenreader? | `ux-designer` | bis Alpha |
 | OQ-9 | ~~Welche Schriftgröße haben Hafennamen?~~ Beantwortet für das MVP: 12 dp (UX-Spec `hauptbildschirm.md`, D2, 2026-12-06; UI Requirements, Text). | `ux-designer` | erledigt |
 | OQ-10 | ~~Wechselt die Karte ohne Übergang auf den neuen Übersichtsmaßstab, wenn ein Hinweisband erscheint oder verschwindet?~~ Beantwortet 2026-12-08 vom Nutzer: ohne Übergang, wie bei einer Änderung des Bildmaßes (`massstab_ue`). | Nutzer | erledigt |
+| OQ-11 | Welche Bildrate und welchen Akkuverbrauch hat die Belebung am iPhone? **Nicht gemessen.** Bis dahin gilt `zier_fps` 10 als vorsichtiger Startwert. Messen: AC-33 und AC-36 auf dem iPhone 18 Pro. Ist es zu viel, sinkt zuerst `zier_fps`, dann `wellen_zahl` (Entscheidung des Nutzers 2026-12-24, neuer Einstieg). | `performance-analyst` | vor der Freigabe der Belebung |
