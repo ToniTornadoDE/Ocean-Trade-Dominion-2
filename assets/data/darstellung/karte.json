@@ -99,5 +99,14 @@
  "fracht_zahl_stellen": 4,
  "petrol_hoch": "#184C58",
  "kueste": "#648084",
- "kueste_strich": 1
+ "kueste_strich": 1,
+  "zier_luft": 12,
+  "zier_abdeckung": 0.3,
+  "kiel_striche": 3,
+  "kiel_strich_l": 4,
+  "kiel_strich_b": 1,
+  "kiel_luft": 2,
+  "kiel_neben": 6,
+  "kiel_hinten": 8,
+  "kiel_deckkraft": 0.5
 }

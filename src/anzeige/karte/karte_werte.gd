@@ -19,7 +19,9 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"abdeckung_rand", "bahn_strich", "bahn_luecke", "bahn_punkt", "bahn_punkt_luft", "staerke_klein", "staerke_mittel",
 		"staerke_gross", "kerbe_b", "kerbe_h", "kerbe_luft", "bogen_luft", "marke_rand", "marke_kerbe", "marke_start", "marke_luft", "marke_luft_platz",
 		"schwinden_ms", "taktring_strich", "taktring_luft", "kern_ring_luft", "stundenmarke_l", "stundenmarke_strich",
-		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich", "ziffer_luft"]
+		"stundenmarke_min", "fracht_zahl_stellen", "kueste_strich", "ziffer_luft",
+		"zier_luft", "zier_abdeckung", "kiel_striche", "kiel_strich_l", "kiel_strich_b", "kiel_neben", "kiel_hinten",
+		"kiel_deckkraft"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief", "messing",
 		"zinnober", "petrol_hoch", "kueste"]
@@ -30,7 +32,7 @@ const BAHNENBAND_MAX: float = 24.0
 const DOPPELTIPP_MS_MIN: float = 200.0
 const DOPPELTIPP_MS_MAX: float = 500.0
 ## Zahlenfelder, die 0 oder größer sein müssen.
-const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
+const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse", "kiel_luft"]
 
 ## Hausfarbe, wenn die Lesesicht der Reederei-Identität fehlt oder leer ist (Minze, Reederei-Identität Edge Cases).
 var hausfarbe_rueckfall: Color = Color.BLACK
@@ -225,6 +227,19 @@ var stundenmarke_min: float = 0.0
 ## Stellen der Zahl hinter den Frachtpunkten, mit denen die Platzwahl den Bogen reserviert (Story 005/026: Bogen statt
 ## Rechteck; 4 Stellen reichen bis 9 990 TEU).
 var fracht_zahl_stellen: float = 0.0
+## Zier (Regel 17): Abstand zu Namen, Zahlen, Frachtpunkten, Marken und Kerben in dp; Deckkraft-Anteil unter einer vollen
+## Abdeckung (30 %).
+var zier_luft: float = 0.0
+var zier_abdeckung: float = 0.0
+## Kielwasser (Regel 20; Story 028): Striche je Seite, ihre Länge und Breite in dp, Luft zwischen Rumpfkante und Strich am Bug,
+## Grenze neben der Rumpfkante und hinter dem Heck in dp, Deckkraft am Bug.
+var kiel_striche: float = 0.0
+var kiel_strich_l: float = 0.0
+var kiel_strich_b: float = 0.0
+var kiel_luft: float = 0.0
+var kiel_neben: float = 0.0
+var kiel_hinten: float = 0.0
+var kiel_deckkraft: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -248,6 +263,8 @@ static func aus_text(roh: String) -> KarteWerte:
 			return null
 		w.set(feld, float(zahl))
 	if w.abdeckung_deckkraft > 1.0 or w.einstieg_deckkraft > 1.0 or w.marke_start > 1.0 or w.ring_luecke_grad >= 360.0:
+		return null
+	if w.zier_abdeckung > 1.0 or w.kiel_deckkraft > 1.0 or w.kiel_striche != floorf(w.kiel_striche):
 		return null
 	if w.welle_marken != floorf(w.welle_marken) or w.teu_je_punkt != floorf(w.teu_je_punkt) or not _rumpf_klassen_lesen(d.get("rumpf_klassen"), w):
 		return null

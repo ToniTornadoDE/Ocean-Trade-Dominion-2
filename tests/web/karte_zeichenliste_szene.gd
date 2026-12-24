@@ -6,7 +6,8 @@
 ## Story 016 (`karte/karte_ruhebild_beleg.gd`), mit `&fall=r18_<fall>` den Beleg der Story 018 (`karte/karte_ruempfe_beleg.gd`),
 ## mit `&fall=r19_<fall>` den Beleg der Story 019 (`karte/karte_fracht_beleg.gd`), mit `&fall=r20_<fall>` den Beleg der Story 020 (`karte/karte_fracht_bewegung_beleg.gd`), mit `&fall=r25_<fall>` oder `r26_<fall>` den Beleg der Stories 025/026 (`karte/karte_engpass_beleg.gd`), mit `&fall=r21_<fall>` oder `r22_<fall>`
 ## den Beleg der Stories 021/022 (`karte/karte_bahnen_beleg.gd`), mit `&fall=kn_<fall>` die Belege mit `KN_M`/`KN_S1`
-## (`karte/karte_kn_beleg.gd`), mit `&fall=kl_<fall>` die Leistungsmessung der Story 023 (`karte/karte_leistung_beleg.gd`).
+## (`karte/karte_kn_beleg.gd`), mit `&fall=kl_<fall>` die Leistungsmessung der Story 023 (`karte/karte_leistung_beleg.gd`),
+## mit `&fall=r27_<fall>`, `r28_<fall>` oder `r37_<fall>` die Belege der Stories 027, 028 und 037 (`karte/karte_zier_beleg.gd`).
 ## Maßstab 0,790 und Versatz (40,9, 71) sind die Werte von `KN_REF` (Story 003). Nur Testgerüst, kein Spielcode.
 extends Control
 
@@ -21,6 +22,7 @@ const BELEG_G: GDScript = preload("res://tests/web/karte/karte_gegenstuecke_bele
 const BELEG_025: GDScript = preload("res://tests/web/karte/karte_engpass_beleg.gd")
 const BELEG_020: GDScript = preload("res://tests/web/karte/karte_fracht_bewegung_beleg.gd")
 const BELEG_KN: GDScript = preload("res://tests/web/karte/karte_kn_beleg.gd")
+const BELEG_ZIER: GDScript = preload("res://tests/web/karte/karte_zier_beleg.gd")
 const LEISTUNG: GDScript = preload("res://tests/web/karte/karte_leistung_beleg.gd")
 
 
@@ -64,6 +66,10 @@ func _ready() -> void:
 	if str(argumente.get("fall", "")).begins_with("r21_") or str(argumente.get("fall", "")).begins_with("r22_"):
 		# Beleg der Stories 021 und 022 (Bahnen, Nachweislinie, Kerbe).
 		BELEG_021.zeigen(self, str(argumente["fall"]))
+		return
+	if str(argumente.get("fall", "")).left(4) in ["r27_", "r28_", "r37_"]:
+		# Belege der Zier und der Vorschau (Stories 027, 028, 037).
+		BELEG_ZIER.zeigen(self, str(argumente["fall"]))
 		return
 	if str(argumente.get("fall", "")).begins_with("g_"):
 		# Belege mit Karte und Entscheidungs-Oberfläche in einem Bild (Stories 016, 017, 022, 025).

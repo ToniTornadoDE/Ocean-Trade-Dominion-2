@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 42 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 042 am 2026-12-24; Stand 2026-12-24: 16 Done, 8 In Review, 2 In Progress, 5 Ready, 11 Blocked); Tabelle unter „Stories“
+> **Stories**: 42 angelegt (001 bis 026 am 2026-12-21 mit `/create-stories karte`, 027 bis 042 am 2026-12-24; Stand 2026-12-24: 16 Done, 9 In Review, 2 In Progress, 4 Ready, 11 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -90,7 +90,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | In Review | ADR-0007, ADR-0005 |
 | 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | In Review | ADR-0007, ADR-0009 |
 | 027 | [Container am Kai und stehender Kran](story-027-container-und-kran-am-kai.md) | Visual/Feel | Ready | ADR-0007 |
-| 028 | [Kielwasser neben fahrenden eigenen Rümpfen](story-028-kielwasser.md) | Visual/Feel | Ready | ADR-0007, ADR-0009 |
+| 028 | [Kielwasser neben fahrenden eigenen Rümpfen](story-028-kielwasser.md) | Visual/Feel | In Review | ADR-0007, ADR-0009 |
 | 029 | [Zier-Uhr mit Takt, Wellen und Brandung](story-029-zier-uhr-wellen-und-brandung.md) | Visual/Feel | Blocked | ADR-0007, ADR-0003, ADR-0009 |
 | 030 | [Wolken mit Schatten](story-030-wolken.md) | Visual/Feel | Blocked | ADR-0007 |
 | 031 | [Möwen und Fischerboote](story-031-moewen-und-fischerboote.md) | Visual/Feel | Blocked | ADR-0007 |

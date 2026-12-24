@@ -44,6 +44,11 @@ var transform: KarteTransform = null
 ## Zeichenliste dieses Bildes in Zeichenfolge; Test-Seam „Zeichenliste lesen“ (TR-karte-012).
 var zeichenliste: Zeichenliste = null
 
+## Sichtbare Zeit in ms, zu der Heckwelle und Kielwasser dieses Bildes stehen (nur Darstellung).
+var sicht_ms: int = 0
+## Fahrtstrecke je fahrendem Schiff ab dem Kern seines Starthafens in dp (Kielwasser, Story 028).
+var rumpf_wege: Dictionary[int, float] = {}
+
 
 ## Baut die Ebenen der Zeichenliste, alle mit der Kennung von [member snapshot_id].
 func ebenen_anlegen() -> void:

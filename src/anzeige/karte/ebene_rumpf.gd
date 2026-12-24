@@ -52,6 +52,8 @@ class Rumpf extends RefCounted:
 class Ergebnis extends RefCounted:
 	var ruempfe: Array[Zeichenliste.Element] = []
 	var heckwellen: Array[Zeichenliste.Element] = []
+	## Fahrtstrecke je fahrendem Rumpf ab dem Kern des Starthafens in dp.
+	var wege: Dictionary[int, float] = {}
 
 	## Heckwellen und Rümpfe in Zeichenfolge (die Heckwelle unter ihrem Rumpf).
 	func elemente() -> Array[Zeichenliste.Element]:
@@ -117,6 +119,7 @@ static func bauen(ruempfe: Array[Rumpf], t: float, spieler: int, werte: KarteWer
 		var richtung: Vector2 = KarteBogen.richtung_bei(bogen, l)
 		var ebene: int = Zeichenliste.EBENE_FAHRENDE_EIGENE if eigen else Zeichenliste.EBENE_FAHRENDE_FREMDE
 		var rumpf: Zeichenliste.Element = _element(ebene, r.quelle, p, richtung, r, eigen, werte)
+		erg.wege[r.quelle] = l * massstab
 		if eigen and heckwelle:
 			for m: Zeichenliste.Element in welle(r.quelle, p, richtung, rumpf.groesse, r.ueberfuehrung, sicht_ms, werte):
 				# Hinteres Ende der Marke, gemessen ab dem Kern des Starthafens entlang der Route in dp.

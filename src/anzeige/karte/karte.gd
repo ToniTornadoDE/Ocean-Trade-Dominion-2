@@ -194,6 +194,8 @@ var _zier_land: Node2D = null
 # Einträge, mit denen Meer und Land zuletzt gezeichnet wurden.
 var _meer_eintraege: Array[Zeichenliste.Eintrag] = []
 var _land_eintraege: Array[Zeichenliste.Eintrag] = []
+# Kielwasser (Regel 20; Story 028): ein CanvasItem über dem Land, das mit der Karte neu zeichnet.
+var _kielwasser: Node2D = null
 
 
 # Meer (Ebene 1) und Land (Ebene 2) sind eigene CanvasItems hinter der Karte (`show_behind_parent`, Reihenfolge im Baum).
@@ -205,6 +207,10 @@ func _init() -> void:
 	_zier_land = _untergrund_anlegen("ZierUeberLand")
 	_meer.draw.connect(func() -> void: _untergrund_zeichnen(_meer, _meer_eintraege))
 	_land.draw.connect(func() -> void: _untergrund_zeichnen(_land, _land_eintraege))
+	_kielwasser = Node2D.new()
+	_kielwasser.name = "Kielwasser"
+	_zier_land.add_child(_kielwasser)
+	_kielwasser.draw.connect(func() -> void: KarteKielwasser.netz(kielwasser(), zier_deckkraft(), _werte).zeichnen(_kielwasser))
 
 
 func _untergrund_anlegen(name_: String) -> Node2D:
@@ -383,6 +389,7 @@ func zeichen_anforderungen() -> int:
 func _zeichnen() -> void:
 	_anforderungen += 1
 	queue_redraw()
+	_kielwasser.queue_redraw()
 	_untergrund_pruefen()
 
 
@@ -473,7 +480,7 @@ func _ankuendigen(delta_ms: float) -> void:
 
 # Sichtbarer Inhalt der Zeichenliste ohne die Lage fahrender Rümpfe und Heckwellen: Die bewegt nur der Takt.
 func _sichtbare_signatur(b: KarteBild) -> int:
-	var teile: Array = []
+	var teile: Array = [b.bewegung_reduziert]
 	for e: Zeichenliste.Eintrag in b.zeichenliste.eintraege():
 		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE or e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
 			teile.append([e.ebene, e.quelle, e.form])
@@ -529,6 +536,52 @@ func wellen_aufrufe() -> int:
 ## Zahl der Marken der Heckwellen im letzten `_draw`; für Tests und Messungen.
 func wellen_marken() -> int:
 	return _wellen_marken
+
+
+## Deckkraft-Anteil der Zier (Regel 17): 1 ohne Abdeckung, unter einer vollen Abdeckung `zier_abdeckung`; dazwischen gleitet
+## er mit der Abdeckung.
+func zier_deckkraft() -> float:
+	if _abdeckung.art == KarteAbdeckung.ART_KEINE:
+		return 1.0
+	var voll: float = _werte.einstieg_deckkraft if _abdeckung.art == KarteAbdeckung.ART_EINSTIEG else _werte.abdeckung_deckkraft
+	return lerpf(1.0, _werte.zier_abdeckung, clampf(_abdeckung.deckkraft.jetzt() / voll, 0.0, 1.0))
+
+
+## Striche des Kielwassers im letzten Bild (Regel 20; Story 028): neben fahrenden eigenen Rümpfen, leer bei reduzierter
+## Bewegung und im Lauf.
+func kielwasser() -> Array[KarteKielwasser.Strich]:
+	var aus: Array[KarteKielwasser.Strich] = []
+	if _bild == null or _bild.zeichenliste == null or _bild.bewegung_reduziert or _lauf_zustand.sichtbar():
+		return aus
+	var sperren: Array[KarteKielwasser.Sperre] = []
+	var gelesen: bool = false
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		if e.ebene != Zeichenliste.EBENE_FAHRENDE_EIGENE or e.form != Zeichenliste.FORM_RUMPF:
+			continue
+		if not gelesen:
+			gelesen = true
+			sperren = _zier_sperren()
+		aus.append_array(KarteKielwasser.striche(e.punkte[0], e.punkte[1], e.groesse, e.breite,
+				EbeneRumpf.heckwelle_phase(e.quelle, _bild.sicht_ms, int(_werte.heckwelle_ms)),
+				_bild.rumpf_wege.get(e.quelle, 0.0), sperren, _werte))
+	return aus
+
+
+# Namen, Zahlen, Frachtpunkte, Marken und Kerben des letzten Bildes: Zu ihnen hält Zier `zier_luft` Abstand (Regel 17).
+func _zier_sperren() -> Array[KarteKielwasser.Sperre]:
+	var aus: Array[KarteKielwasser.Sperre] = []
+	var schrift: Font = get_theme_default_font()
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		if e.punkte.is_empty() or not (e.form == Zeichenliste.FORM_TEXT or e.ebene == Zeichenliste.EBENE_FRACHTPUNKTE
+				or e.ebene == Zeichenliste.EBENE_BESCHRIFTUNG or e.ebene == Zeichenliste.EBENE_ENGPASS):
+			continue
+		if e.form == Zeichenliste.FORM_KREIS or e.form == Zeichenliste.FORM_RING:
+			aus.append(KarteKielwasser.Sperre.rund(e.punkte[0], (e.groesse + e.strich) * 0.5))
+		else:
+			aus.append(KarteKielwasser.Sperre.eckig(_eintrag_rechteck(e, schrift)))
+	for k: KarteTreffer.Kerbe in kerben():
+		aus.append(KarteKielwasser.Sperre.rund(k.mitte, _werte.kerbe_b * 0.5))
+	return aus
 
 
 # Berührungen kommen als `InputEventScreenTouch`/`InputEventScreenDrag` an das `Control` unter dem Finger (ADR-0007 §7);
@@ -684,8 +737,9 @@ func host_port() -> KarteHostPort:
 ## reduzieren“. Nach dem ersten Ruf gilt immer der zuletzt gesetzte Wert; vorher die injizierte Quelle, sonst der Systemwert der Lage.
 func bewegung_reduziert_setzen(an: bool) -> void:
 	_bewegung_gesetzt = an
-	# Die Heckwelle hört sofort auf (TR-karte-011); Übergänge gelten ab dem nächsten.
+	# Heckwelle und Kielwasser hören sofort auf (TR-karte-011); Übergänge gelten ab dem nächsten.
 	queue_redraw()
+	_kielwasser.queue_redraw()
 
 
 ## Ruf von 17: Nahsicht einschalten (Regel 5; Story 010). Mitte ist die zuletzt angetippte Lage dieses Besuchs (Hafen
@@ -1827,9 +1881,11 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 				stehende[r.hafen] = []
 			stehende[r.hafen].append(r)
 	elemente.append_array(_stehende_zeichen(b, stehende, routen))
+	b.sicht_ms = _jetzt_ms()
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(fahrende,
 			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, _werte, bogen, lage,
-			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), _jetzt_ms(), b.transform.massstab)
+			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), b.sicht_ms, b.transform.massstab)
+	b.rumpf_wege = erg.wege
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_frachtpunkte(b))
 	elemente.append_array(_namen(b))
