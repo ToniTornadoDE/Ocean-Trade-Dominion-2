@@ -40,7 +40,7 @@ func beginnen(index: int) -> void:
 	_zeigen(ART_MARKE, StringName("t2_" + ort.art), {"hafen": ort.hafen, "linie": ort.linie}, 1)
 
 
-## „Weiter ›“ öffnet das Sheet, „Verstanden“ beendet den Teil.
+## „Ansehen“ öffnet das Sheet, „Verstanden“ beendet den Teil.
 func weiter() -> void:
 	if not laeuft():
 		return
@@ -99,6 +99,6 @@ func _zeigen(art: StringName, text_art: StringName, werte: Dictionary, n: int) -
 	s.text = _werte.text(text_art, werte)
 	s.zaehler = _werte.zaehler.format({"n": n, "anzahl": _ANZAHL})
 	s.links = _werte.ueberspringen if art == ART_MARKE else ""
-	s.rechts = _werte.weiter if art == ART_MARKE else _werte.verstanden
+	s.rechts = _werte.ansehen if art == ART_MARKE else _werte.verstanden
 	_schritt = s
 	schritt_gezeigt.emit(s)

@@ -90,7 +90,7 @@ func test_der_erste_annehmbare_brennpunkt_kommt_nach_dem_ruf_welt() -> void:
 	assert_array(_anschluss.rufe).is_equal(["waehlen 1", "welt", "marke"])
 	assert_str(_teil.schritt().zaehler).is_equal("1 / 2")
 	assert_str(_teil.schritt().links).is_equal("Überspringen")
-	assert_str(_teil.schritt().rechts).is_equal("Weiter ›")
+	assert_str(_teil.schritt().rechts).is_equal("Ansehen")
 	assert_str(String(_einstieg.zustand())).is_equal("teil2")
 
 
@@ -116,7 +116,7 @@ func test_texte_je_art_woertlich() -> void:
 			"Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.")
 
 
-func test_weiter_oeffnet_das_sheet_und_verstanden_setzt_den_wert() -> void:
+func test_ansehen_oeffnet_das_sheet_und_verstanden_setzt_den_wert() -> void:
 	_teil.beginnen(1)
 	_teil.weiter()
 	assert_str(_teil.schritt().zaehler).is_equal("2 / 2")

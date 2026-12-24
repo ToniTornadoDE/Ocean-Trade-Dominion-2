@@ -26,6 +26,7 @@
 ## Acceptance Criteria
 
 - [x] **AC-1 Öffnen (GDD AC-11).** „Weiter ›“ öffnet das Sheet des Brennpunkts als Ebene 1 mit Fokus, und der Umriss umgibt die Prognose-Zeile der ersten nicht gesperrten Maßnahme.
+  *(Hinweis 2026-12-24: Story 027 löst den Knopftext ab. In T2-1 steht jetzt „Ansehen“ statt „Weiter ›“, die Wirkung bleibt.)*
 - [ ] **AC-2 Lage (GDD AC-6, EI-UX-AC-11).** Die Textkarte deckt die Knopfzeile des Sheets und verdeckt die Prognose-Zeile auf keiner der drei Bildgrößen. Tipps auf die gedeckten Knöpfe erreichen das Sheet nicht.
 - [x] **AC-3 Ende (GDD AC-11).** „Verstanden“ setzt `teil2_fertig`, das Sheet bleibt offen und bedienbar. „Überspringen“ in T2-1 setzt den Wert ebenso. Der Kern hat in Teil 2 kein Kommando erhalten.
 

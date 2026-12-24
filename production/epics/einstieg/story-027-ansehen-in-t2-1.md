@@ -1,12 +1,12 @@
 # Story 027: „Ansehen“ in T2-1
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt)
+> **Last Updated**: 2026-12-24 (gebaut und geprüft)
 
 ## Context
 
@@ -33,7 +33,8 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Implementation Notes
 
-- Story 019 ist In Progress und nennt in AC-1 noch „Weiter ›“. Vor dem Bau klären, ob 019 zuerst abgeschlossen wird.
+- Story 019 ist In Progress und nannte in AC-1 „Weiter ›“; dort steht seit 2026-12-24 ein Hinweis auf diese Story.
+- **Gebaut 2026-12-24:** Der Text steht als `ansehen` in `textkarte.json`, wo alle Knöpfe der Textkarte stehen, nicht in `einstieg_texte.json`. „Weiter ›“ bleibt dort für Teil 1.
 
 ---
 
@@ -45,7 +46,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 
 ## Files
 
-- `assets/data/darstellung/einstieg_texte.json`, `src/anzeige/einstieg/einstieg_teil2.gd`
+- `assets/data/darstellung/textkarte.json`, `src/anzeige/einstieg/textkarte_werte.gd`, `src/anzeige/einstieg/einstieg_teil2.gd`
 - `tests/unit/einstieg/einstieg_teil2_test.gd`
 
 ---
@@ -63,7 +64,7 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 - `tests/unit/einstieg/einstieg_teil2_test.gd`
 - `production/qa/evidence/ei-t2-1.png` (neu aufgenommen)
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/einstieg/einstieg_teil2_test.gd` grün, `tests/unit/einstieg` 204 von 204; `production/qa/evidence/ei-t2-1.png` aus dem Web-Bau
 
 ---
 

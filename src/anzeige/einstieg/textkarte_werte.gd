@@ -25,7 +25,7 @@ const SCHRITTE: Dictionary = {
 	&"t2_leer": ["{linie}"],
 	&"t2_prognose": [],
 }
-const _TEXTE: Array[String] = ["ueberspringen", "weiter", "schlusswort", "verstanden", "zaehler"]
+const _TEXTE: Array[String] = ["ueberspringen", "weiter", "schlusswort", "ansehen", "verstanden", "zaehler"]
 const _FARBEN: Array[String] = ["grund", "schrift", "druck", "umriss"]
 const _MASSE: Array[String] = ["zaehler_deckkraft", "halbfett", "radius", "aussenrand", "innenrand", "abstand_leiste",
 	"titel_h", "titel_luft", "zeile_h", "zeilen_max", "text_luft", "knopf_h", "knopf_radius", "groesse_text",
@@ -35,10 +35,12 @@ const _MASSE: Array[String] = ["zaehler_deckkraft", "halbfett", "radius", "ausse
 
 ## Aufschrift des linken Knopfs.
 var ueberspringen: String = ""
-## Aufschrift des rechten Knopfs vor dem letzten Schritt.
+## Aufschrift des rechten Knopfs vor dem letzten Schritt von Teil 1.
 var weiter: String = ""
 ## Aufschrift des rechten Knopfs im letzten Schritt von Teil 1.
 var schlusswort: String = ""
+## Aufschrift des rechten Knopfs im ersten Schritt von Teil 2.
+var ansehen: String = ""
 ## Aufschrift des rechten Knopfs im letzten Schritt von Teil 2.
 var verstanden: String = ""
 ## Aufbau der Schrittanzeige mit `{n}` und `{anzahl}`.
