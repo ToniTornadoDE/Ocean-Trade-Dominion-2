@@ -41,7 +41,8 @@ Sichtbar auf jedem eigenen Schiff: So viele Kisten, wie es wirklich geladen hat,
 - Menge nur aus `ladung_teu` der Lesesicht Schiffe und Reisen.
 - Küstenfrachter: eine Reihe zu 4. Hochseefrachter: zwei Reihen, 5 Kisten je Segment.
 - Die Kisten sind Teil des Rumpf-Eintrags der Zeichenliste; Neuzeichnung nur mit dem Snapshot, kein neuer Takt.
-- `schiffe-und-reisen.md` nennt die Beladung bisher „nicht auf der Karte“; Wortlaut in `an-a.md`.
+- Besitz und Beladung stehen auch in `schiffe-und-reisen.md` (Tabelle „Klasse, Besitz, Beladung“, AC-49): Hausfarbe nur gedämpft auf den Kisten gefüllter eigener Rümpfe.
+- `production/qa/evidence/sr-zustaende.png` (Schiffe und Reisen AC-49) zeigt Rümpfe ohne Kisten und entsteht mit dieser Story neu.
 - Alle Werte liegen in `assets/data/darstellung/karte.json`; alle Formen werden selbst gezeichnet, ohne fremde Assets.
 
 ---
@@ -56,7 +57,7 @@ Sichtbar auf jedem eigenen Schiff: So viele Kisten, wie es wirklich geladen hat,
 
 - `src/anzeige/karte/ebene_rumpf.gd`, `src/anzeige/karte/ebene_stehend.gd`, `src/anzeige/karte/zeichenliste.gd`, `src/anzeige/karte/karte.gd`, `assets/data/darstellung/karte.json`
 - `tests/unit/karte/karte_ladung_rumpf_test.gd` (neu)
-- `production/qa/evidence/kn-ladung.png` (neu)
+- `production/qa/evidence/kn-ladung.png` (neu), `production/qa/evidence/sr-zustaende.png` (neu aufnehmen)
 - `production/qa/evidence/karte-039-evidence.md` mit Sign-off `art-director` (neu)
 
 ---
@@ -70,7 +71,7 @@ Sichtbar auf jedem eigenen Schiff: So viele Kisten, wie es wirklich geladen hat,
 ## Test Evidence
 
 **Story Type**: Visual/Feel
-**Required evidence**: `tests/unit/karte/karte_ladung_rumpf_test.gd` besteht; `production/qa/evidence/kn-ladung.png` + Sign-off in `production/qa/evidence/karte-039-evidence.md`.
+**Required evidence**: `tests/unit/karte/karte_ladung_rumpf_test.gd` besteht; `production/qa/evidence/kn-ladung.png` und neu aufgenommenes `production/qa/evidence/sr-zustaende.png` + Sign-off in `production/qa/evidence/karte-039-evidence.md`.
 
 **Status**: [ ] Not yet created
 
