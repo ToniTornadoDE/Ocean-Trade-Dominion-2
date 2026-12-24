@@ -36,8 +36,8 @@ ADR-0007: Darstellung, Lesesichten, Ereignisstrom. Darstellung liest je Bild ein
 ## Implementation Notes
 
 - Reine Funktion über einen Snapshot und `teil2_fertig`; Preise aus Weltdaten und Lesesicht, nicht aus Konstanten.
-- Z1 vergleicht `takt_h` jeder eigenen aktiven Linie mit `start_takt_stufe`, nicht mit einer festen 24. Es hat keinen Fortschritt.
-- Die Auswahl liefert neben Ziel und Stufe die Textwerte aus den Lesesichten: Wartezeit aus `t_abfahrt`, nächste freie Abfahrt aus `frei_ab`, Bedarf und Zahl der Schiffe, Preise. Fehlt ein Wert, meldet sie „kein Wert“, nie 0.
+- Z1 prüft jede eigene aktive Linie mit mindestens einem zugeteilten Schiff: `takt_h · 3600 < takt_stufen_s[start_takt_stufe]`. `start_takt_stufe` ist ein Index, `takt_h` sind Stunden. Z1 hat keinen Fortschritt.
+- Die Auswahl liefert neben Ziel und Stufe die Textwerte aus den Lesesichten: Wartezeit aus `t_abfahrt`, nächste freie Abfahrt aus `frei_ab_hin`, Bedarf und Zahl der Schiffe, Preise. Fehlt ein Wert, meldet sie „kein Wert“, nie 0.
 
 ---
 

@@ -1,7 +1,7 @@
 # Story 026: Zielkarte und Zielzeile
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Blocked — BLOCKED: wartet auf Story 025
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -37,7 +37,7 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 ## Implementation Notes
 
 - Muster L8 bis L11 in `design/ux/interaction-patterns.md`. Der Baustein bekommt Ziel, Stufe und Werte von 025 und liest selbst keine Lesesicht; der Test speist ihn mit festen Werten.
-- „12“, „24“, Preise und Zeiten sind Platzhalter, nie fester Text.
+- Taktstufen, Preise und Zeiten sind Platzhalter, nie fester Text.
 - Aufbau und Knopfstil der Textkarte wiederverwenden (`textkarte.gd`), aber ohne Eingabesperre.
 
 ---

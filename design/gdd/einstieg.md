@@ -113,13 +113,13 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 
 | Nr | Ziel | Erfüllt, wenn | Fortschritt |
 | ---- | ---- | ---- | ---- |
-| Z1 | Dichterer Takt | eine eigene aktive Linie dichter als alle 24 Stunden fährt, also auf einer kürzeren Stufe als `start_takt_stufe` steht (`takt_h`) | keiner; der Wechsel kostet nichts |
+| Z1 | Dichterer Takt | eine eigene aktive Linie mit mindestens einem zugeteilten Schiff dichter als alle 24 Stunden fährt, also `takt_h · 3600 < takt_stufen_s[start_takt_stufe]` gilt | keiner; der Wechsel kostet nichts |
 | Z2 | Erster Brennpunkt, gleich welcher Art (im Entwurf „erster Engpass“) | `teil2_fertig` true ist | keiner; es gibt nichts zu messen |
 | Z3 | Erste Fernlinie mit eigenem Schiff | eine eigene aktive Linie mit mindestens einem zugeteilten Schiff Häfen in mindestens zwei Regionen hat | bezahlte Teile und Kasse gegen Region, Linie und Schiff zusammen (Formulas, `ziel_fortschritt`) |
 
    Vier Segmente zeigen den Gesamtstand: die erste Fahrt und die drei Ziele. Ein Segment ist gefüllt, wenn sein Ziel erfüllt ist; das erste ist nach Teil 1 immer gefüllt.
 
-   **Z1 in Stufen.** Vorgeschlagen wird die nächste dichtere Stufe, 12 statt 24 Stunden; erfüllt ist Z1 auch mit 8 oder 6 Stunden. (a) Es gibt eine eigene aktive Linie: „Takt ändern“ öffnet das Linien-Panel der Startlinie, der eigenen aktiven Linie mit der kleinsten `quelle`. Den Takt setzt der Spieler dort selbst. (b) Es gibt keine eigene aktive Linie mehr: Der Text nennt den Preis einer neuen, und „Investieren“ öffnet das Blatt, sobald die Kasse ihn deckt. Der Grund für Z1 ist gemessen: Beim Starttakt wartet das Schiff nach der ersten Rundreise etwa 17,5 Stunden in Hamburg; mit Takt 12 Stunden steht die Kasse nach vier Tagen bei 137 408 bis 159 558 statt bei 105 008 bis 114 833, ohne dass der Spieler etwas bezahlt (echter Kern, Paket A, 2026-12-24).
+   **Z1 in Stufen.** Vorgeschlagen wird die nächste dichtere Stufe, 12 statt 24 Stunden; erfüllt ist Z1 auch mit 8 oder 6 Stunden. (a) Eine eigene aktive Linie hat ein Schiff: „Takt ändern“ öffnet das Linien-Panel der Startlinie; gibt es sie nicht mehr oder hat sie kein Schiff, gilt die eigene aktive Linie mit Schiff und der kleinsten `quelle`. Den Takt setzt der Spieler dort selbst. (b) Es gibt keine eigene aktive Linie mehr: Der Text nennt den Preis einer neuen, und „Investieren“ öffnet das Blatt, sobald die Kasse ihn deckt. (c) Es gibt eigene aktive Linien, aber keine hat ein Schiff: Der Text sagt, dass nichts fährt, und „Schiff zuteilen“ öffnet das Linien-Panel der mit der kleinsten `quelle`. Ein dichter Takt ohne Schiff erfüllt Z1 nicht. Der Grund für Z1 ist gemessen: Beim Starttakt wartet das Schiff nach der ersten Rundreise etwa 17,5 Stunden in Hamburg; mit Takt 12 Stunden steht die Kasse nach vier Tagen bei 137 408 bis 159 558 statt bei 105 008 bis 114 833, ohne dass der Spieler etwas bezahlt (echter Kern, Paket A, 2026-12-24).
 
    **Ehrliche Texte.** Ein Zieltext nennt nur, was die Lesesichten belegen; das gilt besonders für Zeiten. Z1 nennt eine Wartezeit nur, wenn das Schiff der Linie wirklich auf Abfahrt wartet (`t_abfahrt`), sonst die nächste freie Abfahrt ab dem Heimathafen (`frei_ab`), sonst keine Zeit. Er verspricht keinen Betrag. Der Erfüllt-Text nennt den Takt, den der Spieler gewählt hat, und sagt „doppelt so oft“ nur bei 12 Stunden. Braucht die Stufe mehr Schiffe, als die Linie hat (`schiffe_bedarf`, bei 6 Stunden zwei), sagt er das. Preise kommen immer aus den Lesesichten. Offene Erlöse zählen nie zur Kasse; sie stehen getrennt als „offen“.
 
@@ -257,7 +257,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 **Ziele** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg)
 
 - **If die Kasse im Dispo ist**: Der Balken steht auf 0, und der fehlende Betrag ist Preis minus Kasse, also mehr als der Preis.
-- **If der Spieler die einzige Fernlinie auflöst, ihr alle Schiffe nimmt oder keine eigene Linie mehr dichter als alle 24 Stunden fährt**: Z3 beziehungsweise Z1 ist wieder offen; beim nächsten Eintritt in Ruhe steht die Zielzeile, nicht die Karte.
+- **If der Spieler die einzige Fernlinie auflöst, ihr alle Schiffe nimmt oder keine eigene Linie mit Schiff mehr dichter als alle 24 Stunden fährt**: Z3 beziehungsweise Z1 ist wieder offen; beim nächsten Eintritt in Ruhe steht die Zielzeile, nicht die Karte.
 - **If ein Ziel erfüllt wird, während ein Sheet offen ist** (der Regelfall beim Kauf): Der Erfüllt-Text erscheint erst in Ruhe, nach Folge und Schließen eines Nachweises.
 - **If zwei Ziele im selben Besuch erfüllt werden, bevor Ruhe eintritt**: Nur der Erfüllt-Text des zuletzt erfüllten Ziels erscheint.
 - **If das Spiel nach dem Schreiben der neuen Welt, aber vor der Sicherung am Ende des Vorlaufs schließt** (Entscheidung des Nutzers 2026-12-24, neuer Einstieg): Der nächste Start holt ab `t_g` nach (Spielstand, Edge Cases). Lauf und Rückkehr-Ansicht von 16 entfallen, weil die Welt noch nie Live war (Zeitraffer Regel 1); danach gilt der Fall „gültiger Stand mit `teil1_fertig` false“.
@@ -477,13 +477,14 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 - **AC-30** (Integration, Regeln 4 und 7) **GIVEN** eine Gründung mit den Startwerten, **WHEN** der Kern nach Live geht, **THEN** ist die Spielzeit der Gründungszeitpunkt, das Startschiff ist in Rotterdam am Kai, Besitzer 1 hat 120 TEU abgeliefert, und der gezeigte Erlös ist der Wert der Lesesicht. Der Kern hat kein Spielerkommando erhalten.
 - **AC-31** (Logic, Edge Cases Stichtag) **GIVEN** ein Stichtag im Vorlauf und eine Kasse von 9 950 000, **WHEN** E1 erscheint, **THEN** nennt sie 99 500. **GIVEN** Erlöse laut Hauptbuch 630 000 und Erlöse der laufenden Periode 0, **WHEN** E4 erscheint, **THEN** steht in der Kopfzeile kein „+“, die Textkarte trägt den Ersatztext, und die Karte erhält 6 300.
 - **AC-32** (UI, reduzierte Bewegung) **GIVEN** „Bewegung reduzieren“ An, **WHEN** die Eröffnung läuft, **THEN** sind je zwei Screenshots von E2 und E3 im Abstand von 1 s gleich, jede Szene wechselt nur auf Tipp, und E4 zeigt „+ {Erlös}“ im ersten Bild.
-- **AC-33** (Logic, Regel 15) **GIVEN** die Tabelle, **WHEN** das aktuelle Ziel bestimmt wird, **THEN** gilt die Ergebnisspalte. „Dichtester Takt“ ist die kürzeste Stufe aller eigenen aktiven Linien.
+- **AC-33** (Logic, Regel 15) **GIVEN** die Tabelle, **WHEN** das aktuelle Ziel bestimmt wird, **THEN** gilt die Ergebnisspalte. „Dichtester Takt“ ist die kürzeste Stufe aller eigenen aktiven Linien mit mindestens einem zugeteilten Schiff.
 
 | Dichtester Takt | `teil2_fertig` | Fernlinie mit Schiff | Aktuelles Ziel | Gefüllte Segmente |
 | ---- | ---- | ---- | ---- | ---- |
 | 24 h | false | nein | Z1 (a) | 1 |
 | 24 h | true | nein | Z1 (a) | 2 |
 | keine eigene Linie | false | nein | Z1 (b) | 1 |
+| eine Linie auf 12 h ohne Schiff | false | nein | Z1 (c) | 1 |
 | 12 h | false | nein | Z2 | 2 |
 | 6 h | false | nein | Z2 | 2 |
 | 12 h | true | nein | Z3 | 3 |
@@ -513,7 +514,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 | OQ-1 | Erkennt der Godot-Web-Export iOS Safari zuverlässig, um zwischen iOS-Text und allgemeinem Text der Anleitung zu wählen? Kein Engine-Beleg: `docs/engine-reference/godot/modules/` hat keine `core.md`, und der Weg über den Browser ist NOT SOURCEABLE. | `technical-director` (ADR) | vor `/create-epics` |
 | OQ-2 | Android: Bietet Chrome eine Install-Aufforderung (`beforeinstallprompt`), und soll die Anleitung sie nutzen? Ungeprüft (Spielstand OQ Android). | `ux-designer` mit Spike | Prüfpunkt A |
 | OQ-3 | Wie viele Tab-Spieler installieren nach der Anleitung? Nicht automatisch messbar (Messung läuft im Spielstand, Tab und App getrennt). | `qa-lead` (Playtest-Frage) | Prüfpunkt C |
-| OQ-4 | **Beantwortet** (gemessen am echten Kern, Paket A, 2026-12-24): Der erste Brennpunkt kam in acht Welten mit einem Schiff 7:00 bis 34:50 Stunden nach Live, meist in Rotterdam, immer als Frachtberg. Zwei Schiffe auf Takt 24 h ändern daran nichts; mit Takt 12 h kam er in vier von acht Welten später (33:50 bis 81:00). Teil 2 beginnt damit meist im zweiten bis vierten Besuch. | `systems-designer` | erledigt |
+| OQ-4 | **Beantwortet** (gemessen am echten Kern, Paket A, 2026-12-24): Der erste Brennpunkt kam in acht Welten mit einem Schiff 7:00 bis 34:50 Stunden nach Live, meist in Rotterdam, immer als Frachtberg. Zwei Schiffe auf Takt 24 h ändern daran nichts; mit Takt 12 h kam er in vier von acht Welten später (33:50 bis 81:00). Beim Starttakt beginnt Teil 2 damit meist im zweiten bis vierten Besuch; nach Z1 kann es in etwa jeder zweiten Welt ein bis drei Tage dauern. | `systems-designer` | erledigt |
 | OQ-5 | Reicht die Lücke von 60° oben rechts bei dichten Hafenlagen, oder muss sie zur freien Seite zeigen (`namen_seite` der Karte)? | `art-director` am Gerät | Vertical Slice |
 | OQ-6 | Nachzüge N1 bis N8 in den anderen GDDs einarbeiten (Dependencies). Erledigt am 2026-11-19 (Entscheidung des Nutzers, alle acht eingearbeitet). | Nutzer mit Claude | erledigt |
 | OQ-7 | Nachzug N9 an der Karte: Rechtecke und Freistellung für Rumpf und Frachtpunkte (Regel 7)? Erledigt: freigegeben vom Nutzer („Ja, N9 eintragen“) und eingearbeitet. | Nutzer | erledigt |

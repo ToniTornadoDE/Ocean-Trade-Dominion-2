@@ -100,7 +100,7 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | Gründungsblatt | Import-Sheet (S Regel 16) | „Spielstand importieren“ | Abbrechen führt zurück aufs Blatt (19 Edge Cases) |
 | E2, E3 | E4, Schlussbild | „Überspringen“ | nie über E4 hinaus (19 Regel 7) |
 | Teil 1 | Ruhe mit Zielkarte | „Weiter ›“ in E4, im Tab „Los geht’s“ in E5 | **setzt `teil1_fertig` true** (19 Regel 8) |
-| Zielkarte | Linien-Panel (Ebene 1) | „Takt ändern“ (Startlinie), „Schiff zuteilen“ (Fernlinie) | öffnet nur, ohne Vorauswahl; das Kommando gibt der Spieler dort (19 Regel 6) |
+| Zielkarte | Linien-Panel (Ebene 1) | „Takt ändern“ (Startlinie), „Schiff zuteilen“ (Linie ohne Schiff) | öffnet nur, ohne Vorauswahl; das Kommando gibt der Spieler dort (19 Regel 6) |
 | Zielkarte | Investieren-Blatt (Ebene 2 über Kontor) | „Investieren“ | öffnet nur; das Kommando gibt der Spieler dort (19 Regel 6) |
 | Zielkarte Z2 | Brennpunktliste | „Ansehen“ | nur, wenn die Liste nicht leer ist |
 | Zielkarte | Zielzeile | „Später“, „Zur Karte“ | nichts geschrieben |
@@ -574,11 +574,12 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 
 | Ziel, Stufe | Bedingung | Titel | Text | Knopf links / rechts |
 | ---- | ---- | ---- | ---- | ---- |
-| Z1 a | Ein Schiff der Startlinie wartet auf Abfahrt, noch mindestens 2 Stunden | „Fahr doppelt so oft“ | „Dein Schiff wartet in {Hafen} noch über {Stunden} Stunden auf die nächste Abfahrt. Alle 12 statt 24 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
-| Z1 a | sonst, die nächste freie Abfahrt ab dem ersten Hafen der Linie liegt in der Zukunft (`frei_ab`) | „Fahr doppelt so oft“ | „Die nächste Abfahrt ab {Hafen} ist frühestens {Tag} {Uhrzeit}. Alle 12 statt 24 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
-| Z1 a | sonst | „Fahr doppelt so oft“ | „Deine Linie fährt alle 24 Stunden. Alle 12 Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 a | Ein Schiff der Startlinie wartet auf Abfahrt, noch mehr als 2 Stunden | „Fahr doppelt so oft“ | „Dein Schiff wartet in {Hafen} noch über {Stunden} Stunden auf die nächste Abfahrt. Alle {Takt_neu} statt {Takt_alt} Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 a | sonst, die nächste freie Abfahrt ab dem ersten Hafen der Linie liegt in der Zukunft (`frei_ab`) | „Fahr doppelt so oft“ | „Die nächste Abfahrt ab {Hafen} ist frühestens {Tag} {Uhrzeit}. Alle {Takt_neu} statt {Takt_alt} Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
+| Z1 a | sonst | „Fahr doppelt so oft“ | „Deine Linie fährt alle {Takt_alt} Stunden. Alle {Takt_neu} Stunden kostet nichts.“ | „Später“ / „Takt ändern“ |
 | Z1 b | keine eigene aktive Linie | „Bring dein Netz in Fahrt“ | „Du hast gerade keine eigene Linie. Eine neue kostet {Linie_Preis}.“ | „Zur Karte“ / „Investieren“, nur wenn die Kasse die Linie deckt |
-| Z1 erfüllt | einmal; aus Stufe (a) auf 12 Stunden, Bedarf gedeckt | „Alle 12 Stunden eine Abfahrt“ | „Die Ringe am Hafen zeigen den dichteren Takt. Dein Schiff fährt jetzt doppelt so oft.“ | – / „Weiter ›“ |
+| Z1 c | eigene aktive Linien, keine mit Schiff | „Bring dein Netz in Fahrt“ | „Deine Linie hat kein Schiff, deshalb fährt nichts. Teile ihr eines zu.“ | „Zur Karte“ / „Schiff zuteilen“ |
+| Z1 erfüllt | einmal; aus Stufe (a) auf den halben Abstand, Bedarf gedeckt | „Alle {Stunden} Stunden eine Abfahrt“ | „Die Ringe am Hafen zeigen den dichteren Takt. Dein Schiff fährt jetzt doppelt so oft.“ | – / „Weiter ›“ |
 | Z1 erfüllt | einmal; sonst, Bedarf gedeckt | „Alle {Stunden} Stunden eine Abfahrt“ | „Die Ringe am Hafen zeigen den Takt. So wartet deine Fracht kürzer auf die nächste Abfahrt.“ | – / „Weiter ›“ |
 | Z1 erfüllt | einmal; `schiffe_bedarf` größer als die zugeteilten Schiffe | „Dein Takt: alle {Stunden} Stunden“ | „Dafür braucht die Linie {Bedarf} Schiffe, zugeteilt: {Zahl}. Bis dahin fährt sie seltener.“ | – / „Weiter ›“ |
 | Z2 | Liste leer | „Dein erster Brennpunkt“ | „Gerade hakt es nirgends. Stockt etwas, steht es unten unter Brennpunkte. Wartende Fracht siehst du am Hafen: Jeder Punkt steht für {teu_je_punkt} TEU.“ | – / „Zur Karte“ |
@@ -592,11 +593,11 @@ Bei reduzierter Bewegung tragen E2 und E3 rechts zusätzlich „Weiter ›“.
 | Alle erfüllt | einmal | „Deine erste Fernlinie fährt“ | „Ab hier führst du dein Netz selbst. Unter Brennpunkte steht, wo es hakt.“ | – / „Weiter ›“ |
 | Ohne Speicher | L10 | „Hier nur zum Zuschauen“ | „In diesem Fenster wird nichts gesichert. Kaufen und Ändern geht deshalb hier nicht. Öffne das Spiel als App oder in einem normalen Fenster.“ | – / „Zur Karte“ |
 
-**Woher die Werte kommen.** {Stunden} der Wartezeit ist die Zahl der vollen Stunden, die sicher überschritten sind (`(t_abfahrt − jetzt − 1) / 3600`, abgerundet); {Tag} {Uhrzeit} kommt aus `frei_ab` in Ortszeit. „12“ und „24“ sind die nächste dichtere und die geltende Stufe der Startlinie, kein fester Text. {Region} ist die erschlossene weitere Region mit der kleinsten Kennung. Preise und {Summe} kommen aus den Lesesichten. Der Text wird beim Erscheinen und danach höchstens einmal je Spielminute neu gebildet.
+**Woher die Werte kommen.** {Stunden} der Wartezeit ist die Zahl der vollen Stunden, die sicher überschritten sind (`(t_abfahrt − jetzt − 1) / 3600`, abgerundet); {Tag} {Uhrzeit} kommt aus `frei_ab` in Ortszeit. {Takt_alt} ist die geltende Stufe der Linie, {Takt_neu} die nächste dichtere (24 und 12). Beim Erfüllt-Text ist {Stunden} der neue Abstand aus `takt_h`. {Region} ist die erschlossene weitere Region mit der kleinsten Kennung. Preise und {Summe} kommen aus den Lesesichten. Der Text wird beim Erscheinen und danach höchstens einmal je Spielminute neu gebildet.
 
 Lesezeile über dem Balken, nur Z3: „{bezahlt + Kasse} von {Summe}“, höchstens {Summe}; ist ein Erlös offen, folgt „ · offen {Erlös}“. Er zählt nicht in den Balken.
 
-Kurznamen der Zielzeile: „Dichterer Takt“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 a „kostenlos“, bei Z1 b „Linie fehlt“; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet, bei Z3 d „Schiff zuteilen“.
+Kurznamen der Zielzeile: „Dichterer Takt“, „Erster Brennpunkt“, „Erste Fernlinie“, ohne Speicher „Nur zum Zuschauen“ ohne „Ziel:“. Stand: bei Z1 a „kostenlos“, bei Z1 b „Linie fehlt“, bei Z1 c „Schiff zuteilen“; bei Z2 „gerade ruhig“ oder „Ansehen“; bei Z3 `ziel_fortschritt` in ganzen Prozent, abgerundet, bei Z3 d „Schiff zuteilen“.
 
 **Abweichung vom Entwurf.** Vorlage für Z1 bis Z3 ist Variante A des Zielvergleichs vom 2026-12-24 (Takt, Erfüllt-Text, Brennpunkt, Fernlinie). Vier Stellen weichen ab, damit jeder Text stimmt:
 - „über 17 Stunden“ steht nur da, wenn das Schiff wirklich wartet. Direkt nach der Ankunft liegt es noch in Rotterdam; dann nennt die Karte die nächste Abfahrt ab Hamburg.
@@ -714,9 +715,9 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | „Leinen los“ | Tipp | Druckzustand: Fläche Petrol-Hoch | E2 beginnt, erste Bewegung höchstens 100 ms nach Finger hoch |
 | „Weiter ›“ | Tipp | Druckzustand: Fläche Petrol-Hoch, solange der Finger liegt (Spec-Entscheidung, analog 17 Game Feel) | E4: E5 oder Ende von Teil 1; Zielkarte: nächstes Ziel; bei reduzierter Bewegung nächste Szene |
 | „Ansehen“ (T2-1) | Tipp | Druckzustand | Brennpunkt-Sheet öffnet ≤ 33 ms nach Finger hoch |
-| „Takt ändern“ (Zielkarte Z1 a) | Tipp | Druckzustand | Linien-Panel der Startlinie (eigene aktive Linie mit kleinster `quelle`), ohne Vorauswahl; kein Kommando |
+| „Takt ändern“ (Zielkarte Z1 a) | Tipp | Druckzustand | Linien-Panel der Startlinie, ersatzweise der eigenen aktiven Linie mit Schiff und kleinster `quelle`, ohne Vorauswahl; kein Kommando |
 | „Investieren“ (Zielkarte) | Tipp | Druckzustand | Investieren-Blatt von 17; kein Kommando |
-| „Schiff zuteilen“ (Zielkarte Z3 d) | Tipp | Druckzustand | Linien-Panel der Fernlinie ohne Schiff, bei mehreren der mit der kleinsten `quelle`; kein Kommando |
+| „Schiff zuteilen“ (Zielkarte Z1 c, Z3 d) | Tipp | Druckzustand | Linien-Panel der eigenen Linie ohne Schiff, bei Z3 d der Fernlinie, bei mehreren der mit der kleinsten `quelle`; kein Kommando |
 | „Ansehen“ (Zielkarte) | Tipp | Druckzustand | Brennpunktliste von 17 |
 | „Später“, „Zur Karte“ | Tipp | Druckzustand wie „Überspringen“ | Zielkarte wird in 150 ms zur Zielzeile |
 | Zielzeile | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % | Zielkarte |
@@ -877,7 +878,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 ## Localization Considerations
 
 - **Quelltext Deutsch.** Alle Texte dieser Spec sind deutsch und laufen über Sprachschlüssel. Vorschlag für Präfixe: `ei_` (Einstieg: Textkarte, Anleitung, Ladebildschirm). Die Texte des Gründungsblatts gehören 18 (`identitaet.*`). Die Namen der Meldungen (Grund-Zeilen) gehören Spielstand, Kern und Weltdaten; Titel und Sätze von Meldebildschirm und Uhr-Rückfrage legt diese Spec fest (`ei_meldung_*`, `ei_uhr_*`).
-- **Platzhalter** {Hafen}, {Name}, {Hafen A}–{Hafen B}, {teu_je_punkt}, {Kasse}, {Linie}, {Stunden}, {Tag}, {Uhrzeit}, {Bedarf}, {Zahl}, {Region}, {Fernhafen} und die Preise werden eingesetzt, nie im Satz zusammengebaut. Satzstellung und Fall hängen in anderen Sprachen am Platzhalter; jede Sprache braucht ihre ganzen Sätze. T2-1 hat deshalb je Art einen eigenen ganzen Text (`ei_t2_art_engpass`, `ei_t2_art_frachtberg`, `ei_t2_art_hinkt`, `ei_t2_art_unterbesetzt`, `ei_t2_art_leer`; EI-UX-OQ-1, entschieden 2026-12-10); die Platzhalter dort sind {Hafen} und {Linie}, nie das Wort der Art.
+- **Platzhalter** {Hafen}, {Name}, {Hafen A}–{Hafen B}, {teu_je_punkt}, {Kasse}, {Linie}, {Stunden}, {Takt_alt}, {Takt_neu}, {Tag}, {Uhrzeit}, {Bedarf}, {Zahl}, {Region}, {Fernhafen} und die Preise werden eingesetzt, nie im Satz zusammengebaut. Satzstellung und Fall hängen in anderen Sprachen am Platzhalter; jede Sprache braucht ihre ganzen Sätze. T2-1 hat deshalb je Art einen eigenen ganzen Text (`ei_t2_art_engpass`, `ei_t2_art_frachtberg`, `ei_t2_art_hinkt`, `ei_t2_art_unterbesetzt`, `ei_t2_art_leer`; EI-UX-OQ-1, entschieden 2026-12-10); die Platzhalter dort sind {Hafen} und {Linie}, nie das Wort der Art.
 - **Längenreserve +40 %.** Die Textkarte wächst nach oben, höchstens 6 Zeilen, dann scrollt sie; die Knopfzeile bleibt. Richtzahlen (Rolle Feld 15 dp, etwa 6,5 dp je Zeichen):
 
 | Text | Breite auf 320 dp | Richtzahl | Längster deutscher Text |
