@@ -3,8 +3,8 @@
 > **Layer**: Feature
 > **GDD**: design/gdd/ki-reederei.md
 > **Architecture Module**: `src/systeme/ki/` (Feature-Fachsystem KI-Reederei)
-> **Status**: Complete
-> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 18 Complete (001-018) (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
+> **Status**: Ready
+> **Stories**: 19 angelegt, story-019 Blocked (2026-12-24, neuer Einstieg) (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 18 Complete (001-018) (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -73,6 +73,7 @@ Keine.
 | 016 | [KI-Käufe im Ereignisstrom für das Logbuch](story-016-ereignisstrom-fuer-das-logbuch.md) | Integration | Complete | ADR-0007 |
 | 017 | [Speichern, Laden und Migration des Abschnitts `ki`](story-017-migration-abschnitt-ki.md) | Logic | Complete | ADR-0002 |
 | 018 | [Rechenbudget: Aufrufgrenzen je Zug und Messung von `ki_zug_us`](story-018-budget-ki-zug-us-und-aufrufgrenzen.md) | Integration | Complete | ADR-0005, ADR-0008 |
+| 019 | [Erster Zug der KI erst nach dem Vorlauf](story-019-erster-zug-nach-dem-vorlauf.md) | Logic | Blocked | ADR-0005 |
 
 Zuordnung der 49 GDD-Kriterien: jedes Kriterium AC-1 bis AC-45 und AC-49 steht in genau einer Story (AC-43 als (a) bis (c)). Story-002 (TV-1 bis TV-3), story-005 (L-1) und story-016 (E-1 bis E-3) haben zusätzlich Kriterien ohne GDD-Nummer; sie stammen aus den Testvoraussetzungen, Regel 11 und ADR-0007 §3.
 

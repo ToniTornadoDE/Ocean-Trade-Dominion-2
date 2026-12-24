@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/spielstand.md
 > **Architecture Module**: `src/spielstand/` (Spielstand)
 > **Status**: Ready
-> **Stories**: 54 Stories (49 Complete, 5 In Review), siehe Tabelle „Stories“ unten (Stand 2026-12-23)
+> **Stories**: 55 Stories (49 Complete, 5 In Review, 1 Blocked), siehe Tabelle „Stories“ unten (Stand 2026-12-24)
 
 ## Overview
 
@@ -100,6 +100,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 052 | Zwischenstand-Datensatz liegt im Speicher, bevor ein Platz ihn nennt | Integration | In Review | ADR-0015, ADR-0002 §10 |
 | 053 | Platzsicherung in Live und Kürzen des Journals | Integration | In Review | ADR-0002 §10, ADR-0001 |
 | 054 | Gründungszeit im Platzkopf | Integration | In Review | ADR-0002 §7, §9 |
+| 055 | [Gründungszeit und Neustart mit Vorlauf](story-055-gruendungszeit-mit-vorlauf.md) | Integration | Blocked | ADR-0002 §7 |
 
 ## Offene Punkte vor Stories
 
