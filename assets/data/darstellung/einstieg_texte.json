@@ -38,6 +38,10 @@
    }
   },
   "leinen_los": "Leinen los",
+  "zeitraffer": " · Zeitraffer",
+  "kasse": "Kasse",
+  "plus": "+ {betrag}",
+  "rueckblick": "Rückblick",
   "beladen_ms": 3400,
   "fahrt_ms": 9000,
   "loeschen_ms": 4400

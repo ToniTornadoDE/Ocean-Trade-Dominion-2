@@ -1,12 +1,12 @@
 # Story 024: Kopfzeile der Eröffnung
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-24 (angelegt)
+> **Last Updated**: 2026-12-24 (gebaut und geprüft)
 
 ## Context
 
@@ -37,6 +37,9 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 
 - Farben, Schrift und Höhe wie die Zeitzeile von 17; Tausendertrenner aus denselben Daten wie im übrigen Spiel.
 - Der Baustein bekommt fertige Werte und liest keine Lesesicht.
+- Umsetzung 2026-12-24: Gemessen wird der breiteste Text der Szene, dazu die Zeittexte von ihrem Anfang und Ende. Reicht auch das Kürzen nicht, wird die Schrift kleiner statt umzubrechen. Bei 200 % wächst die Fläche nach unten.
+- Die Wörter („Zeitraffer“, „Kasse“, „+“, „Rückblick“) stehen im Objekt `eroeffnung` von `einstieg_texte.json`. `Eroeffnung.Kopf` nennt dafür Anfang und Ende der gezeigten Zeit.
+- Die Bilder stammen aus einer Belegszene im Web-Bau, die nicht im Repo liegt; sie zeigen Beispielwerte über einfarbiger Fläche. Im Spiel erscheint die Zeile mit Story 029.
 
 ---
 
@@ -49,7 +52,8 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 ## Files
 
 - `src/anzeige/einstieg/eroeffnung_kopfzeile.gd`
-- `tests/unit/einstieg/eroeffnung_kopfzeile_test.gd`
+- `src/anzeige/einstieg/eroeffnung.gd`, `src/anzeige/einstieg/eroeffnung_werte.gd`, `assets/data/darstellung/einstieg_texte.json`
+- `tests/unit/einstieg/eroeffnung_kopfzeile_test.gd`, `tests/unit/einstieg/einstieg_eroeffnung_test.gd`
 
 ---
 
@@ -66,7 +70,7 @@ ADR-0009: Web-Plattform-Bündel. Textgröße bis 200 % und „Bewegung reduziere
 - `tests/unit/einstieg/eroeffnung_kopfzeile_test.gd`
 - `production/qa/evidence/ei-kopfzeile.png`, `ei-kopfzeile-klein.png`, `ei-kopfzeile-200.png`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/einstieg/eroeffnung_kopfzeile_test.gd` grün (9 Tests), `tests/unit/einstieg` 204 von 204; drei Bilder aus dem Web-Bau
 
 ---
 

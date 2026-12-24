@@ -28,8 +28,10 @@ signal beendet
 class Kopf extends RefCounted:
 	## Gezeigte Spielzeit.
 	var t_s: int = 0
-	## Späteste Spielzeit der Szene; mit ihr misst die Kopfzeile ihre Breite.
-	var t_ende_s: int = 0
+	## Früheste Spielzeit der Szene; mit ihr und [member t_bis_s] misst die Kopfzeile ihre Breite.
+	var t_von_s: int = 0
+	## Späteste Spielzeit der Szene.
+	var t_bis_s: int = 0
 	## `true`, solange die Zeit gerafft läuft.
 	var zeitraffer: bool = false
 	## Kasse als Anzeigebetrag, nie mit dem Erlös verrechnet.
@@ -138,8 +140,9 @@ func kopf() -> Kopf:
 		return null
 	var k: Kopf = Kopf.new()
 	k.t_s = _t_s
-	k.t_ende_s = _fahrt.t_ankunft if _schritt.art == ART_FAHRT else _t_s
 	k.zeitraffer = _schritt.art == ART_FAHRT
+	k.t_von_s = _fahrt.t_start if k.zeitraffer else _t_s
+	k.t_bis_s = _fahrt.t_ankunft if k.zeitraffer else _t_s
 	k.kasse = _betrag(_fahrt.kasse_roh)
 	if _schritt.art == ART_ANKUNFT and _erloes_offen():
 		k.erloes = _betrag(_fahrt.erloes_roh)

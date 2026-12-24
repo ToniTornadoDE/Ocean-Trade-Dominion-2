@@ -53,7 +53,7 @@ func _durchlaufen(bild_ms: float = 100.0) -> void:
 
 func test_datei_ist_gueltig_und_fehlende_felder_ergeben_null() -> void:
 	assert_object(EroeffnungWerte.aus_text(JSON.stringify(_roh()))).is_not_null()
-	for feld: String in ["szenen", "leinen_los", "beladen_ms", "fahrt_ms", "loeschen_ms"]:
+	for feld: String in ["szenen", "leinen_los", "zeitraffer", "kasse", "plus", "rueckblick", "beladen_ms", "fahrt_ms", "loeschen_ms"]:
 		var d: Dictionary = _roh()
 		(d["eroeffnung"] as Dictionary).erase(feld)
 		assert_object(EroeffnungWerte.aus_text(JSON.stringify(d))).override_failure_message(feld).is_null()
@@ -167,7 +167,8 @@ func test_kopf_nennt_je_szene_zeit_und_zeitraffer() -> void:
 	assert_bool(_ablauf.kopf().zeitraffer).is_false()
 	_ablauf.fortschreiben(3400.0 + 4500.0)
 	assert_int(_ablauf.kopf().t_s).is_equal(T_START + 4875)
-	assert_int(_ablauf.kopf().t_ende_s).is_equal(T_ANKUNFT)
+	assert_int(_ablauf.kopf().t_von_s).is_equal(T_START)
+	assert_int(_ablauf.kopf().t_bis_s).is_equal(T_ANKUNFT)
 	assert_bool(_ablauf.kopf().zeitraffer).is_true()
 	_ablauf.ueberspringen()
 	assert_int(_ablauf.kopf().t_s).is_equal(T_ANKUNFT)

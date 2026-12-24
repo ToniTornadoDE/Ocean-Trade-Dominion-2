@@ -14,10 +14,19 @@ const SZENEN: Dictionary = {
 	&"ankunft": ["{hafen_b}"],
 	ANKUNFT_GEBUCHT: ["{hafen_b}"],
 }
+const _TEXTE: Array[String] = ["leinen_los", "zeitraffer", "kasse", "plus", "rueckblick"]
 const _DAUERN: Array[String] = ["beladen_ms", "fahrt_ms", "loeschen_ms"]
 
 ## Aufschrift des Knopfs in der ersten Szene.
 var leinen_los: String = ""
+## Zusatz zur Uhrzeit in der Kopfzeile, solange die Zeit gerafft läuft.
+var zeitraffer: String = ""
+## Wort vor der Kasse in der Kopfzeile.
+var kasse: String = ""
+## Offener Erlös in der Kopfzeile mit `{betrag}`.
+var plus: String = ""
+## Einziger Text der Kopfzeile im Rückblick.
+var rueckblick: String = ""
 ## Dauer der Szene „Beladen“ in Millisekunden (`eroeffnung_beladen_ms`).
 var beladen_ms: int = 0
 ## Dauer der Szene „Fahrt“ in Millisekunden (`eroeffnung_fahrt_ms`).
@@ -35,7 +44,7 @@ static func aus_text(roh: String) -> EroeffnungWerte:
 	if not (daten is Dictionary) or not ((daten as Dictionary).get("eroeffnung") is Dictionary):
 		return null
 	var d: Dictionary = daten["eroeffnung"]
-	if not (d.get("szenen") is Dictionary) or not _ist_text(d.get("leinen_los")):
+	if not (d.get("szenen") is Dictionary) or not _TEXTE.all(func(feld: String) -> bool: return _ist_text(d.get(feld))):
 		return null
 	for szene: StringName in SZENEN:
 		var eintrag: Variant = (d["szenen"] as Dictionary).get(String(szene))
@@ -51,7 +60,10 @@ static func aus_text(roh: String) -> EroeffnungWerte:
 		if not (wert is float or wert is int) or float(wert) < 1.0 or float(wert) != floorf(float(wert)):
 			return null
 		w.set(feld, int(wert))
-	w.leinen_los = d["leinen_los"]
+	for feld: String in _TEXTE:
+		w.set(feld, d[feld])
+	if not w.plus.contains("{betrag}"):
+		return null
 	w._szenen = d["szenen"]
 	return w
 
