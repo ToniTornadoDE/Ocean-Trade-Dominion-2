@@ -307,16 +307,18 @@ func _besitzer_zu_quelle(quelle: int) -> int:
 
 
 ## Legt je KI-Besitzer `grundsatz_seit` mit 0 für beide Fächer an (GDD Regel 11) und plant den ersten Zug auf der
-## nächsten vollen Stunde nach der Laufzeit der Anlage (Regel 3), sofern Regeldaten da sind.
-func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+## nächsten vollen Stunde nach dem Ende des Vorlaufs (Regel 3, Story 019), sofern Regeldaten da sind. Aus
+## [param gruendung] liest die KI nur `vorlauf_s`.
+func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
 	_seit.clear()
 	_naechster_zug.clear()
+	var vorlauf_s: int = gruendung.vorlauf_s if gruendung != null else 0
 	for b: int in _ki_besitzer:
 		if b >= 1 and not _seit.has(b):
 			_seit[b] = [0, 0]
 			if _regeldaten != null:
-				_naechster_zug[b] = KiTakt.erster_zug(lesesichten.laufzeit_s())
+				_naechster_zug[b] = KiTakt.erster_zug(lesesichten.laufzeit_s(), vorlauf_s)
 
 
 ## Verwirft den Startzustand einer gescheiterten Gründung: kein KI-Besitzer, kein geplanter Zug.
