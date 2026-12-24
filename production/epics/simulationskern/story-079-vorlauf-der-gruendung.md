@@ -45,6 +45,7 @@ Der neue Einstieg zeigt die echte erste Fahrt. Dafür entsteht die Welt um `vorl
 - `Gruendung` bekommt das Feld `vorlauf_s` mit Startwert 0. Bestehende Tests bleiben damit gültig.
 - `GruendungAblauf._alte_welt_verwerfen` setzt die Spielzeit, `_beenden` startet das Nachholen heute mit der Spielzeit als Ziel. Beide Stellen brauchen den Vorlauf.
 - `Kern._gruendung_verwerfen(start_s)` setzt auch `_t_platz_ok_s`. Das ist eine Wanduhr-Zeit und darf nicht um den Vorlauf zurückfallen; sonst sichert Live zu früh.
+- Setzt der Kern den Vorlauf auf 0 (Uhr ungültig oder zu klein), schreibt er den wirksamen Wert vor den Hooks in die `Gruendung` zurück. Sonst rechnet die KI mit einem anderen Vorlauf als der Kern.
 - Ohne Speicher (`nicht_verfuegbar`) gilt derselbe Weg.
 
 ---
@@ -52,6 +53,7 @@ Der neue Einstieg zeigt die echte erste Fahrt. Dafür entsteht die Welt um `vorl
 ## Out of Scope
 
 - Ableitung von `vorlauf_s` und Füllen durch den Host: `production/epics/investitionen/story-018-startladung-und-vorlauf.md`
+- Kein Lauf und keine Rückkehr-Ansicht nach der Gründung: `production/epics/einstieg/story-028-vorlauf-der-gruendung.md` (AC-3)
 - Gründungszeit im Platz und Neustart im Vorlauf: `production/epics/spielstand/story-055-gruendungszeit-mit-vorlauf.md`
 
 ---

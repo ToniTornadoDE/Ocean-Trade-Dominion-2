@@ -343,6 +343,7 @@ formulas:
       - design/gdd/schiffe-und-reisen.md
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/ki-reederei.md
+      - design/gdd/investitionen-und-netzstile.md
     variables:
       - distanz
       - geschwindigkeit
